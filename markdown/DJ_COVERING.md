@@ -104,3 +104,11 @@
 3. `CoverStageMoveCopy`、`CoverStageMoveBound`、`CoverStageMoveChain`：给定 m 在 κ 以下逐点固定且 m(κ)=δ，另有 δ 上可迭代层 J 和 κ 或 κ² 有界的新码 x∈J 而 x∉T。`Dj_shift_d.move_chain_l` 在同一正则 θ>d 比较三条迭代，得到 H*≤T*<J*（第二处为 T*∈J*）及与两条迭代图交换的共尾提升映射；在 δ 及 δ² 有界码上有 H 到 T 再到 J 的逐项包含。第一处未断言严格，也不将 H* 等同于 J 的迭代图作用于 H 的值。
 
 接口和剩余：二号叉库 #8 的 `Dj_frame_d.reservoir_l`、#9 的 `reservoir_range_l`、`reservoir_frame_l`、`reservoir_agree_l` 正供给本批的值域和原像参数；#10 的 `boundary_bounded_l` 用于后继基数支排除 x∈T。这里只提交独立主线证明，不将这些前置 PR 编入本分支。尚需排除比较余支、小种子及对角测度迹分支。原覆盖闭句未证。
+
+## 第八批：同一逆坍塌的逐点短编号和共尾数
+
+1. `CoverStageScaleReserve`：`dj_stage_scale_reserve_l` 在选壳前只再加入一个预留点，且只在 δ 是 K 中某个无限基数 v 的后继时需要它。命中该点后，`Dj_hull_map_d.scale_numbers_l` 从 δ 层含有 Hδ 的条件及 K 中逐点选择的 ξ→v 单射，沿原 j 拉回每个 ξ<κ 的编号，得 v<κ 和编号逐个在 X 中。此处没有引入 κ 是 K 基数的条件。
+2. `CoverStageUnbounded`：若移位 m:H→T 在 v 处固定并送 κ 到 δ，H 有相应逐点编号，T 的 κ 和 κ² 码都回到 X，则 `Dj_bounded_map_d.scale_cut_l` 证明每个 D∈H 中这些编号的定义域长度严格有界于 κ。若某 D 对共尾多个 ξ 含有编号，可把有界断言送到 m(D)，在 T 中限制到 κ 而得 κ→v 单射，回到 X 即矛盾。
+3. `CoverStageScaleLimit`、`CoverStageScaleHeight`、`CoverStageScaleStage`：从上述无界性，先排除 H 的相对 Jensen 后继高度（内部 ω 个微步），再按层号和首次编号位置双向转移无界函数。`Dj_hull_map_d.scale_stage_l` 将两处计算合并，证明 H 的高度 a 为极限，并对每个背景内部指标集 α 证明 `Lr_wide_d α a ↔ Lr_wide_d α κ`。不假设背景的传递性或 ω 标准性。
+
+依赖账：目标层 κ² 码回到 X 的实际入口是二号叉库 #10 的 `boundary_bounded_l`；#12 的 `numbering_level_eq_l` 和 `no_interval_l` 用于下一步确定原迭代层和共同末站。本批不依赖这些尚未合入的模块，只列实际接口。等号本身并不构成矛盾，极限基数、种子与对角测度迹的其余义务仍在，原覆盖闭句未证。
