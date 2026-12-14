@@ -7,6 +7,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverStageObject
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverStageGate
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverStageMoveChain
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverStageScaleStage
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverStageSeparation
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverSelfWindow
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CriticalBlueprint
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverLongObstruction
