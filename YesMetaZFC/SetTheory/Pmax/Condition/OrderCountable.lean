@@ -85,10 +85,7 @@ theoremₛ co_injection_inside_l {c E L X Y f}
     let N := smdl_structure_l I (R := L) src.1.2.1
     N.IsSetInjectionFromTo (kp_pair_l K) ⟨f,fE⟩ ⟨X,xE⟩ ⟨Y,yE⟩ ↔ M.IsSetInjectionFromTo I f X Y := by
   let N := smdl_structure_l I (R := L) src.1.2.1
-  let ρ : Env N 3 := ⟨fun i => [⟨X,xE⟩,⟨Y,yE⟩,⟨f,fE⟩].get i,fun _ => ⟨X,xE⟩⟩
-  exact (co_inj0_iff_l K).symm.trans ((co_inj0_sat_l K.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-    ((smem_delta_image_l I src tr (co_inj0_delta_l ..) ρ).trans
-      ((co_inj0_sat_l Z.1 (image_env_l Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2)).trans (co_inj0_iff_l k))))
+  transferₛ via src using [co_inj0_iff_l K, co_inj0_iff_l k]
 
 /-- 在同一个传递模型内给单值关系的满像计数，输出原集合图。 -/
 theoremₛ co_relation_image_inside_l {c E L W X Y R f}
@@ -107,12 +104,8 @@ theoremₛ co_relation_image_inside_l {c E L W X Y R f}
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have mem x y := smem_member_l I src.1 src.2 x y
   have entry (x y r : N.Domain) : Rd_entry_d x y r ↔ Rd_entry_d x.val y.val r.val := by
-    let η : Env N 3 := ⟨fun i => [x,y,r].get i,fun _ => x⟩
-    exact (rd_entry0_sat_l K.1 η (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((smem_delta_image_l I src tr (rd_entry0_delta_l ..) η).trans (rd_entry0_sat_l Z.1 ..))
-  have ow : N.IsOrdinal w := (KP.ord0_sat_l K ρ .newest).mp
-    ((smem_delta_image_l I src tr (KP.ord0_delta_l _) ρ).mpr
-      ((KP.ord0_sat_l k (image_env_l e ρ) .newest).mpr ord))
+    transferₛ via src
+  have ow : N.IsOrdinal w := by transferₛ from ord via src
   obtain_dep ⟨g,gi⟩ := co_relation_image_bound_l K (X := a) (Y := b) (R := r) ow
     ⟨⟨f,fE⟩,by balance [Iff.mpr, co_injection_inside_l]⟩ (fun y yb => by
       obtain_dep ⟨x,h,xy⟩ := onto y.val ((mem y b).mp yb)

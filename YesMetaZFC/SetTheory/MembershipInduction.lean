@@ -63,8 +63,7 @@ theoremₛ ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
     constructor
     · intro hz
       obtain_dep ⟨t, ht, hz⟩ := (hS z).mp hz
-      obtain ⟨i, hi⟩ := (hR t).mp ht
-      exact ⟨i, t, hi, hz⟩
+      balance via [(hR t).mp ht]
     · rintro ⟨i, t, hi, hz⟩
       exact (hS z).mpr ⟨t, (hR t).mpr ⟨i, hi⟩, hz⟩
   refine ⟨S, ?_, ?_⟩

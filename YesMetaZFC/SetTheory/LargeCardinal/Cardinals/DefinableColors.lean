@@ -26,16 +26,15 @@ theoremₛ mh_defined_colors_l (z : M.Models ZF) {J S P} (power : M.IsPowerSetOf
       (Formula.satisfies_bind (((σ.push S).push j).push C |>.push s) a φ.code.erase).trans
         (Formula.closed_env_l φ.code.erase φ.code.closed (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
     exact iff_congr Iff.rfl (and_congr Iff.rfl tr)
-  obtainₛ F, ff, spec := ⟪j ∈ J ↦ C ∈ P | read(j, C)⟫ using I
-  case total =>
+  obtainₛ (point) F, ff, spec := ⟪j ∈ J ↦ C ∈ P | read(j, C)⟫ using I
+  case value =>
     intro j _
     let χ : UnarySchema (n+1) := ⟨φ.code⟩
     obtain ⟨C,sep⟩ := ZF.separation_exists_d z χ (σ.push j) S
-    exact ⟨C,sep⟩
-  case unique =>
-    exact fun j _ C D hC hD => z.1.eq_of_same_members C D
-      (fun s => (hC s).trans ((hD s).symm))
-  case bound => exact fun j C _ hc => (power C).mpr (fun s hs => ((hc s).mp hs).1)
+    refine ⟨C, (power C).mpr (fun s hs => ((sep s).mp hs).1), sep, ?_⟩
+    intro D hD
+    exact z.1.eq_of_same_members C D
+      (fun s => (sep s).trans ((hD s).symm))
   exact ⟨F,by balance [fn0_of_function_l] ,spec⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

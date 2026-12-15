@@ -171,8 +171,7 @@ theoremₛ cl_ssat_image_l (K) (Z : M.Models ZF) (e ei full wf sep) {ω κ X R E
   have compare H A (run : Seval_d (kp_pair_l K) X R E F n H) (rA : Rd_entry_d r A H) :=
     cl_seval_image_l K L e ei full wf hw nw pg space big run lift r hr A B rA rB f hf
   constructor
-  · rintro ⟨H,A,run,rA,tf⟩
-    exact (compare H A run rA).mp tf
+  · balance via [compare]
   · intro tf
     obtain_dep ⟨H,run⟩ := cl_seval_native_l K sep (X := X) (R := R) (E := E) (F := F) lim branch (sub n pg.1)
     obtain_dep ⟨A,rA⟩ := (run.1.2.2 r).mp hr
@@ -189,10 +188,7 @@ theoremₛ cl_smap_pull_l (K Z e ei full wf sep) {ω κ B c d X R Y S j E D}
   let I := kp_pair_l K
   let J := kp_pair_l L
   have entry := image_entry_iff_l e ei full (KP.exists_pair K) L.1
-  let ρ : Env W 3 := ⟨fun i => [X,Y,j].get i,fun _ => X⟩
-  have fn : Fn0_d X Y j := (fn0_sat_l K.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-    ((delta0_image_l e ei full (fn0_delta_l ..) ρ).mpr
-      ((fn0_sat_l L.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr (fn0_of_function_l L map.1.1)))
+  have fn : Fn0_d X Y j := by transferₛ from (fn0_of_function_l L map.1.1) via e
   have ji : W.IsSetInjectionFromTo I j X Y := ⟨fn0_function_l K fn,
     fun a b z az bz => ei (map.1.2 (e a) (e b) (e z) ((entry a z j).mp az) ((entry b z j).mp bz))⟩
   obtainₛ E', space' := ⟪(e ω) ⟶ (e X)⟫ using J

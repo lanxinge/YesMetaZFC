@@ -96,7 +96,7 @@ theoremₛ ra_pc_param_exists_l (Z) {ω A a C x} (hw)
   have tr := ja_value_trans_l K hC
   have pC := rd_finite_mem_l Z hw (ja_value_closed_l K oa hC).1 hT (ra_pc_leaves_finite_l Z hw ff hp)
     (fun b hb => tr T hT b ((hp b).mp hb).1)
-  exact ⟨P, pC, c, T, hT, F, fT, n, nT, cert, ff, hx, hp⟩
+  balance via []
 
 /-- 在原层的全部实际叶参数集之间取最小值。 -/
 theoremₛ ra_pc_param_least_l (Z) .. (hw oa hC hx) :

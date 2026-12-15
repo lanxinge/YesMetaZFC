@@ -657,7 +657,7 @@ private noncomputable def ps_close_ex {n : Nat} : (k : Nat) → OpenFormula ℒ 
   | 0, φ => φ
   | k+1, φ => ps_close_ex k (φ.existsFreeTop setS)
 
-private theoremₛ ps_close_ex_sat {M} {n} (k)
+private theoremₛ ps_close_ex_sat {M} {n} (k : Nat)
     (φ : OpenFormula ℒ (ps_ctx (n+k))) (p) :
     (ps_close_ex k φ).satisfies (ps_env p) ↔
       ∃ q : Nat → PureModel.Carrier M, φ.satisfies (ps_env (seq_join k q p)) := by
@@ -816,7 +816,7 @@ private noncomputable def ar_close_ex_m {n : Nat} : (k : Nat) → OpenFormula σ
   | 0, φ => φ
   | k+1, φ => ar_close_ex_m k (φ.existsFreeTop .num)
 
-private theoremₛ ar_close_ex_sat_m {A} {n} (k)
+private theoremₛ ar_close_ex_sat_m {A} {n} (k : Nat)
     (φ : OpenFormula σ₀ (ctx_n (n+k))) (p) :
     (ar_close_ex_m k φ).satisfies (ar_env p) ↔
       ∃ q : Nat → num_l A, φ.satisfies (ar_env (seq_join k q p)) := by

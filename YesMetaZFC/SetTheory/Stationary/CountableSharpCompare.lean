@@ -67,8 +67,7 @@ theoremₛ sh12_rank_budget_l {ω η L ρ m W α U P R σ A}
   have comp {X a b : M.Domain} (h : M.CardinalLessOrEqual I X a) (k : M.CardinalLessOrEqual I a b) :
       M.CardinalLessOrEqual I X b := by
     obtain_dep ⟨f,hf⟩ := h
-    obtain_dep ⟨g,hg⟩ := k
-    balance [ZF.exists_compositionInjection Z]
+    balance [ZF.exists_compositionInjection Z] via [k]
   have sub := ZF.v_mono_l I Z rU rW (meas.1.1.transitive.memberSubset αm)
   exact ⟨ν',S,⟨hw,fn,woodin,inc,lim,bound,below,rW,meas,prod,name,sub _ pU,sub _ r₀,ba,wα,αm,reg,hν',
     by balance [comp] ,by balance [comp] ,supp,sub _ sU,sσ,comp si sn⟩⟩

@@ -146,19 +146,16 @@ theoremₛ mh_rows_exists_l (hZF) {κ U S P F}
     (hP : M.IsPowerSetOf P S) (hF : Fn0_d P U F) (z R) :
     ∃ L, Mh_rows_d I κ U S z F R L := by
   let K := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ L, hL, read := ⟪a ∈ κ ↦ H ∈ U | ∃ B, Mh_slice_d[I] (S, z, a, R, B) ∧ Rd_entry_d(B, H, F)⟫ using K
-  case total =>
+  obtainₛ (point) L, hL, read := ⟪a ∈ κ ↦ H ∈ U | ∃ B, Mh_slice_d[I] (S, z, a, R, B) ∧ Rd_entry_d(B, H, F)⟫ using K
+  case value =>
     intro a _
     obtain_dep ⟨B, hB⟩ := mh_slice_exists_l I hZF S z a R
     obtain_dep ⟨H, _, hBH⟩ := hF.2.1 B ((hP B).mpr (fun s hs => ((hB s).mp hs).1))
-    exact ⟨H, ⟨B, hB, hBH⟩⟩
-  case unique =>
-    intro a _ H J hH hJ
-    obtain_dep ⟨B, hB, hBH⟩ := hH
+    refine ⟨H, (hF.bound_l hBH).2, ⟨B, hB, hBH⟩, ?_⟩
+    intro J hJ
     obtain_dep ⟨C, hC, hCJ⟩ := hJ
     have eq := hC.unique_l I hZF.1 hB
     exact hF.2.2 B (hF.bound_l hBH).1 H (hF.bound_l hBH).2 J (hF.bound_l hCJ).2 hBH (eq ▸ hCJ)
-  case bound => exact fun a H _ hH => hH.elim fun _ hh => (hF.bound_l hh.2).2
   exact ⟨L, by balance [fn0_of_function_l] ,
     fun a H h => ((read a H).mp h).2⟩
 
@@ -250,16 +247,11 @@ theoremₛ mh_next_exists_l (hZF) ..
     (hκ hU normal hP hF z n) :
     ∃ G, Mh_next_d I κ U S P z n F G := by
   let K := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ G, hg, read := ⟪R ∈ P ↦ H ∈ U | Mh_fuse_d[I] (κ, U, S, z, n, F, R, H)⟫ using K
-  case total =>
+  obtainₛ (point) G, hg, read := ⟪R ∈ P ↦ H ∈ U | Mh_fuse_d[I] (κ, U, S, z, n, F, R, H)⟫ using K
+  case value =>
     intro R _
-    obtain_dep ⟨H, _, hh⟩ := mh_fuse_exists_l I hZF hκ hU normal hP hF z n R
-    exact ⟨H, hh⟩
-  case unique => exact fun R _ H J hh hj => hh.unique_l I hZF.1 hF hj
-  case bound =>
-    intro R H _ hh
-    obtain_dep ⟨J, hJU, hj⟩ := mh_fuse_exists_l I hZF hκ hU normal hP hF z n R
-    exact hj.unique_l I hZF.1 hF hh ▸ hJU
+    obtain_dep ⟨H, hJU, hh⟩ := mh_fuse_exists_l I hZF hκ hU normal hP hF z n R
+    exact ⟨H, hJU, hh, fun J hj => hh.unique_l I hZF.1 hF hj⟩
   exact ⟨G, by balance [fn0_of_function_l] , fun R H h => ((read R H).mp h).2⟩
 
 /-- 空定义域只有空图，故任一实际表都已齐化零元着色。 -/

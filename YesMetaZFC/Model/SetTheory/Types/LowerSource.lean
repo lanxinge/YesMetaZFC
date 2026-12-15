@@ -78,12 +78,11 @@ private theoremₛ tf_lower_type_values_l (C τ n A h δ t : (N).Domain) {ξ ν 
   have const (B' U' D' : (N).Domain) :
       Formula.satisfies (((ρ.push B').push U').push D') (tt_constants0_m (.bound 8) (.bound 2) (.bound 1)) ↔
       ∀ x, M.mem x U'.val ↔ M.mem x B'.val ∨ x = τ.val :=
-    (rt_model_delta_l ht ny (tt_constants0_delta_l ..) _).trans (tt_constants0_sat_l hZF.1 _ _ _ _)
+    by transferₛ via ht using [hZF.1] reading tt_constants0_sat_l
   have pools (B' U' D' : (N).Domain) (hu : M.mem U'.val C.val) :
       Formula.satisfies (((ρ.push B').push U').push D') (tt_pool0_m (.bound 10) (.bound 9) (.bound 7) (.bound 1) .newest) ↔
       Tt_pool_d Q ω n.val U'.val D'.val :=
-    (rt_model_delta_l ht ny (tt_pool0_delta_l ..) _).trans
-      (tt_pool0_rank_l hZF _ _ _ _ _ _ hω hC hξ hwC hn hu)
+    by transferₛ via ht reading tt_pool0_rank_l
   have query (B' U' D' p : (N).Domain) (hp : M.mem p.val D) :=
     tf_query_source_l hZF hω hY hωY ((((ρ.push B').push U').push D').push p)
       (.bound 11) (.bound 7) (.bound 10) (.bound 8) (.bound 6) (.bound 5) .newest rfl

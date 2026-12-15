@@ -20,8 +20,7 @@ theoremₛ bounded_exists_duality (body : SetOpenFormula (.set :: free)) :
   · intro h
     exact Classical.byContradiction (fun hn => h (fun input hm hb => hn ⟨input, hm, hb⟩))
   · intro h hn
-    obtain_dep ⟨input, hm, hb⟩ := h
-    balance [hn]
+    balance [hn] via [h]
 
 /-- 有界存在也覆盖任意内部自然数界；否定方向消费有界全称组合。 -/
 theoremₛ bounded_exists_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)

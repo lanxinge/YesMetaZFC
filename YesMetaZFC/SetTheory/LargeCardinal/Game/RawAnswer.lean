@@ -135,10 +135,7 @@ theoremₛ Tg_context_d.answer_raw_l {N R w η C}
   have state := (tg_issued_sat_l J ext θ).mp issued
   have labels : Fn0_d (M := N₀) (θ.bound 26).val w₀ (θ.bound 23).val := by
     rw [← same]
-    exact (fn0_sat_l hN.1 ..).mp
-      ((rt_model_delta_l fs.transitive nc (fn0_delta_l (.bound 0) (.bound 1) (.bound 2))
-        (⟨fun i => [θ.bound 26,θ.bound 0,θ.bound 23].get i,fun _ => θ.bound 0⟩ : Env P 3)).mp
-        ((fn0_sat_l ext ..).mpr state.labels))
+    transferₛ from state.labels via fs.transitive
   have rankχ := (rr_rank_native_l I nx hN χ ⟨V,common.right_rank.2.1⟩).mp common.right_rank
   have ordinalχ := v_ordinal_l (kp_pair_l hN) rankχ
   have rawOrdinal : Rr_truth_d I N R (KP.ord0_m .newest) (fun _ : Fin 1 => χ.val) :=

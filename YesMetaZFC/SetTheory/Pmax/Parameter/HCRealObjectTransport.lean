@@ -47,10 +47,9 @@ theoremₛ kc_index_in_source_l {ω θ K X a R d S l L J}
       Formula.satisfies η ψ ↔ ∃ f, M.mem f C ∧ ∃ g, M.mem g C ∧ Kc_columns_d ω L J f g := by
     have read_body (f g : (smdl_structure_l I (R := Q) sm.1.2.1).Domain) :
         Formula.satisfies ((η.push f).push g) body ↔ Kc_columns_d ω L J f.val g.val := by
-      have sat := (smem_delta_image_l I sm tr (kc_columns_delta_l ..) ((η.push f).push g)).trans
-        (kc_columns_sat_l Z.1 _ (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest)
-      change Formula.satisfies ((η.push f).push g) body ↔
-        Kc_columns_d (η.bound 0).val (η.bound 1).val (η.bound 2).val f.val g.val at sat
+      have sat : Formula.satisfies ((η.push f).push g) body ↔
+          Kc_columns_d (η.bound 0).val (η.bound 1).val (η.bound 2).val f.val g.val := by
+        transferₛ via sm using [Z.1]
       rw [values 0,values 1,values 2] at sat
       exact sat
     simp only [ψ,Formula.satisfies_exists_iff,read_body]
@@ -143,14 +142,14 @@ private theoremₛ kc_coding_model_l {X a R} (src : Smem_d I a X R) (tr : M.Tran
   let g := (ρ.bound 3).val
   have cover (T h x : N.Domain) : Formula.satisfies (((ρ.push T).push h).push x)
       (kc_cover_m (.bound 3) (.bound 2) (.bound 1) .newest) ↔ Kc_cover_d ω T.val h.val x.val :=
-    (smem_delta_image_l I src tr (kc_cover_delta_l ..) _).trans (kc_cover_sat_l Z.1 ..)
+    by transferₛ via src using [Z.1] reading kc_cover_sat_l
   have real (T h x b : N.Domain) : Formula.satisfies ((((ρ.push T).push h).push x).push b)
       (fn0_m (.bound 4) (.bound 4) .newest) ↔ Fn0_d ω ω b.val :=
-    (smem_delta_image_l I src tr (fn0_delta_l ..) _).trans (fn0_sat_l Z.1 ..)
+    by transferₛ via src using [Z.1]
   have iso (T h x b D F : N.Domain) : Formula.satisfies ((((((ρ.push T).push h).push x).push b).push D).push F)
       (kc_iso_m (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 2) (.bound 1) (.bound 5) .newest (.bound 3)) ↔
         Kc_iso_d ω z f g b.val D.val T.val F.val x.val :=
-    (smem_delta_image_l I src tr (kc_iso_delta_l ..) _).trans (kc_iso_sat_l Z.1 ..)
+    by transferₛ via src using [Z.1] reading kc_iso_sat_l
   simp only [kc_coding_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff,cover,real,iso,Kc_coding_d]
   constructor
@@ -196,14 +195,14 @@ theoremₛ kc_iso_cover_in_l {X a R ω z f g b D T F x}
     have delta : φ.IsDelta0 := kc_iso_delta_l ..
     have sat : Formula.satisfies (image_env_l Subtype.val ρ) φ ↔ Kc_iso_d ω z f g b D T F x :=
       kc_iso_sat_l Z.1 ..
-    exact (kc_iso_sat_l kX.1 ..).mp ((smem_delta_image_l I src tr delta ρ).mpr (sat.mpr cert))
+    transferₛ from cert via src
   obtain_dep ⟨h,hc⟩ := iso.cover_kp_l kX
   let ξ := ρ.push h
   let ψ := kc_cover_m (.bound (1 : Fin 10)) (.bound 7) .newest (.bound 9)
   have delta : ψ.IsDelta0 := kc_cover_delta_l ..
   have sat : Formula.satisfies (image_env_l Subtype.val ξ) ψ ↔ Kc_cover_d ω T h.val x :=
     kc_cover_sat_l Z.1 ..
-  exact ⟨h.val,h.property,sat.mp ((smem_delta_image_l I src tr delta ξ).mp ((kc_cover_sat_l kX.1 ..).mpr hc))⟩
+  exact ⟨h.val, h.property, by transferₛ from hc via src using [kX.1]⟩
 
 /-- 同一组固定坐标在真实迭代行同时服务于对象编码和背景合法码的坍塌。 -/
 theoremₛ kc_stage_objects_l {ω θ K d S X a R Y e U l j A B L J}

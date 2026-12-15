@@ -50,8 +50,7 @@ theoremₛ lr_nonanalytic_diagonal_l {ω B S} (ba : Baire_d I ω B) (tc : Tc_d B
       exact ⟨e p,(ef P (e p)).mpr ⟨p,hp,rfl⟩,(ed p i J).mp pi⟩⟩
   obtain_dep ⟨z,hz,zw⟩ := hw.1.1
   have zz x (hx : M.mem x (e z)) : False := by
-    obtain_dep ⟨a,ha,_⟩ := (ef z x).mp hx
-    balance [hz]
+    balance [hz] via [(ef z x).mp hx]
   have zw' : M.mem (e z) (e w) := (ef w (e z)).mpr ⟨z,zw,rfl⟩
   have bM (p : L.Domain) : L.mem p b ↔ M.mem (e p) B := by
     change M.mem p.val b.val ↔ _

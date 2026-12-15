@@ -392,6 +392,54 @@ end Formula
 end Project
 end Definitional
 namespace ZF
+/-- 把纸面关系在 A 上的限制做成模型内部的函数图。
+每个输入只需找一个落在目标集的值，其余候选由单值性识别。 -/
+private theorem graph_on_l {M : Structure.{u}} (hZF : M.Models SetTheory.ZF)
+    {C : Definitional.Project.OrderedPairConvention} (I : C.Interpretation M)
+    {n : Nat} {schema : Definitional.Project.BinarySchema n} {env : Env M n}
+    {A B : M.Domain} {R : M.Domain → M.Domain → Prop}
+    (hs : ∀ x y, schema.denote env x y ↔ R x y)
+    (ht : ∀ x, M.mem x A → ∃ y, M.mem y B ∧ R x y)
+    (hu : ∀ x, M.mem x A → ∀ y z, R x y → R x z → y = z) :
+    ∃ f, M.IsSetFunctionFromTo I f A B ∧ ∀ x y, M.PairMember I x y f ↔ M.mem x A ∧ R x y := by
+  have total (x) (hx : M.mem x A) : ∃ y, schema.denote env x y := by
+    obtain ⟨y, _, hy⟩ := ht x hx
+    exact ⟨y, (hs x y).mpr hy⟩
+  have target (x y) (hx : M.mem x A) (hy : schema.denote env x y) : M.mem y B := by
+    obtain ⟨z, hz, hr⟩ := ht x hx
+    rwa [hu x hx y z ((hs x y).mp hy) hr]
+  obtain ⟨f, hf, hp⟩ := exists_setFunctionFromTo_of_denote hZF I schema env total
+    (fun x hx y z hy hz => hu x hx y z ((hs x y).mp hy) ((hs x z).mp hz)) target
+  exact ⟨f, hf, fun x y => (hp x y).trans (and_congr_right fun _ => hs x y)⟩
+
+/-- 若关系本身已限定输入，就可直接用原关系刻画图的全部有序对。 -/
+private theorem graph_of_spec_l {M : Structure.{u}} (hZF : M.Models SetTheory.ZF)
+    {C : Definitional.Project.OrderedPairConvention} (I : C.Interpretation M)
+    {n : Nat} {schema : Definitional.Project.BinarySchema n} {env : Env M n}
+    {A B : M.Domain} {R : M.Domain → M.Domain → Prop}
+    (hs : ∀ x y, schema.denote env x y ↔ R x y)
+    (hd : ∀ x y, R x y → M.mem x A)
+    (ht : ∀ x, M.mem x A → ∃ y, M.mem y B ∧ R x y)
+    (hu : ∀ x y z, R x y → R x z → y = z) :
+    ∃ f, M.IsSetFunctionFromTo I f A B ∧ ∀ x y, M.PairMember I x y f ↔ R x y := by
+  obtain ⟨f, hf, hp⟩ := graph_on_l hZF I hs ht (fun x _ => hu x)
+  exact ⟨f, hf, fun x y => (hp x y).trans ⟨And.right, fun h => ⟨hd x y h, h⟩⟩⟩
+
+/-- 同域全函数对每个输入给出相同输出时，两张函数图相等。 -/
+private theorem eq_of_outputs_l {M : Structure.{u}} (h : Extensional M)
+    {C : Definitional.Project.OrderedPairConvention} {I : C.Interpretation M}
+    {A B D f g : M.Domain} (hf : M.IsSetFunctionFromTo I f A B) (hg : M.IsSetFunctionFromTo I g A D)
+    (agree : ∀ x y z, M.PairMember I x y f → M.PairMember I x z g → y = z) : f = g := by
+  apply Structure.IsSetRelation.eq_of_pairMember_iff h hf.1.1 hg.1.1
+  intro x y
+  constructor
+  · intro hy
+    obtain ⟨z, _, hz⟩ := hg.2.2 x (hf.input_mem_of_pairMember hy)
+    rwa [agree x y z hy hz]
+  · intro hy
+    obtain ⟨z, _, hz⟩ := hf.2.2 x (hg.input_mem_of_pairMember hy)
+    rwa [← agree x z y hz hy]
+
 /--
 非空定义域上的常值函数把目标集模型内部地单射到相应函数集。
 -/
@@ -401,37 +449,25 @@ theoremₛ exists_constantFunctionInjection
     {space source target : ℳ.Domain} (hSpace : ℳ.IsFunctionSpace 𝕀 space source target) (hSourceNonempty : ∃ argument, ℳ.mem argument source) :
     ∃ map,
       ℳ.IsSetInjectionFromTo 𝕀 map target space := by
-  rcases hSourceNonempty with
-    ⟨argument, hArgument⟩
-  let env : Env ℳ 2 := {
-    bound := Fin.cases source <| Fin.cases target Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  apply exists_setInjectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.constantFunctionValue 𝒞)
-      env
-  · intro input hInput
-    obtainₛ constant, hConstant, hPairs := ⟪source ↦ input⟫ using 𝕀 via hInput
-    exact ⟨constant, (Definitional.Project.Formula.denote_constantFunctionValue_iff
-        𝕀 hZF.1 env input constant).mpr
-          ⟨hConstant, hPairs⟩⟩
-  · intro input _ first second hFirst hSecond
-    rw [Definitional.Project.Formula.denote_constantFunctionValue_iff
-      𝕀 hZF.1] at hFirst hSecond
-    apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-      hFirst.1.1.1 hSecond.1.1.1
-    intro current value
-    rw [hFirst.2 current value, hSecond.2 current value]
-  · intro input output _ hOutput
-    rw [Definitional.Project.Formula.denote_constantFunctionValue_iff
-      𝕀 hZF.1] at hOutput
-    exact (hSpace output).mpr hOutput.1
-  · intro first second output _ _ hFirst hSecond
-    rw [Definitional.Project.Formula.denote_constantFunctionValue_iff
-      𝕀 hZF.1] at hFirst hSecond
-    have hPair :
-        ℳ.PairMember 𝕀 argument first output := (hFirst.2 argument first).mpr ⟨hArgument, rfl⟩
-    exact ((hSecond.2 argument first).mp hPair).2
+  obtain ⟨x, hx⟩ := hSourceNonempty
+  let e : Env ℳ 2 := ⟨Fin.cases source (Fin.cases target Fin.elim0), fun _ => source⟩
+  have spec := Definitional.Project.Formula.denote_constantFunctionValue_iff 𝕀 hZF.1 e
+  apply exists_setInjectionFromTo_of_denote hZF 𝕀
+    (Definitional.Project.BinarySchema.constantFunctionValue 𝒞) e
+  · intro a ha
+    obtainₛ f, hf, hp := ⟪source ↦ a⟫ using 𝕀 via ha
+    exact ⟨f, (spec a f).mpr ⟨hf, hp⟩⟩
+  · intro a _ f g hf hg
+    obtain ⟨F, hp⟩ := (spec a f).mp hf
+    obtain ⟨G, hq⟩ := (spec a g).mp hg
+    exact Structure.IsSetRelation.eq_of_pairMember_iff hZF.1 F.1.1 G.1.1
+      (fun t y => (hp t y).trans (hq t y).symm)
+  · intro a f _ hf
+    exact (hSpace f).mpr ((spec a f).mp hf).1
+  · intro a b f _ _ ha hb
+    have h := (((spec a f).mp ha).2 x a).mpr ⟨hx, rfl⟩
+    exact ((((spec b f).mp hb).2 x a).mp h).2
+
 /--
 对一个共同定义域的函数族，在固定坐标逐点求值得到模型内部函数。
 -/
@@ -450,51 +486,16 @@ theoremₛ exists_functionFamilyEvaluation
               ∃ function,
                 ℳ.PairMember 𝕀 row function family ∧
                   ℳ.PairMember 𝕀 input output function := by
-  let env : Env ℳ 2 := {
-    bound := Fin.cases family <| Fin.cases input Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases exists_setFunctionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.familyEvaluationValue 𝒞)
-      env (by
-        intro row hRow
-        rcases hFamily.2.2 row (hRowsSubset row hRow) with
-          ⟨function, hFunctionSpace, hFamilyPair⟩
-        have hFunction := (hSpace function).mp hFunctionSpace
-        rcases hFunction.2.2 input hInput with
-          ⟨output, _, hValuePair⟩
-        exact ⟨output, (Definitional.Project.Formula.denote_familyEvaluationValue_iff
-            𝕀 env row output).mpr
-              ⟨function, hFamilyPair, hValuePair⟩⟩) (by
-        intro row hRow first second hFirst hSecond
-        rw [Definitional.Project.Formula.denote_familyEvaluationValue_iff
-          𝕀] at hFirst hSecond
-        rcases hFirst with
-          ⟨firstFunction, hFirstFamily, hFirstValue⟩
-        rcases hSecond with
-          ⟨secondFunction, hSecondFamily, hSecondValue⟩
-        have hFunctionEq :=
-          hFamily.1.2 row firstFunction secondFunction
-            hFirstFamily hSecondFamily
-        subst secondFunction
-        have hFunctionSpace :=
-          hFamily.output_mem_of_pairMember hFirstFamily
-        exact (hSpace firstFunction).mp hFunctionSpace
-          |>.1.2 input first second hFirstValue hSecondValue) (by
-        intro row output hRow hValue
-        rw [Definitional.Project.Formula.denote_familyEvaluationValue_iff
-          𝕀] at hValue
-        rcases hValue with
-          ⟨function, hFamilyPair, hValuePair⟩
-        have hFunctionSpace :=
-          hFamily.output_mem_of_pairMember hFamilyPair
-        exact (hSpace function).mp hFunctionSpace
-          |>.output_mem_of_pairMember hValuePair) with
-    ⟨evaluation, hEvaluation, hPairs⟩
-  refine ⟨evaluation, hEvaluation, fun row output => ?_⟩
-  rw [hPairs row output,
-    Definitional.Project.Formula.denote_familyEvaluationValue_iff 𝕀]
-  rfl
+  let e : Env ℳ 2 := ⟨Fin.cases family (Fin.cases input Fin.elim0), fun _ => family⟩
+  apply graph_on_l hZF 𝕀 (Definitional.Project.Formula.denote_familyEvaluationValue_iff 𝕀 e)
+  · intro x hx
+    obtain ⟨f, hf, hxf⟩ := hFamily.2.2 x (hRowsSubset x hx)
+    obtain ⟨y, hy, hfy⟩ := ((hSpace f).mp hf).2.2 input hInput
+    exact ⟨y, hy, f, hxf, hfy⟩
+  · rintro x _ a b ⟨f, hf, ha⟩ ⟨g, hg, hb⟩
+    obtain rfl := hFamily.1.2 x f g hf hg
+    exact ((hSpace _).mp (hFamily.output_mem_of_pairMember hf)).1.2 input a b ha hb
+
 /--
 以函数集为值域的嵌套函数集，与笛卡尔积定义域上的平坦函数集等势。
 -/
@@ -507,317 +508,88 @@ theoremₛ equinumerous_nestedFunctionSpace
       ℳ.IsCartesianProduct 𝕀 product left right) (hTargetSpace :
       ℳ.IsFunctionSpace 𝕀 targetSpace product base) :
     ℳ.Equinumerous 𝕀 sourceSpace targetSpace := by
-  let env : Env ℳ 2 := {
-    bound := Fin.cases product <| Fin.cases base Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
+  let env : Env ℳ 2 := ⟨Fin.cases product (Fin.cases base Fin.elim0), fun _ => base⟩
+  have flat_spec := Definitional.Project.Formula.denote_uncurryFunctionValue_iff 𝕀 hZF.1 env
   refine_balance [exists_setBijectionFromTo_of_denote,
     Definitional.Project.BinarySchema.uncurryFunctionValue]
-  · intro input hInput
-    have hInputFunction := (hSourceSpace input).mp hInput
-    let inputEnv : Env ℳ 1 := {
-      bound := fun _ => input
-      free := fun _ => Classical.choice ℳ.nonempty
-    }
-    rcases exists_setFunctionFromTo_of_denote
-        hZF 𝕀 (Definitional.Project.BinarySchema.uncurriedFunctionValue 𝒞)
-        inputEnv (source := product) (target := base) (by
-          intro productValue hProductValue
-          rcases (hProduct productValue).mp hProductValue with
-            ⟨leftValue, hLeftValue,
-              rightValue, hRightValue, hCode⟩
-          rcases hInputFunction.2.2 rightValue hRightValue with
-            ⟨innerFunction, hInnerFunctionMem, hInputPair⟩
-          have hInnerFunction := (hInnerSpace innerFunction).mp hInnerFunctionMem
-          rcases hInnerFunction.2.2 leftValue hLeftValue with
-            ⟨output, _, hInnerPair⟩
-          exact ⟨output, (Definitional.Project.Formula.denote_uncurriedFunctionValue_iff
-              𝕀 inputEnv productValue output).mpr
-                ⟨leftValue, rightValue, innerFunction,
-                  hCode, hInputPair, hInnerPair⟩⟩) (by
-          intro productValue _ first second hFirst hSecond
-          rw [Definitional.Project.Formula.denote_uncurriedFunctionValue_iff 𝕀]
-            at hFirst hSecond
-          rcases hFirst with
-            ⟨firstLeft, firstRight, firstInner,
-              hFirstCode, hFirstOuter, hFirstInner⟩
-          rcases hSecond with
-            ⟨secondLeft, secondRight, secondInner,
-              hSecondCode, hSecondOuter, hSecondInner⟩
-          rcases 𝕀.injective hFirstCode hSecondCode with
-            ⟨hLeftEq, hRightEq⟩
-          subst secondLeft
-          subst secondRight
-          have hInnerEq :=
-            hInputFunction.1.2 firstRight firstInner secondInner
-              hFirstOuter hSecondOuter
-          subst secondInner
-          have hInnerFunctionMem :=
-            hInputFunction.output_mem_of_pairMember hFirstOuter
-          have hInnerFunction := (hInnerSpace firstInner).mp hInnerFunctionMem
-          balance [hInnerFunction.1.2]) (by
-          intro _ output _ hValue
-          rw [Definitional.Project.Formula.denote_uncurriedFunctionValue_iff 𝕀]
-            at hValue
-          rcases hValue with
-            ⟨_, _, innerFunction, _, hOuterPair, hInnerPair⟩
-          have hInnerFunctionMem :=
-            hInputFunction.output_mem_of_pairMember hOuterPair
-          exact (hInnerSpace innerFunction).mp hInnerFunctionMem
-            |>.output_mem_of_pairMember hInnerPair) with
-      ⟨output, hOutputFunction, hOutputPairs⟩
-    have hUncurrying :
-        ℳ.IsFunctionUncurrying 𝕀 input output product base := by
-      refine ⟨hOutputFunction, fun productValue value => ?_⟩
-      rw [hOutputPairs productValue value,
-        Definitional.Project.Formula.denote_uncurriedFunctionValue_iff 𝕀]
-      constructor
-      · exact fun h => h.2
-      · rintro ⟨leftValue, rightValue, innerFunction,
-          hCode, hOuterPair, hInnerPair⟩
-        have hRightValue :=
-          hInputFunction.input_mem_of_pairMember hOuterPair
-        have hInnerFunctionMem :=
-          hInputFunction.output_mem_of_pairMember hOuterPair
-        have hLeftValue := (hInnerSpace innerFunction).mp hInnerFunctionMem
-            |>.input_mem_of_pairMember hInnerPair
-        exact_pack ⟨(hProduct productValue).mpr
-            ⟨leftValue, hLeftValue,
-              rightValue, hRightValue, hCode⟩,
-          leftValue, rightValue, innerFunction,
-          hCode, hOuterPair, hInnerPair⟩
-    exact ⟨output, by
-      balance [Iff.mpr, Definitional.Project.Formula.denote_uncurryFunctionValue_iff, hZF.1]⟩
-  · intro input _ first second hFirst hSecond
-    rw [Definitional.Project.Formula.denote_uncurryFunctionValue_iff 𝕀 hZF.1]
-      at hFirst hSecond
-    apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-      hFirst.1.1.1 hSecond.1.1.1
-    intro productValue value
-    rw [hFirst.2 productValue value, hSecond.2 productValue value]
-  · intro _ output _ hValue
-    rw [Definitional.Project.Formula.denote_uncurryFunctionValue_iff 𝕀 hZF.1]
-      at hValue
-    exact (hTargetSpace output).mpr hValue.1
-  · intro first second output hFirstMem hSecondMem hFirst hSecond
-    rw [Definitional.Project.Formula.denote_uncurryFunctionValue_iff 𝕀 hZF.1]
-      at hFirst hSecond
-    have hFirstFunction := (hSourceSpace first).mp hFirstMem
-    have hSecondFunction := (hSourceSpace second).mp hSecondMem
-    apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-      hFirstFunction.1.1 hSecondFunction.1.1
-    intro rightValue innerFunction
+  · -- 在有序对 (x,y) 处先读外层的 y，再读内层的 x。
+    intro f hf
+    have F := (hSourceSpace f).mp hf
+    let e : Env ℳ 1 := ⟨fun _ => f, fun _ => f⟩
+    have flat : ∃ g, ℳ.IsFunctionUncurrying 𝕀 f g product base := by
+      apply graph_of_spec_l hZF 𝕀 (Definitional.Project.Formula.denote_uncurriedFunctionValue_iff 𝕀 e)
+      · rintro p _ ⟨x, y, u, hp, hy, hx⟩
+        have U := (hInnerSpace u).mp (F.output_mem_of_pairMember hy)
+        exact (hProduct p).mpr ⟨x, U.input_mem_of_pairMember hx, y, F.input_mem_of_pairMember hy, hp⟩
+      · intro p hp
+        obtain ⟨x, hx, y, hy, hxy⟩ := (hProduct p).mp hp
+        obtain ⟨u, hu, hfu⟩ := F.2.2 y hy
+        obtain ⟨z, hz, huz⟩ := ((hInnerSpace u).mp hu).2.2 x hx
+        exact ⟨z, hz, x, y, u, hxy, hfu, huz⟩
+      · rintro p a b ⟨x, y, u, hp, hu, ha⟩ ⟨x', y', v, hp', hv, hb⟩
+        obtain ⟨rfl, rfl⟩ := 𝕀.injective hp hp'
+        obtain rfl := F.1.2 _ _ _ hu hv
+        exact ((hInnerSpace _).mp (F.output_mem_of_pairMember hu)).1.2 _ _ _ ha hb
+    obtain ⟨g, hg⟩ := flat
+    exact ⟨g, (flat_spec f g).mpr hg⟩
+  · intro f _ u v hu hv
+    obtain ⟨U, hp⟩ := (flat_spec f u).mp hu
+    obtain ⟨V, hq⟩ := (flat_spec f v).mp hv
+    exact Structure.IsSetRelation.eq_of_pairMember_iff hZF.1 U.1.1 V.1.1
+      (fun p z => (hp p z).trans (hq p z).symm)
+  · intro f g _ hg
+    exact (hTargetSpace g).mpr ((flat_spec f g).mp hg).1
+  · -- 展平后相等，先逐个比较截面，再在截面内逐点比较。
+    intro u v w hu hv huw hvw
+    obtain ⟨W, h₁⟩ := (flat_spec u w).mp huw
+    have h₂ := ((flat_spec v w).mp hvw).2
+    have U := (hSourceSpace u).mp hu
+    have V := (hSourceSpace v).mp hv
+    apply eq_of_outputs_l hZF.1 U V
+    intro y f g hf hg
+    apply eq_of_outputs_l hZF.1
+      ((hInnerSpace f).mp (U.output_mem_of_pairMember hf))
+      ((hInnerSpace g).mp (V.output_mem_of_pairMember hg))
+    intro x a b ha hb
+    obtain ⟨p, hp⟩ := 𝕀.total x y
+    exact W.1.2 p a b
+      ((h₁ p a).mpr ⟨x, y, f, hp, hf, ha⟩) ((h₂ p b).mpr ⟨x, y, g, hp, hg, hb⟩)
+  · -- 反向把每个 y 的截面收成函数族。
+    intro g hg
+    have G := (hTargetSpace g).mp hg
+    let e : Env ℳ 3 := ⟨Fin.cases g (Fin.cases left (Fin.cases base Fin.elim0)), fun _ => g⟩
+    have section_at (y) (hy : ℳ.mem y right) : ∃ u, ℳ.IsFunctionSection 𝕀 u g left base y := by
+      let v : Env ℳ 2 := ⟨Fin.cases g (Fin.cases y Fin.elim0), fun _ => g⟩
+      apply graph_of_spec_l hZF 𝕀 (Definitional.Project.Formula.denote_functionSectionValue_iff 𝕀 v)
+      · rintro x _ ⟨p, hxy, hp⟩
+        obtain ⟨_, hx, _, _, hc⟩ := (hProduct p).mp (G.input_mem_of_pairMember hp)
+        rwa [(𝕀.injective hxy hc).1]
+      · intro x hx
+        obtain ⟨p, hp⟩ := 𝕀.total x y
+        obtain ⟨z, hz, hgz⟩ := G.2.2 p ((hProduct p).mpr ⟨x, hx, y, hy, hp⟩)
+        exact ⟨z, hz, p, hp, hgz⟩
+      · rintro x a b ⟨p, hp, ha⟩ ⟨q, hq, hb⟩
+        obtain rfl := 𝕀.unique hp hq
+        exact G.1.2 _ _ _ ha hb
+    obtain ⟨f, hf, pairs⟩ := graph_on_l hZF 𝕀 (A := right) (B := innerSpace)
+      (Definitional.Project.Formula.denote_functionSection_iff 𝕀 hZF.1 e)
+      (fun y hy => by
+        obtain ⟨u, hu⟩ := section_at y hy
+        exact ⟨u, (hInnerSpace u).mpr hu.1, hu⟩)
+      (fun _ _ _ _ hu hv => Structure.IsSetRelation.eq_of_pairMember_iff hZF.1 hu.1.1.1 hv.1.1.1
+        (fun x z => (hu.2 x z).trans (hv.2 x z).symm))
+    have get (y u) (h : ℳ.PairMember 𝕀 y u f) : ℳ.IsFunctionSection 𝕀 u g left base y :=
+      ((pairs y u).mp h).2
+    refine ⟨f, (hSourceSpace f).mpr hf, (flat_spec f g).mpr ⟨G, fun p z => ?_⟩⟩
     constructor
-    · intro hFirstPair
-      have hRightValue :=
-        hFirstFunction.input_mem_of_pairMember hFirstPair
-      rcases hSecondFunction.2.2 rightValue hRightValue with
-        ⟨secondInner, hSecondInnerMem, hSecondPair⟩
-      have hFirstInnerMem :=
-        hFirstFunction.output_mem_of_pairMember hFirstPair
-      have hFirstInner := (hInnerSpace innerFunction).mp hFirstInnerMem
-      have hSecondInner := (hInnerSpace secondInner).mp hSecondInnerMem
-      have hInnerEq : innerFunction = secondInner := by
-        apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-          hFirstInner.1.1 hSecondInner.1.1
-        intro leftValue value
-        constructor
-        · intro hFirstInnerPair
-          rcases 𝕀.total leftValue rightValue with
-            ⟨productValue, hProductCode⟩
-          have hOutputPair := (hFirst.2 productValue value).mpr
-              ⟨leftValue, rightValue, innerFunction,
-                hProductCode, hFirstPair, hFirstInnerPair⟩
-          rcases (hSecond.2 productValue value).mp hOutputPair with
-            ⟨selectedLeft, selectedRight, selectedInner,
-              hSelectedCode, hSelectedOuter, hSelectedInner⟩
-          rcases 𝕀.injective hProductCode hSelectedCode with
-            ⟨hLeftEq, hRightEq⟩
-          subst selectedLeft
-          subst selectedRight
-          have hSelectedInnerEq :=
-            hSecondFunction.1.2 rightValue selectedInner secondInner
-              hSelectedOuter hSecondPair
-          subst selectedInner
-          exact hSelectedInner
-        · intro hSecondInnerPair
-          rcases 𝕀.total leftValue rightValue with
-            ⟨productValue, hProductCode⟩
-          have hOutputPair := (hSecond.2 productValue value).mpr
-              ⟨leftValue, rightValue, secondInner,
-                hProductCode, hSecondPair, hSecondInnerPair⟩
-          rcases (hFirst.2 productValue value).mp hOutputPair with
-            ⟨selectedLeft, selectedRight, selectedInner,
-              hSelectedCode, hSelectedOuter, hSelectedInner⟩
-          rcases 𝕀.injective hProductCode hSelectedCode with
-            ⟨hLeftEq, hRightEq⟩
-          subst selectedLeft
-          subst selectedRight
-          have hSelectedInnerEq :=
-            hFirstFunction.1.2 rightValue selectedInner innerFunction
-              hSelectedOuter hFirstPair
-          subst selectedInner
-          exact hSelectedInner
-      simpa [hInnerEq] using hSecondPair
-    · intro hSecondPair
-      have hRightValue :=
-        hSecondFunction.input_mem_of_pairMember hSecondPair
-      rcases hFirstFunction.2.2 rightValue hRightValue with
-        ⟨firstInner, hFirstInnerMem, hFirstPair⟩
-      have hSecondInnerMem :=
-        hSecondFunction.output_mem_of_pairMember hSecondPair
-      have hFirstInner := (hInnerSpace firstInner).mp hFirstInnerMem
-      have hSecondInner := (hInnerSpace innerFunction).mp hSecondInnerMem
-      have hInnerEq : firstInner = innerFunction := by
-        apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-          hFirstInner.1.1 hSecondInner.1.1
-        intro leftValue value
-        constructor
-        · intro hFirstInnerPair
-          rcases 𝕀.total leftValue rightValue with
-            ⟨productValue, hProductCode⟩
-          have hOutputPair := (hFirst.2 productValue value).mpr
-              ⟨leftValue, rightValue, firstInner,
-                hProductCode, hFirstPair, hFirstInnerPair⟩
-          rcases (hSecond.2 productValue value).mp hOutputPair with
-            ⟨selectedLeft, selectedRight, selectedInner,
-              hSelectedCode, hSelectedOuter, hSelectedInner⟩
-          rcases 𝕀.injective hProductCode hSelectedCode with
-            ⟨hLeftEq, hRightEq⟩
-          subst selectedLeft
-          subst selectedRight
-          have hSelectedInnerEq :=
-            hSecondFunction.1.2 rightValue selectedInner innerFunction
-              hSelectedOuter hSecondPair
-          subst selectedInner
-          exact hSelectedInner
-        · intro hSecondInnerPair
-          rcases 𝕀.total leftValue rightValue with
-            ⟨productValue, hProductCode⟩
-          have hOutputPair := (hSecond.2 productValue value).mpr
-              ⟨leftValue, rightValue, innerFunction,
-                hProductCode, hSecondPair, hSecondInnerPair⟩
-          rcases (hFirst.2 productValue value).mp hOutputPair with
-            ⟨selectedLeft, selectedRight, selectedInner,
-              hSelectedCode, hSelectedOuter, hSelectedInner⟩
-          rcases 𝕀.injective hProductCode hSelectedCode with
-            ⟨hLeftEq, hRightEq⟩
-          subst selectedLeft
-          subst selectedRight
-          have hSelectedInnerEq :=
-            hFirstFunction.1.2 rightValue selectedInner firstInner
-              hSelectedOuter hFirstPair
-          subst selectedInner
-          exact hSelectedInner
-      simpa [hInnerEq] using hFirstPair
-  · intro output hOutput
-    have hOutputFunction := (hTargetSpace output).mp hOutput
-    let sectionEnv : Env ℳ 3 := {
-      bound := Fin.cases output <|
-        Fin.cases left <| Fin.cases base Fin.elim0
-      free := fun _ => Classical.choice ℳ.nonempty
-    }
-    rcases exists_setFunctionFromTo_of_denote
-        hZF 𝕀 (Definitional.Project.BinarySchema.functionSection 𝒞)
-        sectionEnv (source := right) (target := innerSpace) (by
-          intro rightValue hRightValue
-          let valueEnv : Env ℳ 2 := {
-            bound := Fin.cases output <|
-              Fin.cases rightValue Fin.elim0
-            free := fun _ => Classical.choice ℳ.nonempty
-          }
-          rcases exists_setFunctionFromTo_of_denote
-              hZF 𝕀 (Definitional.Project.BinarySchema.functionSectionValue 𝒞)
-              valueEnv (source := left) (target := base) (by
-                intro leftValue hLeftValue
-                rcases 𝕀.total leftValue rightValue with
-                  ⟨productValue, hCode⟩
-                have hProductValue := (hProduct productValue).mpr
-                  ⟨leftValue, hLeftValue,
-                    rightValue, hRightValue, hCode⟩
-                rcases hOutputFunction.2.2 productValue hProductValue with
-                  ⟨value, _, hOutputPair⟩
-                exact ⟨value, (Definitional.Project.Formula.denote_functionSectionValue_iff
-                    𝕀 valueEnv leftValue value).mpr
-                      ⟨productValue, hCode, hOutputPair⟩⟩) (by
-                intro leftValue _ firstValue secondValue hFirst hSecond
-                rw [Definitional.Project.Formula.denote_functionSectionValue_iff 𝕀]
-                  at hFirst hSecond
-                rcases hFirst with
-                  ⟨firstProduct, hFirstCode, hFirstPair⟩
-                rcases hSecond with
-                  ⟨secondProduct, hSecondCode, hSecondPair⟩
-                have hProductEq := 𝕀.unique hFirstCode hSecondCode
-                subst secondProduct
-                balance [hOutputFunction.1.2]) (by
-                intro _ value _ hValue
-                rw [Definitional.Project.Formula.denote_functionSectionValue_iff 𝕀]
-                  at hValue
-                rcases hValue with ⟨_, _, hPair⟩
-                balance [hOutputFunction.output_mem_of_pairMember]) with
-            ⟨sectionFunction, hSectionFunction, hSectionPairs⟩
-          have hSection :
-              ℳ.IsFunctionSection 𝕀
-                sectionFunction output left base rightValue := by
-            refine ⟨hSectionFunction, fun leftValue value => ?_⟩
-            rw [hSectionPairs leftValue value,
-              Definitional.Project.Formula.denote_functionSectionValue_iff 𝕀]
-            constructor
-            · exact fun h => h.2
-            · rintro ⟨productValue, hCode, hPair⟩
-              rcases (hProduct productValue).mp <|
-                  hOutputFunction.input_mem_of_pairMember hPair with
-                ⟨selectedLeft, hSelectedLeft,
-                  selectedRight, _, hSelectedCode⟩
-              have hLeftEq := (𝕀.injective hCode hSelectedCode).1
-              subst selectedLeft
-              exact ⟨hSelectedLeft, productValue, hCode, hPair⟩
-          exact ⟨sectionFunction, by
-            balance [Iff.mpr, Definitional.Project.Formula.denote_functionSection_iff, hZF.1]⟩) (by
-          intro rightValue _ firstSection secondSection hFirst hSecond
-          rw [Definitional.Project.Formula.denote_functionSection_iff 𝕀 hZF.1]
-            at hFirst hSecond
-          apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-            hFirst.1.1.1 hSecond.1.1.1
-          intro leftValue value
-          rw [hFirst.2 leftValue value, hSecond.2 leftValue value]) (by
-          intro _ sectionFunction _ hValue
-          rw [Definitional.Project.Formula.denote_functionSection_iff 𝕀 hZF.1]
-            at hValue
-          balance [Iff.mpr, hInnerSpace, hValue.1]) with
-      ⟨input, hInputFunction, hInputPairs⟩
-    have hInputMem := (hSourceSpace input).mpr hInputFunction
-    have hUncurrying :
-        ℳ.IsFunctionUncurrying 𝕀 input output product base := by
-      refine ⟨hOutputFunction, fun productValue value => ?_⟩
-      constructor
-      · intro hOutputPair
-        have hProductValue :=
-          hOutputFunction.input_mem_of_pairMember hOutputPair
-        rcases (hProduct productValue).mp hProductValue with
-          ⟨leftValue, hLeftValue,
-            rightValue, hRightValue, hCode⟩
-        rcases hInputFunction.2.2 rightValue hRightValue with
-          ⟨sectionFunction, hSectionMem, hInputPair⟩
-        have hSection := (hInnerSpace sectionFunction).mp hSectionMem
-        have hSectionDefinition := (hInputPairs rightValue sectionFunction).mp hInputPair |>.2
-        rw [Definitional.Project.Formula.denote_functionSection_iff 𝕀 hZF.1]
-          at hSectionDefinition
-        have hSectionPair := (hSectionDefinition.2 leftValue value).mpr
-            ⟨productValue, hCode, hOutputPair⟩
-        exact_pack ⟨leftValue, rightValue, sectionFunction,
-          hCode, hInputPair, hSectionPair⟩
-      · rintro ⟨leftValue, rightValue, sectionFunction,
-          hCode, hInputPair, hSectionPair⟩
-        have hSectionDefinition := (hInputPairs rightValue sectionFunction).mp hInputPair |>.2
-        rw [Definitional.Project.Formula.denote_functionSection_iff 𝕀 hZF.1]
-          at hSectionDefinition
-        rcases (hSectionDefinition.2 leftValue value).mp hSectionPair with
-          ⟨selectedProduct, hSelectedCode, hOutputPair⟩
-        have hProductEq := 𝕀.unique hCode hSelectedCode
-        simpa [hProductEq] using! hOutputPair
-    exact ⟨input, hInputMem, by
-      balance [Iff.mpr, Definitional.Project.Formula.denote_uncurryFunctionValue_iff, hZF.1]⟩
+    · intro hz
+      obtain ⟨x, _, y, hy, hp⟩ := (hProduct p).mp (G.input_mem_of_pairMember hz)
+      obtain ⟨u, _, hu⟩ := hf.2.2 y hy
+      exact ⟨x, y, u, hp, hu, ((get y u hu).2 x z).mpr ⟨p, hp, hz⟩⟩
+    · rintro ⟨x, y, u, hp, hu, hz⟩
+      obtain ⟨q, hq, hgz⟩ := ((get y u hu).2 x z).mp hz
+      rwa [𝕀.unique hp hq]
+
 /--
 取值于笛卡尔积的函数集与两个坐标函数集的笛卡尔积等势。
 -/
@@ -830,341 +602,110 @@ theoremₛ equinumerous_functionSpaceIntoProduct
       ℳ.IsFunctionSpace 𝕀 rightSpace source right) (hTargetProduct :
       ℳ.IsCartesianProduct 𝕀 targetProduct leftSpace rightSpace) (hProduct) :
     ℳ.Equinumerous 𝕀 sourceSpace targetProduct := by
-  let env : Env ℳ 3 := {
-    bound := Fin.cases source <|
-      Fin.cases left <| Fin.cases right Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
+  let env : Env ℳ 3 := ⟨Fin.cases source (Fin.cases left (Fin.cases right Fin.elim0)), fun _ => source⟩
+  have split := Definitional.Project.Formula.denote_splitFunctionCodomainValue_iff 𝕀 hZF.1 env
   refine_balance [exists_setBijectionFromTo_of_denote,
     Definitional.Project.BinarySchema.splitFunctionCodomainValue]
-  · intro input hInput
-    have hInputFunction := (hSourceSpace input).mp hInput
-    let inputEnv : Env ℳ 1 := {
-      bound := fun _ => input
-      free := fun _ => Classical.choice ℳ.nonempty
-    }
-    rcases exists_setFunctionFromTo_of_denote
-        hZF 𝕀 (Definitional.Project.BinarySchema.leftFunctionProjectionValue 𝒞)
-        inputEnv (source := source) (target := left) (by
-          intro argument hArgument
-          rcases hInputFunction.2.2 argument hArgument with
-            ⟨productValue, hProductValue, hInputPair⟩
-          rcases (hProduct productValue).mp hProductValue with
-            ⟨leftValue, _, rightValue, _, hCode⟩
-          exact ⟨leftValue, (Definitional.Project.Formula.denote_leftFunctionProjectionValue_iff
-              𝕀 inputEnv argument leftValue).mpr
-                ⟨productValue, rightValue, hInputPair, hCode⟩⟩) (by
-          intro argument _ first second hFirst hSecond
-          rw [Definitional.Project.Formula.denote_leftFunctionProjectionValue_iff 𝕀]
-            at hFirst hSecond
-          rcases hFirst with
-            ⟨firstProduct, firstRight, hFirstPair, hFirstCode⟩
-          rcases hSecond with
-            ⟨secondProduct, secondRight, hSecondPair, hSecondCode⟩
-          have hProductEq :=
-            hInputFunction.1.2 argument firstProduct secondProduct
-              hFirstPair hSecondPair
-          subst secondProduct
-          exact (𝕀.injective hFirstCode hSecondCode).1) (by
-          intro _ output _ hValue
-          rw [Definitional.Project.Formula.denote_leftFunctionProjectionValue_iff 𝕀]
-            at hValue
-          rcases hValue with ⟨productValue, _, hPair, hCode⟩
-          have hProductValue :=
-            hInputFunction.output_mem_of_pairMember hPair
-          rcases (hProduct productValue).mp hProductValue with
-            ⟨leftValue, hLeftValue, rightValue, _, hProductCode⟩
-          rcases 𝕀.injective hCode hProductCode with
-            ⟨hLeftEq, _⟩
-          simpa [hLeftEq] using hLeftValue) with
-      ⟨leftFunction, hLeftFunction, hLeftPairs⟩
-    rcases exists_setFunctionFromTo_of_denote
-        hZF 𝕀 (Definitional.Project.BinarySchema.rightFunctionProjectionValue 𝒞)
-        inputEnv (source := source) (target := right) (by
-          intro argument hArgument
-          rcases hInputFunction.2.2 argument hArgument with
-            ⟨productValue, hProductValue, hInputPair⟩
-          rcases (hProduct productValue).mp hProductValue with
-            ⟨leftValue, _, rightValue, _, hCode⟩
-          exact ⟨rightValue, (Definitional.Project.Formula.denote_rightFunctionProjectionValue_iff
-              𝕀 inputEnv argument rightValue).mpr
-                ⟨productValue, leftValue, hInputPair, hCode⟩⟩) (by
-          intro argument _ first second hFirst hSecond
-          rw [Definitional.Project.Formula.denote_rightFunctionProjectionValue_iff 𝕀]
-            at hFirst hSecond
-          rcases hFirst with
-            ⟨firstProduct, firstLeft, hFirstPair, hFirstCode⟩
-          rcases hSecond with
-            ⟨secondProduct, secondLeft, hSecondPair, hSecondCode⟩
-          have hProductEq :=
-            hInputFunction.1.2 argument firstProduct secondProduct
-              hFirstPair hSecondPair
-          subst secondProduct
-          exact (𝕀.injective hFirstCode hSecondCode).2) (by
-          intro _ output _ hValue
-          rw [Definitional.Project.Formula.denote_rightFunctionProjectionValue_iff 𝕀]
-            at hValue
-          rcases hValue with ⟨productValue, _, hPair, hCode⟩
-          have hProductValue :=
-            hInputFunction.output_mem_of_pairMember hPair
-          rcases (hProduct productValue).mp hProductValue with
-            ⟨leftValue, _, rightValue, hRightValue, hProductCode⟩
-          rcases 𝕀.injective hCode hProductCode with
-            ⟨_, hRightEq⟩
-          simpa [hRightEq] using hRightValue) with
-      ⟨rightFunction, hRightFunction, hRightPairs⟩
-    have hLeftProjection :
-        ℳ.IsLeftFunctionProjection 𝕀
-          leftFunction input source left := by
-      refine ⟨hLeftFunction, fun argument leftValue => ?_⟩
-      rw [hLeftPairs argument leftValue,
-        Definitional.Project.Formula.denote_leftFunctionProjectionValue_iff 𝕀]
-      constructor
-      · exact fun h => h.2
-      · rintro ⟨productValue, rightValue, hPair, hCode⟩
-        exact ⟨hInputFunction.input_mem_of_pairMember hPair,
-          productValue, rightValue, hPair, hCode⟩
-    have hRightProjection :
-        ℳ.IsRightFunctionProjection 𝕀
-          rightFunction input source right := by
-      refine ⟨hRightFunction, fun argument rightValue => ?_⟩
-      rw [hRightPairs argument rightValue,
-        Definitional.Project.Formula.denote_rightFunctionProjectionValue_iff 𝕀]
-      constructor
-      · exact fun h => h.2
-      · rintro ⟨productValue, leftValue, hPair, hCode⟩
-        exact ⟨hInputFunction.input_mem_of_pairMember hPair,
-          productValue, leftValue, hPair, hCode⟩
-    rcases 𝕀.total leftFunction rightFunction with
-      ⟨output, hOutputCode⟩
-    exact ⟨output, (Definitional.Project.Formula.denote_splitFunctionCodomainValue_iff
-        𝕀 hZF.1 env input output).mpr
-          ⟨leftFunction, rightFunction,
-            hLeftProjection, hRightProjection, hOutputCode⟩⟩
-  · intro input _ first second hFirst hSecond
-    rw [Definitional.Project.Formula.denote_splitFunctionCodomainValue_iff 𝕀 hZF.1]
-      at hFirst hSecond
-    rcases hFirst with
-      ⟨firstLeft, firstRight,
-        hFirstLeft, hFirstRight, hFirstCode⟩
-    rcases hSecond with
-      ⟨secondLeft, secondRight,
-        hSecondLeft, hSecondRight, hSecondCode⟩
-    have hLeftEq : firstLeft = secondLeft := by
-      apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-        hFirstLeft.1.1.1 hSecondLeft.1.1.1
-      intro argument value
-      rw [hFirstLeft.2 argument value, hSecondLeft.2 argument value]
-    have hRightEq : firstRight = secondRight := by
-      apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-        hFirstRight.1.1.1 hSecondRight.1.1.1
-      intro argument value
-      rw [hFirstRight.2 argument value, hSecondRight.2 argument value]
-    subst secondLeft
-    subst secondRight
-    balance [𝕀.unique]
-  · intro input output _ hValue
-    rw [Definitional.Project.Formula.denote_splitFunctionCodomainValue_iff 𝕀 hZF.1]
-      at hValue
-    rcases hValue with
-      ⟨leftFunction, rightFunction,
-        hLeftFunction, hRightFunction, hOutputCode⟩
-    exact (hTargetProduct output).mpr
-      ⟨leftFunction, (hLeftSpace leftFunction).mpr hLeftFunction.1,
-        rightFunction, (hRightSpace rightFunction).mpr hRightFunction.1,
-        hOutputCode⟩
-  · intro first second output hFirstMem hSecondMem hFirst hSecond
-    rw [Definitional.Project.Formula.denote_splitFunctionCodomainValue_iff 𝕀 hZF.1]
-      at hFirst hSecond
-    rcases hFirst with
-      ⟨firstLeft, firstRight,
-        hFirstLeft, hFirstRight, hFirstCode⟩
-    rcases hSecond with
-      ⟨secondLeft, secondRight,
-        hSecondLeft, hSecondRight, hSecondCode⟩
-    rcases 𝕀.injective hFirstCode hSecondCode with
-      ⟨hLeftEq, hRightEq⟩
-    subst secondLeft
-    subst secondRight
-    have hFirstFunction := (hSourceSpace first).mp hFirstMem
-    have hSecondFunction := (hSourceSpace second).mp hSecondMem
-    apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-      hFirstFunction.1.1 hSecondFunction.1.1
-    intro argument productValue
-    constructor
-    · intro hFirstPair
-      have hProductValue :=
-        hFirstFunction.output_mem_of_pairMember hFirstPair
-      rcases (hProduct productValue).mp hProductValue with
-        ⟨leftValue, hLeftValue,
-          rightValue, hRightValue, hProductCode⟩
-      rcases hSecondFunction.2.2 argument (hFirstFunction.input_mem_of_pairMember hFirstPair) with
-        ⟨secondProduct, hSecondProduct, hSecondPair⟩
-      rcases (hProduct secondProduct).mp hSecondProduct with
-        ⟨secondLeftValue, _, secondRightValue, _, hSecondCode⟩
-      have hFirstLeftPair := (hFirstLeft.2 argument leftValue).mpr
-          ⟨productValue, rightValue, hFirstPair, hProductCode⟩
-      have hSecondLeftPair := (hSecondLeft.2 argument secondLeftValue).mpr
-          ⟨secondProduct, secondRightValue, hSecondPair, hSecondCode⟩
-      have hLeftValueEq :=
-        hFirstLeft.1.1.2 argument leftValue secondLeftValue
-          hFirstLeftPair hSecondLeftPair
-      have hFirstRightPair := (hFirstRight.2 argument rightValue).mpr
-          ⟨productValue, leftValue, hFirstPair, hProductCode⟩
-      have hSecondRightPair := (hSecondRight.2 argument secondRightValue).mpr
-          ⟨secondProduct, secondLeftValue, hSecondPair, hSecondCode⟩
-      have hRightValueEq :=
-        hFirstRight.1.1.2 argument rightValue secondRightValue
-          hFirstRightPair hSecondRightPair
-      subst secondLeftValue
-      subst secondRightValue
-      have hProductEq := 𝕀.unique hProductCode hSecondCode
-      simpa [hProductEq] using hSecondPair
-    · intro hSecondPair
-      have hProductValue :=
-        hSecondFunction.output_mem_of_pairMember hSecondPair
-      rcases (hProduct productValue).mp hProductValue with
-        ⟨leftValue, hLeftValue,
-          rightValue, hRightValue, hProductCode⟩
-      rcases hFirstFunction.2.2 argument (hSecondFunction.input_mem_of_pairMember hSecondPair) with
-        ⟨firstProduct, hFirstProduct, hFirstPair⟩
-      rcases (hProduct firstProduct).mp hFirstProduct with
-        ⟨firstLeftValue, _, firstRightValue, _, hFirstCode⟩
-      have hSecondLeftPair := (hSecondLeft.2 argument leftValue).mpr
-          ⟨productValue, rightValue, hSecondPair, hProductCode⟩
-      have hFirstLeftPair := (hFirstLeft.2 argument firstLeftValue).mpr
-          ⟨firstProduct, firstRightValue, hFirstPair, hFirstCode⟩
-      have hLeftValueEq :=
-        hFirstLeft.1.1.2 argument firstLeftValue leftValue
-          hFirstLeftPair hSecondLeftPair
-      have hSecondRightPair := (hSecondRight.2 argument rightValue).mpr
-          ⟨productValue, leftValue, hSecondPair, hProductCode⟩
-      have hFirstRightPair := (hFirstRight.2 argument firstRightValue).mpr
-          ⟨firstProduct, firstLeftValue, hFirstPair, hFirstCode⟩
-      have hRightValueEq :=
-        hFirstRight.1.1.2 argument firstRightValue rightValue
-          hFirstRightPair hSecondRightPair
-      subst firstLeftValue
-      subst firstRightValue
-      have hProductEq := 𝕀.unique hFirstCode hProductCode
-      simpa [hProductEq] using hFirstPair
-  · intro output hOutput
-    rcases (hTargetProduct output).mp hOutput with
-      ⟨leftFunction, hLeftFunctionMem,
-        rightFunction, hRightFunctionMem, hOutputCode⟩
-    have hLeftFunction := (hLeftSpace leftFunction).mp hLeftFunctionMem
-    have hRightFunction := (hRightSpace rightFunction).mp hRightFunctionMem
-    let inputEnv : Env ℳ 2 := {
-      bound := Fin.cases leftFunction <|
-        Fin.cases rightFunction Fin.elim0
-      free := fun _ => Classical.choice ℳ.nonempty
-    }
-    rcases exists_setFunctionFromTo_of_denote
-        hZF 𝕀 (Definitional.Project.BinarySchema.combineFunctionCoordinatesValue 𝒞)
-        inputEnv (source := source) (target := product) (by
-          intro argument hArgument
-          rcases hLeftFunction.2.2 argument hArgument with
-            ⟨leftValue, _, hLeftPair⟩
-          rcases hRightFunction.2.2 argument hArgument with
-            ⟨rightValue, _, hRightPair⟩
-          rcases 𝕀.total leftValue rightValue with
-            ⟨productValue, hCode⟩
-          exact ⟨productValue, (Definitional.Project.Formula.denote_combineFunctionCoordinatesValue_iff
-              𝕀 inputEnv argument productValue).mpr
-                ⟨leftValue, rightValue,
-                  hLeftPair, hRightPair, hCode⟩⟩) (by
-          intro argument _ firstProduct secondProduct hFirst hSecond
-          rw [Definitional.Project.Formula.denote_combineFunctionCoordinatesValue_iff 𝕀]
-            at hFirst hSecond
-          rcases hFirst with
-            ⟨firstLeft, firstRight,
-              hFirstLeft, hFirstRight, hFirstCode⟩
-          rcases hSecond with
-            ⟨secondLeft, secondRight,
-              hSecondLeft, hSecondRight, hSecondCode⟩
-          have hLeftEq :=
-            hLeftFunction.1.2 argument firstLeft secondLeft
-              hFirstLeft hSecondLeft
-          have hRightEq :=
-            hRightFunction.1.2 argument firstRight secondRight
-              hFirstRight hSecondRight
-          subst secondLeft
-          subst secondRight
-          balance [𝕀.unique]) (by
-          intro _ productValue _ hValue
-          rw [Definitional.Project.Formula.denote_combineFunctionCoordinatesValue_iff 𝕀]
-            at hValue
-          rcases hValue with
-            ⟨leftValue, rightValue,
-              hLeftPair, hRightPair, hCode⟩
-          exact (hProduct productValue).mpr
-            ⟨leftValue,
-              hLeftFunction.output_mem_of_pairMember hLeftPair,
-              rightValue,
-              hRightFunction.output_mem_of_pairMember hRightPair,
-              hCode⟩) with
-      ⟨input, hInputFunction, hInputPairs⟩
-    have hInputMem := (hSourceSpace input).mpr hInputFunction
-    have hLeftProjection :
-        ℳ.IsLeftFunctionProjection 𝕀
-          leftFunction input source left := by
-      refine ⟨hLeftFunction, fun argument leftValue => ?_⟩
-      constructor
-      · intro hLeftPair
-        have hArgument :=
-          hLeftFunction.input_mem_of_pairMember hLeftPair
-        rcases hRightFunction.2.2 argument hArgument with
-          ⟨rightValue, _, hRightPair⟩
-        rcases 𝕀.total leftValue rightValue with
-          ⟨productValue, hCode⟩
-        have hInputPair := (hInputPairs argument productValue).mpr
-          ⟨hArgument, (Definitional.Project.Formula.denote_combineFunctionCoordinatesValue_iff
-              𝕀 inputEnv argument productValue).mpr
-                ⟨leftValue, rightValue,
-                  hLeftPair, hRightPair, hCode⟩⟩
-        exact ⟨productValue, rightValue, hInputPair, hCode⟩
-      · rintro ⟨productValue, rightValue, hInputPair, hCode⟩
-        rcases (hInputPairs argument productValue).mp hInputPair with
-          ⟨_, hValue⟩
-        rw [Definitional.Project.Formula.denote_combineFunctionCoordinatesValue_iff 𝕀]
-          at hValue
-        rcases hValue with
-          ⟨selectedLeft, selectedRight,
-            hSelectedLeft, _, hSelectedCode⟩
-        have hLeftEq := (𝕀.injective hCode hSelectedCode).1
-        simpa [hLeftEq] using! hSelectedLeft
-    have hRightProjection :
-        ℳ.IsRightFunctionProjection 𝕀
-          rightFunction input source right := by
-      refine ⟨hRightFunction, fun argument rightValue => ?_⟩
-      constructor
-      · intro hRightPair
-        have hArgument :=
-          hRightFunction.input_mem_of_pairMember hRightPair
-        rcases hLeftFunction.2.2 argument hArgument with
-          ⟨leftValue, _, hLeftPair⟩
-        rcases 𝕀.total leftValue rightValue with
-          ⟨productValue, hCode⟩
-        have hInputPair := (hInputPairs argument productValue).mpr
-          ⟨hArgument, (Definitional.Project.Formula.denote_combineFunctionCoordinatesValue_iff
-              𝕀 inputEnv argument productValue).mpr
-                ⟨leftValue, rightValue,
-                  hLeftPair, hRightPair, hCode⟩⟩
-        exact ⟨productValue, leftValue, hInputPair, hCode⟩
-      · rintro ⟨productValue, leftValue, hInputPair, hCode⟩
-        rcases (hInputPairs argument productValue).mp hInputPair with
-          ⟨_, hValue⟩
-        rw [Definitional.Project.Formula.denote_combineFunctionCoordinatesValue_iff 𝕀]
-          at hValue
-        rcases hValue with
-          ⟨selectedLeft, selectedRight,
-            _, hSelectedRight, hSelectedCode⟩
-        have hRightEq := (𝕀.injective hCode hSelectedCode).2
-        simpa [hRightEq] using! hSelectedRight
-    exact ⟨input, hInputMem, (Definitional.Project.Formula.denote_splitFunctionCodomainValue_iff
-        𝕀 hZF.1 env input output).mpr
-          ⟨leftFunction, rightFunction,
-            hLeftProjection, hRightProjection, hOutputCode⟩⟩
+  · -- 两个坐标从同一个有序对中读出。
+    intro f hf
+    have F := (hSourceSpace f).mp hf
+    let e : Env ℳ 1 := ⟨fun _ => f, fun _ => f⟩
+    have coords (x) (hx : ℳ.mem x source) :
+        ∃ p a b, ℳ.PairMember 𝕀 x p f ∧ ℳ.mem a left ∧ ℳ.mem b right ∧ 𝕀.Codes p a b := by
+      obtain ⟨p, hp, hfp⟩ := F.2.2 x hx
+      obtain ⟨a, ha, b, hb, hab⟩ := (hProduct p).mp hp
+      exact ⟨p, a, b, hfp, ha, hb, hab⟩
+    have fst : ∃ l, ℳ.IsLeftFunctionProjection 𝕀 l f source left := by
+      apply graph_of_spec_l hZF 𝕀 (Definitional.Project.Formula.denote_leftFunctionProjectionValue_iff 𝕀 e)
+      · rintro _ _ ⟨_, _, hp, _⟩
+        exact F.input_mem_of_pairMember hp
+      · intro x hx
+        obtain ⟨p, a, b, hp, ha, _, hab⟩ := coords x hx
+        exact ⟨a, ha, p, b, hp, hab⟩
+      · rintro x _ _ ⟨p, _, hp, hu⟩ ⟨q, _, hq, hv⟩
+        obtain rfl := F.1.2 x p q hp hq
+        exact (𝕀.injective hu hv).1
+    have snd : ∃ r, ℳ.IsRightFunctionProjection 𝕀 r f source right := by
+      apply graph_of_spec_l hZF 𝕀 (Definitional.Project.Formula.denote_rightFunctionProjectionValue_iff 𝕀 e)
+      · rintro _ _ ⟨_, _, hp, _⟩
+        exact F.input_mem_of_pairMember hp
+      · intro x hx
+        obtain ⟨p, a, b, hp, _, hb, hab⟩ := coords x hx
+        exact ⟨b, hb, p, a, hp, hab⟩
+      · rintro x _ _ ⟨p, _, hp, hu⟩ ⟨q, _, hq, hv⟩
+        obtain rfl := F.1.2 x p q hp hq
+        exact (𝕀.injective hu hv).2
+    obtain ⟨l, hl⟩ := fst
+    obtain ⟨r, hr⟩ := snd
+    obtain ⟨z, hz⟩ := 𝕀.total l r
+    exact ⟨z, (split f z).mpr ⟨l, r, hl, hr, hz⟩⟩
+  · intro f _ p q hp hq
+    obtain ⟨l, r, hl, hr, hc⟩ := (split f p).mp hp
+    obtain ⟨l', r', hl', hr', hc'⟩ := (split f q).mp hq
+    obtain rfl := Structure.IsSetRelation.eq_of_pairMember_iff hZF.1 hl.1.1.1 hl'.1.1.1
+      (fun x a => (hl.2 x a).trans (hl'.2 x a).symm)
+    obtain rfl := Structure.IsSetRelation.eq_of_pairMember_iff hZF.1 hr.1.1.1 hr'.1.1.1
+      (fun x b => (hr.2 x b).trans (hr'.2 x b).symm)
+    exact 𝕀.unique hc hc'
+  · intro f z _ hz
+    obtain ⟨l, r, hl, hr, hc⟩ := (split f z).mp hz
+    exact (hTargetProduct z).mpr ⟨l, (hLeftSpace l).mpr hl.1, r, (hRightSpace r).mpr hr.1, hc⟩
+  · -- 两个函数的投影相同，则每一点的左右坐标分别相同。
+    intro f g z hf hg hfz hgz
+    obtain ⟨l, r, hl, hr, hc⟩ := (split f z).mp hfz
+    obtain ⟨_, _, hl', hr', hc'⟩ := (split g z).mp hgz
+    obtain ⟨rfl, rfl⟩ := 𝕀.injective hc hc'
+    have F := (hSourceSpace f).mp hf
+    have G := (hSourceSpace g).mp hg
+    apply eq_of_outputs_l hZF.1 F G
+    intro x p q hp hq
+    obtain ⟨a, _, b, _, hab⟩ := (hProduct p).mp (F.output_mem_of_pairMember hp)
+    obtain ⟨c, _, d, _, hcd⟩ := (hProduct q).mp (G.output_mem_of_pairMember hq)
+    have hac := hl.1.1.2 x a c
+      ((hl.2 x a).mpr ⟨p, b, hp, hab⟩) ((hl'.2 x c).mpr ⟨q, d, hq, hcd⟩)
+    subst c
+    obtain rfl := hr.1.1.2 x b d
+      ((hr.2 x b).mpr ⟨p, a, hp, hab⟩) ((hr'.2 x d).mpr ⟨q, a, hq, hcd⟩)
+    exact 𝕀.unique hab hcd
+  · -- 反向逐点配对。单值性只需检查两个坐标。
+    intro z hz
+    obtain ⟨l, hl, r, hr, hc⟩ := (hTargetProduct z).mp hz
+    have L := (hLeftSpace l).mp hl
+    have R := (hRightSpace r).mp hr
+    let e : Env ℳ 2 := ⟨Fin.cases l (Fin.cases r Fin.elim0), fun _ => l⟩
+    obtain ⟨f, F, pairs⟩ := graph_of_spec_l hZF 𝕀 (A := source) (B := product)
+      (Definitional.Project.Formula.denote_combineFunctionCoordinatesValue_iff 𝕀 e)
+      (fun _ _ ⟨_, _, ha, _, _⟩ => L.input_mem_of_pairMember ha)
+      (fun x hx => by
+        obtain ⟨a, ha, hxa⟩ := L.2.2 x hx
+        obtain ⟨b, hb, hxb⟩ := R.2.2 x hx
+        obtain ⟨p, hp⟩ := 𝕀.total a b
+        exact ⟨p, (hProduct p).mpr ⟨a, ha, b, hb, hp⟩, a, b, hxa, hxb, hp⟩)
+      (fun x _ _ ⟨a, b, ha, hb, hp⟩ ⟨c, d, hc, hd, hq⟩ => by
+        obtain rfl := L.1.2 x a c ha hc
+        obtain rfl := R.1.2 x b d hb hd
+        exact 𝕀.unique hp hq)
+    refine ⟨f, (hSourceSpace f).mpr F, (split f z).mpr
+      ⟨l, r, ⟨L, fun x a => ?_⟩, ⟨R, fun x b => ?_⟩, hc⟩⟩
+    · constructor
+      · intro ha
+        obtain ⟨b, _, hb⟩ := R.2.2 x (L.input_mem_of_pairMember ha)
+        obtain ⟨p, hp⟩ := 𝕀.total a b
+        exact ⟨p, b, (pairs x p).mpr ⟨a, b, ha, hb, hp⟩, hp⟩
+      · rintro ⟨p, b, h, hp⟩
+        obtain ⟨_, _, ha, _, hp'⟩ := (pairs x p).mp h
+        rw [(𝕀.injective hp hp').1]
+        exact ha
+    · constructor
+      · intro hb
+        obtain ⟨a, _, ha⟩ := L.2.2 x (R.input_mem_of_pairMember hb)
+        obtain ⟨p, hp⟩ := 𝕀.total a b
+        exact ⟨p, a, (pairs x p).mpr ⟨a, b, ha, hb, hp⟩, hp⟩
+      · rintro ⟨p, a, h, hp⟩
+        obtain ⟨_, _, _, hb, hp'⟩ := (pairs x p).mp h
+        rw [(𝕀.injective hp hp').2]
+        exact hb
+
 /--
 不交并上的函数集与两个分量函数集的笛卡尔积等势。
 -/
@@ -1178,149 +719,60 @@ theoremₛ equinumerous_functionSpaceOverUnion
       ℳ.IsUnionOfTwo source left right) (hDisjoint :
       ℳ.IsDisjoint left right) :
     ℳ.Equinumerous 𝕀 sourceSpace targetProduct := by
-  let env : Env ℳ 2 := {
-    bound := Fin.cases left <| Fin.cases right Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
+  let env : Env ℳ 2 := ⟨Fin.cases left (Fin.cases right Fin.elim0), fun _ => left⟩
+  have split := Definitional.Project.Formula.denote_splitFunctionDomainValue_iff 𝕀 env
   refine_balance [exists_setBijectionFromTo_of_denote,
     Definitional.Project.BinarySchema.splitFunctionDomainValue]
-  · intro input hInput
-    have hInputFunction := (hSourceSpace input).mp hInput
-    obtainₛ leftFunction, hLeftRestriction := ⟪input ↾ left⟫ using 𝕀
-    obtainₛ rightFunction, hRightRestriction := ⟪input ↾ right⟫ using 𝕀
-    rcases 𝕀.total leftFunction rightFunction with
-      ⟨output, hOutputCode⟩
-    exact ⟨output, (Definitional.Project.Formula.denote_splitFunctionDomainValue_iff
-        𝕀 env input output).mpr
-          ⟨leftFunction, rightFunction,
-            hLeftRestriction, hRightRestriction, hOutputCode⟩⟩
-  · intro input _ first second hFirst hSecond
-    rw [Definitional.Project.Formula.denote_splitFunctionDomainValue_iff 𝕀]
-      at hFirst hSecond
-    rcases hFirst with
-      ⟨firstLeft, firstRight,
-        hFirstLeft, hFirstRight, hFirstCode⟩
-    rcases hSecond with
-      ⟨secondLeft, secondRight,
-        hSecondLeft, hSecondRight, hSecondCode⟩
-    have hLeftEq :=
-      hFirstLeft.eq hZF.1 hSecondLeft
-    have hRightEq :=
-      hFirstRight.eq hZF.1 hSecondRight
-    subst secondLeft
-    subst secondRight
-    balance [𝕀.unique]
-  · intro input output hInput hValue
-    rw [Definitional.Project.Formula.denote_splitFunctionDomainValue_iff 𝕀]
-      at hValue
-    rcases hValue with
-      ⟨leftFunction, rightFunction,
-        hLeftRestriction, hRightRestriction, hOutputCode⟩
-    have hInputFunction := (hSourceSpace input).mp hInput
-    have hLeftFunction :=
-      hLeftRestriction.isSetFunctionFromTo hInputFunction <|
-        fun value hValue =>
-          (hSourceUnion value).mpr <| Or.inl hValue
-    have hRightFunction :=
-      hRightRestriction.isSetFunctionFromTo hInputFunction <|
-        fun value hValue =>
-          (hSourceUnion value).mpr <| Or.inr hValue
-    exact (hTargetProduct output).mpr
-      ⟨leftFunction, by balance [Iff.mpr, hLeftSpace] ,
-        rightFunction, by balance [Iff.mpr, hRightSpace] ,
-        hOutputCode⟩
-  · intro first second output hFirstMem hSecondMem hFirst hSecond
-    rw [Definitional.Project.Formula.denote_splitFunctionDomainValue_iff 𝕀]
-      at hFirst hSecond
-    rcases hFirst with
-      ⟨firstLeft, firstRight,
-        hFirstLeft, hFirstRight, hFirstCode⟩
-    rcases hSecond with
-      ⟨secondLeft, secondRight,
-        hSecondLeft, hSecondRight, hSecondCode⟩
-    rcases 𝕀.injective hFirstCode hSecondCode with
-      ⟨hLeftEq, hRightEq⟩
-    subst secondLeft
-    subst secondRight
-    have hFirstFunction := (hSourceSpace first).mp hFirstMem
-    have hSecondFunction := (hSourceSpace second).mp hSecondMem
-    apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-      hFirstFunction.1.1 hSecondFunction.1.1
-    intro input value
-    constructor
-    · intro hFirstPair
-      have hInput := hFirstFunction.input_mem_of_pairMember hFirstPair
-      rcases (hSourceUnion input).mp hInput with
-        hInputLeft | hInputRight
-      · have hRestricted := (hFirstLeft.2 input value).mpr ⟨hInputLeft, hFirstPair⟩
-        exact (hSecondLeft.2 input value).mp hRestricted |>.2
-      · have hRestricted := (hFirstRight.2 input value).mpr ⟨hInputRight, hFirstPair⟩
-        exact (hSecondRight.2 input value).mp hRestricted |>.2
-    · intro hSecondPair
-      have hInput := hSecondFunction.input_mem_of_pairMember hSecondPair
-      rcases (hSourceUnion input).mp hInput with
-        hInputLeft | hInputRight
-      · have hRestricted := (hSecondLeft.2 input value).mpr ⟨hInputLeft, hSecondPair⟩
-        exact (hFirstLeft.2 input value).mp hRestricted |>.2
-      · have hRestricted := (hSecondRight.2 input value).mpr ⟨hInputRight, hSecondPair⟩
-        exact (hFirstRight.2 input value).mp hRestricted |>.2
-  · intro output hOutput
-    rcases (hTargetProduct output).mp hOutput with
-      ⟨leftFunction, hLeftFunctionMem,
-        rightFunction, hRightFunctionMem, hOutputCode⟩
-    have hLeftFunction := (hLeftSpace leftFunction).mp hLeftFunctionMem
-    have hRightFunction := (hRightSpace rightFunction).mp hRightFunctionMem
-    obtainₛ input, hInputUnion := ⟪leftFunction ∪ rightFunction⟫
-    have hInputFunction :=
-      hInputUnion.functionFromTo_of_disjoint
-        hSourceUnion hDisjoint hLeftFunction hRightFunction
-    have hInputMem := (hSourceSpace input).mpr hInputFunction
-    have hUnionPairs (argument value : ℳ.Domain) :
-        ℳ.PairMember 𝕀 argument value input ↔
-          ℳ.PairMember 𝕀 argument value leftFunction ∨
-            ℳ.PairMember 𝕀 argument value rightFunction := by
-      constructor
-      · rintro ⟨pair, hCode, hPair⟩
-        rcases (hInputUnion pair).mp hPair with
-          hPairLeft | hPairRight
-        · exact Or.inl ⟨pair, hCode, hPairLeft⟩
-        · exact Or.inr ⟨pair, hCode, hPairRight⟩
-      · intro hPair
-        rcases hPair with hPairLeft | hPairRight
-        · rcases hPairLeft with ⟨pair, hCode, hPair⟩
-          exact ⟨pair, hCode, (hInputUnion pair).mpr <| Or.inl hPair⟩
-        · rcases hPairRight with ⟨pair, hCode, hPair⟩
-          exact ⟨pair, hCode, (hInputUnion pair).mpr <| Or.inr hPair⟩
-    have hLeftRestriction :
-        ℳ.IsRestrictionOf 𝕀 leftFunction input left := by
-      refine ⟨hLeftFunction.1.1, fun argument value => ?_⟩
-      constructor
-      · intro hPair
-        exact ⟨hLeftFunction.input_mem_of_pairMember hPair, (hUnionPairs argument value).mpr <| Or.inl hPair⟩
-      · rintro ⟨hArgument, hPair⟩
-        rcases (hUnionPairs argument value).mp hPair with
-          hPairLeft | hPairRight
-        · exact hPairLeft
-        · exact False.elim <| hDisjoint argument
-            ⟨hArgument,
-              hRightFunction.input_mem_of_pairMember hPairRight⟩
-    have hRightRestriction :
-        ℳ.IsRestrictionOf 𝕀 rightFunction input right := by
-      refine ⟨hRightFunction.1.1, fun argument value => ?_⟩
-      constructor
-      · intro hPair
-        exact ⟨hRightFunction.input_mem_of_pairMember hPair, (hUnionPairs argument value).mpr <| Or.inr hPair⟩
-      · rintro ⟨hArgument, hPair⟩
-        rcases (hUnionPairs argument value).mp hPair with
-          hPairLeft | hPairRight
-        · exact False.elim <| hDisjoint argument
-            ⟨hLeftFunction.input_mem_of_pairMember hPairLeft,
-              hArgument⟩
-        · exact hPairRight
-    exact ⟨input, hInputMem, (Definitional.Project.Formula.denote_splitFunctionDomainValue_iff
-        𝕀 env input output).mpr
-          ⟨leftFunction, rightFunction,
-            hLeftRestriction, hRightRestriction, hOutputCode⟩⟩
+  · intro f hf
+    have F := (hSourceSpace f).mp hf
+    obtainₛ l, hl := ⟪f ↾ left⟫ using 𝕀
+    obtainₛ r, hr := ⟪f ↾ right⟫ using 𝕀
+    obtain ⟨z, hz⟩ := 𝕀.total l r
+    exact ⟨z, (split f z).mpr ⟨l, r, hl, hr, hz⟩⟩
+  · intro f _ p q hp hq
+    obtain ⟨l, r, hl, hr, hc⟩ := (split f p).mp hp
+    obtain ⟨_, _, hl', hr', hc'⟩ := (split f q).mp hq
+    obtain rfl := hl.eq hZF.1 hl'
+    obtain rfl := hr.eq hZF.1 hr'
+    exact 𝕀.unique hc hc'
+  · intro f z hf hz
+    obtain ⟨l, r, hl, hr, hc⟩ := (split f z).mp hz
+    have F := (hSourceSpace f).mp hf
+    have L := hl.isSetFunctionFromTo F (fun x hx => (hSourceUnion x).mpr (.inl hx))
+    have R := hr.isSetFunctionFromTo F (fun x hx => (hSourceUnion x).mpr (.inr hx))
+    exact (hTargetProduct z).mpr ⟨l, (hLeftSpace l).mpr L, r, (hRightSpace r).mpr R, hc⟩
+  · -- 两块覆盖源集，限制相同就足以逐点比较。
+    intro f g z hf hg hfz hgz
+    obtain ⟨l, r, hl, hr, hc⟩ := (split f z).mp hfz
+    obtain ⟨_, _, hl', hr', hc'⟩ := (split g z).mp hgz
+    obtain ⟨rfl, rfl⟩ := 𝕀.injective hc hc'
+    have F := (hSourceSpace f).mp hf
+    have G := (hSourceSpace g).mp hg
+    apply eq_of_outputs_l hZF.1 F G
+    intro x y v hy hv
+    apply G.1.2 x y v _ hv
+    rcases (hSourceUnion x).mp (F.input_mem_of_pairMember hy) with hx | hx
+    · exact ((hl'.2 x y).mp ((hl.2 x y).mpr ⟨hx, hy⟩)).2
+    · exact ((hr'.2 x y).mp ((hr.2 x y).mpr ⟨hx, hy⟩)).2
+  · -- 不交性只用于证明图的并仍是函数。两个子图在各自定义域上就是它的限制。
+    intro z hz
+    obtain ⟨l, hl, r, hr, hc⟩ := (hTargetProduct z).mp hz
+    have L := (hLeftSpace l).mp hl
+    have R := (hRightSpace r).mp hr
+    obtainₛ f, hu := ⟪l ∪ r⟫
+    have F := hu.functionFromTo_of_disjoint hSourceUnion hDisjoint L R
+    have restrict {u A : ℳ.Domain} (hd : ℳ.IsDomainOf 𝕀 A u) (hs : ℳ.MemberSubset u f) :
+        ℳ.IsRestrictionOf 𝕀 u f A := by
+      have incl {x y} : ℳ.PairMember 𝕀 x y u → ℳ.PairMember 𝕀 x y f :=
+        fun ⟨p, hp, h⟩ => ⟨p, hp, hs p h⟩
+      refine ⟨fun p h => F.1.1 p (hs p h), fun x y => ⟨fun h => ⟨(hd x).mpr ⟨y, h⟩, incl h⟩, ?_⟩⟩
+      rintro ⟨hx, hy⟩
+      obtain ⟨v, hv⟩ := (hd x).mp hx
+      rwa [F.1.2 x y v hy (incl hv)]
+    exact ⟨f, (hSourceSpace f).mpr F, (split f z).mpr ⟨l, r,
+      restrict L.2.1 (fun p h => (hu p).mpr (.inl h)),
+      restrict R.2.1 (fun p h => (hu p).mpr (.inr h)), hc⟩⟩
+
 /-- 空定义域上的函数集与任意单元素集等势。 -/
 theoremₛ equinumerous_functionSpaceFromEmpty
     {ℳ} (hZF)
@@ -1328,40 +780,17 @@ theoremₛ equinumerous_functionSpaceFromEmpty
     {space source target singleton value} (hSpace) (hSourceEmpty : ∀ member, ¬ ℳ.mem member source)
     (hSingleton : ℳ.IsSingletonOf singleton value) :
     ℳ.Equinumerous 𝕀 space singleton := by
-  have hEmptyFunction :
-      ℳ.IsSetFunctionFromTo 𝕀 source source target := by
-    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-    · intro pair hPair
-      exact False.elim <| hSourceEmpty pair hPair
-    · intro input first second hFirst _
-      rcases hFirst with ⟨pair, _, hPair⟩
-      exact False.elim <| hSourceEmpty pair hPair
-    · intro input
-      constructor
-      · intro hInput
-        exact False.elim <| hSourceEmpty input hInput
-      · rintro ⟨output, pair, _, hPair⟩
-        exact False.elim <| hSourceEmpty pair hPair
-    · intro input hInput
-      exact False.elim <| hSourceEmpty input hInput
+  have empty : ℳ.IsSetFunctionFromTo 𝕀 source source target := by
+    simp [Structure.IsSetFunctionFromTo, Structure.IsSetFunction, Structure.IsDomainOf,
+      Structure.IsSetRelation, Structure.PairMember, hSourceEmpty]
   have hSpaceSingleton : ℳ.IsSingletonOf space source := by
-    intro function
-    rw [hSpace function]
-    constructor
-    · intro hFunction
-      apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-        hFunction.1.1 hEmptyFunction.1.1
-      intro input output
-      constructor
-      · intro hPair
-        exact False.elim <| hSourceEmpty input <|
-          hFunction.input_mem_of_pairMember hPair
-      · intro hPair
-        rcases hPair with ⟨pair, _, hPair⟩
-        exact False.elim <| hSourceEmpty pair hPair
-    · intro hEq
-      simpa [hEq] using hEmptyFunction
+    intro f
+    rw [hSpace f]
+    exact ⟨fun F => eq_of_outputs_l hZF.1 F empty
+      (fun x _ _ h _ => (hSourceEmpty x (F.input_mem_of_pairMember h)).elim),
+      fun h => h.symm ▸ empty⟩
   balance [exists_bijectionBetweenSingletons]
+
 /-- 取值于单元素集的函数集与该单元素集等势。 -/
 theoremₛ equinumerous_functionSpaceIntoSingleton
     {ℳ} (hZF)
@@ -1369,30 +798,16 @@ theoremₛ equinumerous_functionSpaceIntoSingleton
     {space source target value} (hSpace) (hTarget : ℳ.IsSingletonOf target value) :
     ℳ.Equinumerous 𝕀 space target := by
   have hValue : ℳ.mem value target := (hTarget value).mpr rfl
-  obtainₛ constant, hConstant, hConstantPairs := ⟪source ↦ value⟫ using 𝕀 via hValue
-  have hSpaceSingleton : ℳ.IsSingletonOf space constant := by
-    intro function
-    rw [hSpace function]
-    constructor
-    · intro hFunction
-      apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-        hFunction.1.1 hConstant.1.1
-      intro input output
-      constructor
-      · intro hPair
-        exact (hConstantPairs input output).mpr
-          ⟨hFunction.input_mem_of_pairMember hPair, (hTarget output).mp <|
-              hFunction.output_mem_of_pairMember hPair⟩
-      · intro hPair
-        rcases (hConstantPairs input output).mp hPair with
-          ⟨hInput, hOutputEq⟩
-        rcases hFunction.2.2 input hInput with
-          ⟨selected, hSelected, hSelectedPair⟩
-        have hSelectedEq := (hTarget selected).mp hSelected
-        simpa [hOutputEq, hSelectedEq] using hSelectedPair
-    · intro hEq
-      simpa [hEq] using hConstant
+  obtainₛ c, C, _ := ⟪source ↦ value⟫ using 𝕀 via hValue
+  have hSpaceSingleton : ℳ.IsSingletonOf space c := by
+    intro f
+    rw [hSpace f]
+    refine ⟨fun F => eq_of_outputs_l hZF.1 F C ?_, fun h => h.symm ▸ C⟩
+    intro _ y z hy hz
+    exact ((hTarget y).mp (F.output_mem_of_pairMember hy)).trans
+      ((hTarget z).mp (C.output_mem_of_pairMember hz)).symm
   balance [exists_bijectionBetweenSingletons]
+
 /-- 非空定义域到空值域的函数集为空，并因而与该空值域等势。 -/
 theoremₛ equinumerous_functionSpaceIntoEmpty_of_nonempty
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -1400,21 +815,13 @@ theoremₛ equinumerous_functionSpaceIntoEmpty_of_nonempty
     {space source target : ℳ.Domain} (hSpace : ℳ.IsFunctionSpace 𝕀 space source target) (hSourceNonempty : ∃ member, ℳ.mem member source)
     (hTargetEmpty : ∀ member, ¬ ℳ.mem member target) :
     ℳ.Equinumerous 𝕀 space target := by
-  have hSpaceEmpty : ∀ function, ¬ ℳ.mem function space := by
-    intro function hFunction
-    have hSetFunction := (hSpace function).mp hFunction
-    rcases hSourceNonempty with ⟨input, hInput⟩
-    rcases hSetFunction.2.2 input hInput with
-      ⟨output, hOutput, _⟩
-    balance [hTargetEmpty]
+  obtain ⟨x, hx⟩ := hSourceNonempty
   have hEq : space = target := by
     apply hZF.1.eq_of_same_members
-    intro member
-    constructor
-    · intro hMember
-      exact False.elim <| hSpaceEmpty member hMember
-    · intro hMember
-      exact False.elim <| hTargetEmpty member hMember
+    intro f
+    refine ⟨fun hf => ?_, fun h => (hTargetEmpty f h).elim⟩
+    obtain ⟨y, hy, _⟩ := ((hSpace f).mp hf).2.2 x hx
+    exact (hTargetEmpty y hy).elim
   subst target
   balance [Structure.Equinumerous.refl]
 end ZF

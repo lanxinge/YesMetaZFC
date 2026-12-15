@@ -25,8 +25,7 @@ theoremₛ dj_real_const_exists_l (Z : M.Models ZF) {D X U G p C T Y F x}
     (hF : Wc_iso_d C T Y F) (hx : M.mem x X) :
     ∃ v, M.mem v Y ∧ Dj_real_const_d D p F x v := by
   obtain_dep ⟨B, hB, mark⟩ := dj_const_class_exists_l Z cl hD hG h hx
-  obtain_dep ⟨v, hv, h⟩ := hF.function.2.1 B hB
-  exact ⟨v, hv, B, mark, h⟩
+  balance via [hF.function.2.1 B hB]
 
 theoremₛ dj_real_const_graph_l (Z) ..
     (cl hD) (hU : Sf_ultra_d X D U)

@@ -43,8 +43,7 @@ theoremₛ td_projection_of_nodes_l {ω X U₁ U₂ Y F S x a b}
     exact_pack ⟨l,t,nl,hl,ht,joined.1,
       Tg_join_d.subset_l joined join f₀.1 f₁.1 f₂.1
         (hw.transitive (ZF.modelsKP hZF) l hl) (sub rs) (sub ru) (sub rv)⟩
-  obtain_dep ⟨typed,branch⟩ := cofinal.branch_l hZF hw space tree
-  exact_pack ⟨q,a,b,fa,onto,fb,typed,branch,join⟩
+  balance via [cofinal.branch_l hZF hw space tree]
 
 /-! 给定共尾节点列及第一坐标满射时，直接得到 demanding projection。
 
@@ -55,8 +54,7 @@ theoremₛ Td_projection_d.of_cofinal_branch_l
     (h : Tg_cofinal_branch_d hZF ω X S q) (hw fa onto fb space tree)
     (join : Tg_join_d I ω x a b q) :
     Td_projection_d hZF ω U₁ U₂ Y F S x := by
-  obtain_dep ⟨typed, branch⟩ := h.branch_l hZF hw space tree
-  exact_pack ⟨q, a, b, fa, onto, fb, typed, branch, join⟩
+  balance via [h.branch_l hZF hw space tree]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -134,8 +132,7 @@ theoremₛ td_outside_first_win_l {ω X U₁ U₂ Y F S x e}
     (onto : M.IsSetSurjectiveOnto K e ω U₁) (space : Fseq_space_d K ω Y F) (tree : Tree_d F S)
     (outside : ¬ Td_projection_d hZ ω U₁ U₂ Y F S x) : Dg_first_win_d hZ ω U₁ U₂ S x := by
   obtain_dep ⟨V,H,L,G,J,B,W,O,game⟩ := dg_counter_l hZ hw U₁ U₂ x S
-  obtain ⟨τ,win⟩ := game.first_wins_l hZFC hw fx ef onto space tree outside
-  exact_pack ⟨V,H,L,G,J,B,W,O,τ,game,win⟩
+  balance via [game.first_wins_l hZFC hw fx ef onto space tree outside]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -176,8 +173,7 @@ theoremₛ Dg_counter_d.second_control_l
     (outside : ¬ Dg_first_win_d hZF ω U₁ U₂ S x) :
     ∃ τ e R, (∀ y, ¬ M.mem y e) ∧ Cg_control_d I true ω e V F L G J τ R := by
   obtain ⟨τ,win⟩ := game.second_wins_l hZFC hw hz outside
-  obtain_dep ⟨e,R,empty,control⟩ := game.control_l hZF hw win
-  exact ⟨τ,e,R,empty,control⟩
+  balance via [game.control_l hZF hw win]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -203,7 +199,6 @@ theoremₛ Td_projection_d.space_l {ω U V Y F Z G S x}
     obtain_dep ⟨s,fs,rest,_⟩ := ds_prefix_l I hZF hw (fn0_function_l (ZF.modelsKP hZF) fq) hm
     have sub := (ds_restrict_iff_l I fs (fn0_function_l (ZF.modelsKP hZF) fq).1).mp rest
     exact_pack ⟨m,s,sm.predecessor_mem,hm,branch s ((old s).mpr ⟨m,hm,fs⟩) sub,⟨fs.1,fs.2.1⟩,sub⟩
-  obtain_dep ⟨typed,branch⟩ := cofinal.branch_l hZF hw space tree
-  exact_pack ⟨q,a,b,fa,onto,fb,typed,branch,join⟩
+  balance via [cofinal.branch_l hZF hw space tree]
 
 end YesMetaZFC.SetTheory.LargeCardinal

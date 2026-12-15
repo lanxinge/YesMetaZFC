@@ -72,8 +72,7 @@ theoremₛ Dj_origin_d.hull_l (hw inf next)
     have ds := (po_pair_bound_l tc.1 tc.2.1 tag).1
     obtainₛ _, inc := ⟪ρ ↪ S⟫ using I via (tc.1 ρ (tc.1 d ds ρ gen.1))
     obtain_dep ⟨_, ik⟩ := (next.2 i (next.1.mem iz)).mp iz
-    obtain_dep ⟨_, fi⟩ := ZF.exists_compositionInjection Z I f ik
-    exact ZF.exists_compositionInjection Z I inc fi
+    balance [ZF.exists_compositionInjection Z I] via [ZF.exists_compositionInjection Z I f ik]
   have tm := ZF.infinite_insert_l I Z hw inf bound add
   obtain ⟨db, sm⟩ := high.hull_l C hw inf (tr X xb ω wx) vb xb (eq ▸ eb) or' lev
     (ja_value_trans_l K lev ω wx) oa order tm hull

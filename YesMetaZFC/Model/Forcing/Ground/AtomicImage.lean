@@ -26,8 +26,7 @@ theoremₛ image_eq_force_l (ZM : M.Models KP) (ZN : Extensional N)
     obtain_dep ⟨q,⟨d,db,qad⟩,qF⟩ := h
     obtain ⟨r,rF,rfl⟩ := (ef F q).mp qF
     obtain_dep ⟨x,d',p,ex,rfl⟩ := image_kpair_pull_l ZM ZN e ei ef qad
-    obtain_dep ⟨y,z,q,ey,ez⟩ := image_kpair_pull_l ZM ZN e ei ef db
-    exact_pack ⟨x,y,z,⟨r,⟨d',q,p⟩,rF⟩,ex,ey,ez⟩
+    balance via [image_kpair_pull_l ZM ZN e ei ef db]
   have move {a b c} (k : Bool) (h : Match_d M k Q T z F a b c) :
       Match_d N k (e Q) (e T) (e z) (e F) (e a) (e b) (e c) := by
     intro x y xy q hq qy

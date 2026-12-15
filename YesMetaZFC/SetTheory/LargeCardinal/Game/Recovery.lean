@@ -295,12 +295,10 @@ theoremₛ tg_recover_read_l {U W u ν}
         (tg_bound_raw_m (.bound 0) (.bound 1) (.bound 2))).mp bound
     · have first := ((rt_model_delta_l fs.transitive nc (rd_entry0_delta_l (.bound 1) (.bound 3) (.bound 13)) ρs).trans
         (rd_entry0_sat_l hK.1 ..)).mp first
-      exact ((rt_model_delta_l fs.transitive nc (rd_entry0_delta_l (.bound 1) (.bound 17) (.bound 15)) ξ).trans
-        (rd_entry0_sat_l hK.1 ..)).mpr first
+      transferₛ from first via fs.transitive using [hK.1]
     · have last := ((rt_model_delta_l fs.transitive nc (rd_entry0_delta_l (.bound 7) (.bound 4) (.bound 13)) ρs).trans
         (rd_entry0_sat_l hK.1 ..)).mp last
-      exact ((rt_model_delta_l fs.transitive nc (rd_entry0_delta_l (.bound 3) (.bound 18) (.bound 15)) ξ).trans
-        (rd_entry0_sat_l hK.1 ..)).mpr last
+      transferₛ from last via fs.transitive using [hK.1]
     · have graph := ((Formula.satisfies_conj_iff ..).mp ((Formula.satisfies_conj_iff ..).mp
         ((Formula.satisfies_conj_iff ..).mp node).2).2).1
       exact (tg_graph_source_l fs.transitive nc hK.1 (KP.exists_pair hK) ξ (.bound 2) (.bound 19)).mpr

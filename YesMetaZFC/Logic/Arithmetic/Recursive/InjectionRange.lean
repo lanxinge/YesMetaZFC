@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.ArithmeticClosure
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 用自然数上全定义的单射的值域编码可枚举谓词
 

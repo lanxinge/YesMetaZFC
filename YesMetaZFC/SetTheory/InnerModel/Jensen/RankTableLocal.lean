@@ -43,8 +43,7 @@ private theoremₛ rk_merge_local_l (Z : M.Models ZF) {P a C T}
       Rk_table_d U D f ∧ Rd_entry_d x r f := by
     constructor
     · rintro ⟨p, pair, pg⟩
-      obtain_dep ⟨U, hU, D, hD, f, hf, tab, pf⟩ := (sat p).mp ((pool p).mp pg).2
-      exact ⟨U, hU, D, hD, f, hf, tab, p, pair, pf⟩
+      balance via [(sat p).mp ((pool p).mp pg).2]
     · rintro ⟨U, hU, D, hD, f, hf, tab, p, pair, pf⟩
       exact ⟨p, pair, (pool p).mpr ⟨tr f hf p pf, (sat p).mpr ⟨U, hU, D, hD, f, hf, tab, pf⟩⟩⟩
   have bounds {x r : M.Domain} (xr : Rd_entry_d x r g) : M.mem x T ∧ M.mem r E := by
@@ -53,8 +52,7 @@ private theoremₛ rk_merge_local_l (Z : M.Models ZF) {P a C T}
     exact ⟨tr U hU x xu, (ep r).mpr ⟨tr D hD r rd, tab.2.1.mem rd⟩⟩
   have same {x r s : M.Domain} (xr : Rd_entry_d x r g) (xs : Rd_entry_d x s g) : r = s := by
     obtain_dep ⟨_, _, _, _, _, _, tab, xr⟩ := (entry x r).mp xr
-    obtain_dep ⟨_, _, _, _, _, _, tab', xs⟩ := (entry x s).mp xs
-    balance [tab.agrees_l]
+    balance [tab.agrees_l] via [(entry x s).mp xs]
   have fn : Fn0_d T E g := by
     refine ⟨fun p pg => ?_, fun x hx => ?_, fun _ _ _ _ _ _ => same⟩
     · obtain_dep ⟨U, _, D, _, f, _, tab, pf⟩ := (sat p).mp ((pool p).mp pg).2

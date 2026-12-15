@@ -1,7 +1,6 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.FiniteOracle
 import YesMetaZFC.Logic.Arithmetic.Recursive.OraclePredicates
 import YesMetaZFC.Logic.Arithmetic.Recursive.Universal
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 相对图灵跳跃的可枚举完备性与严格性
 

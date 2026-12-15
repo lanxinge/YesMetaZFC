@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.WeakAnswerTreeSyntax
 import YesMetaZFC.SetTheory.Collapse.RelationRank
 import YesMetaZFC.SetTheory.RelationChain
 import YesMetaZFC.SetTheory.Card.Omega
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 共尾枝函数的逐点下降秩 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -20,6 +21,9 @@ set_predicate It_vector_lt_d / it_vector_lt_m (T B u v) in M using hE :=
   ⟪∃ i f j g, kpair0_sat_l(u,i,f) ∧ kpair0_sat_l(v,j,g) ∧ j ∈ i ∧ rd_entry0_sat_l(j,i,T) ∧
     (∀ b ∈ B, i ∈ b → ∀ a c, rd_entry0_sat_l(b,a,f) → rd_entry0_sat_l(b,c,g) → a ∈ c)⟫
 
+private set_predicate It_trace_step_d / it_trace_step_m (T a b) in M using hE :=
+  ⟪a ∈ b ∧ rd_entry0_sat_l(a,b,T)⟫
+
 end
 
 variable (Z : M.Models ZF)
@@ -32,10 +36,8 @@ theoremₛ it_cofinal_trace_l {ω T f} (hw : M.IsOmega ω) (tree : It_order_d ω
     (∀ i, M.mem i ω → ∃ j a, Rd_entry_d j a f ∧ M.mem i a) ∧
       ∃ B, It_branch_d ω T B ∧ ∀ i a, Rd_entry_d i a f → M.mem a B := by
   let ρ : Env M 1 := ⟨fun _ => T,fun _ => T⟩
-  let φ : BinarySchema 1 := { code := closedₛ .conj (.mem (.bound 1) .newest) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
-  have sat a b : φ.denote ρ a b ↔ M.mem a b ∧ Rd_entry_d a b T := by
-    apply (BinarySchema.read_open _ _ ρ a b).trans
-    exact (Formula.satisfies_conj_iff ..).trans (and_congr (Formula.satisfies_mem_iff ..) (rd_entry0_sat_l Z.1 ..))
+  let φ : BinarySchema 1 := { code := closedₛ it_trace_step_m (.bound 2) (.bound 1) .newest }
+  have sat a b : φ.denote ρ a b ↔ It_trace_step_d T a b := readₛ it_trace_step_sat_l Z.1 ..
   have chain i j a b (ij : M.mem i j) (ia : Rd_entry_d i a f) (jb : Rd_entry_d j b f) :=
     (sat a b).mp (ZF.rel_chain_l I Z φ ρ hw ff (fun x y z _ _ hz xy yz =>
       (sat x z).mpr ⟨(tree.ordinal.mem hz).transitive y ((sat y z).mp yz).1 x ((sat x y).mp xy).1,
@@ -58,7 +60,7 @@ theoremₛ it_cofinal_trace_l {ω T f} (hw : M.IsOmega ω) (tree : It_order_d ω
       · exact (no ⟨j,a,ja,gt⟩).elim
     exact ZF.omega_not_le_finite_l I Z hw l hlo
       ⟨f,fn0_function_l (ZF.modelsKP Z) ((fn0_of_function_l (ZF.modelsKP Z) ff).retarget_l small),inject⟩
-  obtainₛ B, bs := ⟪x ∈ ω | ∃ i a, rd_entry0_sat_l(i, a, f) ∧ rd_entry0_sat_l(x, a, T)⟫
+  letₛ B := ⟪x ∈ ω | ∃ i a, rd_entry0_sat_l(i, a, f) ∧ rd_entry0_sat_l(x, a, T)⟫ with bs
   have read x : M.mem x B ↔ ∃ i a, Rd_entry_d i a f ∧ Rd_entry_d x a T := by
     exact (bs x).trans ⟨fun h => h.2,fun ⟨i,a,ia,xa⟩ => ⟨(tree.bound x a xa).1,⟨i,a,ia,xa⟩⟩⟩
   have include₀ i a (ia : Rd_entry_d i a f) := (read a).mpr ⟨i,a,ia,tree.refl a (ff.output_mem_of_pairMember ia)⟩
@@ -69,8 +71,8 @@ theoremₛ it_cofinal_trace_l {ω T f} (hw : M.IsOmega ω) (tree : It_order_d ω
     rcases tree.ordinal.wellOrder.linear.compare i (ff.input_mem_of_pairMember ia) j (ff.input_mem_of_pairMember jb) with eq | lt | gt
     · have e := Z.1.eq_of_same_members _ _ eq
       exact tree.chain x y b (ff.1.2 j a b (e ▸ ia) jb ▸ xa) yb
-    · balance [tree.chain, tree.trans, (chain i j a b lt ia jb).2]
-    · balance [tree.chain, tree.trans, (chain j i b a gt jb ia).2]
+    · exact tree.chain x y b (tree.trans x a b xa (chain i j a b lt ia jb).2) yb
+    · exact tree.chain x y a xa (tree.trans y b a yb (chain j i b a gt jb ia).2)
   · intro x y xy hy
     obtain_dep ⟨j,b,jb,yb⟩ := (read y).mp hy
     exact (read x).mpr ⟨j,b,jb,tree.trans x y b xy yb⟩
@@ -87,10 +89,10 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
       (∀ u v, Rd_entry_d u v R ↔ M.mem u C ∧ M.mem v C ∧ It_vector_lt_d T B u v) ∧
       Wf_rel_d C R ∧ M.IsOrdinal θ ∧ M.IsSetFunctionFromTo I F C θ ∧
       M.IsSetSurjectiveOnto I F C θ ∧ Wr_d I C R F := by
-  obtainₛ D, pair := ⟪B × γ⟫ using I
-  obtainₛ K, pk := ⟪𝒫(D)⟫
-  obtainₛ L, letters := ⟪ω × K⟫ using I
-  obtainₛ C, cs := ⟪u ∈ L | It_vector_d(ω, γ, B, u)⟫
+  letₛ D := ⟪B × γ⟫ using I with pair
+  letₛ K := ⟪𝒫(D)⟫ with pk
+  letₛ L := ⟪ω × K⟫ using I with letters
+  letₛ C := ⟪u ∈ L | It_vector_d(ω, γ, B, u)⟫ with cs
   have carrier u : M.mem u C ↔ It_vector_d ω γ B u := by
     refine (cs u).trans ⟨And.right,fun h => ⟨?_,h⟩⟩
     obtain_dep ⟨i,f,D',p,hi,fn,vs⟩ := h
@@ -98,25 +100,22 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
     intro z hz
     obtain_dep ⟨a,ha,b,hb,p⟩ := fn.1 z hz
     exact (pair z).mpr ⟨a,((vs a).mp ha).1,b,hb,p⟩
-  obtainₛ R, rC, rel := ⟪u, v ∈ C | It_vector_lt_d(T, B, u, v)⟫ using I
+  letₛ R := ⟪u, v ∈ C | It_vector_lt_d(T, B, u, v)⟫ using I with rC, rel
   have wf : Wf_rel_d C R := by
     apply wf_of_no_desc_l Z dc
     intro f ff desc
     have uniq i u v (iu : Rd_entry_d i u f) (iv : Rd_entry_d i v f) :=
       (fn0_function_l (ZF.modelsKP Z) ff).1.2 i u v iu iv
-    obtainₛ g, gf, gs := ⟪i ∈ ω ↦ a ∈ ω | ∃ u g, Rd_entry_d(i, u, f) ∧ KPair_d(u, a, g)⟫ using I
-    case total =>
-      intro i hi
+    letₛ g := ⟪i ∈ ω ↦ a ∈ ω | ∃ u g, Rd_entry_d(i, u, f) ∧ KPair_d(u, a, g)⟫ using I with gf, gs
+    · intro i hi
       obtain_dep ⟨u,hu,iu⟩ := ff.2.1 i hi
-      obtain_dep ⟨a,h,D,uh,ha,_,_⟩ := (carrier u).mp hu
-      exact ⟨a,⟨u,h,iu,uh⟩⟩
-    case unique =>
-      intro i _ a b ha hb
+      obtain_dep ⟨a,g',_,ua,_⟩ := (carrier u).mp hu
+      exact ⟨a,u,g',iu,ua⟩
+    · intro i _ a b ha hb
       obtain_dep ⟨u,h,iu,uh⟩ := ha
       obtain_dep ⟨v,k,iv,vk⟩ := hb
       exact (kpair_injective_l M (uniq i u v iu iv ▸ uh) vk).1
-    case bound =>
-      intro i a _ ha
+    · intro i a _ ha
       obtain_dep ⟨u,h,iu,uh⟩ := ha
       obtain_dep ⟨b,k,D,uk,hb,_,_⟩ := (carrier u).mp (ff.bound_l iu).2
       exact (kpair_injective_l M uk uh).1 ▸ hb
@@ -137,17 +136,15 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M uk uh
       have ij := (gs i j).mpr ⟨(ff.bound_l iu).1,⟨u,k,iu,uh⟩⟩
       exact ⟨D,fn,(vs b).mpr ⟨bB,on i j ij⟩⟩
-    obtainₛ v, vf, vs := ⟪i ∈ ω ↦ x ∈ γ |
-      ∃ u a h, Rd_entry_d(i, u, f) ∧ KPair_d(u, a, h) ∧ Rd_entry_d(b, x, h)⟫ using I
-    case total =>
-      intro i hi
+    letₛ v := ⟪i ∈ ω ↦ x ∈ γ |
+      ∃ u a h, Rd_entry_d(i, u, f) ∧ KPair_d(u, a, h) ∧ Rd_entry_d(b, x, h)⟫ using I with vf, vs
+    · intro i hi
       obtain_dep ⟨u,hu,iu⟩ := ff.2.1 i hi
       obtain_dep ⟨a,h,D,uh,_,_,_⟩ := (carrier u).mp hu
       obtain_dep ⟨D,fn,bd⟩ := row iu uh
       obtain_dep ⟨x,_,hx⟩ := fn.2.1 b bd
       exact ⟨x,⟨u,a,h,iu,uh,hx⟩⟩
-    case unique =>
-      intro i _ x y hx hy
+    · intro i _ x y hx hy
       obtain_dep ⟨u,a,h,iu,uh,bx⟩ := hx
       obtain_dep ⟨w,a',h',iw,wh,by'⟩ := hy
       have eq := uniq i u w iu iw
@@ -155,8 +152,7 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M wh uh
       obtain_dep ⟨D,fn,_⟩ := row iu uh
       exact (fn0_function_l (ZF.modelsKP Z) fn).1.2 b x y bx by'
-    case bound =>
-      intro i x _ hx
+    · intro i x _ hx
       obtain_dep ⟨u,a,h,iu,uh,bx⟩ := hx
       obtain_dep ⟨D,fn,_⟩ := row iu uh
       exact (fn.bound_l bx).2
@@ -172,6 +168,6 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
       have yx := lt b bB (ea.symm ▸ on j a' ja) y x (eh.symm ▸ by') (eq.symm ▸ bx)
       exact (ss y x).mpr ⟨vf.output_mem_of_pairMember jy,vf.output_mem_of_pairMember ix,yx⟩)
   obtain_dep ⟨θ,F,hθ,hF,onto,rank⟩ := wr_exists_l I Z wf
-  exact_pack ⟨C,R,θ,F,carrier,rC,rel,wf,hθ,hF,onto,rank⟩
+  exact ⟨C, R, θ, F, carrier, rC, fun u v => rel u v, wf, hθ, hF, onto, rank⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

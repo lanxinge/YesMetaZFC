@@ -61,8 +61,7 @@ theoremₛ ja_fw_local_l (Z) {ω A α C c U R u a i s x} (hw)
   obtain_dep ⟨n, f, g, nw, sf, fill, upd, truth⟩ := p
   have gn := upd.function_l I (fill.function_l I sf hu) hi hx
   have code : ∃ l F r, Sformula_d I ω a l F r := by
-    obtain_dep ⟨_, _, _, l, F, r, _, h, _⟩ := truth
-    exact ⟨l, F, r, h⟩
+    balance via [truth]
   obtain_dep ⟨l, F, r, aF, hF, hr⟩ := code
   obtain_dep ⟨b, bw, bound⟩ := sbound_exists_l I Z hw hF
   obtain_dep ⟨p, pa, fp⟩ := (kpair_union_l M aF F).mpr (.inl rfl)

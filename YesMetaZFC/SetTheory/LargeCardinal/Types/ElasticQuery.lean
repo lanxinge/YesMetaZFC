@@ -169,7 +169,7 @@ theoremₛ Et_stretch_d.bounded_l {ω κ K L X R F V B t D v}
     obtain_dep ⟨_, _, _, _, _, pool, _, _, _, hQ, he, _, _, _, _, map, _⟩ := collapse
     obtain_dep ⟨u, _, _, _, _, _, _, _, _, _, _, huy⟩ := value
     exact ⟨pool.carrier, hQ, he, source.transitive B' hB' y (map.function.bound_l huy).2⟩
-  exact_pack ⟨A, owned.1, Q, owned.2.1, B', hB', e, owned.2.2.1, y, owned.2.2.2, collapse, value, cut⟩
+  balance via [owned]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -441,15 +441,11 @@ private theoremₛ ee_step_values_l (κ δ n h Z t τ : (N₀).Domain) {K R B₀
   have const (L F B U D v : (N₀).Domain) :
       Formula.satisfies (η L F B U D v) (tt_constants0_m (.bound 6) (.bound 3) (.bound 2)) ↔
         ∀ x, M.mem x U.val ↔ M.mem x B.val ∨ x = τ.val :=
-    (rt_model_delta_l trans _ (tt_constants0_delta_l ..) _).trans
-      (tt_constants0_sat_l hZF.1 (image_env_l (M := N₀) (N := M) Subtype.val (η L F B U D v)) ..)
+    by transferₛ via trans using [hZF.1] reading tt_constants0_sat_l
   have pools (L F B U D v : (N₀).Domain) (hu : M.mem U.val Z.val) :
       Formula.satisfies (η L F B U D v) (tt_pool0_m (.bound 13) (.bound 8) (.bound 10) (.bound 2) (.bound 1)) ↔
         Tt_pool_d I ω n.val U.val D.val :=
-    (rt_model_delta_l trans _ (tt_pool0_delta_l ..) _).trans
-      (tt_pool0_rank_l hZF (image_env_l (M := N₀) (N := M) Subtype.val (η L F B U D v))
-        (.bound 13) (.bound 8) (.bound 10) (.bound 2) (.bound 1) hω hZ hδ
-        (ZF.v_ordinal_mem_l I hZF hZ hωδ) hn hu)
+    by transferₛ via trans using [(ZF.v_ordinal_mem_l I hZF hZ hωδ)] reading tt_pool0_rank_l
   have types (L F B U D v : (N₀).Domain) (hb : V_d I τ.val B.val)
       (hc : ∀ x, M.mem x U.val ↔ M.mem x B.val ∨ x = τ.val) (hp : Tt_pool_d I ω n.val U.val D.val) :
       Formula.satisfies (η L F B U D v) (tf_kappa_m (.bound 13) (.bound 6) (.bound 11) (.bound 10) (.bound 9) .newest) ↔
@@ -707,7 +703,7 @@ theoremₛ st_ee_build_l .. (hω hn) :
   have nb := eb n (de n (vd n hv.predecessor_mem))
   obtain_dep ⟨a, m, G, u, form, read⟩ := st_ee_slots_l hZF hω hbω nb (eb v (de v hd.predecessor_mem))
     (eb d he.predecessor_mem) hb.predecessor_mem hn ((hω.members_areOrdinals (ZF.modelsKP hZF) b hbω).transitive n nb)
-  exact_pack ⟨v, d, e, a, m, G, u, hv, hd, he, form, read⟩
+  balance via []
 
 noncomputable def Ee_stretch_read_d (ω n v d e z : M.Domain) : Prop := ∀ ν μ X Y Z c R c' R' κ δ K S s f,
     V_d Q ν X → V_d Q μ Y → M.SuccessorOf μ ν → V_d Q δ Z → M.IsLimitOrdinal δ →

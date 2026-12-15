@@ -145,12 +145,10 @@ theoremₛ fsp_extend_native_l (w k K U E Z : (𝒩).Domain)
     fsp_small_native_l hZF trans nn native limit rank cover k Y hkV (v_subset_mem_l I rank hUV yu)
   have capture (Y : (𝒩).Domain) : Ch_capture_d E Y ↔ Ch_capture_d E.val Y.val := by
     let ρ : Env 𝒩 2 := ⟨Fin.cases Y (fun _ => E),fun _ => E⟩
-    exact (ch_capture_sat_l ρ (.bound 1) .newest).symm.trans
-      ((rt_model_delta_l trans nn (ch_capture_delta_l (.bound 1) .newest) ρ).trans (ch_capture_sat_l ..))
+    transferₛ via trans
   have endTrace (P Y : (𝒩).Domain) : Ch_end_d K P Z Y ↔ Ch_end_d K.val P.val Z.val Y.val := by
     let ρ : Env 𝒩 4 := ⟨Fin.cases Y (Fin.cases Z (Fin.cases P (fun _ => K))),fun _ => K⟩
-    exact (ch_end_sat_l ρ (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
-      ((rt_model_delta_l trans nn (ch_end_delta_l (.bound 3) (.bound 2) (.bound 1) .newest) ρ).trans (ch_end_sat_l ..))
+    transferₛ via trans reading ch_end_sat_l
   have kℓ := ZF.v_ordinal_height_l hZF rank hk hkV
   have lowRank (β P : (𝒩).Domain) (hβ : M.mem β.val k.val) :
       V_d J β P ↔ V_d I β.val P.val := by
@@ -330,8 +328,7 @@ private theoremₛ fsp_bad_incompatible_l
   obtain_dep ⟨β,H₀,hββ,rH₀,fH₀⟩ := ZF.v_small_range_l Z (meas.regular_l I Z) ηκ
     (ZF.exists_compositionInjection Z I ii jj) rk (ff.1.1.mono_target_l I (fun y hy => ((cut y).mp hy).2))
   have bound y (hy : M.mem y X₀) (hk : M.mem y K) : M.mem y H₀ := by
-    obtain_dep ⟨x,_,xy⟩ := ff.2 y ((cut y).mpr ⟨hy,hk⟩)
-    exact fH₀.output_mem_of_pairMember xy
+    balance [fH₀.output_mem_of_pairMember] via [ff.2 y ((cut y).mpr ⟨hy,hk⟩)]
   have subH := v_transitive_l I rk H₀ (ZF.v_mem_l I Z rH₀ rk hββ)
   have ending : Ch_end_d K' H₀ X₁ Y'.val := by
     refine ⟨fun x hy hx => ?_,fun x hx hk => ?_⟩

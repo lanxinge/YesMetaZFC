@@ -175,23 +175,15 @@ theoremₛ row_cl_fuse_l (hZFC : M.Models ZFC) {ω δ F G b β F' G' D V f A X Q
     obtain ⟨i, hiξ⟩ := (hJ ξ).mp hξ
     exact ⟨i, hAF.input_mem_of_pairMember hiξ, hiξ⟩)
   have hcof := hA.range_isCofinalSubset hZFC.1 hJ
-  obtainₛ W, hW, hw := ⟪ξ ∈ J ↦ p ∈ X | ∃ i, Entry_d(i, ξ, A) ∧ Entry_d(i, p, Q)⟫ using I₀
-  case total =>
+  obtainₛ (point) W, hW, hw := ⟪ξ ∈ J ↦ p ∈ X | ∃ i, Entry_d(i, ξ, A) ∧ Entry_d(i, p, Q)⟫ using I₀
+  case value =>
     intro ξ hξ
     obtain ⟨i, hiξ⟩ := (hJ ξ).mp hξ
-    obtain_dep ⟨p, _, hip⟩ := hQ.2.2 i (hAF.input_mem_of_pairMember hiξ)
-    exact ⟨p, ⟨i, hiξ, hip⟩⟩
-  case unique =>
-    intro ξ _ p q hp hq
-    obtain_dep ⟨i, hiξ, hip⟩ := hp
+    obtain_dep ⟨p, hp, hip⟩ := hQ.2.2 i (hAF.input_mem_of_pairMember hiξ)
+    refine ⟨p, hp, ⟨i, hiξ, hip⟩, ?_⟩
+    intro q hq
     obtain_dep ⟨j, hjξ, hjq⟩ := hq
-    have he := hAI.2 i j ξ hiξ hjξ
-    subst j
-    balance [hQ.1.2]
-  case bound =>
-    intro ξ p _ hp
-    obtain_dep ⟨_, _, hip⟩ := hp
-    exact hQ.output_mem_of_pairMember hip
+    exact hQ.1.2 i p q hip ((hAI.2 i j ξ hiξ hjξ).symm ▸ hjq)
   have edge ξ p : Entry_d M ξ p W ↔ ∃ i, Entry_d M i ξ A ∧ Entry_d M i p Q := by
     refine (hw ξ p).trans ⟨fun hh => hh.2, ?_⟩
     rintro ⟨i, hiξ, hip⟩
@@ -202,7 +194,7 @@ theoremₛ row_cl_fuse_l (hZFC : M.Models ZFC) {ω δ F G b β F' G' D V f A X Q
     obtain_dep ⟨ζ, B, R, hiζ, hB, hR, hp, hpf⟩ := hv i p hip
     have he := hAF.1.2 i ζ ξ hiζ hiξ
     subst ζ
-    exact_pack ⟨B, R, hB, hR, hp, hpf⟩
+    balance via []
   have wf : Row_fusion_d I₀ β F' J W := ⟨hW.1, hW.2.1, hcof.2.1, fun ξ hξ => (hcof.2.2 ξ).mp hξ,
     (fun ξ p hp => by
       obtain_dep ⟨B, _, hB, _, hpB, _⟩ := info hp

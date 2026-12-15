@@ -16,12 +16,10 @@ noncomputable def affineBase (relation radix : Nat) : Rule where
   arity := 1
   head := node relation [.var 0, .literal 0, .var 0]
   guards := [(.var 0, .literal radix)]
-  premises := []
 
 noncomputable def affineStep (relation radix : Nat) : Rule where
   arity := 3
   head := node relation [.var 0, .succ (.var 1), Expr.addConst radix (.var 2)]
-  guards := []
   premises := [node relation [.var 0, .var 1, .var 2]]
 
 noncomputable def tokenSmall : Rule where
@@ -40,26 +38,21 @@ noncomputable def tokenLarge : Rule where
 noncomputable def treeRule : Rule where
   arity := 7
   head := node 3 [rawNode (.var 0) (.var 1), .var 2, .var 3]
-  guards := []
   premises := [node 4 [.var 1, .var 4, .var 2, .var 5] ,
     node 2 [.var 4, .var 5, .var 6] , node 2 [.var 0, .var 6, .var 3]]
 
 noncomputable def forestNil : Rule where
   arity := 1
   head := node 4 [Expr.list [] , .literal 0, .var 0, .var 0]
-  guards := []
-  premises := []
 
 noncomputable def forestCons : Rule where
   arity := 6
   head := node 4 [cons (.var 0) (.var 1), .succ (.var 2), .var 3, .var 4]
-  guards := []
   premises := [node 4 [.var 1, .var 2, .var 3, .var 5] , node 3 [.var 0, .var 5, .var 4]]
 
 noncomputable def packetRule : Rule where
   arity := 3
   head := node 5 [.var 1, .var 0]
-  guards := []
   premises := [node 1 [.literal 1, .var 2, .var 1] , node 3 [.var 0, .literal 1, .var 2]]
 
 noncomputable def rules : List Rule :=

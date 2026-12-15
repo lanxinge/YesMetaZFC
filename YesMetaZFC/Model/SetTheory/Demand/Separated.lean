@@ -56,8 +56,7 @@ theoremₛ Td_tree_d.separate_l {ω A S} (hw : M.IsOmega ω) (tree : Td_tree_d I
     exact_pack ⟨x,(triplec x).mpr ⟨r,hr,t,(pairc t).mpr
       ⟨c,(cu c).mpr ⟨a,ha,ca⟩,d,(cv d).mpr ⟨b,hb,db⟩,td⟩,xt⟩,
       r,a,b,t,c,d,u,xt,td,ca,db,yu,ub⟩
-  obtainₛ f, fn, entry := ⟪x ∈ Yc ↦ y ∈ Y | Td_tag_d(e, o, x, y)⟫ using I
-  case unique => exact fun x _ y z hy hz => (td_tag_unique_l hZF.1 hy hz).mp rfl
+  obtainₛ (via [td_tag_unique_l hZF.1]) f, fn, entry := ⟪x ∈ Yc ↦ y ∈ Y | Td_tag_d(e, o, x, y)⟫ using I
   case bound =>
     intro x y hx xy
     obtain_dep ⟨z,hz,xz⟩ := decode x hx

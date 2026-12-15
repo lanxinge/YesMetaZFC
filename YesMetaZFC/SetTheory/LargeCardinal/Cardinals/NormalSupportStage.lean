@@ -94,8 +94,7 @@ theoremₛ nm_stage_chart_l {ω κ ℓ U S G X c R D q j Y d K A n e P W}
     constructor
     · rintro ⟨b,by₀⟩
       obtain_dep ⟨_,a,ba,ay⟩ := (ck b y).mp by₀
-      obtain_dep ⟨t,ta,ht⟩ := (range a).mp ⟨b,ba⟩
-      exact ⟨t,⟨a,ta,ay⟩,ht⟩
+      balance via [(range a).mp ⟨b,ba⟩]
     · rintro ⟨t,⟨a,ta,ay⟩,ht⟩
       obtain_dep ⟨b,ba⟩ := (range a).mpr ⟨t,ta,ht⟩
       exact ⟨b,(ck b y).mpr ⟨el.1.1.input_mem_of_pairMember ba,a,ba,ay⟩⟩

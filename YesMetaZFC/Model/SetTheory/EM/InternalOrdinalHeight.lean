@@ -286,14 +286,12 @@ theoremₛ Et_flat_d.ordinal_height_l (z : M.Models ZF)
     obtain_dep ⟨ν,hν,inf,bν,aν⟩ := ZF.common_cardinal_l I z reg.1.1 above hμ (eb.1.1.input_mem_of_pairMember βb)
     obtain_dep ⟨i,ii⟩ := bound
     obtain_dep ⟨l,ll⟩ := bν
-    obtain_dep ⟨P,ps,sz⟩ := (before β b bl βb).2 ν inf (ZF.exists_compositionInjection z I ii ll) aν
-    exact ⟨P,ν,hν,ps,sz⟩
+    balance via [(before β b bl βb).2 ν inf (ZF.exists_compositionInjection z I ii ll) aν]
   obtain_dep ⟨F,g,j,K,Fread,type,bg,iso,comp,bj,normal,club⟩ := ep_ordinal_height_l z hw above reg ord
     (fun x hx => ((ospec x).mp hx).1) eO ei cofinal (fun β b bl βb => (before β b bl βb).1) small
   refine_pack ⟨L,V₀,P₀,D₀,f₀,O,E,F,g,j,K,initial,res,union,part,ospec,Fread,type,bg,iso,comp,bj,normal,club,?_,?_⟩
   · intro β b bl βb
-    obtain_dep ⟨L',V',P',D',f',E',init',_,eb',union',part',_,cut⟩ := short β b bl βb
-    exact_pack ⟨L',V',P',D',f',E',init',eb',union',part',cut⟩
+    balance via [short β b bl βb]
   intro β a ν bl βa inf bν aν
   obtain_dep ⟨b,βb,ba⟩ := (comp β a).mp βa
   obtain_dep ⟨P,ps,sz⟩ := (before β b bl βb).2 ν inf bν aν

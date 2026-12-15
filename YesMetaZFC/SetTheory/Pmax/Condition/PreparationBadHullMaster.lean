@@ -41,8 +41,7 @@ theoremₛ co_lcoll_prefix_l {ω κ δ Λ B R P Q p}
       have eq := (kpair_injective_l M wu wxy).1
       exact_pack ⟨η,ν,hx,(kpair_injective_l M (eq ▸ uz) hx).1 ▸ ξδ,νκ,yη⟩
     · obtainₛ _, i := ⟪v ↪ p⟫ using I via vsub
-      obtain_dep ⟨_,j⟩ := pc.2.2
-      balance [ZF.exists_compositionInjection Z]
+      balance [ZF.exists_compositionInjection Z] via [pc.2.2]
   refine ⟨v,vB,cut,fun u uv => ?_⟩
   have uc := (early.1 u).mp uv.1
   have uP := (lcoll_on_sub_l K sub early whole).1 u uv.1

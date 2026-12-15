@@ -44,8 +44,7 @@ theoremₛ ct_accept_name_l (z) {B Q b F} (hb : M.mem b Q) :
   refine ⟨τ,?_,fun t c => (edge t c).trans ?_⟩
   · intro v hv
     obtain_dep ⟨t,c,ht,hc,pair,_⟩ := (inside v).mp hv
-    obtain_dep ⟨d,hd,check⟩ := (source t).mp ht
-    exact_pack ⟨t,c,d,pair,hc,hd,check⟩
+    balance via [(source t).mp ht]
   · constructor
     · rintro ⟨ht,hc,code⟩
       obtain_dep ⟨d,hd,check⟩ := (source t).mp ht
@@ -94,15 +93,13 @@ theoremₛ ct_subset_tables_l (z) {B K Q R o P}
     · rintro ⟨hd,t,p,ct,edge,hp⟩
       exact ⟨hd,p,hp,(read d p).mpr ⟨hd,(g.proper p hp).1,t,ct,edge⟩⟩
     · rintro ⟨hd,p,hp,dp⟩
-      obtain_dep ⟨_,_,t,ct,edge⟩ := (read d p).mp dp
-      exact_pack ⟨hd,t,p,ct,edge,hp⟩
+      balance via [(read d p).mp dp]
   · intro F
     obtain_dep ⟨τ,hτ,read⟩ := ct_accept_name_l z (B := B) (F := F) hbQ
     obtain_dep ⟨y,vy⟩ := name_value_l (U := G) (R := R) (z := o) (hτ.name_l z hbQ)
     refine ⟨y,?_,fun d => (memVal hτ vy d).trans ⟨?_,?_⟩⟩
     · intro x hx
-      obtain_dep ⟨d,_,_,hd,_,_,_,eq⟩ := (hτ.value_l z O g l lc vy x).mp hx
-      exact (lf B x).mpr ⟨d,hd,eq⟩
+      balance via [(hτ.value_l z O g l lc vy x).mp hx, lf]
     · rintro ⟨hd,t,p,ct,edge,hp⟩
       obtain_dep ⟨_,d',_,ct',accept⟩ := (read t p).mp edge
       have eq := check_injective_l M z.1 (check_ind_l M z) (KP.exists_pair (ZF.modelsKP z)) b d d' t ct ct'

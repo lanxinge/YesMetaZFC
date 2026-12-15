@@ -84,8 +84,7 @@ theoremₛ di_canonical_limit_l (K : M.Models KP) {J L A p T R : M.Domain}
     fun B D hBD => ⟨((hs B D).mp hBD).1, ((hs B D).mp hBD).2.1⟩, ?_⟩, classes⟩
   rotate_left 1
   · intro s ss
-    obtain_dep ⟨b,_,d,_,tag,_⟩ := (hS s).mp ss
-    exact ⟨b,d,tag⟩
+    balance via [hS]
   exact (hs B D).trans ((and_congr_right fun _ => and_congr_right fun _ => sat B D).trans
       ⟨fun ⟨_, _, a, b, ha, hb, hab⟩ => (h.rel_congr_l ((kernel a x B B ha hx).mp rfl)
           ((kernel b y D D hb hy).mp rfl)).mp hab,
@@ -323,12 +322,8 @@ theoremₛ di_sigma_wf_l (hZF : M.Models ZF) {ω J L A p T R q C S}
   obtainₛ B, hB := ⟪x ∈ A | Rd_entry_d(x, k, p)⟫
   have wb : Wf_rel_d B R := fun Y hY hn => hw k Y (fun x hx => ((hB x).mp (hY x hx)).1)
     (fun x hx => ((hB x).mp (hY x hx)).2) hn
-  obtainₛ g, hg, spec := ⟪n ∈ ω ↦ y ∈ B | y ∈ B ∧ ∃ x, Rd_entry_d(n, x, f) ∧ Rd_entry_d(x, y, T)⟫ using I
-  case total =>
-    intro n hn
-    obtain_dep ⟨x, _, hnx⟩ := hf.2.1 n hn
-    obtain_dep ⟨y, hyk, hxy⟩ := bound n x hnx
-    exact ⟨y, ⟨(hB y).mpr ⟨(h.index.bound_l hyk).1, hyk⟩, x, hnx, hxy⟩⟩
+  obtainₛ (via [hf.2.1, bound, hB, h.index.bound_l]) g, hg, spec :=
+    ⟪n ∈ ω ↦ y ∈ B | y ∈ B ∧ ∃ x, Rd_entry_d(n, x, f) ∧ Rd_entry_d(x, y, T)⟫ using I
   case unique =>
     intro n _ y z hy hz
     obtain_dep ⟨hyB, x, hnx, hxy⟩ := hy
@@ -535,8 +530,7 @@ theoremₛ di_cone_system_l (hZF : M.Models ZF) {J L A p Y V e : M.Domain}
     have ey := ((ts b c i j y z hbi hcj hby hcz).mp hbc).2
     exact hinj a b i z hai hbi (ex ▸ hax) (ey ▸ hby)
   · intro a b hab
-    obtain_dep ⟨i, _, _, hai, hbi, _⟩ := ((hr a b).mp hab).2.2
-    exact ⟨i, hai, hbi⟩
+    balance via [((hr a b).mp hab).2.2]
   · intro a b i c d j hai hbi hcj hdj hac hbd
     obtain_dep ⟨x, _, hax⟩ := he.2.1 a (hp.bound_l hai).1
     obtain_dep ⟨y, _, hby⟩ := he.2.1 b (hp.bound_l hbi).1
@@ -630,36 +624,10 @@ theoremₛ di_union_l (hZF : M.Models ZF) {J X V}
   have aspec a : M.mem a A ↔ ∃ i, M.mem i J ∧ ∃ x, M.mem x i ∧ KPair_d M a i x := by
     exact (ha a).trans ⟨And.right,
       fun ⟨i, hi, x, hx, hp⟩ => ⟨(hD a).mpr ⟨i, hi, x, hb i hi x hx, hp⟩, i, hi, x, hx, hp⟩⟩
-  obtainₛ p, hp, ps := ⟪a ∈ A ↦ i ∈ J | ∃ x, KPair_d(a, i, x)⟫ using I
-  case total =>
-    intro a ha
-    obtain_dep ⟨i, _, x, _, hax⟩ := (aspec a).mp ha
-    exact ⟨i, ⟨x, hax⟩⟩
-  case unique =>
-    intro a _ i j hi hj
-    obtain_dep ⟨x, hx⟩ := hi
-    obtain_dep ⟨y, hy⟩ := hj
-    exact (kpair_injective_l M hx hy).1
-  case bound =>
-    intro a i ha hi
-    obtain_dep ⟨j, hj, x, _, hax⟩ := (aspec a).mp ha
-    obtain_dep ⟨y, hay⟩ := hi
-    exact (kpair_injective_l M hax hay).1 ▸ hj
-  obtainₛ e, he, es := ⟪a ∈ A ↦ x ∈ X | ∃ i, KPair_d(a, i, x)⟫ using I
-  case total =>
-    intro a ha
-    obtain_dep ⟨i, _, x, _, hax⟩ := (aspec a).mp ha
-    exact ⟨x, ⟨i, hax⟩⟩
-  case unique =>
-    intro a _ x y hx hy
-    obtain_dep ⟨i, hi⟩ := hx
-    obtain_dep ⟨j, hj⟩ := hy
-    exact (kpair_injective_l M hi hj).2
-  case bound =>
-    intro a x ha hx
-    obtain_dep ⟨i, hi, y, hy, hay⟩ := (aspec a).mp ha
-    obtain_dep ⟨j, hax⟩ := hx
-    exact (kpair_injective_l M hay hax).2 ▸ hb i hi y hy
+  obtainₛ (point via [aspec, kpair_injective_l M]) p, hp, ps :=
+    ⟪a ∈ A ↦ i ∈ J | ∃ x, KPair_d(a, i, x)⟫ using I
+  obtainₛ (point via [aspec, hb, kpair_injective_l M]) e, he, es :=
+    ⟪a ∈ A ↦ x ∈ X | ∃ i, KPair_d(a, i, x)⟫ using I
   have read a i x (hai : Rd_entry_d a i p) (hax : Rd_entry_d a x e) : KPair_d M a i x := by
     obtain_dep ⟨y, hay⟩ := ((ps a i).mp hai).2
     obtain_dep ⟨j, haj⟩ := ((es a x).mp hax).2
@@ -947,8 +915,7 @@ theoremₛ di_finite_cover_l (hZF : M.Models ZF) {ω J L A p T R q C V b f}
       obtain_dep ⟨k, hk, hik, hjk⟩ := h.order.directed i j hi hj
       refine (sat m).mpr ⟨k, hk, by balance [h.order.trans] , fun a ha E haE => ?_⟩
       rcases (hs a).mp ha with ha | ha
-      · obtain_dep ⟨y, hyi, hyE⟩ := bound a ha E haE
-        balance [push]
+      · balance [push] via [bound a ha E haE]
       · have ea := hZF.1.eq_of_same_members a n ha
         have eB := hf.2.2 n hn B hB E (hf.bound_l haE).2 hnB (ea ▸ haE)
         exact eB ▸ push hxj hjk hxB
@@ -1028,8 +995,7 @@ theoremₛ di_relation_change_l {J L A p T R q C V c W}
   have system : Di_system_d J L A p T S := { h with
     locality := fun x y hxy => by
       obtain_dep ⟨_, _, ht⟩ := (spec x y).mp hxy
-      obtain_dep ⟨i, _, _, hx, hy, _⟩ := ht
-      exact ⟨i, hx, hy⟩
+      balance via [ht]
     relation := fun x y i u v k hx hy hu hv hxu hyv => by
       obtain_dep ⟨E, _, he⟩ := limit.projection.2.1 x (h.index.bound_l hx).1
       obtain_dep ⟨H, _, hh⟩ := limit.projection.2.1 y (h.index.bound_l hy).1

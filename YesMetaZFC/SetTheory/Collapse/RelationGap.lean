@@ -81,18 +81,15 @@ theoremₛ wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
     have ep a α : ψ.denote η a α ↔ ∃ p, I.Codes p a i ∧ M.PairMember I p α F := by
       simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         I.satisfies_code_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
-    obtainₛ H, hh, eh := ⟪a ∈ T ↦ α ∈ κ | ep(a, α)⟫ using I
-    case total =>
+    obtainₛ (point) H, hh, eh := ⟪a ∈ T ↦ α ∈ κ | ep(a, α)⟫ using I
+    case value =>
       intro a ha
       obtain_dep ⟨p, pp⟩ := I.total a i
       obtain_dep ⟨α, _, hpa⟩ := hf.2.2 p (node ha hi pp)
-      exact ⟨α, ⟨p, pp, hpa⟩⟩
-    case unique =>
-      intro a _ α β ha hb
-      obtain_dep ⟨p, pp, hpa⟩ := ha
+      refine ⟨α, hf.output_mem_of_pairMember hpa, ⟨p, pp, hpa⟩, ?_⟩
+      intro β hb
       obtain_dep ⟨q, qq, hqb⟩ := hb
       exact hf.1.2 p α β hpa (I.unique qq pp ▸ hqb)
-    case bound => exact fun a α _ h => h |>.elim fun _ h => hf.output_mem_of_pairMember h.2
     exact ⟨H, hh, eh⟩
   obtain_dep ⟨L, hl, el⟩ := select z ((tags z).mpr (Or.inl rfl))
   obtain_dep ⟨H, hh, eh⟩ := select o ((tags o).mpr (Or.inr rfl))

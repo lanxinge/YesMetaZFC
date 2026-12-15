@@ -75,10 +75,11 @@ theoremₛ kc_nat_rows_exists_l {ω z f g b D T F r} (hw)
     obtain_dep ⟨j,_,p,pair,pr⟩ := rf.2.1 n nw
     obtain_dep ⟨s,sp,ns⟩ := (kpair_union_l M pair n).mpr (.inl rfl)
     balance [tr, (tr p (tr r rT p pr) s sp)]
-  obtainₛ e, fn, row := ⟪n ∈ ω ↦ i ∈ ω | Rd_entry_d(i, n, F)⟫ using I
-  case total => exact fun n nw => (cert.2.2.2.2.2.1 n (nat n nw)).imp fun i hi => hi.2
-  case unique => exact fun n _ i j a b => cert.inj_l a b
-  case bound => exact fun n i _ h => cert.1 i (cert.fn_l.bound_l h).1
+  obtainₛ (point) e, fn, row := ⟪n ∈ ω ↦ i ∈ ω | Rd_entry_d(i, n, F)⟫ using I
+  case value =>
+    intro n nw
+    obtain_dep ⟨i, hi, h⟩ := cert.2.2.2.2.2.1 n (nat n nw)
+    exact ⟨i, cert.1 i hi, h, fun _ b => cert.inj_l h b⟩
   refine ⟨e,fn0_of_function_l kp fn,?_,row⟩
   intro n nw i iw ni
   have iv := ((row n i).mp ni).2

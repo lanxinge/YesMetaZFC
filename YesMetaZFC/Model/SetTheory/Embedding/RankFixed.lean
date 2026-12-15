@@ -55,23 +55,13 @@ theoremₛ Smap_d.function_l {ω c d X R Y S q A A' B B' f f'}
     (hω hX hY hm hn hq)
     (hA : M.PairMember I A A' q) (hB : M.PairMember I B B' q) (hf : M.PairMember I f f' q) :
     Fn0_d A B f ↔ Fn0_d A' B' f' := by
-  have tr := smap_delta_l I hZF hω hX hY hm hn hq (n := 3) (fn0_m (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (fn0_delta_l ..)
-    ⟨Fin.cases f (Fin.cases B (fun _ => A)), fun _ => A⟩
-    ⟨Fin.cases f' (Fin.cases B' (fun _ => A')), fun _ => A'⟩ (Fin.cases hf (Fin.cases hB (fun _ => hA)))
-  simp only [fn0_sat_l hZF.1] at tr
-  exact tr
+  transferₛ via hq
 
 theoremₛ Smap_d.entry_l {ω c d X R Y S q a a' b b' f f'}
     (hω hX hY hm hn hq)
     (ha : M.PairMember I a a' q) (hb : M.PairMember I b b' q) (hf) :
     Rd_entry_d a b f ↔ Rd_entry_d a' b' f' := by
-  have tr := smap_delta_l I hZF hω hX hY hm hn hq (n := 3) (rd_entry0_m (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (rd_entry0_delta_l ..)
-    ⟨Fin.cases f (Fin.cases b (fun _ => a)), fun _ => a⟩
-    ⟨Fin.cases f' (Fin.cases b' (fun _ => a')), fun _ => a'⟩ (Fin.cases hf (Fin.cases hb (fun _ => ha)))
-  simp only [rd_entry0_sat_l hZF.1] at tr
-  exact tr
+  transferₛ via hq
 
 theoremₛ Smap_d.forall_delta_l ..
     (hω hX hY hm hn hq)
@@ -84,25 +74,14 @@ theoremₛ Smap_d.forall_delta_l ..
 theoremₛ Smap_d.subset_l ..
     (hω hX hY hm hn hq hA hB) :
     M.MemberSubset A B ↔ M.MemberSubset A' B' := by
-  have tr := smap_delta_l I hZF hω hX hY hm hn hq (n := 2) (Formula.subset (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (.atom _ _ _) ⟨Fin.cases B (fun _ => A), fun _ => A⟩
-    ⟨Fin.cases B' (fun _ => A'), fun _ => A'⟩ (Fin.cases hB (fun _ => hA))
-  simp only [Formula.satisfies_subset_iff] at tr
-  exact tr
+  transferₛ via hq
 
 theoremₛ Smap_d.composition_l {ω c d X R Y S q A A' B B' C C' t t' f f' g g'}
     (hω hX hY hm hn hq)
     (hA : Rd_entry_d A A' q) (hB : Rd_entry_d B B' q) (hC : Rd_entry_d C C' q)
     (ht : Rd_entry_d t t' q) (hf : Rd_entry_d f f' q) (hg : Rd_entry_d g g' q) :
     Cp0_d A B C t f g ↔ Cp0_d A' B' C' t' f' g' := by
-  have tr := smap_delta_l I hZF hω hX hY hm hn hq (n := 6)
-    (cp0_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (cp0_delta_l ..)
-    ⟨Fin.cases g (Fin.cases f (Fin.cases t (Fin.cases C (Fin.cases B (fun _ => A))))), fun _ => A⟩
-    ⟨Fin.cases g' (Fin.cases f' (Fin.cases t' (Fin.cases C' (Fin.cases B' (fun _ => A'))))), fun _ => A'⟩
-    (Fin.cases hg (Fin.cases hf (Fin.cases ht (Fin.cases hC (Fin.cases hB (fun _ => hA))))))
-  simp only [cp0_sat_l hZF.1] at tr
-  exact tr
+  transferₛ via hq
 
 theoremₛ Smap_d.finite_fixed_l {ω c d X R Y S q n f}
     (hω hX hY hm hn hq hωX) (hnω : M.mem n ω) (hfX : M.mem f X) (hf : Fn0_d n ω f) : M.PairMember I f f q := by
@@ -147,10 +126,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ Smap_d.ordinal_l {ω c d X R Y S j a b} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
     (hj : Smap_d I ω c d X Y j) (hab : Rd_entry_d a b j) (ha : M.IsOrdinal a) : M.IsOrdinal b := by
-  have tr := smap_delta_l I hZF hω hX hY hm hn hj (n := 1) (KP.ord0_m (.bound 0))
-    (by simp -implicitDefEqProofs) (KP.ord0_delta_l ..)
-    ⟨fun _ => a, fun _ => a⟩ ⟨fun _ => b, fun _ => b⟩ (fun _ => hab)
-  exact (KP.ord0_sat_l (ZF.modelsKP hZF) ..).mp (tr.mp ((KP.ord0_sat_l (ZF.modelsKP hZF) ..).mpr ha))
+  transferₛ from ha via hj
 
 /-- 极限性在两侧传递模型中绝对，故随同一实际初等图保持。 -/
 theoremₛ Smap_d.limit_l .. (hω hX hY hm hn hj hab) : M.IsLimitOrdinal a ↔ M.IsLimitOrdinal b := by
@@ -251,12 +227,7 @@ theoremₛ Smap_d.countable_preimage_l {ω c d X R Y S j A B ι}
   obtain_dep ⟨fn, idx⟩ := (read A f).mp spec
   obtain_dep ⟨g, _, hfg⟩ := hj.1.1.2.2 f hf
   have gn := (hj.function_l hZF hω hX hY hm hn hAB fix hfg).mp fn
-  have tr := smap_delta_l I hZF hω hX hY hm hn hj (n := 3)
-    (sc_index_m (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs) (sc_index_delta_l ..)
-    ⟨Fin.cases f (Fin.cases A (fun _ => ω)), fun _ => ω⟩
-    ⟨Fin.cases g (Fin.cases B (fun _ => ω)), fun _ => ω⟩ (Fin.cases hfg (Fin.cases hAB (fun _ => fix)))
-  have gidx : Sc_index_d ω B g := (sc_index_sat_l (ZF.modelsKP hZF) ..).mp
-    (tr.mp ((sc_index_sat_l (ZF.modelsKP hZF) ..).mpr idx))
+  have gidx : Sc_index_d ω B g := by transferₛ from idx via hj reading sc_index_sat_l
   refine ⟨f, hf, ⟨by balance [fn0_function_l] , fun a b n ha hb =>
     idx.injective a (fn.bound_l ha).1 b (fn.bound_l hb).1 n (fn.bound_l ha).2 ha hb⟩, fun b hb => ?_⟩
   obtain_dep ⟨n, hnω, hbn⟩ := gn.2.1 b hb
@@ -298,7 +269,7 @@ theoremₛ Smap_d.kpair_preimage_l {ω c d X R Y S j p q x y}
     ⟨Fin.cases y' (Fin.cases x' (fun _ => q)), fun _ => q⟩ (Fin.cases hy (Fin.cases hx (fun _ => hp)))
   have image := (kpair0_sat_l hZF.1 ..).mp (tr.mp ((kpair0_sat_l hZF.1 ..).mpr code))
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M image pair
-  exact_pack ⟨a, b, ha, hbX, code, hx, hy⟩
+  balance via []
 
 /-- 源内可数的传递集合被逐点固定，目标中也有它到 ω 的实际单射。 -/
 theoremₛ Smap_d.countable_fixed_l {ω c d X R Y S j A ι}

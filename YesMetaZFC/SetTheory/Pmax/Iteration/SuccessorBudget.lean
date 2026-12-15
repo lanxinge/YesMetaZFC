@@ -42,10 +42,7 @@ theoremₛ il_budget_source_l {κ D P N d S}
     (mem y d₀).mpr (trD x.val ((mem x d₀).mp hx) y.val ((mem y x).mp hy))
   have ext := smem_ext_l I dst.1 dst.2 trN Z.1
   have fn (f : L.Domain) : Fn0_d k d₀ f ↔ Fn0_d κ D f.val := by
-    let η : Env L 3 := ⟨fun i => [k,d₀,f].get i,fun _ => f⟩
-    exact (fn0_sat_l ext η (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((smem_delta_image_l I dst trN (fn0_delta_l (.bound 0 : Term 3) (.bound 1) (.bound 2)) η).trans
-        (fn0_sat_l Z.1 _ (.bound 0) (.bound 1) (.bound 2)))
+    transferₛ via dst
   change Il_budget_d (M := L) k d₀ p
   exact_pack ⟨trans,(mem k d₀).mpr κD,(mem p d₀).mpr pD,native,
     fun Q hQ A hA => (mem A d₀).mpr (subs _ ((mem Q d₀).mp hQ) _ A.property ((sub A Q).mp hA)),
@@ -61,19 +58,8 @@ theoremₛ il_native_budget_image_l {ω N d S C b T j}
     let L := smdl_structure_l I (R := T) dst.2.1
     Il_budget_d (M := L) ⟨κ',h.1.1.output_mem_of_pairMember kk⟩
       ⟨D',h.1.1.output_mem_of_pairMember dd⟩ ⟨P',h.1.1.output_mem_of_pairMember pp⟩ := by
-  let L := smdl_structure_l I (R := S) src.2.1
-  let K := smdl_structure_l I (R := T) dst.2.1
-  let ρ : Env L 3 := ⟨Fin.cases k (Fin.cases m (fun _ => p)),fun _ => m⟩
-  let η : Env K 3 := ⟨Fin.cases ⟨κ',h.1.1.output_mem_of_pairMember kk⟩
-    (Fin.cases ⟨D',h.1.1.output_mem_of_pairMember dd⟩
-      (fun _ => ⟨P',h.1.1.output_mem_of_pairMember pp⟩)),fun _ => ⟨D',h.1.1.output_mem_of_pairMember dd⟩⟩
-  have graph : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j :=
-    Fin.cases kk (Fin.cases dd (Fin.cases pp (fun i => Fin.elim0 i)))
   have extK := Smap_d.extensional_l Z hw src dst h ext
-  let φ := il_budget_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
-  have valid := (il_budget_sat_l (ext.native_l I src.2.1) ρ (.bound 0) (.bound 1) (.bound 2)).mpr budget
-  have move := smap_source_l I Z hw src dst h φ (il_budget_m_freeClosed _ _ _ rfl rfl rfl) ρ η graph
-  exact (il_budget_sat_l (Rf_ext_d.native_l I extK dst.2.1) η (.bound 0) (.bound 1) (.bound 2)).mp (move.mp valid)
+  transferₛ from budget via h using [(ext.native_l I src.2.1), (Rf_ext_d.native_l I extK dst.2.1)]
 
 /-- 真理想作为原公式沿实际初等图传递，只使用对应的两个参数。 -/
 theoremₛ il_native_ideal_image_l {ω N d S C b T j κ J κ' J'}
@@ -86,12 +72,7 @@ theoremₛ il_native_ideal_image_l {ω N d S C b T j κ J κ' J'}
   let K' := smdl_structure_l I (R := T) dst.2.1
   let k : K.Domain := ⟨κ,h.1.1.input_mem_of_pairMember kk⟩
   let k' : K'.Domain := ⟨κ',h.1.1.output_mem_of_pairMember kk⟩
-  let ξ : Env K 2 := ⟨Fin.cases k (fun _ => ⟨J,h.1.1.input_mem_of_pairMember jj⟩),fun _ => k⟩
-  let ξ' : Env K' 2 := ⟨Fin.cases k' (fun _ => ⟨J',h.1.1.output_mem_of_pairMember jj⟩),fun _ => k'⟩
-  let φ := id_ideal_m (.bound (0 : Fin 2)) (.bound 1)
-  exact (id_ideal_sat_l ξ' (.bound 0) (.bound 1)).mp
-    ((smap_source_l I Z hw src dst h φ (id_ideal_m_freeClosed _ _ rfl rfl) ξ ξ'
-      (Fin.cases kk (Fin.cases jj (fun i => Fin.elim0 i)))).mp ((id_ideal_sat_l ξ (.bound 0) (.bound 1)).mpr ideal))
+  transferₛ from ideal via h
 
 /-- 同一个实际初等图把配对的原生闭性送到后继，即使后继仍只是原关系模型。 -/
 theoremₛ il_budget_image_l {ω κ D P N d S C b T j κ' D' P'}

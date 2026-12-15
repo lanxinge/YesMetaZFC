@@ -51,17 +51,12 @@ theoremₛ dj_rank_descent_l (ck : Dj_core_d k ω κ) (ca : Dj_core_d k ω A)
   obtain_dep ⟨H,_,space⟩ := dj_function_space_l Z hw ck co
   have row i (iw : M.mem i ω) : ∃ t f x, Rd_entry_d i t S ∧ M.mem f G ∧ M.mem x δ ∧ KPair_d M t f x := by
     obtain_dep ⟨t,tb,it⟩ := seq.2.1 i iw
-    obtain_dep ⟨f,fg,x,xd,tag⟩ := (prod t).mp tb
-    exact ⟨t,f,x,it,fg,xd,tag⟩
+    balance via [(prod t).mp tb]
   have unique {i t u f g x y} (it : Rd_entry_d i t S) (iu : Rd_entry_d i u S)
       (left : KPair_d M t f x) (right : KPair_d M u g y) : f = g ∧ x = y :=
     kpair_injective_l M ((fn0_function_l k seq).1.2 i t u it iu ▸ left) right
-  obtainₛ T, tn, coords := ⟪i ∈ ω ↦ x ∈ δ | x ∈ δ ∧ ∃ t, rd_entry0_sat_l(i,t,S) ∧
+  obtainₛ (via [row]) T, tn, coords := ⟪i ∈ ω ↦ x ∈ δ | x ∈ δ ∧ ∃ t, rd_entry0_sat_l(i,t,S) ∧
     ∃ f ∈ G, kpair0_sat_l(t,f,x)⟫ using I
-  case total =>
-    intro i iw
-    obtain_dep ⟨t,f,x,it,fg,xd,tag⟩ := row i iw
-    exact ⟨x,xd,t,it,f,fg,tag⟩
   case unique =>
     rintro i _ x y ⟨_,t,it,_,_,tag⟩ ⟨_,u,iu,_,_,tag'⟩
     exact (unique it iu tag tag').2

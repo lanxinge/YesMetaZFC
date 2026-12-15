@@ -32,8 +32,7 @@ theoremₛ mc_op_formula_l (hE : Extensional M) .. (ρ : Env M n) (X F Y) :
   constructor
   · rintro ⟨h, g⟩ y
     refine ⟨h y, fun ⟨x, hx, p, hp, hpF⟩ => ?_⟩
-    obtain_dep ⟨q, hq, hy⟩ := (kpair_union_l M hp y).mpr (Or.inr rfl)
-    balance [g]
+    balance [g] via [(kpair_union_l M hp y).mpr (Or.inr rfl)]
   · intro h
     exact ⟨fun y => (h y).mp, fun x hx p hp _ _ y _ hpair => (h y).mpr ⟨x, hx, p, hpair, hp⟩⟩
 

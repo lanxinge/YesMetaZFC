@@ -2,7 +2,6 @@ import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectTermReject
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxParameters
 
-section _merged_0_ObjectParameterCertificate
 /-! # 原 indexed 参数外壳的正负递归证书 -/
 namespace YesMetaZFC.Automation.ObjectTermSyntax
 open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
@@ -11,7 +10,7 @@ set_option autoImplicit false
 
 theoremₛ parameter_nil_accept (free : Nat) : Acceptance rules (parameterRow free 0 (leaf 0)) := by
   exact accept_rule parameterNilRule (by table_mem) (fun _ => free)
-    (by intro guard h; cases h) (by intro premise h; cases h)
+    nofun nofun
 
 theoremₛ parameter_cons_accept (free count : Nat) (head tail : Tree)
     (hHead : Acceptance rules (termRow 0 free head))
@@ -19,15 +18,7 @@ theoremₛ parameter_cons_accept (free count : Nat) (head tail : Tree)
     Acceptance rules (parameterRow free (count + 1) (.node 0 [head, tail])) := by
   exact accept_rule parameterConsRule (by table_mem)
     (fun i : Fin 4 => [free, count, treeValue head, treeValue tail][i])
-    (by intro guard h; cases h)
-    (by
-      intro premise h
-      dsimp only [parameterConsRule] at h
-      rcases List.mem_cons.mp h with rfl | h
-      · exact hHead
-      · have h := List.mem_singleton.mp h
-        subst premise
-        exact hTail)
+    nofun (List.forall_mem_cons.mpr ⟨hHead, List.forall_mem_singleton.mpr hTail⟩)
 
 theoremₛ parameters_accept {free sorts : SetContext} (args : Arguments signature [] free sorts) :
     Acceptance rules (parameterRow free.length sorts.length (SyntaxParameters.encodeTerms args)) := by
@@ -39,16 +30,12 @@ theoremₛ parameters_accept {free sorts : SetContext} (args : Arguments signatu
 
 theoremₛ envelope_accept {count} (parameters : SyntaxParameters.Parameters count) :
     Acceptance rules (envelopeRow count (SyntaxParameters.encode parameters)) := by
-  have h := accept_rule envelopeRule (by table_mem)
+  apply accept_rule envelopeRule (by table_mem)
     (fun i : Fin 3 => [count, parameters.free.length, treeValue (SyntaxParameters.encodeTerms parameters.args)][i])
-    (by intro guard h; cases h)
-    (by
-      intro premise h
-      have h := List.mem_singleton.mp h
-      subst premise
-      change Acceptance rules (parameterRow parameters.free.length count (SyntaxParameters.encodeTerms parameters.args))
-      simpa only [List.length_replicate] using parameters_accept parameters.args)
-  exact h
+    nofun
+  refine List.forall_mem_singleton.mpr ?_
+  change Acceptance rules (parameterRow parameters.free.length count (SyntaxParameters.encodeTerms parameters.args))
+  simpa only [List.length_replicate] using parameters_accept parameters.args
 
 theoremₛ parameters_reject (free sorts : SetContext) (input : Tree)
     (hBad : SyntaxParameters.terms free sorts input = none) :
@@ -66,35 +53,31 @@ theoremₛ parameters_reject (free sorts : SetContext) (input : Tree)
     subst sorts
     subst input
     cases hBad
-  · have hRule := List.mem_singleton.mp hRule
-    subst rule
+  · obtain rfl := List.mem_singleton.mp hRule
     dsimp only [parameterConsRule] at values hHead ⊢
     have h := ((nodeValue_eq_iff 2 2 [free.length, sorts.length, treeValue input]
       [values 0, values 1 + 1, nodeValue 0 [values 2, values 3]]).mp hHead).2
     simp only [List.cons.injEq, and_true] at h
     obtain_dep ⟨head, tail, rfl, hHeadCode, hTailCode⟩ := treeValue_node_two h.2.2
     cases sorts with
-    | nil =>
-        have hZero : (0 : Nat) = Nat.succ (values 1) := h.2.1
-        cases hZero
+    | nil => exact False.elim (Nat.zero_ne_add_one _ h.2.1)
     | cons sort sorts =>
       cases sort
       have hCount : sorts.length = values 1 := Nat.succ.inj h.2.1
       cases hTerm : SyntaxDecode.term [] free head with
       | none =>
-        refine ⟨node 0 [.literal 0, .var 0, .var 2] , List.mem_cons_self, ?_⟩
+        refine ⟨_, List.mem_cons_self, ?_⟩
         change Rejection rules (nodeValue 0 [0, values 0, values 2])
         rw [← h.1, ← hHeadCode]
         exact term_reject [] free head hTerm
       | some headTerm =>
-        refine ⟨node 2 [.var 0, .var 1, .var 3] , List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
+        refine ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
         change Rejection rules (nodeValue 2 [values 0, values 1, values 3])
         rw [← h.1, ← hCount, ← hTailCode]
         refine_balance [parameters_reject]
         rw [SyntaxParameters.terms.eq_def] at hBad
-        cases hTail : SyntaxParameters.terms free sorts tail with
-        | none => rfl
-        | some args => simp [hTerm, hTail] at hBad
+        rw [Option.eq_none_iff_forall_ne_some]
+        simpa [hTerm] using hBad
 termination_by sizeOf input
 
 theoremₛ envelope_reject (count input) (hBad : SyntaxParameters.decode count input = none) :
@@ -102,8 +85,7 @@ theoremₛ envelope_reject (count input) (hBad : SyntaxParameters.decode count i
   refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_three] at hRule
-  have hRule := List.mem_singleton.mp hRule
-  subst rule
+  obtain rfl := List.mem_singleton.mp hRule
   dsimp only [envelopeRule] at values hHead ⊢
   have h := ((nodeValue_eq_iff 3 3 [count, treeValue input]
     [values 0, nodeValue 0 [nodeValue (values 1) [] , values 2]]).mp hHead).2
@@ -111,27 +93,19 @@ theoremₛ envelope_reject (count input) (hBad : SyntaxParameters.decode count i
   obtain_dep ⟨contextTree, termsTree, rfl, hContext, hTermsCode⟩ := treeValue_node_two h.2
   have hContext := treeValue_node_zero hContext
   subst contextTree
-  refine ⟨node 2 [.var 1, .var 0, .var 2] , List.mem_cons_self, ?_⟩
+  refine ⟨_, List.mem_cons_self, ?_⟩
   change Rejection rules (nodeValue 2 [values 1, values 0, values 2])
   rw [← h.1, ← hTermsCode]
-  have hTermsBad : SyntaxParameters.terms (List.replicate (values 1) SetSort.set)
+  have hTerms : SyntaxParameters.terms (List.replicate (values 1) SetSort.set)
       (List.replicate count SetSort.set) termsTree = none := by
-    cases hTerms : SyntaxParameters.terms (List.replicate (values 1) SetSort.set)
-        (List.replicate count SetSort.set) termsTree with
-    | none => rfl
-    | some args => simp [SyntaxParameters.decode, SyntaxDecode.context, scalar, hTerms] at hBad
-  simpa only [parameterRow, List.length_replicate] using parameters_reject _ _ termsTree hTermsBad
+    rw [Option.eq_none_iff_forall_ne_some]
+    simpa [SyntaxParameters.decode, SyntaxDecode.context, scalar] using hBad
+  simpa only [parameterRow, List.length_replicate] using parameters_reject _ _ termsTree hTerms
 
-end YesMetaZFC.Automation.ObjectTermSyntax
-end _merged_0_ObjectParameterCertificate
+/-! ## 实际项与参数解码器的普通正负推导 -/
 
-section _merged_1_ObjectTermDerives
-/-! # 实际项与参数解码器的普通正负推导 -/
-namespace YesMetaZFC.Automation.ObjectTermSyntax
-open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
-open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT QuineEncoding NatPacket IntrinsicQuotation ObjectHorn
+open QuineEncoding
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
-set_option autoImplicit false
 
 @[simp] theoremₛ term_substituteMapped {sb sf tb tf : SetContext} (b f input : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
@@ -170,58 +144,52 @@ theoremₛ term_positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSup
     (h : SyntaxDecode.term bound free input = some result) :
     Derives T [] (termCondition (numₘ(bound.length)) (numₘ(free.length)) (numₘ(treeValue input) : Code)) := by
   rw [← SyntaxDecode.term_encode_of_decode bound free input result h]
-  obtain_dep ⟨rows, hRoot, hRows⟩ := term_accept result
-  exact ObjectHorn.transport rules (FirstOrder.Derives.eq_symm
-    (node_evaluate C 0 [bound.length, free.length, treeValue (SyntaxEncode.term result)]))
-    (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)
+  exact ObjectHorn.node_positive C S hPower hInfinity 0 [bound.length, free.length, treeValue (SyntaxEncode.term result)]
+    (term_accept result)
 
 theoremₛ term_negative {T} (C) (A : ArithmeticSupport T)
     (bound free input) (h : SyntaxDecode.term bound free input = none) :
     Derives T [] (¬ₘ termCondition (numₘ(bound.length)) (numₘ(free.length)) (numₘ(treeValue input) : Code)) :=
-  ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm
-    (node_evaluate C 0 [bound.length, free.length, treeValue input]))
-    (ObjectHorn.negative C A (term_reject bound free input h))
+  ObjectHorn.node_negative C A 0 [bound.length, free.length, treeValue input]
+    (term_reject bound free input h)
 
 theoremₛ term_positive_at_tree .. (C S hPower hInfinity bound free) (input : Tree) (result)
     (h : SyntaxDecode.term bound free input = some result) :
     Derives T [] (termCondition (numₘ(bound.length)) (numₘ(free.length)) (IntrinsicQuotation.tree input)) :=
-  ObjectHorn.transport rules (node_congr 0 (.cons (Metatheory.Derives.equality_refl _)
-    (.cons (Metatheory.Derives.equality_refl _)
-      (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input)) .nil))))
+  ObjectHorn.transport rules (node_congr 0 (.cons (.eq_refl _)
+    (.cons (.eq_refl _)
+      (.cons (.eq_symm (tree_evaluate C input)) .nil))))
     (term_positive C S hPower hInfinity bound free input result h)
 
 theoremₛ term_negative_at_tree {T} (C A bound free input h) :
     Derives T [] (¬ₘ termCondition (numₘ(bound.length)) (numₘ(free.length)) (IntrinsicQuotation.tree input)) :=
-  ObjectHorn.transport_negative rules (node_congr 0 (.cons (Metatheory.Derives.equality_refl _)
-    (.cons (Metatheory.Derives.equality_refl _)
-      (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input)) .nil)))) (term_negative C A bound free input h)
+  ObjectHorn.transport_negative rules (node_congr 0 (.cons (.eq_refl _)
+    (.cons (.eq_refl _)
+      (.cons (.eq_symm (tree_evaluate C input)) .nil)))) (term_negative C A bound free input h)
 
 theoremₛ parameter_positive {T} (C S hPower hInfinity)
     (count : Nat) (input) (parameters : SyntaxParameters.Parameters count)
     (h : SyntaxParameters.decode count input = some parameters) :
     Derives T [] (parameterCondition (numₘ(count)) (numₘ(treeValue input) : Code)) := by
   rw [← SyntaxParameters.encode_of_decode h]
-  obtain_dep ⟨rows, hRoot, hRows⟩ := envelope_accept parameters
-  exact ObjectHorn.transport rules (FirstOrder.Derives.eq_symm
-    (node_evaluate C 3 [count, treeValue (SyntaxParameters.encode parameters)]))
-    (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)
+  exact ObjectHorn.node_positive C S hPower hInfinity 3 [count, treeValue (SyntaxParameters.encode parameters)]
+    (envelope_accept parameters)
 
 theoremₛ parameter_negative {T} (C A count input) (h : SyntaxParameters.decode count input = none) :
     Derives T [] (¬ₘ parameterCondition (numₘ(count)) (numₘ(treeValue input) : Code)) :=
-  ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm (node_evaluate C 3 [count, treeValue input]))
-    (ObjectHorn.negative C A (envelope_reject count input h))
+  ObjectHorn.node_negative C A 3 [count, treeValue input]
+    (envelope_reject count input h)
 
 theoremₛ parameter_positive_at_tree {T} (C S hPower hInfinity count input parameters)
     (h : SyntaxParameters.decode count input = some parameters) :
     Derives T [] (parameterCondition (numₘ(count)) (IntrinsicQuotation.tree input)) :=
-  ObjectHorn.transport rules (node_congr 3 (.cons (Metatheory.Derives.equality_refl _)
-    (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input)) .nil)))
+  ObjectHorn.transport rules (node_congr 3 (.cons (.eq_refl _)
+    (.cons (.eq_symm (tree_evaluate C input)) .nil)))
     (parameter_positive C S hPower hInfinity count input parameters h)
 
 theoremₛ parameter_negative_at_tree {T} (C A count input h) :
     Derives T [] (¬ₘ parameterCondition (numₘ(count)) (IntrinsicQuotation.tree input)) :=
-  ObjectHorn.transport_negative rules (node_congr 3 (.cons (Metatheory.Derives.equality_refl _)
-    (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input)) .nil))) (parameter_negative C A count input h)
+  ObjectHorn.transport_negative rules (node_congr 3 (.cons (.eq_refl _)
+    (.cons (.eq_symm (tree_evaluate C input)) .nil))) (parameter_negative C A count input h)
 
 end YesMetaZFC.Automation.ObjectTermSyntax
-end _merged_1_ObjectTermDerives

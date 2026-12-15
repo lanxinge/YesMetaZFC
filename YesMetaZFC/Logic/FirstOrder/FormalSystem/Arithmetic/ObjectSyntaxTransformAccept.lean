@@ -33,25 +33,18 @@ theoremₛ lookup_accept (table index output : Nat) (h : SyntaxTransform.lookup 
   rw [SyntaxTransform.lookup.eq_def] at h
   split at h
   · rename_i hShape
+    rw [hShape]
     cases index with
     | zero =>
       cases h
-      have hAccept := accept_rule lookupHead (by table_mem)
-        (fun i : Fin 2 => [head table, tail table][i])
-        (by intro guard h; cases h) (by intro premise h; cases h)
-      change Acceptance rules (nodeValue 0 [ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value (head table) (tail table)) + 1, 0, head table]) at hAccept
-      rwa [← hShape] at hAccept
-    | succ index =>
+      exact accept_rule lookupHead (by table_mem)
+        (fun i : Fin 2 => [head table, tail table][i]) nofun nofun
+    | succ n =>
       dsimp only at h
       split at h
-      · rename_i hLt
-        have hChild := lookup_accept (tail table) index output h
-        have hAccept := accept_rule lookupTail (by table_mem)
-          (fun i : Fin 4 => [head table, tail table, index, output][i])
-          (by intro guard h; cases h)
-          (by intro premise h; obtain rfl := List.mem_singleton.mp h; exact hChild)
-        change Acceptance rules (nodeValue 0 [ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value (head table) (tail table)) + 1, index + 1, output]) at hAccept
-        rwa [← hShape] at hAccept
+      · exact accept_rule lookupTail (by table_mem)
+          (fun i : Fin 4 => [head table, tail table, n, output][i]) nofun
+          (List.forall_mem_singleton.mpr (lookup_accept (tail table) n output h))
       · cases h
   · cases h
 termination_by table
@@ -62,37 +55,26 @@ private theoremₛ bound_identity_accept (mode : Nat) (below : Bool) (hRule : bo
       (treeValue (SyntaxSubstitution.bvar index))) := by
   apply accept_rule (boundIdentity mode below) hRule
     (fun i : Fin 3 => [depth, parameter, index][i])
-  · intro guard h
-    cases below with
-    | false => cases h
-    | true =>
-      obtain rfl := List.mem_singleton.mp h
-      exact hBelow rfl
-  · intro premise h; cases h
+  · cases below
+    · exact nofun
+    · exact List.forall_mem_singleton.mpr (hBelow rfl)
+  · exact nofun
 
 private theoremₛ bound_abstract_accept (depth parameter index) (hLe : depth ≤ index) :
     Acceptance rules (termRow 1 depth parameter (SyntaxSubstitution.bvar index)
       (treeValue (SyntaxSubstitution.bvar (index + 1)))) := by
-  apply accept_rule boundAbstract (by table_mem)
-    (fun i : Fin 3 => [depth, parameter, index][i])
-  · intro guard h
-    obtain rfl := List.mem_singleton.mp h
-    exact Nat.lt_succ_of_le hLe
-  · intro premise h; cases h
+  exact accept_rule boundAbstract (by table_mem)
+    (fun i : Fin 3 => [depth, parameter, index][i]) (List.forall_mem_singleton.mpr (Nat.lt_succ_of_le hLe)) nofun
 
 private theoremₛ bound_point_accept (depth parameter) :
     Acceptance rules (termRow 2 depth parameter (SyntaxSubstitution.bvar depth) parameter) :=
-  accept_rule boundPoint (by table_mem) (fun i : Fin 2 => [depth, parameter][i])
-    (by intro guard h; cases h) (by intro premise h; cases h)
+  accept_rule boundPoint (by table_mem) (fun i : Fin 2 => [depth, parameter][i]) nofun nofun
 
 private theoremₛ bound_predecessor_accept (depth parameter index) (hLt : depth < index + 1) :
     Acceptance rules (termRow 2 depth parameter (SyntaxSubstitution.bvar (index + 1))
       (treeValue (SyntaxSubstitution.bvar index))) := by
-  apply accept_rule boundPredecessor (by table_mem) (fun i : Fin 3 => [depth, parameter, index][i])
-  · intro guard h
-    obtain rfl := List.mem_singleton.mp h
-    exact hLt
-  · intro premise h; cases h
+  exact accept_rule boundPredecessor (by table_mem)
+    (fun i : Fin 3 => [depth, parameter, index][i]) (List.forall_mem_singleton.mpr hLt) nofun
 
 theoremₛ bound_accept (mode depth parameter index output)
     (h : SyntaxTransform.boundValue mode depth parameter index = some output) :
@@ -100,7 +82,7 @@ theoremₛ bound_accept (mode depth parameter index output)
   match mode with
   | 0 =>
     cases h
-    exact bound_identity_accept 0 false (by table_mem) _ _ _ (by intro h; cases h)
+    exact bound_identity_accept 0 false (by table_mem) _ _ _ nofun
   | 1 =>
     simp only [SyntaxTransform.boundValue] at h
     split at h
@@ -123,7 +105,7 @@ theoremₛ bound_accept (mode depth parameter index output)
         | succ index => exact bound_predecessor_accept _ _ _ (by omega)
   | 3 =>
     cases h
-    exact bound_identity_accept 3 false (by table_mem) _ _ _ (by intro h; cases h)
+    exact bound_identity_accept 3 false (by table_mem) _ _ _ nofun
   | _ + 4 => cases h
 
 theoremₛ free_accept (mode depth parameter index output)
@@ -132,28 +114,22 @@ theoremₛ free_accept (mode depth parameter index output)
   match mode with
   | 0 =>
     cases h
-    exact accept_rule freeWeaken (by table_mem) (fun i : Fin 3 => [depth, parameter, index][i])
-      (by intro guard h; cases h) (by intro premise h; cases h)
+    exact accept_rule freeWeaken (by table_mem) (fun i : Fin 3 => [depth, parameter, index][i]) nofun nofun
   | 1 =>
     cases index with
     | zero =>
       cases h
-      exact accept_rule freeAbstractHead (by table_mem) (fun i : Fin 2 => [depth, parameter][i])
-        (by intro guard h; cases h) (by intro premise h; cases h)
+      exact accept_rule freeAbstractHead (by table_mem) (fun i : Fin 2 => [depth, parameter][i]) nofun nofun
     | succ index =>
       cases h
-      exact accept_rule freeAbstractTail (by table_mem) (fun i : Fin 3 => [depth, parameter, index][i])
-        (by intro guard h; cases h) (by intro premise h; cases h)
+      exact accept_rule freeAbstractTail (by table_mem) (fun i : Fin 3 => [depth, parameter, index][i]) nofun nofun
   | 2 =>
     cases h
-    exact accept_rule freeIdentity (by table_mem) (fun i : Fin 3 => [depth, parameter, index][i])
-      (by intro guard h; cases h) (by intro premise h; cases h)
+    exact accept_rule freeIdentity (by table_mem) (fun i : Fin 3 => [depth, parameter, index][i]) nofun nofun
   | 3 =>
-    apply accept_rule freeReplace (by table_mem) (fun i : Fin 4 => [depth, parameter, index, output][i])
-    · intro guard h; cases h
-    · intro premise hPremise
-      obtain rfl := List.mem_singleton.mp hPremise
-      balance [lookup_accept]
+    exact accept_rule freeReplace (by table_mem)
+      (fun i : Fin 4 => [depth, parameter, index, output][i]) nofun
+      (List.forall_mem_singleton.mpr (lookup_accept parameter index output h))
   | _ + 4 => cases h
 
 private theoremₛ application_accept (kind mode depth parameter symbol : Nat) (input : List Tree) (output)
@@ -163,12 +139,9 @@ private theoremₛ application_accept (kind mode depth parameter symbol : Nat) (
       ProofCode.godel_pair_value 2 (ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value (nodeValue symbol []) output) + 1) + 1]) := by
   have h := accept_rule (application kind) hRule
     (fun i : Fin 6 => [mode, depth, parameter, symbol, listValue (input.map treeValue), output][i])
-    (by intro guard h; cases h)
-    (by intro premise h; obtain rfl := List.mem_singleton.mp h; exact hArgs)
-  change Acceptance rules (nodeValue kind [mode, depth, parameter,
-    ProofCode.godel_pair_value 2 (ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value (nodeValue symbol []) (listValue (input.map treeValue))) + 1) + 1,
-    ProofCode.godel_pair_value 2 (ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value (nodeValue symbol []) output) + 1) + 1]) at h
-  simpa only [treeValue_node, List.map_cons, List.map_nil, nodeValue, listValue] using h
+    nofun (List.forall_mem_singleton.mpr hArgs)
+  simpa only [application, row, rawNode, cons, Expr.node_eval, Expr.eval, List.map_cons, List.map_nil,
+    treeValue_node, nodeValue, listValue] using! h
 
 mutual
 theoremₛ term_accept (mode depth parameter) : (input : Tree) → (output : Nat) →
@@ -197,25 +170,18 @@ theoremₛ arguments_accept (mode depth parameter) : (input : List Tree) → (ou
     simp only [SyntaxTransform.arguments] at h
     split at h
     · cases h
-      apply accept_rule nilArguments (by table_mem) (fun i : Fin 3 => [mode, depth, parameter][i])
-      · intro guard h
-        obtain rfl := List.mem_singleton.mp h
-        exact ‹mode < 4›
-      · intro premise h; cases h
+      exact accept_rule nilArguments (by table_mem) (fun i : Fin 3 => [mode, depth, parameter][i])
+        (List.forall_mem_singleton.mpr ‹mode < 4›) nofun
     · cases h
   | first :: rest, output, h => by
     simp only [SyntaxTransform.arguments] at h
     obtain_dep ⟨firstOut, hFirst, hRemaining⟩ := Option.bind_eq_some_iff.mp h
     obtain_dep ⟨restOut, hRest, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
     cases hOut
-    apply accept_rule consArguments (by table_mem)
+    exact accept_rule consArguments (by table_mem)
       (fun i : Fin 7 => [mode, depth, parameter, treeValue first, listValue (rest.map treeValue), firstOut, restOut][i])
-    · intro guard h; cases h
-    · intro premise h
-      rcases List.mem_cons.mp h with rfl | h
-      · balance [term_accept]
-      · obtain rfl := List.mem_singleton.mp h
-        balance [arguments_accept]
+      nofun (List.forall_mem_cons.mpr ⟨term_accept _ _ _ _ _ hFirst,
+        List.forall_mem_singleton.mpr (arguments_accept _ _ _ _ _ hRest)⟩)
 termination_by structural input => input
 end
 
@@ -223,38 +189,25 @@ end
 private theoremₛ constant_accept (tag mode depth parameter : Nat) (hRule : constant tag ∈ rules)
     (hMode : mode < 4) :
     Acceptance rules (formulaRow mode depth parameter (.node tag []) (nodeValue tag [])) := by
-  apply accept_rule (constant tag) hRule (fun i : Fin 3 => [mode, depth, parameter][i])
-  · intro guard h
-    obtain rfl := List.mem_singleton.mp h
-    exact hMode
-  · intro premise h; cases h
+  exact accept_rule (constant tag) hRule (fun i : Fin 3 => [mode, depth, parameter][i])
+    (List.forall_mem_singleton.mpr hMode) nofun
 
 private theoremₛ binary_accept (tag kind mode depth parameter) (left right : Tree) (leftOut rightOut : Nat)
     (hRule : binary tag kind ∈ rules)
     (hLeft : Acceptance rules (nodeValue kind [mode, depth, parameter, treeValue left, leftOut]))
     (hRight : Acceptance rules (nodeValue kind [mode, depth, parameter, treeValue right, rightOut])) :
     Acceptance rules (formulaRow mode depth parameter (.node tag [left, right]) (nodeValue tag [leftOut, rightOut])) := by
-  have h := accept_rule (binary tag kind) hRule
+  exact accept_rule (binary tag kind) hRule
     (fun i : Fin 7 => [mode, depth, parameter, treeValue left, treeValue right, leftOut, rightOut][i])
-    (by intro guard h; cases h)
-    (by
-      intro premise h
-      dsimp only [binary] at h
-      rcases List.mem_cons.mp h with rfl | h
-      · exact hLeft
-      · obtain rfl := List.mem_singleton.mp h
-        exact hRight)
-  exact h
+    nofun (List.forall_mem_cons.mpr ⟨hLeft, List.forall_mem_singleton.mpr hRight⟩)
 
 private theoremₛ unary_accept (tag) (binder : Bool) (mode depth parameter) (input : Tree) (output)
     (hRule : unary tag binder ∈ rules)
     (hBody : Acceptance rules (formulaRow mode (if binder then depth + 1 else depth) parameter input output)) :
     Acceptance rules (formulaRow mode depth parameter (.node tag [input]) (nodeValue tag [output])) := by
-  have h := accept_rule (unary tag binder) hRule
-    (fun i : Fin 5 => [mode, depth, parameter, treeValue input, output][i])
-    (by intro guard h; cases h)
-    (by intro premise h; obtain rfl := List.mem_singleton.mp h; cases binder <;> exact hBody)
-  exact h
+  apply accept_rule (unary tag binder) hRule
+    (fun i : Fin 5 => [mode, depth, parameter, treeValue input, output][i]) nofun
+  cases binder <;> exact List.forall_mem_singleton.mpr hBody
 
 theoremₛ formula_accept (mode depth parameter) : (input : Tree) → (output : Nat) →
     SyntaxTransform.formula mode depth parameter input = some output →

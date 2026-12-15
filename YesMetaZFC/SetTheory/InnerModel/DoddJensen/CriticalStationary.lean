@@ -51,7 +51,7 @@ theoremₛ stationary_l (c u : D.Domain) :
     family.table_l (dj_core_zfc_l C hw) ho ov regular strong vr bv
   obtain_dep ⟨R', rank⟩ := ZF.v_exists_l I Z reg.isCardinal.1
   have low {x : D.Domain} (xr : D.MemberSubset x R) : M.mem x.val T.val := by
-    refine out.read_l C hw wk card cut atv rank x.property ?_
+    refine_balance [out.read_l, x.property]
     intro y yx
     let z : D.Domain := ⟨y, x.property.transitive_l Z yx⟩
     exact (rk_image_mem_l W Z Subtype.val im.inj im.full vr rank z).mp (xr z yx)

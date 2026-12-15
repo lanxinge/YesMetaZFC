@@ -17,6 +17,7 @@ import YesMetaZFC.Model.Forcing.Iteration.Proper.Model.Rule
 import YesMetaZFC.Model.Forcing.Iteration.Proper.Induction
 import YesMetaZFC.Model.Forcing.Iteration.Closed.Extension
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 地模型内部的可数部分函数塌缩
 
@@ -30,18 +31,21 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
+private theoremₛ mem_ne_self_l {M : Structure.{u}} (hZF : M.Models ZF) {B p : M.Domain}
+    (hmem : M.mem p B) : p ≠ B :=
+  fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hmem)
+
 set_predicate Coll_d / coll_m[𝒞] (ω X Y p) in M using I :=
   ⟪Formula.satisfies_isFunction_iff(p) ∧ (∀ x y, Formula.satisfies_orderedPairMem_iff(x, y, p) → x ∈ X ∧
     y ∈ Y) ∧ Formula.satisfies_cardinalLessOrEqual_iff(p, ω)⟫
 
+variable (𝒞) in
+private set_predicate Coll_pair_d / coll_pair_m[𝒞] (p x q) in M using I :=
+  ⟪q ∈ p ∧ ∃ y, OrderedPairConvention.Interpretation.satisfies_code_iff(q, x, y)⟫
 
 theoremₛ coll_set_l (hZF : M.Models ZF) (ω X Y : M.Domain) : ∃ B, ∀ p, M.mem p B ↔ Coll_d I ω X Y p := by
-  obtainₛ P, hP := ⟪X × Y⟫ using I
-  obtainₛ K, hK := ⟪𝒫(P)⟫
-  obtainₛ B, hB := ⟪p ∈ K | Coll_d(ω, X, Y, p)⟫ using I
-  refine ⟨B, fun p => (hB p).trans ?_⟩
-  refine ⟨And.right, fun hp => ⟨(hK p).mpr ?_, hp⟩⟩
-  intro q hq
+  letₛ B := ⟪p ∈ 𝒫((X × Y as P)) | Coll_d(ω, X, Y, p)⟫ using I
+  refine ⟨B, fun p => (hB p).trans ⟨And.right, fun hp => ⟨fun q hq => ?_, hp⟩⟩⟩
   obtain_dep ⟨x, y, hcode⟩ := hp.1.1 q hq
   have hxy := hp.2.1 x y ⟨q, hcode, hq⟩
   exact (hP q).mpr ⟨x, hxy.1, y, hxy.2, hcode⟩
@@ -59,25 +63,16 @@ theoremₛ coll_union_l (hZFC : M.Models ZFC) {ω X Y B f} (hω : M.IsOmega ω)
     (hd : ∀ i j p q, M.mem i j → M.PairMember I i p f → M.PairMember I j q f → M.MemberSubset p q) :
     ∃ q, M.mem q B ∧ ∀ i p, M.PairMember I i p f → M.MemberSubset p q := by
   let hZF := ZFC.models_zf_l hZFC
-  obtainₛ A, hA := ⟪ranₛ(f)⟫
-  obtainₛ q, hq := ⟪⋃A⟫
+  letₛ A := ⟪ranₛ(f)⟫
+  letₛ q := ⟪⋃A⟫
   have ha {p} (hp : M.mem p A) : Coll_d I ω X Y p := by
-    obtain_dep ⟨i, hi⟩ := (hA p).mp hp
-    exact (hB p).mp (hf.output_mem_of_pairMember hi)
-  have hs {i p} (hp : M.PairMember I i p f) : M.MemberSubset p q :=
-    fun x hx => (hq x).mpr ⟨p, (hA p).mpr ⟨i, hp⟩, hx⟩
+    obtain_dep ⟨i, hi⟩ := (hA p).mp hp; exact (hB p).mp (hf.output_mem_of_pairMember hi)
   have hcA : M.CardinalLessOrEqual I A ω := ZFC.surjection_bound_l I hZFC
-    ⟨hf.1, hf.2.1, fun i hi => by
-      obtain_dep ⟨p, _, hp⟩ := hf.2.2 i hi
-      exact ⟨p, (hA p).mpr ⟨i, hp⟩, hp⟩⟩
-    (fun p hp => by
-      obtain_dep ⟨i, hi⟩ := (hA p).mp hp
-      exact ⟨i, hf.input_mem_of_pairMember hi, hi⟩)
+    ⟨hf.1, hf.2.1, fun i hi => by obtain_dep ⟨p, _, hp⟩ := hf.2.2 i hi; exact ⟨p, (hA p).mpr ⟨i, hp⟩, hp⟩⟩
+    (fun p hp => by obtain_dep ⟨i, hi⟩ := (hA p).mp hp; exact ⟨i, hf.input_mem_of_pairMember hi, hi⟩)
   have hc := ZFC.countable_union_l I hZFC hω hcA hq (fun _ hp => (ha hp).2.2)
-  refine ⟨q, (hB q).mpr ⟨⟨?_, ?_⟩, ?_, hc⟩, fun _ _ hp => hs hp⟩
-  · intro x hx
-    obtain_dep ⟨p, hp, hxp⟩ := (hq x).mp hx
-    exact (ha hp).1.1 x hxp
+  refine ⟨q, (hB q).mpr ⟨⟨fun x hx => ?_, ?_⟩, ?_, hc⟩, fun _ _ hp x hx => (hq x).mpr ⟨_, (hA _).mpr ⟨_, hp⟩, hx⟩⟩
+  · obtain_dep ⟨p, hp, hxp⟩ := (hq x).mp hx; exact (ha hp).1.1 x hxp
   · rintro x y z ⟨v, hv, hvq⟩ ⟨w, hw, hwq⟩
     obtain_dep ⟨p, hp, hvp⟩ := (hq v).mp hvq
     obtain_dep ⟨r, hr, hwr⟩ := (hq w).mp hwq
@@ -85,16 +80,13 @@ theoremₛ coll_union_l (hZFC : M.Models ZFC) {ω X Y B f} (hω : M.IsOmega ω)
     obtain_dep ⟨j, hj⟩ := (hA r).mp hr
     rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i (hf.input_mem_of_pairMember hi)
         j (hf.input_mem_of_pairMember hj) with he | hij | hji
-    · have he := hZF.1.eq_of_same_members i j he
-      subst j
-      have he := hf.1.2 i p r hi hj
-      subst r
+    · cases hZF.1.eq_of_same_members i j he
+      cases hf.1.2 i p r hi hj
       exact (ha hp).1.2 x y z ⟨v, hv, hvp⟩ ⟨w, hw, hwr⟩
     · exact (ha hr).1.2 x y z ⟨v, hv, by balance [hd]⟩ ⟨w, hw, hwr⟩
     · exact (ha hp).1.2 x y z ⟨v, hv, hvp⟩ ⟨w, hw, by balance [hd]⟩
   · rintro x y ⟨v, hv, hvq⟩
-    obtain_dep ⟨p, hp, hvp⟩ := (hq v).mp hvq
-    exact (ha hp).2.1 x y ⟨v, hv, hvp⟩
+    obtain_dep ⟨p, hp, hvp⟩ := (hq v).mp hvq; exact (ha hp).2.1 x y ⟨v, hv, hvp⟩
 
 /-- 给定尚未使用的坐标，可以指定任意目标值并保持条件性。 -/
 theoremₛ coll_extend_l (hZF) {ω X Y p x y} (hω)
@@ -109,34 +101,24 @@ theoremₛ coll_extend_l (hZF) {ω X Y p x y} (hω)
 theoremₛ coll_fresh_l (hZF) .. (hp)
     (hX : ¬ M.CardinalLessOrEqual I X ω) : ∃ x, M.mem x X ∧ ¬ ∃ y, M.PairMember I x y p := by
   classical
-  apply Classical.byContradiction
-  intro hn
-  have ht x (hx : M.mem x X) : ∃ y, M.PairMember I x y p := by
-    apply Classical.byContradiction
-    exact fun h => hn ⟨x, hx, h⟩
+  refine Classical.byContradiction fun hn => ?_
+  have ht x (hx : M.mem x X) : ∃ y, M.PairMember I x y p :=
+    Classical.byContradiction fun h => hn ⟨x, hx, h⟩
   let ρ : Env M 1 := ⟨fun _ => p, fun _ => p⟩
-  let φ : BinarySchema 1 := {
-    code := closedₛ .conj (.mem .newest (.bound 2)) (.existsE (𝒞.code (.bound 1) (.bound 2) .newest)) }
-  have hφ x q : φ.denote ρ x q ↔ M.mem q p ∧ ∃ y, I.Codes q x y := by
-    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_exists_iff, I.satisfies_code_iff]
-    rfl
-  obtain ⟨F, hF⟩ := ZF.exists_setInjectionFromTo_of_denote hZF I φ ρ (source := X) (target := p) (by
-    intro x hx
-    obtain_dep ⟨y, q, hq, hqp⟩ := ht x hx
-    exact ⟨q, (hφ x q).mpr ⟨hqp, y, hq⟩⟩) (by
-    intro x _ q r hq hr
-    obtain_dep ⟨hqp, y, hq⟩ := (hφ x q).mp hq
-    obtain_dep ⟨hrp, z, hr⟩ := (hφ x r).mp hr
-    have he := hp.1.2 x y z ⟨q, hq, hqp⟩ ⟨r, hr, hrp⟩
-    subst z
-    balance [I.unique]) (fun x q _ hq => ((hφ x q).mp hq).1) (by
-    intro x y q _ _ hx hy
-    obtain_dep ⟨_, a, hx⟩ := (hφ x q).mp hx
-    obtain_dep ⟨_, b, hy⟩ := (hφ y q).mp hy
-    exact (I.injective hx hy).1)
-  obtain_dep ⟨G, hG⟩ := hp.2.2
-  balance [hX, ZF.exists_compositionInjection]
+  obtain_dep ⟨F, hF⟩ := ZF.exists_setInjectionFromTo_of_denote hZF I
+    ⟨closedₛ (coll_pair_m 𝒞 (.bound 2) (.bound 1) .newest)⟩ ρ (source := X) (target := p)
+    (fun x hx => by
+      obtain_dep ⟨y, q, hq, hqp⟩ := ht x hx
+      exact ⟨q, readₛ ((coll_pair_sat_l I (𝒞 := 𝒞) ((ρ.push x).push q) (.bound 2) (.bound 1) .newest).mpr ⟨hqp, y, hq⟩)⟩)
+    (fun x _ q r hq hr => by
+      simp only [schema_read, coll_pair_sat_l (𝒞 := 𝒞) I, Coll_pair_d] at hq hr
+      obtain_dep ⟨hqp, y, hq⟩ := hq; obtain_dep ⟨hrp, z, hr⟩ := hr
+      have he := hp.1.2 x y z ⟨q, hq, hqp⟩ ⟨r, hr, hrp⟩; subst z; balance [I.unique])
+    (fun x q _ hq => by simp only [schema_read, coll_pair_sat_l (𝒞 := 𝒞) I, Coll_pair_d] at hq; exact hq.1)
+    (fun x y q _ _ hx hy => by
+      simp only [schema_read, coll_pair_sat_l (𝒞 := 𝒞) I, Coll_pair_d] at hx hy
+      obtain_dep ⟨_, a, hx⟩ := hx; obtain_dep ⟨_, b, hy⟩ := hy; exact (I.injective hx hy).1)
+  balance [hX, ZF.exists_compositionInjection] via [hp.2.2]
 
 variable (M : SetTheory.Structure.{u})
 
@@ -147,24 +129,27 @@ theoremₛ collapse_order_l (hZF ω X Y) : ∃ B R,
     Cond_order_d M B R B := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨B, hB⟩ := coll_set_l I hZF ω X Y
-  obtain_dep ⟨R, hR, hO, _⟩ := subset_order_l M hZF B
-  exact ⟨B, R, hB, hR, hO⟩
+  balance via [subset_order_l M hZF B]
 
 /-- 可数部分函数塌缩具有已实现的模型内部可数闭性。 -/
+private theoremₛ coll_closed_aux_l {M : Structure.{u}} (hZFC : M.Models ZFC)
+    {ω X Y B R} (O : Cond_order_d M B R B) (hω : M.IsOmega ω)
+    (hB : ∀ p, M.mem p B ↔ Coll_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω X Y p)
+    (hR : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p) :
+    Closed_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) B R B ω := by
+  intro f hf; have hZF := ZFC.models_zf_l hZFC
+  obtain_dep ⟨q, hq, hqs⟩ := coll_union_l _ hZFC hω hB hf.1 (fun i j p q hij hip hjq =>
+    ((hR q p).mp (chain_lower_l O hZF hω hf i j p q hij hip hjq)).2.2)
+  exact ⟨q, hq, mem_ne_self_l hZF hq, fun i p hip => (hR q p).mpr ⟨hq, hf.1.output_mem_of_pairMember hip, hqs i p hip⟩⟩
+
 theoremₛ collapse_closed_l (hZFC) .. (hω X Y) : ∃ B R,
     (∀ p, M.mem p B ↔ Coll_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω X Y p) ∧
     (∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p) ∧
     Cond_order_d M B R B ∧ Closed_d (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) B R B ω := by
-  let hZF := ZFC.models_zf_l hZFC
-  let J := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨B, R, hB, hR, O⟩ := collapse_order_l M hZF ω X Y
-  refine_pack ⟨B, R, hB, hR, O, fun f hf => ?_⟩
-  obtain_dep ⟨q, hq, hqs⟩ := coll_union_l J hZFC hω hB hf.1 (fun i j p q hij hip hjq =>
-    ((hR q p).mp (chain_lower_l O hZF hω hf i j p q hij hip hjq)).2.2)
-  refine ⟨q, hq, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hq), fun i p hip => ?_⟩
-  exact (hR q p).mpr ⟨hq, hf.1.output_mem_of_pairMember hip, hqs i p hip⟩
+  obtain_dep ⟨B, R, hB, hR, O⟩ := collapse_order_l M (ZFC.models_zf_l hZFC) ω X Y
+  exact ⟨B, R, hB, hR, O, coll_closed_aux_l hZFC O hω hB hR⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -191,8 +176,7 @@ theoremₛ coll_spec_exists_l (hZF : M.Models ZF) (ω X Y : M.Domain) : ∃ Q T,
 
 theoremₛ coll_spec_unique_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {ω X Y Q T Q' T'}
     (h : Coll_spec_d I ω X Y Q T) (h' : Coll_spec_d I ω X Y Q' T') : Q = Q' ∧ T = T' := by
-  have he := hE.eq_of_same_members Q Q' (fun p => (h.1 p).trans (h'.1 p).symm)
-  subst Q'
+  cases hE.eq_of_same_members Q Q' (fun p => (h.1 p).trans (h'.1 p).symm)
   exact ⟨rfl, entry_ext_l M hE h.2.1 h'.2.1 (fun p q => (h.2.2 p q).trans (h'.2.2 p q).symm)⟩
 
 theoremₛ coll_spec_top_l (I) {ω X Y Q T o}
@@ -211,21 +195,19 @@ theoremₛ coll_spec_top_unique_l (I hE) {ω X Y Q T t u}
   hE.eq_of_same_members t u (fun x =>
     ⟨((h.2.2 u t).mp (ht.2 u hu.1)).2.2 x, ((h.2.2 t u).mp (hu.2 t ht.1)).2.2 x⟩)
 
+private theoremₛ coll_spec_order_l {M : Structure.{u}} (hZF : M.Models ZF)
+    (I : kpair_convention_l.Interpretation M) {ω X Y Q T} (h : Coll_spec_d I ω X Y Q T) :
+    Cond_order_d M Q T Q ∧ ∃ o, M.mem o Q ∧ ∀ p, M.mem p Q → Entry_d M p o T := by
+  letₛ o := ⟪∅[M]⟫
+  obtain_dep ⟨hP, hoQ, htop⟩ := coll_spec_top_l I h ho
+  exact_pack ⟨⟨hP.1, hP.2, fun p _ hp => (mem_ne_self_l hZF ((h.2.2 p Q).mp hp).2.1 rfl).elim⟩, o, hoQ, htop⟩
+
 theoremₛ coll_spec_closed_l (hZFC : M.Models ZFC) {ω X Y Q T} (hω : M.IsOmega ω)
     (h : Coll_spec_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC))))
       ω X Y Q T) : Closed_d (kpair_interpretation_l M hZFC.1
         (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) Q T Q ω := by
-  have hZF := ZFC.models_zf_l hZFC
-  let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ o, ho := ⟪∅[M]⟫
-  have hP := (coll_spec_top_l I h ho).1
-  have O : Cond_order_d M Q T Q := ⟨hP.1, hP.2,
-    fun p _ hp => (KP.mem_irrefl_d (ZF.modelsKP hZF) Q ((h.2.2 p Q).mp hp).2.1).elim⟩
-  intro f hf
-  obtain_dep ⟨q, hq, hqs⟩ := coll_union_l I hZFC hω h.1 hf.1 (fun i j p q hij hip hjq =>
-    ((h.2.2 q p).mp (chain_lower_l O hZF hω hf i j p q hij hip hjq)).2.2)
-  exact ⟨q, hq, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (he ▸ hq),
-    fun i p hip => (h.2.2 q p).mpr ⟨hq, hf.1.output_mem_of_pairMember hip, hqs i p hip⟩⟩
+  obtain_dep ⟨O, _⟩ := coll_spec_order_l (ZFC.models_zf_l hZFC) _ h
+  exact coll_closed_aux_l hZFC O hω h.1 h.2.2
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -247,7 +229,7 @@ set_predicate Coll_closed_body_formula_d / coll_closed_body_m (x0 x1 x2) bound i
 section
 variable {M : YesMetaZFC.SetTheory.Structure} (I : kpair_convention_l.Interpretation M)
 
-set_predicate coll_names_body_native_d / coll_names_body_m (t Q T S e κ) bound in M using I satisfies coll_names_body_shape_l :=
+set_predicate Coll_names_body_d / coll_names_body_m (t Q T S e κ) bound in M using I :=
   ⟪coll_spec_sat_l(κ, e, S, Q, T) ∧
     Formula.satisfies_bind_closed_l[⟨(preord_m .newest (.bound 1) : Formula 1 2), preord_m_freeClosed _ _ rfl rfl⟩] (t, consₛ(Q, constₛ(1, T))) ∧
     Formula.satisfies_bind_closed_l[⟨(top_m (.bound 1) (.bound 2) .newest : Formula 1 3), top_m_freeClosed _ _ _ rfl rfl rfl⟩] (t, rowₛ[t, Q, T]) ∧
@@ -255,8 +237,8 @@ set_predicate coll_names_body_native_d / coll_names_body_m (t Q T S e κ) bound 
 
 end
 
-@[simp] theoremₛ coll_closed_body_closed_l : coll_closed_body_m.FreeClosed := by
-  simp -implicitDefEqProofs [coll_closed_body_m, Definitional.Formula.FreeClosed]
+@[simp] theoremₛ coll_closed_body_closed_l : coll_closed_body_m.FreeClosed :=
+  coll_closed_body_m_freeClosed
 
 @[simp] theoremₛ coll_names_body_closed_l : coll_names_body_m.FreeClosed :=
   coll_names_body_m_freeClosed
@@ -275,32 +257,29 @@ theoremₛ collapse_names_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {w 
       Coll_names_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC))))
         B R z w X Y A T t := by
   let ρ : Env M 3 := ((⟨fun _ => w, fun _ => w⟩ : Env M 1).push X).push Y
-  let φ : UnarySchema 3 := ⟨closedₛ[by simpa only [Definitional.Formula.FreeClosed] using coll_names_body_closed_l] .existsE (.existsE coll_names_body_m)⟩
-  let ψ : UnarySchema 4 := ⟨closedₛ[by simpa only [Definitional.Formula.FreeClosed] using coll_names_body_closed_l] .existsE coll_names_body_m⟩
-  let θ : UnarySchema 5 := ⟨closedₛ[coll_names_body_closed_l] coll_names_body_m⟩
   have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hY (Fin.cases hX (fun _ => hw))
   have valid (N : SetTheory.Structure.{u}) (hN : N.Models ZFC) (η : Env N 3) :
-      Formula.satisfies η (.existsE φ.code.erase) := by
+      Formula.satisfies η (.existsE (.existsE (.existsE coll_names_body_m))) := by
     have hZF := ZFC.models_zf_l hN
     let I := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hZF))
     obtain_dep ⟨Q, D, h⟩ := coll_spec_exists_l hZF (η.bound 2) (η.bound 1) (η.bound 0)
-    obtainₛ o, ho := ⟪∅[N]⟫
+    letₛ o := ⟪∅[N]⟫
     obtain_dep ⟨hp, htop⟩ := coll_spec_top_l I h ho
-    simp only [schema_read, φ, Formula.satisfies_exists_iff]
-    refine ⟨D, Q, o, ?_⟩
-    simp only [coll_names_body_m, Formula.satisfies_conj_iff, Formula.satisfies_bind]
-    refine ⟨(coll_spec_sat_l I hN.1 _ _ _ _ _ _).mpr h, (preord_sat_l hN.1 _ _ _).mpr hp,
-      (top_sat_l hN.1 _ _ _ _).mpr htop, ?_⟩
-    simp only [coll_closed_body_m, Formula.satisfies_imp_iff, Formula.satisfies_isOmega_iff,
-      closed_sat_l I hN.1]
-    exact fun hω => coll_spec_closed_l hN hω h
-  obtain_dep ⟨T, hT, hTN, ht⟩ := maximum_l O hZFC φ ρ hρ
+    simp only [Formula.satisfies_exists_iff, coll_names_body_m, Formula.satisfies_conj_iff,
+      Formula.satisfies_bind, coll_closed_body_m, Formula.satisfies_imp_iff,
+      Formula.satisfies_isOmega_iff, closed_sat_l I hN.1]
+    exact ⟨D, Q, o, (coll_spec_sat_l I hN.1 _ _ _ _ _ _).mpr h, (preord_sat_l hN.1 _ _ _).mpr hp,
+      (top_sat_l hN.1 _ _ _ _).mpr htop, fun hω => coll_spec_closed_l hN hω h⟩
+  obtain_dep ⟨T, hT, hTN, ht⟩ := maximum_l O hZFC
+    ⟨closedₛ[coll_names_body_closed_l] (.existsE (.existsE coll_names_body_m))⟩ ρ hρ
   have hTφ p (hp : M.mem p B) (hz : p ≠ z) := (ht p hp hz).mp
-    (forces_valid_l O hZFC (.existsE φ.code.erase)
-      (by simpa only [φ, schema_read, Definitional.Formula.FreeClosed] using coll_names_body_closed_l) valid ρ hρ hp hz)
-  obtain_dep ⟨A, hA, hAN, ha⟩ := maximum_l O hZFC ψ (ρ.push T) (Fin.cases hT hρ)
+    (forces_valid_l O hZFC (.existsE (.existsE (.existsE coll_names_body_m)))
+      coll_names_body_closed_l valid ρ hρ hp hz)
+  obtain_dep ⟨A, hA, hAN, ha⟩ := maximum_l O hZFC
+    ⟨closedₛ[coll_names_body_closed_l] (.existsE coll_names_body_m)⟩ (ρ.push T) (Fin.cases hT hρ)
   have hAφ p hp hz := (ha p hp hz).mp (hTφ p hp hz)
-  obtain_dep ⟨t, ht, htN, hmax⟩ := maximum_l O hZFC θ ((ρ.push T).push A) (Fin.cases hA (Fin.cases hT hρ))
+  obtain_dep ⟨t, ht, htN, hmax⟩ := maximum_l O hZFC
+    ⟨closedₛ[coll_names_body_closed_l] coll_names_body_m⟩ ((ρ.push T).push A) (Fin.cases hA (Fin.cases hT hρ))
   exact_pack ⟨A, T, t, ⟨hA, hT, ht⟩, fun s hs => hs.elim (fun he => he.symm ▸ hAN)
     (fun hs => hs.elim (fun he => he.symm ▸ hTN) (fun he => he.symm ▸ htN)),
     fun p hp hz => (hmax p hp hz).mp (hAφ p hp hz)⟩
@@ -337,11 +316,9 @@ theoremₛ collapse_names_closed_l (O hZFC) {b ω w X Y A T t p}
         (⟨fun _ => w, fun _ => w⟩ : Env M 1)
         (Definitional.Env.substitute ρ (fun _ : Fin 1 => (.bound 2 : Term 3))) (fun _ => rfl) p).mp hwf)
     exact hbind ▸ hh
-  have hn : ∀ a : Term 3, Name_d M B (a.eval ρ) := by
-    intro a
-    cases a with
-    | free _ => balance [check_name_l, check_range_l]
-    | bound i => exact Fin.cases h.1.2.1 (Fin.cases h.1.1 (fun _ => check_name_l M (check_range_l M hZF) hb hw)) i
+  have hn : ∀ a : Term 3, Name_d M B (a.eval ρ)
+    | .free _ => by balance [check_name_l, check_range_l]
+    | .bound i => Fin.cases h.1.2.1 (Fin.cases h.1.1 (fun _ => check_name_l M (check_range_l M hZF) hb hw)) i
   exact ⟨(forces_env_l hZF.1 _ (preord_m_freeClosed _ _ rfl rfl) _ _ (Fin.cases rfl (fun _ => rfl)) p).mp hP,
     (forces_env_l hZF.1 _ (top_m_freeClosed _ _ _ rfl rfl rfl) _ _
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) p).mp ht,
@@ -374,11 +351,13 @@ theoremₛ collapse_names_unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF
   let β : Formula 1 9 := .conj (Formula.extensionalEq (.bound 4) (.bound 1))
     (.conj (Formula.extensionalEq (.bound 5) (.bound 2)) (Formula.extensionalEq (.bound 3) .newest))
   let φ : Formula 1 9 := .imp (coll_names_body_m.bind el) (.imp (coll_names_body_m.bind er) β)
-  have hβ : β.FreeClosed := by simp -implicitDefEqProofs [β, Definitional.Formula.FreeClosed]
-  have hφ : φ.FreeClosed := by
-    simp only [φ, Definitional.Formula.FreeClosed]
-    exact ⟨(Definitional.Formula.freeClosed_bind_iff_of_closed _ hel _).mpr coll_names_body_closed_l,
-      (Definitional.Formula.freeClosed_bind_iff_of_closed _ her _).mpr coll_names_body_closed_l, hβ⟩
+  have hβ : β.FreeClosed :=
+    ⟨(Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl, rfl⟩,
+     (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl, rfl⟩,
+     (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl, rfl⟩⟩
+  have hφ : φ.FreeClosed :=
+    ⟨(Definitional.Formula.freeClosed_bind_iff_of_closed _ hel _).mpr coll_names_body_closed_l,
+     (Definitional.Formula.freeClosed_bind_iff_of_closed _ her _).mpr coll_names_body_closed_l, hβ⟩
   have valid (N : SetTheory.Structure.{u}) (hN : N.Models ZF) (η : Env N 9) : Formula.satisfies η φ := by
     simp only [schema_read, φ, Formula.satisfies_imp_iff, Formula.satisfies_bind]
     intro hl hr
@@ -398,32 +377,34 @@ theoremₛ collapse_names_unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF
     simp only [β, Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq hN.1]
     exact ⟨hQ, hT, ho⟩
   let ρ : Env M 9 := (((coll_names_env_l w X Y A T t).push T').push A').push t'
-  have hn : ∀ s : Term 9, Name_d M B (s.eval ρ) := by
-    intro s
-    cases s with
-    | free _ => exact hw
-    | bound i => exact Fin.cases h'.1.2.2 (Fin.cases h'.1.1 (Fin.cases h'.1.2.1
+  have hn : ∀ s : Term 9, Name_d M B (s.eval ρ)
+    | .free _ => hw
+    | .bound i => Fin.cases h'.1.2.2 (Fin.cases h'.1.1 (Fin.cases h'.1.2.1
         (Fin.cases h.1.2.2 (Fin.cases h.1.1 (Fin.cases h.1.2.1 (Fin.cases hY (Fin.cases hX (fun _ => hw)))))))) i
   have both p (hp : M.mem p B) (hz : p ≠ z) :
       Eq_force_d M B R z p A A' ∧ Eq_force_d M B R z p T T' ∧ Eq_force_d M B R z p t t' := by
-    have hleft := (forces_bind_l hZF.1 coll_names_body_m el ρ p).mpr
-      ((forces_env_l hZF.1 _ coll_names_body_closed_l (coll_names_env_l w X Y A T t) (Definitional.Env.substitute ρ el)
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))) p).mp (h.2.2 p hp hz))
-    have hright := (forces_bind_l hZF.1 coll_names_body_m er ρ p).mpr
-      ((forces_env_l hZF.1 _ coll_names_body_closed_l (coll_names_env_l w X Y A' T' t') (Definitional.Env.substitute ρ er)
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))) p).mp (h'.2.2 p hp hz))
-    have hi := forces_mp_l hZF.1 (forces_regular_l O hZF _ ρ hn).1 (forces_regular_l O hZF _ ρ hn) hp hz
+    have pull {A₀ T₀ t₀} (f : Fin 6 → Term 9)
+        (eq : ∀ i : Fin 6, (coll_names_env_l w X Y A₀ T₀ t₀).bound i = (Definitional.Env.substitute ρ f).bound i)
+        (h₀ : Coll_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z w X Y A₀ T₀ t₀) :
+        Forces_d M B R z (coll_names_body_m.bind f) ρ p :=
+      (forces_bind_l hZF.1 coll_names_body_m f ρ p).mpr
+        ((forces_env_l hZF.1 _ coll_names_body_closed_l _ _ eq p).mp (h₀.2.2 p hp hz))
+    have hleft := pull el (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))) h
+    have hright := pull er (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))) h'
+    have reg (ψ : Formula 1 9) := forces_regular_l O hZF ψ ρ hn
+    have hi := forces_mp_l hZF.1 (reg _).1 (reg _) hp hz
       (forces_zf_valid_l O hZF φ hφ valid ρ (fun i => hn (.bound i)) hp hz) hleft
-    have he := forces_mp_l hZF.1 (forces_regular_l O hZF _ ρ hn).1 (forces_regular_l O hZF β ρ hn) hp hz hi hright
+    have he := forces_mp_l hZF.1 (reg _).1 (reg β) hp hz hi hright
     obtain_dep ⟨hA, hT, ht⟩ := (forces_conj_l _ _ _ p).mp he |>.imp_right fun h => (forces_conj_l _ _ _ p).mp h
     exact ⟨(code_eq_l M hZF.1 B R z _ _ ρ p).mp hA, (code_eq_l M hZF.1 B R z _ _ ρ p).mp hT,
       (code_eq_l M hZF.1 B R z _ _ ρ p).mp ht⟩
-  exact ⟨norm_name_congr_l O hZF h.1.1 h'.1.1 (fun p hp hz => (both p hp hz).1)
-      (h.2.1 A (Or.inl rfl)) (h'.2.1 A' (Or.inl rfl)),
-    norm_name_congr_l O hZF h.1.2.1 h'.1.2.1 (fun p hp hz => (both p hp hz).2.1)
-      (h.2.1 T (Or.inr (Or.inl rfl))) (h'.2.1 T' (Or.inr (Or.inl rfl))),
-    norm_name_congr_l O hZF h.1.2.2 h'.1.2.2 (fun p hp hz => (both p hp hz).2.2)
-      (h.2.1 t (Or.inr (Or.inr rfl))) (h'.2.1 t' (Or.inr (Or.inr rfl)))⟩
+  have norm {x y} (hx : Name_d M B x) (hy : Name_d M B y)
+      (heq : ∀ p, M.mem p B → p ≠ z → Eq_force_d M B R z p x y)
+      (hxN : x = A ∨ x = T ∨ x = t) (hyN : y = A' ∨ y = T' ∨ y = t') : x = y :=
+    norm_name_congr_l O hZF hx hy heq (h.2.1 x hxN) (h'.2.1 y hyN)
+  exact ⟨norm h.1.1 h'.1.1 (fun p hp hz => (both p hp hz).1) (Or.inl rfl) (Or.inl rfl),
+    norm h.1.2.1 h'.1.2.1 (fun p hp hz => (both p hp hz).2.1) (Or.inr (Or.inl rfl)) (Or.inr (Or.inl rfl)),
+    norm h.1.2.2 h'.1.2.2 (fun p hp hz => (both p hp hz).2.2) (Or.inr (Or.inr rfl)) (Or.inr (Or.inr rfl))⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -478,6 +459,18 @@ open SetTheory SetTheory.Definitional.Project SmallGraph
 universe u
 variable {M : SetTheory.Structure.{u}} {B R ω : M.Domain} {U : M.Domain → Prop}
 
+variable (hE : Extensional M) (k : Bool) in
+private set_predicate Coll_entry_pick_d / coll_entry_pick_m (a p) in M using hE :=
+  ⟪∃ c, if k then entry_sat_l(a, c, p) else entry_sat_l(c, a, p)⟫
+
+private theoremₛ coll_entry_pick_l {M : Structure.{u}} (hZF : M.Models ZF) {B R : M.Domain}
+    {U : M.Domain → Prop} (hU : Generic_d M B R B U) (k : Bool) (a : M.Domain)
+    (dense : ∀ p₀, U p₀ → Dense_d M B R B (fun p => ∃ c, if k then Entry_d M a c p else Entry_d M c a p) p₀) :
+    ∃ p, U p ∧ ∃ c, if k then Entry_d M a c p else Entry_d M c a p := by
+  obtain_dep ⟨p₀, hp₀⟩ := hU.inhabited
+  exact generic_pick_l hZF hU ⟨1, { code := closedₛ (coll_entry_pick_m k (.bound 1) (.bound 0)) },
+    ⟨fun _ => a, fun _ => a⟩, fun p => readₛ (coll_entry_pick_sat_l hZF.1 k _ _ _)⟩ hp₀ (dense p₀ hp₀)
+
 variable (O : Cond_order_d M B R B) (hZFC : M.Models ZFC) (hU : Generic_d M B R B U)
 local_alias "E" => extension_l M (ZFC.models_zf_l hZFC) B R B U
 variable {hEN : Extensional (extension_l M (ZFC.models_zf_l hZFC) B R B U)}
@@ -499,39 +492,26 @@ theoremₛ collapse_surjection_l {X Y b} (hω : M.IsOmega ω) (hb : U b)
   let hZF := ZFC.models_zf_l hZFC
   let J := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   have hp {p} (hp : U p) : Coll_d J ω X Y p := (hB p).mp (hU.proper p hp).1
-  have hbelow {p q} (hq : Coll_d J ω X Y q) (hpp : M.mem p B) (hs : M.MemberSubset p q) :
-      Below_d M B R B q p := by
+  have ext {p a c} (hp : M.mem p B) (ha : M.mem a X) (hc : M.mem c Y)
+      (hn : ¬ ∃ z, M.PairMember J a z p) : ∃ q, Below_d M B R B q p ∧ Entry_d M a c q := by
+    obtain_dep ⟨q, hq, hqp, hac⟩ := coll_extend_l J hZF hω ((hB p).mp hp) ha hc hn
     have hqB := (hB q).mpr hq
-    exact ⟨hqB, fun heq => KP.mem_irrefl_d (ZF.modelsKP hZF) B (heq ▸ hqB), (hR q p).mpr ⟨hqB, hpp, hs⟩⟩
-  obtain ⟨p₀, hp₀⟩ := hU.inhabited
+    exact ⟨q, ⟨hqB, mem_ne_self_l hZF hqB, (hR q p).mpr ⟨hqB, hp, hqp⟩⟩, hac⟩
   have input a (ha : M.mem a X) : ∃ p, U p ∧ ∃ c, Entry_d M a c p := by
-    let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m (.bound 2) .newest (.bound 1)) }
-    let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
-    have hφ p : φ.denote ρ p ↔ ∃ c, Entry_d M a c p := by
-      simp only [φ, schema_eval, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
-      rfl
-    apply generic_pick_l hZF hU ⟨1, φ, ρ, hφ⟩ hp₀
-    intro p hpp
+    refine coll_entry_pick_l hZF hU true a fun _ _ p hpp => ?_
     by_cases hn : ∃ c, Entry_d M a c p
     · exact ⟨p, below_refl_l O hpp.1 hpp.2.1, hn⟩
     · obtain_dep ⟨c, hc⟩ := hY
-      obtain_dep ⟨q, hq, hqp, hac⟩ := coll_extend_l J hZF hω ((hB p).mp hpp.1) ha hc hn
-      exact ⟨q, hbelow hq hpp.1 hqp, c, hac⟩
+      obtain_dep ⟨q, hq, hac⟩ := ext hpp.1 ha hc hn
+      exact ⟨q, hq, c, hac⟩
   have output c (hc : M.mem c Y) : ∃ p, U p ∧ ∃ a, Entry_d M a c p := by
-    let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m .newest (.bound 2) (.bound 1)) }
-    let ρ : Env M 1 := ⟨fun _ => c, fun _ => c⟩
-    have hφ p : φ.denote ρ p ↔ ∃ a, Entry_d M a c p := by
-      simp only [φ, schema_eval, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
-      rfl
-    apply generic_pick_l hZF hU ⟨1, φ, ρ, hφ⟩ hp₀
-    intro p hpp
+    refine coll_entry_pick_l hZF hU false c fun _ _ p hpp => ?_
     obtain_dep ⟨a, ha, hn⟩ := coll_fresh_l J hZF ((hB p).mp hpp.1) hX
-    obtain_dep ⟨q, hq, hqp, hac⟩ := coll_extend_l J hZF hω ((hB p).mp hpp.1) ha hc hn
-    exact ⟨q, hbelow hq hpp.1 hqp, a, hac⟩
+    obtain_dep ⟨q, hq, hac⟩ := ext hpp.1 ha hc hn
+    exact ⟨q, hq, a, hac⟩
   obtain_dep ⟨F, hF, hf⟩ := generic_function_l (hEN := hEN) (hPN := hPN) O hZF hU hb
     (fun hp' => ⟨(hp hp').1, (hp hp').2.1⟩) (fun p q h => ((hR p q).mp h).2.2) input e hi he hv
-  refine ⟨F, hF, ?_⟩
-  intro y hy
+  refine ⟨F, hF, fun y hy => ?_⟩
   obtain ⟨c, hc, rfl⟩ := (he Y y).mp hy
   obtain_dep ⟨p, hp', a, hac⟩ := output c hc
   exact ⟨e a, (image_member_l e hi he).mpr ((hp hp').2.1 a c hac).1,
@@ -564,7 +544,7 @@ theoremₛ collapse_two_step_closed_l {B R z b ω X Y} (O : Cond_order_d M B R z
   obtain_dep ⟨A, T, t, hn⟩ := collapse_names_l O hZFC hwN hX hY
   obtain_dep ⟨hP, ht, hc'⟩ := collapse_names_closed_l O hZFC hω hb hw (below_refl_l O hb hz) hn
   obtain_dep ⟨W, C, S, h, L, hW, htop⟩ := two_step_pointed_l O hZF hn.1.1 hn.1.2.1 hn.1.2.2 hb hz hP ht
-  exact_pack ⟨w, A, T, t, W, C, S, hw, hn, h, hW, L, by balance [two_step_closed_l, hn.1.2.1] , htop⟩
+  exact_pack ⟨w, A, T, t, W, C, S, hw, hn, h, hW, L, by balance [two_step_closed_l, hn.1.2.1], htop⟩
 
 /-- 两组集合参数直接生成可数闭二步塌缩；所有名称与闭性前提由实际构造消去。 -/
 theoremₛ collapse_pair_closed_l .. (hω) (X₀ Y₀ X₁ Y₁ : M.Domain) :
@@ -575,15 +555,12 @@ theoremₛ collapse_pair_closed_l .. (hω) (X₀ Y₀ X₁ Y₁ : M.Domain) :
       Name_pool_d M B A t W ∧ Cond_order_d M C S C ∧ Closed_d I C S C ω ∧
       ∃ q, KPair_d M q b t ∧ M.mem q C ∧ ∀ r, M.mem r C → Entry_d M r q S := by
   obtain_dep ⟨B, R, h⟩ := coll_spec_exists_l hZF ω X₀ Y₀
-  obtainₛ b, hb := ⟪∅[M]⟫
-  obtain_dep ⟨hP, hbB, _⟩ := coll_spec_top_l I h hb
-  have O : Cond_order_d M B R B := ⟨hP.1, hP.2,
-    fun p _ hp => (KP.mem_irrefl_d (ZF.modelsKP hZF) B ((h.2.2 p B).mp hp).2.1).elim⟩
+  obtain_dep ⟨O, b, hbB, _⟩ := coll_spec_order_l hZF I h
   have hc := coll_spec_closed_l hZFC hω h
   obtain_dep ⟨x, hx, hxN, _⟩ := zf_check_l M hZF hbB X₁
   obtain_dep ⟨y, hy, hyN, _⟩ := zf_check_l M hZF hbB Y₁
   obtain_dep ⟨w, A, T, t, W, C, S, hw, hn, hs, hW, L, hcs, htop⟩ :=
-    collapse_two_step_closed_l hZFC O hω hbB (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hbB)) hc hxN hyN
+    collapse_two_step_closed_l hZFC O hω hbB (mem_ne_self_l hZF hbB) hc hxN hyN
   exact_pack ⟨B, R, b, x, y, w, A, T, t, W, C, S, h, O, hc, hbB, hx, hy, hw, hn, hs, hW, L, hcs, htop⟩
 
 /-- 在已有可数闭坐标阶段上实际追加塌缩，保留阶段链接及两种支撑约束。 -/
@@ -596,11 +573,11 @@ theoremₛ row_collapse_closed_l {α β B R b ω X Y} (h : Row_stage_d M α B R 
       ∀ k, (∀ p, M.mem p B → Row_supp_d I k ω p) → ∀ q, M.mem q D → Row_supp_d I k ω q := by
   obtain_dep ⟨w, hw, hwN, _⟩ := zf_check_l M hZF h.base ω
   obtain_dep ⟨A, T, t, hn⟩ := collapse_names_l h.order hZFC hwN hX hY
-  have hb : b ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ h.base)
-  obtain_dep ⟨hP, ht, hClosed⟩ := collapse_names_closed_l h.order hZFC hω h.base hw (below_refl_l h.order h.base hb) hn
+  obtain_dep ⟨hP, ht, hClosed⟩ := collapse_names_closed_l h.order hZFC hω h.base hw
+    (below_refl_l h.order h.base (mem_ne_self_l hZF h.base)) hn
   obtain_dep ⟨D, V, G, hStage, hNext, hG, hId, hLink, hSupp⟩ := row_successor_l hZF h hβ hn.1.1 hn.1.2.1 hn.1.2.2 hP ht
   exact_pack ⟨w, A, T, t, D, V, G, hw, hn, hStage, hNext, hG, hId, hLink,
-    by balance [row_next_closed_l, hn.1.2.1] , fun k => hSupp I k ω hω⟩
+    by balance [row_next_closed_l, hn.1.2.1], fun k => hSupp I k ω hω⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -654,7 +631,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 theoremₛ collapse_rule_l (ρ : Env M 3) (hω : M.IsOmega (ρ.bound 2)) (k : Bool) :
     Row_rule_d I k (ρ.bound 2) coll_rule_s ρ := by
   intro δ F G b h hSupp hSucc
-  obtain ⟨α, hδ⟩ := hSucc
+  obtain_dep ⟨α, hδ⟩ := hSucc
   obtain_dep ⟨B, hB⟩ := (h.conditions.2.2 α).mp hδ.predecessor_mem
   obtain_dep ⟨R, hR⟩ := (h.relations.2.2 α).mp hδ.predecessor_mem
   have hs := h.stages α B R hB hR
@@ -662,8 +639,8 @@ theoremₛ collapse_rule_l (ρ : Env M 3) (hω : M.IsOmega (ρ.bound 2)) (k : Bo
   obtain_dep ⟨x, hx, hxN, hux⟩ := zf_check_l M hZF hs.base (ρ.bound 1)
   obtain_dep ⟨y, hy, hyN, huy⟩ := zf_check_l M hZF hs.base (ρ.bound 0)
   obtain_dep ⟨A, T, t, hn⟩ := collapse_names_l hs.order hZFC hwN hxN hyN
-  have hb : b ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hs.base)
-  obtain_dep ⟨hP, ht, _⟩ := collapse_names_closed_l hs.order hZFC hω hs.base hw (below_refl_l hs.order hs.base hb) hn
+  obtain_dep ⟨hP, ht, _⟩ := collapse_names_closed_l hs.order hZFC hω hs.base hw
+    (below_refl_l hs.order hs.base (mem_ne_self_l hZF hs.base)) hn
   obtain_dep ⟨μ, D, V, _, F', G', _, hNext, hd, _, _, hF, hG, hS⟩ :=
     row_system_successor_l hZF h hδ hB hR hn.1.1 hn.1.2.1 hn.1.2.2 hP ht
   have hDD := (hF δ D).mpr (Or.inr ⟨rfl, rfl⟩)
@@ -677,14 +654,9 @@ theoremₛ collapse_rule_l (ρ : Env M 3) (hω : M.IsOmega (ρ.bound 2)) (k : Bo
   · intro D' V' h'
     obtain_dep ⟨α', B', R', hδ', hB', hR', w', x', y', A', T', t', hw', hx', hy', hn', hd'⟩ :=
       (coll_rule_denote_l I hZFC.1 ρ δ F G b D' V').mp h'
-    have he := Structure.SuccessorOf.predecessor_eq hZFC.1 (h.conditions.1.mem hδ.predecessor_mem) hδ hδ'
-    subst α'
-    have heB := h.conditions.2.1.2 α B B' hB hB'
-    have heR := h.relations.2.1.2 α R R' hR hR'
-    have hew := huw w' hw'
-    have hex := hux x' hx'
-    have hey := huy y' hy'
-    subst B' R' w' x' y'
+    cases Structure.SuccessorOf.predecessor_eq hZFC.1 (h.conditions.1.mem hδ.predecessor_mem) hδ hδ'
+    cases h.conditions.2.1.2 α B B' hB hB'; cases h.relations.2.1.2 α R R' hR hR'
+    cases huw w' hw'; cases hux x' hx'; cases huy y' hy'
     obtain_dep ⟨heA, heT, het⟩ := collapse_names_unique_l hs.order hZF hwN hxN hyN hn' hn
     subst A' T' t'
     balance [row_next_unique_l, hZFC.1]
@@ -696,9 +668,9 @@ theoremₛ collapse_rule_closed_l (ρ hω) :
   obtain_dep ⟨α, B, R, hδ, hB, hR, w, x, y, A, T, t, hw, _, _, hn, hNext⟩ :=
     (coll_rule_denote_l I hZFC.1 ρ δ F G b D V).mp hd
   have hs := h.stages α B R hB hR
-  have hb : b ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hs.base)
-  have hc := (collapse_names_closed_l hs.order hZFC hω hs.base hw (below_refl_l hs.order hs.base hb) hn).2.2
-  exact_pack ⟨α, B, R, hδ, hB, hR, A, T, t, w, hNext, hn.1.2.1, hw, hc⟩
+  have hc := (collapse_names_closed_l hs.order hZFC hω hs.base hw
+    (below_refl_l hs.order hs.base (mem_ne_self_l hZF hs.base)) hn).2.2
+  balance via [hn]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -720,11 +692,10 @@ theoremₛ collapse_rule_pr_l (ρ : Env M 3) (hω : M.IsOmega (ρ.bound 2)) : Ro
   obtain_dep ⟨α, B, R, hδ, hB, hR, w, x, y, A, T, t, hw, _, _, hn, hNext⟩ :=
     (coll_rule_denote_l I hZFC.1 ρ δ F G b D V).mp hd
   have hs := h.stages α B R hB hR
-  have hb : b ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hs.base)
-  have hp := below_refl_l hs.order hs.base hb
+  have hp := below_refl_l hs.order hs.base (mem_ne_self_l hZF hs.base)
   obtain_dep ⟨hP, _, hc⟩ := collapse_names_closed_l hs.order hZFC hω hs.base hw hp hn
   exact_pack ⟨α, B, R, hδ, hB, hR, A, T, t, hn.1.2.1,
-    by balance [closed_name_proper_l hs.order, hs.base, hn.1.1, hn.1.2.1] , hNext⟩
+    by balance [closed_name_proper_l hs.order, hs.base, hn.1.1, hn.1.2.1], hNext⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -745,11 +716,11 @@ theoremₛ collapse_iteration_closed_l (X Y : M.Domain) {δ} (hδ : M.IsOrdinal 
     ∃ ω b F G, M.IsOmega ω ∧
       Row_iteration_d I true ω b coll_rule_s (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push Y) δ F G ∧
       (∀ β, Row_cl_stage_d I ω F G β) ∧ ∀ β D V, Entry_d M β D F → Entry_d M β V G → Closed_d I D V D ω := by
-  obtainₛ ω, hω := ⟪ωₛ[M]⟫
+  letₛ ω := ⟪ωₛ[M]⟫
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push Y
   obtain_dep ⟨b, F, G, h, hi, hc⟩ := row_iteration_closed_exists_l hZFC hω hδ
     (collapse_rule_l hZFC ρ hω true) (collapse_rule_closed_l hZFC ρ hω)
-  exact_pack ⟨ω, b, F, G, hω, h, hi, hc⟩
+  balance via []
 
 /-- 一次构造全部闭阶段，并返回各泛型扩张中实数、旧目标序列及可数子集的实际旧原像。 -/
 theoremₛ collapse_iteration_preserves_l (X Y) .. (hδ) :

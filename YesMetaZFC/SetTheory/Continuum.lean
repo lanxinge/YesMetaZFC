@@ -70,8 +70,7 @@ theoremₛ not_ch_l (hZF) {ω P κ μ} (hω : M.IsOmega ω) (hP : M.IsPowerSetOf
       fun h => (hκ'.2 α (hκ.1.mem h)).mpr ((hκ.2 α (hκ.1.mem h)).mp h)⟩)
   subst κ'
   obtain ⟨F, hF⟩ := hμP
-  obtain ⟨G, hG⟩ := hCH
-  balance [hn, ZF.exists_compositionInjection]
+  balance [hn, ZF.exists_compositionInjection] via [hCH]
 
 end ZF
 

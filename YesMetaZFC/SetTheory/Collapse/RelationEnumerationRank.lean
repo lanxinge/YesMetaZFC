@@ -46,8 +46,7 @@ theoremₛ wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.me
     induction k using memwf.induction with
     | h k ih =>
       by_cases q : ∃ v, M.mem v k ∧ p v
-      · obtain_dep ⟨v,vk,hv⟩ := q
-        balance [ih]
+      · balance [ih] via [q]
       · exact ⟨k,h,fun v vk hv => q ⟨v,vk,hv⟩⟩
   let I := kpair_interpretation_l M ext pair
   let ρ : Env M 5 := ⟨fun j => [C,R,μ,L,d].get j,fun _ => d⟩

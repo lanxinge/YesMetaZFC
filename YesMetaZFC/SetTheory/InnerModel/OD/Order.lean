@@ -54,8 +54,7 @@ theoremₛ od_lt_initial_l (hZF) .. (hx) :
     ∃ A, ∀ y, M.mem y A ↔ Od_lt_d I y x := by
   obtain ⟨q, hq⟩ := od_min_exists_l I hZF hx
   obtainₛ D, hD := ⟪r ∈ q | ∃ y, Od_min_d(r, y)⟫ using I
-  obtainₛ A, hA := ⟪r ∈ D ↦ y | Od_min_d(r, y)⟫
-  case unique => exact fun _ _ _ _ h g => od_min_injective_l I hZF h g
+  obtainₛ (via [od_min_injective_l I hZF]) A, hA := ⟪r ∈ D ↦ y | Od_min_d(r, y)⟫
   refine ⟨A, fun y => (hA y).trans ?_⟩
   constructor
   · rintro ⟨r, hr, hy⟩

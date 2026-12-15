@@ -17,13 +17,11 @@ theoremₛ oc_add_omega_cf_l (Z : M.Models ZF) {ω a b} (hw : M.IsOmega ω)
   let wo := hw.isOrdinal kp
   have bl := (ZF.ordinalAddition_isNormalOrdinalFunction Z I ao).limit_value (hw.isLimitOrdinal kp) sum
   obtain ⟨R,r,bu⟩ := (ZF.ordinalAddition_limit_iff Z I (hw.isLimitOrdinal kp)).mp sum
-  obtainₛ f, ff, read := ⟪n ∈ ω ↦ x ∈ R | Formula.satisfies_isOrdinalAddition_iff(x, a, n)⟫ using I
-  case total => exact fun n nw => (ZF.ordinalAddition_existsUnique Z I a (wo.mem nw)).imp fun x h => h.1
-  case unique =>
-    intro n nw x y hx hy
-    obtain ⟨_,_,un⟩ := ZF.ordinalAddition_existsUnique Z I a (wo.mem nw)
-    exact (un x hx).trans (un y hy).symm
-  case bound => exact fun n x nw h => (r x).mpr ⟨n,nw,h⟩
+  obtainₛ (point) f, ff, read := ⟪n ∈ ω ↦ x ∈ R | Formula.satisfies_isOrdinalAddition_iff(x, a, n)⟫ using I
+  case value =>
+    intro n nw
+    obtain_dep ⟨x, hx, uniq⟩ := ZF.ordinalAddition_existsUnique Z I a (wo.mem nw)
+    exact ⟨x, (r x).mpr ⟨n,nw,hx⟩, hx, fun y hy => (uniq y hy).symm⟩
   have rr : M.IsRangeOf I R f := fun x => (r x).trans (exists_congr fun n => (read n x).symm)
   have ord : M.IsOrdinalValuedSequence I f ω := ⟨⟨wo,ff.1,ff.2.1⟩,fun n nw x nx =>
     ZF.ordinalAddition_isOrdinal Z I ao (wo.mem nw) ((read n x).mp nx).2⟩

@@ -169,8 +169,7 @@ theoremₛ tt_slots_sat_l (hE : Extensional M) .. (ρ : Env M d) (ω D) :
   simp (disch := assumption) only [tt_slots_read_l (M := M), Tt_slots_check_d]
   constructor
   · intro h p z e w hp hz hw code
-    obtain_dep ⟨a, ha, he⟩ := (kpair_union_l M code e).mpr (Or.inr rfl)
-    balance [h]
+    balance [h] via [(kpair_union_l M code e).mpr (Or.inr rfl)]
   · intro h p hp z hz _ _ e _ w hw code
     balance [h]
 
@@ -191,11 +190,7 @@ theoremₛ Smap_d.type_slots_l {ω X R c Y S d j D D'}
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj : Smap_d I ω c d X Y j)
     (hD : Rd_entry_d D D' j) (h : Tt_slots_d ω D) : Tt_slots_d ω D' := by
   have hωj := hj.omega_l I hZF hω hX hY hm hn hωX
-  let ρ : Env M 2 := ⟨Fin.cases D (fun _ => ω), fun _ => ω⟩
-  let η : Env M 2 := ⟨Fin.cases D' (fun _ => ω), fun _ => ω⟩
-  have tr := smap_delta_l I hZF hω hX hY hm hn hj (tt_slots_m (.bound 1) .newest)
-    (tt_slots_m_freeClosed _ _ rfl rfl) (tt_slots_delta_l ..) ρ η (Fin.cases hD (fun _ => hωj))
-  balance [Iff.mp, tt_slots_sat_l, hZF.1, (tr.mp ((tt_slots_sat_l hZF.1 ρ (.bound 1) .newest).mpr h))]
+  transferₛ from h via hj reading tt_slots_sat_l
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -217,7 +212,7 @@ theoremₛ tm_query_exists_l {ω p z e a} (hω : M.IsOmega ω) (hp : (I).Codes p
   obtain_dep ⟨a', m, G, u, ha', lower⟩ := sr_minus_formula_l I hZF hω ha
   obtain_dep ⟨z', hz'⟩ := sc_num_exists_l I hZF hω ha'
   obtain_dep ⟨q, hq⟩ := (I).total z' e
-  exact_pack ⟨q, z, e, z', hp, hq, a, a', n, F, r, m, G, u, hz, hz', ha, ha', lower⟩
+  balance via []
 
 theoremₛ Tm_query_d.pool_l {ω p q n U D} (hω)
     (h : Tm_query_d I ω p q) (pool : Tt_pool_d I ω n U D) (hp : M.mem p D) : M.mem q D := by

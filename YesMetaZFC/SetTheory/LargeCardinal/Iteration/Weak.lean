@@ -12,13 +12,22 @@ import YesMetaZFC.SetTheory.HereditaryCover
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+variable {M : Structure.{u}}
+
+section
+variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {ω χ Z : M.Domain} (hω : M.IsOmega ω)
   (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
   (hωχ : M.mem ω χ) (hZ : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ Z)
 include hZFC hω hχ hωχ hZ
+
+private theoremₛ rd_quad_mem_h_l {s x y z w} (pack : Rd_quad_d s x y z w)
+    (hx : M.mem x Z) (hy : M.mem y Z) (hz : M.mem z Z) (hw : M.mem w Z) : M.mem s Z := by
+  obtain_dep ⟨p, hp, q, hq, code⟩ := pack
+  exact ZFC.h_kpair_l hZFC hω hχ hωχ hZ code hx
+    (ZFC.h_kpair_l hZFC hω hχ hωχ hZ hq hy (ZFC.h_kpair_l hZFC hω hχ hωχ hZ hp hz hw))
 
 theoremₛ it_model_mem_l {c X R} (model : Smdl_d I c X R)
     (trans : M.TransitiveSet X) (count : M.CardinalLessOrEqual I X ω) : M.mem c Z ∧ M.mem X Z ∧ M.mem R Z := by
@@ -28,7 +37,7 @@ theoremₛ it_model_mem_l {c X R} (model : Smdl_d I c X R)
     obtain_dep ⟨x, y, pair⟩ := model.2.2.1 p hp
     have bound := model.2.2.2 x y ⟨p, pair, hp⟩
     exact ⟨x, bound.1, y, bound.2, pair⟩)
-  exact ⟨by balance [ZFC.h_kpair_l, model.1] , hx, hr⟩
+  exact ⟨ZFC.h_kpair_l hZFC hω hχ hωχ hZ model.1 hx hr, hx, hr⟩
 
 theoremₛ It_diagram_d.h_mem_l {α T Q G} (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
     (hα : M.mem α Z) (models : ∀ i c, Rd_entry_d i c Q → ∃ X R,
@@ -76,8 +85,7 @@ theoremₛ Wi_state_d.mem_l {α T Q G a A S P s} (state : Wi_state_d (kp_pair_l 
     have ff := (state.returns.elementary i f c X R hf hc mx).1.1
     exact ⟨f, ZFC.h_function_l hZFC hω hχ hωχ hZ owned.2.1
       ⟨ff.1, ff.2.1, fun x hx => (ff.2.2 x hx).imp fun y hy => ⟨zt A hA y hy.1, hy.2⟩⟩, hf⟩⟩
-  obtain_dep ⟨p, pp, q, pq, code⟩ := pack
-  balance [ZFC.h_kpair_l]
+  exact rd_quad_mem_h_l hZFC hω hχ hωχ hZ pack ht hq hg hp
 
 /-- 任意实际 nice ω 树都在同一包络中，合法走法没有额外大小限制。 -/
 theoremₛ Wi_tree_d.mem_l {t c X R T Q G E L} (hωZ : M.mem ω Z)
@@ -109,7 +117,7 @@ theoremₛ Wi_tree_d.mem_l {t c X R T Q G E L} (hωZ : M.mem ω Z)
     have hκ := zt _ hy _ loc.2.1
     have hρZ := zt _ hy _ loc.2.2.1
     have hF := zt _ hy _ loc.2.2.2.1
-    exact_pack ⟨p, ρ, hp, hρ, by balance [ZFC.h_kpair_l] , hρZ⟩
+    exact_pack ⟨p, ρ, hp, hρ, ZFC.h_kpair_l hZFC hω hχ hωχ hZ pq hκ (ZFC.h_kpair_l hZFC hω hχ hωχ hZ qf hρZ hF), hρZ⟩
   have ed i : (∃ p, Rd_entry_d i p E) ↔ M.mem i ω := (nice.tree.move_domain i).trans
     ⟨fun ⟨j, hj, sj⟩ => (hω.isOrdinal (ZF.modelsKP hZF)).transitive j hj i sj.predecessor_mem,
       fun hi => (hω.1.2 i hi).imp fun j ⟨sj, hj⟩ => ⟨hj, sj⟩⟩
@@ -119,8 +127,8 @@ theoremₛ Wi_tree_d.mem_l {t c X R T Q G E L} (hωZ : M.mem ω Z)
     fun hi => (step i hi).elim fun _ ⟨ρ, _, hρ, _⟩ => ⟨ρ, hρ⟩,
     fun ⟨ρ, hρ⟩ => ((nice.levels i ρ).mp hρ).elim fun p ⟨_, _, hp, _⟩ => (ed i).mp ⟨p, hp⟩⟩,
     fun i hi => (step i hi).elim fun _ ⟨ρ, _, hρ, _, owned⟩ => ⟨ρ, owned, hρ⟩⟩
-  obtain_dep ⟨p, pp, q, pq, r, pr, code⟩ := pack
-  balance [ZFC.h_kpair_l]
+  obtain_dep ⟨p, pp, pack'⟩ := pack
+  exact rd_quad_mem_h_l hZFC hω hχ hωχ hZ pack' ht hq hg (ZFC.h_kpair_l hZFC hω hχ hωχ hZ pp he hl)
 
 theoremₛ Wi_answer_d.mem_l {a A S o s₀ α H t B s} (hωZ hA) (ho : ∀ x, ¬ M.mem x o) (next : ∀ β, M.SuccessorOf β α → M.mem β Z)
     (answer : Wi_answer_d hZF ω a A S o s₀ α H t B s) : M.mem B Z ∧ M.mem s Z := by
@@ -131,19 +139,18 @@ theoremₛ Wi_answer_d.mem_l {a A S o s₀ α H t B s} (hωZ hA) (ho : ∀ x, ¬
     · obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, branch, _⟩ := step
       exact branch.subset
     · exact fun x hx => (ho x (eq ▸ hx)).elim
-  exact ⟨ZF.h_subsets_l I hZF hχ.isLimitOrdinal hZ hωZ B sub, by balance [state.mem_l, next]⟩
+  exact ⟨ZF.h_subsets_l I hZF hχ.isLimitOrdinal hZ hωZ B sub,
+    state.mem_l hZFC hω hχ hωχ hZ (next β hβ) hA pack⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 同一集合上的实际应答选择函数
 
 有可用应答时选择真实枝及下一状态；仅在没有应答时取固定初始值。
 后续合法博弈的归纳将逐步排除后一个分支。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+section
+variable (hZF : M.Models ZF)
 
 set_predicate Wi_request_d / wi_request_m (ω a A S o s₀ r u) in M using hZF, hZF.1 :=
   ⟪∃ α H t B s, sb_triple(r, α, H, t) ∧ eb_pair(u, B, s) ∧
@@ -211,7 +218,7 @@ theoremₛ wi_selector_tree_exists_of_formula_l
       · obtain_dep ⟨u, hu, answer⟩ := good
         exact ⟨u, hu, (sat r u).mpr (Or.inl answer)⟩
       · exact ⟨u₀, hu₀, (sat r u₀).mpr (Or.inr ⟨rfl, good⟩)⟩)
-  refine ⟨Ψ, by balance [fn0_of_function_l] , ?_, ?_⟩
+  refine ⟨Ψ, fn0_of_function_l (ZF.modelsKP hZF) hf, ?_, ?_⟩
   · intro r u edge
     rcases (sat r u).mp (selects r u edge) with ⟨_, _, _, B, s, _, pu, _⟩ | ⟨eq, _⟩
     · exact ⟨B, s, pu⟩
@@ -220,7 +227,7 @@ theoremₛ wi_selector_tree_exists_of_formula_l
     exact ((sat r u).mp (selects r u edge)).elim id
       (fun hh => (hh.2 available).elim)
 variable (hZF : M.Models ZF) in
-set_predicate Wi_select_d / wi_select_m (ω a A S o s₀ Z u₀ r u) in M using hZF, hZF.1 :=
+set_predicate Wi_select_d / wi_select_m (ω a A S o s₀ Z u₀ r u) in M using hZF, hZF.1 satisfies wi_select_read_l :=
   ⟪wi_request_sat_l(ω,a,A,S,o,s₀,r,u) ∨
     (esp_eq(u,u₀) ∧ ¬ (∃ v ∈ Z, wi_request_sat_l(ω,a,A,S,o,s₀,r,v)))⟫
 
@@ -235,16 +242,14 @@ theoremₛ wi_selector_exists_l (hZFC) {ω a A S o s₀ Z u₀}
   let φ : BinarySchema 8 := { code := closedₛ (wi_select_m (.bound 9) (.bound 8) (.bound 7) (.bound 6)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   have sat r u : φ.denote η r u ↔ Wi_request_d hZF ω a A S o s₀ r u ∨
-      (u = u₀ ∧ ¬ ∃ v, M.mem v Z ∧ Wi_request_d hZF ω a A S o s₀ r v) := by
-    simp only [φ, schema_eval, wi_select_m, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff,
-      wi_request_sat_l hZF, Definitional.Term.eval_weaken]; rfl
+      (u = u₀ ∧ ¬ ∃ v, M.mem v Z ∧ Wi_request_d hZF ω a A S o s₀ r v) :=
+    readₛ wi_select_read_l hZF ((η.push r).push u) ..
   obtain_dep ⟨Ψ, hf, selects⟩ := ZFC.uniformize_formula_l I hZFC φ η (X := Z) (Y := Z) (fun r _ => by
     by_cases good : ∃ v, M.mem v Z ∧ Wi_request_d hZF ω a A S o s₀ r v
     · obtain_dep ⟨u, hu, answer⟩ := good
       exact ⟨u, hu, (sat r u).mpr (Or.inl answer)⟩
     · exact ⟨u₀, hu₀, (sat r u₀).mpr (Or.inr ⟨rfl, good⟩)⟩)
-  refine ⟨Ψ, by balance [fn0_of_function_l] , ?_, ?_⟩
+  refine ⟨Ψ, fn0_of_function_l (ZF.modelsKP hZF) hf, ?_, ?_⟩
   · intro r u edge
     rcases (sat r u).mp (selects r u edge) with ⟨_, _, _, B, s, _, pu, _⟩ | ⟨eq, _⟩
     · exact ⟨B, s, pu⟩
@@ -252,17 +257,13 @@ theoremₛ wi_selector_exists_l (hZFC) {ω a A S o s₀ Z u₀}
   · intro r u edge available
     exact ((sat r u).mp (selects r u edge)).elim id (fun hh => (hh.2 available).elim)
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 应答函数驱动的唯一超限运行
 
 后继阶段只读取此前的一个走法，零和极限阶段使用空标记。
 递归值是应答的状态分量，所选枝仍可由同一请求重新读取。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 set_predicate Wi_input_d / wi_input_m (o F α t) in M :=
   ⟪(∃ ξ, KP.succ0_sat_l(α, ξ) ∧ esp_entry(ξ, t, F)) ∨
@@ -290,9 +291,8 @@ noncomputable def Wi_drive_d (o Ψ F H s : M.Domain) : Prop := ∃ α t r u B,
 noncomputable def wi_drive_schema : BinarySchema 3 where
   code := closedₛ wi_drive_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 theoremₛ wi_drive_sat_l (hKP) (η : Env M 3) (H s : M.Domain) :
-    wi_drive_schema.denote η H s ↔ Wi_drive_d (η.bound 2) (η.bound 1) (η.bound 0) H s := by
-  simp only [wi_drive_schema, schema_read]
-  exact wi_drive_read_l hKP ((η.push H).push s) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+    wi_drive_schema.denote η H s ↔ Wi_drive_d (η.bound 2) (η.bound 1) (η.bound 0) H s :=
+  wi_drive_read_l hKP ((η.push H).push s) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
 noncomputable def Wi_run_d (hZF : M.Models ZF) (o Ψ F α Z H : M.Domain) : Prop :=
   M.IsRecursiveSequenceIn (kp_pair_l (ZF.modelsKP hZF)) (Wi_drive_d o Ψ F) H α Z
@@ -363,17 +363,13 @@ theoremₛ wi_run_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ Ψ F}
     exact exists_congr fun J => and_congr_right fun _ => sat J s
   exact ⟨H, (convert H).mp run, fun K hk => unique K ((convert K).mpr hk)⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 运行的唯一性与前缀重放
 
 唯一性只使用 ZF 和两张已给定图的单值性，不调用集合包络或新的选择。
 限制对手走法后，旧运行的相同前缀仍是递归运行。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Wi_run_d.unique_l {o Ψ F α Z H K} (hF : M.IsSetFunction I F) (hΨ : M.IsSetFunction I Ψ)
@@ -413,8 +409,8 @@ noncomputable def wi_run_m {d} (o Ψ F α Z H : Term d) : Formula 1 d :=
     | zero => exact hf
     | succ i => cases i using Fin.cases with
       | zero => exact hp
-      | succ i => simpa only [Definitional.TermVector.get_ofFn, Fin.cases_succ] using ho
-  balance [Formula.isRecursiveSequenceIn_freeClosed]
+      | succ i => rw [Definitional.TermVector.get_ofFn]; exact ho
+  exact Formula.isRecursiveSequenceIn_freeClosed kpair_convention_l wi_drive_schema _ _ _ _ he hh hα hz
 
 theoremₛ wi_run_sat_l .. (η : Env M d) (o Ψ F α Z H) :
     Formula.satisfies η (wi_run_m o Ψ F α Z H) ↔
@@ -422,19 +418,17 @@ theoremₛ wi_run_sat_l .. (η : Env M d) (o Ψ F α Z H) :
   rw [wi_run_m, Formula.satisfies_isRecursiveSequenceIn_iff I hZF.1]
   refine and_congr_right fun _ => forall_congr' fun i => imp_congr_right fun hi =>
     forall_congr' fun s => imp_congr_right fun hs => exists_congr fun J => and_congr_right fun _ => ?_
-  balance [wi_drive_sat_l, ZF.modelsKP]
+  exact wi_drive_sat_l (ZF.modelsKP hZF) _ J s
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 仅以公开走法历史为输入的集合策略
 
 唯一重放恢复内部状态，再由同一请求读取树枝。策略的定义域包含所有指定长度的
 走法历史；返回映射与内部状态均不作为对手必须提供的输入。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+section
+variable (hZF : M.Models ZF)
 
 set_predicate Wi_position_d / wi_position_m (Ω Z F) in M :=
   ⟪∃ α ξ, α ∈ Ω ∧ KP.succ0_sat_l(α, ξ) ∧ Fn0_d(α, Z, F)⟫
@@ -478,11 +472,11 @@ theoremₛ wi_strategy_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ �
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   have zt := ZF.h_transitive_l I hZF hZ
-  obtainₛ D, ds := ⟪F ∈ Z | Wi_position_d(Ω, Z, F)⟫
+  letₛ D := ⟪F ∈ Z | Wi_position_d(Ω, Z, F)⟫ with ds
   have domain F : M.mem F D ↔ Wi_position_d Ω Z F := by
     refine (ds F).trans ⟨And.right, fun hh => ⟨?_, hh⟩⟩
     obtain_dep ⟨α, _, hα, _, ff⟩ := hh
-    balance [ZFC.h_function_l, (zt Ω hΩZ α hα), fn0_function_l]
+    exact ZFC.h_function_l hZFC hω hχ hωχ hZ (zt Ω hΩZ α hα) (fn0_function_l (ZF.modelsKP hZF) ff)
   have total F (hf : M.mem F D) : ∃ B, Wi_public_d hZF o Ψ Z F B := by
     obtain_dep ⟨α, ξ, hα, succ, ff⟩ := (domain F).mp hf
     have hαZ := zt Ω hΩZ α hα
@@ -495,26 +489,23 @@ theoremₛ wi_strategy_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ �
     obtain_dep ⟨u, _, edge⟩ := select.function.2.1 r hr
     obtain_dep ⟨B, s, pair⟩ := select.values r u edge
     exact_pack ⟨B, α, ξ, H, t, r, u, s, succ, ff, run, move, ⟨p, pp, pr⟩, edge, pair⟩
-  obtainₛ Γ, fn, gs := ⟪F ∈ D ↦ B ∈ Z | Wi_public_d(o, Ψ, Z, F, B)⟫ using I
+  letₛ Γ := ⟪F ∈ D ↦ B ∈ Z | Wi_public_d(o, Ψ, Z, F, B)⟫ using I with fn, gs
   case unique => exact fun F _ B C hb hc => hb.unique_l hZF (fn0_function_l (ZF.modelsKP hZF) select.function).1 hc
   case bound =>
     intro F B _ hb
     obtain_dep ⟨_, _, _, _, r, u, _, _, _, _, _, _, edge, pair⟩ := hb
     exact (pair.mem_l M zt (select.function.bound_l edge).2).1
-  exact ⟨D, Γ, domain, by balance [fn0_of_function_l] ,
-    gs⟩
+  exact ⟨D, Γ, domain, fn0_of_function_l (ZF.modelsKP hZF) fn, gs⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 合法弱迭代对局的每一步都有实际应答
 
 合法性只要求对手在当前模型上给出 nice ω 树。对历史正确性的原公式做超限归纳，
 逐步证明所选应答真实存在，因而备用值永远不会造成一次合法对局的失败。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 noncomputable def Wi_legal_d (ω Ω F R : M.Domain) : Prop := ∀ i j s T Q G P c t,
@@ -560,7 +551,7 @@ theoremₛ wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀
       rcases (hΩ.mem hi).classify hZF'.1 with empty | ⟨ξ, hξ, succ⟩ | limit
       · have eq := hZF'.1.eq_of_same_members i o (fun x => iff_of_false (empty x) (ho x))
         subst i
-        exact ⟨o, s₀, by balance [wi_answer_root_l]⟩
+        exact ⟨o, s₀, wi_answer_root_l hZF' ho hα₀ pack₀ root hist⟩
       · have move : Rd_entry_d ξ t F := by
           rcases input with ⟨η, next, ht⟩ | ⟨no, _⟩
           · exact (Structure.SuccessorOf.predecessor_eq hZF'.1 hξ succ next).symm ▸ ht
@@ -572,8 +563,8 @@ theoremₛ wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀
         obtain_dep ⟨c, hc⟩ := (state.diagram.model_domain ξ).mp succ.predecessor_mem
         obtain_dep ⟨U, Q', G', E, L, pt, nice⟩ := legal ξ i v T Q G P c t hi succ ((rh.2 ξ v).mp hv).2 pack hc move
         exact wi_answer_successor_l hZFC hist succ ⟨v, hv, pack⟩ hc pt nice rank ma
-      · obtain_dep ⟨v, hv⟩ := wi_answer_limit_l hZFC hist limit (count i hi) ma (o := o) (s₀ := s₀) (t := t)
-        exact ⟨o, v, hv⟩
+      · obtain_dep ⟨v, av⟩ := wi_answer_limit_l hZFC hist limit (count i hi) ma (o := o) (s₀ := s₀) (t := t)
+        exact ⟨o, v, av⟩
     obtain_dep ⟨C, v, av⟩ := available
     have next β (hb : M.SuccessorOf β i) : M.mem β Z := by
       have cn := ZF.countable_insert_l I' hZF' hω (count i hi) (fun x => (hb x).trans
@@ -589,9 +580,9 @@ theoremₛ wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀
   let stage α := ∀ H, M.IsRestrictionOf I' H R α → Wi_history_d hZF' ω a A S α Z H
   have all : stage Ω := by
     refine hΩ.inductionWithin stage ?_ ?_
-    · obtainₛ C, hc := ⟪α ∈ Ω |
-        ¬ ∀ H, Formula.satisfies_isRestriction_iff(H, R, α) →
-          wi_history_sat_l(ω, a, A, S, α, Z, H)⟫ using I'
+    · letₛ C := ⟪α ∈ Ω |
+          ¬ ∀ H, Formula.satisfies_isRestriction_iff(H, R, α) →
+            wi_history_sat_l(ω, a, A, S, α, Z, H)⟫ using I' with hc
       exact ⟨C, hc⟩
     · intro α hα within ih
       intro H rh
@@ -599,11 +590,11 @@ theoremₛ wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀
       have get i s (hs : Rd_entry_d i s H) : Wi_reply_d hZF' ω a A S o s₀ Ψ F R i s := by
         have read := (rh.2 i s).mp hs
         obtain_dep ⟨J, rj, drive⟩ := run.2 i (sub i read.1) s read.2
-        balance [answer, (ih i read.1 J rj), sub, read.1]
+        exact answer (sub i read.1) rj (ih i read.1 J rj) drive
       refine ⟨fn0_of_function_l (ZF.modelsKP hZF') (rh.isSetFunctionFromTo run.1.2 sub), ?_, ?_⟩
       · intro i s hs
         obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, β, T, Q, G, P, hβ, pack, state, _⟩ := get i s hs
-        exact_pack ⟨β, T, Q, G, P, hβ, pack, state⟩
+        exact ⟨β, T, Q, G, P, hβ, pack, state⟩
       · intro i j T Q G P U Q' G' P' hij ⟨s, hs, ps⟩ ⟨t, ht, pt⟩
         obtain_dep ⟨J, _, _, _, _, rj, _, _, _, _, _, V, Q'', G'', P'', _, pack, _, past, _⟩ := get j t ht
         obtain_dep ⟨eqT, eqQ, eqG, eqP⟩ := pack.unique_l pt
@@ -615,15 +606,13 @@ theoremₛ wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀
   refine ⟨history, fun i s hs => ?_⟩
   have hi := run.1.2.input_mem_of_pairMember hs
   obtain_dep ⟨H, rh, drive⟩ := run.2 i hi s hs
-  balance [answer, (history.restrict_l hZF' (hΩ.transitive i hi) rh)]
+  exact answer hi rh (history.restrict_l hZF' (hΩ.transitive i hi) rh) drive
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 公开策略给出的正是合法运行中的原共尾枝 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 noncomputable def Wi_play_d (ω a A S F R α ξ B : M.Domain) : Prop := ∃ H t s β T Q G P,
@@ -643,12 +632,20 @@ theoremₛ Wi_play_tree_d.to_play_d {ω a A S F R α ξ B}
   obtain_dep ⟨H, t, s, β, T, Q, G, P, rh, move, hs, pack, hb, state, success⟩ := h
   exact_pack ⟨H, t, s, β, T, Q, G, P, rh, move, hs, pack, hb, state, success.to_success_d⟩
 
-theoremₛ Wi_strategy_d.play_l {ω a A S o s₀ Ψ Ω Λ Z D Γ F R α ξ F' B}
+private theoremₛ wi_play_step_l {ω a A S o Ψ Ω Λ Z D Γ F R α ξ F' B}
+    {Succ : M.Domain → M.Domain → M.Domain → M.Domain → Prop}
     (strategy : Wi_strategy_d hZF o Ψ Ω Z D Γ) (hΨ : M.IsSetFunction I Ψ)
     (ho : ∀ x, ¬ M.mem x o) (moves : Fn0_d Λ Z F) (run : Wi_run_d hZF o Ψ F Λ Z R)
-    (wins : ∀ i s, Rd_entry_d i s R → Wi_reply_d hZF ω a A S o s₀ Ψ F R i s)
     (hα : M.mem α Λ) (succ : M.SuccessorOf α ξ) (rf : M.IsRestrictionOf I F' F α)
-    (chosen : Rd_entry_d F' B Γ) : Wi_play_d hZF ω a A S F R α ξ B := by
+    (chosen : Rd_entry_d F' B Γ)
+    (win_step : ∀ {s}, Rd_entry_d α s R → ∃ J t' r' u' C β T Q G P,
+      M.IsRestrictionOf I J R α ∧ Wi_input_d o F α t' ∧ Rd_triple_d r' α J t' ∧
+      Rd_entry_d r' u' Ψ ∧ KPair_d M u' C s ∧ M.SuccessorOf β α ∧ Rd_quad_d s T Q G P ∧
+      Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P ∧
+      ((α = o ∧ C = o) ∨ Succ t' C Q G ∨ M.IsLimitOrdinal α)) :
+    ∃ H t s β T Q G P, M.IsRestrictionOf I H R α ∧ Rd_entry_d ξ t F ∧ Rd_entry_d α s R ∧
+      Rd_quad_d s T Q G P ∧ M.SuccessorOf β α ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P ∧
+      Succ t B Q G := by
   obtain_dep ⟨β, η, H, t, r, u, v, hβ, ff, play, ht, pack, edge, pair⟩ := ((strategy.2.2 F' B).mp chosen).2
   have fn := fn0_of_function_l (ZF.modelsKP hZF)
     (rf.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) moves) (run.1.1.transitive α hα))
@@ -656,12 +653,12 @@ theoremₛ Wi_strategy_d.play_l {ω a A S o s₀ Ψ Ω Λ Z D Γ F R α ξ F' B}
   subst β
   have eq := Structure.SuccessorOf.predecessor_eq hZF.1 (play.1.1.mem hβ.predecessor_mem) hβ succ
   subst η
-  obtainₛ K, rk := ⟪R ↾ α⟫ using I
+  letₛ K := ⟪R ↾ α⟫ using I with rk
   have eq := (run.restrict_moves_l hZF hα rk rf).unique_l hZF (fn0_function_l (ZF.modelsKP hZF) ff).1 hΨ play
   have rh : M.IsRestrictionOf I H R α := eq ▸ rk
   have move := ((rf.2 ξ t).mp ht).2
   obtain_dep ⟨s, _, hs⟩ := run.1.2.2.2 α hα
-  obtain_dep ⟨J, t', r', u', C, rj, input, pack', edge', pair', answer⟩ := wins α s hs
+  obtain_dep ⟨J, t', r', u', C, β, T, Q, G, P, rj, input, pack', edge', pair', hb, ps, state, cases⟩ := win_step hs
   have eq := rj.eq hZF.1 rh
   subst J
   have eq := input.unique_l (ZF.modelsKP hZF) play.1.1 (fn0_function_l (ZF.modelsKP hZF) moves).1 (Or.inl ⟨ξ, succ, move⟩)
@@ -676,9 +673,8 @@ theoremₛ Wi_strategy_d.play_l {ω a A S o s₀ Ψ Ω Λ Z D Γ F R α ξ F' B}
   subst u'
   have eq := (kpair_injective_l M pair' pair).1
   subst C
-  obtain_dep ⟨β, T, Q, G, P, hb, ps, state, _, cases⟩ := answer
   refine_pack ⟨H, t, s, β, T, Q, G, P, rh, move, hs, ps, hb, state, ?_⟩
-  rcases cases with ⟨eq, _⟩ | step | ⟨limit, _⟩
+  rcases cases with ⟨eq, _⟩ | step | limit
   · exact (ho ξ (eq ▸ succ.predecessor_mem)).elim
   · exact step
   · obtain_dep ⟨j, hj, hξj⟩ := limit.2.2 ξ succ.predecessor_mem
@@ -686,58 +682,38 @@ theoremₛ Wi_strategy_d.play_l {ω a A S o s₀ Ψ Ω Λ Z D Γ F R α ξ F' B}
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) ξ ((limit.1.mem succ.predecessor_mem).transitive j hj ξ hξj)).elim
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) ξ (hZF.1.eq_of_same_members j ξ eq ▸ hξj)).elim
 
+theoremₛ Wi_strategy_d.play_l {ω a A S o s₀ Ψ Ω Λ Z D Γ F R α ξ F' B}
+    (strategy : Wi_strategy_d hZF o Ψ Ω Z D Γ) (hΨ : M.IsSetFunction I Ψ)
+    (ho : ∀ x, ¬ M.mem x o) (moves : Fn0_d Λ Z F) (run : Wi_run_d hZF o Ψ F Λ Z R)
+    (wins : ∀ i s, Rd_entry_d i s R → Wi_reply_d hZF ω a A S o s₀ Ψ F R i s)
+    (hα : M.mem α Λ) (succ : M.SuccessorOf α ξ) (rf : M.IsRestrictionOf I F' F α)
+    (chosen : Rd_entry_d F' B Γ) : Wi_play_d hZF ω a A S F R α ξ B :=
+  wi_play_step_l hZF (Succ := fun t B Q G => Wi_success_d hZF ω α t B Q G)
+    strategy hΨ ho moves run hα succ rf chosen fun {s} hs => by
+      obtain_dep ⟨J, t', r', u', C, rj, input, pack', edge', pair', β, T, Q, G, P, hb, ps, state, _, cases⟩ := wins α s hs
+      exact_pack ⟨J, t', r', u', C, β, T, Q, G, P, rj, input, pack', edge', pair', hb, ps, state,
+        cases.elim (fun ⟨h1, h2, _⟩ => Or.inl ⟨h1, h2⟩)
+          (fun h => h.elim (fun st => Or.inr (Or.inl st)) (fun ⟨lm, _⟩ => Or.inr (Or.inr lm)))⟩
+
 /-! 强回复对象可直接驱动同一公开策略证明，最终保留 `Wi_success_tree_d`。 -/
 theoremₛ Wi_strategy_d.play_tree_l {ω a A S o s₀ Ψ Ω Λ Z D Γ F R α ξ F' B}
     (strategy hΨ ho moves run)
     (wins : ∀ i s, Rd_entry_d i s R → Wi_reply_tree_d hZF ω a A S o s₀ Ψ F R i s)
-    (hα succ rf chosen) : Wi_play_tree_d hZF ω a A S F R α ξ B := by
-  obtain_dep ⟨β, η, H, t, r, u, v, hβ, ff, play, ht, pack, edge, pair⟩ := ((strategy.2.2 F' B).mp chosen).2
-  have fn := fn0_of_function_l (ZF.modelsKP hZF)
-    (rf.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) moves) (run.1.1.transitive α hα))
-  have eq := ff.domain_eq_l hZF.1 fn
-  subst β
-  have eq := Structure.SuccessorOf.predecessor_eq hZF.1 (play.1.1.mem hβ.predecessor_mem) hβ succ
-  subst η
-  obtainₛ K, rk := ⟪R ↾ α⟫ using I
-  have eq := (run.restrict_moves_l hZF hα rk rf).unique_l hZF (fn0_function_l (ZF.modelsKP hZF) ff).1 hΨ play
-  have rh : M.IsRestrictionOf I H R α := eq ▸ rk
-  have move := ((rf.2 ξ t).mp ht).2
-  obtain_dep ⟨s, _, hs⟩ := run.1.2.2.2 α hα
-  obtain_dep ⟨J, t', r', u', C, rj, input, pack', edge', pair', answer⟩ := wins α s hs
-  have eq := rj.eq hZF.1 rh
-  subst J
-  have eq := input.unique_l (ZF.modelsKP hZF) play.1.1 (fn0_function_l (ZF.modelsKP hZF) moves).1 (Or.inl ⟨ξ, succ, move⟩)
-  subst t'
-  obtain_dep ⟨p, pp, pr⟩ := pack
-  obtain_dep ⟨q, pq, qr⟩ := pack'
-  have eq := kpair_unique_l M hZF.1 pq pp
-  subst q
-  have eq := kpair_unique_l M hZF.1 qr pr
-  subst r'
-  have eq := hΨ.2 r u' u edge' edge
-  subst u'
-  have eq := (kpair_injective_l M pair' pair).1
-  subst C
-  obtain_dep ⟨β, T, Q, G, P, hb, ps, state, _, cases⟩ := answer
-  refine_pack ⟨H, t, s, β, T, Q, G, P, rh, move, hs, ps, hb, state, ?_⟩
-  rcases cases with ⟨eq, _⟩ | step | ⟨limit, _⟩
-  · exact (ho ξ (eq ▸ succ.predecessor_mem)).elim
-  · exact step
-  · obtain_dep ⟨j, hj, hξj⟩ := limit.2.2 ξ succ.predecessor_mem
-    rcases (succ j).mp hj with hj | eq
-    · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) ξ ((limit.1.mem succ.predecessor_mem).transitive j hj ξ hξj)).elim
-    · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) ξ (hZF.1.eq_of_same_members j ξ eq ▸ hξj)).elim
-end YesMetaZFC.SetTheory.LargeCardinal
+    (hα succ rf chosen) : Wi_play_tree_d hZF ω a A S F R α ξ B :=
+  wi_play_step_l hZF (Succ := fun t B Q G => Wi_success_tree_d hZF ω α t B Q G)
+    strategy hΨ ho moves run hα succ rf chosen fun {s} hs => by
+      obtain_dep ⟨J, t', r', u', C, rj, input, pack', edge', pair', β, T, Q, G, P, hb, ps, state, _, cases⟩ := wins α s hs
+      exact_pack ⟨J, t', r', u', C, β, T, Q, G, P, rj, input, pack', edge', pair', hb, ps, state,
+        cases.elim (fun ⟨h1, h2, _⟩ => Or.inl ⟨h1, h2⟩)
+          (fun h => h.elim (fun st => Or.inr (Or.inl st)) (fun ⟨lm, _⟩ => Or.inr (Or.inr lm)))⟩
+
+end
 
 /-! ## 可数 nice 树的 ω₁ 弱可迭代性
 
 由给定根到真实 Vθ 的初等嵌入自动构造公开获胜策略。对象选择只进行一次；
 任意对手走法均有唯一运行，合法时每个可数阶段保持实际传递极限和完整返回列。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 section Winning
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -756,6 +732,7 @@ noncomputable def Wi_winning_d (ω c Ω Z D Γ : M.Domain) : Prop := ∃ a A S o
         ∃ B, Rd_entry_d F' B Γ ∧ Wi_play_d hZF ω a A S F R α ξ B)
 end Winning
 
+section
 variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -782,8 +759,8 @@ theoremₛ it_nice_weakly_iterable_l {ω c X R K θ a A S π}
   obtain_dep ⟨D, Γ, strategy⟩ := wi_strategy_exists_l hZFC hω hχ hωχ hZ hΩ.1 hΩZ hoZ select
   refine_pack ⟨Ω, Z, D, Γ, hΩ, a, A, S, o, s₀, Ψ, α₀, T₀, Q₀, G₀, P₀,
     ho, hα₀, pack₀, root, hc, strategy, ?_, ?_⟩
-  · intro t d Y W T Q G E L pack nice my yt cy
-    balance [pack.mem_l]
+  · intro t d Y W T Q G E L pack nice my _ cy
+    exact pack.mem_l hZFC hω hχ hωχ hZ hωZ nice my cy
   · intro β within F moves
     have hb : M.IsOrdinal β := within.elim (fun eq => eq.symm ▸ hΩ.1) hΩ.1.mem
     have hbZ : M.mem β Z := within.elim (fun eq => eq.symm ▸ hΩZ) (zt Ω hΩZ β)
@@ -796,6 +773,9 @@ theoremₛ it_nice_weakly_iterable_l {ω c X R K θ a A S π}
     have fn := fn0_of_function_l (ZF.modelsKP hZF)
       (rf.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) moves) (hb.transitive α hα))
     obtain_dep ⟨B, _, chosen⟩ := strategy.2.1.2.1 F' ((strategy.1 F').mpr ⟨α, ξ, sub α hα, succ, fn⟩)
-    exact ⟨B, chosen, by balance [strategy.play_l, (fn0_function_l (ZF.modelsKP hZF) select.function).1]⟩
+    exact ⟨B, chosen, strategy.play_l hZF (fn0_function_l (ZF.modelsKP hZF) select.function).1
+      ho moves run replies hα succ rf chosen⟩
+
+end
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -51,11 +51,9 @@ theoremₛ Ck_bound_d.value_image_l (hM : M.Models ZF) (hN : N.Models ZF)
   have target := (image_ck_bound_l hM hN e inj full).mp bound
   have rel : ∀ v, M.mem v τ → ∃ s p, KPair_d M v s p := by
     intro v hv
-    obtain_dep ⟨s,p,_,pair,_⟩ := bound v hv
-    exact ⟨s,p,pair⟩
+    balance via [bound v hv]
   refine ⟨fun v hv => ?_,fun d => ⟨?_,?_⟩⟩
-  · obtain_dep ⟨d,_,_,hd,_,_,_,eq⟩ := (bound.value_l hM O g j jc vx v).mp hv
-    exact ⟨d,hd,eq⟩
+  · balance via [(bound.value_l hM O g j jc vx v).mp hv]
   · intro hd
     obtain_dep ⟨a,s,p,ha,cs,sp,hp,eq⟩ := (bound.value_l hM O g j jc vx (j d)).mp hd
     have ad := ji eq
@@ -110,7 +108,7 @@ private theoremₛ ck_graph_pull_l {M : Structure.{u}} {E : Structure.{v}} {F : 
   · intro v hv
     obtain ⟨d,hd,rfl⟩ := covered v hv
     obtain_dep ⟨a,ha,b,hb,pair⟩ := (product d).mp hd
-    exact ⟨j a,(image_member_l j ji jf).mpr ha,j b,(image_member_l j ji jf).mpr hb,image_kpair_l j jf pair⟩
+    balance via [image_member_l j ji jf, image_kpair_l j jf pair]
   · intro a ha
     obtain ⟨a₀,ha₀,rfl⟩ := (jf ω a).mp ha
     obtain_dep ⟨b,hb,ab⟩ := real.2.1 (k a₀) ((image_member_l k ki kf).mpr ha₀)

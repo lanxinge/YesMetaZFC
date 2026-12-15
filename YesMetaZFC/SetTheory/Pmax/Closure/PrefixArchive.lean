@@ -26,14 +26,7 @@ theoremₛ cl_history_archive_image_l {ω z c X R κ J P e D U b Y V σ δ}
       It_map_d (w 4) z δ (w 14) ∧ Rd_entry_d κ δ (w 14) ∧
       Co_ns_trace0_d (w 15) (w 12) (w 18) := by
   obtain_dep ⟨w,img⟩ := Classical.axiomOfChoice (fun i => map.1.1.2.2 (v i) (own i))
-  let ρ : Env M 19 := ⟨v,fun _ => v 0⟩
-  let η : Env M 19 := ⟨w,fun _ => v 0⟩
-  let t : Fin 19 → Term 19 := .bound
-  have check : Co_strength_check0_d w :=
-    (co_strength_check0_sat_l K η t).mp
-      ((smap_delta_l I Z hw trD trY src dst map (co_strength_check0_m t)
-        (co_strength_check0_m_freeClosed _ (fun _ => rfl)) (co_strength_check0_delta_l t) ρ η
-        (fun i => (img i).2)).mp ((co_strength_check0_sat_l K ρ t).mpr cert))
+  have check : Co_strength_check0_d w := by transferₛ from cert via map
   have hz := map.1.1.1.2 _ _ _ (img 6).2 zσ
   have hκ := map.1.1.1.2 _ _ _ (img 7).2 κσ
   have hJ := map.1.1.1.2 _ _ _ (img 8).2 Jσ

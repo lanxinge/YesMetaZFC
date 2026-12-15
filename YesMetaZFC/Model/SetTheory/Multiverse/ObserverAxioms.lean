@@ -398,8 +398,7 @@ theoremₛ mv_observer_read_l (B : Mv_bg_m.{u}) (p : B.model.Domain)
   · obtain_dep ⟨z,_,_,_,_,_,_,_,k,_⟩ := facts M hM
     exact ⟨M,z,hM,(mv_obs_read_l B M M z false).mp k⟩
   · obtain_dep ⟨_,_,_,_,h',_,_,_,_,_⟩ := facts M hM
-    obtain_dep ⟨i,y,k,ha,hy⟩ := h' N.code N.carrier N.rel q a j N.spec ((mv_emb_read_l B M N q a j).mpr hj)
-    exact_pack ⟨M,N,a,j,i,y,hM,hj,k,ha,hy⟩
+    balance via [h' N.code N.carrier N.rel q a j N.spec ((mv_emb_read_l B M N q a j).mpr hj)]
   · obtain_dep ⟨Z,_,_,_,_,_,h',_,_,_⟩ := facts M hM
     have e := (B.models_l Z).1
     obtain_dep ⟨G,c,Y,T,k,hC,h⟩ := h' D.val D.property R.val R.property z.val z.property
@@ -416,11 +415,9 @@ theoremₛ mv_observer_read_l (B : Mv_bg_m.{u}) (p : B.model.Domain)
     have Z := B.models_l z
     obtainₛ w, hw := ⟪ωₛ[M.native_l]⟫
     obtain_dep ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z hw
-    obtain_dep ⟨q,h,_⟩ := nu M z hM w U hU
-    exact_pack ⟨M,z,w,U,q,hM,hw,h⟩
+    balance via [nu M z hM w U hU]
   · have z := (facts M hM).1
-    obtain_dep ⟨q,h,i⟩ := nu M z hM D U hU
-    exact_pack ⟨M,z,D,U,q,hM,h,i⟩
+    balance via [nu M z hM D U hU]
 
 end YesMetaZFC.SetTheory.Multiverse
 end _merged_2_ObserverAxioms

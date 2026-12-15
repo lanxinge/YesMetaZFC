@@ -263,8 +263,7 @@ theoremₛ co_history_counted_native_l {c E L B N ω δ} (src tr)
   let φ := co_row_inj0_m (.bound (0 : Fin 5)) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
   have sat : Formula.satisfies (image_env_l (Subtype.val : M₀.Domain → M.Domain) ρ) φ ↔ Co_row_inj0_d B N ω i.val e :=
     co_row_inj0_sat_l Z.1 ..
-  exact ⟨⟨e,eE⟩,(co_row_inj0_sat_l K.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
-    ((smem_delta_image_l I src tr (co_row_inj0_delta_l ..) ρ).mpr
-      (sat.mpr ⟨c,cb,X,xb,R,rb,ic,cp,(co_inj0_iff_l K₀).mpr inj⟩))⟩
+  exact ⟨⟨e,eE⟩,
+    by transferₛ from (sat.mpr ⟨c,cb,X,xb,R,rb,ic,cp,(co_inj0_iff_l K₀).mpr inj⟩) via src using [K.1]⟩
 
 end YesMetaZFC.SetTheory.Pmax

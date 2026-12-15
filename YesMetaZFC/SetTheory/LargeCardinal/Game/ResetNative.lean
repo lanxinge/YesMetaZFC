@@ -161,7 +161,7 @@ theoremₛ Er_rank_cut_at_d.first_reset_prefix_l
     data.alphabet_l hZF ξ (ε.bound 14).val (ι.bound 6).val rank letter (fun _ h => h) iA (images 6)
   obtain_dep ⟨f,play⟩ := current.prefix_l hZF target.2.1 (ext.native_l I target.2.1) nd ι' issued'
     numbers point range bijection rest
-  exact_pack ⟨A,B,t,f,source,range,bijection,rest,play⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

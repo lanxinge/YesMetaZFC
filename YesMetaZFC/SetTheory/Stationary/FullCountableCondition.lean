@@ -63,21 +63,19 @@ private theoremₛ ft_count_mark_refine_l {ω δ V A X S F x q} (hw : M.IsOmega 
   have color {t n} (hv : Ft_count_color_d A X F x t n) : M.mem n ω := by
     obtain_dep ⟨a,_,f,_,af,xn⟩ := hv
     exact (choice a f af).1.output_mem_of_pairMember xn
-  obtainₛ K, hK, graph := ⟪t ∈ C ↦ n ∈ Y | Ft_count_color_d(A, X, F, x, t, n)⟫ using I
-  case total =>
+  obtainₛ (point) K, hK, graph := ⟪t ∈ C ↦ n ∈ Y | Ft_count_color_d(A, X, F, x, t, n)⟫ using I
+  case value =>
     intro t ht
-    obtain_dep ⟨a,ha,cap⟩ := (ft_le_read_l Z.1 uy union qA).2 t (cq t ht)
-    obtain_dep ⟨f,_,af⟩ := fn.2.2 a ha
-    obtain_dep ⟨n,_,xn⟩ := (choice a f af).1.2.2 x ((cap x).mpr ⟨((hC t).mp ht).2,xX⟩)
-    exact ⟨n,⟨a,ha,f,cap,af,xn⟩⟩
-  case unique =>
-    intro t _ n n' hn hn'
-    obtain_dep ⟨a,_,f,cap,af,xn⟩ := hn
-    obtain_dep ⟨a',_,f',cap',af',xn'⟩ := hn'
-    obtain rfl := cap.unique_l Z.1 cap'
-    obtain rfl := fn.1.2 a f f' af af'
-    exact (choice a f af).1.1.2 x n n' xn xn'
-  case bound => exact fun t n _ hy => sub n (wX n (color hy))
+    obtain_dep ⟨a, ha, cap⟩ := (ft_le_read_l Z.1 uy union qA).2 t (cq t ht)
+    obtain_dep ⟨f, _, af⟩ := fn.2.2 a ha
+    obtain_dep ⟨n, nw, xn⟩ := (choice a f af).1.2.2 x ((cap x).mpr ⟨((hC t).mp ht).2, xX⟩)
+    refine ⟨n, sub n (wX n nw), ⟨a, ha, f, cap, af, xn⟩, ?_⟩
+    rintro m ⟨b, _, g, tb, bg, xm⟩
+    have ab := Sp_inter_d.unique_l Z.1 cap tb
+    subst b
+    have fg := fn.1.2 a f g af bg
+    subst g
+    exact (choice a f af).1.1.2 x n m xn xm
   obtain_dep ⟨n,T,_,tstat,hT⟩ := fs_normal_l I h hw cstat hK (fun t n tn => by
     obtain_dep ⟨ht,hn⟩ := (graph t n).mp tn
     exact ((hB t).mp ((hC t).mp ht).1).2 n (color hn))
@@ -111,8 +109,7 @@ theoremₛ ft_countable_condition_l {ω δ V Q R A X} (hw rank) (carrier : Ft_re
       have tQ := carrier.subset p T hp.1 sub tc
       exact ⟨T,⟨tQ,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) Q (eq ▸ tQ),(order T p).mpr ⟨tQ,hp.1,Tp⟩⟩,
         (sep T).mpr ⟨tQ,⟨n,hn,mark⟩⟩⟩)
-    obtain_dep ⟨n,hn,mark⟩ := ((sep q).mp qd).2
-    exact ⟨q,n,gq,hn,mark⟩
+    balance via [((sep q).mp qd).2]
   have joint {p q x y n n'} (gp : G p) (gq : G q) (px : Ft_count_mark_d A X F p x n)
       (qy : Ft_count_mark_d A X F q y n') :
       ∃ a f, M.IsSetInjectionFromTo I f a ω ∧ Rd_entry_d x n f ∧ Rd_entry_d y n' f := by

@@ -29,18 +29,18 @@ theoremₛ It_ultra_d.high_cut_return_l
       Rd_entry_d k k₁ i ∧ M.mem N U ∧ Vr_d U k₁ N ∧ Sc_regular_d U k₁ ∧
       M.IsRestrictionOf I j i X ∧ M.IsRestrictionOf I η τ N ∧
       (∀ y, (∃ x, Rd_entry_d x y τ) ↔ Nm_seed_image_d ω κ L P σ η y) := by
-  obtain_dep ⟨l,U,S₀,i,τ,mu,ut,up,tau,square,seeds,image⟩ := low.high_return_l hZFC source mx mn
-    family coherent atoms normal hκ hL high mp xP rank hk my yt map mv vt ret comp cut
+  obtain_dep ⟨l,U,S₀,i,τ,mu,ut,up,tau,square,seeds,image⟩ := fillₛ low.high_return_l
+    via [hZFC, high, mp, xP, rank, hk, my, yt, map, mv, vt, ret, comp, cut]
   have agree : Ea_agree_d ω κ X P := fun n D B hn hd sub =>
     high.rank_agree_l Z xP rank hk source.cardinal_mem n D B hn hd sub
   have fam := family.transfer_l agree
+  have nt := low.transitive_l Z mn.1
   obtain_dep ⟨_,_,b,R₁,k₁,N₁,c₁,S₁,i₁,small,ms,kU,ki,nU,level,reg,mm,old,lower,_⟩ :=
     it_ultra_rank_l hZFC high fam (coherent.transfer_l Z agree) mp mu up xP rank regular source.cardinal_mem hκ
   obtain_dep ⟨eq,er⟩ := smem_unique_l I Z.1 ms mx
   subst b R₁
   obtain_dep ⟨eq,ed,ei⟩ := it_ultra_unique_l Z source family mx mm mn old low
   subst N₁ c₁ i₁
-  have nt := low.transitive_l Z mn.1
   have move : ∀ x y, Rd_entry_d x y η → Rd_entry_d x y τ := by
     intro x y xy
     obtain_dep ⟨X₀,R₀,N₀,S₀,J,O,W,A,p,T,B,q,z,C,E,h,g,
@@ -56,7 +56,7 @@ theoremₛ It_ultra_d.high_cut_return_l
     have fixed := (ep_seed_collapse_l Z source hκ.transitive hL.transitive family coherent atoms normal
       system limit wc (fn0_of_function_l (ZF.modelsKP Z) bj.1.1)).2
     have ax := ep_value_apply_l hZFC source family coherent system limit model nt mn eg fixed const compose ff
-      (show Ep_value_d q g a f x from ⟨H,rep,Hx⟩)
+      ⟨H,rep,Hx⟩
     have aN := (rd_entry_transitive_l nt fN ax).1
     obtain_dep ⟨a',_,aa⟩ := ret.1.1.2.2 a aN
     obtain_dep ⟨f',_,fv⟩ := ret.1.1.2.2 f₀ fN
@@ -79,7 +79,7 @@ theoremₛ It_ultra_d.high_cut_return_l
     rintro ⟨hx,xy⟩
     obtain_dep ⟨y',_,xy'⟩ := ret.1.1.2.2 x hx
     exact tau.1.1.1.2 x y' y (move x y' xy') xy ▸ xy'
-  exact_pack ⟨l,U,S₀,i,τ,k₁,mu,ut,up,tau,square,ki,nU,level,reg,lower,restriction,image⟩
+  balance via []
 
 /-- 吸收所用的同一扩展器还搬运高层正规测度。低秩段及其返回图原样
 进入后继，作为下一条活动边的输入。 -/
@@ -102,8 +102,7 @@ theoremₛ It_ultra_d.measured_return_l
   have rk := (map.regular_l Z hw high.transitive yt mp my kk).mpr (sc_regular_l Z reg Y)
   have hk := (map.limit_l Z hw high.transitive yt mp my kk).mpr reg.isLimitOrdinal
   obtain_dep ⟨l,U,S₀,i,τ,K,mu,ut,ultra,back,square,ki,nU,vr,rg,small,restriction,image⟩ :=
-    low.high_cut_return_l hZFC source mx mn family coherent atoms normal hκ hL
-      high mp xP rank hk rk my yt map mv vt ret comp cut
+    fillₛ low.high_cut_return_l via [hZFC, xP, rank, hk, rk, my, yt, map, mv, vt, ret, comp, cut]
   have hi := ultra.elementary_l Z mp.1 mu.1
   obtain_dep ⟨V,vU,ui⟩ := hi.1.1.2.2 u.val u.property
   let k₁ : (smdl_structure_l I (R := S₀) mu.1.2.1).Domain := ⟨K,hi.1.1.output_mem_of_pairMember ki⟩
@@ -112,7 +111,8 @@ theoremₛ It_ultra_d.measured_return_l
   obtain_dep ⟨b,ub,bu⟩ := (square.2 _ _).mp uu
   have eₖ := hi.1.1.1.2 _ _ _ ka ki
   have eᵤ := hi.1.1.1.2 _ _ _ ub ui
-  exact_pack ⟨l,U,S₀,i,τ,mu,ut,ultra,back,square,nU,small,restriction,image,k₁,u₁,ki,ui,(show Rd_entry_d K κ₀ τ from eₖ ▸ ak),(show Rd_entry_d V m₀ τ from eᵤ ▸ bu),vr,rg,
+  exact_pack ⟨l,U,S₀,i,τ,mu,ut,ultra,back,square,nU,small,restriction,image,k₁,u₁,ki,ui,
+    (show Rd_entry_d K κ₀ τ from eₖ ▸ ak),(show Rd_entry_d V m₀ τ from eᵤ ▸ bu),vr,rg,
     (nm_measure_map_l Z hw high.transitive ut mp mu hi (k' := k₁) (u' := u₁) ki ui).mp measure⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

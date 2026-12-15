@@ -1,6 +1,5 @@
 import YesMetaZFC.SetTheory.Card.Basic
 import YesMetaZFC.SetTheory.Ord.Natural
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 模型内部 ω 的基数性
 
@@ -61,8 +60,7 @@ theoremₛ omega_not_le_finite_l (hZF) .. (hω) :
     exact ⟨T, hT⟩
   · intro e he ⟨F, hF⟩
     obtain_dep ⟨o, _, ho⟩ := hω.1.1
-    obtain_dep ⟨x, hx, _⟩ := hF.1.2.2 o ho
-    balance [he]
+    balance [he] via [hF.1.2.2 o ho]
   · intro n hn ih s hs ⟨F, hF⟩
     by_cases hhit : ∃ i, M.PairMember I i n F
     · obtain ⟨i, hi⟩ := hhit

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchOrdinalWitness
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.IndexedCritical
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 将整张坏枝下降表转置成实际结点函数 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -37,31 +38,21 @@ theoremₛ It_desc_table_d.vectors_l (CM : M.Models ZFC)
   have vector (i : M.Domain) :
       ∃ D f, Fn0_d D θ f ∧ (∀ b, M.mem b D ↔ M.mem b B ∧ M.mem i b) ∧
         ∀ b a, Rd_entry_d b a f ↔ M.mem b D ∧ It_vector_read_d F i b a := by
-    let ρ : Env M 1 := ⟨fun _ => i,fun _ => i⟩
-    let φ : UnarySchema 1 := { code := .mem 1 0 }
-    obtain_dep ⟨D,dom⟩ := ZF.separation_exists_d Z φ ρ B
-    obtainₛ f, fn, read := ⟪b ∈ D ↦ a ∈ θ | It_vector_read_d(F, i, b, a)⟫ using I
-    case total =>
-      intro b db
-      obtain_dep ⟨bB,ib⟩ := (dom b).mp db
-      obtain_dep ⟨h,_,bh⟩ := ff.2.2 b bB
-      obtain_dep ⟨A,fh⟩ := (law b h bh).1.1
-      obtain_dep ⟨a,_,ia⟩ := fh.2.1 i ib
-      exact ⟨a,⟨h,bh,ia⟩⟩
-    case unique =>
-      intro b _ a c ha hc
-      obtain_dep ⟨f,bf,ia⟩ := ha
-      obtain_dep ⟨h,bh,ic⟩ := hc
-      have eq := ff.1.2 b f h bf bh
-      subst h
-      obtain_dep ⟨_,fn⟩ := (law b f bf).1.1
-      exact (fn0_function_l (ZF.modelsKP Z) fn).1.2 i a c ia ic
-    case bound =>
-      intro b a _ ha
-      obtain_dep ⟨f,bf,ia⟩ := ha
-      exact (law b f bf).2 i a ia
-    exact ⟨D,f,by balance [fn0_of_function_l] ,dom,
-      read⟩
+    letₛ D := ⟪b ∈ B | i ∈ b⟫ with dom
+    letₛ (point) f := ⟪b ∈ D ↦ a ∈ θ | It_vector_read_d(F, i, b, a)⟫ using I with fn, read
+    · intro b db
+      obtain_dep ⟨bB, ib⟩ := (dom b).mp db
+      obtain_dep ⟨h, _, bh⟩ := ff.2.2 b bB
+      have hb := law b h bh
+      obtain_dep ⟨A, fh⟩ := hb.1.1
+      obtain_dep ⟨a, _, ia⟩ := fh.2.1 i ib
+      refine ⟨a, hb.2 i a ia, ⟨h, bh, ia⟩, ?_⟩
+      intro c hc
+      obtain_dep ⟨g, bg, ic⟩ := hc
+      have eq := ff.1.2 b h g bh bg
+      subst g
+      exact (fn0_function_l (ZF.modelsKP Z) fh).1.2 i a c ia ic
+    exact ⟨D,f,fn0_of_function_l (ZF.modelsKP Z) fn,dom,read⟩
   have bounds {i D f} (read : ∀ b a, Rd_entry_d b a f ↔ M.mem b D ∧ It_vector_read_d F i b a)
       {b a} (ba : Rd_entry_d b a f) : M.IsOrdinal a ∧ Ep_at_d Q i a := by
     obtain_dep ⟨_,h,bh,ia⟩ := (read b a).mp ba
@@ -75,7 +66,7 @@ theoremₛ It_desc_table_d.vectors_l (CM : M.Models ZFC)
     obtain_dep ⟨D,f,fn,dom,read⟩ := vector i
     obtain_dep ⟨u,ud⟩ := (I).total D f
     exact ⟨u,(reads i u).mpr ⟨D,f,ud,fn,dom,read⟩⟩)
-  refine ⟨B,θ,H,C,⟨bs,ord,by balance [fn0_of_function_l] ,?_,?_⟩⟩
+  refine ⟨B,θ,H,C,⟨bs,ord,fn0_of_function_l (ZF.modelsKP Z) hH,?_,?_⟩⟩
   · intro i u iu
     obtain_dep ⟨D,f,p,fn,dom,read⟩ := (reads i u).mp (rows i u iu)
     exact_pack ⟨D,f,p,fn,dom,fun _ _ ba => bounds read ba⟩
@@ -100,7 +91,7 @@ theoremₛ it_bad_vector_mem_l (CM)
   obtain_dep ⟨c,m⟩ := source.code
   have tr := source.transitive
   have subset : M.MemberSubset D P := fun b hb => (pow b).mpr (branches b ((domain b).mp hb).1)
-  obtainₛ e, ei := ⟪D ↪ P⟫ using I via subset
+  letₛ e := ⟪D ↪ P⟫ using I via subset with ei
   obtain_dep ⟨g,gi⟩ := size
   have keys b (hb : M.mem b D) : M.mem b X :=
     closed.real_l Z source m pow ⟨g,gi⟩ (branches b ((domain b).mp hb).1)

@@ -110,11 +110,8 @@ private theoremₛ cl_union_ideal_cover_l {X κ J} (js : M.MemberSubset J X)
     have aps : M.MemberSubset A k.val := ek.symm ▸ pos.1
     have aP : Id_pos_d k j a := ⟨(image_subset_iff_l e ei full).mp aps,
       fun h => pos.2 ((read A a.property).mpr (ej ▸ (mem' a j).mp h))⟩
-    let ρ : Env L' 3 := ⟨fun i => [a,k,g].get i,fun _ => a⟩
     have fo : Fn0_d A k.val f := ek.symm ▸ fn
-    have fn' : Fn0_d a k g := (fn0_sat_l kp'.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((smem_delta_image_l I src' tr' (fn0_delta_l ..) ρ).mpr
-        ((fn0_sat_l K.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr fo))
+    have fn' : Fn0_d a k g := by transferₛ from fo via src'
     obtain_dep ⟨y,B,yk,bP,fiber⟩ := normal a g aP fn'
       (fun u v ua uv => (mem' v u).mpr (reg u.val v.val ((mem' u a).mp ua) ((edge u v g).mp uv)))
     refine_pack ⟨y.val, B.val, ek ▸ (mem' y k).mp yk,s B.val B.property, ⟨ek ▸ (image_subset_iff_l e ei full).mpr bP.1,
@@ -145,8 +142,7 @@ theoremₛ cl_chain_union_ideal_l {α T G X κ}
     constructor
     · intro h
       obtain_dep ⟨U,uY,au⟩ := (un A).mp h
-      obtain_dep ⟨i,iu⟩ := (range U).mp uY
-      exact ⟨i,U,iu,au⟩
+      balance via [range]
     · rintro ⟨i,U,iu,au⟩
       exact (un A).mpr ⟨U,(range U).mpr ⟨i,iu⟩,au⟩
   have owned {i E V A} (iE : Rd_entry_d i E T) (iv : Rd_entry_d i V G) (av : M.mem A V) : M.mem A E := by

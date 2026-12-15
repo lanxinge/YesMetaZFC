@@ -143,8 +143,7 @@ theoremₛ rt_oc_pair_l (a b c : (N).Domain) : Oc_pair_d J a b c ↔ Oc_pair_d I
       rcases hδ.1.wellOrder.linear.compare a.val ha b.val hb with eq | lt | gt
       · exact upper hb (Or.inl (hZF.1.eq_of_same_members _ _ eq))
       · exact upper hb (Or.inr lt)
-      · obtain_dep ⟨t, ht, hb, ha⟩ := upper ha (Or.inr gt)
-        exact ⟨t, ht, ha, hb⟩
+      · balance via [upper ha (Or.inr gt)]
     obtain_dep ⟨t, ht, hat, hbt⟩ := bound
     obtain_dep ⟨s, p, code, hc⟩ := h
     obtainₛ X, hx := ⟪t × t⟫ using I

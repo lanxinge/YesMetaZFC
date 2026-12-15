@@ -98,8 +98,7 @@ theoremₛ dj_club_above_l (Z) {ω r} (hw)
     · exact (small fun _ h => h).elim
     · exact lt
     · exact (small (hr.transitive κ gt)).elim
-  obtain_dep ⟨F, club⟩ := oc_club_filter_exists_l z κ
-  exact ⟨κ, H, F, rk, wk, reg, hh, club, vh⟩
+  exact ⟨κ, H, by balance via [oc_club_filter_exists_l z κ]⟩
 
 /-- 低部的整个有界秩迹由同一个可迭代前鼠模型实现。 -/
 theoremₛ dj_lower_club_stage_l (Z) {ω r V D X U} (hw)
@@ -124,6 +123,6 @@ theoremₛ dj_lower_club_slice_l (Z) ..
       ∀ x, M.mem x V → (M.mem x B ↔ Dj_lower_d (ZF.modelsKP (ZFC.models_zf_l Z)) x) := by
   obtainₛ ω, hw := ⟪ωₛ[M]⟫
   obtain_dep ⟨κ, F, b, B, _, rk, _, _, club, ob, lev, _, _, exactSlice⟩ := dj_lower_club_stage_l Z hw rank it
-  exact ⟨κ, F, b, B, rk, club, ob, lev, exactSlice⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

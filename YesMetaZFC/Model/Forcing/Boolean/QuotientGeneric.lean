@@ -70,8 +70,7 @@ theoremₛ quotient_generic_l {Q T w K S e u A L V d J P c τ}
       | bound i => exact Fin.cases (checks x t check) (Fin.cases vσ (Fin.cases (checks V ν relation) (fun _ => value))) i
     have hd : Stage_dense_d E D (j V) F (j x) := by
       intro y hy
-      obtain_dep ⟨z,hz,zF⟩ := dense y ⟨hy.1, positive hy.1, hy.2⟩
-      exact ⟨z,hz.1,hz.2.2,zF⟩
+      balance via [dense y ⟨hy.1, positive hy.1, hy.2⟩]
     obtain_dep ⟨p,hp,force⟩ := (forcing_truth_l O hZF small φ closed ρ η values).mpr
       ((stage_dense_sat_l E hE.1 η _ _ _ _).mpr hd)
     -- 同时保持密度证书、检查名字的基条件以及忠实区间的顶。

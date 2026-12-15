@@ -41,7 +41,7 @@ theoremₛ od_order_element_l (cx : Od_d X) (cr : Od_d R)
     obtain_dep ⟨_,_,un⟩ := ZF.wellOrderCollapseValue_existsUnique Z I wo y yy
     have eq := (un j (col.collapseValue_of_pairMember Z I wo yy yj)).trans (un i atY).symm
     subst j
-    exact col.isSetInjective Z I wo y x i yj xi
+    balance [col.isSetInjective]
   · rintro rfl
     exact ⟨X,R,hq,hr,xx,col.collapseValue_of_pairMember Z I wo xx xi⟩
 

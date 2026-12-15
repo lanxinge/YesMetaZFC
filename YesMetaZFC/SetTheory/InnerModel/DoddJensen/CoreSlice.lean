@@ -39,8 +39,7 @@ theoremₛ Dj_mouse_construct_d.enclosed_l (W : N.Models ZF) (e : N.Domain → M
   obtain_dep ⟨b, rfl⟩ := ord a oa
   obtain_dep ⟨X, lx⟩ := Relative.ja_value_exists_l S K b
   obtain rfl := Relative.ja_value_unique_l (e S) K₀ (Relative.ja_value_image_l e ei full lx) ly
-  obtain_dep ⟨u, _, eq⟩ := (full X x).mp xy
-  exact ⟨u, eq⟩
+  balance via [full]
 
 theoremₛ Dj_mouse_construct_d.of_l_seed_l (hs : L_d s) (hx : Dj_mouse_construct_d s x) : L_d x := by
   let N := l_model_l K₀

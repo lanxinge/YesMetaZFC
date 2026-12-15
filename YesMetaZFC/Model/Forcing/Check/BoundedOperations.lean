@@ -2,7 +2,7 @@ import YesMetaZFC.Model.Forcing.Check.Syntax
 import YesMetaZFC.SetTheory.Collection
 import YesMetaZFC.SetTheory.KP.Kuratowski
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
-import YesMetaZFC.Tactic.Witness
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # KP 中的规范名称递归证书 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -65,14 +65,12 @@ private theoremₛ ck_coordinates_l {F L p a b}
     (hp : M.mem p F) (ab : KPair_d M p a b) : M.mem a L ∧ M.mem b L := by
   obtain_dep ⟨U,up,au⟩ := (kpair_union_l M ab a).mpr (.inl rfl)
   obtain_dep ⟨V,vp,bv⟩ := (kpair_union_l M ab b).mpr (.inr rfl)
-  exact ⟨by balance [cover] ,by balance [cover]⟩
+  exact ⟨cover p hp U up a au, cover p hp V vp b bv⟩
 
 private theoremₛ ck_double_union_l (kp : M.Models KP) (F : M.Domain) :
-    ∃ L, ∀ x, M.mem x L ↔ ∃ p, M.mem p F ∧ ∃ V, M.mem V p ∧ M.mem x V := by
-  obtainₛ U, hU := ⟪⋃F⟫
-  obtainₛ L, hL := ⟪⋃U⟫
-  exact ⟨L,fun x => (hL x).trans ⟨fun ⟨V,vU,xV⟩ => ((hU V).mp vU).imp fun p hp => ⟨hp.1,V,hp.2,xV⟩,
-    fun ⟨p,pF,V,Vp,xV⟩ => ⟨V,(hU V).mpr ⟨p,pF,Vp⟩,xV⟩⟩⟩
+    ∃ L, ∀ p, M.mem p F → ∀ V, M.mem V p → ∀ x, M.mem x V → M.mem x L := by
+  letₛ L := ⟪⋃(⋃F as U)⟫
+  exact ⟨L, fun p hp V vp x xv => (hL x).mpr ⟨V, (hU V).mpr ⟨p, hp, vp⟩, xv⟩⟩
 
 private theoremₛ ck_box_graph_l (kp : M.Models KP) {b F L}
     (cover : ∀ p, M.mem p F → ∀ V, M.mem V p → ∀ x, M.mem x V → M.mem x L) :
@@ -80,24 +78,21 @@ private theoremₛ ck_box_graph_l (kp : M.Models KP) {b F L}
   constructor
   · rintro ⟨_,forms,steps⟩
     refine ⟨fun p hp => ?_,?_⟩
-    · obtain_dep ⟨x,_,t,_,px⟩ := forms p hp
-      exact ⟨x,t,px⟩
+    · balance via [forms p hp]
     rintro x t e
     obtain_dep ⟨p,px,pF⟩ := e
     obtain_dep ⟨xl,tl⟩ := ck_coordinates_l cover pF px
     obtain_dep ⟨total,forward,back⟩ := steps x xl t tl ⟨p,px,pF⟩
     refine ⟨fun y hy => (total y hy).imp fun _ h => h.2,fun q => ⟨?_,?_⟩⟩
     · intro hq
-      obtain_dep ⟨y,hy,s,_,e,code⟩ := forward q hq
-      exact ⟨y,s,hy,e,code⟩
+      balance via [forward q hq]
     · rintro ⟨y,s,hy,⟨r,ry,rF⟩,qs⟩
       obtain_dep ⟨v,vt,hv⟩ := back y hy s (ck_coordinates_l cover rF ry).2 ⟨r,ry,rF⟩
       exact kpair_unique_l M kp.1 hv qs ▸ vt
   · intro h
     refine ⟨cover,fun p hp => ?_,fun x _ t _ e => ?_⟩
     · obtain_dep ⟨x,t,c⟩ := h.1 p hp
-      obtain_dep ⟨xl,tl⟩ := ck_coordinates_l cover hp c
-      exact ⟨x,xl,t,tl,c⟩
+      balance via [ck_coordinates_l cover hp c]
     · obtain_dep ⟨total,law⟩ := h.2 x t e
       refine ⟨fun y hy => ?_,fun p hp => ?_,fun y hy s _ ys => ?_⟩
       · obtain_dep ⟨s,r,rs,rF⟩ := total y hy
@@ -112,41 +107,34 @@ theoremₛ ck_ops_weak_l (kp) (sep : Sep_schema_d M) : Check_ops_d M where
   pair := KP.exists_pair kp
   union := KP.exists_union kp
   collect b x h := by
-    obtainₛ C, hC := ⟪∀ y ∈ x, ∃ p ∈ C, ck_bundle_sat_l(b, y, p)⟫
+    letₛ C := ⟪∀ y ∈ x, ∃ p ∈ C, ck_bundle_sat_l(b, y, p)⟫
     case total =>
       intro y hy
-      obtain_dep ⟨F,hF,t,r,rt,rF⟩ := h y hy
-      obtain_dep ⟨L,l⟩ := ck_double_union_l kp F
-      have box := (ck_box_graph_l kp (fun p hp V vp a av => (l a).mpr ⟨p,hp,V,vp,av⟩)).mpr hF
-      obtain_dep ⟨p,c⟩ := (kp_pair_l kp).total F L
-      obtain_dep ⟨U,up,fu⟩ := (kpair_union_l M c F).mpr (.inl rfl)
-      obtain_dep ⟨V,vp,lv⟩ := (kpair_union_l M c L).mpr (.inr rfl)
-      exact ⟨p,⟨U,up,F,fu,V,vp,L,lv,c,box,t,(ck_coordinates_l box.1 rF rt).2,r,rt,rF⟩⟩
-    obtain_dep ⟨D,hD⟩ := ck_double_union_l kp C
-    obtainₛ A, read := ⟪F ∈ D | Check_graph_d(b, F)⟫ via sep
-    refine ⟨A,fun F hF => ((read F).mp hF).2,fun y hy => ?_⟩
-    obtain_dep ⟨p,pC,e⟩ := hC y hy
-    obtain_dep ⟨U,up,F,fu,_,_,L,_,_,box,t,_,yt⟩ := e
-    exact ⟨F,t,(read F).mpr ⟨(hD F).mpr ⟨p,pC,U,up,fu⟩,(ck_box_graph_l kp box.1).mp box⟩,yt⟩
+      obtain_dep ⟨F, hF, t, r, rt, rF⟩ := h y hy
+      obtain_dep ⟨L, cover⟩ := ck_double_union_l kp F
+      have box := (ck_box_graph_l kp cover).mpr hF
+      obtain_dep ⟨p, c⟩ := (kp_pair_l kp).total F L
+      obtain_dep ⟨U, up, fu⟩ := (kpair_union_l M c F).mpr (.inl rfl)
+      obtain_dep ⟨V, vp, lv⟩ := (kpair_union_l M c L).mpr (.inr rfl)
+      exact_pack ⟨p, U, up, F, fu, V, vp, L, lv, c, box, t, (ck_coordinates_l cover rF rt).2, r, rt, rF⟩
+    obtain_dep ⟨D, hD⟩ := ck_double_union_l kp C
+    letₛ A := ⟪F ∈ D | Check_graph_d(b, F)⟫ via sep with read
+    refine ⟨A, fun F hF => ((read F).mp hF).2, fun y hy => ?_⟩
+    obtain_dep ⟨p, pC, U, up, F, fu, _, _, _, _, _, box, t, _, yt⟩ := hC y hy
+    exact ⟨F, t, (read F).mpr ⟨hD p pC U up F fu, (ck_box_graph_l kp box.1).mp box⟩, yt⟩
   image b F x h unique := by
-    obtain_dep ⟨L,l⟩ := ck_double_union_l kp F
-    obtainₛ C, hC := ⟪∀ y ∈ x, ∃ p ∈ C, ck_weight_sat_l(b, F, L, y, p)⟫
+    obtain_dep ⟨L, cover⟩ := ck_double_union_l kp F
+    letₛ C := ⟪∀ y ∈ x, ∃ p ∈ C, ck_weight_sat_l(b, F, L, y, p)⟫
     case total =>
       intro y hy
-      obtain_dep ⟨s,r,rs,rF⟩ := h y hy
-      obtain_dep ⟨p,c⟩ := (kp_pair_l kp).total s b
-      have sl := (ck_coordinates_l (fun p hp V vp a av => (l a).mpr ⟨p,hp,V,vp,av⟩) rF rs).2
-      exact ⟨p,⟨s,sl,⟨r,rs,rF⟩,c⟩⟩
-    obtainₛ t, read := ⟪p ∈ C | ∃ y ∈ x, Ck_weight_d(b, F, L, y, p)⟫ via sep
-    refine ⟨t,fun p => ⟨?_,?_⟩⟩
-    · intro hp
-      obtain_dep ⟨_,y,hy,s,_,e,c⟩ := (read p).mp hp
-      exact ⟨y,s,hy,e,c⟩
-    · rintro ⟨y,s,hy,e,c⟩
-      obtain_dep ⟨q,hq,hq'⟩ := hC y hy
-      obtain_dep ⟨r,rl,yr,qr⟩ := hq'
-      have eq := kpair_unique_l M kp.1 ((unique y hy s r e yr) ▸ c) qr
-      subst q
-      exact (read p).mpr ⟨hq,y,hy,r,rl,yr,qr⟩
+      obtain_dep ⟨s, r, rs, rF⟩ := h y hy
+      obtain_dep ⟨p, c⟩ := (kp_pair_l kp).total s b
+      exact_pack ⟨p, s, (ck_coordinates_l cover rF rs).2, ⟨r, rs, rF⟩, c⟩
+    letₛ t := ⟪p ∈ C | ∃ y ∈ x, Ck_weight_d(b, F, L, y, p)⟫ via sep with read
+    refine ⟨t, fun p => ⟨fun hp => by balance via [read], ?_⟩⟩
+    rintro ⟨y, s, hy, e, c⟩
+    obtain_dep ⟨q, hq, r, rl, yr, qr⟩ := hC y hy
+    obtain rfl := kpair_unique_l M kp.1 ((unique y hy s r e yr) ▸ c) qr
+    exact (read p).mpr ⟨hq, y, hy, r, rl, yr, qr⟩
 
 end YesMetaZFC.Model.Forcing.Internal

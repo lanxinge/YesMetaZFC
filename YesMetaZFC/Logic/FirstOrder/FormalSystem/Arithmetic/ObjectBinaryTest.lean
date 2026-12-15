@@ -47,18 +47,14 @@ private theoremₛ positive .. (C : CertificateCore T)
   have hShape := of_decide_eq_true hShape
   let values : Fin 2 → Nat := fun i => field root i.val
   have hMatrix : Derives T [] (matrix test (numₘ(root)) (numₘ(values 0)) (numₘ(values 1) : Code)) := by
-    apply FirstOrder.Derives.conj_intro
-    · rw [hShape]
-      simpa [values] using FirstOrder.Derives.eq_symm (node_evaluate C 0 [field root 0, field root 1])
-    · balance [test.positive]
+    refine .conj_intro ?_ (test.positive _ _ hTest)
+    rw [hShape]
+    simpa [values] using FirstOrder.Derives.eq_symm (node_evaluate C 0 [field root 0, field root 1])
   have hBound : ∀ i, values i ≤ root := by
-    intro i
-    cases i using Fin.cases with
-    | zero => exact Nat.le_of_lt (hShape ▸ node_field_lt 0 [field root 0, field root 1] _ List.mem_cons_self)
-    | succ i =>
-      have hi : i = 0 := Fin.ext (by omega)
-      subst i
-      exact Nat.le_of_lt (hShape ▸ node_field_lt 0 [field root 0, field root 1] _ (List.mem_cons_of_mem _ List.mem_cons_self))
+    rw [Fin.forall_fin_two]
+    exact ⟨hShape ▸ ObjectCodeBounds.node_field_le 0 [field root 0, field root 1] _ List.mem_cons_self,
+      hShape ▸ ObjectCodeBounds.node_field_le 0 [field root 0, field root 1] _
+        (List.mem_cons_of_mem _ List.mem_cons_self)⟩
   unfold template FormulaTemplate.apply_one FormulaTemplate.instantiate
   apply quantify_positive (values := values)
   · intro i
@@ -73,15 +69,12 @@ private theoremₛ negative {T} (C test root)
     intro values
     apply FirstOrder.Derives.neg_intro
     let body := matrix test (numₘ(root)) (numₘ(values 0)) (numₘ(values 1) : Code)
-    have hBody : Derives T [body] body := FirstOrder.Derives.assumption List.mem_cons_self
-    by_cases hShape : root = nodeValue 0 [values 0, values 1]
-    · have hTest : test.checked (values 0) (values 1) = false := by simpa [hShape] using h
-      exact FirstOrder.Derives.neg_elim (FirstOrder.Derives.conj_elim_right hBody)
-        (FirstOrder.Derives.context_weaken_cons (test.negative _ _ hTest))
-    · exact FirstOrder.Derives.neg_elim
-        (Metatheory.Derives.equality_trans (FirstOrder.Derives.conj_elim_left hBody)
-          (FirstOrder.Derives.context_weaken_cons (node_evaluate C 0 [values 0, values 1])))
-        (FirstOrder.Derives.context_weaken_cons (C.numeral_ne hShape))
+    have hm : Derives T [body] body := .assumption List.mem_cons_self
+    by_cases he : root = nodeValue 0 [values 0, values 1]
+    · exact .neg_elim hm.conj_elim_right
+        (.of_provable (test.negative _ _ (by simpa [he] using h)))
+    · exact .neg_elim (.eq_trans hm.conj_elim_left
+        (.of_provable (node_evaluate C 0 [values 0, values 1]))) (.of_provable (C.numeral_ne he))
   unfold template FormulaTemplate.apply_one FormulaTemplate.instantiate
   apply quantify_negative C.toFiniteCore (limit := root + 1)
   · rfl

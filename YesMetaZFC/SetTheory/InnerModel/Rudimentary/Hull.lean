@@ -35,8 +35,7 @@ theoremₛ rd_closure_sat_l (hE : Extensional M) (ρ : Env M 0) (U C : M.Domain)
 
 theoremₛ rd_closure_exists_l (hM : M.Models KPi) (U) : ∃ C, Rd_closure_d U C := by
   obtain ⟨ω, hω⟩ := omega0_exists_l hM
-  obtain ⟨C, hc⟩ := rd_iter_exists_l hM U ω
-  exact ⟨C, ω, hω, hc⟩
+  balance via [rd_iter_exists_l hM U ω]
 
 /-- 闭包、包含性和最小性均是已经证明的结论，而非构造的输入合同。 -/
 theoremₛ rd_closure_spec_l (hM) {U C} (hc : Rd_closure_d U C) :

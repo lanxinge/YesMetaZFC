@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchVectorRank
 import YesMetaZFC.SetTheory.Card.ChoiceCardinality
 import YesMetaZFC.SetTheory.Card.PowerFunction
 import YesMetaZFC.SetTheory.CumulativeRegularCover
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 为下降关系的秩统一选取根高度 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -22,8 +23,20 @@ private set_predicate It_vcode_d / it_vcode_m (B P e o u v) in M using Z.1 :=
 
 end
 
+section
 variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+
+private theoremₛ it_comp_inj_l {A B C f g h}
+    (hf : M.IsSetFunctionFromTo I h A C)
+    (spec : ∀ x z, M.PairMember I x z h ↔
+      M.mem x A ∧ ∃ y, M.PairMember I x y f ∧ M.PairMember I y z g)
+    (fi : M.IsSetInjectionFromTo I f A B) (gi : M.IsSetInjectionFromTo I g B C) :
+    M.IsSetInjectionFromTo I h A C := by
+  refine ⟨hf, fun x y z hx hy => ?_⟩
+  obtain_dep ⟨_, m₁, xm₁, m₁z⟩ := (spec x z).mp hx
+  obtain_dep ⟨_, m₂, ym₂, m₂z⟩ := (spec y z).mp hy
+  exact fi.2 x y m₁ xm₁ ((gi.2 m₁ m₂ z m₁z m₂z).symm ▸ ym₂)
 
 /-- 根高度可取 `Hartogs(𝒫(κ))`。κ 先覆盖给定的全部根参数以及枝集的编号长度。 -/
 theoremₛ it_vector_rank_cover_l (CM : M.Models ZFC) {ω τ D}
@@ -33,13 +46,14 @@ theoremₛ it_vector_rank_cover_l (CM : M.Models ZFC) {ω τ D}
       M.IsRegularCardinal I η ∧ M.mem ω η ∧ V_d I η W ∧ M.mem D W := by
   obtain_dep ⟨κ,U,kreg,wκ,rU,du⟩ := ZFC.v_regular_cover_l I CM hw D
   have τκ := ZF.v_ordinal_height_l Z rU ord (v_transitive_l I rU D du τ tD)
-  obtainₛ P, pow := ⟪𝒫(κ)⟫
+  letₛ P := ⟪𝒫(κ)⟫ with pow
   obtain ⟨μ,card⟩ := ZFC.cardinal_rep_l I CM P
-  obtainₛ a, ai := ⟪κ ↪ P⟫ using I via (fun x hx =>
-    (pow x).mpr (kreg.isCardinal.1.transitive.memberSubset hx))
+  letₛ a := ⟪κ ↪ P⟫ using I via (fun x hx =>
+    (pow x).mpr (kreg.isCardinal.1.transitive.memberSubset hx)) with ai
   obtain_dep ⟨b,bi⟩ := card.2.symm Z I
-  obtainₛ c, ci := ⟪b ∘ a⟫ via ai, bi.1
-  obtainₛ d, di := ⟪ω ↪ κ⟫ using I via (kreg.isCardinal.1.transitive.memberSubset wκ)
+  letₛ c := ⟪b ∘ a⟫ via ai, bi.1 with cf, ce
+  have ci := it_comp_inj_l Z cf ce ai bi.1
+  letₛ d := ⟪ω ↪ κ⟫ using I via (kreg.isCardinal.1.transitive.memberSubset wκ) with di
   have kinf : M.IsInfiniteCardinal I ω κ := ⟨kreg.isCardinal,d,di⟩
   have inf : M.IsInfiniteCardinal I ω μ := ⟨card.1,ZF.exists_compositionInjection Z I di ci⟩
   obtain ⟨η,hη⟩ := ZF.exists_hartogsNumber Z I μ
@@ -47,7 +61,7 @@ theoremₛ it_vector_rank_cover_l (CM : M.Models ZFC) {ω τ D}
   have reg := ZFC.hartogs_regular_l I CM hw inf hη
   obtain_dep ⟨W,rank⟩ := ZF.v_exists_l I Z hη.1
   exact_pack ⟨κ,P,μ,η,W,kinf,τκ,pow,inf,card,hη,reg,hη.1.transitive κ kη ω wκ,rank,
-    by balance [ZF.v_mono_l, hη.1.transitive.memberSubset]⟩
+    ZF.v_mono_l I Z rU rank (hη.1.transitive.memberSubset kη) D du⟩
 
 /-- 将局部函数通过值编码补到固定域。默认值与原值是否碰撞由调用处检查。 -/
 private theoremₛ it_vpad_l {B P e o D f γ β}
@@ -56,7 +70,7 @@ private theoremₛ it_vpad_l {B P e o D f γ β}
       ∀ b x, Rd_entry_d b x g ↔ M.mem b B ∧ It_vpad_d e f o b x := by
   let kp := ZF.modelsKP Z
   have gf := fn0_function_l kp fn
-  obtainₛ g, gg, read := ⟪b ∈ B ↦ x ∈ P | It_vpad_d(e, f, o, b, x)⟫ using I
+  letₛ g := ⟪b ∈ B ↦ x ∈ P | It_vpad_d(e, f, o, b, x)⟫ using I with gg, read
   case total =>
     intro b _
     classical
@@ -89,34 +103,28 @@ theoremₛ it_vector_size_l {ω γ B C κ P μ η}
   let kp := ZF.modelsKP Z
   obtain_dep ⟨a,ha⟩ := (har.2 γ ord).mp gη
   obtain_dep ⟨b,hb⟩ := card.2
-  obtainₛ e, ei := ⟪b ∘ a⟫ via ha, hb.1
+  letₛ e := ⟪b ∘ a⟫ via ha, hb.1 with ef, ee
+  have ei := it_comp_inj_l Z ef ee ha hb.1
   obtain_dep ⟨o,empty,_⟩ := hw.1.1
   have oP := (pow o).mpr (fun x hx => (empty x hx).elim)
-  obtainₛ F, space := ⟪B ⟶ P⟫ using I
-  obtainₛ K, prod := ⟪ω × F⟫ using I
-  obtainₛ t, fn', edge := ⟪u ∈ C ↦ v ∈ K | It_vcode_d(B, P, e, o, u, v)⟫ using I
-  case total =>
+  letₛ F := ⟪B ⟶ P⟫ using I with space
+  letₛ K := ⟪ω × F⟫ using I with prod
+  letₛ (point) t := ⟪u ∈ C ↦ v ∈ K | It_vcode_d(B, P, e, o, u, v)⟫ using I with fn', edge
+  case value =>
     intro u hu
-    obtain_dep ⟨i,f,D,p,_,fn,_⟩ := (carrier u).mp hu
-    obtain_dep ⟨g,gg,read⟩ := it_vpad_l Z (B := B) ei (fun _ h => h) oP fn
-    obtain_dep ⟨v,q⟩ := (I).total i g
-    exact ⟨v,⟨i,f,g,p,q,gg,read⟩⟩
-  case unique =>
-    intro u _ v w hv hw₀
-    obtain_dep ⟨i,f,g,p,q,gf,read⟩ := hv
-    obtain_dep ⟨j,f',g',p',q',gf',read'⟩ := hw₀
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M p p'
-    have eq := gf.ext_l Z.1 gf' (fun b hb => by
-      obtain_dep ⟨a,_,ba⟩ := gf.2.1 b hb
-      exact ⟨a,ba,(read' b a).mpr ((read b a).mp ba)⟩)
+    obtain_dep ⟨i, f, D, p, hi, fn, _⟩ := (carrier u).mp hu
+    obtain_dep ⟨g, gg, read⟩ := it_vpad_l Z (B := B) ei (fun _ h => h) oP fn
+    obtain_dep ⟨v, q⟩ := (I).total i g
+    refine ⟨v, (prod v).mpr ⟨i, hi, g, (space g).mpr (fn0_function_l kp gg), q⟩,
+      ⟨i, f, g, p, q, gg, read⟩, ?_⟩
+    intro w hw₀
+    obtain_dep ⟨j, f', g', p', q', gf', read'⟩ := hw₀
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M p p'
+    have eq := gg.ext_l Z.1 gf' fun b hb => by
+      obtain_dep ⟨a, _, ba⟩ := gg.2.1 b hb
+      exact ⟨a, ba, (read' b a).mpr ((read b a).mp ba)⟩
     subst g'
-    balance [kpair_unique_l, Z.1]
-  case bound =>
-    intro u v hu hv
-    obtain_dep ⟨i,f,g,p,q,gf,_⟩ := hv
-    obtain_dep ⟨j,h,D,p',hj,_,_⟩ := (carrier u).mp hu
-    have ji := (kpair_injective_l M p p').1
-    exact (prod v).mpr ⟨i,ji.symm ▸ hj,g,(space g).mpr (fn0_function_l kp gf),q⟩
+    exact (I).unique q q'
   have inj : M.IsSetInjectionFromTo I t C K := by
     refine ⟨fn', ?_⟩
     intro u v w e₁ e₂
@@ -146,8 +154,8 @@ theoremₛ it_vector_size_l {ω γ B C κ P μ η}
   obtain_dep ⟨h,hi⟩ := le
   obtain_dep ⟨k,ki⟩ := card.2.symm Z I
   have fμ := ZF.exists_compositionInjection Z I hi ki.1
-  obtain_dep ⟨r,ri⟩ := ZF.infinite_product_l I Z hw inf inf.2 fμ prod
-  balance [ZF.exists_compositionInjection]
+  obtain_dep ⟨m, hm⟩ := ZF.infinite_product_l I Z hw inf inf.2 fμ prod
+  exact ZF.exists_compositionInjection Z I inj hm
 
 private set_predicate It_partial_code_d / it_partial_code_m (B P e o f g) in M using Z.1 :=
   ⟪Fn0_d(B,P,g) ∧ (∀ b x, rd_entry0_sat_l(b,x,g) ↔ b ∈ B ∧ It_vpad_d(e,f,o,b,x))⟫
@@ -166,16 +174,13 @@ theoremₛ it_partial_function_size_l {ω γ A B κ P μ η}
     ((har.1.mem δη).transitive γ gδ x) (fun eq => (Z.1.eq_of_same_members x γ eq).symm ▸ gδ)) δη
   obtain_dep ⟨a,ai⟩ := (har.2 β oβ).mp βη
   obtain_dep ⟨b,bi⟩ := card.2
-  obtainₛ e, ei := ⟪b ∘ a⟫ via ai, bi.1
+  letₛ e := ⟪b ∘ a⟫ via ai, bi.1 with ef, ee
+  have ei := it_comp_inj_l Z ef ee ai bi.1
   obtain_dep ⟨o,oP,go⟩ := ei.1.2.2 γ gb.predecessor_mem
   have sub : M.MemberSubset γ β := fun x hx => (gb x).mpr (.inl hx)
-  obtainₛ K, space := ⟪B ⟶ P⟫ using I
-  obtainₛ t, fn', edge := ⟪f ∈ A ↦ g ∈ K | It_partial_code_d(B, P, e, o, f, g)⟫ using I
-  case total =>
-    intro f hf
-    obtain_dep ⟨D,_,fn⟩ := domain f hf
-    obtain_dep ⟨g,fg,code⟩ := it_vpad_l Z (B := B) ei sub oP fn
-    exact ⟨g,⟨fg,code⟩⟩
+  letₛ K := ⟪B ⟶ P⟫ using I with space
+  letₛ (via [domain, it_vpad_l Z (B := B) ei sub oP, space, fn0_function_l kp]) t :=
+    ⟪f ∈ A ↦ g ∈ K | It_partial_code_d(B, P, e, o, f, g)⟫ using I with fn', edge
   case unique =>
     intro f _ g h fg fh
     obtain_dep ⟨gf,rg⟩ := fg
@@ -183,7 +188,6 @@ theoremₛ it_partial_function_size_l {ω γ A B κ P μ η}
     exact gf.ext_l Z.1 hf (fun b hb => by
       obtain_dep ⟨x,_,bx⟩ := gf.2.1 b hb
       exact ⟨x,bx,(rh b x).mpr ((rg b x).mp bx)⟩)
-  case bound => exact fun f g _ fg => (space g).mpr (fn0_function_l kp fg.1)
   have ti : M.IsSetInjectionFromTo I t A K := by
     refine ⟨fn', ?_⟩
     intro f h g e₁ e₂
@@ -204,11 +208,12 @@ theoremₛ it_partial_function_size_l {ω γ A B κ P μ η}
       · exact (ei.2 x z y xy zy).symm ▸ bz
       · exact (KP.mem_irrefl_d kp γ ((ei.2 x γ o (yo ▸ xy) go) ▸ (fn.bound_l bx).2)).elim
     exact (fn0_function_l kp ff).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l kp fh).1.1
-      (fun b x => ⟨by balance [pull] ,by balance [pull]⟩)
+      (fun b x => ⟨pull rf rh dB ff b x, pull rh rf cB fh b x⟩)
   obtain_dep ⟨u,ui⟩ := ZF.power_function_bound_l I Z hw kinf small pow space
   obtain_dep ⟨v,vi⟩ := card.2.symm Z I
-  obtainₛ w, wi := ⟪u ∘ t⟫ via ti, ui
-  balance [ZF.exists_compositionInjection, vi.1]
+  letₛ w := ⟪u ∘ t⟫ via ti, ui with wf, we
+  have wi := it_comp_inj_l Z wf we ti ui
+  exact ZF.exists_compositionInjection Z I wi vi.1
 
 /-- 载体与关系只占有限层。秩的值域是一个由载体满射到的序数，故其高度
     严格低于根的 Hartogs 界，秩函数也属于同一个根秩段。 -/
@@ -250,8 +255,10 @@ theoremₛ it_vector_rank_mem_l (CM) {ω T γ B κ P μ η W}
     obtain_dep ⟨x,y,xy⟩ := fn.1.1 p hp
     exact ⟨x,cA x (fn.input_mem_of_pairMember ⟨p,xy,hp⟩),
       y,tA y (fn.output_mem_of_pairMember ⟨p,xy,hp⟩),xy⟩)
-  exact_pack ⟨C,R,θ,F,cW,rW,tW,fW,cs,rs,ord,by balance [fn0_of_function_l] ,
+  exact_pack ⟨C,R,θ,F,cW,rW,tW,fW,cs,rs,ord,fn0_of_function_l (ZF.modelsKP Z) fn,
     fun u v a b uv ua vb => ((exactRank.2.2 v b vb).2 a).mpr
       ⟨u,a,(fn.input_mem_of_pairMember ua),uv,ua,Or.inl rfl⟩⟩
+
+end
 
 end YesMetaZFC.SetTheory.LargeCardinal

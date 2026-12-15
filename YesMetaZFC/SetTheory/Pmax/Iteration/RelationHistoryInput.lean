@@ -149,9 +149,8 @@ theoremₛ il_input_limit_l {ω α T Q G i A B c X R}
     ∃ P, It_cone_d I ω i A B c X R P ∧
       ∀ k f, Rd_entry_d k f P ↔ M.mem k i ∧ It_map_d G k i f := by
   obtainₛ U, range := ⟪ranₛ(G)⟫ via diag.map_function, diag.map_domain
-  obtainₛ P, fn, leg := ⟪k ∈ i ↦ f ∈ U | It_map_d(G, k, i, f)⟫ using I
+  obtainₛ (via [diag.map_unique_l Z]) P, fn, leg := ⟪k ∈ i ↦ f ∈ U | It_map_d(G, k, i, f)⟫ using I
   case total => exact fun k hk => diag.map_l Z (linear k i hi hk)
-  case unique => exact fun k _ f g hf hg => diag.map_unique_l Z hf hg
   case bound =>
     intro k f _ h
     obtain_dep ⟨p,_,pf⟩ := h

@@ -81,7 +81,6 @@ theoremₛ ft_rank_representative_l {p jV}
   obtain_dep ⟨r, eq, fn⟩ := ft_image_representative_l Z order generic image member
   have hA := ((carrier r.condition).mp (generic.proper r.condition r.generic).1).1
   obtain_dep ⟨μ, hμ, small⟩ := ZFC.inaccessible_member_small_l hZFC hω above regular strong rank hA
-  obtain_dep ⟨_, _, _, graph⟩ := ZF.v_small_function_l Z regular hμ small hA rank fn
-  exact ⟨r, eq, hA, graph, fn⟩
+  balance via [ZF.v_small_function_l Z regular hμ small hA rank fn]
 
 end YesMetaZFC.SetTheory.Stationary

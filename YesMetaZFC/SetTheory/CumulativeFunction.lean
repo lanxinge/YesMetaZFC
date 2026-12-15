@@ -42,21 +42,16 @@ theoremₛ v_small_range_l {δ ν Z D F μ} (hcf : M.IsCofinality I ν δ)
   obtain_dep ⟨Q, hQ⟩ := hcf.hasCofinalSequence
   have hδ := hQ.isLimitOrdinal
   let I₀ := I
-  obtainₛ G, hg, spec := ⟪i ∈ D ↦ α ∈ δ | ∃ x ∈ Z, Rd_entry_d(i, x, F) ∧ Rk_d(x, α)⟫ using I₀
-  case total =>
+  obtainₛ (point) G, hg, spec := ⟪i ∈ D ↦ α ∈ δ | ∃ x ∈ Z, Rd_entry_d(i, x, F) ∧ Rk_d(x, α)⟫ using I₀
+  case value =>
     intro i hi
     obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
     obtain ⟨α, hα⟩ := rk_exists_l I hZF x
-    exact ⟨α, ⟨x, hx, hix, hα⟩⟩
-  case unique =>
-    intro i _ α β ha hb
-    obtain_dep ⟨x, _, hix, ha⟩ := ha
-    obtain_dep ⟨y, _, hiy, hb⟩ := hb
-    exact rk_unique_l I hZF.1 ha (hf.1.2 i y x hiy hix ▸ hb)
-  case bound =>
-    intro i α _ h
-    obtain_dep ⟨x, hx, _, hα⟩ := h
-    balance [Iff.mp, rk_mem_l]
+    refine ⟨α, ?_, ⟨x, hx, hix, hα⟩, ?_⟩
+    · balance [Iff.mp, rk_mem_l]
+    · intro β hb
+      obtain_dep ⟨y, _, hiy, hb⟩ := hb
+      exact rk_unique_l I hZF.1 hα (hf.1.2 i y x hiy hix ▸ hb)
   obtainₛ S, hS := ⟪ranₛ(G)⟫
   have gs : M.IsSetFunctionFromTo I G D S := ⟨hg.1, hg.2.1, fun i hi =>
     (hg.2.2 i hi).imp fun α ha => ⟨(hS α).mpr ⟨i, ha.2⟩, ha.2⟩⟩

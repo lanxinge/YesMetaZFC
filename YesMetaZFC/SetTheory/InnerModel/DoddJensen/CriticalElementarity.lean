@@ -76,9 +76,8 @@ theoremₛ rank_agree_l {i j T P B N} {r u R S} (ij p q lr ls)
   let v : D.Domain → M.Domain := Subtype.val
   let env (A : D.Domain) := image_env_l (M := D) (N := M) v (ρ.push A)
   have im := dj_core_inner_l Z ω
-  have sat (A : D.Domain) : Formula.satisfies (env A) ψ ↔ Lr_env_d A ρ.free φ ρ.bound :=
-    (delta0_image_l v im.inj im.full delta (ρ.push A)).symm.trans
-      (lr_rel_open_sat_l φ (ρ.push A) e .newest)
+  have sat (A : D.Domain) : Formula.satisfies (env A) ψ ↔ Lr_env_d A ρ.free φ ρ.bound := by
+    transferₛ via [v, (lr_rel_open_sat_l φ (ρ.push A) e .newest)] using [im.inj, im.full]
   have same := base.delta_l Z delta closed (env R) (env S)
     (Fin.cases rs (fun i => fix (ρ.bound i) (par i)))
   exact (sat R).symm.trans (same.trans (sat S))

@@ -9,6 +9,8 @@ open Definitional.Project InnerModel Model.Forcing Model.Forcing.Internal Model.
 universe u
 variable {M : Structure.{u}}
 
+local_alias "kpI" => fun {N : Structure} (kp : N.Models KP) => kp_pair_l kp
+
 /-- 在同一实际解释扩张中，以旧序数为界，给旧载体上的内部良基关系赋秩。 -/
 theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (power : ∀ X, ∃ P, M.IsPowerSetOf P X)
@@ -26,10 +28,10 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
         Rd_entry_d x y S → E.mem i j := by
   intro N E e emap full S well
   let K := ground_setlike_l M
-  have empty : ∃ t, Name_d M Q t := by
-    obtainₛ t, ht := ⟪∅[M]⟫
-    exact ⟨t,name_empty_l M (KP.exists_pair kp) Q t ht⟩
-  have ext : Extensional E := ext_extensional_l N U
+  have empty : ∃ t, Name_d M Q t :=
+    letₛ t := ⟪∅[M]⟫ in ⟨t, name_empty_l M (KP.exists_pair kp) Q t ht⟩
+  have hEKP : E.Models KP := il_weak_kp_l kp sep wf O gen
+  have ext : Extensional E := hEKP.1
   have memwf : _root_.WellFounded E.mem := ext_wf_l N U
   have inj : Function.Injective e := fun {a b} ab => ground_map_injective_l M wf kp.1
     ((emap a).symm.trans ((congrArg Subtype.val ab).trans (emap b)))
@@ -41,17 +43,8 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have union (a : E.Domain) := val_union_l kp sep wf K empty gen a
   have sepE : Sep_schema_d E := val_separation_l kp sep wf K empty O gen
   have insert (a p : E.Domain) : ∃ A, ∀ x, E.mem x A ↔ E.mem x a ∨ x = p := by
-    obtain_dep ⟨s,hs⟩ := pair p p
-    obtain_dep ⟨w,hw⟩ := pair a s
-    obtain_dep ⟨A,hA⟩ := union w
-    refine ⟨A,fun x => (hA x).trans ⟨?_,?_⟩⟩
-    · rintro ⟨y,hy,hx⟩
-      rcases (hw y).mp hy with rfl | rfl
-      · exact .inl hx
-      · exact .inr (((hs x).mp hx).elim id id)
-    · rintro (hx | rfl)
-      · exact ⟨a,(hw a).mpr (.inl rfl),hx⟩
-      · exact ⟨s,(hw s).mpr (.inr rfl),(hs _).mpr (.inl rfl)⟩
+    letₛ A := ⟪a ∪ {p}⟫ via hEKP
+    exact ⟨A, hA⟩
   obtain_dep ⟨ν,τ,J,oJ,jv,sl⟩ := check_subset_enum_name_l kp sep power enum wf (A := C) O gen hb
   let J' : E.Domain := ⟨J,(value J).mpr ⟨τ,jv⟩⟩
   have slice (Y : E.Domain) (sub : E.MemberSubset Y (e C)) :
@@ -82,25 +75,12 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have read a b F : Rd_entry_d (M := E) (e a) (e b) (e F) ↔ Rd_entry_d a b F :=
     (image_entry_iff_l e inj full (KP.exists_pair kp) ext a b F).symm
   have fn' : Fn0_d (M := E) (e μ) (e C) (e L) := by
-    refine ⟨?_,?_,?_⟩
-    · intro p hp
-      obtain ⟨v,hv,rfl⟩ := (full L p).mp hp
-      obtain_dep ⟨i,hi,x,hx,c⟩ := fn₀.1 v hv
-      exact ⟨e i,mem.mpr hi,e x,mem.mpr hx,image_kpair_l e full c⟩
-    · intro i hi
-      obtain ⟨j,hj,rfl⟩ := (full μ i).mp hi
-      obtain_dep ⟨x,hx,e⟩ := fn₀.2.1 j hj
-      exact ⟨_,mem.mpr hx,(read j x L).mpr e⟩
-    · intro i hi x hx y hy ix iy
-      obtain ⟨j,hj,rfl⟩ := (full μ i).mp hi
-      obtain ⟨a,ha,rfl⟩ := (full C x).mp hx
-      obtain ⟨b,hb,rfl⟩ := (full C y).mp hy
-      exact congrArg e (fn₀.2.2 j hj a ha b hb ((read j a L).mp ix) ((read j b L).mp iy))
+    transferₛ from fn₀ via e using [kp, hEKP]
   have onto' (x : E.Domain) (hx : E.mem x (e C)) : ∃ i, E.mem i (e μ) ∧ Rd_entry_d i x (e L) := by
     obtain ⟨a,ha,rfl⟩ := (full C x).mp hx
     obtain_dep ⟨i,hi,ia⟩ := onto a ha
     exact ⟨e i,mem.mpr hi,(read i a L).mpr ia⟩
-  obtainₛ A, hA := ⟪C ∪ {C}⟫
+  letₛ A := ⟪C ∪ {C}⟫
   have dom x : E.mem x (e A) ↔ E.mem x (e C) ∨ x = e C := by
     rw [full A x, full C x]
     constructor
@@ -109,32 +89,38 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
     · rintro (⟨a,ha,rfl⟩ | rfl)
       · exact ⟨a,(hA a).mpr (.inl ha),rfl⟩
       · exact ⟨C,(hA C).mpr (.inr rfl),rfl⟩
-  let φ : Delta0BinarySchema 0 := {code := .mem 1 0,delta0 := Formula.IsDelta0.mem ..}
-  obtain_dep ⟨D,hD⟩ := rw_rel_exists_l kp φ ⟨Fin.elim0,fun _ => ν⟩ ν
+  letₛ D := ⟪p ∈ (ν ×ₖ ν as Pν) |
+    ∃ a ∈ ν, ∃ b ∈ ν, kpair0_sat_l(p, a, b) ∧ a ∈ b⟫ via sep
+  have hDM i j : Rd_entry_d i j D ↔ M.mem i ν ∧ M.mem j ν ∧ M.mem i j := by
+    constructor
+    · rintro ⟨p, hp, hmem⟩
+      obtain_dep ⟨a, ha, b, hb, hab, hij⟩ := ((hD p).mp hmem).2
+      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hab
+      exact ⟨ha, hb, hij⟩
+    · rintro ⟨hi, hj, hij⟩
+      obtain_dep ⟨p, hp⟩ := (kpI kp).total i j
+      exact ⟨p, hp, (hD p).mpr ⟨(hPν p).mpr ⟨i, hi, j, hj, hp⟩, i, hi, j, hj, hp, hij⟩⟩
   have rel i j : Rd_entry_d (M := E) i j (e D) ↔ E.mem i (e ν) ∧ E.mem j (e ν) ∧ E.mem i j := by
     constructor
-    · rintro ⟨p,hp,m⟩
-      obtain ⟨q,hq,rfl⟩ := (full D p).mp m
-      obtain_dep ⟨a,ha,b,hb,c,h⟩ := (hD q).mp hq
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l E hp (image_kpair_l e full c)
-      exact ⟨mem.mpr ha,mem.mpr hb,mem.mpr h⟩
-    · rintro ⟨hi,hj,ij⟩
-      obtain ⟨a,ha,rfl⟩ := (full ν i).mp hi
-      obtain ⟨b,hb,rfl⟩ := (full ν j).mp hj
-      exact (read a b D).mpr ((hD.entry_l kp).mpr ⟨ha,hb,mem.mp ij⟩)
+    · rintro ⟨p, hp, hmem⟩
+      obtain ⟨q, hq, rfl⟩ := (full D p).mp hmem
+      obtain_dep ⟨a, ha, b, hb, hqab, hab⟩ := ((hD q).mp hq).2
+      obtain ⟨rfl, rfl⟩ := kpair_injective_l E hp (image_kpair_l e full hqab)
+      exact ⟨mem.mpr ha, mem.mpr hb, mem.mpr hab⟩
+    · rintro ⟨hi, hj, ij⟩
+      obtain ⟨a, ha, rfl⟩ := (full ν i).mp hi
+      obtain ⟨b, hb, rfl⟩ := (full ν j).mp hj
+      exact (read a b D).mpr ((hDM a b).mpr ⟨ha, hb, mem.mp ij⟩)
   have product X Y : ∃ P, E.IsCartesianProduct (kpair_interpretation_l E ext pair) (e P) (e X) (e Y) := by
-    obtainₛ P, hP := ⟪X ×ₖ Y⟫
-    refine ⟨P,fun p => ?_⟩
-    constructor
-    · intro hp
-      obtain ⟨q,hq,rfl⟩ := (full P p).mp hp
-      obtain_dep ⟨i,hi,x,hx,c⟩ := (hP q).mp hq
-      exact ⟨e i,mem.mpr hi,e x,mem.mpr hx,image_kpair_l e full c⟩
-    · rintro ⟨i,hi,x,hx,c⟩
-      obtain ⟨j,hj,rfl⟩ := (full X i).mp hi
-      obtain ⟨a,ha,rfl⟩ := (full Y x).mp hx
-      obtain_dep ⟨q,hq⟩ := (kp_pair_l kp).total j a
-      exact (full P p).mpr ⟨q,(hP q).mpr ⟨j,hj,a,ha,hq⟩,kpair_unique_l E ext (image_kpair_l e full hq) c⟩
+    letₛ P := ⟪X ×ₖ Y⟫
+    refine ⟨P, fun p => ⟨fun hp => ?_, fun ⟨i, hi, x, hx, c⟩ => ?_⟩⟩
+    · obtain ⟨q, hq, rfl⟩ := (full P p).mp hp
+      obtain_dep ⟨i, hi, x, hx, c⟩ := (hP q).mp hq
+      exact ⟨e i, mem.mpr hi, e x, mem.mpr hx, image_kpair_l e full c⟩
+    · obtain ⟨j, hj, rfl⟩ := (full X i).mp hi
+      obtain ⟨a, ha, rfl⟩ := (full Y x).mp hx
+      obtain_dep ⟨q, hq⟩ := (kpI kp).total j a
+      exact (full P p).mpr ⟨q, (hP q).mpr ⟨j, hj, a, ha, hq⟩, kpair_unique_l E ext (image_kpair_l e full hq) c⟩
   obtain_dep ⟨P,prod⟩ := product ν A
   obtain_dep ⟨P',H,ep,hP'⟩ := il_weak_ground_power_l kp sep power wf O gen hb P
   have ee : P' = e P := Subtype.ext (ep.trans (emap P).symm)
@@ -143,12 +129,11 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
   -- 反转移除图的有效行，得到实际的秩函数图。
   obtain_dep ⟨P,prod⟩ := product C ν
   let I := kpair_interpretation_l E ext pair
-  obtainₛ G, hG := ⟪p ∈ (e P) |
+  letₛ G := ⟪p ∈ ⌜e P⌝ₛ |
     ∃ x ∈ ⌜e C⌝ₛ, ∃ i ∈ ⌜e ν⌝ₛ, KPair_d(p, x, i) ∧ rd_entry0_sat_l(i, x, F)⟫ via sepE
   have code p : E.mem p G ↔ ∃ x, E.mem x (e C) ∧ ∃ i, E.mem i (e ν) ∧ KPair_d E p x i ∧ Rd_entry_d i x F := by
     refine (hG p).trans ⟨And.right, fun h => ⟨?_, h⟩⟩
-    obtain_dep ⟨x, hx, i, hi, c, _⟩ := h
-    exact (prod p).mpr ⟨x, hx, i, hi, c⟩
+    balance via [h, prod]
   have entry x i : Rd_entry_d x i G ↔ E.mem x (e C) ∧ E.mem i (e ν) ∧ Rd_entry_d i x F := by
     constructor
     · rintro ⟨p,c,hp⟩
@@ -168,8 +153,7 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
     balance [unique, ((entry x i).mp xi).2.2, ((entry x j).mp xj).2.2]
   · intro i j x y xi yj xy
     obtain_dep ⟨hx,_,ix⟩ := (entry x i).mp xi
-    obtain_dep ⟨hy,_,jy⟩ := (entry y j).mp yj
-    balance [down]
+    balance [down] via [(entry y j).mp yj]
 
 /-- 真实商泛型中的代表下降关系外部良基；下降秩来自同一实际扩张。 -/
 theoremₛ id_weak_precipitous_rel_wf_l (kp : M.Models KP) (sep : Sep_schema_d M)
@@ -200,7 +184,6 @@ theoremₛ id_weak_precipitous_rel_wf_l (kp : M.Models KP) (sep : Sep_schema_d M
       have sgf := (read g.val f.val).mpr ⟨g.property,f.property,gf⟩
       balance [ih j, down, e, g.val, f.val]
   refine ⟨fun f => ?_⟩
-  obtain_dep ⟨i,_,fi⟩ := rank.2.1 (e f.val) (inC f)
-  balance [acc]
+  balance [acc] via [rank.2.1 (e f.val) (inC f)]
 
 end YesMetaZFC.SetTheory.Ideal

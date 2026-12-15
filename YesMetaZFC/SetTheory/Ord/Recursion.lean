@@ -96,403 +96,261 @@ noncomputable def IsClassFunctionOnOrdinals (ℳ : Structure.{u}) (function : �
       ∀ other, function α other → other = value
 namespace IsSequenceOfLength
 /-- 空对象同时作为空函数图与空定义域时给出零长度序列。 -/
-theorem empty {ℳ : Structure.{u}}
+theoremₛ empty {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {empty : ℳ.Domain} (hEmpty : ∀ value, ¬ ℳ.mem value empty) :
-    ℳ.IsSequenceOfLength 𝕀 empty empty := by
-  refine ⟨Structure.IsOrdinal.of_no_members hEmpty, ?_, ?_⟩
-  · refine ⟨?_, ?_⟩
-    · intro pair hPair
-      exact False.elim (hEmpty pair hPair)
-    · intro input first second hFirst hSecond
-      rcases hFirst with ⟨pair, _, hPair⟩
-      exact False.elim (hEmpty pair hPair)
-  · intro input
-    constructor
-    · intro hInput
-      exact False.elim (hEmpty input hInput)
-    · rintro ⟨output, pair, _, hPair⟩
-      exact False.elim (hEmpty pair hPair)
+    ℳ.IsSequenceOfLength 𝕀 empty empty :=
+  ⟨Structure.IsOrdinal.of_no_members hEmpty,
+   ⟨fun _ h => (hEmpty _ h).elim, fun _ _ _ ⟨p, _, hp⟩ => (hEmpty p hp).elim⟩,
+   fun i => ⟨fun h => (hEmpty i h).elim, fun ⟨_, p, _, hp⟩ => (hEmpty p hp).elim⟩⟩
 /--
 向长度为 `length` 的序列末尾追加一个值。
 结果序列的定义域是 `length` 的给定后继；其坐标恰为旧坐标，或新末坐标
 `(length, value)`。
 -/
-theorem exists_append {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
+theoremₛ exists_append {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {sequence length successor value : ℳ.Domain} (hSequence :
-      ℳ.IsSequenceOfLength 𝕀 sequence length) (hSuccessorOrdinal : ℳ.IsOrdinal successor) (hSuccessor : ℳ.SuccessorOf successor length) :
+    {sequence length successor value : ℳ.Domain}
+    (hSequence : ℳ.IsSequenceOfLength 𝕀 sequence length)
+    (hSuccessorOrdinal : ℳ.IsOrdinal successor) (hSuccessor : ℳ.SuccessorOf successor length) :
     ∃ appended,
       ℳ.IsSequenceOfLength 𝕀 appended successor ∧
         ∀ input output,
           ℳ.PairMember 𝕀 input output appended ↔
             ℳ.PairMember 𝕀 input output sequence ∨ (input = length ∧ output = value) := by
-  rcases 𝕀.total length value with
-    ⟨lastPair, hLastPair⟩
-  rcases KP.exists_insert hKP sequence lastPair with
-    ⟨appended, hAppended⟩
+  obtain_dep ⟨lastPair, hLastPair⟩ := 𝕀.total length value
+  obtain_dep ⟨appended, hAppended⟩ := KP.exists_insert hKP sequence lastPair
   have hPairMember (input output : ℳ.Domain) :
       ℳ.PairMember 𝕀 input output appended ↔
-        ℳ.PairMember 𝕀 input output sequence ∨ (input = length ∧ output = value) := by
-    constructor
-    · rintro ⟨pair, hPairCode, hPairAppended⟩
-      rcases (hAppended pair).mp hPairAppended with
-        hPairSequence | hPairEq
-      · exact Or.inl ⟨pair, hPairCode, hPairSequence⟩
-      · subst pair
-        exact Or.inr (𝕀.injective hPairCode hLastPair)
-    · rintro (hPairSequence | ⟨rfl, rfl⟩)
-      · rcases hPairSequence with
-          ⟨pair, hPairCode, hPairSequence⟩
-        exact
-          ⟨pair, hPairCode, (hAppended pair).mpr (Or.inl hPairSequence)⟩
-      · exact
-          ⟨lastPair, hLastPair, (hAppended lastPair).mpr (Or.inr rfl)⟩
-  have hRelation : ℳ.IsSetRelation 𝕀 appended := by
-    intro pair hPairAppended
-    rcases (hAppended pair).mp hPairAppended with
-      hPairSequence | hPairEq
-    · balance [hSequence.2.1.1]
-    · subst pair
-      exact ⟨length, value, hLastPair⟩
-  have hFunction : ℳ.IsSetFunction 𝕀 appended := by
-    refine ⟨hRelation, ?_⟩
-    intro input first second hFirst hSecond
-    rcases (hPairMember input first).mp hFirst with
-      hFirstOld | ⟨hInputLength, hFirstValue⟩ <;>
-      rcases (hPairMember input second).mp hSecond with
-        hSecondOld | ⟨hInputLength', hSecondValue⟩
-    · balance [hSequence.2.1.2]
-    · subst input
-      have hSelf : ℳ.mem length length := (hSequence.2.2 length).mpr ⟨first, hFirstOld⟩
-      exact False.elim <|
-        hSequence.1.wellOrder.linear.irrefl length hSelf hSelf
-    · subst input
-      have hSelf : ℳ.mem length length := (hSequence.2.2 length).mpr ⟨second, hSecondOld⟩
-      exact False.elim <|
-        hSequence.1.wellOrder.linear.irrefl length hSelf hSelf
-    · exact hFirstValue.trans hSecondValue.symm
-  have hDomain : ℳ.IsDomainOf 𝕀 successor appended := by
-    intro input
-    constructor
-    · intro hInput
-      rcases (hSuccessor input).mp hInput with
-        hInputLength | hInputSame
-      · rcases (hSequence.2.2 input).mp hInputLength with
-          ⟨output, hOutput⟩
-        exact ⟨output, (hPairMember input output).mpr (Or.inl hOutput)⟩
-      · have hInputEq :=
-          hKP.1.eq_of_same_members input length hInputSame
-        subst input
-        exact
-          ⟨value, (hPairMember length value).mpr (Or.inr ⟨rfl, rfl⟩)⟩
-    · rintro ⟨output, hOutput⟩
-      rcases (hPairMember input output).mp hOutput with
-        hOutputOld | ⟨hInputLength, _⟩
-      · exact (hSuccessor input).mpr <| Or.inl <| (hSequence.2.2 input).mpr ⟨output, hOutputOld⟩
-      · subst input
-        exact (hSuccessor length).mpr <|
-          Or.inr (fun _ => Iff.rfl)
-  exact
-    ⟨appended, ⟨hSuccessorOrdinal, hFunction, hDomain⟩,
-      hPairMember⟩
+        ℳ.PairMember 𝕀 input output sequence ∨ (input = length ∧ output = value) :=
+    ⟨fun ⟨p, hpc, hpa⟩ => ((hAppended p).mp hpa).elim (fun hps => Or.inl ⟨p, hpc, hps⟩)
+       (fun hpe => Or.inr (𝕀.injective hpc (hpe ▸ hLastPair))),
+     fun h => h.elim (fun ⟨p, hpc, hps⟩ => ⟨p, hpc, (hAppended p).mpr (Or.inl hps)⟩)
+       fun ⟨hi, ho⟩ => hi ▸ ho ▸ ⟨lastPair, hLastPair, (hAppended lastPair).mpr (Or.inr rfl)⟩⟩
+  have hRelation : ℳ.IsSetRelation 𝕀 appended := fun p hp =>
+    ((hAppended p).mp hp).elim (hSequence.2.1.1 p) fun he => he ▸ ⟨length, value, hLastPair⟩
+  have noSelf {x} (hx : ℳ.PairMember 𝕀 length x sequence) : False :=
+    let h := (hSequence.2.2 length).mpr ⟨x, hx⟩
+    hSequence.1.wellOrder.linear.irrefl length h h
+  have hFunction : ℳ.IsSetFunction 𝕀 appended := ⟨hRelation, fun i a b ha hb => by
+    rcases (hPairMember i a).mp ha with haO | ⟨rfl, rfl⟩ <;> rcases (hPairMember i b).mp hb with hbO | ⟨hi, rfl⟩
+    · exact hSequence.2.1.2 i a b haO hbO
+    · exact (noSelf (hi ▸ haO)).elim
+    · exact (noSelf hbO).elim
+    · rfl⟩
+  have hDomain : ℳ.IsDomainOf 𝕀 successor appended := fun input =>
+    ⟨fun hIn => ((hSuccessor input).mp hIn).elim
+       (fun hInL => let ⟨o, ho⟩ := (hSequence.2.2 input).mp hInL
+         ⟨o, (hPairMember input o).mpr (Or.inl ho)⟩)
+       (fun hSame => hKP.1.eq_of_same_members input length hSame ▸
+         ⟨value, (hPairMember length value).mpr (Or.inr ⟨rfl, rfl⟩)⟩),
+     fun ⟨o, ho⟩ => ((hPairMember input o).mp ho).elim
+       (fun hoO => (hSuccessor input).mpr (Or.inl ((hSequence.2.2 input).mpr ⟨o, hoO⟩)))
+       (fun ⟨hi, _⟩ => hi ▸ (hSuccessor length).mpr (Or.inr fun _ => Iff.rfl))⟩
+  exact ⟨appended, ⟨hSuccessorOrdinal, hFunction, hDomain⟩, hPairMember⟩
 /-- 序列限制到任意较小索引后，定义域恰为该索引。 -/
-theorem restriction {ℳ : Structure.{u}}
+theoremₛ restriction {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {sequence length index restricted : ℳ.Domain} (hSequence :
       ℳ.IsSequenceOfLength 𝕀 sequence length) (hIndex : ℳ.mem index length) (hRestriction :
       ℳ.IsRestrictionOf 𝕀 restricted sequence index) :
-    ℳ.IsSequenceOfLength 𝕀 restricted index := by
-  have hIndexOrdinal : ℳ.IsOrdinal index :=
-    hSequence.1.mem hIndex
-  have hRestrictedFunction : ℳ.IsSetFunction 𝕀 restricted :=
-    hRestriction.isSetFunction hSequence.2.1
-  have hRestrictedDomain : ℳ.IsDomainOf 𝕀 index restricted :=
-    hRestriction.isDomainOf hSequence.2.2
-      (hSequence.1.transitive index hIndex)
-  exact ⟨hIndexOrdinal, hRestrictedFunction, hRestrictedDomain⟩
+    ℳ.IsSequenceOfLength 𝕀 restricted index :=
+  ⟨hSequence.1.mem hIndex,
+   hRestriction.isSetFunction hSequence.2.1,
+   hRestriction.isDomainOf hSequence.2.2 (hSequence.1.transitive index hIndex)⟩
 /--
 两个后继长度序列若前缀限制相等且最后一项相同，则整个函数图相等。
 -/
-theorem eq_of_restriction_eq_of_last
+theoremₛ eq_of_restriction_eq_of_last
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ} (hExt : Extensional ℳ)
     {first second firstLength secondLength previous
-      firstRestriction secondRestriction lastValue : ℳ.Domain} (hFirst :
-      ℳ.IsSequenceOfLength 𝕀 first firstLength) (hSecond :
-      ℳ.IsSequenceOfLength 𝕀 second secondLength) (hFirstLength : ℳ.SuccessorOf firstLength previous) (hSecondLength : ℳ.SuccessorOf secondLength previous)
-    (hFirstRestriction :
-      ℳ.IsRestrictionOf 𝕀
-        firstRestriction first previous) (hSecondRestriction :
-      ℳ.IsRestrictionOf 𝕀
-        secondRestriction second previous) (hRestrictionEq : firstRestriction = secondRestriction) (hFirstLast :
-      ℳ.PairMember 𝕀 previous lastValue first) (hSecondLast :
-      ℳ.PairMember 𝕀 previous lastValue second) :
+      firstRestriction secondRestriction lastValue : ℳ.Domain}
+    (hFirst : ℳ.IsSequenceOfLength 𝕀 first firstLength)
+    (hSecond : ℳ.IsSequenceOfLength 𝕀 second secondLength)
+    (hFirstLength : ℳ.SuccessorOf firstLength previous)
+    (hSecondLength : ℳ.SuccessorOf secondLength previous)
+    (hFirstRestriction : ℳ.IsRestrictionOf 𝕀 firstRestriction first previous)
+    (hSecondRestriction : ℳ.IsRestrictionOf 𝕀 secondRestriction second previous)
+    (hRestrictionEq : firstRestriction = secondRestriction)
+    (hFirstLast : ℳ.PairMember 𝕀 previous lastValue first)
+    (hSecondLast : ℳ.PairMember 𝕀 previous lastValue second) :
     first = second := by
   have hLengthEq : firstLength = secondLength := hExt.eq_of_spec_l hFirstLength hSecondLength
   subst secondLength
   apply hFirst.2.1.1.eq_of_pairMember_iff hExt hSecond.2.1.1
-  intro input output
-  have transfer
-      {left right leftRestriction rightRestriction : ℳ.Domain} (hLeft :
-        ℳ.IsSequenceOfLength 𝕀 left firstLength) (hRight :
-        ℳ.IsSequenceOfLength 𝕀 right firstLength) (hLeftRestriction :
-        ℳ.IsRestrictionOf 𝕀
-          leftRestriction left previous) (hRightRestriction :
-        ℳ.IsRestrictionOf 𝕀
-          rightRestriction right previous) (hRestrictionEq : leftRestriction = rightRestriction) (hLeftLast :
-        ℳ.PairMember 𝕀 previous lastValue left) (hRightLast :
-        ℳ.PairMember 𝕀 previous lastValue right) (hValue :
-        ℳ.PairMember 𝕀 input output left) :
+  have transfer {left right leftR rightR : ℳ.Domain}
+      (hL : ℳ.IsSequenceOfLength 𝕀 left firstLength)
+      (hLR : ℳ.IsRestrictionOf 𝕀 leftR left previous)
+      (hRR : ℳ.IsRestrictionOf 𝕀 rightR right previous)
+      (hREq : leftR = rightR)
+      (hLL : ℳ.PairMember 𝕀 previous lastValue left)
+      (hRL : ℳ.PairMember 𝕀 previous lastValue right)
+      {input output : ℳ.Domain} (hVal : ℳ.PairMember 𝕀 input output left) :
       ℳ.PairMember 𝕀 input output right := by
-    have hInputLength :
-        ℳ.mem input firstLength := (hLeft.2.2 input).mpr ⟨output, hValue⟩
-    rcases (hFirstLength input).mp hInputLength with
-      hInputPrevious | hInputSame
-    · have hRestricted :
-          ℳ.PairMember 𝕀
-            input output leftRestriction := (hLeftRestriction.2 input output).mpr
-          ⟨hInputPrevious, hValue⟩
-      subst rightRestriction
-      exact ((hRightRestriction.2 input output).mp hRestricted).2
-    · have hInputEq :=
-        hExt.eq_of_same_members input previous hInputSame
+    rcases (hFirstLength input).mp ((hL.2.2 input).mpr ⟨output, hVal⟩) with hPrev | hSame
+    · exact ((hRR.2 input output).mp (hREq ▸ (hLR.2 input output).mpr ⟨hPrev, hVal⟩)).2
+    · have hIn := hExt.eq_of_same_members input previous hSame
       subst input
-      have hOutputEq :=
-        hLeft.2.1.2 previous output lastValue
-          hValue hLeftLast
-      subst output
-      exact hRightLast
-  constructor
-  · balance [transfer]
-  · balance [transfer, hRestrictionEq.symm]
+      exact hL.2.1.2 previous output lastValue hVal hLL ▸ hRL
+  exact fun i o =>
+    ⟨transfer hFirst hFirstRestriction hSecondRestriction hRestrictionEq hFirstLast hSecondLast,
+     transfer hSecond hSecondRestriction hFirstRestriction hRestrictionEq.symm hSecondLast hFirstLast⟩
 end IsSequenceOfLength
+
+private theoremₛ seq_eq_core {ℳ : Structure.{u}}
+    {𝒞 : Definitional.Project.OrderedPairConvention} {𝕀 : 𝒞.Interpretation ℳ}
+    {operator : ℳ.Domain → ℳ.Domain → Prop} (hExt : Extensional ℳ)
+    (S : ℳ.Domain → ℳ.Domain → Prop)
+    {α : ℳ.Domain}
+    (hSeq : ∀ {s α}, S s α → ℳ.IsSequenceOfLength 𝕀 s α)
+    (hObey : ∀ {s α}, S s α → ℳ.ObeysRecursion 𝕀 operator s α)
+    (hRestr : ∀ {s α i r}, S s α → ℳ.mem i α → ℳ.IsRestrictionOf 𝕀 r s i → S r i)
+    (hOp : ∀ {r i}, ℳ.mem i α → S r i → ∀ x y, operator r x → operator r y → x = y)
+    {left right : ℳ.Domain} (hL : S left α) (hR : S right α)
+    (hPrev : ∀ i, ℳ.mem i α → ∀ a b, S a i → S b i → a = b) :
+    left = right := by
+  apply (hSeq hL).2.1.1.eq_of_pairMember_iff hExt (hSeq hR).2.1.1
+  have tr {a b} (ha : S a α) (hb : S b α) i v (hv : ℳ.PairMember 𝕀 i v a) :
+      ℳ.PairMember 𝕀 i v b := by
+    have hi : ℳ.mem i α := ((hSeq ha).2.2 i).mpr ⟨v, hv⟩
+    obtain_dep ⟨w, hw⟩ := ((hSeq hb).2.2 i).mp hi
+    obtain_dep ⟨ra, hra, hoa⟩ := hObey ha i hi v hv
+    obtain_dep ⟨rb, hrb, hob⟩ := hObey hb i hi w hw
+    have hRa := hRestr ha hi hra
+    have hRb := hRestr hb hi hrb
+    have hEq := hPrev i hi ra rb hRa hRb
+    subst rb
+    exact hOp hi hRa v w hoa hob ▸ hw
+  exact fun i v => ⟨tr hL hR i v, tr hR hL i v⟩
+
 namespace IsRecursiveSequence
 /-- 递归序列限制到任意较小序数后仍是递归序列。 -/
-theorem restriction {ℳ : Structure.{u}}
+theoremₛ restriction {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {operator : ℳ.Domain → ℳ.Domain → Prop}
-    {sequence length index restricted : ℳ.Domain} (hSequence :
-      ℳ.IsRecursiveSequence 𝕀 operator sequence length) (hIndex : ℳ.mem index length) (hRestriction :
-      ℳ.IsRestrictionOf 𝕀 restricted sequence index) :
-    ℳ.IsRecursiveSequence 𝕀 operator restricted index := by
-  have hIndexOrdinal : ℳ.IsOrdinal index :=
-    hSequence.1.1.mem hIndex
-  have hRestrictedFunction : ℳ.IsSetFunction 𝕀 restricted :=
-    hRestriction.isSetFunction hSequence.1.2.1
-  have hRestrictedDomain : ℳ.IsDomainOf 𝕀 index restricted :=
-    hRestriction.isDomainOf hSequence.1.2.2 (hSequence.1.1.transitive index hIndex)
-  have hRestrictedRecursion :
-      ℳ.ObeysRecursion 𝕀 operator restricted index := by
-    intro predecessor hPredecessor value hValue
-    have hPredecessorLength :
-        ℳ.mem predecessor length :=
-      hSequence.1.1.transitive index hIndex predecessor hPredecessor
-    have hValueSequence :
-        ℳ.PairMember 𝕀 predecessor value sequence := ((hRestriction.2 predecessor value).mp hValue).2
-    rcases hSequence.2 predecessor hPredecessorLength value
-        hValueSequence with
-      ⟨prior, hPrior, hOperator⟩
-    have hPredecessorSubset :
-        ∀ member, ℳ.mem member predecessor → ℳ.mem member index :=
-      hIndexOrdinal.transitive predecessor hPredecessor
-    exact ⟨prior, by balance [hRestriction.trans] ,
-      hOperator⟩
-  exact
-    ⟨⟨hIndexOrdinal, hRestrictedFunction, hRestrictedDomain⟩,
-      hRestrictedRecursion⟩
+    {sequence length index restricted : ℳ.Domain}
+    (hSequence : ℳ.IsRecursiveSequence 𝕀 operator sequence length)
+    (hIndex : ℳ.mem index length)
+    (hRestriction : ℳ.IsRestrictionOf 𝕀 restricted sequence index) :
+    ℳ.IsRecursiveSequence 𝕀 operator restricted index :=
+  ⟨IsSequenceOfLength.restriction hSequence.1 hIndex hRestriction,
+   fun p hp v hv =>
+     let ⟨prior, hP, hOp⟩ := hSequence.2 p (hSequence.1.1.transitive index hIndex p hp) v
+       ((hRestriction.2 p v).mp hv).2
+     ⟨prior, by balance [hRestriction.trans, hSequence.1.1.mem hIndex |>.transitive p hp], hOp⟩⟩
 /-- 递归序列在某位置的函数值正是该位置的超限递归值。 -/
-theorem recursionValue_of_pairMember {ℳ : Structure.{u}}
+theoremₛ recursionValue_of_pairMember {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {operator : ℳ.Domain → ℳ.Domain → Prop}
-    {sequence length index value : ℳ.Domain} (hSequence :
-      ℳ.IsRecursiveSequence 𝕀 operator sequence length) (hIndex : ℳ.mem index length) (hValue :
-      ℳ.PairMember 𝕀 index value sequence) :
-    ℳ.IsRecursionValue 𝕀 operator index value := by
-  rcases hSequence.2 index hIndex value hValue with
-    ⟨restricted, hRestriction, hOperator⟩
-  exact
-    ⟨restricted, by balance [hSequence.restriction] ,
-      hOperator⟩
+    {sequence length index value : ℳ.Domain}
+    (hSequence : ℳ.IsRecursiveSequence 𝕀 operator sequence length)
+    (hIndex : ℳ.mem index length)
+    (hValue : ℳ.PairMember 𝕀 index value sequence) :
+    ℳ.IsRecursionValue 𝕀 operator index value :=
+  let ⟨r, hR, hOp⟩ := hSequence.2 index hIndex value hValue
+  ⟨r, hSequence.restriction hIndex hR, hOp⟩
 /--
 若当前长度以下的递归序列都唯一，则当前长度的递归序列也唯一。
 证明逐点比较两个函数图；每个位置的两个前段限制由归纳假设相等，再由递归算子的
 单值性得到该位置的值相等。
 -/
-theorem eq_of_predecessor_uniqueness {ℳ : Structure.{u}}
+theoremₛ eq_of_predecessor_uniqueness {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
-    {operator : ℳ.Domain → ℳ.Domain → Prop} (hExt : Extensional ℳ) (hOperator :
-      ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 operator)
-    {α left right : ℳ.Domain} (hLeft :
-      ℳ.IsRecursiveSequence 𝕀 operator left α) (hRight :
-      ℳ.IsRecursiveSequence 𝕀 operator right α) (hPrevious : ∀ index, ℳ.mem index α →
+    {operator : ℳ.Domain → ℳ.Domain → Prop} (hExt : Extensional ℳ)
+    (hOperator : ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 operator)
+    {α left right : ℳ.Domain}
+    (hLeft : ℳ.IsRecursiveSequence 𝕀 operator left α)
+    (hRight : ℳ.IsRecursiveSequence 𝕀 operator right α)
+    (hPrevious : ∀ index, ℳ.mem index α →
       ∀ first second,
         ℳ.IsRecursiveSequence 𝕀 operator first index →
         ℳ.IsRecursiveSequence 𝕀 operator second index →
         first = second) :
-    left = right := by
-  apply hLeft.1.2.1.1.eq_of_pairMember_iff hExt hRight.1.2.1.1
-  intro index value
-  have transfer {first second : ℳ.Domain} (hFirst :
-        ℳ.IsRecursiveSequence 𝕀 operator first α) (hSecond :
-        ℳ.IsRecursiveSequence 𝕀 operator second α) (hValueFirst :
-        ℳ.PairMember 𝕀 index value first) :
-      ℳ.PairMember 𝕀 index value second := by
-    have hIndex : ℳ.mem index α := (hFirst.1.2.2 index).mpr ⟨value, hValueFirst⟩
-    rcases (hSecond.1.2.2 index).mp hIndex with
-      ⟨secondValue, hValueSecond⟩
-    rcases hFirst.2 index hIndex value hValueFirst with
-      ⟨firstRestriction, hFirstRestriction, hFirstOperator⟩
-    rcases hSecond.2 index hIndex secondValue hValueSecond with
-      ⟨secondRestriction, hSecondRestriction, hSecondOperator⟩
-    have hFirstRecursive :=
-      hFirst.restriction hIndex hFirstRestriction
-    have hSecondRecursive :=
-      hSecond.restriction hIndex hSecondRestriction
-    have hRestrictionEq :=
-      hPrevious index hIndex firstRestriction secondRestriction
-        hFirstRecursive hSecondRecursive
-    subst secondRestriction
-    rcases hOperator firstRestriction
-        ⟨index, hFirstRecursive.1⟩ with
-      ⟨selected, _, hUnique⟩
-    have hValueEq : value = secondValue := by
-      rw [hUnique value hFirstOperator,
-        hUnique secondValue hSecondOperator]
-    simpa [hValueEq] using hValueSecond
-  exact ⟨transfer hLeft hRight, transfer hRight hLeft⟩
+    left = right :=
+  seq_eq_core hExt (ℳ.IsRecursiveSequence 𝕀 operator)
+    (fun h => h.1) (fun h => h.2) (fun h hi hr => h.restriction hi hr)
+    (fun _ hr x y hx hy =>
+      let ⟨_, _, hu⟩ := hOperator _ ⟨_, hr.1⟩
+      (hu x hx).trans (hu y hy).symm)
+    hLeft hRight hPrevious
 end IsRecursiveSequence
 namespace IsRecursiveSequenceIn
 /-- 忘掉目标集约束后，仍得到普通递归序列。 -/
-theorem toRecursiveSequence {ℳ : Structure.{u}}
+theoremₛ toRecursiveSequence {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {operator : ℳ.Domain → ℳ.Domain → Prop}
-    {sequence length target : ℳ.Domain} (hSequence :
-      ℳ.IsRecursiveSequenceIn 𝕀
-        operator sequence length target) :
-    ℳ.IsRecursiveSequence 𝕀 operator sequence length := by
-  exact
-    ⟨⟨hSequence.1.1, hSequence.1.2.1, hSequence.1.2.2.1⟩,
-      hSequence.2⟩
+    {sequence length target : ℳ.Domain}
+    (hSequence : ℳ.IsRecursiveSequenceIn 𝕀 operator sequence length target) :
+    ℳ.IsRecursiveSequence 𝕀 operator sequence length :=
+  ⟨⟨hSequence.1.1, hSequence.1.2.1, hSequence.1.2.2.1⟩, hSequence.2⟩
 /-- 固定目标集值递归序列限制到较小序数后仍取值于同一目标集。 -/
-theorem restriction {ℳ : Structure.{u}}
+theoremₛ restriction {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {operator : ℳ.Domain → ℳ.Domain → Prop}
-    {sequence length target index restricted : ℳ.Domain} (hSequence :
-      ℳ.IsRecursiveSequenceIn 𝕀
-        operator sequence length target) (hIndex : ℳ.mem index length) (hRestriction :
-      ℳ.IsRestrictionOf 𝕀 restricted sequence index) :
-    ℳ.IsRecursiveSequenceIn 𝕀
-      operator restricted index target := by
-  have hRecursive :=
-    hSequence.toRecursiveSequence.restriction hIndex hRestriction
-  have hInputLength :
-      ∀ input, ℳ.mem input index → ℳ.mem input length :=
-    hSequence.1.1.transitive index hIndex
-  have hIntoTarget :
-      ∀ input, ℳ.mem input index →
-        ∃ output, ℳ.mem output target ∧
-          ℳ.PairMember 𝕀 input output restricted := by
-    intro input hInput
-    rcases hSequence.1.2.2.2 input (hInputLength input hInput) with
-      ⟨output, hOutputTarget, hOutputSequence⟩
-    exact
-      ⟨output, hOutputTarget, (hRestriction.2 input output).mpr
-          ⟨hInput, hOutputSequence⟩⟩
-  exact
-    ⟨⟨hRecursive.1.1,
-        ⟨hRecursive.1.2.1, hRecursive.1.2.2, hIntoTarget⟩⟩,
-      hRecursive.2⟩
+    {sequence length target index restricted : ℳ.Domain}
+    (hSequence : ℳ.IsRecursiveSequenceIn 𝕀 operator sequence length target)
+    (hIndex : ℳ.mem index length)
+    (hRestriction : ℳ.IsRestrictionOf 𝕀 restricted sequence index) :
+    ℳ.IsRecursiveSequenceIn 𝕀 operator restricted index target :=
+  let hRec := hSequence.toRecursiveSequence.restriction hIndex hRestriction
+  ⟨⟨hRec.1.1, hRec.1.2.1, hRec.1.2.2, fun i hi =>
+      let ⟨o, hoT, hoS⟩ := hSequence.1.2.2.2 i (hSequence.1.1.transitive index hIndex i hi)
+      ⟨o, hoT, (hRestriction.2 i o).mpr ⟨hi, hoS⟩⟩⟩,
+   hRec.2⟩
 /-- 固定目标集值递归序列在某位置的值是同一目标集内的递归值。 -/
-theorem recursionValue_of_pairMember {ℳ : Structure.{u}}
+theoremₛ recursionValue_of_pairMember {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {operator : ℳ.Domain → ℳ.Domain → Prop}
-    {sequence length target index value : ℳ.Domain} (hSequence :
-      ℳ.IsRecursiveSequenceIn 𝕀
-        operator sequence length target) (hIndex : ℳ.mem index length) (hValue :
-      ℳ.PairMember 𝕀 index value sequence) :
-    ℳ.IsRecursionValueIn 𝕀
-      operator index value target := by
-  rcases hSequence.2 index hIndex value hValue with
-    ⟨restricted, hRestriction, hOperator⟩
-  rcases hSequence.1.2.2.2 index hIndex with
-    ⟨selected, hSelectedTarget, hSelected⟩
-  have hValueEq :=
-    hSequence.1.2.1.2 index value selected hValue hSelected
+    {sequence length target index value : ℳ.Domain}
+    (hSequence : ℳ.IsRecursiveSequenceIn 𝕀 operator sequence length target)
+    (hIndex : ℳ.mem index length)
+    (hValue : ℳ.PairMember 𝕀 index value sequence) :
+    ℳ.IsRecursionValueIn 𝕀 operator index value target := by
+  obtain_dep ⟨restricted, hRestriction, hOperator⟩ := hSequence.2 index hIndex value hValue
+  obtain_dep ⟨selected, hSelectedTarget, hSelected⟩ := hSequence.1.2.2.2 index hIndex
+  have hValueEq := hSequence.1.2.1.2 index value selected hValue hSelected
   subst selected
-  exact
-    ⟨restricted,
-      by balance [hSequence.restriction] ,
-      hOperator, hSelectedTarget⟩
+  exact ⟨restricted, hSequence.restriction hIndex hRestriction, hOperator, hSelectedTarget⟩
 /--
 在固定上界与目标集内，若所有真前段递归序列唯一，则当前长度的递归序列也唯一。
 -/
-theorem eq_of_predecessor_uniqueness {ℳ : Structure.{u}}
+theoremₛ eq_of_predecessor_uniqueness {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {operator : ℳ.Domain → ℳ.Domain → Prop} (hExt : Extensional ℳ)
-    {bound target current left right : ℳ.Domain} (hBound : ℳ.IsOrdinal bound) (hCurrentWithin : current = bound ∨ ℳ.mem current bound) (hOperator :
-      ∀ sequence, ℳ.IsSequenceInBelow 𝕀 sequence bound target →
-        ∀ x y, operator sequence x → operator sequence y → x = y) (hLeft :
-      ℳ.IsRecursiveSequenceIn 𝕀
-        operator left current target) (hRight :
-      ℳ.IsRecursiveSequenceIn 𝕀
-        operator right current target) (hPrevious : ∀ index, ℳ.mem index current →
+    {bound target current left right : ℳ.Domain} (hBound : ℳ.IsOrdinal bound)
+    (hCurrentWithin : current = bound ∨ ℳ.mem current bound)
+    (hOperator : ∀ sequence, ℳ.IsSequenceInBelow 𝕀 sequence bound target →
+      ∀ x y, operator sequence x → operator sequence y → x = y)
+    (hLeft : ℳ.IsRecursiveSequenceIn 𝕀 operator left current target)
+    (hRight : ℳ.IsRecursiveSequenceIn 𝕀 operator right current target)
+    (hPrevious : ∀ index, ℳ.mem index current →
       ∀ first second,
-        ℳ.IsRecursiveSequenceIn 𝕀
-            operator first index target →
-          ℳ.IsRecursiveSequenceIn 𝕀
-            operator second index target →
-          first = second) :
-    left = right := by
-  apply hLeft.1.2.1.1.eq_of_pairMember_iff hExt hRight.1.2.1.1
-  intro index value
-  have hIndexBound (hIndex : ℳ.mem index current) :
-      ℳ.mem index bound := by
-    rcases hCurrentWithin with hEq | hCurrent
-    · simpa [hEq] using hIndex
-    · balance [hBound.transitive]
-  have transfer {first second : ℳ.Domain} (hFirst :
-        ℳ.IsRecursiveSequenceIn 𝕀
-          operator first current target) (hSecond :
-        ℳ.IsRecursiveSequenceIn 𝕀
-          operator second current target) (hValueFirst :
-        ℳ.PairMember 𝕀 index value first) :
-      ℳ.PairMember 𝕀 index value second := by
-    have hIndex : ℳ.mem index current := (hFirst.1.2.2.1 index).mpr ⟨value, hValueFirst⟩
-    rcases (hSecond.1.2.2.1 index).mp hIndex with
-      ⟨secondValue, hValueSecond⟩
-    rcases hFirst.2 index hIndex value hValueFirst with
-      ⟨firstRestriction, hFirstRestriction, hFirstOperator⟩
-    rcases hSecond.2 index hIndex secondValue hValueSecond with
-      ⟨secondRestriction, hSecondRestriction, hSecondOperator⟩
-    have hFirstRecursive :=
-      hFirst.restriction hIndex hFirstRestriction
-    have hSecondRecursive :=
-      hSecond.restriction hIndex hSecondRestriction
-    have hRestrictionEq :=
-      hPrevious index hIndex firstRestriction secondRestriction
-        hFirstRecursive hSecondRecursive
-    subst secondRestriction
-    have hValueEq := hOperator firstRestriction
-      ⟨hBound, index, hIndexBound hIndex, hFirstRecursive.1⟩ value secondValue hFirstOperator hSecondOperator
-    simpa [hValueEq] using hValueSecond
-  exact ⟨transfer hLeft hRight, transfer hRight hLeft⟩
+        ℳ.IsRecursiveSequenceIn 𝕀 operator first index target →
+        ℳ.IsRecursiveSequenceIn 𝕀 operator second index target →
+        first = second) :
+    left = right :=
+  seq_eq_core hExt (fun s i => ℳ.IsRecursiveSequenceIn 𝕀 operator s i target)
+    (fun h => h.toRecursiveSequence.1) (fun h => h.2) (fun h hi hr => h.restriction hi hr)
+    (fun hi hr x y hx hy => hOperator _ ⟨hBound, _,
+      hCurrentWithin.elim (fun e => e ▸ hi) (fun hc => hBound.transitive current hc _ hi), hr.1⟩ x y hx hy)
+    hLeft hRight hPrevious
 end IsRecursiveSequenceIn
 end Structure
 namespace Definitional
 namespace Project
 namespace Formula
 /-- 长度固定的序列公式与纸面语义一致。 -/
-theorem satisfies_isSequenceOfLength_iff
+theoremₛ satisfies_isSequenceOfLength_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (sequence length : Term depth) :
     satisfies env (isSequenceOfLength 𝒞 sequence length) ↔
@@ -501,8 +359,11 @@ theorem satisfies_isSequenceOfLength_iff
     satisfies_conj_iff, satisfies_isOrdinal_iff,
     satisfies_isFunction_iff 𝕀 hExt,
     satisfies_isDomain_iff 𝕀]
+
+set_predicate_rule isSequenceOfLength := satisfies_isSequenceOfLength_iff
+
 /-- 固定目标集值序列公式与纸面语义一致。 -/
-theorem satisfies_isSequenceIn_iff
+theoremₛ satisfies_isSequenceIn_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (sequence length target : Term depth) :
     satisfies env (isSequenceIn 𝒞 sequence length target) ↔
@@ -510,31 +371,24 @@ theorem satisfies_isSequenceIn_iff
   simp only [isSequenceIn, Structure.IsSequenceIn,
     satisfies_conj_iff, satisfies_isOrdinal_iff,
     satisfies_isFunctionFromTo_iff 𝕀 hExt]
+
+set_predicate_rule isSequenceIn := satisfies_isSequenceIn_iff
+
 /-- 有界固定目标集值序列公式与纸面语义一致。 -/
-theorem satisfies_isSequenceInBelow_iff
+theoremₛ satisfies_isSequenceInBelow_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (sequence bound target : Term depth) :
     satisfies env (isSequenceInBelow 𝒞 sequence bound target) ↔
       ℳ.IsSequenceInBelow 𝕀 (sequence.eval env) (bound.eval env) (target.eval env) := by
   simp only [isSequenceInBelow, Structure.IsSequenceInBelow,
-    satisfies_conj_iff, satisfies_isOrdinal_iff]
-  constructor
-  · rintro ⟨hBound, hExists⟩
-    rw [satisfies_existsMem_iff] at hExists
-    rcases hExists with
-      ⟨length, hLength, hSequence⟩
-    refine ⟨hBound, length, hLength, ?_⟩
-    simpa using (satisfies_isSequenceIn_iff 𝕀 hExt (env.push length) sequence.weaken Term.newest
-        target.weaken).mp hSequence
-  · rintro ⟨hBound, length, hLength, hSequence⟩
-    refine ⟨hBound, ?_⟩
-    rw [satisfies_existsMem_iff]
-    refine ⟨length, hLength, ?_⟩
-    apply (satisfies_isSequenceIn_iff 𝕀 hExt (env.push length) sequence.weaken Term.newest
-        target.weaken).mpr
-    simpa using hSequence
+    satisfies_conj_iff, satisfies_isOrdinal_iff, satisfies_existsMem_iff,
+    satisfies_isSequenceIn_iff 𝕀 hExt, Definitional.Term.eval_newest,
+    Definitional.Term.eval_weaken]
+
+set_predicate_rule isSequenceInBelow := satisfies_isSequenceInBelow_iff
+
 /-- 超限序列公式与纸面语义一致。 -/
-theorem satisfies_isTransfiniteSequence_iff
+theoremₛ satisfies_isTransfiniteSequence_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (sequence : Term depth) :
     satisfies env (isTransfiniteSequence 𝒞 sequence) ↔
@@ -542,87 +396,70 @@ theorem satisfies_isTransfiniteSequence_iff
   simp only [isTransfiniteSequence, Structure.IsTransfiniteSequence,
     satisfies_exists_iff, satisfies_isSequenceOfLength_iff 𝕀 hExt,
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+
+set_predicate_rule isTransfiniteSequence := satisfies_isTransfiniteSequence_iff
+
 /-- 递归方程公式与纸面逐位置语义一致。 -/
-theorem satisfies_obeysRecursion_iff
+theoremₛ satisfies_obeysRecursion_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (sequence length : Term depth) :
+    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
+    (parameters : TermVector parameterCount depth) (sequence length : Term depth) :
     satisfies env (obeysRecursion 𝒞 operator parameters sequence length) ↔
       ℳ.ObeysRecursion 𝕀 (operator.denote (parameters.evalEnv env)) (sequence.eval env) (length.eval env) := by
-  unfold obeysRecursion Structure.ObeysRecursion
-  rw [satisfies_forallMem_iff]
-  simp only [satisfies_forall_iff, satisfies_imp_iff,
-    satisfies_exists_iff, satisfies_conj_iff]
-  constructor
-  · intro h index hIndex value hValue
-    have hValueFormula :
-        satisfies ((env.push index).push value) (orderedPairMem 𝒞 (.bound 1) (.bound 0)
-            sequence.weaken.weaken) := by
-      rw [satisfies_orderedPairMem_iff 𝕀]
-      simpa using! hValue
-    rcases h index hIndex value hValueFormula with
-      ⟨restriction, hRestriction, hOperator⟩
-    refine ⟨restriction, ?_, ?_⟩
-    · have hRestriction' := (satisfies_isRestriction_iff 𝕀 (((env.push index).push value).push restriction)
-          Term.newest sequence.weaken.weaken.weaken (.bound 2)).mp hRestriction
-      simpa using! hRestriction'
-    · have hOperator' := (satisfies_related_iff (((env.push index).push value).push restriction)
-          operator parameters.weaken.weaken.weaken
-          Term.newest (.bound 1)).mp hOperator
-      simpa using! hOperator'
-  · intro h index hIndex value hValue
-    have hValue' := (satisfies_orderedPairMem_iff 𝕀 ((env.push index).push value) (.bound 1) (.bound 0)
-        sequence.weaken.weaken).mp hValue
-    rcases h index hIndex value (by simpa using! hValue') with
-      ⟨restriction, hRestriction, hOperator⟩
-    refine ⟨restriction, ?_, ?_⟩
-    · apply (satisfies_isRestriction_iff 𝕀 (((env.push index).push value).push restriction)
-          Term.newest sequence.weaken.weaken.weaken (.bound 2)).mpr
-      simpa using! hRestriction
-    · apply (satisfies_related_iff (((env.push index).push value).push restriction)
-          operator parameters.weaken.weaken.weaken
-          Term.newest (.bound 1)).mpr
-      simpa using! hOperator
+  simp only [obeysRecursion, Structure.ObeysRecursion, satisfies_forallMem_iff,
+    satisfies_forall_iff, satisfies_imp_iff, satisfies_exists_iff, satisfies_conj_iff,
+    satisfies_orderedPairMem_iff 𝕀, satisfies_isRestriction_iff 𝕀, satisfies_related_iff,
+    Definitional.Term.eval_newest, Definitional.Term.eval_weaken, TermVector.evalEnv_weaken]
+  rfl
+
+set_predicate_rule obeysRecursion := satisfies_obeysRecursion_iff
+
 /-- 递归序列公式与纸面语义一致。 -/
-theorem satisfies_isRecursiveSequence_iff
+theoremₛ satisfies_isRecursiveSequence_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (sequence length : Term depth) :
-    satisfies env (isRecursiveSequence 𝒞 operator parameters
-          sequence length) ↔
+    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
+    (parameters : TermVector parameterCount depth) (sequence length : Term depth) :
+    satisfies env (isRecursiveSequence 𝒞 operator parameters sequence length) ↔
       ℳ.IsRecursiveSequence 𝕀 (operator.denote (parameters.evalEnv env)) (sequence.eval env) (length.eval env) := by
   simp only [schema_read, isRecursiveSequence, Structure.IsRecursiveSequence,
     satisfies_conj_iff, satisfies_isSequenceOfLength_iff 𝕀 hExt,
     satisfies_obeysRecursion_iff 𝕀]
+
+set_predicate_rule isRecursiveSequence := satisfies_isRecursiveSequence_iff
+
 /-- 固定目标集值递归序列公式与纸面语义一致。 -/
-theorem satisfies_isRecursiveSequenceIn_iff
+theoremₛ satisfies_isRecursiveSequenceIn_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (sequence length target : Term depth) :
-    satisfies env (isRecursiveSequenceIn 𝒞 operator parameters
-          sequence length target) ↔
+    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
+    (parameters : TermVector parameterCount depth) (sequence length target : Term depth) :
+    satisfies env (isRecursiveSequenceIn 𝒞 operator parameters sequence length target) ↔
       ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote (parameters.evalEnv env)) (sequence.eval env) (length.eval env) (target.eval env) := by
   simp only [schema_read, isRecursiveSequenceIn, Structure.IsRecursiveSequenceIn,
     satisfies_conj_iff, satisfies_isSequenceIn_iff 𝕀 hExt,
     satisfies_obeysRecursion_iff 𝕀]
+
+set_predicate_rule isRecursiveSequenceIn := satisfies_isRecursiveSequenceIn_iff
+
 /-- 固定目标集内递归值公式与纸面语义一致。 -/
-theorem satisfies_isRecursionValueIn_iff
+theoremₛ satisfies_isRecursionValueIn_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (α value target : Term depth) :
-    satisfies env (isRecursionValueIn 𝒞 operator parameters
-          α value target) ↔
+    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
+    (parameters : TermVector parameterCount depth) (α value target : Term depth) :
+    satisfies env (isRecursionValueIn 𝒞 operator parameters α value target) ↔
       ℳ.IsRecursionValueIn 𝕀 (operator.denote (parameters.evalEnv env)) (α.eval env) (value.eval env) (target.eval env) := by
   simp only [schema_read, isRecursionValueIn, Structure.IsRecursionValueIn,
     satisfies_exists_iff, satisfies_conj_iff, satisfies_mem_iff,
     satisfies_isRecursiveSequenceIn_iff 𝕀 hExt,
     satisfies_related_iff, Definitional.Term.eval_newest,
     Definitional.Term.eval_weaken, TermVector.evalEnv_weaken]
+
+set_predicate_rule isRecursionValueIn := satisfies_isRecursionValueIn_iff
+
 /-- 超限递归值公式与纸面语义一致。 -/
-theorem satisfies_isRecursionValue_iff
+theoremₛ satisfies_isRecursionValue_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (α value : Term depth) :
+    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
+    (parameters : TermVector parameterCount depth) (α value : Term depth) :
     satisfies env (isRecursionValue 𝒞 operator parameters α value) ↔
       ℳ.IsRecursionValue 𝕀 (operator.denote (parameters.evalEnv env)) (α.eval env) (value.eval env) := by
   simp only [schema_read, isRecursionValue, Structure.IsRecursionValue,
@@ -630,8 +467,11 @@ theorem satisfies_isRecursionValue_iff
     satisfies_isRecursiveSequence_iff 𝕀 hExt,
     satisfies_related_iff, Definitional.Term.eval_newest,
     Definitional.Term.eval_weaken, TermVector.evalEnv_weaken]
+
+set_predicate_rule isRecursionValue := satisfies_isRecursionValue_iff
+
 /-- 参数行决定递归算子时，直接以该算子读取递归值。 -/
-theorem satisfies_recursion_read_l {M : Structure.{u}} {𝒞 : OrderedPairConvention}
+theoremₛ satisfies_recursion_read_l {M : Structure.{u}} {𝒞 : OrderedPairConvention}
     (I : 𝒞.Interpretation M) (hE : Extensional M) {k d} (op : BinarySchema k)
     (P : (Fin k → M.Domain) → M.Domain → M.Domain → Prop)
     (read : ∀ η : Env M k, op.denote η = P η.bound) (ρ : Env M d) (e : Fin k → Term d) (a x : Term d) :
@@ -642,20 +482,18 @@ theorem satisfies_recursion_read_l {M : Structure.{u}} {𝒞 : OrderedPairConven
   rw [satisfies_isRecursionValue_iff I hE, read, h]
 
 /-- 固定目标集值递归序列存在性模式的纸面语义。 -/
-theorem satisfies_recursiveSequenceInExistence_iff
+theoremₛ satisfies_recursiveSequenceInExistence_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (target α : ℳ.Domain) :
     (operator.recursiveSequenceInExistence 𝒞).denote (env.push target) α ↔
       ∃ sequence,
         ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) sequence α target := by
   simp only [schema_read, BinarySchema.recursiveSequenceInExistence,
-    satisfies_exists_iff,
-    satisfies_isRecursiveSequenceIn_iff 𝕀 hExt,
-    TermVector.evalEnv_boundParameters_three,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Definitional.Term.eval_newest]
+    satisfies_exists_iff, satisfies_isRecursiveSequenceIn_iff 𝕀 hExt,
+    TermVector.evalEnv_boundParameters_three, Definitional.Term.eval_newest]
+  rfl
 /-- 固定目标集值递归序列唯一性模式的纸面语义。 -/
-theorem satisfies_recursiveSequenceInUniqueness_iff
+theoremₛ satisfies_recursiveSequenceInUniqueness_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (target α : ℳ.Domain) :
     (operator.recursiveSequenceInUniqueness 𝒞).denote (env.push target) α ↔
@@ -667,12 +505,10 @@ theorem satisfies_recursiveSequenceInUniqueness_iff
     satisfies_forall_iff, satisfies_imp_iff,
     satisfies_isRecursiveSequenceIn_iff 𝕀 hExt,
     satisfies_extensionalEq_iff_eq hExt,
-    TermVector.evalEnv_boundParameters_four,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Definitional.Term.eval_newest]
+    TermVector.evalEnv_boundParameters_four, Definitional.Term.eval_newest]
+  rfl
 /-- 固定目标集递归图有序对模式的纸面语义。 -/
-theorem denote_recursionGraphPairIn_iff
+theoremₛ denote_recursionGraphPairIn_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (target α pair : ℳ.Domain) :
     (operator.recursionGraphPairIn 𝒞).denote (env.push target) α pair ↔
@@ -683,25 +519,21 @@ theorem denote_recursionGraphPairIn_iff
     schema_eval, satisfies_exists_iff, satisfies_conj_iff,
     satisfies_isRecursionValueIn_iff 𝕀 hExt,
     𝕀.satisfies_code_iff,
-    TermVector.evalEnv_boundParameters_four,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Definitional.Term.eval_newest]
+    TermVector.evalEnv_boundParameters_four, Definitional.Term.eval_newest]
+  rfl
 /-- 递归序列存在性模式与纸面存在命题一致。 -/
-theorem satisfies_recursiveSequenceExistence_iff
+theoremₛ satisfies_recursiveSequenceExistence_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (α : ℳ.Domain) :
     (operator.recursiveSequenceExistence 𝒞).denote env α ↔
       ∃ sequence,
         ℳ.IsRecursiveSequence 𝕀 (operator.denote env) sequence α := by
   simp only [schema_read, BinarySchema.recursiveSequenceExistence,
-    satisfies_exists_iff,
-    satisfies_isRecursiveSequence_iff 𝕀 hExt,
-    TermVector.evalEnv_boundParameters_two,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Definitional.Term.eval_newest]
+    satisfies_exists_iff, satisfies_isRecursiveSequence_iff 𝕀 hExt,
+    TermVector.evalEnv_boundParameters_two, Definitional.Term.eval_newest]
+  rfl
 /-- 递归序列唯一性模式与纸面唯一命题一致。 -/
-theorem satisfies_recursiveSequenceUniqueness_iff
+theoremₛ satisfies_recursiveSequenceUniqueness_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (α : ℳ.Domain) :
     (operator.recursiveSequenceUniqueness 𝒞).denote env α ↔
@@ -713,14 +545,13 @@ theorem satisfies_recursiveSequenceUniqueness_iff
     satisfies_forall_iff, satisfies_imp_iff,
     satisfies_isRecursiveSequence_iff 𝕀 hExt,
     satisfies_extensionalEq_iff_eq hExt,
-    TermVector.evalEnv_boundParameters_three,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Definitional.Term.eval_newest]
+    TermVector.evalEnv_boundParameters_three, Definitional.Term.eval_newest]
+  rfl
 /-- 递归图有序对模式恰好编码“索引及其递归值”。 -/
-theorem denote_recursionGraphPair_iff
+theoremₛ denote_recursionGraphPair_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (α pair : ℳ.Domain) : (operator.recursionGraphPair 𝒞).denote
-        env α pair ↔
+    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (α pair : ℳ.Domain) :
+    (operator.recursionGraphPair 𝒞).denote env α pair ↔
       ∃ value,
         ℳ.IsRecursionValue 𝕀 (operator.denote env) α value ∧
           𝕀.Codes pair α value := by
@@ -728,69 +559,53 @@ theorem denote_recursionGraphPair_iff
     schema_eval, satisfies_exists_iff, satisfies_conj_iff,
     satisfies_isRecursionValue_iff 𝕀 hExt,
     𝕀.satisfies_code_iff,
-    TermVector.evalEnv_boundParameters_three,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Definitional.Term.eval_newest]
+    TermVector.evalEnv_boundParameters_three, Definitional.Term.eval_newest]
+  rfl
 /-- `transfiniteRecursion` 的 schema 解释正是纸面递归值关系。 -/
-theorem denote_transfiniteRecursion_iff
+theoremₛ denote_transfiniteRecursion_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (α value : ℳ.Domain) :
-    (operator.transfiniteRecursion 𝒞).denote
-        env α value ↔
+    (operator.transfiniteRecursion 𝒞).denote env α value ↔
       ℳ.IsRecursionValue 𝕀 (operator.denote env) α value := by
   simp only [BinarySchema.transfiniteRecursion,
-    schema_eval,
-    satisfies_isRecursionValue_iff 𝕀 hExt,
-    TermVector.evalEnv_boundParameters_two,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push]
+    schema_eval, satisfies_isRecursionValue_iff 𝕀 hExt,
+    TermVector.evalEnv_boundParameters_two]
+  rfl
 /-- 局部序列类函数公式与纸面语义一致。 -/
-theorem satisfies_isClassFunctionOnSequencesInBelow_iff
+theoremₛ satisfies_isClassFunctionOnSequencesInBelow_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (bound target : Term depth) :
-    satisfies env (isClassFunctionOnSequencesInBelow 𝒞 operator
-          parameters bound target) ↔
+    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
+    (parameters : TermVector parameterCount depth) (bound target : Term depth) :
+    satisfies env (isClassFunctionOnSequencesInBelow 𝒞 operator parameters bound target) ↔
       ℳ.IsClassFunctionOnSequencesInBelow 𝕀 (operator.denote (parameters.evalEnv env)) (bound.eval env) (target.eval env) := by
   simp only [schema_read, isClassFunctionOnSequencesInBelow,
     Structure.IsClassFunctionOnSequencesInBelow,
     satisfies_forall_iff, satisfies_imp_iff,
     satisfies_exists_iff, satisfies_conj_iff,
     satisfies_isSequenceInBelow_iff 𝕀 hExt,
-    satisfies_related_iff,
-    satisfies_extensionalEq_iff_eq hExt]
-  simp only [Term.eval_weaken, Term.eval_newest,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, TermVector.evalEnv_weaken]
-  constructor
-  · intro h sequence hSequence
-    rcases h sequence hSequence with
-      ⟨value, hValue, hUnique⟩
-    exact
-      ⟨value, hValue, fun other hOther =>
-        (hUnique other hOther).symm⟩
-  · intro h sequence hSequence
-    rcases h sequence hSequence with
-      ⟨value, hValue, hUnique⟩
-    exact
-      ⟨value, hValue, fun other hOther =>
-        (hUnique other hOther).symm⟩
+    satisfies_related_iff, satisfies_extensionalEq_iff_eq hExt,
+    Term.eval_weaken, Term.eval_newest, TermVector.evalEnv_weaken]
+  constructor <;> intro h s hs <;> obtain_dep ⟨v, hv, hu⟩ := h s hs <;>
+    exact ⟨v, hv, fun o ho => (hu o ho).symm⟩
+
+set_predicate_rule isClassFunctionOnSequencesInBelow := satisfies_isClassFunctionOnSequencesInBelow_iff
+
 /-- 局部递归算子闭包公式与纸面映入关系一致。 -/
-theorem satisfies_mapsSequencesInBelowInto_iff
+theoremₛ satisfies_mapsSequencesInBelowInto_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
-    (bound target : Term depth) :
-    satisfies env (mapsSequencesInBelowInto 𝒞 operator
-          parameters bound target) ↔
+    {parameterCount depth : Nat} (env : Env ℳ depth) (operator : BinarySchema parameterCount)
+    (parameters : TermVector parameterCount depth) (bound target : Term depth) :
+    satisfies env (mapsSequencesInBelowInto 𝒞 operator parameters bound target) ↔
       ℳ.MapsSequencesInBelowInto 𝕀 (operator.denote (parameters.evalEnv env)) (bound.eval env) (target.eval env) := by
   simp only [schema_read, mapsSequencesInBelowInto,
     Structure.MapsSequencesInBelowInto,
     satisfies_forall_iff, satisfies_imp_iff, satisfies_conj_iff,
-    satisfies_mem_iff,
-    satisfies_isSequenceInBelow_iff 𝕀 hExt,
+    satisfies_mem_iff, satisfies_isSequenceInBelow_iff 𝕀 hExt,
     satisfies_related_iff, Definitional.Term.eval_newest,
-    Definitional.Term.eval_weaken, Term.eval_bound_zero_push,
-    Term.eval_bound_one_push,
-    TermVector.evalEnv_weaken, and_imp]
+    Definitional.Term.eval_weaken, TermVector.evalEnv_weaken, and_imp]
+  rfl
+
+set_predicate_rule mapsSequencesInBelowInto := satisfies_mapsSequencesInBelowInto_iff
 end Formula
 end Project
 end Definitional
@@ -798,552 +613,249 @@ namespace ZF
 /--
 ZF 中，固定目标集值递归序列在给定上界以内的任意序数长度上唯一。
 -/
-theorem recursiveSequenceIn_unique {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+theoremₛ recursiveSequenceIn_unique {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : Definitional.Project.BinarySchema parameterCount)
-    {bound target α left right : ℳ.Domain} (hBound : ℳ.IsOrdinal bound) (hOrdinalWithin : α = bound ∨ ℳ.mem α bound) (hOperator :
-      ∀ sequence, ℳ.IsSequenceInBelow 𝕀 sequence bound target →
-        ∀ x y, operator.denote env sequence x → operator.denote env sequence y → x = y) (hLeft :
-      ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) left α target) (hRight :
-      ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) right α target) :
+    {bound target α left right : ℳ.Domain} (hBound : ℳ.IsOrdinal bound)
+    (hOrdinalWithin : α = bound ∨ ℳ.mem α bound)
+    (hOperator : ∀ sequence, ℳ.IsSequenceInBelow 𝕀 sequence bound target →
+      ∀ x y, operator.denote env sequence x → operator.denote env sequence y → x = y)
+    (hLeft : ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) left α target)
+    (hRight : ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) right α target) :
     left = right := by
-  let property : ℳ.Domain → Prop := fun current =>
-    ∀ first second,
-      ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) first current target →
-        ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) second current target →
-        first = second
-  have hProperty : property α := by
-    apply Structure.IsOrdinal.inductionWithin
-      hLeft.1.1 property
-    · rcases separation_exists_d hZF (operator.recursiveSequenceInUniqueness 𝒞).neg (env.push target) α with
-        ⟨counterexamples, hCounterexamples⟩
-      refine ⟨counterexamples, fun value => ?_⟩
-      rw [hCounterexamples value]
-      simp [property, Definitional.Project.UnarySchema.denote_neg,
-        Definitional.Project.Formula.satisfies_recursiveSequenceInUniqueness_iff
-          𝕀 hZF.1 env operator target value]
-    · intro current hCurrent hCurrentWithin hPrevious
-      have hCurrentWithinBound :
-          current = bound ∨ ℳ.mem current bound := by
-        rcases hOrdinalWithin with hOrdinalEq | hOrdinalBound
-        · subst α
-          exact hCurrentWithin
-        · rcases hCurrentWithin with hCurrentEq | hCurrentOrdinal
-          · subst current
-            exact Or.inr hOrdinalBound
-          · exact Or.inr <|
-              hBound.transitive α hOrdinalBound
-                current hCurrentOrdinal
-      change ∀ first second,
-        ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) first current target →
-          ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) second current target →
-          first = second
-      intro first second hFirst hSecond
-      exact
-        Structure.IsRecursiveSequenceIn.eq_of_predecessor_uniqueness
-          hZF.1 hBound hCurrentWithinBound hOperator
-          hFirst hSecond hPrevious
-  balance [hProperty left]
+  refine hLeft.1.1.inductionWithin (fun c => ∀ f s,
+      ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) f c target →
+      ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) s c target → f = s)
+    ?_ (fun c _ hW hPrev f s hf hs =>
+      Structure.IsRecursiveSequenceIn.eq_of_predecessor_uniqueness hZF.1 hBound
+        (hOrdinalWithin.elim (fun e => e ▸ hW) fun ha =>
+          hW.elim (fun e => Or.inr (e ▸ ha)) fun hc' => Or.inr (hBound.transitive α ha c hc'))
+        hOperator hf hs hPrev)
+    left right hLeft hRight
+  obtain_dep ⟨C, hC⟩ := separation_exists_d hZF (operator.recursiveSequenceInUniqueness 𝒞).neg (env.push target) α
+  exact ⟨C, fun v => (hC v).trans <| and_congr_right fun _ => not_congr <|
+    Definitional.Project.Formula.satisfies_recursiveSequenceInUniqueness_iff 𝕀 hZF.1 env operator target v⟩
 /-- ZF 中，固定目标集内的递归值在每个严格小于上界的序数处唯一。 -/
-theorem recursionValueIn_unique {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : Definitional.Project.BinarySchema parameterCount)
-    {bound target α first second : ℳ.Domain} (hBound : ℳ.IsOrdinal bound) (hOrdinalBound : ℳ.mem α bound) (hOperator :
-      ℳ.IsClassFunctionOnSequencesInBelow 𝕀 (operator.denote env) bound target) (hFirst :
-      ℳ.IsRecursionValueIn 𝕀 (operator.denote env) α first target) (hSecond :
-      ℳ.IsRecursionValueIn 𝕀 (operator.denote env) α second target) :
+theoremₛ recursionValueIn_unique .. (hZF) {𝒞} (𝕀) {parameterCount} (env) (operator)
+    {bound target α first second} (hBound) (hOrdinalBound : ℳ.mem α bound)
+    (hOperator : ℳ.IsClassFunctionOnSequencesInBelow 𝕀 (operator.denote env) bound target)
+    (hFirst : ℳ.IsRecursionValueIn 𝕀 (operator.denote env) α first target)
+    (hSecond : ℳ.IsRecursionValueIn 𝕀 (operator.denote env) α second target) :
     first = second := by
-  rcases hFirst with
-    ⟨firstSequence, hFirstSequence, hFirstOperator, _⟩
-  rcases hSecond with
-    ⟨secondSequence, hSecondSequence, hSecondOperator, _⟩
-  have hSequenceEq :=
-    recursiveSequenceIn_unique hZF 𝕀 env operator
-      hBound (Or.inr hOrdinalBound) (fun H hH x y hx hy =>
-        (hOperator H hH).elim fun _ hh => (hh.2 x hx).trans (hh.2 y hy).symm)
-      hFirstSequence hSecondSequence
-  subst secondSequence
-  rcases hOperator firstSequence
-      ⟨hBound, α, hOrdinalBound, hFirstSequence.1⟩ with
-    ⟨selected, _, hUnique⟩
-  rw [hUnique first hFirstOperator,
-    hUnique second hSecondOperator]
+  obtain_dep ⟨s₁, hs₁, ho₁, _⟩ := hFirst
+  obtain_dep ⟨s₂, hs₂, ho₂, _⟩ := hSecond
+  have hSeqEq := recursiveSequenceIn_unique hZF 𝕀 env operator hBound (Or.inr hOrdinalBound)
+    (fun H hH x y hx hy => (hOperator H hH).elim fun _ hh => (hh.2 x hx).trans (hh.2 y hy).symm)
+    hs₁ hs₂
+  subst s₂
+  obtain_dep ⟨_, _, hu⟩ := hOperator s₁ ⟨hBound, α, hOrdinalBound, hs₁.1⟩
+  exact (hu first ho₁).trans (hu second ho₂).symm
 /-- ZF 中，函数式递归算子在任意给定序数长度上的递归序列唯一。 -/
-theorem recursiveSequence_unique {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : Definitional.Project.BinarySchema parameterCount) (hOperator :
-      ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (operator.denote env))
-    {α left right : ℳ.Domain} (hLeft :
-      ℳ.IsRecursiveSequence 𝕀 (operator.denote env) left α) (hRight :
-      ℳ.IsRecursiveSequence 𝕀 (operator.denote env) right α) :
+theoremₛ recursiveSequence_unique .. (hZF) {𝒞} (𝕀) {parameterCount} (env) (operator)
+    (hOperator : ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (operator.denote env))
+    {α left right}
+    (hLeft : ℳ.IsRecursiveSequence 𝕀 (operator.denote env) left α)
+    (hRight : ℳ.IsRecursiveSequence 𝕀 (operator.denote env) right α) :
     left = right := by
-  let property : ℳ.Domain → Prop := fun current =>
-    ∀ first second,
-      ℳ.IsRecursiveSequence 𝕀 (operator.denote env) first current →
-        ℳ.IsRecursiveSequence 𝕀 (operator.denote env) second current →
-        first = second
-  have hProperty : property α := by
-    apply Structure.IsOrdinal.induction hLeft.1.1 property
-    · rcases separation_exists_d hZF (operator.recursiveSequenceUniqueness 𝒞).neg
-          env α with
-        ⟨counterexamples, hCounterexamples⟩
-      refine ⟨counterexamples, fun value => ?_⟩
-      rw [hCounterexamples value]
-      simp [property, Definitional.Project.UnarySchema.denote_neg,
-        Definitional.Project.Formula.satisfies_recursiveSequenceUniqueness_iff
-          𝕀 hZF.1 env operator value]
-    · intro current _ hPrevious
-      change ∀ first second,
-        ℳ.IsRecursiveSequence 𝕀 (operator.denote env) first current →
-          ℳ.IsRecursiveSequence 𝕀 (operator.denote env) second current →
-          first = second
-      intro first second hFirst hSecond
-      exact
-        Structure.IsRecursiveSequence.eq_of_predecessor_uniqueness
-          hZF.1 hOperator hFirst hSecond hPrevious
-  balance [hProperty left]
+  refine hLeft.1.1.induction (fun c => ∀ f s,
+      ℳ.IsRecursiveSequence 𝕀 (operator.denote env) f c →
+      ℳ.IsRecursiveSequence 𝕀 (operator.denote env) s c → f = s)
+    ?_ (fun c _ hPrev f s hf hs =>
+      Structure.IsRecursiveSequence.eq_of_predecessor_uniqueness hZF.1 hOperator hf hs hPrev)
+    left right hLeft hRight
+  obtain_dep ⟨C, hC⟩ := separation_exists_d hZF (operator.recursiveSequenceUniqueness 𝒞).neg env α
+  exact ⟨C, fun v => (hC v).trans <| and_congr_right fun _ => not_congr <|
+    Definitional.Project.Formula.satisfies_recursiveSequenceUniqueness_iff 𝕀 hZF.1 env operator v⟩
 /-- ZF 中，超限递归关系在每个序数处至多有一个值。 -/
-theorem recursionValue_unique {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : Definitional.Project.BinarySchema parameterCount) (hOperator :
-      ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (operator.denote env))
-    {α first second : ℳ.Domain} (hFirst :
-      ℳ.IsRecursionValue 𝕀 (operator.denote env) α first) (hSecond :
-      ℳ.IsRecursionValue 𝕀 (operator.denote env) α second) :
+theoremₛ recursionValue_unique .. (hZF) {𝒞} (𝕀) {parameterCount} (env) (operator)
+    (hOperator : ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (operator.denote env)) {α first second}
+    (hFirst : ℳ.IsRecursionValue 𝕀 (operator.denote env) α first)
+    (hSecond : ℳ.IsRecursionValue 𝕀 (operator.denote env) α second) :
     first = second := by
-  rcases hFirst with
-    ⟨firstSequence, hFirstSequence, hFirstOperator⟩
-  rcases hSecond with
-    ⟨secondSequence, hSecondSequence, hSecondOperator⟩
-  have hSequenceEq :=
-    recursiveSequence_unique hZF 𝕀 env operator
-      hOperator hFirstSequence hSecondSequence
-  subst secondSequence
-  rcases hOperator firstSequence
-      ⟨α, hFirstSequence.1⟩ with
-    ⟨selected, _, hUnique⟩
-  rw [hUnique first hFirstOperator,
-    hUnique second hSecondOperator]
+  obtain_dep ⟨s₁, hs₁, ho₁⟩ := hFirst
+  obtain_dep ⟨s₂, hs₂, ho₂⟩ := hSecond
+  have hSeqEq := recursiveSequence_unique hZF 𝕀 env operator hOperator hs₁ hs₂
+  subst s₂
+  obtain_dep ⟨_, _, hu⟩ := hOperator s₁ ⟨α, hs₁.1⟩
+  exact (hu first ho₁).trans (hu second ho₂).symm
+
+/-- 按既定唯一递归值构造当前长度的递归序列并导出其成员读法。 -/
+private theoremₛ recursiveSequence_build_core {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
+    {k : Nat} (G : Definitional.Project.BinarySchema k) (η : Env ℳ k)
+    (op : ℳ.Domain → ℳ.Domain → Prop)
+    (P V : ℳ.Domain → ℳ.Domain → Prop)
+    {α : ℳ.Domain} (hα : ℳ.IsOrdinal α)
+    (hG : ∀ i p, G.denote η i p ↔ ∃ v, V i v ∧ 𝕀.Codes p i v)
+    (hV_total : ∀ i, ℳ.mem i α → ∃ v, V i v)
+    (hV_unique : ∀ i, ℳ.mem i α → ∀ a b, V i a → V i b → a = b)
+    (hV_elim : ∀ i v, V i v → ∃ s, P s i ∧ op s v)
+    (hP_seq : ∀ s i, P s i → ℳ.IsSequenceOfLength 𝕀 s i)
+    (hP_val : ∀ s i x y, P s i → ℳ.mem x i → ℳ.PairMember 𝕀 x y s → V x y) :
+    ∃ sequence, ℳ.IsRecursiveSequence 𝕀 op sequence α ∧
+      ∀ i v, ℳ.PairMember 𝕀 i v sequence ↔ ℳ.mem i α ∧ V i v := by
+  have hTotal : ∀ i, ℳ.mem i α → ∃ p, G.denote η i p := fun i hi =>
+    let ⟨v, hv⟩ := hV_total i hi
+    let ⟨p, hp⟩ := 𝕀.total i v
+    ⟨p, (hG i p).mpr ⟨v, hv, hp⟩⟩
+  have hUnique : ∀ i, ℳ.mem i α → ∀ a b, G.denote η i a → G.denote η i b → a = b :=
+    fun i hi a b ha hb => by
+      obtain_dep ⟨va, hva, hca⟩ := (hG i a).mp ha
+      obtain_dep ⟨vb, hvb, hcb⟩ := (hG i b).mp hb
+      have hEq := hV_unique i hi va vb hva hvb
+      subst vb
+      exact 𝕀.unique hca hcb
+  obtain_dep ⟨seq, hSeqMem⟩ := exists_functionalImageOn hZF G η α hTotal hUnique
+  have hPM (i v : ℳ.Domain) : ℳ.PairMember 𝕀 i v seq ↔ ℳ.mem i α ∧ V i v :=
+    ⟨fun ⟨p, hpc, hpm⟩ => by
+       obtain_dep ⟨s, hs, hg⟩ := (hSeqMem p).mp hpm
+       obtain_dep ⟨o, ho, hgc⟩ := (hG s p).mp hg
+       obtain_dep ⟨rfl, rfl⟩ := 𝕀.injective hpc hgc
+       exact ⟨hs, ho⟩,
+     fun ⟨hi, hv⟩ =>
+       let ⟨p, hp⟩ := 𝕀.total i v
+       ⟨p, hp, (hSeqMem p).mpr ⟨i, hi, (hG i p).mpr ⟨v, hv, hp⟩⟩⟩⟩
+  have hRel : ℳ.IsSetRelation 𝕀 seq := fun p hp =>
+    let ⟨i, _, hg⟩ := (hSeqMem p).mp hp
+    let ⟨v, _, hc⟩ := (hG i p).mp hg
+    ⟨i, v, hc⟩
+  have hFun : ℳ.IsSetFunction 𝕀 seq := ⟨hRel, fun i a b ha hb =>
+    let ⟨hi, ha'⟩ := (hPM i a).mp ha
+    hV_unique i hi a b ha' ((hPM i b).mp hb).2⟩
+  have hDom : ℳ.IsDomainOf 𝕀 α seq := fun i =>
+    ⟨fun hi => let ⟨v, hv⟩ := hV_total i hi; ⟨v, (hPM i v).mpr ⟨hi, hv⟩⟩,
+     fun ⟨v, hv⟩ => ((hPM i v).mp hv).1⟩
+  have hRec : ℳ.ObeysRecursion 𝕀 op seq α := fun i hi v hv => by
+    obtain_dep ⟨prior, hP, hOp⟩ := hV_elim i v ((hPM i v).mp hv).2
+    have hPS := hP_seq prior i hP
+    refine ⟨prior, ⟨hPS.2.1.1, fun x y => ⟨fun hxy => ?_, fun ⟨hx, hxy⟩ => ?_⟩⟩, hOp⟩
+    · have hx : ℳ.mem x i := (hPS.2.2 x).mpr ⟨y, hxy⟩
+      exact ⟨hx, (hPM x y).mpr ⟨hα.transitive i hi x hx, hP_val prior i x y hP hx hxy⟩⟩
+    · obtain_dep ⟨py, hpy⟩ := (hPS.2.2 x).mp hx
+      have hEq := hV_unique x (hα.transitive i hi x hx) py y
+        (hP_val prior i x py hP hx hpy) ((hPM x y).mp hxy).2
+      exact hEq ▸ hpy
+  exact ⟨seq, ⟨⟨hα, hFun, hDom⟩, hRec⟩, hPM⟩
+
 /--
 若当前长度的每个真前段都有固定目标集值递归序列，则可构造当前长度的同类序列。
 -/
-theorem recursiveSequenceIn_of_predecessors {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+theoremₛ recursiveSequenceIn_of_predecessors {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : Definitional.Project.BinarySchema parameterCount)
-    {bound target current : ℳ.Domain} (hBound : ℳ.IsOrdinal bound) (hCurrent : ℳ.IsOrdinal current) (hCurrentWithin : current = bound ∨ ℳ.mem current bound)
-    (hOperator :
-      ℳ.IsClassFunctionOnSequencesInBelow 𝕀 (operator.denote env) bound target) (hMaps :
-      ℳ.MapsSequencesInBelowInto 𝕀 (operator.denote env) bound target) (hPrevious : ∀ index, ℳ.mem index current →
-      ∃ sequence,
-        ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) sequence index target) :
+    {bound target current : ℳ.Domain} (hBound : ℳ.IsOrdinal bound) (hCurrent : ℳ.IsOrdinal current)
+    (hCurrentWithin : current = bound ∨ ℳ.mem current bound)
+    (hOperator : ℳ.IsClassFunctionOnSequencesInBelow 𝕀 (operator.denote env) bound target)
+    (hMaps : ℳ.MapsSequencesInBelowInto 𝕀 (operator.denote env) bound target)
+    (hPrevious : ∀ index, ℳ.mem index current →
+      ∃ sequence, ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) sequence index target) :
     ∃ sequence,
       ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) sequence current target := by
-  have hIndexBound {index : ℳ.Domain} (hIndex : ℳ.mem index current) :
-      ℳ.mem index bound := by
-    rcases hCurrentWithin with hEq | hCurrentBound
-    · simpa [hEq] using hIndex
-    · balance [hBound.transitive]
-  have hGraphTotal : ∀ index, ℳ.mem index current →
-      ∃ pair, (operator.recursionGraphPairIn 𝒞).denote (env.push target) index pair := by
-    intro index hIndex
-    rcases hPrevious index hIndex with
-      ⟨prior, hPrior⟩
-    have hPriorBelow :
-        ℳ.IsSequenceInBelow 𝕀 prior bound target :=
-      ⟨hBound, index, hIndexBound hIndex, hPrior.1⟩
-    rcases hOperator prior hPriorBelow with
-      ⟨value, hValue, _⟩
-    have hValueTarget := hMaps prior value hPriorBelow hValue
-    rcases 𝕀.total index value with
-      ⟨pair, hPair⟩
-    refine ⟨pair, ?_⟩
-    apply (Definitional.Project.Formula.denote_recursionGraphPairIn_iff
-        𝕀 hZF.1 env operator
-        target index pair).mpr
-    exact
-      ⟨value, ⟨prior, hPrior, hValue, hValueTarget⟩, hPair⟩
-  have hGraphUnique : ∀ index, ℳ.mem index current →
-      ∀ first second, (operator.recursionGraphPairIn 𝒞).denote (env.push target) index first → (operator.recursionGraphPairIn 𝒞).denote
-            (env.push target) index second →
-          first = second := by
-    intro index hIndex first second hFirst hSecond
-    rcases (Definitional.Project.Formula.denote_recursionGraphPairIn_iff
-          𝕀 hZF.1 env operator
-          target index first).mp hFirst with
-      ⟨firstValue, hFirstValue, hFirstCode⟩
-    rcases (Definitional.Project.Formula.denote_recursionGraphPairIn_iff
-          𝕀 hZF.1 env operator
-          target index second).mp hSecond with
-      ⟨secondValue, hSecondValue, hSecondCode⟩
-    have hValueEq :=
-      recursionValueIn_unique hZF 𝕀 env operator
-        hBound (hIndexBound hIndex) hOperator
-        hFirstValue hSecondValue
-    subst secondValue
-    balance [𝕀.unique]
-  rcases exists_functionalImageOn hZF (operator.recursionGraphPairIn 𝒞) (env.push target) current hGraphTotal hGraphUnique with
-    ⟨sequence, hSequenceMembers⟩
-  have hPairMember (index value : ℳ.Domain) :
-      ℳ.PairMember 𝕀 index value sequence ↔
-        ℳ.mem index current ∧
-          ℳ.IsRecursionValueIn 𝕀 (operator.denote env) index value target := by
-    constructor
-    · rintro ⟨pair, hPairCode, hPairMem⟩
-      rcases (hSequenceMembers pair).mp hPairMem with
-        ⟨source, hSource, hGraph⟩
-      rcases (Definitional.Project.Formula.denote_recursionGraphPairIn_iff
-            𝕀 hZF.1 env operator
-            target source pair).mp hGraph with
-        ⟨output, hOutput, hGraphCode⟩
-      rcases 𝕀.injective hPairCode hGraphCode with
-        ⟨hIndexEq, hValueEq⟩
-      subst source
-      subst output
-      exact ⟨hSource, hOutput⟩
-    · rintro ⟨hIndex, hValue⟩
-      rcases 𝕀.total index value with
-        ⟨pair, hPairCode⟩
-      refine ⟨pair, hPairCode, (hSequenceMembers pair).mpr ?_⟩
-      refine ⟨index, hIndex, ?_⟩
-      apply (Definitional.Project.Formula.denote_recursionGraphPairIn_iff
-          𝕀 hZF.1 env operator
-          target index pair).mpr
-      exact ⟨value, hValue, hPairCode⟩
-  have hRelation :
-      ℳ.IsSetRelation 𝕀 sequence := by
-    intro pair hPair
-    rcases (hSequenceMembers pair).mp hPair with
-      ⟨index, _, hGraph⟩
-    rcases (Definitional.Project.Formula.denote_recursionGraphPairIn_iff
-          𝕀 hZF.1 env operator
-          target index pair).mp hGraph with
-      ⟨value, _, hCode⟩
-    exact ⟨index, value, hCode⟩
-  have hFunction :
-      ℳ.IsSetFunction 𝕀 sequence := by
-    refine ⟨hRelation, ?_⟩
-    intro index first second hFirst hSecond
-    have hIndex := ((hPairMember index first).mp hFirst).1
-    balance [recursionValueIn_unique, hIndexBound, And.right, Iff.mp, hPairMember]
-  have hDomain :
-      ℳ.IsDomainOf 𝕀 current sequence := by
-    intro index
-    constructor
-    · intro hIndex
-      rcases hPrevious index hIndex with
-        ⟨prior, hPrior⟩
-      have hPriorBelow :
-          ℳ.IsSequenceInBelow 𝕀 prior bound target :=
-        ⟨hBound, index, hIndexBound hIndex, hPrior.1⟩
-      rcases hOperator prior hPriorBelow with
-        ⟨value, hValue, _⟩
-      have hValueTarget := hMaps prior value hPriorBelow hValue
-      exact
-        ⟨value, (hPairMember index value).mpr
-          ⟨hIndex, prior, hPrior, hValue, hValueTarget⟩⟩
-    · rintro ⟨value, hValue⟩
-      exact ((hPairMember index value).mp hValue).1
-  have hIntoTarget :
-      ∀ index, ℳ.mem index current →
-        ∃ value, ℳ.mem value target ∧
-          ℳ.PairMember 𝕀 index value sequence := by
-    intro index hIndex
-    rcases (hDomain index).mp hIndex with
-      ⟨value, hValue⟩
-    rcases ((hPairMember index value).mp hValue).2 with
-      ⟨prior, hPrior, hOperatorValue, hValueTarget⟩
-    exact ⟨value, hValueTarget, hValue⟩
-  have hRecursion :
-      ℳ.ObeysRecursion 𝕀 (operator.denote env) sequence current := by
-    intro index hIndex value hValue
-    rcases ((hPairMember index value).mp hValue).2 with
-      ⟨prior, hPrior, hPriorOperator, _⟩
-    refine ⟨prior, ?_, hPriorOperator⟩
-    refine ⟨hPrior.1.2.1.1, ?_⟩
-    intro input output
-    constructor
-    · intro hOutputPrior
-      have hInput : ℳ.mem input index := (hPrior.1.2.2.1 input).mpr
-          ⟨output, hOutputPrior⟩
-      have hInputCurrent : ℳ.mem input current := by balance [hCurrent.transitive]
-      have hInputValue :=
-        hPrior.recursionValue_of_pairMember hInput hOutputPrior
-      exact
-        ⟨hInput, (hPairMember input output).mpr
-          ⟨hInputCurrent, hInputValue⟩⟩
-    · rintro ⟨hInput, hOutputSequence⟩
-      rcases (hPrior.1.2.2.1 input).mp hInput with
-        ⟨priorOutput, hPriorOutput⟩
-      have hPriorValue :=
-        hPrior.recursionValue_of_pairMember hInput hPriorOutput
-      have hSequenceValue := ((hPairMember input output).mp hOutputSequence).2
-      have hInputBound :
-          ℳ.mem input bound :=
-        hBound.transitive index (hIndexBound hIndex)
-          input hInput
-      have hValueEq :=
-        recursionValueIn_unique hZF 𝕀 env operator
-          hBound hInputBound hOperator
-          hPriorValue hSequenceValue
-      simpa [hValueEq] using hPriorOutput
-  exact
-    ⟨sequence,
-      ⟨⟨hCurrent,
-          ⟨hFunction, hDomain, hIntoTarget⟩⟩,
-        hRecursion⟩⟩
+  have hIB {i : ℳ.Domain} (hi : ℳ.mem i current) : ℳ.mem i bound :=
+    hCurrentWithin.elim (fun e => e ▸ hi) fun h => hBound.transitive current h i hi
+  obtain_dep ⟨seq, hRec, hPM⟩ := recursiveSequence_build_core hZF 𝕀
+    (operator.recursionGraphPairIn 𝒞) (env.push target) (operator.denote env)
+    (fun s i => ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) s i target)
+    (fun i v => ℳ.IsRecursionValueIn 𝕀 (operator.denote env) i v target) hCurrent
+    (fun i p => Definitional.Project.Formula.denote_recursionGraphPairIn_iff 𝕀 hZF.1 env operator target i p)
+    (fun i hi => by
+      obtain_dep ⟨p, hp⟩ := hPrevious i hi
+      have hBelow : ℳ.IsSequenceInBelow 𝕀 p bound target := ⟨hBound, i, hIB hi, hp.1⟩
+      obtain_dep ⟨v, hv, _⟩ := hOperator p hBelow
+      exact ⟨v, p, hp, hv, hMaps p v hBelow hv⟩)
+    (fun i hi a b ha hb => recursionValueIn_unique hZF 𝕀 env operator hBound (hIB hi) hOperator ha hb)
+    (fun _ _ ⟨p, hp, ho, _⟩ => ⟨p, hp, ho⟩)
+    (fun _ _ hp => hp.toRecursiveSequence.1)
+    (fun _ _ _ _ hp hx hxy => hp.recursionValue_of_pairMember hx hxy)
+  exact ⟨seq, ⟨⟨hRec.1.1, hRec.1.2.1, hRec.1.2.2, fun i hi =>
+    let ⟨v, hv⟩ := (hRec.1.2.2 i).mp hi
+    let ⟨_, _, _, hvT⟩ := ((hPM i v).mp hv).2
+    ⟨v, hvT, hv⟩⟩, hRec.2⟩⟩
 /--
 ZF 中，上界以内的每个序数长度上都存在固定目标集值递归序列。
 -/
-theorem recursiveSequenceIn_exists {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : Definitional.Project.BinarySchema parameterCount)
-    {bound target α : ℳ.Domain} (hBound : ℳ.IsOrdinal bound) (hα : ℳ.IsOrdinal α) (hOrdinalWithin : α = bound ∨ ℳ.mem α bound) (hOperator :
-      ℳ.IsClassFunctionOnSequencesInBelow 𝕀 (operator.denote env) bound target) (hMaps :
-      ℳ.MapsSequencesInBelowInto 𝕀 (operator.denote env) bound target) :
+theoremₛ recursiveSequenceIn_exists .. (hZF) {𝒞} (𝕀) {parameterCount} (env) (operator)
+    {bound target α} (hBound) (hα : ℳ.IsOrdinal α)
+    (hOrdinalWithin : α = bound ∨ ℳ.mem α bound)
+    (hOperator : ℳ.IsClassFunctionOnSequencesInBelow 𝕀 (operator.denote env) bound target) (hMaps) :
     ∃ sequence,
       ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) sequence α target := by
-  let property : ℳ.Domain → Prop := fun current =>
-    ∃ sequence,
-      ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) sequence current target
-  apply Structure.IsOrdinal.inductionWithin hα property
-  · rcases separation_exists_d hZF (operator.recursiveSequenceInExistence 𝒞).neg (env.push target) α with
-      ⟨counterexamples, hCounterexamples⟩
-    refine ⟨counterexamples, fun value => ?_⟩
-    rw [hCounterexamples value]
-    simp [property, Definitional.Project.UnarySchema.denote_neg,
-      Definitional.Project.Formula.satisfies_recursiveSequenceInExistence_iff
-        𝕀 hZF.1 env operator target value]
-  · intro current hCurrent hCurrentWithin hPrevious
-    have hCurrentWithinBound :
-        current = bound ∨ ℳ.mem current bound := by
-      rcases hOrdinalWithin with hOrdinalEq | hOrdinalBound
-      · subst α
-        exact hCurrentWithin
-      · rcases hCurrentWithin with hCurrentEq | hCurrentOrdinal
-        · subst current
-          exact Or.inr hOrdinalBound
-        · exact Or.inr <|
-            hBound.transitive α hOrdinalBound
-              current hCurrentOrdinal
-    exact
-      recursiveSequenceIn_of_predecessors hZF 𝕀
-        env operator hBound hCurrent hCurrentWithinBound
-        hOperator hMaps hPrevious
+  refine hα.inductionWithin (fun c => ∃ s, ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) s c target)
+    ?_ (fun c hc hW hPrev => recursiveSequenceIn_of_predecessors hZF 𝕀 env operator hBound hc
+      (hOrdinalWithin.elim (fun e => e ▸ hW) fun ha =>
+        hW.elim (fun e => Or.inr (e ▸ ha)) fun hc' => Or.inr (hBound.transitive α ha c hc'))
+      hOperator hMaps hPrev)
+  obtain_dep ⟨C, hC⟩ := separation_exists_d hZF (operator.recursiveSequenceInExistence 𝒞).neg (env.push target) α
+  exact ⟨C, fun v => (hC v).trans <| and_congr_right fun _ => not_congr <|
+    Definitional.Project.Formula.satisfies_recursiveSequenceInExistence_iff 𝕀 hZF.1 env operator target v⟩
 /--
 推论 2.16：局部函数式且保持 `target` 的算子在长度 `bound` 上产生唯一的
 `target` 值递归序列。
 -/
-theorem recursiveSequenceIn_existsUnique {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : Definitional.Project.BinarySchema parameterCount)
-    {bound target : ℳ.Domain} (hBound : ℳ.IsOrdinal bound) (hOperator :
-      ℳ.IsClassFunctionOnSequencesInBelow 𝕀 (operator.denote env) bound target) (hMaps :
-      ℳ.MapsSequencesInBelowInto 𝕀 (operator.denote env) bound target) :
+theoremₛ recursiveSequenceIn_existsUnique .. (hZF) {𝒞} (𝕀) {parameterCount} (env) (operator)
+    {bound target} (hBound)
+    (hOperator : ℳ.IsClassFunctionOnSequencesInBelow 𝕀 (operator.denote env) bound target) (hMaps) :
     ∃ sequence,
       ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) sequence bound target ∧
         ∀ other,
           ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) other bound target →
-            other = sequence := by
-  rcases recursiveSequenceIn_exists hZF 𝕀
-      env operator hBound hBound (Or.inl rfl)
-      hOperator hMaps with
-    ⟨sequence, hSequence⟩
-  refine ⟨sequence, hSequence, ?_⟩
-  intro other hOther
-  exact
-    recursiveSequenceIn_unique hZF 𝕀 env operator
-      hBound (Or.inl rfl) (fun H hH x y hx hy =>
-        (hOperator H hH).elim fun _ hh => (hh.2 x hx).trans (hh.2 y hy).symm) hOther hSequence
+            other = sequence :=
+  let ⟨s, hs⟩ := recursiveSequenceIn_exists hZF 𝕀 env operator hBound hBound (Or.inl rfl) hOperator hMaps
+  ⟨s, hs, fun _ ho => recursiveSequenceIn_unique hZF 𝕀 env operator hBound (Or.inl rfl)
+    (fun H hH x y hx hy => (hOperator H hH).elim fun _ hh => (hh.2 x hx).trans (hh.2 y hy).symm) ho hs⟩
 /--
 若每个真前段长度上都已有递归序列，则可由函数式替换构造当前长度的递归序列。
 -/
-theorem recursiveSequence_of_predecessors {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : Definitional.Project.BinarySchema parameterCount) (hOperator :
-      ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (operator.denote env))
-    {α : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hPrevious : ∀ index, ℳ.mem index α →
-      ∃ sequence,
-        ℳ.IsRecursiveSequence 𝕀 (operator.denote env) sequence index) :
+theoremₛ recursiveSequence_of_predecessors .. (hZF) {𝒞} (𝕀) {parameterCount} (env) (operator)
+    (hOperator : ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (operator.denote env))
+    {α} (hα : ℳ.IsOrdinal α)
+    (hPrevious : ∀ index, ℳ.mem index α →
+      ∃ sequence, ℳ.IsRecursiveSequence 𝕀 (operator.denote env) sequence index) :
     ∃ sequence,
-      ℳ.IsRecursiveSequence 𝕀 (operator.denote env) sequence α := by
-  have hGraphTotal : ∀ index, ℳ.mem index α →
-      ∃ pair, (operator.recursionGraphPair 𝒞).denote
-          env index pair := by
-    intro index hIndex
-    rcases hPrevious index hIndex with
-      ⟨prior, hPrior⟩
-    rcases hOperator prior ⟨index, hPrior.1⟩ with
-      ⟨value, hValue, _⟩
-    rcases 𝕀.total index value with
-      ⟨pair, hPair⟩
-    refine ⟨pair, ?_⟩
-    apply (Definitional.Project.Formula.denote_recursionGraphPair_iff
-        𝕀 hZF.1 env operator index pair).mpr
-    exact ⟨value, ⟨prior, hPrior, hValue⟩, hPair⟩
-  have hGraphUnique : ∀ index first second, (operator.recursionGraphPair 𝒞).denote
-          env index first → (operator.recursionGraphPair 𝒞).denote
-          env index second →
-        first = second := by
-    intro index first second hFirst hSecond
-    rcases (Definitional.Project.Formula.denote_recursionGraphPair_iff
-          𝕀 hZF.1 env operator index first).mp
-          hFirst with
-      ⟨firstValue, hFirstValue, hFirstCode⟩
-    rcases (Definitional.Project.Formula.denote_recursionGraphPair_iff
-          𝕀 hZF.1 env operator index second).mp
-          hSecond with
-      ⟨secondValue, hSecondValue, hSecondCode⟩
-    have hValueEq :=
-      recursionValue_unique hZF 𝕀 env operator
-        hOperator hFirstValue hSecondValue
-    subst secondValue
-    balance [𝕀.unique]
-  rcases exists_functionalImage hZF (operator.recursionGraphPair 𝒞) env α
-      hGraphTotal hGraphUnique with
-    ⟨sequence, hSequenceMembers⟩
-  have hPairMember (index value : ℳ.Domain) :
-      ℳ.PairMember 𝕀 index value sequence ↔
-        ℳ.mem index α ∧
-          ℳ.IsRecursionValue 𝕀 (operator.denote env) index value := by
-    constructor
-    · rintro ⟨pair, hPairCode, hPairMem⟩
-      rcases (hSequenceMembers pair).mp hPairMem with
-        ⟨source, hSource, hGraph⟩
-      rcases (Definitional.Project.Formula.denote_recursionGraphPair_iff
-            𝕀 hZF.1 env operator source pair).mp
-            hGraph with
-        ⟨output, hOutput, hGraphCode⟩
-      rcases 𝕀.injective hPairCode hGraphCode with
-        ⟨hIndexEq, hValueEq⟩
-      subst source
-      subst output
-      exact ⟨hSource, hOutput⟩
-    · rintro ⟨hIndex, hValue⟩
-      rcases 𝕀.total index value with
-        ⟨pair, hPairCode⟩
-      refine ⟨pair, hPairCode, (hSequenceMembers pair).mpr ?_⟩
-      refine ⟨index, hIndex, ?_⟩
-      apply (Definitional.Project.Formula.denote_recursionGraphPair_iff
-          𝕀 hZF.1 env operator index pair).mpr
-      exact ⟨value, hValue, hPairCode⟩
-  have hRelation :
-      ℳ.IsSetRelation 𝕀 sequence := by
-    intro pair hPair
-    rcases (hSequenceMembers pair).mp hPair with
-      ⟨index, _, hGraph⟩
-    rcases (Definitional.Project.Formula.denote_recursionGraphPair_iff
-          𝕀 hZF.1 env operator index pair).mp
-          hGraph with
-      ⟨value, _, hCode⟩
-    exact ⟨index, value, hCode⟩
-  have hFunction :
-      ℳ.IsSetFunction 𝕀 sequence := by
-    refine ⟨hRelation, ?_⟩
-    intro index first second hFirst hSecond
-    balance [recursionValue_unique, And.right, Iff.mp, hPairMember]
-  have hDomain :
-      ℳ.IsDomainOf 𝕀 α sequence := by
-    intro index
-    constructor
-    · intro hIndex
-      rcases hPrevious index hIndex with
-        ⟨prior, hPrior⟩
-      rcases hOperator prior ⟨index, hPrior.1⟩ with
-        ⟨value, hValue, _⟩
-      exact
-        ⟨value, (hPairMember index value).mpr
-          ⟨hIndex, prior, hPrior, hValue⟩⟩
-    · rintro ⟨value, hValue⟩
-      exact ((hPairMember index value).mp hValue).1
-  have hRecursion :
-      ℳ.ObeysRecursion 𝕀 (operator.denote env) sequence α := by
-    intro index hIndex value hValue
-    rcases ((hPairMember index value).mp hValue).2 with
-      ⟨prior, hPrior, hPriorOperator⟩
-    refine ⟨prior, ?_, hPriorOperator⟩
-    refine ⟨hPrior.1.2.1.1, ?_⟩
-    intro input output
-    constructor
-    · intro hOutputPrior
-      have hInput : ℳ.mem input index := (hPrior.1.2.2 input).mpr ⟨output, hOutputPrior⟩
-      have hInputOrdinal : ℳ.mem input α := by balance [hα.transitive]
-      have hInputValue :=
-        hPrior.recursionValue_of_pairMember hInput hOutputPrior
-      exact
-        ⟨hInput, (hPairMember input output).mpr
-          ⟨hInputOrdinal, hInputValue⟩⟩
-    · rintro ⟨hInput, hOutputSequence⟩
-      rcases (hPrior.1.2.2 input).mp hInput with
-        ⟨priorOutput, hPriorOutput⟩
-      have hPriorValue :=
-        hPrior.recursionValue_of_pairMember hInput hPriorOutput
-      have hSequenceValue := ((hPairMember input output).mp hOutputSequence).2
-      have hValueEq :=
-        recursionValue_unique hZF 𝕀 env operator
-          hOperator hPriorValue hSequenceValue
-      simpa [hValueEq] using hPriorOutput
-  exact
-    ⟨sequence,
-      ⟨⟨hα, hFunction, hDomain⟩, hRecursion⟩⟩
+      ℳ.IsRecursiveSequence 𝕀 (operator.denote env) sequence α :=
+  let ⟨seq, hRec, _⟩ := recursiveSequence_build_core hZF 𝕀
+    (operator.recursionGraphPair 𝒞) env (operator.denote env)
+    (ℳ.IsRecursiveSequence 𝕀 (operator.denote env))
+    (ℳ.IsRecursionValue 𝕀 (operator.denote env)) hα
+    (fun i p => Definitional.Project.Formula.denote_recursionGraphPair_iff 𝕀 hZF.1 env operator i p)
+    (fun i hi => by
+      obtain_dep ⟨p, hp⟩ := hPrevious i hi
+      obtain_dep ⟨v, hv, _⟩ := hOperator p ⟨i, hp.1⟩
+      exact ⟨v, p, hp, hv⟩)
+    (fun _ _ _ _ => recursionValue_unique hZF 𝕀 env operator hOperator)
+    (fun _ _ hv => hv) (fun _ _ hp => hp.1)
+    (fun _ _ _ _ hp hx hxy => hp.recursionValue_of_pairMember hx hxy)
+  ⟨seq, hRec⟩
 /-- ZF 中，每个序数长度上都存在服从函数式算子的递归序列。 -/
-theorem recursiveSequence_exists {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : Definitional.Project.BinarySchema parameterCount) (hOperator :
-      ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (operator.denote env))
-    {α : ℳ.Domain} (hα : ℳ.IsOrdinal α) :
+theoremₛ recursiveSequence_exists .. (hZF) {𝒞} (𝕀) {parameterCount} (env) (operator)
+    (hOperator : ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (operator.denote env)) {α} (hα) :
     ∃ sequence,
       ℳ.IsRecursiveSequence 𝕀 (operator.denote env) sequence α := by
-  let property : ℳ.Domain → Prop := fun current =>
-    ∃ sequence,
-      ℳ.IsRecursiveSequence 𝕀 (operator.denote env) sequence current
-  apply Structure.IsOrdinal.induction hα property
-  · rcases separation_exists_d hZF (operator.recursiveSequenceExistence 𝒞).neg
-        env α with
-      ⟨counterexamples, hCounterexamples⟩
-    refine ⟨counterexamples, fun value => ?_⟩
-    rw [hCounterexamples value]
-    simp [property, Definitional.Project.UnarySchema.denote_neg,
-      Definitional.Project.Formula.satisfies_recursiveSequenceExistence_iff
-        𝕀 hZF.1 env operator value]
-  · intro current hCurrent hPrevious
-    exact
-      recursiveSequence_of_predecessors hZF 𝕀
-        env operator hOperator hCurrent hPrevious
+  refine hα.induction (fun c => ∃ s, ℳ.IsRecursiveSequence 𝕀 (operator.denote env) s c)
+    ?_ (fun c hc hPrev => recursiveSequence_of_predecessors hZF 𝕀 env operator hOperator hc hPrev)
+  obtain_dep ⟨C, hC⟩ := separation_exists_d hZF (operator.recursiveSequenceExistence 𝒞).neg env α
+  exact ⟨C, fun v => (hC v).trans <| and_congr_right fun _ => not_congr <|
+    Definitional.Project.Formula.satisfies_recursiveSequenceExistence_iff 𝕀 hZF.1 env operator v⟩
 /-- ZF 中，超限递归关系在每个序数处都有值。 -/
-theorem recursionValue_exists {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : Definitional.Project.BinarySchema parameterCount) (hOperator :
-      ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (operator.denote env))
-    {α : ℳ.Domain} (hα : ℳ.IsOrdinal α) :
+theoremₛ recursionValue_exists .. (hZF) {𝒞} (𝕀) {parameterCount} (env) (operator)
+    (hOperator : ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (operator.denote env)) {α} (hα) :
     ∃ value,
-      ℳ.IsRecursionValue 𝕀 (operator.denote env) α value := by
-  rcases recursiveSequence_exists hZF 𝕀
-      env operator hOperator hα with
-    ⟨sequence, hSequence⟩
-  rcases hOperator sequence ⟨α, hSequence.1⟩ with
-    ⟨value, hValue, _⟩
-  exact ⟨value, sequence, hSequence, hValue⟩
+      ℳ.IsRecursionValue 𝕀 (operator.denote env) α value :=
+  let ⟨s, hs⟩ := recursiveSequence_exists hZF 𝕀 env operator hOperator hα
+  let ⟨v, hv, _⟩ := hOperator s ⟨α, hs.1⟩
+  ⟨v, s, hs, hv⟩
 /--
 超限递归定理：函数式算子诱导出序数类上的唯一全定义类函数。
 其图就是 `operator.transfiniteRecursion 𝒞` 所表示的递归值关系。
 -/
-theorem transfiniteRecursion_isClassFunctionOnOrdinals
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : Definitional.Project.BinarySchema parameterCount) (hOperator :
-      ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (operator.denote env)) :
-    ℳ.IsClassFunctionOnOrdinals ((operator.transfiniteRecursion 𝒞).denote env) := by
-  intro α hα
-  rcases recursionValue_exists hZF 𝕀 env operator
-      hOperator hα with
-    ⟨value, hValue⟩
-  refine ⟨value, ?_, ?_⟩
-  · balance [Iff.mpr, Definitional.Project.Formula.denote_transfiniteRecursion_iff, hZF.1]
-  · intro other hOther
-    apply recursionValue_unique hZF 𝕀 env operator
-      hOperator
-    · balance [Iff.mp, Definitional.Project.Formula.denote_transfiniteRecursion_iff, hZF.1]
-    · exact hValue
+theoremₛ transfiniteRecursion_isClassFunctionOnOrdinals
+    .. (hZF) {𝒞} (𝕀) {parameterCount} (env) (operator)
+    (hOperator : ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (operator.denote env)) :
+    ℳ.IsClassFunctionOnOrdinals ((operator.transfiniteRecursion 𝒞).denote env) := fun α hα =>
+  let ⟨v, hv⟩ := recursionValue_exists hZF 𝕀 env operator hOperator hα
+  ⟨v, (Definitional.Project.Formula.denote_transfiniteRecursion_iff 𝕀 hZF.1 env operator α v).mpr hv,
+   fun o ho => recursionValue_unique hZF 𝕀 env operator hOperator
+     ((Definitional.Project.Formula.denote_transfiniteRecursion_iff 𝕀 hZF.1 env operator α o).mp ho) hv⟩
 end ZF
 end SetTheory
 end YesMetaZFC

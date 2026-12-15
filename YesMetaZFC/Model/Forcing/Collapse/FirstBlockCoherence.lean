@@ -25,24 +25,21 @@ theoremₛ Prod_d.prefix_reg_l {Q T P R J U n C S D V ω η}
   have id {p} (hp : M.mem p C) : Entry_d M p p E := (inc p p).mpr ⟨hp,rfl⟩
   refine ⟨F,⟨fun p hp _ => ⟨p,(entries p p).mpr ⟨hp,rfl⟩⟩,?_,?_,?_,?_⟩,entries⟩
   · intro p q pq
-    obtain_dep ⟨hp,e⟩ := (entries p q).mp pq
-    subst q
+    obtain_dep ⟨hp,rfl⟩ := (entries p q).mp pq
     exact ⟨hp,nz hp,move hp,nz (move hp)⟩
   · intro p q x y px qy pq
-    obtain_dep ⟨hp,ep⟩ := (entries p x).mp px
-    obtain_dep ⟨hq,eq⟩ := (entries q y).mp qy
-    subst x y
-    obtain_dep ⟨a,_,b,hb,pair⟩ := (short.pair p).mp hp
-    obtain_dep ⟨c,_,d,hd,pair'⟩ := (short.pair q).mp hq
+    obtain_dep ⟨hp,rfl⟩ := (entries p x).mp px
+    obtain_dep ⟨hq,rfl⟩ := (entries q y).mp qy
+    obtain_dep ⟨a,_,b,hb,pair⟩ := (short.pair x).mp hp
+    obtain_dep ⟨c,_,d,hd,pair'⟩ := (short.pair y).mp hq
     obtain_dep ⟨ac,bd⟩ := (short.pair_order_l Z hp hq pair pair').mp pq
     exact (joint.pair_order_l Z (move hp) (move hq) pair pair').mpr
       ⟨ac,reg.mono b d b d (id hb) (id hd) bd⟩
   · intro p q x y px qy cmp
-    obtain_dep ⟨hp,ep⟩ := (entries p x).mp px
-    obtain_dep ⟨hq,eq⟩ := (entries q y).mp qy
-    subst x y
-    obtain_dep ⟨a,_,b,hb,pair⟩ := (short.pair p).mp hp
-    obtain_dep ⟨c,_,d,hd,pair'⟩ := (short.pair q).mp hq
+    obtain_dep ⟨hp,rfl⟩ := (entries p x).mp px
+    obtain_dep ⟨hq,rfl⟩ := (entries q y).mp qy
+    obtain_dep ⟨a,_,b,hb,pair⟩ := (short.pair x).mp hp
+    obtain_dep ⟨c,_,d,hd,pair'⟩ := (short.pair y).mp hq
     obtain_dep ⟨v,vp,vq⟩ := cmp
     obtain_dep ⟨e,he,f,hf,vf⟩ := (joint.pair v).mp vp.1
     obtain_dep ⟨ea,fb⟩ := (joint.pair_order_l Z vp.1 (move hp) vf pair).mp vp.2.2
@@ -53,18 +50,16 @@ theoremₛ Prod_d.prefix_reg_l {Q T P R J U n C S D V ω η}
     exact ⟨w,⟨hw,nz hw,(short.pair_order_l Z hw hp wr pair).mpr ⟨ea,rb.2.2⟩⟩,
       (short.pair_order_l Z hw hq wr pair').mpr ⟨ec,rd⟩⟩
   · intro x hx _ p y py xy
-    obtain_dep ⟨hp,ep⟩ := (entries p y).mp py
-    subst y
+    obtain_dep ⟨hp,rfl⟩ := (entries p y).mp py
     obtain_dep ⟨a,ha,b,hb,xb⟩ := (joint.pair x).mp hx
-    obtain_dep ⟨c,_,d,hd,pd⟩ := (short.pair p).mp hp
+    obtain_dep ⟨c,_,d,hd,pd⟩ := (short.pair y).mp hp
     have bd := ((joint.pair_order_l Z hx (move hp) xb pd).mp xy).2
     obtain_dep ⟨r,hr,_,red⟩ := reg.reduction b hb (nz hb) d d (id hd) bd
     obtain_dep ⟨w,wr⟩ := (I).total a r
     have hw := (short.pair w).mpr ⟨a,ha,r,hr,wr⟩
     refine ⟨w,hw,nz hw,fun t v tv tw => ?_⟩
-    obtain_dep ⟨ht,et⟩ := (entries t v).mp tv
-    subst v
-    obtain_dep ⟨e,he,f,hf,tf⟩ := (short.pair t).mp ht
+    obtain_dep ⟨ht,rfl⟩ := (entries t v).mp tv
+    obtain_dep ⟨e,he,f,hf,tf⟩ := (short.pair v).mp ht
     obtain_dep ⟨ea,fr⟩ := (short.pair_order_l Z ht hw tf wr).mp tw
     obtain_dep ⟨s,sb,sf⟩ := red f f (id hf) fr
     obtain_dep ⟨l,ls⟩ := (I).total e s
@@ -123,6 +118,15 @@ local_alias "Z" => ZFC.models_zf_l zC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 local_alias "ext" => Internal.extension_l
 
+private theoremₛ qval_emb_iff_l {B₁ R₁ B₂ R₂ : M.Domain} {H₁ H₂ : M.Domain → Prop}
+    (emb : (ext M Z B₁ R₁ B₁ H₁).Domain → (ext M Z B₂ R₂ B₂ H₂).Domain)
+    (hemb : ∀ x τ, Qval_d M B₁ R₁ B₁ H₁ τ x → Qval_d M B₂ R₂ B₂ H₂ τ (emb x))
+    (x : (ext M Z B₁ R₁ B₁ H₁).Domain) (y : (ext M Z B₂ R₂ B₂ H₂).Domain) :
+    (∃ τ, Qval_d M B₁ R₁ B₁ H₁ τ x ∧ Qval_d M B₂ R₂ B₂ H₂ τ y) ↔ emb x = y := by
+  refine ⟨fun ⟨τ, vτ, vy⟩ => qval_unique_l (hemb x τ vτ) vy, fun eq => ?_⟩
+  obtain_dep ⟨τ, _, vτ⟩ := value_name_l x
+  exact ⟨τ, vτ, eq ▸ hemb x τ vτ⟩
+
 /-- 先从实际联合滤子选一张首块图，再沿这张图同时吸收全积和每个非空前缀。 -/
 theoremₛ fp_first_coherent_l {ω η κ o n W P R Q T J U b}
     (hw : M.IsOmega ω) (ho : M.mem o ω) (empty : ∀ x, ¬ M.mem x o)
@@ -149,12 +153,13 @@ theoremₛ fp_first_coherent_l {ω η κ o n W P R Q T J U b}
               (∀ a x, Gval_d M C S C H a x ↔ Gval_d M D V D K a (e x)) ∧
               ∀ x y, (∃ τ, Qval_d M C S C H τ x ∧ Qval_d M P R P G τ y) ↔
                 ∃ σ, Qval_d M D V D K σ (e x) ∧ Qval_d M J U J F σ (f y) := by
+  have hZ : M.Models ZF := Z
   let OP := product.order_l Z
   obtain_dep ⟨C₁,S₁,t₁,first⟩ := product.stage_l Z hw hn heights
   let O₁ := first.stage.order_l Z
   obtain_dep ⟨A,B,small,OA⟩ := product_order_l Z O O₁
-  obtain ⟨g₁,_⟩ := joint.prefix_extension_l Z small first.stage product hw hn heights O OJ OA hb top gen
-  obtain_dep ⟨a,F₁,ha,map⟩ := first_prefix_absorb_l zC hw card size ho empty hn succ heights.1 row O top hb first.stage small OA g₁
+  obtain_dep ⟨g₁,_⟩ := fillₛ Prod_d.prefix_extension_l via [small, first.stage, OA, gen]
+  obtain_dep ⟨a,F₁,ha,map⟩ := fillₛ first_prefix_absorb_l via [succ, heights.1, first.stage, small, OA, g₁]
   obtain_dep ⟨q₀,hq₀,s₀,hs₀,pair₀⟩ := (small.pair a).mp ha.1
   have fs₀ := (first.stage.conditions s₀).mp hs₀
   have hsP : M.mem s₀ P := (product.conditions s₀).mpr ⟨n,hn,fs₀⟩
@@ -172,7 +177,7 @@ theoremₛ fp_first_coherent_l {ω η κ o n W P R Q T J U b}
   intro m C S t hm pos stage
   let OS := stage.stage.order_l Z
   obtain_dep ⟨D,V,short,OD⟩ := product_order_l Z O OS
-  obtain_dep ⟨k,i,ii,_,iv⟩ := joint.prefix_extension_l Z short stage.stage product hw hm heights O OJ OD hb top gen
+  obtain_dep ⟨k,i,ii,_,iv⟩ := fillₛ Prod_d.prefix_extension_l via [short, stage.stage, OD, hm, gen]
   have sub : M.MemberSubset n m := by
     rcases (hw.isOrdinal (ZF.modelsKP Z)).wellOrder.linear.compare n hn m hm with eq | lt | gt
     · exact fun i hi => (eq i).mp hi
@@ -197,10 +202,8 @@ theoremₛ fp_first_coherent_l {ω η κ o n W P R Q T J U b}
     obtain_dep ⟨w,hwF,wa,wv⟩ := gen.directed a v ha.2 hvF
     have hwJ := (gen.proper w hwF).1
     obtain_dep ⟨l,hl,u,hu,wu⟩ := (joint.pair w).mp hwJ
-    have haJ := (gen.proper a ha.2).1
-    have hvJ := (gen.proper v hvF).1
-    obtain ⟨lq₀,us₀⟩ := (joint.pair_order_l Z hwJ haJ wu pair₀).mp wa
-    obtain_dep ⟨_,us⟩ := (joint.pair_order_l Z hwJ hvJ wu vs).mp wv
+    obtain_dep ⟨lq₀,us₀⟩ := (joint.pair_order_l Z hwJ (gen.proper a ha.2).1 wu pair₀).mp wa
+    obtain_dep ⟨_,us⟩ := (joint.pair_order_l Z hwJ (gen.proper v hvF).1 wu vs).mp wv
     obtain_dep ⟨j,_,fu⟩ := (product.conditions u).mp hu
     have le₀ := ((product.order u s₀).mp us₀).2.2
     obtain_dep ⟨x,cx,fx⟩ := fu.restrict_l Z (le₀.domain_l I fu fs₀)
@@ -224,11 +227,9 @@ theoremₛ fp_first_coherent_l {ω η κ o n W P R Q T J U b}
     constructor
     · intro h
       obtain_dep ⟨hp,hr⟩ := (L'edges p v).mp h
-      refine ⟨hp,(Ledges p v).mpr ⟨subC hp,?_⟩⟩
-      exact hr.elim (fun h => (pne hp h.1).elim) Or.inr
+      exact ⟨hp,(Ledges p v).mpr ⟨subC hp,hr.elim (fun h => (pne hp h.1).elim) Or.inr⟩⟩
     · rintro ⟨hp,hv⟩
-      refine (L'edges p v).mpr ⟨hp,?_⟩
-      exact ((Ledges p v).mp hv).2.elim (fun h => (pne hp h.1).elim) Or.inr
+      exact (L'edges p v).mpr ⟨hp,((Ledges p v).mp hv).2.elim (fun h => (pne hp h.1).elim) Or.inr⟩
   let H := fun p => M.mem p C ∧ G p
   let K := fun p => M.mem p D ∧ F p
   have same : Pull_generic_d M L' K = H := funext fun p => propext
@@ -241,19 +242,13 @@ theoremₛ fp_first_coherent_l {ω η κ o n W P R Q T J U b}
   obtain_dep ⟨h,l,li,_,lv,_⟩ := stage.stage.extension_l Z product hw hm heights g
   have commute x : i (e x) = f (l x) := by
     obtain_dep ⟨τ,nt,vτ⟩ := value_name_l x
-    obtain ⟨σ,ns⟩ := nmap_exists_l M Z L τ
+    obtain_dep ⟨σ,ns⟩ := nmap_exists_l M Z L τ
     have n' := (nmap_restriction_l Z restrict nt).mp ns
     balance [qval_unique_l, iv, ev, fval, lv]
   refine_pack ⟨D,V,short,OD,h,k,e,em,ei,eo,ec,fun x y => ?_⟩
-  have lhs : (∃ τ, Qval_d M C S C H τ x ∧ Qval_d M P R P G τ y) ↔ l x = y := by
-    exact ⟨fun ⟨τ,vτ,vy⟩ => qval_unique_l (lv x τ vτ) vy,fun eq => by
-      obtain_dep ⟨τ,_,vτ⟩ := value_name_l x
-      exact ⟨τ,vτ,eq ▸ lv x τ vτ⟩⟩
-  have rhs : (∃ σ, Qval_d M D V D K σ (e x) ∧ Qval_d M J U J F σ (f y)) ↔ i (e x) = f y := by
-    exact ⟨fun ⟨σ,vσ,vy⟩ => qval_unique_l (iv _ σ vσ) vy,fun eq => by
-      obtain_dep ⟨σ,_,vσ⟩ := value_name_l (e x)
-      exact ⟨σ,vσ,eq ▸ iv _ σ vσ⟩⟩
-  exact lhs.trans ((fi.eq_iff.symm.trans ((commute x).symm ▸ Iff.rfl)).trans rhs.symm)
+  refine (qval_emb_iff_l zC l lv x y).trans ?_
+  rw [← fi.eq_iff, ← commute x]
+  exact (qval_emb_iff_l zC i iv (e x) (f y)).symm
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_FirstBlockCoherence

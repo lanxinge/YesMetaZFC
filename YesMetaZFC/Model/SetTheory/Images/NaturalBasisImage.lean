@@ -61,7 +61,6 @@ theoremₛ Mc_nat_d.image_l {N : Structure.{v}} (hM : Extensional M) (hN : Exten
   let ρ : Env M 4 := ⟨fun i => [ω,z,c,s].get i,fun _ => ω⟩
   apply (mc_basis_iff_l hN hw).mp
   apply (mc_basis_sat_l hN (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-  exact (delta0_image_l e inj full (mc_basis_delta_l ..) ρ).mp
-    ((mc_basis_sat_l hM ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr ((mc_basis_iff_l hM basis.omega).mpr basis))
+  transferₛ from basis via e using [mc_basis_iff_l hM basis.omega]
 
 end YesMetaZFC.SetTheory

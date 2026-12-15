@@ -101,14 +101,7 @@ theoremₛ Smap_d.type_minus_l {ω θ X R c Y S d j D t u D' t' u'}
   have trans := v_transitive_l I hX
   have hωj := hj.omega_l I hZF hω trans hY hm hn hωX
   have hBj := hj.type_table_l hZF hω hX hθ hωX hY hm hn table
-  let φ : Formula 1 5 := tm_cut0_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-  let ρ : Env M 5 := ⟨Fin.cases u (Fin.cases t (Fin.cases D (Fin.cases B (fun _ => ω)))), fun _ => ω⟩
-  let η : Env M 5 := ⟨Fin.cases u' (Fin.cases t' (Fin.cases D' (Fin.cases B (fun _ => ω)))), fun _ => ω⟩
-  have tr := smap_delta_l I hZF hω trans hY hm hn hj φ
-    (tm_cut0_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) (tm_cut0_delta_l ..) ρ η
-    (Fin.cases hu (Fin.cases ht (Fin.cases hD (Fin.cases hBj (fun _ => hωj)))))
-  exact ((tm_cut0_sat_l (ZF.modelsKP hZF) ρ (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest table).symm.trans tr).trans
-    (tm_cut0_sat_l (ZF.modelsKP hZF) η (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest table)
+  transferₛ via hj reading tm_cut0_sat_l
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -202,20 +195,7 @@ theoremₛ Smap_d.subtype_up_l {ω θ X R c Y S d j b v z N E D u N' E' D' u'}
   have fixed := hj.natural_l hZF hω trans hY hm hn hωX
   have hωj := hj.omega_l I hZF hω trans hY hm hn hωX
   have hBj := hj.type_table_l hZF hω hX hθ hωX hY hm hn table
-  let φ : Formula 1 9 := ts_up0_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
-    (.bound 3) (.bound 2) (.bound 1) .newest
-  let ρ : Env M 9 := ⟨Fin.cases u (Fin.cases D (Fin.cases E (Fin.cases N (Fin.cases B
-    (Fin.cases z (Fin.cases v (Fin.cases b (fun _ => ω)))))))), fun _ => ω⟩
-  let η : Env M 9 := ⟨Fin.cases u' (Fin.cases D' (Fin.cases E' (Fin.cases N' (Fin.cases B
-    (Fin.cases z (Fin.cases v (Fin.cases b (fun _ => ω)))))))), fun _ => ω⟩
-  have tr := smap_delta_l I hZF hω trans hY hm hn hj φ
-    (ts_up0_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl) (ts_up0_delta_l ..) ρ η
-    (Fin.cases hu (Fin.cases hD (Fin.cases hE (Fin.cases hN (Fin.cases hBj
-      (Fin.cases (fixed z hz) (Fin.cases (fixed v hv) (Fin.cases (fixed b hb) (fun _ => hωj)))))))))
-  exact ((ts_up0_sat_l (ZF.modelsKP hZF) ρ (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
-    (.bound 3) (.bound 2) (.bound 1) .newest table).symm.trans tr).trans
-    (ts_up0_sat_l (ZF.modelsKP hZF) η (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
-      (.bound 3) (.bound 2) (.bound 1) .newest table)
+  transferₛ via hj using [table, (fixed z hz), (fixed v hv), (fixed b hb)] reading ts_up0_sat_l
 
 end YesMetaZFC.SetTheory.Internal
 

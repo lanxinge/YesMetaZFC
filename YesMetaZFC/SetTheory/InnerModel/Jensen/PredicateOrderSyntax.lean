@@ -238,8 +238,7 @@ theoremₛ ra_order_state_total_l (K) (A p : M.Domain) : ∃ q, Ra_order_state_d
   obtain_dep ⟨U, hu⟩ := rp_proj_total_l K false p
   obtain_dep ⟨R, hr⟩ := rp_proj_total_l K true p
   obtain_dep ⟨W, T, h⟩ := ra_order_step_exists_l K A U R
-  obtain_dep ⟨q, hq⟩ := (kp_pair_l K).total W T
-  exact ⟨q, U, R, W, T, hu, hr, h, hq⟩
+  balance via [(kp_pair_l K).total W T]
 
 theoremₛ ra_order_state_unique_l (K) {A p q r : M.Domain}
     (h : Ra_order_state_d A p q) (g : Ra_order_state_d A p r) : q = r := by

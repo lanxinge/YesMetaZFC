@@ -55,12 +55,10 @@ theoremₛ ep_bad_desc_bound_l {ω κ K L X R F J O Z A p T S q c C W d Y V j W'
     ⟨Fin.cases ⟨B, hB⟩ (fun _ => ⟨T₀, hT₀⟩), fun _ => ⟨B, hB⟩⟩
   let η : Env (smdl_structure_l I (R := V) target.1.2.1) 2 :=
     ⟨Fin.cases ⟨H', hH'⟩ (fun _ => ⟨T₁, hT₁⟩), fun _ => ⟨H', hH'⟩⟩
-  have hs : Formula.satisfies ρ (sb_hull_m (.bound 1) .newest) :=
-    (smem_delta_image_l I code source.transitive (sb_hull_delta_l ..) ρ).mpr ((sb_hull_sat_l hZF.1 ..).mpr hull)
+  have hs : Formula.satisfies ρ (sb_hull_m (.bound 1) .newest) := by transferₛ from hull via code using [source]
   have image := (smap_source_l I hZF source.omega code.1 target.1 hσ (sb_hull_m (.bound 1) .newest)
     (by simp -implicitDefEqProofs) ρ η (Fin.cases hBH' (fun _ => hTT))).mp hs
-  have hull' : Sb_hull_d T₁ H' := (sb_hull_sat_l hZF.1 ..).mp
-    ((smem_delta_image_l I target hY (sb_hull_delta_l ..) η).mp image)
+  have hull' : Sb_hull_d T₁ H' := by transferₛ from image via target using [hZF.1] reading sb_hull_sat_l
   have closed x y (hx : M.mem x C) (hy : M.mem y C) (hxy : Rd_entry_d x y W') (hyH : Rd_entry_d y H W) : Rd_entry_d x H W := by
     obtain_dep ⟨x', hx', hxx⟩ := hj.1.1.2.2 x hx
     obtain_dep ⟨y', hy', hyy⟩ := hj.1.1.2.2 y hy

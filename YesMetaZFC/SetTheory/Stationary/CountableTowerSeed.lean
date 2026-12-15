@@ -48,8 +48,7 @@ theoremₛ ct_generic_support_l {ω δ V Q S X} {G}
     have h := (carrier b).mpr cond
     exact ⟨b,⟨h,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) Q (eq ▸ h),
       (order b c).mpr ⟨h,hc.1,bc⟩⟩,(read b).mpr ⟨h,Y,uy,xy⟩⟩)
-  obtain_dep ⟨_,Y,uy,xy⟩ := (read b).mp hb
-  exact ⟨b,Y,gb,uy,xy⟩
+  balance via [read]
 
 /-- 独立可数塔的原始商中，实际种子逐个包含且只包含旧支撑点的常值像。
     它对该支撑上的所有条件精确判别原泛型，不借用上方全塔。 -/

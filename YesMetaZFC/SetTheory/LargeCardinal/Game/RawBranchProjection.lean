@@ -318,8 +318,7 @@ theoremₛ Tg_raw_iteration_run_d.branch_union_l
   obtain_dep ⟨L,J,F,seq⟩ := h.archive_sequence_l hZF u wf.1 tail cone.toIt_embedding_d model nt
   obtain_dep ⟨j,S,root,hS,image,names⟩ := h.archive_sequence_tree_l hZF u wf.1 cone.toIt_embedding_d seq
   have name i r (v : Fin 5 → M.Domain) (hr : Rd_entry_d i r F) (code : Rt_tuple_d v r) : v 1 = S := by
-    obtain_dep ⟨k,m,_,trace⟩ := seq.images i r v hr code
-    balance [names]
+    balance [names] via [seq.images i r v hr code]
   obtain ⟨g₀,union₀⟩ := seq.toTg_node_sequence_d.union_l hZF 0
   obtain ⟨g₁,union₁⟩ := seq.toTg_node_sequence_d.union_l hZF 1
   obtain ⟨g₂,union₂⟩ := seq.toTg_node_sequence_d.union_l hZF 2

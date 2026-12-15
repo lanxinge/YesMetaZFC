@@ -97,10 +97,8 @@ theoremₛ Dj_down_d.shrink_l (ok : M.IsOrdinal κ) (ob : M.IsOrdinal β)
     exact ⟨a, b, ba, bb, ja, old j a ba ja, bx, ab⟩
   refine ⟨xx, s, (read s).mpr ⟨cs, fs, h, hy, L, lu, ?_⟩, L, lu, ?_⟩
   · intro j jl
-    obtain_dep ⟨a, _, ab, _, ja, js, _⟩ := step j jl
-    exact ⟨a, ab, ja, js⟩
+    balance via [step j jl]
   · intro j jl
-    obtain_dep ⟨a, b, ab, bb, _, js, bx, lt⟩ := step j jl
-    exact ⟨a, ab, b, bb, js, bx, lt⟩
+    balance via [step j jl]
 
 end YesMetaZFC.SetTheory.InnerModel

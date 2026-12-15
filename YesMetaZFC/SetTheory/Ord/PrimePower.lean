@@ -66,19 +66,13 @@ theoremₛ exponent_isOrdinal
   hω.members_areOrdinals (ZF.modelsKP hZF) exponent hPower.exponent_mem_omega
 /-- 素数幂的值仍是序数。 -/
 theoremₛ power_isOrdinal
-    .. (hZF)
-    {𝒞}
-    {𝕀}
-    {ω one power prime exponent} (hω hPower) :
-    ℳ.IsOrdinal power := by
-  balance [ZF.ordinalExponentiation_isOrdinal, hPower.prime_is_prime.prime_isOrdinal,
-    hPower.exponent_isOrdinal, hPower.power_spec]
+    .. (hZF) {𝒞} {𝕀} {ω one power prime exponent} (hω hPower) :
+    ℳ.IsOrdinal power :=
+  ZF.ordinalExponentiation_isOrdinal hZF 𝕀
+    (hPower.prime_is_prime.prime_isOrdinal hZF hω) (hPower.exponent_isOrdinal hZF hω) hPower.power_spec
 /-- 素数幂的值仍属于模型内部的自然数 `ω`。 -/
 theoremₛ power_mem_omega
-    .. (hZF)
-    {𝒞}
-    {𝕀}
-    {ω one power prime exponent} (hω hPower) :
+    .. (hZF) {𝒞} {𝕀} {ω one power prime exponent} (hω hPower) :
     ℳ.mem power ω :=
   ZF.ordinalExponentiation_mem_omega hZF 𝕀 hω
     hPower.prime_is_prime.prime_mem_omega
@@ -86,49 +80,46 @@ theoremₛ power_mem_omega
 /-- 固定模型内部素数和指数时，素数幂值存在且唯一。 -/
 theoremₛ exists_unique_power
     {ℳ : Structure.{u}} (hZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
+    {𝒞 : Definitional.Project.OrderedPairConvention} {𝕀 : 𝒞.Interpretation ℳ}
     {ω one prime exponent : ℳ.Domain} (hω) (hPrime : ℳ.IsPrimeInOmega 𝕀 ω one prime) (hExponent : ℳ.mem exponent ω) :
     ∃ power,
       ℳ.IsPrimePower 𝕀 ω one power prime exponent ∧
         ∀ other,
           ℳ.IsPrimePower 𝕀 ω one other prime exponent →
             other = power := by
-  rcases ZF.ordinalExponentiation_existsUnique hZF 𝕀 (hPrime.prime_isOrdinal hZF hω) (hω.members_areOrdinals (ZF.modelsKP hZF) exponent hExponent) with
-    ⟨power, hPower, hUnique⟩
-  refine ⟨power, ⟨hPrime, hExponent, hPower⟩, ?_⟩
-  intro other hOther
-  balance [hUnique, hOther.power_spec]
+  obtain_dep ⟨power, hPower, hUnique⟩ := ZF.ordinalExponentiation_existsUnique hZF 𝕀
+    (hPrime.prime_isOrdinal hZF hω) (hω.members_areOrdinals (ZF.modelsKP hZF) exponent hExponent)
+  exact ⟨power, ⟨hPrime, hExponent, hPower⟩, fun other hOther => hUnique other hOther.power_spec⟩
 /-- 固定素数和指数时，素数幂的模型内部值唯一。 -/
 theoremₛ power_unique
     {ℳ : Structure.{u}} (hZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {ω one first second prime exponent : ℳ.Domain} (hω) (hFirst : ℳ.IsPrimePower 𝕀 ω one first prime exponent)
+    {𝒞 : Definitional.Project.OrderedPairConvention} {𝕀 : 𝒞.Interpretation ℳ}
+    {ω one first second prime exponent : ℳ.Domain} (hω)
+    (hFirst : ℳ.IsPrimePower 𝕀 ω one first prime exponent)
     (hSecond : ℳ.IsPrimePower 𝕀 ω one second prime exponent) :
     first = second := by
-  rcases ZF.ordinalExponentiation_existsUnique hZF 𝕀 (hFirst.prime_is_prime.prime_isOrdinal hZF hω) (hFirst.exponent_isOrdinal hZF hω) with
-    ⟨selected, _, hUnique⟩
+  obtain_dep ⟨_, _, hUnique⟩ := ZF.ordinalExponentiation_existsUnique hZF 𝕀
+    (hFirst.prime_is_prime.prime_isOrdinal hZF hω) (hFirst.exponent_isOrdinal hZF hω)
   exact (hUnique first hFirst.power_spec).trans (hUnique second hSecond.power_spec).symm
 /-- 固定素数底数时，相同幂值只能来自相同指数。 -/
 theoremₛ exponent_eq_of_power_eq
     {ℳ : Structure.{u}} (hZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {ω one firstPower secondPower prime firstExponent secondExponent : ℳ.Domain} (hω) (hFirst :
-      ℳ.IsPrimePower 𝕀 ω one firstPower prime firstExponent) (hSecond :
-      ℳ.IsPrimePower 𝕀 ω one secondPower prime secondExponent) (hPowerEq : firstPower = secondPower) :
+    {𝒞 : Definitional.Project.OrderedPairConvention} {𝕀 : 𝒞.Interpretation ℳ}
+    {ω one firstPower secondPower prime firstExponent secondExponent : ℳ.Domain} (hω)
+    (hFirst : ℳ.IsPrimePower 𝕀 ω one firstPower prime firstExponent)
+    (hSecond : ℳ.IsPrimePower 𝕀 ω one secondPower prime secondExponent)
+    (hPowerEq : firstPower = secondPower) :
     firstExponent = secondExponent := by
   subst secondPower
-  exact ZF.ordinalExponentiation_exponent_injective hZF 𝕀 (hFirst.prime_is_prime.prime_isOrdinal hZF hω)
-    hFirst.prime_is_prime.one_is_one
-    hFirst.prime_is_prime.one_mem_prime (hFirst.exponent_isOrdinal hZF hω) (hSecond.exponent_isOrdinal hZF hω)
+  exact ZF.ordinalExponentiation_exponent_injective hZF 𝕀
+    (hFirst.prime_is_prime.prime_isOrdinal hZF hω)
+    hFirst.prime_is_prime.one_is_one hFirst.prime_is_prime.one_mem_prime
+    (hFirst.exponent_isOrdinal hZF hω) (hSecond.exponent_isOrdinal hZF hω)
     hFirst.power_spec hSecond.power_spec
 /-- 给定模型内部的固定素数幂值，指数解析存在且唯一。 -/
 theoremₛ exists_unique_exponent
     {ℳ : Structure.{u}} (hZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
+    {𝒞 : Definitional.Project.OrderedPairConvention} {𝕀 : 𝒞.Interpretation ℳ}
     {ω one power prime : ℳ.Domain} (hω) (hExists : ∃ exponent,
       ℳ.IsPrimePower 𝕀 ω one power prime exponent) :
     ∃ exponent,
@@ -136,22 +127,16 @@ theoremₛ exists_unique_exponent
         ∀ other,
           ℳ.IsPrimePower 𝕀 ω one power prime other →
             other = exponent := by
-  rcases hExists with ⟨exponent, hExponent⟩
-  refine ⟨exponent, hExponent, ?_⟩
-  intro other hOther
-  balance [Eq.symm, hExponent.exponent_eq_of_power_eq, Eq.refl]
+  obtain_dep ⟨exponent, hExponent⟩ := hExists
+  exact ⟨exponent, hExponent, fun _ hOther =>
+    hOther.exponent_eq_of_power_eq hZF hω hExponent rfl⟩
 /-- 固定素数底数后，幂值相等当且仅当指数相等。 -/
 theoremₛ power_eq_iff_exponent_eq
-    {ℳ} (hZF)
-    {𝒞}
-    {𝕀}
+    {ℳ} (hZF) {𝒞} {𝕀}
     {ω one firstPower secondPower prime firstExponent secondExponent} (hω hFirst hSecond) :
-    firstPower = secondPower ↔ firstExponent = secondExponent := by
-  constructor
-  · balance [hFirst.exponent_eq_of_power_eq hZF]
-  · intro hExponentEq
-    subst secondExponent
-    balance [hFirst.power_unique]
+    firstPower = secondPower ↔ firstExponent = secondExponent :=
+  ⟨fun h => hFirst.exponent_eq_of_power_eq hZF hω hSecond h,
+   fun h => by subst secondExponent; exact hFirst.power_unique hZF hω hSecond⟩
 end IsPrimePower
 end Structure
 end SetTheory

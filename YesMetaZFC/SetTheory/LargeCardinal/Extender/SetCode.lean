@@ -116,13 +116,11 @@ theoremₛ ep_tuple_l (hZF : M.Models ZF) {ω κ n m} (hω : M.IsOmega ω)
   obtainₛ q, hq, qs := ⟪i ∈ n ↦ j ∈ l | i = j⟫ using I
   case bound => exact fun i j hi hij => hij ▸ (ZF.ordinalAddition_mem_iff hZF I mo hl).mpr (Or.inl hi)
   have qread i j : Rd_entry_d i j q ↔ M.mem i n ∧ i = j := qs i j
-  obtainₛ r, hr, rread := ⟪i ∈ m ↦ j ∈ l | Formula.satisfies_isOrdinalAddition_iff(j, n, i)⟫ using I
-  case total => exact fun i hi => (ZF.ordinalAddition_existsUnique hZF I n (mo.mem hi)).imp fun j hj => hj.1
-  case unique =>
-    intro i hi j k hj hk
-    obtain_dep ⟨v, _, uniq⟩ := ZF.ordinalAddition_existsUnique hZF I n (mo.mem hi)
-    exact (uniq j hj).trans (uniq k hk).symm
-  case bound => exact fun i j hi hj => (ZF.ordinalAddition_mem_iff hZF I mo hl).mpr (Or.inr ⟨i, hi, hj⟩)
+  obtainₛ (point) r, hr, rread := ⟪i ∈ m ↦ j ∈ l | Formula.satisfies_isOrdinalAddition_iff(j, n, i)⟫ using I
+  case value =>
+    intro i hi
+    obtain_dep ⟨j, hj, uniq⟩ := ZF.ordinalAddition_existsUnique hZF I n (mo.mem hi)
+    exact ⟨j, (ZF.ordinalAddition_mem_iff hZF I mo hl).mpr (Or.inr ⟨i, hi, hj⟩), hj, fun k hk => (uniq k hk).symm⟩
   refine_pack ⟨l, q, r, hlω, by balance [fn0_of_function_l] , by balance [fn0_of_function_l] , fun s t hs ht => ?_⟩
   obtain_dep ⟨l', u, _, hl', hu, head, tail⟩ := ZF.fseq_join_l I hZF hω hn hm
     (fn0_function_l (ZF.modelsKP hZF) hs) (fn0_function_l (ZF.modelsKP hZF) ht)

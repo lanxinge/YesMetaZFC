@@ -138,15 +138,13 @@ theoremₛ Cr_good_club_d.points_l {ω χ α₀ X α c R}
     ((sing a).mp ha).symm ▸ oω)
   obtainₛ P, pair := ⟪O × T⟫ using I
   have row {p x : M.Domain} (hx : ∃ s, KPair_d M p o s ∧ Rd_entry_d s x f) : M.mem x X := by
-    obtain_dep ⟨s,_,sx⟩ := hx
-    exact fn.output_mem_of_pairMember sx
+    balance [fn.output_mem_of_pairMember] via [hx]
   obtainₛ F, ff, graph := ⟪p ∈ P ↦ x ∈ X | ∃ s, KPair_d(p, o, s) ∧ Rd_entry_d(s, x, f)⟫ using I
   case total =>
     intro p hp
     obtain_dep ⟨a,ao,s,st,pr⟩ := (pair p).mp hp
     have pr₀ : KPair_d M p o s := (sing a).mp ao ▸ pr
-    obtain_dep ⟨x,_,sx⟩ := fn.2.2 s st
-    exact ⟨x,⟨s,pr₀,sx⟩⟩
+    balance via [fn.2.2 s st]
   case unique =>
     intro p _ x y hx hy
     obtain_dep ⟨s,ps,sx⟩ := hx

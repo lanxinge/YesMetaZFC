@@ -143,7 +143,6 @@ theoremₛ ee_one_step_l {ω κ δ n m B U D u τ C V W w b a z}
   -- 搬运固定查询，而非仅以两个类型共享实现元组代替子类型成员关系。
   obtain_dep ⟨v, stretched, subtype⟩ := stretch.subtype_l hZF hω hX regular.isLimitOrdinal hwX hUX hDX
     prog minus.2 hA hY succ lower upper type original.tuple original.point original.constants subtype
-  exact_pack ⟨ℓ, X, K, R, L, F, B₁, U₁, D₁, v, sum, hℓ, hτℓ, hℓδ,
-    hX, source, hLδ, hκL, hℓL, hχL, loc, inaccessible, strength, hB₁, constants₁, pool₁, stretched, subtype⟩
+  exact_pack ⟨ℓ, X, K, R, L, F, B₁, U₁, D₁, v, sum, hℓ, hτℓ, hℓδ, by balance via []⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

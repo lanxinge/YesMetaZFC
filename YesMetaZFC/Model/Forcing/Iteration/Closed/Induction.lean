@@ -94,8 +94,7 @@ theoremₛ row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F 
           · exact ⟨a, (mem a).mpr ⟨ha, hαa⟩, (hβ.1.mem (hCβ a ha)).transitive α hαa x hxa⟩
           · obtain_dep ⟨y, hy, hxy⟩ := (hCof.2.2 x).mp hx
             exact ⟨y, (mem y).mpr ⟨hy, (hβ.1.mem (hCβ y hy)).transitive x hxy α hαx⟩, hxy⟩
-        · rintro ⟨y, hy, hxy⟩
-          balance [hβ.1.transitive, hC'β]
+        · balance [hβ.1.transitive, hC'β] via []
       obtainₛ j, hj := ⟪C' ↪ C⟫ using I via (fun x hx => ((mem x).mp hx).1)
       obtain_dep ⟨k, hk⟩ := hCc
       obtain_dep ⟨A, hAC, hA⟩ := ZF.cc_strict_cofinal_l I hZF hω hc' (ZF.exists_compositionInjection hZF I hj hk)
@@ -163,7 +162,7 @@ theoremₛ row_cl_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω �
         exact row_cl_comp_l hZF hαγ (h.1.links γ ξ C T D V hC hT hD hV (fun x hx => (hξγ x).mpr (Or.inl hx)))
           (prev α B R C T hαγ hB hR hC hT) (row_iteration_cl_next_l hZFC hω hRule hCl h hξγ hC hT hD hV)
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) ξ (hαξ ξ hξα)).elim
-    · exact row_cl_limit_l hZFC hω hRule h hl ih
+    · balance [row_cl_limit_l]
 
 /-- 真实可数闭名称规则的任意内部长度可数支撑迭代，全部阶段均可数闭。 -/
 theoremₛ row_iteration_closed_l ..

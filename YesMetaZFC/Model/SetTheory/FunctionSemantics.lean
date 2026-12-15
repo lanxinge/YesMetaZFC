@@ -2,7 +2,6 @@ import YesMetaZFC.SetTheory.Definitional.Project.Order
 import YesMetaZFC.Tactic.DSL.Schema
 import YesMetaZFC.SetTheory.Extension
 import YesMetaZFC.Model.SetTheory.OrderSemantics
-import YesMetaZFC.Tactic.ObtainDep
 /-!
 # 集合编码关系与函数的纸面语义
 有序对公式本身只给出编码语法。`OrderedPairConvention.Interpretation` 明确记录一个模型
@@ -186,7 +185,7 @@ theorem mem_iff_pairMember {ℳ : Structure.{u}}
   constructor
   · intro hMember
     rcases hRelation pair hMember with ⟨left, right, hCode⟩
-    exact_pack ⟨left, right, hCode, pair, hCode, hMember⟩
+    balance via []
   · rintro ⟨left, right, hCode, encoded, hEncoded, hMember⟩
     have hEq := 𝕀.unique hCode hEncoded
     simpa [hEq] using hMember

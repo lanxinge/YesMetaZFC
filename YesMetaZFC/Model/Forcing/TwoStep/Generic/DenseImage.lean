@@ -62,8 +62,7 @@ theoremₛ two_step_image_l (h D) :
   · intro ha
     obtain_dep ⟨s, p, hsp, hp, hs⟩ := (qval_mem_l O hZF hU hF).mp ha
     obtain_dep ⟨_, _, hφ'⟩ := (hfE s p).mp hsp
-    obtain_dep ⟨x, hxC, hxD, hxp⟩ := (hφ s p).mp hφ'
-    exact_pack ⟨x, p, s, hxC, hxD, hp, hxp, hs⟩
+    balance via [(hφ s p).mp hφ']
   · rintro ⟨x, p, s, hxC, hxD, hp, hxp, hs⟩
     exact (qval_mem_l O hZF hU hF).mpr ⟨s, p,
       (hfE s p).mpr ⟨((two_step_mem_l h hxp).mp hxC).1, (hU.proper p hp).1,

@@ -34,8 +34,7 @@ private theoremₛ curry_image_l (hZF : M.Models ZF) (B C H x : M.Domain)
     obtain_dep ⟨a, c, p, s, hac, _, hcp⟩ := hvc
     obtain_dep ⟨u, hau⟩ := hd a c ⟨v, hac, hvx⟩
     obtain_dep ⟨k, hk⟩ := nkpair_l M hZF B u s
-    obtain_dep ⟨w, hw⟩ := I.total k p
-    exact ⟨w, ⟨a, c, u, p, s, k, hac, hcp, hau, hk, hw⟩⟩
+    balance via [I.total k p]
   case unique =>
     intro v _ w w' hw hw'
     obtain_dep ⟨a, c, u, p, s, k, hac, hcp, hau, hk, hw⟩ := hw
@@ -54,7 +53,7 @@ private theoremₛ curry_image_l (hZF : M.Models ZF) (B C H x : M.Domain)
     obtain_dep ⟨a, c, u, p, s, k, hac, hcp, hau, hk, hv⟩ := hv
     obtain_dep ⟨a', c', _, _, hac', hc', _⟩ := hwc
     have hc : M.mem c C := (kpair_injective_l M hac hac').2.symm ▸ hc'
-    exact_pack ⟨a, c, u, p, s, k, ⟨w, hac, hwx⟩, hc, hcp, hau, hk, hv⟩
+    balance via []
   · rintro ⟨a, c, u, p, s, k, ⟨w, hac, hwx⟩, hc, hcp, hau, hk, hv⟩
     exact ⟨w, (hD w).mpr ⟨hwx, ⟨a, c, p, s, hac, hc, hcp⟩⟩,
       ⟨a, c, u, p, s, k, hac, hcp, hau, hk, hv⟩⟩
@@ -64,12 +63,7 @@ private theoremₛ curry_collect_l (hZF B C x)
     ∃ D, (∀ H, M.mem H D → Curry_graph_d M B C H) ∧
       ∀ a c, Entry_d M a c x → ∃ H t, M.mem H D ∧ Entry_d M a t H := by
   obtain_dep ⟨A, hA⟩ := entry_domain_l M hZF x
-  obtainₛ D₀, hd := ⟪∀ a ∈ A, ∃ H ∈ D₀, Curry_graph_d(B, C, H) ∧ ∃ t, Entry_d(a, t, H)⟫
-  case total =>
-    intro a ha
-    obtain_dep ⟨c, hac⟩ := (hA a).mp ha
-    obtain_dep ⟨t, H, hH, ht⟩ := h a c hac
-    exact ⟨H, ⟨hH, t, ht⟩⟩
+  obtainₛ (via [hA, h]) D₀, hd := ⟪∀ a ∈ A, ∃ H ∈ D₀, Curry_graph_d(B, C, H) ∧ ∃ t, Entry_d(a, t, H)⟫
   obtainₛ D, hD := ⟪H ∈ D₀ | Curry_graph_d(B, C, H)⟫
   refine ⟨D, fun H hH => ((hD H).mp hH).2, fun a c hac => ?_⟩
   obtain_dep ⟨H, hH, hφH⟩ := hd a ((hA a).mpr ⟨c, hac⟩)
@@ -125,8 +119,7 @@ theoremₛ two_step_curry_l (hZF) {B R z b A T W C S}
   refine ⟨t, ht, curry_name_l M hZF ?_ ht,
     fun s hs => curry_unique_l M hZF.1 (check_ind_l M hZF) B C x s t hs ht⟩
   intro c p s hc hcp
-  obtain_dep ⟨hs, hp, _⟩ := (two_step_mem_l h hcp).mp hc
-  exact ⟨hp.1, W, hs, h.closed⟩
+  balance via [(two_step_mem_l h hcp).mp hc, h.closed]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Construction
@@ -180,7 +173,7 @@ theoremₛ curry_val_entry_l (h)
     obtain_dep ⟨a, c, y, p, s, u', q', hac, hc, hcp, hp, hay, hyu, hsq, hr'⟩ :=
       (curry_val_mem_l O hZF hU h ht hv).mp hrv
     obtain ⟨rfl, rfl⟩ := kpair_injective_l E hr hr'
-    exact_pack ⟨a, c, y, p, s, hac, hc, hcp, hp, hay, hyu, hsq⟩
+    balance via []
   · rintro ⟨a, c, y, p, s, hac, hc, hcp, hp, hay, hyu, hsq⟩
     obtain_dep ⟨r, hr⟩ := (kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)).total u q
     exact ⟨r, hr, (curry_val_mem_l O hZF hU h ht hv).mpr ⟨a, c, y, p, s, u, q, hac, hc, hcp, hp, hay, hyu, hsq, hr⟩⟩
@@ -194,9 +187,8 @@ theoremₛ curry_second_name_l (h)
     exact ⟨hp.1, W, hs, h.closed⟩
   have name {y u} (hu : Curry_d M B C y u) : Name_d M B u := curry_name_l M hZF coeff hu
   obtain_dep ⟨W₀, hxW, hW⟩ := hx
-  obtainₛ D, hD := ⟪y ∈ W₀ ↦ u | curry_sat_l(B, C, y, u)⟫
-  case total => exact fun y _ => curry_exists_l M hZF B C y
-  case unique => exact fun y _ u a hu ha => curry_unique_l M hZF.1 (check_ind_l M hZF) B C y u a hu ha
+  obtainₛ (via [curry_exists_l M hZF B C, curry_unique_l M hZF.1 (check_ind_l M hZF) B C]) D, hD :=
+    ⟪y ∈ W₀ ↦ u | curry_sat_l(B, C, y, u)⟫
   let δ : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
   let ψ : BinarySchema 0 := { code := .truth }
   have hψ u p : ψ.denote δ u p := True.intro

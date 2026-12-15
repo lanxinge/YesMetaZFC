@@ -63,11 +63,7 @@ theoremₛ Td_frame_d.native_map_l {ω c d X R Y S j}
     {v}
     {w}
     (frame : Td_frame_d hX v) (points : ∀ i, Rd_entry_d (v i).val (w i).val j) : Td_frame_d hY w := by
-  let ρ := (⟨v,fun _ => v 0⟩ : Env _ 15)
-  let η := (⟨w,fun _ => w 0⟩ : Env _ 15)
-  exact (td_frame_sat_l hY η Term.bound).mp
-    ((smap_source_l I hZF hw source target map (td_frame_m Term.bound)
-      (td_frame_closed_l _ (fun _ => rfl)) ρ η points).mp ((td_frame_sat_l hX ρ Term.bound).mpr frame))
+  transferₛ from frame via map
 
 theoremₛ Td_frame_d.mem_l {ω c X R} (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
@@ -453,8 +449,7 @@ theoremₛ Td_run_d.copy_l {g : Fin 10 → M.Domain} {X K r a f H A π z Z α : 
   have start : Ic_at_d J (v 5) (v 0) A π z Z α := by
     obtain_dep ⟨t,⟨p,pair,hp⟩,cell⟩ := first
     exact ⟨t,⟨p,pair,rows p hp⟩,cell⟩
-  obtain_dep ⟨Ew,Lw,nice,operations⟩ := hist.nice_l hZF u.tree u.levels empty start
-  exact_pack ⟨J,Qw,Gw,Ew,Lw,hist,nice,start,operations⟩
+  balance via [hist.nice_l hZF u.tree u.levels empty start]
 
 /-- 实际开局的任意根工作嵌入都能复制同一原并树。 -/
 theoremₛ Td_run_d.copyable_l {g} {X K r a f H}
@@ -755,39 +750,29 @@ theoremₛ Td_choice_d.strategy_l (h)
     (ha : M.mem a A) {F} (space : Fseq_space_d I (g 0) A F) :
     ∃ σ, Fn0_d F A σ ∧ ∀ s y, Rd_entry_d s y σ ↔ M.mem s F ∧ Td_response_d hZF (g 0) X K r a s y := by
   have hw := h.initial.elim fun _ h => h.2.tree.omega
-  have total s (hs : M.mem s F) : ∃ y, Td_response_d hZF (g 0) X K r a s y := by
-    obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
-    obtain_dep ⟨H,run⟩ := h.run_l hZF zero empty ha fs.1 (fun _ _ hi => fs.output_mem_of_pairMember hi)
-    obtain_dep ⟨u,hu,nu⟩ := run.recursion.1.2.1 n hn
-    obtain_dep ⟨p,pair⟩ := (I).total u a
-    obtain_dep ⟨t,_,pt⟩ := h.function.2.1 p ((h.product p).mpr ⟨u,hu,a,ha,pair⟩)
-    obtain_dep ⟨y,_,real⟩ := h.next_real_l hZF root letters (run.rows n u nu).1 (run.rows n u nu).2 pair pt
-    exact_pack ⟨y,n,H,u,p,t,fs.2.1,run.recursion,nu,pair,pt,real⟩
-  have bound s y (answer : Td_response_d hZF (g 0) X K r a s y) : M.mem y A := by
-    obtain_dep ⟨n,H,u,p,t,_,run,nu,pair,pt,real⟩ := answer
-    have state := (h.validate_l hZF zero empty run).rows n u nu
-    obtain_dep ⟨z,hz,rz⟩ := h.next_real_l hZF root letters state.1 state.2 pair pt
-    exact ((h.step u a t p state.1 pair pt).1.real_unique_l hZF root.model rz real) ▸ hz
-  have unique s (fs : M.IsSetFunction I s) x y
-      (hx : Td_response_d hZF (g 0) X K r a s x) (hy : Td_response_d hZF (g 0) X K r a s y) : x = y := by
-    obtain_dep ⟨n,H,u,p,t,dom,run,nu,pair,pt,real⟩ := hx
-    obtain_dep ⟨n',H',u',p',t',dom',run',nu',pair',pt',real'⟩ := hy
-    have eq := dom'.eq hZF.1 dom
+  obtainₛ (point) σ, fn, values := ⟪s ∈ F ↦ y ∈ A | Td_response_d(⌜g 0⌝ₛ, X, K, r, a, s, y)⟫ using I
+  case value =>
+    intro s hs
+    obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
+    obtain_dep ⟨H, run⟩ := h.run_l hZF zero empty ha fs.1 (fun _ _ hi => fs.output_mem_of_pairMember hi)
+    obtain_dep ⟨u, hu, nu⟩ := run.recursion.1.2.1 n hn
+    obtain_dep ⟨p, pair⟩ := (I).total u a
+    obtain_dep ⟨t, _, pt⟩ := h.function.2.1 p ((h.product p).mpr ⟨u, hu, a, ha, pair⟩)
+    have state := run.rows n u nu
+    obtain_dep ⟨y, hy, real⟩ := h.next_real_l hZF root letters state.1 state.2 pair pt
+    refine ⟨y, hy, ⟨n, H, u, p, t, fs.2.1, run.recursion, nu, pair, pt, real⟩, ?_⟩
+    intro z hz
+    obtain_dep ⟨n', H', u', p', t', dom', run', nu', pair', pt', real'⟩ := hz
+    have eq := dom'.eq hZF.1 fs.2.1
     subst n'
     have fk := (fn0_function_l (ZF.modelsKP hZF) h.function).1
-    have eq := run.agree_l hZF hw fk fs run' (run.1.bound_l nu).1 (fun _ _ _ => Iff.rfl) u u' nu nu'
+    have eq := run.recursion.agree_l hZF hw fk fs.1 run' hn (fun _ _ _ => Iff.rfl) u u' nu nu'
     subst u'
     have eq := (I).unique pair' pair
     subst p'
     have eq := fk.2 p t' t pt' pt
     subst t'
-    exact (h.step u a t p ((h.validate_l hZF zero empty run).rows n u nu).1 pair pt).1.real_unique_l
-      hZF root.model real real'
-  obtainₛ σ, fn, values := ⟪s ∈ F ↦ y ∈ A | Td_response_d(⌜g 0⌝ₛ, X, K, r, a, s, y)⟫ using I
-  case unique =>
-    intro s hs x y hx hy
-    obtain_dep ⟨_,_,fs⟩ := (space s).mp hs
-    exact unique s fs.1 x y hx hy
+    exact (h.step u a t p state.1 pair pt).1.real_unique_l hZF root.model real real'
   exact ⟨σ,by balance [fn0_of_function_l] ,values⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

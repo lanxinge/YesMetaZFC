@@ -35,8 +35,7 @@ theoremₛ dense_family_bound_l {Q T z D δ P}
   obtainₛ W, sets := ⟪𝒫(Q)⟫
   obtainₛ i, fi := ⟪D ↪ W⟫ using I via (fun E hE => (sets E).mpr (fun q hq => ((family E hE).1 q hq).1))
   obtain_dep ⟨f,ff⟩ := small
-  obtain_dep ⟨g,fg⟩ := ZF.power_injection_l I hZF sets power ff
-  balance [ZF.exists_compositionInjection]
+  balance [ZF.exists_compositionInjection] via [ZF.power_injection_l I hZF sets power ff]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -292,7 +291,7 @@ theoremₛ gn_run_filter_l {ω X Q T e f u} (hw O)
       obtain_dep ⟨k,hk,ik⟩ := fu.2.1 i (fe.input_mem_of_pairMember iE)
       obtain_dep ⟨p,_,kp⟩ := ff.2.1 k hk
       exact ⟨k,p,kp,run.hits i k E p (fe.input_mem_of_pairMember iE) hk iE ik kp dense⟩)
-  exact_pack ⟨N,D,H,range,members,filter,gen,generated⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -407,7 +406,7 @@ theoremₛ Gn_tree_d.branch_exists_l {ω X Q T Z Y d h l r F A e p₀}
         ∀ o, (∀ x, ¬ M.mem x o) → Entry_d M o p₀ f := by
   obtain_dep ⟨f,u,ff,fu,run,zero⟩ := gn_run_exists_l hZF hw dc O fe hp₀
   obtain_dep ⟨p,b,fp,branch,de,hb,lf,ru⟩ := tree.of_run_l hZF (fn0_of_function_l (ZF.modelsKP hZF) fe) ff fu run
-  exact_pack ⟨p,b,f,u,fp,branch,de,hb,lf,ru,zero⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 

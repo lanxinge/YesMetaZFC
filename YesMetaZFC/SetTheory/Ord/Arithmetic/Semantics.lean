@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Syntax
 import YesMetaZFC.SetTheory.Ord.Normal
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 /-!
 # 序数算术的纸面语义
 本层把 `Arithmetic.Syntax` 中的公式定义解释为普通 Lean 谓词。算术仍保持关系式接口：
@@ -174,8 +175,8 @@ theorem satisfies_isSuccessorLengthSequenceWithLast_iff
     satisfies_isSuccessor_iff,
     satisfies_isSequenceOfLength_iff 𝕀 hExt,
     satisfies_orderedPairMem_iff 𝕀,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+  rfl
 /-- 极限长度序列并值公式与纸面语义一致。 -/
 theorem satisfies_isLimitLengthSequenceWithUnion_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
@@ -219,25 +220,26 @@ theorem denote_ordinalAdditionOperator_iff
     Formula.satisfies_isSuccessor_iff,
     Formula.satisfies_isLimitLengthSequenceWithUnion_iff
       𝕀 hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Definitional.Term.eval_newest]
+    Definitional.Term.eval_newest]
   rfl
+/-- 由共同的算子语义等价式直接推出超限递归关系的模型语义。 -/
+private theorem denote_transfiniteRecursion_step_iff
+    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
+    (env : Env ℳ 1) (op : BinarySchema 1)
+    {step : ℳ.Domain → ℳ.Domain → Prop}
+    (hStep : ∀ sequence output, op.denote env sequence output ↔ step sequence output)
+    (input output : ℳ.Domain) :
+    (transfiniteRecursion 𝒞 op).denote env input output ↔
+      ℳ.IsRecursionValue 𝕀 step input output := by
+  have hOp : op.denote env = step := funext fun s => funext fun o => propext (hStep s o)
+  rw [Formula.denote_transfiniteRecursion_iff 𝕀 hExt env op input output, hOp]
 /-- 加法类关系的 schema 解释与纸面加法关系一致。 -/
 theorem denote_ordinalAddition_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (right sum : ℳ.Domain) :
     (ordinalAddition 𝒞).denote env right sum ↔
-      ℳ.IsOrdinalAddition 𝕀 sum (env.bound 0) right := by
-  have hOperator : (ordinalAdditionOperator 𝒞).denote env =
-        ℳ.IsOrdinalAdditionStep 𝕀 (env.bound 0) := by
-    funext sequence output
-    apply propext
-    balance [denote_ordinalAdditionOperator_iff]
-  rw [ordinalAddition]
-  rw [Formula.denote_transfiniteRecursion_iff
-    𝕀 hExt env (ordinalAdditionOperator 𝒞)
-    right sum]
-  rw [hOperator]
-  rfl
+      ℳ.IsOrdinalAddition 𝕀 sum (env.bound 0) right :=
+  denote_transfiniteRecursion_step_iff 𝕀 hExt env (ordinalAdditionOperator 𝒞)
+    (denote_ordinalAdditionOperator_iff 𝕀 hExt env) right sum
 end BinarySchema
 namespace Formula
 /-- 序数加法公式与纸面递归关系一致。 -/
@@ -269,8 +271,6 @@ theorem denote_ordinalMultiplicationOperator_iff
     Formula.satisfies_isOrdinalAddition_iff 𝕀 hExt,
     Formula.satisfies_isLimitLengthSequenceWithUnion_iff
       𝕀 hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
     Definitional.Term.eval_newest]
   rfl
 /-- 乘法类关系的 schema 解释与纸面乘法关系一致。 -/
@@ -278,17 +278,9 @@ theorem denote_ordinalMultiplication_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (right product : ℳ.Domain) :
     (ordinalMultiplication 𝒞).denote env right product ↔
       ℳ.IsOrdinalMultiplication 𝕀
-        product (env.bound 0) right := by
-  have hOperator : (ordinalMultiplicationOperator 𝒞).denote env =
-        ℳ.IsOrdinalMultiplicationStep 𝕀 (env.bound 0) := by
-    funext sequence output
-    apply propext
-    balance [denote_ordinalMultiplicationOperator_iff]
-  rw [ordinalMultiplication]
-  rw [Formula.denote_transfiniteRecursion_iff
-    𝕀 hExt env (ordinalMultiplicationOperator 𝒞) right product]
-  rw [hOperator]
-  rfl
+        product (env.bound 0) right :=
+  denote_transfiniteRecursion_step_iff 𝕀 hExt env (ordinalMultiplicationOperator 𝒞)
+    (denote_ordinalMultiplicationOperator_iff 𝕀 hExt env) right product
 end BinarySchema
 namespace Formula
 /-- 序数乘法公式与纸面递归关系一致。 -/
@@ -321,8 +313,6 @@ theorem denote_ordinalExponentiationOperator_iff
       𝕀 hExt,
     Formula.satisfies_isLimitLengthSequenceWithUnion_iff
       𝕀 hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
     Definitional.Term.eval_newest]
   rfl
 /-- 幂类关系的 schema 解释与纸面幂关系一致。 -/
@@ -330,17 +320,9 @@ theorem denote_ordinalExponentiation_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (exponent power : ℳ.Domain) :
     (ordinalExponentiation 𝒞).denote env exponent power ↔
       ℳ.IsOrdinalExponentiation 𝕀
-        power (env.bound 0) exponent := by
-  have hOperator : (ordinalExponentiationOperator 𝒞).denote env =
-        ℳ.IsOrdinalExponentiationStep 𝕀 (env.bound 0) := by
-    funext sequence output
-    apply propext
-    balance [denote_ordinalExponentiationOperator_iff]
-  rw [ordinalExponentiation]
-  rw [Formula.denote_transfiniteRecursion_iff
-    𝕀 hExt env (ordinalExponentiationOperator 𝒞) exponent power]
-  rw [hOperator]
-  rfl
+        power (env.bound 0) exponent :=
+  denote_transfiniteRecursion_step_iff 𝕀 hExt env (ordinalExponentiationOperator 𝒞)
+    (denote_ordinalExponentiationOperator_iff 𝕀 hExt env) exponent power
 end BinarySchema
 namespace Formula
 /-- 序数幂公式与纸面递归关系一致。 -/
@@ -397,10 +379,9 @@ theorem satisfies_isSetCodedLinearOrder_iff
     TermVector.evalEnv_weaken,
     TermVector.evalEnv_singleton_bound,
     satisfies_extensionalEq_iff,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push,
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
     Structure.SameMembers, and_imp]
+  rfl
 /-- 序和关系公式与纸面三分支关系一致。 -/
 theorem satisfies_isLinearOrderSumRelation_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
@@ -414,8 +395,8 @@ theorem satisfies_isLinearOrderSumRelation_iff
     satisfies_forall_iff, satisfies_iff_iff,
     satisfies_orderedPairMem_iff 𝕀,
     satisfies_disj_iff, satisfies_conj_iff, satisfies_mem_iff,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+  rfl
 /-- 线性序和公式与纸面定义一致。 -/
 theorem satisfies_isLinearOrderSum_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
@@ -448,11 +429,9 @@ theorem satisfies_isRightLexicographicProductRelation_iff
     satisfies_disj_iff,
     𝕀.satisfies_code_iff,
     satisfies_extensionalEq_iff,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Term.eval_bound_four_push, Term.eval_bound_five_push,
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
     Structure.SameMembers]
+  rfl
 /-- 线性序积公式与纸面定义一致。 -/
 theorem satisfies_isLinearOrderProduct_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
@@ -468,8 +447,20 @@ theorem satisfies_isLinearOrderProduct_iff
     satisfies_isCartesianProduct_iff 𝕀,
     satisfies_isRelation_iff 𝕀,
     satisfies_isRightLexicographicProductRelation_iff 𝕀]
+derive_free_closed isOrdinalDivision
+derive_free_closed isSetCodedLinearOrder
 end Formula
 end Project
 end Definitional
+/-! ## 算术谓词规则登记 -/
+set_predicate_rule ordZeroSeq := Definitional.Project.Formula.satisfies_isZeroLengthSequence_iff
+set_predicate_rule ordSuccSeq := Definitional.Project.Formula.satisfies_isSuccessorLengthSequenceWithLast_iff
+set_predicate_rule ordLimitSeq := Definitional.Project.Formula.satisfies_isLimitLengthSequenceWithUnion_iff
+set_predicate_rule ordOne := Definitional.Project.Formula.satisfies_isOrdinalOne_iff
+set_predicate_rule ordAdd := Definitional.Project.Formula.satisfies_isOrdinalAddition_iff
+set_predicate_rule ordMul := Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff
+set_predicate_rule ordExp := Definitional.Project.Formula.satisfies_isOrdinalExponentiation_iff
+set_predicate_rule ordDiv := Definitional.Project.Formula.satisfies_isOrdinalDivision_iff
+set_predicate_rule ordLinOrd := Definitional.Project.Formula.satisfies_isSetCodedLinearOrder_iff
 end SetTheory
 end YesMetaZFC

@@ -148,7 +148,7 @@ theoremₛ cl_root_real_seed_l {ω c X R} (hw : M.IsOmega ω) (tr : M.Transitive
     (fun y => (single y).trans (or_iff_right (empty y)).symm)
   obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z B
   have sω := tc_reals_bound_l CM hw inf (fun y hy => (single y).mp hy ▸ rc_read_binary_l Z code) bω tc
-  exact_pack ⟨x,B,S,code,single,tc,sω⟩
+  balance via []
 
 /-- 实码随种子进入相对层以后，原成员模型的根码通过同一良基数字关系在层内恢复。
     层的可数性来自种子和层号；原生 ZFC 从真实成员结构运输到仓库使用的关系呈示。 -/

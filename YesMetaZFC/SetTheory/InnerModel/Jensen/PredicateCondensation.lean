@@ -128,8 +128,7 @@ theoremₛ ra_level_cover_l (Z) {A C} (hc) (closed : Rd_closed_d C)
     rw [ja_limit_l K lim hv t]
     constructor
     · intro ht
-      obtain_dep ⟨i, hi, Y, _, hy, htY⟩ := reaches ht
-      exact ⟨i, hi, Y, hy, htY⟩
+      balance via [reaches ht]
     · rintro ⟨i, hi, Y, hy, htY⟩
       obtain_dep ⟨_, W, hWC, hw⟩ := (ha i).mp hi
       exact hc W hWC t (ja_value_unique_l K hy hw ▸ htY))

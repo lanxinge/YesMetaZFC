@@ -46,8 +46,7 @@ theoremₛ rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : En
   have entry a b : Rd_entry_d a b G ↔ ∃ F, M.mem F P ∧ Rd_entry_d a b F := by
     constructor
     · rintro ⟨p, hp, hpg⟩
-      obtain_dep ⟨F, hF, hpf⟩ := (hG p).mp hpg
-      exact ⟨F, hF, p, hp, hpf⟩
+      balance via [hG]
     · rintro ⟨F, hF, p, hp, hpf⟩
       exact ⟨p, hp, (hG p).mpr ⟨F, hF, hpf⟩⟩
   have value a b (h : Rd_entry_d a b G) : Rc_value_d φ ρ a b := by

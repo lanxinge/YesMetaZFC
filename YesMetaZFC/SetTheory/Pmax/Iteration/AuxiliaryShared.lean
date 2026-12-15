@@ -135,11 +135,7 @@ theoremₛ il_aux_shared_l (kp : M.Models KP) (kn : N.Models KP) (sep : Sep_sche
     obtain ⟨y,hy,rfl⟩ := (kf d x).mp hx
     exact (kf (e ω) _).mpr ⟨y,h y hy,rfl⟩
   have image {d r a b : E.Domain} (h : Wc_iso_d d r a b) : Wc_iso_d (k d) (k r) (k a) (k b) := by
-    let ρ : Env E 4 := ⟨fun i => [d,r,a,b].get i,fun _ => a⟩
-    let φ := wc_iso_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
-    exact (wc_iso_sat_l (ext_extensional_l T G) (image_env_l k ρ) ..).mp
-      ((delta0_image_l k ki kf (wc_iso_delta_l ..) ρ (φ := φ)).mp
-        ((wc_iso_sat_l (ext_extensional_l Q U) ρ ..).mpr h))
+    transferₛ from h via k using [(ext_extensional_l Q U), (ext_extensional_l T G)]
   obtain_dep ⟨L,_,words,_,_⟩ := wfc_order_l kp (X := ω) power hw
   have wordsE := image_fseq_weak_l kp (ext_extensional_l Q U) wf e ei ef hw words
   have wordsF := image_fseq_weak_l kp (ext_extensional_l T G) wf (k ∘ e) (ki.comp ei) full hw words

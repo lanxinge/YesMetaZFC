@@ -17,21 +17,15 @@ include ei ef
 
 theoremₛ oc_square_image_l (hM : M.Models KP) (hN : N.Models KP) {ω X η F} :
     Oc_square_d ω X η F ↔ Oc_square_d (e ω) (e X) (e η) (e F) := by
-  let ρ : Env M 4 := ⟨fun i => [ω,X,η,F].get i,fun _ => ω⟩
-  exact (oc_square_sat_l hM ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-    ((delta0_image_l e ei ef (oc_square_delta_l ..) ρ).trans (oc_square_sat_l hN _ _ _ _ _))
+  transferₛ via e
 
 theoremₛ bc_binary_image_l (hM : Extensional M) (hN : Extensional N) {ω b} :
     Bc_binary_d ω b ↔ Bc_binary_d (e ω) (e b) := by
-  let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => b),fun _ => ω⟩
-  exact (bc_binary_sat_l hM ρ (.bound 0) (.bound 1)).symm.trans
-    ((delta0_image_l e ei ef (bc_binary_delta_l ..) ρ).trans (bc_binary_sat_l hN _ _ _))
+  transferₛ via e
 
 theoremₛ bc_graph_image_l (hM : Extensional M) (hN : Extensional N) {ω X F b r} :
     Bc_graph_d ω X F b r ↔ Bc_graph_d (e ω) (e X) (e F) (e b) (e r) := by
-  let ρ : Env M 5 := ⟨fun i => [ω,X,F,b,r].get i,fun _ => ω⟩
-  exact (bc_graph_sat_l hM ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
-    ((delta0_image_l e ei ef (bc_graph_delta_l ..) ρ).trans (bc_graph_sat_l hN _ _ _ _ _ _))
+  transferₛ via e
 
 /-- 不要求全初等性或相同实数集；规范编号由实际方块证书识别。 -/
 theoremₛ bc_read_image_l (hM : M.Models ZF) (hN : N.Models ZF) {ω b r}

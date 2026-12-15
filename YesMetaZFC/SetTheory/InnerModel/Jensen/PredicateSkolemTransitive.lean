@@ -68,10 +68,7 @@ theoremₛ Ra_sw_run_d.minimal_l {ω A C L T H}
       iff_of_false (fun hx => ((full a x).mp hx).elim fun y hy => ha y hy.1) (hz x))
     exact eq ▸ up (zero a ha)
   have succ {i j : M.Domain} (hij : N.SuccessorOf (e j) (e i)) : M.SuccessorOf j i := by
-    let ρ : Env M 2 := (⟨fun _ => j, fun _ => j⟩ : Env M 1).push i
-    exact (KP.succ0_sat_l k.1 ρ (.bound 1) .newest).mp
-      ((delta0_image_l e ei full (KP.succ0_delta_l (.bound 1) .newest) ρ).mpr
-        ((KP.succ0_sat_l l.1 (image_env_l e ρ) (.bound 1) .newest).mpr hij))
+    transferₛ from hij via e
   refine_balance [un'.subset_of_step_l J W, KP.kp_function_from_to_image_l]
   intro i j X Y hij hi hj hXB x hx
   obtain_dep ⟨i₀, X₀, hi₀, rfl, rfl⟩ := down hi

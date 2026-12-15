@@ -123,8 +123,7 @@ theoremₛ bl_thinning_l (Z : M.Models ZFC) {ω P C R} (hω) (hP : M.IsPowerSetO
   refine ⟨S, B, hB, ?_, ?_, ?_⟩
   · intro n hn
     obtain ⟨s, hs, hns⟩ := hB.2.2 n hn
-    obtain ⟨i, _, J, hc, _⟩ := (stage s).mp hs
-    exact ⟨i, J, s, hns, hc⟩
+    balance via [(stage s).mp hs]
   · rintro n i J ⟨s, hns, hs⟩
     obtain ⟨i', hi, J', hs', hJ, hJi, hlt, F, hiF, h⟩ := (stage s).mp (hB.output_mem_of_pairMember hns)
     obtain ⟨rfl, rfl⟩ := I.injective hs hs'
@@ -159,8 +158,7 @@ theoremₛ bl_decompose_l (Z : M.Models ZFC) .. (hω hP hC)
     obtain ⟨F, _, hiF⟩ := hC.2.2 i (inv n i J h).1
     obtainₛ U, r := ⟪x ∈ F | ∀ j ∈ J, bl_point_sat_l(C, j, x)⟫ using I
     obtainₛ D, hD := ⟪z ∈ F | z ∉ U⟫
-    obtain ⟨t, ht⟩ := I.total U D
-    exact ⟨t, ⟨U, D, i, J, F, ht, h, hiF, r, hD⟩⟩
+    balance via [I.total U D]
   case unique =>
     intro n _ u v h g
     obtain ⟨U, D, i, J, F, hu, ⟨s, hns, hs⟩, hiF, hU, hD⟩ := h

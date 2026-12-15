@@ -36,8 +36,7 @@ theoremₛ domain_sat_m .. (η b c i) :
   rfl
 
 theoremₛ bound_m {b c i a : num_l ℳ} (h : graph_l b c i a) : lt_l a (modulus_l c i) := by
-  obtain ⟨q, h⟩ := h
-  exact h.2
+  balance via [h]
 
 theoremₛ total_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) (b c i : num_l ℳ) :
     ∃ a, graph_l b c i a := by

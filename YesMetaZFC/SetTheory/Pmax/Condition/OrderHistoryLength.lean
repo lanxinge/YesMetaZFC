@@ -18,10 +18,7 @@ private theoremₛ co_condition_ordinal_l {ω Ω z p} (P : Co_pmax_condition_d Z
     (x : (smdl_structure_l I (R := P.R) P.src.1.2.1).Domain) :
     (smdl_structure_l I (R := P.R) P.src.1.2.1).IsOrdinal x ↔ M.IsOrdinal x.val := by
   let L := smdl_structure_l I (R := P.R) P.src.1.2.1
-  let ρ : Env L 1 := ⟨fun _ => x,fun _ => x⟩
-  exact (KP.ord0_sat_l P.kpD ρ .newest).symm.trans
-    ((smem_delta_image_l I P.src P.transitive (KP.ord0_delta_l _) ρ).trans
-      (KP.ord0_sat_l K₀ (image_env_l Subtype.val ρ) .newest))
+  transferₛ via P.src
 
 /-- 实际遗传可数证书给出上方传递行内的根载体计数图。 -/
 theoremₛ co_hc_root_count_l {ω Ω z p d D R}

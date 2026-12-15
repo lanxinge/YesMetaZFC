@@ -146,7 +146,7 @@ theoremₛ row_amalgam_l (hZF : M.Models ZF) {δ F H e ω α B R β D V p q}
               (fun t hqt => hmα (hdis m s t hps hqt)))
             (fun i s t hq hp => hdis i t s hp hq)
             ⟨b, a, hb, ha, r, ⟨hra.1, hra.2.1, hrb⟩, hra.2.2⟩
-          exact ⟨t, ⟨htq.1, htq.2.1, htp⟩, htq.2.2⟩
+          balance via [htq]
         · exact join hp hq
             (lower (fun i s hi => (hT i).mpr (Or.inl ((hP i).mpr ⟨s, hi⟩)))
               (fun s hs => hpm ⟨s, hs⟩)) hdis hcmp

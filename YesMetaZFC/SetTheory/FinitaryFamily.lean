@@ -32,35 +32,28 @@ theoremₛ fc_family_l (hZF : M.Models ZF) {ω H S T D O} (hω : M.IsOmega ω)
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, Formula.satisfies_orderedPairMem_iff I]
     rfl
-  obtainₛ L, hL, hl := ⟪x ∈ E ↦ y ∈ H | hφ(x, y)⟫ using I
-  case total =>
+  obtainₛ (point) L, hL, hl := ⟪x ∈ E ↦ y ∈ H | hφ(x, y)⟫ using I
+  case value =>
     intro x hx
     obtain_dep ⟨l, hlW, s, hs, hxl⟩ := (hE x).mp hx
     obtain_dep ⟨K, hKO, t, ht, hli⟩ := (hW l).mp hlW
     obtain ⟨p, hp⟩ := I.total t s
     obtain_dep ⟨y, _, hpy⟩ := (ho K hKO).2.2 p ((hD p).mpr ⟨t, ht, s, hs, hp⟩)
-    exact ⟨y, ⟨l, s, K, t, p, hxl, hli, hp, hpy⟩⟩
-  case unique =>
-    intro x hx y z hy hz
-    obtain_dep ⟨l, s, K, t, p, hxl, hli, hp, hpy⟩ := hy
-    obtain_dep ⟨l', s', K', t', p', hxl', hli', hp', hpz⟩ := hz
-    obtain ⟨rfl, rfl⟩ := I.injective hxl hxl'
-    obtain ⟨rfl, rfl⟩ := I.injective hli hli'
-    have hep := I.unique hp hp'
-    subst p'
-    obtain_dep ⟨l', hl', s', _, hx'⟩ := (hE x).mp hx
-    obtain ⟨rfl, rfl⟩ := I.injective hxl hx'
-    obtain_dep ⟨K', hK', t', _, hl''⟩ := (hW l).mp hl'
-    obtain ⟨rfl, rfl⟩ := I.injective hli hl''
-    exact (ho K hK').1.2 p y z hpy hpz
-  case bound =>
-    intro x y hx hy
-    obtain_dep ⟨l, s, K, t, p, hxl, hli, _, hp⟩ := hy
-    obtain_dep ⟨l', hl', s', _, hx'⟩ := (hE x).mp hx
-    obtain ⟨rfl, rfl⟩ := I.injective hxl hx'
-    obtain_dep ⟨K', hK', t', _, hl''⟩ := (hW l).mp hl'
-    obtain ⟨rfl, rfl⟩ := I.injective hli hl''
-    exact (ho K hK').output_mem_of_pairMember hp
+    refine ⟨y, ?_, ⟨l, s, K, t, p, hxl, hli, hp, hpy⟩, ?_⟩
+    · obtain_dep ⟨K', hK', t', _, hl''⟩ := (hW l).mp hlW
+      obtain ⟨rfl, rfl⟩ := I.injective hli hl''
+      exact (ho K hK').output_mem_of_pairMember hpy
+    · intro z hz
+      obtain_dep ⟨l', s', K', t', p', hxl', hli', hp', hpz⟩ := hz
+      obtain ⟨rfl, rfl⟩ := I.injective hxl hxl'
+      obtain ⟨rfl, rfl⟩ := I.injective hli hli'
+      have hep := I.unique hp hp'
+      subst p'
+      obtain_dep ⟨l', hl', s', _, hx'⟩ := (hE x).mp hx
+      obtain ⟨rfl, rfl⟩ := I.injective hxl hx'
+      obtain_dep ⟨K', hK', t', _, hl''⟩ := (hW l).mp hl'
+      obtain ⟨rfl, rfl⟩ := I.injective hli hl''
+      exact (ho K hK').1.2 p y z hpy hpz
   refine_pack ⟨W, E, L, hW, hE, hL, hCount, fun N => ⟨?_, ?_⟩⟩
   · intro hc K hKO x hx
     obtain_dep ⟨n, s, t, p, hn, hsN, ht, hp, hpx⟩ := hx

@@ -96,10 +96,7 @@ theoremₛ kh_counted_image_l {N : Structure.{v}} (ext : Extensional N) (ext' : 
     (ef : ∀ a y, M.mem y (e a) ↔ ∃ b, N.mem b a ∧ e b = y) {D ω p : N.Domain} :
     Kh_counted_in_d D ω p ↔ Kh_counted_in_d (e D) (e ω) (e p) := by
   have cover (T h : N.Domain) : Kc_cover_d ω T h p ↔ Kc_cover_d (e ω) (e T) (e h) (e p) := by
-    let ρ : Env N 4 := ⟨fun i => [ω,T,h,p].get i,fun _ => ω⟩
-    exact (kc_cover_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-      ((delta0_image_l e ei ef (kc_cover_delta_l ..) ρ).trans
-        (kc_cover_sat_l ext' (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)))
+    transferₛ via e
   constructor
   · rintro ⟨T,TD,h,hD,c⟩
     exact ⟨e T,(ef D _).mpr ⟨T,TD,rfl⟩,e h,(ef D _).mpr ⟨h,hD,rfl⟩,(cover T h).mp c⟩
@@ -136,7 +133,6 @@ theoremₛ kh_small_counted_l {ω X a R Y e U j D₀ D₁ x}
   · rintro ⟨T,tD,h,hD,c⟩
     exact ⟨T,trY D₁ dY T tD,h,trY D₁ dY h hD,c⟩
   · rintro ⟨T,tY,h,hY,c⟩
-    obtain_dep ⟨tD,hD⟩ := target T tY h hY x (trY T tY x c.2.1) c
-    exact ⟨T,tD,h,hD,c⟩
+    balance via [target T tY h hY x (trY T tY x c.2.1) c]
 
 end YesMetaZFC.SetTheory.Pmax

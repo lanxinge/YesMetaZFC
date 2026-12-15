@@ -122,7 +122,7 @@ theoremₛ co_history_terminal_ns_l {ω Ω α T Q G z c₀ X₀ R₀ κ₀ J₀ 
     obtain_dep ⟨i,iΩ,f,A,if',AB⟩ := limits Ω d Y W Ωα lim Ωd endRow.1 B BY
     obtain_dep ⟨c,X,R,ic,_,src⟩ := stage i (inside i iΩ)
     have AX := (diag.elementary i Ω f c X R d Y W if' ic Ωd src.1 endRow.1).1.1.input_mem_of_pairMember AB
-    exact_pack ⟨i,c,X,R,A,f,iΩ,ic,src,AX,if',AB⟩
+    balance via []
   refine_pack ⟨d,Y,W,r,J,C,Ωd,yt,endRow,zr,kΩ,jJ,club,?_⟩
   intro B
   constructor

@@ -33,8 +33,7 @@ theoremₛ Dj_history_d.stop_l (Z : M.Models ZF) {D X U α L Q G K V β l q g a 
   · have old : Dj_at_d q a u i a₀ X₀ U₀ c R :=
       ⟨((pref.2.2.2.2.1.2 i a₀).mp st.1).2, ((pref.2.2.2.2.2.2 i U₀).mp st.2.1).2,
         ((pref.2.2.1.2 i c).mp st.2.2.1).2, st.2.2.2⟩
-    obtain_dep ⟨_, _, next⟩ := long.successor i α a₀ X₀ U₀ c R b Y W d S si old tip
-    balance [dj_succ_disjoint_l]
+    balance [dj_succ_disjoint_l] via [long.successor i α a₀ X₀ U₀ c R b Y W d S si old tip]
   · obtain_dep ⟨l', q', g', a', u', P, p, next, _⟩ := long.limit α b Y W d S lim tip
     obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := pref.unique_l k p
     balance [dj_limit_disjoint_l]

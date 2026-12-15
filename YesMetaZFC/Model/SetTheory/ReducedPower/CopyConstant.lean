@@ -48,8 +48,7 @@ theoremₛ Rc_copy_d.constant_l {ω c a X R Y S π D E d e t u x x' g g'}
     balance [Iff.mp, graph, constant, (ft.bound_l hsv).1]
   have next := rf_constant_image_l hZF hω mx my map ext hd hx hff values
   intro s hs
-  obtain_dep ⟨v, hv, hsv⟩ := fu.2.1 s hs
-  balance [Iff.mpr, graph', next, domain]
+  balance [Iff.mpr, graph', next, domain] via [fu.2.1 s hs]
 
 theoremₛ rs_constant_image_l {ω c d X R Y S π D D' x x' f f'}
     (hω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)

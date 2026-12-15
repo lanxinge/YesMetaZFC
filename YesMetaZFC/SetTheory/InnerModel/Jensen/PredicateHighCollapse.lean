@@ -96,8 +96,7 @@ private theoremₛ witness_l : ∀ a, M.mem a X → Ra_witness_d B X R a := by
   obtain_dep ⟨p, pair⟩ := I.total x y
   have pb := cl .opair x y x xb' yb xb' p (rd_opair_value_l Z.1 pair)
   obtain_dep ⟨G, gb, add⟩ := rd_insert_closed_l k cl fb pb
-  obtain ⟨gg, xy⟩ := wc_adjoin_l (ZF.separates_l Z) wf k graph xx step pair add
-  exact ⟨G, gb, gg, y, xy⟩
+  balance via [wc_adjoin_l (ZF.separates_l Z) wf k graph xx step pair add]
 
 theoremₛ collapse_l {T F} (fn : Fn0_d X T F) (graph : Wc_graph_d X R F)
     (onto : ∀ y, M.mem y T → ∃ x, Rd_entry_d x y F) : M.mem T B ∧ M.mem F B := by

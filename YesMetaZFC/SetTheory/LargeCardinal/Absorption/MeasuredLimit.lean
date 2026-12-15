@@ -17,19 +17,16 @@ private theoremₛ ab_rank_image_unique_l {ω c X R d U S e Y W b V T η τ B}
     (same : ∀ y, (∃ x, Rd_entry_d x y η) ↔ ∃ x, M.mem x B ∧ Rd_entry_d x y τ) :
     B = X ∧ M.IsRestrictionOf I η τ X := by
   let kp := ZF.modelsKP Z
-  obtainₛ f, hf, fs := ⟪x ∈ B ↦ y ∈ X | ∃ z, Rd_entry_d(x, z, τ) ∧ Rd_entry_d(y, z, η)⟫ using I
-  case total =>
+  letₛ (point) f := ⟪x ∈ B ↦ y ∈ X | ∃ z, Rd_entry_d(x, z, τ) ∧ Rd_entry_d(y, z, η)⟫ using I with hf, fs
+  case value =>
     intro x hx
     obtain_dep ⟨z,_,xz⟩ := high.1.1.2.2 x (bU x hx)
     obtain_dep ⟨y,yz⟩ := (same z).mpr ⟨x,hx,xz⟩
-    exact ⟨y,⟨z,xz,yz⟩⟩
-  case unique =>
-    intro x _ y y' hy hy'
-    obtain_dep ⟨z,xz,yz⟩ := hy
+    refine ⟨y, low.1.1.input_mem_of_pairMember yz, ⟨z,xz,yz⟩, ?_⟩
+    intro y' hy'
     obtain_dep ⟨z',xz',yz'⟩ := hy'
     exact low.1.2 y y' z yz
       ((high.1.1.1.2 x z z' xz xz').symm ▸ yz')
-  case bound => exact fun x y _ hy => hy.elim fun _ h => low.1.1.input_mem_of_pairMember h.2
   have read x y (xy : Rd_entry_d x y f) := ((fs x y).mp xy).2
   have inj x y z (xz : Rd_entry_d x z f) (yz : Rd_entry_d y z f) : x = y := by
     obtain_dep ⟨a,xa,za⟩ := read x z xz
@@ -41,11 +38,11 @@ private theoremₛ ab_rank_image_unique_l {ω c X R d U S e Y W b V T η τ B}
     exact ⟨x,hx,(fs x y).mpr ⟨hx,⟨v,xv,yv⟩⟩⟩
   obtain_dep ⟨R₀,_,mB⟩ := wf_membership_l Z B
   have ef : Wc_iso_d B R₀ X f :=
-    ⟨xt,fn0_of_function_l kp hf,onto,fun x _ y _ z _ => inj x y z,fun x hx y hy z hz w hw xz yw => by
+    ⟨xt,fn0_of_function_l kp hf,onto,fun x _ y _ z _ => inj x y z,fun x hx y hy z hz w' hw' xz yw => by
       obtain_dep ⟨a,xa,za⟩ := read x z xz
-      obtain_dep ⟨b,yb,wb⟩ := read y w yw
+      obtain_dep ⟨b,yb,wb⟩ := read y w' yw
       exact (mB x y).trans ((and_iff_right hx).trans ((and_iff_right hy).trans
-        ((high.member_l I Z ‹M.IsOmega ω› mu my xa yb).trans (low.member_l I Z ‹M.IsOmega ω› mx mv za wb).symm)))⟩
+        ((high.member_l I Z hw mu my xa yb).trans (low.member_l I Z hw mx mv za wb).symm)))⟩
   obtain_dep ⟨g,gg,gs⟩ := fn0_identity_l kp B
   have eg : Wc_iso_d B R₀ B g := ⟨bt,gg,fun x hx => ⟨x,hx,(gs x x).mpr ⟨hx,rfl⟩⟩,
     fun x _ y _ z _ xz yz => ((gs x z).mp xz).2.trans ((gs y z).mp yz).2.symm,
@@ -113,7 +110,7 @@ theoremₛ ab_paired_limit_l
     it_embedding_limit_l Z hw tree₀ branch ho bb₀ src₀ my maps₀
   have ut := hS.transitive
   obtain_dep ⟨l,ol⟩ := (hc.domain o).mp ho
-  have el := hc.elementary o l b₀ U₀ S₀ ol bb₀ m₀.1
+  have el := fillₛ hc.elementary .. ol bb₀ m₀.1
   obtain_dep ⟨K₁,kU,kl⟩ := el.1.1.2.2 k.val k.property
   obtain_dep ⟨U₁,uU,ul⟩ := el.1.1.2.2 u.val u.property
   have root := highLaw o π₀ l rootBack ol
@@ -129,7 +126,7 @@ theoremₛ ab_paired_limit_l
       have eq := lc.function.2 i s₁ s is₁ is
       subst s₁
       obtain_dep ⟨v,iv⟩ := (hc.domain i).mp hi
-      have ev := hc.elementary i v b U₁ S₁ iv aq mU.1
+      have ev := fillₛ hc.elementary .. iv aq mU.1
       have zf := (lowLaw.2 z y).mpr ⟨x,zx,xy⟩
       obtain_dep ⟨z',zz,zg⟩ := (move.2 z y).mp zf
       obtain_dep ⟨u,zu,uy⟩ := ((highLaw i g v ig iv).2 z' y).mp zg
@@ -146,8 +143,7 @@ theoremₛ ab_paired_limit_l
       have zA := ((maps₀.elementary i g b U₁ S₁ ig aq mU.1).member_l I Z hw mU my zg av).mpr vy
       obtain_dep ⟨a,_,az⟩ := bij.2 z zA
       have af := (move.2 a y).mpr ⟨z,az,zg⟩
-      obtain_dep ⟨x,_,xy⟩ := (lowLaw.2 a y).mp af
-      exact ⟨x,xy⟩
+      balance via [lowLaw.2]
   obtain_dep ⟨eq,cut⟩ := ab_rank_image_unique_l Z hw mx mu mv my xt (rank.transitive_l ut hD)
     (ut D hD) low high same
   subst D
@@ -158,6 +154,6 @@ theoremₛ ab_paired_limit_l
   obtain_dep ⟨U',uU',Uμ⟩ := (root.2 _ _).mp uu
   have ak : Rd_entry_d K₁ κ τ := el.1.1.1.2 _ _ _ kK kl ▸ Kκ
   have au : Rd_entry_d U₁ μ τ := el.1.1.1.2 _ _ _ uU' ul ▸ Uμ
-  exact_pack ⟨d,U,S,τ,mu,ut,hD,high,cut,dv,l,el,root,k₁,u₁,ak,au,rank,nm⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

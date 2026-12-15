@@ -71,7 +71,7 @@ theoremₛ ka_branch_prefix_l {ω P Q s t n f g x}
   have qc : KPair_d M q a c := eq ▸ qc
   obtain_dep ⟨u,hu,hb⟩ := (kpair_union_l M pb b).mpr (.inr rfl)
   obtain_dep ⟨v,hv,hc⟩ := (kpair_union_l M qc c).mpr (.inr rfl)
-  exact_pack ⟨p,hp,q,hq,a,ha,u,hu,b,hb,v,hv,c,hc,ip,iq,pb,qc⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_PairedTree
@@ -167,8 +167,7 @@ private theoremₛ ka_paired_branch_l {ω P Q F G T U D A Γ}
     exact ⟨q',hq',(edges q q').mpr ⟨hq,hq',e⟩⟩)
   obtainₛ X, xprod := ⟪T × U⟫ using I
   have into b (hb : M.mem b B) : M.mem b X := by
-    obtain_dep ⟨s,st,t,tu,_,_,pair,_⟩ := (nodes b).mp ((member b).mp hb).1
-    exact (xprod b).mpr ⟨s,st,t,tu,pair⟩
+    balance via [(nodes b).mp ((member b).mp hb).1, xprod]
   have hx := fn0_function_l kp ((fn0_of_function_l kp fh).retarget_l (fun i b ib => into b (fh.output_mem_of_pairMember ib)))
   obtain_dep ⟨d,ld⟩ := tp_left_l I Z xprod
   obtain_dep ⟨J,fJ,hJ⟩ := ZF.fseq_compose_l I Z ld.1 hx
@@ -247,8 +246,7 @@ theoremₛ ka_paired_rank_l ..
       apply Classical.byContradiction
       intro stop
       exact bad ⟨p,pa,fun q qa qp => stop ⟨q,qa,((edges q p).mp qp).2.2⟩⟩
-    obtain_dep ⟨x,pos,neg⟩ := ka_paired_branch_l Z hw dc pair space space' tree tree' nodes sub ne next
-    balance [no]
+    balance [no] via [ka_paired_branch_l Z hw dc pair space space' tree tree' nodes sub ne next]
   obtain_dep ⟨α,H,oα,fn,onto,rank⟩ := wr_exists_l I Z good
   exact_pack ⟨D,α,H,nodes,oα,fn,onto,fun p q a b pa qb e =>
     ((rank.2.2 p a pa).2 b).mpr ⟨q,b,fn.input_mem_of_pairMember qb,

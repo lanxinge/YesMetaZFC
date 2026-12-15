@@ -157,15 +157,11 @@ theoremₛ Fs_read_d.pull_read_l (hZF) ..
 theoremₛ rt_ei_l (hKP : M.Models KP) .. (hZ : M.TransitiveSet Z)
     (nz) (ω L a : (rt_model_l Z nz).Domain) :
     Ei_d ω L a ↔ Ei_d ω.val L.val a.val := by
-  let ρ : Env (rt_model_l Z nz) 3 := ⟨Fin.cases a (Fin.cases L (fun _ => ω)), fun _ => ω⟩
-  exact (ei_sat_l (rt_model_ext_l hKP.1 hZ nz) ρ (.bound 2) (.bound 1) .newest).symm.trans
-    ((rt_model_delta_l hZ nz (ei_delta_l ..) ρ).trans (ei_sat_l hKP.1 ..))
+  transferₛ via hZ
 
 theoremₛ rt_ei_map_l (hKP) .. (hZ nz) (ω L a b q : (rt_model_l Z nz).Domain) :
     Ei_map_d ω L a b q ↔ Ei_map_d ω.val L.val a.val b.val q.val := by
-  let ρ : Env (rt_model_l Z nz) 5 := ⟨Fin.cases q (Fin.cases b (Fin.cases a (Fin.cases L (fun _ => ω)))), fun _ => ω⟩
-  exact (ei_map_sat_l (rt_model_ext_l hKP.1 hZ nz) ρ (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
-    ((rt_model_delta_l hZ nz (ei_map_delta_l ..) ρ).trans (ei_map_sat_l hKP.1 ..))
+  transferₛ via hZ
 
 theoremₛ Fs_read_d.arrow_read_l (hZF) ..
     (source nz)

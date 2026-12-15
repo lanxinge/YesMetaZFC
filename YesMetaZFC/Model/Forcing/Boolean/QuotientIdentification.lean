@@ -34,26 +34,20 @@ theoremₛ Qcp_d.step_map_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
     have xs := (name.2 s q).mpr ⟨hq.1,x,a,h.projection.input_mem_of_pairMember xa,nz,check,xa,qa⟩
     exact (two_step_mem_l step out).mpr ⟨(supp_entry_l M step.closed step.root xs).1,hq,
       (name.force_l hZF h.small hb h.projection regular xa check (below hq)).mpr ⟨nz,qa⟩⟩
-  obtainₛ K, fn, graph := ⟪v ∈ C ↦ t ∈ D | ∃ q x s, KPair_d(v, q, x) ∧ Check_d(b, x, s) ∧ KPair_d(t, q, s)⟫ using I
-  case total =>
+  obtainₛ (point) K, fn, graph := ⟪v ∈ C ↦ t ∈ D | ∃ q x s, KPair_d(v, q, x) ∧ Check_d(b, x, s) ∧ KPair_d(t, q, s)⟫ using I
+  case value =>
     intro v hv
     obtain_dep ⟨q,x,pair⟩ := k.graph v hv
     obtain_dep ⟨s,check,_,_⟩ := zf_check_l M hZF hb x
     obtain_dep ⟨t,out⟩ := (I).total q s
-    exact ⟨t,⟨q,x,s,pair,check,out⟩⟩
-  case unique =>
-    intro v _ t t' ht ht'
-    obtain_dep ⟨q,x,s,pair,check,out⟩ := ht
+    refine ⟨t, mapped hv pair check out, ⟨q,x,s,pair,check,out⟩, ?_⟩
+    intro t' ht'
     obtain_dep ⟨q',x',s',pair',check',out'⟩ := ht'
     obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M pair pair'
     subst q' x'
     have eq := check_unique_l M hZF.1 (check_ind_l M hZF) b x s s' check check'
     subst s'
-    balance [kpair_unique_l, hZF.1]
-  case bound =>
-    intro v t hv ht
-    obtain_dep ⟨q,x,s,pair,check,out⟩ := ht
-    balance [mapped]
+    exact kpair_unique_l M hZF.1 out out'
   have domain v t (vt : Entry_d M v t K) : (M.mem v C ∧ v ≠ C) ∧ M.mem t D ∧ t ≠ D :=
     ⟨⟨fn.input_mem_of_pairMember vt,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ fn.input_mem_of_pairMember vt)⟩,
       fn.output_mem_of_pairMember vt,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) D (eq ▸ fn.output_mem_of_pairMember vt)⟩

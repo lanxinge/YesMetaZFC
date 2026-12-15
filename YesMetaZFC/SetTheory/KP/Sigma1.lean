@@ -3,7 +3,6 @@ import YesMetaZFC.SetTheory.Separation
 import YesMetaZFC.SetTheory.SetConstruction
 import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy.Substitution
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # KP 中的 Σ₁ 收集与 Δ₁ 分离
 
@@ -177,7 +176,7 @@ theorem s1_image_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X 
     obtain_dep ⟨z, hz, w, hwB, hw⟩ := hB x hx
     have heq := hu x hx y z hy ((φ.sat_l ρ x z).mpr ⟨w, hw⟩)
     subst z
-    exact_pack ⟨hz, x, hx, w, hwB, hw⟩
+    balance via []
 
 theorem d0_image_l (hKP : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (X : M.Domain)
     (ht : ∀ x, M.mem x X → ∃ y, φ.toBinarySchema.denote ρ x y)

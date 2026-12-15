@@ -75,7 +75,7 @@ theoremₛ uniform_l (xb : M.mem X B) (small)
     (total x hx).imp fun y hy => ⟨hy.1, (sat x y).mpr hy.2⟩)
   obtain_dep ⟨f, fb, fn, read⟩ := ja_uniform_l Z h.limit.1 h.level xb tb φ ρ par (fun x hx =>
     (cover x hx).imp fun y hy => ⟨hy.1, (sat x y).mp hy.2⟩)
-  exact ⟨f, T, fb, tb, fn, read⟩
+  balance via []
 
 end Ra_high_d
 

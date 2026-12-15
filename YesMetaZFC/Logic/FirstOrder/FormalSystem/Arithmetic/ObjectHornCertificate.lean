@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornDerives
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Infinity
-import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 递归规则证书到普通 Hilbert 推导
@@ -29,7 +28,38 @@ theoremₛ ClosedRows.flatten {rules} (rows : List (List Nat))
   obtain_dep ⟨part, hPart, hRoot⟩ := List.mem_flatten.mp hRoot
   obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows part hPart root hRoot
   exact_pack ⟨rule, hRule, values, hBound, hHead, hGuards,
-    fun premise hPremise => List.mem_flatten.mpr ⟨part, hPart, by balance [hPremises]⟩⟩
+    fun premise hPremise => List.mem_flatten.mpr ⟨part, hPart, hPremises premise hPremise⟩⟩
+
+/-- 汇合各前提的有限闭合证书，保持每一行满足的局部性质。 -/
+theorem ClosedRows.of_rule {rules : List Rule} (P : Nat → Prop) (rule : Rule) (hRule : rule ∈ rules)
+    (values : Fin rule.arity → Nat)
+    (hBound : ∀ i, values i ≤ rule.head.eval values)
+    (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
+    (hHead : P (rule.head.eval values))
+    (hPremises : ∀ p ∈ rule.premises, ∃ rows, p.eval values ∈ rows ∧
+      ClosedRows rules rows ∧ ∀ x ∈ rows, P x) :
+    ∃ rows, rule.head.eval values ∈ rows ∧ ClosedRows rules rows ∧ ∀ x ∈ rows, P x := by
+  -- 逐项取证，不需要从任意族中选出一列见证。
+  have gather (ps : List (Expr rule.arity))
+      (h : ∀ p ∈ ps, ∃ rows, p.eval values ∈ rows ∧ ClosedRows rules rows ∧ ∀ x ∈ rows, P x) :
+      ∃ rows, ClosedRows rules rows ∧ (∀ x ∈ rows, P x) ∧ ∀ p ∈ ps, p.eval values ∈ rows := by
+    induction ps with
+    | nil => exact ⟨List.nil, (fun _ h => nomatch h), (fun _ h => nomatch h), (fun _ h => nomatch h)⟩
+    | cons p ps ih =>
+      obtain ⟨xs, hp, hx, px⟩ := h p List.mem_cons_self
+      obtain ⟨ys, hy, py, hm⟩ := ih (fun x hx => h x (List.mem_cons_of_mem p hx))
+      refine ⟨xs ++ ys, ?_, List.forall_mem_append.mpr ⟨px, py⟩, List.forall_mem_cons.mpr
+        ⟨List.mem_append_left _ hp, fun x hx => List.mem_append_right _ (hm x hx)⟩⟩
+      simpa using ClosedRows.flatten (rules := rules) [xs, ys] (by simp [hx, hy])
+  obtain ⟨rows, hc, hp, hm⟩ := gather rule.premises hPremises
+  refine ⟨rule.head.eval values :: rows, List.mem_cons_self, ?_, List.forall_mem_cons.mpr ⟨hHead, hp⟩⟩
+  intro root hRoot
+  cases hRoot with
+  | head => exact ⟨rule, hRule, values, hBound, rfl, hGuards,
+      fun p h => List.mem_cons_of_mem _ (hm p h)⟩
+  | tail _ h =>
+    obtain ⟨r, hr, v, hb, he, hg, hs⟩ := hc root h
+    exact ⟨r, hr, v, hb, he, hg, fun p h => List.mem_cons_of_mem _ (hs p h)⟩
 
 theoremₛ Acceptance.of_rule {rules} (rule : Rule) (hRule : rule ∈ rules)
     (values : Fin rule.arity → Nat)
@@ -37,57 +67,11 @@ theoremₛ Acceptance.of_rule {rules} (rule : Rule) (hRule : rule ∈ rules)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
     (hPremises : ∀ premise, premise ∈ rule.premises → Acceptance rules (premise.eval values)) :
     Acceptance rules (rule.head.eval values) := by
-  have splitAppend : ∀ (left right : List Nat) {root : Nat},
-      root ∈ left ++ right → root ∈ left ∨ root ∈ right := by
-    intro left right root
-    induction left with
-    | nil => exact fun h => Or.inr h
-    | cons head tail ih =>
-        intro h
-        cases h with
-        | head => exact Or.inl (List.Mem.head _)
-        | tail _ h =>
-            cases ih h with
-            | inl h => exact Or.inl (List.Mem.tail _ h)
-            | inr h => exact Or.inr h
-  have gather : ∀ premises : List (Expr rule.arity),
-      (∀ premise, premise ∈ premises → Acceptance rules (premise.eval values)) →
-      ∃ rows, ClosedRows rules rows ∧ ∀ premise, premise ∈ premises → premise.eval values ∈ rows := by
-    intro premises
-    induction premises with
-    | nil =>
-      intro _
-      refine ⟨(List.nil : List Nat), ?_, ?_⟩
-      · intro _ h
-        cases h
-      · intro _ h
-        cases h
-    | cons premise premises ih =>
-      intro h
-      obtain_dep ⟨head, hHead, hClosedHead⟩ := h premise List.mem_cons_self
-      obtain_dep ⟨tail, hClosedTail, hTail⟩ := ih (fun p hp => h p (List.mem_cons_of_mem _ hp))
-      refine ⟨head ++ tail, ?_, ?_⟩
-      · intro root hRoot
-        rcases splitAppend head tail hRoot with hRoot | hRoot
-        · obtain_dep ⟨r, hr, env, hb, he, hg, hp⟩ := hClosedHead root hRoot
-          exact_pack ⟨r, hr, env, hb, he, hg, fun p h => List.mem_append_left _ (hp p h)⟩
-        · obtain_dep ⟨r, hr, env, hb, he, hg, hp⟩ := hClosedTail root hRoot
-          exact_pack ⟨r, hr, env, hb, he, hg, fun p h => List.mem_append_right _ (hp p h)⟩
-      · intro p hp
-        cases hp with
-        | head => balance [List.mem_append_left]
-        | tail _ hp => exact List.mem_append_right _ (hTail p hp)
-  obtain_dep ⟨rows, hClosed, hMember⟩ := gather rule.premises hPremises
-  refine ⟨rule.head.eval values :: rows, List.mem_cons_self, ?_⟩
-  intro root hRoot
-  cases hRoot with
-  | head =>
-      exact_pack ⟨rule, hRule, values, hBound, rfl, hGuards,
-        fun premise hPremise => List.mem_cons_of_mem _ (hMember premise hPremise)⟩
-  | tail _ hRoot =>
-      obtain_dep ⟨other, hOther, env, hBound, hHead, hGuards, hPremises⟩ := hClosed root hRoot
-      exact_pack ⟨other, hOther, env, hBound, hHead, hGuards,
-        fun premise hPremise => List.mem_cons_of_mem _ (hPremises premise hPremise)⟩
+  obtain ⟨rows, hm, hc, _⟩ := ClosedRows.of_rule (fun _ => True) rule hRule values hBound hGuards
+    trivial (fun p h => by
+      obtain ⟨xs, hx, hs⟩ := hPremises p h
+      exact ⟨xs, hx, hs, fun _ _ => trivial⟩)
+  exact ⟨rows, hm, hc⟩
 
 inductive Rejection (rules : List Rule) : Nat → Prop where
   | intro (root : Nat) (children : Nat → Prop)
@@ -106,6 +90,17 @@ theoremₛ Rejection.of_rule {rules} (root : Nat)
     Rejection rules root :=
   .intro root (Rejection rules) reject (fun _ h => h)
 
+/-- 闭合行集的任一成员都能在同一个有限集合上重放其产生规则。 -/
+theorem ClosedRows.step_derives {T : SetTheory} (C : CertificateCore T)
+    (S : FiniteSequenceGraphSupport T) {rules : List Rule} {rows : List Nat}
+    (hRows : ClosedRows rules rows) {n : Nat} (hn : n ∈ rows) :
+    Derives T [] (step rules (numₘ(n)) (ObjectFiniteSet.term (rows.map (fun x => numₘ(x) : Nat → Code)))) := by
+  obtain ⟨r, hr, v, hb, he, hg, hp⟩ := hRows n hn
+  rw [step_apply]
+  apply anyOf_intro (List.mem_map.mpr ⟨r, hr, rfl⟩)
+  apply r.positive C S.contains_successor n _ v hb he hg
+  exact fun p h => ObjectFiniteSet.member_intro S (List.mem_map.mpr ⟨p.eval v, hp p h, rfl⟩)
+
 theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
@@ -119,13 +114,7 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
     balance [FirstOrder.Derives.theory_weaken hInfinity, infinity_finite_numeral_mem_omega]
   · intro row hRow
     obtain ⟨number, hNumber, rfl⟩ := List.mem_map.mp hRow
-    obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows number hNumber
-    rw [step_apply]
-    apply anyOf_intro (List.mem_map.mpr ⟨rule, hRule, rfl⟩)
-    refine_balance [rule.positive C S.contains_successor]
-    intro premise hPremise
-    exact ObjectFiniteSet.member_intro S (List.mem_map.mpr
-      ⟨premise.eval values, hPremises premise hPremise, rfl⟩)
+    exact hRows.step_derives C S hNumber
 
 /-- 拒绝证书在任意上下文、任意对象轨迹处排除根行。 -/
 theoremₛ Rejection.not_member .. (C) (A : ArithmeticSupport T)
@@ -144,12 +133,8 @@ theoremₛ Rejection.not_member .. (C) (A : ArithmeticSupport T)
       intro values hBound hHead hGuards
       obtain_dep ⟨premise, hPremise, hChild⟩ := reject rule hRule values hBound hHead hGuards
       exact ⟨premise, hPremise, ih _ hChild⟩
-    apply FirstOrder.Derives.neg_intro
-    exact FirstOrder.Derives.neg_elim
-      (ObjectTrace.closed_elim (step rules) trace (numₘ(root))
-        (FirstOrder.Derives.context_weaken_cons hClosed)
-        (FirstOrder.Derives.assumption List.mem_cons_self))
-      (FirstOrder.Derives.context_weaken_cons hStepNeg)
+    exact .neg_intro (.neg_elim (ObjectTrace.closed_elim (step rules) trace (numₘ(root))
+      hClosed.context_weaken_cons (.assumption List.mem_cons_self)) hStepNeg.context_weaken_cons)
 
 theoremₛ negative .. (C A) (rejection) :
     Derives T [] (¬ₘ condition rules (numₘ(root) : Code)) :=

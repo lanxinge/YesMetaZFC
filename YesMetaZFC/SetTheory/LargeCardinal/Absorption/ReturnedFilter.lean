@@ -11,6 +11,7 @@ import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
+section
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -111,18 +112,21 @@ theoremₛ Ab_frame_d.filter_data_l {ω cY Y} {v}
       ⟨mem.mp (sub a ha),mem.mp (sub b hb),((stage.order a₀ b₀).mp ((entry a₀ b₀ T).mpr ab)).2.2⟩)
   exact ⟨r,hr,order r p hr hp rp,order r q hr hq rq⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 原已接受条件在任意后来行都有返回像的加强
 
 后继用真实末坐标延长条件；返回三角形把新的加强与原条件比较。
 归纳中的存在量词仅涉及原记录、原滤子和原返回图，故适用于内部任意轮数。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Model.Forcing.Internal
-universe u
+section
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+
+private set_predicate Ab_advance_row_d / ab_advance_row_m (F b E U j) in M using hZF.1 :=
+  ⟪∀ r H σ, rd_entry0_sat_l(j, r, F) → rt_coord_sat_l[(25 : Nat), (11 : Fin 26)] (r, H) →
+    rt_coord_sat_l[(25 : Nat), (3 : Fin 26)] (r, σ) → (esp_eq(b, j) ∨ b ∈ j) →
+      ∃ p z, p ∈ H ∧ rd_entry0_sat_l(p, z, σ) ∧ rd_entry0_sat_l(z, E, U)⟫
 
 /-- 原生成元属于同一返回条件域；只消费真实行帧和返回条目。 -/
 theoremₛ Ab_run_d.returned_condition_l {P ω cY Y S F C U i r p q : M.Domain}
@@ -145,27 +149,19 @@ theoremₛ Ab_run_d.advance_l {c P R : M.Domain} (model : Smem_d I c P R) (trans
       ∃ p z, M.mem p (v 11) ∧ Rd_entry_d p z (v 3) ∧ Rd_entry_d z E U.val := by
   have EC := run.returned_condition_l hZF hΩ ctx start tuple₀ hq returned
   let ρ : Env M 4 := ⟨fun k => [F,b,E,U.val].get k,fun _ => F⟩
-  let φ : UnarySchema 4 := { code := closedₛ set[5] ⟪∀ r H σ,
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 0 : Term 5)⌝ₛ,r,⌜(.bound 1 : Term 5)⌝ₛ) →
-    ⌜(rt_coord_m (11 : Fin 26))⌝ₚ(r,H) → ⌜(rt_coord_m (3 : Fin 26))⌝ₚ(r,σ) →
-    (⌜(.bound 2 : Term 5)⌝ₛ = ⌜(.bound 0 : Term 5)⌝ₛ ∨ ⌜(.bound 2 : Term 5)⌝ₛ ∈ ⌜(.bound 0 : Term 5)⌝ₛ) →
-      ∃ p z, p ∈ H ∧ ⌜rd_entry0_m⌝ₚ(p,z,σ) ∧ ⌜rd_entry0_m⌝ₚ(z,⌜(.bound 3 : Term 5)⌝ₛ,⌜(.bound 4 : Term 5)⌝ₛ)⟫ }
+  let φ : UnarySchema 4 := { code := closedₛ (ab_advance_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest) }
   have read j : φ.denote ρ j ↔ ∀ r H σ, Rd_entry_d j r F → Rt_coord_d (11 : Fin 26) r H →
       Rt_coord_d (3 : Fin 26) r σ → (b = j ∨ M.mem b j) →
-        ∃ p z, M.mem p H ∧ Rd_entry_d p z σ ∧ Rd_entry_d z E U.val := by
-    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-      Formula.satisfies_mem_iff,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
-      Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Definitional.Term.eval_weaken]
-    rfl
+        ∃ p z, M.mem p H ∧ Rd_entry_d p z σ ∧ Rd_entry_d z E U.val :=
+    readₛ ab_advance_row_sat_l hZF ..
   have all j : φ.denote ρ j := ZF.mem_ind_l M hZF I φ ρ (by
     intro j ih
     apply (read j).mpr
     intro r H σ jr cH cσ above
     obtain_dep ⟨v,vr,code,ret,_⟩ := run.columns_l hZF.1 model trans jr
     have frame := (run.queues j r v jr vr).frame
-    have coord {k : Fin 26} {x : M.Domain} (cx : Rt_coord_d k r x) : v k = x := by
-      obtain_dep ⟨w,wr,eq⟩ := cx
-      balance [Eq.trans, congrFun, rt_tuple_inj_l]
+    have coord {k : Fin 26} {x : M.Domain} (cx : Rt_coord_d k r x) : v k = x :=
+      (congrFun (rt_tuple_inj_l vr cx.choose_spec.1) k).trans cx.choose_spec.2
     have eH := coord cH
     have eσ := coord cσ
     have result : ∃ p z, M.mem p (v 11) ∧ Rd_entry_d p z (v 3) ∧ Rd_entry_d z E U.val := by
@@ -201,17 +197,14 @@ theoremₛ Ab_run_d.advance_l {c P R : M.Domain} (model : Smem_d I c P R) (trans
     obtain_dep ⟨p,z,hp,pz,zE⟩ := result
     exact ⟨p,z,eH ▸ hp,eσ ▸ pz,zE⟩) j
   exact fun j r v jr vr above => (read j).mp (all j) r (v 11) (v 3) jr ⟨v,vr,rfl⟩ ⟨v,vr,rfl⟩ above
-
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 原前缀滤子的返回像生成同一个实际滤子
 
 生成元是原运行各行已接受条件的原返回像。任意两个生成元在同一较晚行
 取得共同加强；分离其向上闭包给出真实集合，且共同加强仍可取为原生成元。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Model.Forcing.Internal
-universe u
+section
 variable {M : Structure.{u}}
 
 set_predicate Ab_gen_d / ab_gen_m (F q) in M :=
@@ -248,7 +241,7 @@ theoremₛ Ab_run_d.filter_l {ω cY Y S C U : (smdl_structure_l I (R := R) model
     ⟨i,r,v 11,v 3,p,ir,⟨v,vr,rfl⟩,⟨v,vr,rfl⟩,hp,pz⟩
   have bound q (hq : Ab_gen_d F q) : M.mem q C.val := by
     obtain_dep ⟨i,r,v,p,ir,vr,hp,pz⟩ := hq.read_l
-    balance [run.returned_condition_l]
+    exact run.returned_condition_l hZF hΩ ctx ir vr hp pz
   have inhabited : ∃ p, Ab_gen_d F p := by
     obtain_dep ⟨o,_,ho⟩ := hΩ.1.1
     obtain_dep ⟨r,_,ir⟩ := run.function.2.1 o ho
@@ -279,11 +272,11 @@ theoremₛ Ab_run_d.filter_l {ω cY Y S C U : (smdl_structure_l I (R := R) model
         (run.returned_condition_l hZF hΩ ctx js ws ha' ap')
         (run.returned_condition_l hZF hΩ ctx ir vr ha ap) za below,zb⟩
     rcases (hΩ.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i (run.function.bound_l ir).1 j (run.function.bound_l js).1 with same | lt | gt
-    · balance [later, (Or.inl (hZF.1.eq_of_same_members i j same))]
-    · balance [later, (Or.inr lt)]
-    · obtain_dep ⟨z,hz,zq,zp⟩ := later js ir ws vr hb bq ha ap (Or.inr gt)
-      exact ⟨z,hz,zp,zq⟩
-  obtainₛ H, members := ⟪q ∈ C.val | ∃ p, Ab_gen_d(F, p) ∧ rd_entry0_sat_l(p, q, ⌜U.val⌝ₛ)⟫
+    · exact later ir js vr ws ha ap hb bq (Or.inl (hZF.1.eq_of_same_members i j same))
+    · exact later ir js vr ws ha ap hb bq (Or.inr lt)
+    · obtain_dep ⟨z, gen, zq, zp⟩ := later js ir ws vr hb bq ha ap (Or.inr gt)
+      exact ⟨z, gen, zp, zq⟩
+  letₛ H := ⟪q ∈ C.val | ∃ p, Ab_gen_d(F, p) ∧ rd_entry0_sat_l(p, q, ⌜U.val⌝ₛ)⟫ with members
   have contained p (hp : Ab_gen_d F p) : M.mem p H := (members p).mpr ⟨bound p hp,p,hp,ctx.order.refl p (bound p hp)⟩
   refine_pack ⟨H,members,inhabited.elim (fun p hp => ⟨p,hp,contained p hp⟩),?_,?_,?_⟩
   · intro p hp
@@ -298,5 +291,6 @@ theoremₛ Ab_run_d.filter_l {ω cY Y S C U : (smdl_structure_l I (R := R) model
     obtain_dep ⟨z,hz,za,zb⟩ := common a b ha hb
     exact ⟨z,hz,contained z hz,ctx.order.trans z a p (bound z hz) (bound a ha) pc za ap,
       ctx.order.trans z b q (bound z hz) (bound b hb) qc zb bq⟩
+end
 
 end YesMetaZFC.SetTheory.LargeCardinal

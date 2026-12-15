@@ -79,7 +79,6 @@ theoremₛ dj_bad_bound_l {γ} (gk : M.mem γ κ) (Q h U : M.Domain) :
     (ZF.exists_inclusionInjection Z I fun _ p => p) fg
   refine ⟨δ, dk, fun r i ri ig ex => ?_⟩
   obtain_dep ⟨v, vd, iv⟩ := bound.2.2 i ig
-  obtain_dep ⟨x, xp, row, no, xv⟩ := (read i v).mp (choose i v iv) r (inj.1.input_mem_of_pairMember ri) ri ex
-  exact ⟨x, v, xp, row, no, xv, vd⟩
+  balance via [(read i v).mp (choose i v iv) r (inj.1.input_mem_of_pairMember ri) ri ex]
 
 end YesMetaZFC.SetTheory.InnerModel

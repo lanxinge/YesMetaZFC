@@ -106,7 +106,9 @@ noncomputable abbrev rule26 : Shape where
   queries := [grammar true (.literal 0) (.var 0) (.var 1)]
 
 noncomputable def shapes : List Shape :=
-  [rule0, rule1, rule2, rule3, rule4, rule5, rule6, rule7, rule8, rule9, rule10, rule11, rule12, rule13, rule14, rule15, rule16, rule17, rule18, rule19, rule20, rule21, rule22, rule23, rule24, rule25, rule26]
+  [rule0, rule1, rule2, rule3, rule4, rule5, rule6, rule7, rule8, rule9,
+    rule10, rule11, rule12, rule13, rule14, rule15, rule16, rule17, rule18, rule19,
+    rule20, rule21, rule22, rule23, rule24, rule25, rule26]
 
 set_option maxHeartbeats 1000000 in
 /-- 每个见证都出现在公理码或结论码里，因此由根行给出统一有限界。 -/
@@ -149,16 +151,13 @@ theoremₛ localTest_checked {T} (C : CertificateCore T) (S : FiniteSequenceGrap
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ) :
     (localTest C S hSuccessor hPower hInfinity).checked = checked := by
+  have test (k : Bool) :
+      (if k then ObjectSyntaxTransform.localTest C S hPower hInfinity else
+        ObjectHorn.localTest C S hPower hInfinity ObjectFormulaSyntax.rules
+          ObjectFormulaSyntax.rank ObjectFormulaSyntax.descending).checked = queryChecked k := by
+    cases k <;> rfl
   funext root
   simp only [localTest, ObjectLocalDecision.localTest, ObjectLocalDecision.checked, List.any_map,
-    Function.comp_def, ObjectLocalDecision.Rule.checked, Shape.compile, List.all_map]
-  apply List.any_congr rfl
-  intro shape
-  apply List.any_congr rfl
-  intro values
-  congr 1
-  apply List.all_congr rfl
-  intro query
-  cases query.1 <;> rfl
+    Function.comp_def, ObjectLocalDecision.Rule.checked, Shape.compile, List.all_map, test, checked]
 
 end YesMetaZFC.Automation.ObjectLogicalAxiom

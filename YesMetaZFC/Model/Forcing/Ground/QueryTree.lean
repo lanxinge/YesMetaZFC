@@ -201,19 +201,11 @@ include inj full
 
 theoremₛ image_nr_base_l {X Q T ω b τ p} :
     Nr_base_d X Q T ω b τ p ↔ Nr_base_d (j X) (j Q) (j T) (j ω) (j b) (j τ) (j p) := by
-  let ρ : Env M 7 := ⟨fun i => [X,Q,T,ω,b,τ,p].get i,fun _ => X⟩
-  let φ : Formula 1 7 := nr_base_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-  have tr : Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l j ρ) φ := by
-    balance [delta0_image_l, nr_base_delta_l]
-  balance [tr.trans, nr_base_sat_l, image_env_l]
+  transferₛ via j
 
 theoremₛ image_nr_edge_l {X Q T b τ i y p} :
     Nr_edge_d X Q T b τ i y p ↔ Nr_edge_d (j X) (j Q) (j T) (j b) (j τ) (j i) (j y) (j p) := by
-  let ρ : Env M 8 := ⟨fun k => [X,Q,T,b,τ,i,y,p].get k,fun _ => X⟩
-  let φ : Formula 1 8 := nr_edge_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
-  have tr : Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l j ρ) φ := by
-    balance [delta0_image_l, nr_edge_delta_l]
-  balance [tr.trans, nr_edge_sat_l, image_env_l]
+  transferₛ via j
 
 theoremₛ image_nr_at_l (hM : M.Models KP) (hN : Extensional N) {ω X Q T n e f x u v w} :
     Nr_at_d ω X Q T n e f x u v w ↔ Nr_at_d (j ω) (j X) (j Q) (j T) (j n) (j e) (j f) (j x) (j u) (j v) (j w) := by
@@ -351,10 +343,7 @@ include inj full
 
 theoremₛ image_qs_check_l {φ} (hc : φ.FreeClosed) {X Q T σ ω a b τ p} :
     Qs_check_d φ X Q T σ ω a b τ p ↔ Qs_check_d φ (j X) (j Q) (j T) (j σ) (j ω) (j a) (j b) (j τ) (j p) := by
-  let ρ : Env M 9 := ⟨fun i => [X,Q,T,σ,ω,a,b,τ,p].get i,fun _ => X⟩
-  let ψ : Formula 1 9 := qs_check_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
-  have tr : Formula.satisfies ρ ψ ↔ Formula.satisfies (image_env_l j ρ) ψ := by balance [delta0_image_l, qs_check_delta_l]
-  balance [tr.trans, qs_check_sat_l, image_env_l]
+  transferₛ via j reading qs_check_sat_l
 
 theoremₛ image_qs_at_l (hM : M.Models KP) (hN : Extensional N) .. (hc) 
     {X Q T σ ω a n e f v w} :

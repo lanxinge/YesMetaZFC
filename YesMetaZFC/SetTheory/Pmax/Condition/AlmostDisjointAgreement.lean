@@ -17,12 +17,7 @@ theoremₛ co_ad_norm_smap_l (Z : M.Models ZF) {ω c d X Y R S j} (hw : M.IsOmeg
     (rows : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j) :
     Co_ad_norm_d (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) ↔
       Co_ad_norm_d (η.bound 0) (η.bound 1) (η.bound 2) (η.bound 3) (η.bound 4) := by
-  let φ := co_ad_norm_m (.bound (0 : Fin 5)) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-  have hc : φ.FreeClosed := by balance [co_ad_norm_m_freeClosed, Eq.refl]
-  have l := map.native_models_l Z hw src dst k
-  exact (co_ad_norm_sat_l k ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
-    ((smap_source_l (kp_pair_l (ZF.modelsKP Z)) Z hw src dst map φ hc ρ η rows).trans
-      (co_ad_norm_sat_l l η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)))
+  transferₛ via map reading co_ad_norm_sat_l
 
 /-- 在同一共同背景中比较两份原图。种子、初始分块和每一项的递归值都由同一判据确定。 -/
 theoremₛ co_ad_norm_unique_l (Z) (wf : WellFounded M.mem) {ω κ a x G J}

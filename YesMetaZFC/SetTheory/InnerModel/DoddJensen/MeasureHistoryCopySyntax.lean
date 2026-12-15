@@ -40,8 +40,7 @@ theoremₛ dj_copy_check_iff_l (Z : M.Models ZF)
     exact (((ra_cut_iff_l.mp (eq ▸ model.1)) x).trans (and_iff_right hx')).symm
   have trans {i d Y B S} (id' : Rd_entry_d i d Q) (sy : Spred_d I d Y B S) : M.TransitiveSet Y := by
     obtain_dep ⟨_,_,_,_,st,_⟩ := t.measured_l id' sy.1
-    obtain_dep ⟨_,_,hy⟩ := st.level
-    balance [ja_value_trans_l]
+    balance [ja_value_trans_l] via [st.level]
   refine ⟨fun ⟨fn,dom,st,sq,ct⟩ => ⟨fn,dom,?_,sq,ct⟩,fun h => ⟨h.function,h.domain,?_,h.square,h.critical⟩⟩
   · intro i f c X A R d Y B S ij ic id' sx sy
     exact ((ra_fin_map_iff_l k).mp (st i f c X A R d Y B S ij ic id' sx sy)).s0_l Z (level ic sx) (trans id' sy) sx sy

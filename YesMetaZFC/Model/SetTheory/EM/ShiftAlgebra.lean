@@ -40,7 +40,7 @@ theoremₛ flip_l (r : Fs_good_d k κ H R) : Good (fun x y => Rd_entry_d y x R) 
   obtainₛ B, _rb, read := ⟪x,y ∈ X | rd_entry0_sat_l(y,x,R)⟫ using I
   apply sys.form_l Z c read
   intro i j f g x y u v ic jc s fg xu yv
-  exact hold i ic j jc f g s fg y x v u yv xu
+  balance [hold]
 
 theoremₛ neg_l .. (r) : Good (fun x y => ¬ Rd_entry_d x y R) := by
   obtain_dep ⟨C, c, hold⟩ := r

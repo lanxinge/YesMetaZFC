@@ -123,10 +123,7 @@ theoremₛ co_local_ranks_image_l {N : Structure.{v}} (e : M.Domain → N.Domain
     (onto : Function.Surjective e) (rel : ∀ a b, M.mem a b ↔ N.mem (e a) (e b))
     (em : Extensional M) (en : Extensional N) (h : Co_local_ranks_d (M := M)) :
     Co_local_ranks_d (M := N) := by
-  obtain ⟨a⟩ := M.nonempty
-  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => a⟩
-  exact (co_local_ranks_sat_l en (image_env_l e ρ)).mp
-    ((formula_image_l e onto rel co_local_ranks_m ρ).mp ((co_local_ranks_sat_l em ρ).mpr h))
+  transferₛ from h via e
 
 private noncomputable def co_terminal_pair_m : Formula 1 3 :=
   rd_entry0_m (.bound 0) (.bound 1) (.bound 2)
@@ -183,13 +180,7 @@ theoremₛ co_terminal_cone_wf_l {ω Ω z c κ J T Q G H d X R Y S P O}
   have e := cone.elementary z j c X R zj hist.first src.1
   let kB := e.native_models_l Z hw src.1 cone.model kx
   have nativeRanks : Co_local_ranks_d (M := B) := by
-    obtain_dep ⟨a,ha⟩ := src.1.2.1
-    obtain_dep ⟨b,hb⟩ := cone.model.2.1
-    let ρ : Env A₀ 0 := ⟨Fin.elim0,fun _ => ⟨a,ha⟩⟩
-    let η : Env B 0 := ⟨Fin.elim0,fun _ => ⟨b,hb⟩⟩
-    exact (co_local_ranks_sat_l kB.1 η).mp
-      ((smap_source_l I Z hw src.1 cone.model e co_local_ranks_m co_local_ranks_m_freeClosed ρ η
-        (fun i => i.elim0)).mp ((co_local_ranks_sat_l kx.1 ρ).mpr ranks))
+    transferₛ from ranks via e using [cone.model]
   have ownOrd (a : B.Domain) (oa : B.IsOrdinal a) : M.mem a.val O :=
     (ord a.val).mpr ⟨a.property,by balance [co_terminal_ordinal_read_l]⟩
   intro A ay ne

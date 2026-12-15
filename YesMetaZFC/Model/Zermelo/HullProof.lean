@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.Zermelo.Hull
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 在闭包范围内重放原 Hilbert 推导
 自由变量的实际成员证书随原推导传递；一般化、代入和加强均使用原核的构造子。

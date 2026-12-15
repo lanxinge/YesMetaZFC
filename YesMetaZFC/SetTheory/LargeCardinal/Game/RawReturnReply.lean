@@ -192,6 +192,6 @@ theoremₛ Tg_image_at_d.return_reply_l
   intro a i TT QQ GG EE r o tree succ owner parent origin
   obtain_dep ⟨a',TT',QQ',GG',EE',next,extension,node,edge,move,rootEdge,_⟩ :=
     extend a i TT QQ GG EE r o tree succ owner parent origin
-  exact_pack ⟨a',TT',QQ',GG',EE',next,extension,node,edge,move,rootEdge⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

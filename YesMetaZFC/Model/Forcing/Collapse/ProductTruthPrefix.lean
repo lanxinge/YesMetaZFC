@@ -33,7 +33,7 @@ theoremₛ rp_name_image_l .. (name) :
   let ρ : Env M 4 := ⟨fun i => [ω,A,P,r].get i,fun _ => r⟩
   let φ := rp_name_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
   exact (rp_name_sat_l hN (image_env_l e ρ) _ _ _ _).mp
-    ((elem φ (by simp -implicitDefEqProofs [φ]) ρ).mp ((rp_name_sat_l hM ρ _ _ _ _).mpr name))
+    ((elem φ (rp_name_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ).mp ((rp_name_sat_l hM ρ _ _ _ _).mpr name))
 
 theoremₛ Rp_name_d.prefix_transfer_l {ω A P R r n C S W}
     (name) (hw : M.IsOmega ω)
@@ -107,20 +107,24 @@ theoremₛ Rp_name_d.real_transfer_l (hM : M.Models ZF) (hN : N.Models ZF) (hV :
     have va : v = a s := Gval_d.unique_l O hM g ⟨p,t,gp,ct,vv⟩ (ground s)
     obtain_dep ⟨u,vu⟩ := name_value_l (R := e R) (z := e P) (U := H) ((em_name_l hM.1 hN.1 e elem).mp fullName)
     exact_pack ⟨t,u,nt,va ▸ vv,vu,base (e s) u ⟨e p,e t,accepted p hp gp,(em_check_l hM.1 hN.1 e elem).mp ct,vu⟩⟩
+  have tr3 {t₁ t₂ : M.Domain} (nt₁ : Name_d M C t₁) (nt₂ : Name_d M C t₂)
+      {d₁ d₂ : D.Domain} (vd₁ : Qval_d M P R P G t₁ d₁) (vd₂ : Qval_d M P R P G t₂ d₂)
+      {e₁ e₂ : E.Domain} (ve₁ : Qval_d N (e P) (e R) (e P) H (e t₁) e₁)
+      (ve₂ : Qval_d N (e P) (e R) (e P) H (e t₂) e₂)
+      (φ : Formula 1 3) (hc : φ.FreeClosed)
+      (sat : Formula.satisfies (⟨fun i => [d₁, d₂, y].get i, fun _ => y⟩ : Env D 3) φ) :
+      Formula.satisfies (⟨fun i => [e₁, e₂, z].get i, fun _ => z⟩ : Env E 3) φ :=
+    name.prefix_transfer_l hM hN e elem hw fa product stage hn g h accepted φ hc
+      ⟨fun i => [t₁, t₂, τ].get i, fun _ => t₁⟩
+      (Fin.cases (Or.inr nt₁) (Fin.cases (Or.inr nt₂) (Fin.cases (Or.inr nt) (fun i => Fin.elim0 i))))
+      ⟨fun i => [d₁, d₂, y].get i, fun _ => y⟩ ⟨fun i => [e₁, e₂, z].get i, fun _ => z⟩
+      (Fin.cases vd₁ (Fin.cases vd₂ (Fin.cases vy (fun i => Fin.elim0 i))))
+      (Fin.cases ve₁ (Fin.cases ve₂ (Fin.cases vz (fun i => Fin.elim0 i)))) sat
   obtain_dep ⟨t,u,ntw,vt,vu,fu⟩ := check ω
-  let ρ : Env M 3 := ⟨fun i => [t,t,τ].get i,fun _ => t⟩
-  let η : Env D 3 := ⟨fun i => [a ω,a ω,y].get i,fun _ => y⟩
-  let η' : Env E 3 := ⟨fun i => [u,u,z].get i,fun _ => z⟩
-  let φ := fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
-  have moved := name.prefix_transfer_l hM hN e elem hw fa product stage hn g h accepted φ
-    (by simp -implicitDefEqProofs [φ]) ρ
-    (Fin.cases (Or.inr ntw) (Fin.cases (Or.inr ntw) (Fin.cases (Or.inr nt) (fun i => Fin.elim0 i)))) η η'
-    (Fin.cases vt (Fin.cases vt (Fin.cases vy (fun i => Fin.elim0 i))))
-    (Fin.cases vu (Fin.cases vu (Fin.cases vz (fun i => Fin.elim0 i)))) ((fn0_sat_l hD.1 η _ _ _).mpr fy)
+  have moved := tr3 ntw ntw vt vt vu vu (fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2))
+    (fn0_m_freeClosed _ _ _ rfl rfl rfl) ((fn0_sat_l hD.1 _ _ _ _).mpr fy)
   have fz : Fn0_d (k ω) (k ω) (f z) := by
-    have out := (fn0_sat_l hV.1 (image_env_l f η') (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l f fi ff (fn0_delta_l _ _ _) η').mp moved)
-    change Fn0_d (f u) (f u) (f z) at out
+    have out : Fn0_d (f u) (f u) (f z) := by transferₛ from moved via f using [hV.1]
     simpa only [fu,fixedω] using out
   have edge {i j : V.Domain} (ij : Entry_d V i j x) : Entry_d V i j (f z) := by
     obtain_dep ⟨s,t,es,et,old⟩ := (read i j).mp ij
@@ -128,17 +132,10 @@ theoremₛ Rp_name_d.real_transfer_l (hM : M.Models ZF) (hN : N.Models ZF) (hV :
     have ht : M.mem t ω := (image_member_l k ki kf).mp (et.symm ▸ (fx.bound_l ij).2)
     obtain_dep ⟨σ,b,ns,vs,vs',fb⟩ := check s
     obtain_dep ⟨τ',c,ns',vt,vt',fc⟩ := check t
-    let ρ : Env M 3 := ⟨fun i => [σ,τ',τ].get i,fun _ => τ⟩
-    let η : Env D 3 := ⟨fun i => [a s,a t,y].get i,fun _ => y⟩
-    let η' : Env E 3 := ⟨fun i => [b,c,z].get i,fun _ => z⟩
-    let φ := entry_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
-    have tr := name.prefix_transfer_l hM hN e elem hw fa product stage hn g h accepted φ
-      (by simp -implicitDefEqProofs [φ]) ρ
-      (Fin.cases (Or.inr ns) (Fin.cases (Or.inr ns') (Fin.cases (Or.inr nt) (fun i => Fin.elim0 i)))) η η'
-      (Fin.cases vs (Fin.cases vt (Fin.cases vy (fun i => Fin.elim0 i))))
-      (Fin.cases vs' (Fin.cases vt' (Fin.cases vz (fun i => Fin.elim0 i)))) ((entry_sat_l D hD.1 η _ _ _).mpr old)
+    have tr := tr3 ns ns' vs vt vs' vt' (entry_m (.bound 0 : Term 3) (.bound 1) (.bound 2))
+      (entry_m_freeClosed _ _ _ rfl rfl rfl) ((entry_sat_l D hD.1 _ _ _ _).mpr old)
     have out := (image_entry_iff_l f fi ff (KP.exists_pair (ZF.modelsKP hE)) hV.1 b c z).mp
-      ((entry_sat_l E hE.1 η' _ _ _).mp tr)
+      ((entry_sat_l E hE.1 _ _ _ _).mp tr)
     simpa only [fb,fc,fixed s hs,fixed t ht,es,et] using out
   have X := fn0_function_l hV fx
   have Z := fn0_function_l hV fz
@@ -213,8 +210,8 @@ theoremₛ Fp_truth_d.transfer_l (hM : M.Models ZF) (hN : N.Models ZF) (hV : V.M
   obtain_dep ⟨Z₀,v₀,members⟩ := name.value_l hM hw fa product g
   have realValue i : Fn0_d (a ω) (a ω) (y i) :=
     ((members (y i)).mp ((qval_unique_l v₀ value).symm ▸ old.1 i)).function_l hM hw fa product g a ground
-  refine ⟨z,fun i => name.real_transfer_l hM hN hV e elem k ki kf l hw fa product stage hn g h accept
-    fixedω fixed a ground f fi ff base (params i).1 (params i).2.1 (vz i) (realValue i) (real i) (params i).2.2,?_⟩
+  refine ⟨z,fun i => fillₛ Rp_name_d.real_transfer_l via [name, stage, accept,
+    (params i).1, (params i).2.1, vz i, realValue i, real i, (params i).2.2],?_⟩
   let ρ : Env M (d+1) := ⟨Fin.cases r τ,fun _ => r⟩
   let η : Env D (d+1) := ⟨Fin.cases Z y,fun _ => Z⟩
   let η' : Env E (d+1) := ⟨Fin.cases Z' z,fun _ => Z'⟩
@@ -277,8 +274,7 @@ theoremₛ Rp_name_d.truth_prefix_l {V : Structure.{v}} (k : M.Domain → V.Doma
     exact_pack ⟨m,C,S,τ,hm,stage.stage,qval_name_l val,target⟩
   obtain_dep ⟨a,stages⟩ := Classical.axiomOfChoice each
   have natural s : M.mem (a s) ω := by
-    obtain_dep ⟨_,_,_,ha,_⟩ := stages s
-    exact ha
+    balance via [stages s]
   obtain_dep ⟨i,hi,bound⟩ := rp_finite_bound_l hZF hw a natural
   obtain_dep ⟨m,succ,hm⟩ := hw.1.2 i hi
   obtain_dep ⟨C,S,later⟩ := product.prefix_l hZF hm

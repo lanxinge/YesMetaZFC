@@ -21,7 +21,7 @@ theoremₛ cohen_iteration_pil_l (κ : M.Domain) {δ} (hδ : M.IsOrdinal δ) :
   obtainₛ ω, hω := ⟪ωₛ[M]⟫
   obtain_dep ⟨b, F, G, h, hp⟩ := row_iteration_pr_exists_l hZFC hω hδ
     (cohen_rule_l hZF hω true ⟨fun _ => κ, fun _ => κ⟩) (cohen_rule_pr_l hZFC ⟨fun _ => κ, fun _ => κ⟩)
-  exact_pack ⟨ω, b, F, G, hω, h, hp⟩
+  balance via []
 
 /-- 添加量与内部长度均直接参数化，所有阶段自动满足完整 club 版 properness。 -/
 theoremₛ cohen_iteration_proper_l (κ) .. (hδ) :
@@ -30,7 +30,7 @@ theoremₛ cohen_iteration_proper_l (κ) .. (hδ) :
   obtainₛ ω, hω := ⟪ωₛ[M]⟫
   obtain_dep ⟨b, F, G, h, hp⟩ := row_iteration_proper_exists_l hZFC hω hδ
     (cohen_rule_l hZF hω true ⟨fun _ => κ, fun _ => κ⟩) (cohen_rule_pr_l hZFC ⟨fun _ => κ, fun _ => κ⟩)
-  exact_pack ⟨ω, b, F, G, hω, h, hp⟩
+  balance via []
 
 /-- 任意添加量与内部长度，一次取得 ZFC、ω₁、可数覆盖与可数共尾性保持。 -/
 theoremₛ cohen_iteration_preserves_l (κ) .. (hδ) :

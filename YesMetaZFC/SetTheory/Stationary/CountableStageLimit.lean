@@ -26,22 +26,17 @@ theoremₛ fe_stage_family_l (hE : E.Models ZF) {A C q J D F}
   have read i X : φ.denote ρ i X ↔ ∃ Q, Rd_entry_d i Q F ∧ Fe_stage_d V A q Q X := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hE.1,fe_stage_sat_l hE.1]; rfl
-  obtainₛ T, table, graph := ⟪i ∈ J ↦ X ∈ B | read(i, X)⟫ using I
-  case total =>
+  obtainₛ (point) T, table, graph := ⟪i ∈ J ↦ X ∈ B | read(i, X)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨Q,_,edge⟩ := fn.2.1 i hi
     obtain_dep ⟨X,stage⟩ := fe_stage_exists_l hE quot V Q
-    exact ⟨X,⟨Q,edge,stage⟩⟩
-  case unique =>
-    intro i _ X Y hx hy
-    obtain_dep ⟨Q,edge,stage⟩ := hx
-    obtain_dep ⟨Q',edge',stage'⟩ := hy
-    obtain rfl := (fn0_function_l (ZF.modelsKP hE) fn).1.2 i Q' Q edge' edge
-    exact hE.1.eq_of_same_members X Y (fun x => (stage x).trans (stage' x).symm)
-  case bound =>
-    intro i X _ hx
-    obtain_dep ⟨_,_,stage⟩ := hx
-    balance [Iff.mpr, power, stage.subset_l]
+    refine ⟨X, ?_, ⟨Q,edge,stage⟩, ?_⟩
+    · balance [Iff.mpr, power, stage.subset_l]
+    · intro Y hy
+      obtain_dep ⟨Q',edge',stage'⟩ := hy
+      obtain rfl := (fn0_function_l (ZF.modelsKP hE) fn).1.2 i Q' Q edge' edge
+      exact hE.1.eq_of_same_members X Y (fun x => (stage x).trans (stage' x).symm)
   refine ⟨B,T,power,by balance [fn0_of_function_l] ,fun i X => (graph i X).trans ?_⟩
   exact ⟨And.right,fun h => ⟨h.elim (fun _ h => (fn.bound_l h.1).1),h⟩⟩
 
@@ -85,7 +80,7 @@ theoremₛ ct_stage_limit_l (hZF : M.Models ZF) (hE)
     obtain_dep ⟨Q,qe,stage⟩ := (readT j Y).mp edge
     obtain_dep ⟨i,Q',edge',_,rfl⟩ := (image_entries_l e full table.1.1 j Q).mp qe
     obtain_dep ⟨δ,W,eδ,low,carrier⟩ := (read i Q').mp edge'
-    exact_pack ⟨i,Q',δ,W,edge',eδ,low,carrier,stage⟩
+    balance via []
   have sub : ∀ Y, E.mem Y J → E.MemberSubset Y C := by
     intro Y hY
     obtain_dep ⟨_,_,_,_,_,_,_,_,stage⟩ := decode Y hY
@@ -120,6 +115,6 @@ theoremₛ ct_stage_limit_l (hZF : M.Models ZF) (hE)
   have eq := unique k map comm
   subst k'
   exact_pack ⟨B,F,D,T,J,O,X,p,H,S,π,N,Rₙ,k,power,table,read,powerC,tableT,readT,range,system,limit,wf,
-    embedding,ordered,labelled,onto,relation,l,lf,lp,lt,lr,comm⟩
+    by balance via []⟩
 
 end YesMetaZFC.SetTheory.Stationary

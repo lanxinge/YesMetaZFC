@@ -321,8 +321,7 @@ theoremₛ nentry_truth_l {b τ : N.Domain} (hb : G b) {y : (E).Domain} (value :
   · intro edge
     obtain_dep ⟨s,cs,_,_⟩ := zf_check_l N hN (generic.proper b hb).1 a
     obtain_dep ⟨t,ct,_,_⟩ := zf_check_l N hN (generic.proper b hb).1 c
-    obtain_dep ⟨p,hp,force⟩ := (rel_force_truth_l O hN generic (checks a s cs) (checks c t ct) value).mpr edge
-    exact_pack ⟨p,hp,s,t,cs,ct,force⟩
+    balance via [(rel_force_truth_l O hN generic (checks a s cs) (checks c t ct) value).mpr edge]
 
 /-- 固定原名字及任意已接受基准，真值定理给出该名字的函数性条件。 -/
 theoremₛ fn_name_of_value_l {D A b τ} (hb j) (ground : ∀ a, Gval_d N B R z G a (j a))
@@ -485,8 +484,7 @@ theoremₛ Rn_d.unique_l (hZF : M.Models ZF) {B R b ω r s}
   subst W'
   have graph {r : M.Domain} (nr : Name_d M B r) : ∀ v, M.mem v r → ∃ a p, KPair_d M v a p := by
     intro v hv
-    obtain_dep ⟨a,p,pair,_⟩ := (name_unfold_l M (name_ops_l M hZF) B r).mp nr v hv
-    exact ⟨a,p,pair⟩
+    balance via [(name_unfold_l M (name_ops_l M hZF) B r).mp nr v hv]
   exact entry_ext_l M hZF.1 (graph h.name) (graph k.name) (fun a p => (h.entries a p).trans (k.entries a p).symm)
 
 end YesMetaZFC.Model.Forcing.Internal

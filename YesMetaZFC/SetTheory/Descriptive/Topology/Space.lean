@@ -117,7 +117,6 @@ theoremₛ ds_spaces_l (hZF) : ∃ ω D B C S T,
   obtainₛ e, he := ⟪idₛ(ω)⟫ using I
   obtain_dep ⟨S, hS, hs⟩ := ZF.fseq_countable_space_l I hZF hω ⟨e, he.1⟩
   obtainₛ f, hf := ⟪D ↪ ω⟫ using I via (hω.transitive (ZF.modelsKP hZF) D (ds_two_mem_l hZF.1 hω hD))
-  obtain_dep ⟨T, hT, ht⟩ := ZF.fseq_countable_space_l I hZF hω ⟨f, hf⟩
-  exact_pack ⟨ω, D, B, C, S, T, hB, hD, hC, hS, hs, hT, ht⟩
+  balance via [ZF.fseq_countable_space_l I hZF hω ⟨f, hf⟩]
 
 end YesMetaZFC.SetTheory.Descriptive

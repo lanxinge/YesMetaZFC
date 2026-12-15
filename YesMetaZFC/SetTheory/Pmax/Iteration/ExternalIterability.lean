@@ -37,11 +37,8 @@ theoremₛ il_external_history_wf_l {ω N c R α T Q G H z i b B S}
   have wfL : WellFounded L.mem := Subrelation.wf
     (fun h => (smem_member_l I src.1 src.2 _ _).mp h) (InvImage.wf j wf)
   let δ : L.Domain := ⟨i,iN⟩
-  let ρ : Env L 1 := ⟨fun _ => δ,fun _ => δ⟩
   have hi := (diag.model_domain i).mpr ⟨b,ib⟩
-  have oδ : L.IsOrdinal δ := (KP.ord0_sat_l kp ρ .newest).mp
-    ((smem_delta_image_l I src trN (KP.ord0_delta_l .newest) ρ).mpr
-      ((KP.ord0_sat_l K (image_env_l j ρ) .newest).mpr (diag.order.ordinal.mem hi)))
+  have oδ : L.IsOrdinal δ := by transferₛ from (diag.order.ordinal.mem hi) via src
   obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear hz ((diag.model_domain z).mpr ⟨c,zc⟩) hi
   obtain_dep ⟨η,a,ηa,oη,window⟩ := il_diagram_bad_window_l Z hw hz diag zc steps limits linear
     κ.property J.property src.1 kp rank zp ib dst bad

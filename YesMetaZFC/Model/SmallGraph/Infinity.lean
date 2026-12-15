@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.SmallGraph.Sets
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 无穷集合的实际小图
 
@@ -85,8 +84,7 @@ theoremₛ infinity :
   constructor
   · refine ⟨omega_piece [], ?_, (mem_mk omega_graph _).mpr ⟨some [], trivial, rfl⟩⟩
     intro z hz
-    obtain_dep ⟨b, hb, _⟩ := (omega_piece_mem [] z).mp hz
-    balance [Nat.not_lt_zero]
+    balance [Nat.not_lt_zero] via [(omega_piece_mem [] z).mp hz]
   · intro x hx
     obtain_dep ⟨a, ha, hx⟩ := (mem_mk omega_graph x).mp hx
     cases a with

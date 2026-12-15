@@ -107,10 +107,13 @@ theoremₛ Bv_hit_d.value_l {B R z b τ U V : M.Domain} (value O) {G : M.Domain 
 theoremₛ bv_hit_graph_l (B R z b τ K : M.Domain) : ∃ P F, M.IsPowerSetOf P B ∧
     M.IsSetFunctionFromTo I F K P ∧ ∀ U V, Entry_d M U V F ↔ M.mem U K ∧ Bv_hit_d B R z b τ U V := by
   obtainₛ P, power := ⟪𝒫(B)⟫
-  obtainₛ F, fn, values := ⟪U ∈ K ↦ V ∈ P | Bv_hit_d(B, R, z, b, τ, U, V)⟫ using I
-  case total => exact fun U _ => bv_hit_exists_l hZF B R z b τ U
-  case unique => exact fun U _ V W hv hw => hZF.1.eq_of_same_members V W (fun p => (hv p).trans (hw p).symm)
-  case bound => exact fun U V _ hv => (power V).mpr (fun p hp => ((hv p).mp hp).1)
+  obtainₛ (point) F, fn, values := ⟪U ∈ K ↦ V ∈ P | Bv_hit_d(B, R, z, b, τ, U, V)⟫ using I
+  case value =>
+    intro U _
+    obtain_dep ⟨V, hv⟩ := bv_hit_exists_l hZF B R z b τ U
+    refine ⟨V, (power V).mpr (fun p hp => ((hv p).mp hp).1), hv, ?_⟩
+    intro W hw
+    exact hZF.1.eq_of_same_members V W (fun p => (hv p).trans (hw p).symm)
   exact ⟨P,F,power,fn,values⟩
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -66,12 +66,7 @@ theoremₛ co_ordinal_choice_image_l (Z : M.Models ZF) {ω c X R d Y S f}
   intro choice
   obtain ⟨a,ax⟩ := src.2.1
   obtain ⟨b,by'⟩ := dst.2.1
-  let ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) src.2.1) 0 := ⟨Fin.elim0,fun _ => ⟨a,ax⟩⟩
-  let η : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := S) dst.2.1) 0 := ⟨Fin.elim0,fun _ => ⟨b,by'⟩⟩
-  have h := smap_source_l (kp_pair_l (ZF.modelsKP Z)) Z hw src dst map co_ordinal_choice_s.formula
-    co_ordinal_choice_s.freeClosed ρ η (fun i => i.elim0)
-  exact (co_ordinal_choice_sat_l (kp_pair_l H) H.1 η).mp
-    (h.mp ((co_ordinal_choice_sat_l (kp_pair_l K) K.1 ρ).mpr choice))
+  transferₛ from choice via map reading co_ordinal_choice_sat_l
 
 /-- 正则遗传片段中的选择使用真正的序数双射。 -/
 theoremₛ co_regular_ordinal_choice_l : Il_regular_sentence_d.{u} co_ordinal_choice_s := by

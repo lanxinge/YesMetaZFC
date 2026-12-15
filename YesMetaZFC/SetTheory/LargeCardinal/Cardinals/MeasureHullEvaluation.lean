@@ -63,7 +63,7 @@ theoremₛ mh_value_mem_l (hZF : M.Models ZF) {ω c d H R X S κ U V f a}
   let φ : UnarySchema 3 := { code := closedₛ mh_value0_m (.bound 3) (.bound 2) (.bound 1) .newest }
   have read (x : L.Domain) : φ.denote ρ x ↔ Mf_value_d κ U f x.val := by
     apply (UnarySchema.read_open _ _ ρ x).trans
-    exact (smem_delta_image_l I model hH (mh_value0_delta_l ..) (ρ.push x)).trans (mh_value0_sat_l hZF.1 ..)
+    transferₛ via model
   obtain_dep ⟨b, hb⟩ := selem_witness_l I hZF hω sub elem φ ρ η (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
     ⟨⟨a, haH⟩, (read ⟨a, haH⟩).mpr value⟩
   have hbval := (read ⟨b.val, sub.subset b.val b.property⟩).mp hb
@@ -147,7 +147,7 @@ theoremₛ mh_constant_mem_l {ω χ c d H R X S κ a}
   let φ : UnarySchema 2 := { code := closedₛ mh_const_m (.bound 2) (.bound 1) .newest }
   have read (g : L.Domain) : φ.denote ρ g ↔ Mh_const_d κ a g.val := by
     apply (UnarySchema.read_open _ _ ρ g).trans
-    exact (smem_delta_image_l I model ht (mh_const_delta_l ..) (ρ.push g)).trans (mh_const_sat_l hZF.1 ..)
+    transferₛ via model
   obtain_dep ⟨g, hg⟩ := selem_witness_l I hZF hω sub elem φ ρ η (Fin.cases rfl (fun _ => rfl))
     ⟨⟨f, hfH⟩, (read ⟨f, hfH⟩).mpr hc⟩
   exact ⟨g.val, g.property, (read ⟨g.val, sub.subset g.val g.property⟩).mp hg⟩

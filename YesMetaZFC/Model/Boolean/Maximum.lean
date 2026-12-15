@@ -1,6 +1,5 @@
 import YesMetaZFC.Model.Boolean.Algebra
 import YesMetaZFC.Model.Boolean.ChainFixedPoint
-import YesMetaZFC.Tactic.ObtainDep
 import YesMetaZFC.Model.Boolean.Equality
 
 section _merged_0_Refinement
@@ -66,8 +65,7 @@ theoremₛ disjoint_refinement (p : B → Prop) :
   · apply 𝔹.le_antisymm
     · apply (𝔹.sup_le_iff _ _).mpr
       intro c hc
-      obtain_dep ⟨d, hd, hcd⟩ := (hq c hc).2
-      balance [𝔹.le_trans, 𝔹.le_sup]
+      balance [𝔹.le_trans, 𝔹.le_sup] via [(hq c hc).2]
     · have hgq (b : B) (hb : FP_stage R f b) : 𝔹.le (g b) (𝔹.sup q) := by
         by_cases h : g b = 𝔹.bot
         · rw [h]; exact 𝔹.bot_le _

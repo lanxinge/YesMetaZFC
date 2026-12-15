@@ -176,8 +176,7 @@ theoremₛ finite_ind_l .. (hω) {k} (φ : UnarySchema k) (ρ : Env M k)
     · intro e h0 X ⟨F, hF⟩
       apply he X
       intro x hx
-      obtain_dep ⟨y, hy, _⟩ := hF.1.2.2 x hx
-      balance [h0]
+      balance [h0] via [hF.1.2.2 x hx]
     · intro n hn ih s hs X hX
       classical
       by_cases hx : ∃ a, M.mem a X

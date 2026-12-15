@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.Boolean.Names
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 布尔名称等号的传递性与隶属同余
 

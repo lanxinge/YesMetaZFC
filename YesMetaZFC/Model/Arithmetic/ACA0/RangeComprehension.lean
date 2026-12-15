@@ -97,12 +97,10 @@ theoremₛ bounded_projection_m (hI : Theory.Models L ParamInd.delta_theory_m) (
     (output_functional_m (L := L) hD) (output_injective_m (L := L) hD)
   have hit (i : D) : (∃ t : D, Hit_d (L := L) P t i) ↔ ∃ x : D, P i x := by
     constructor
-    · rintro ⟨_, x, _, h⟩
-      exact ⟨x, h.1⟩
+    · balance via []
     · intro h
       obtain_dep ⟨x, hx, hm⟩ := Internal.minimum_m hI φ hφ (η.pushFree i) h
-      obtain_dep ⟨t, ht⟩ := Pairing.total_m (ℳ := M) i x
-      exact ⟨t, x, ht, hx, hm⟩
+      balance via [Pairing.total_m (ℳ := M) i x]
   let i : OpenTerm τ [N,S] N := .fvar .here
   let pull : OpenFormula τ [N,S] := Logic.Arithmetic.Z2.mem_m (Logic.Arithmetic.Z2.mul_m i i) (.fvar (.there .here))
   obtain_dep ⟨X, hx⟩ := hc pull (.mem _ _) (Env.empty.pushFree Y)

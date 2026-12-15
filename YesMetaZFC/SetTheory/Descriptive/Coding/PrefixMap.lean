@@ -50,7 +50,7 @@ theoremₛ pf_map_exists_l {ω B F f} (hB : Baire_d I ω B) (hF : Fseq_space_d I
     obtain_dep ⟨i,in₀,v,_,iv⟩ := ft.1 p hp
     obtain_dep ⟨q,iq,hq⟩ := (eq i in₀ v).mp ⟨p,iv,ty p hp⟩
     exact kpair_unique_l M z.1 iq iv ▸ hq
-  obtainₛ g, fg, graph := ⟪s ∈ F ↦ t ∈ F | Pf_link_d(ω, B, f, s, t)⟫ using I
+  obtainₛ (via [hF, fn0_function_l kp]) g, fg, graph := ⟪s ∈ F ↦ t ∈ F | Pf_link_d(ω, B, f, s, t)⟫ using I
   case total =>
     intro s hs
     obtain_dep ⟨n,nw,fs⟩ := (hF s).mp hs
@@ -71,10 +71,6 @@ theoremₛ pf_map_exists_l {ω B F f} (hB : Baire_d I ω B) (hF : Fseq_space_d I
     exact (((ds_restrict_iff_l I (fn0_function_l kp ft) fy'.1).mpr
       (transfer nw fs ft xy xy' sx sx' ty)).eq z.1
       ((ds_restrict_iff_l I (fn0_function_l kp fu) fy'.1).mpr uy'))
-  case bound =>
-    intro s t _ ht
-    obtain_dep ⟨n,nw,_,ft,_⟩ := ht
-    exact (hF t).mpr ⟨n,nw,fn0_function_l kp ft⟩
   have get {s t : M.Domain} (h : Rd_entry_d s t g) := ((graph s t).mp h).2
   have eval {x y : M.Domain} (xy : Rd_entry_d x y f) : Pf_eval_d g x y := by
     intro s t st sx

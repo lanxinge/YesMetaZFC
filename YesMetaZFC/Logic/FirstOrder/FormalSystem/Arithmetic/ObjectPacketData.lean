@@ -1,4 +1,4 @@
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornValues
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectCodeBounds
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.NatPacketCanonical
 
 /-! # 传输包字节前缀的数值运算与结构规格 -/
@@ -14,10 +14,7 @@ noncomputable def forest (input : List Tree) (tail : Nat) : Nat := bytes ((input
 
 theoremₛ bytes_append (left right : List Nat) (tail : Nat) :
     bytes (left ++ right) tail = bytes left (bytes right tail) := by
-  induction left with
-  | nil => rfl
-  | cons byte rest ih =>
-      exact congrArg (fun value => byte + 256 * value) ih
+  simp only [bytes, List.foldr_append]
 
 theoremₛ bytes_tail_le (input : List Nat) (tail) : tail ≤ bytes input tail := by
   induction input with
@@ -69,18 +66,11 @@ theoremₛ encode_eq (input) : NatPacket.encode input = 1 + 256 * tree input 1 :
   rfl
 
 theoremₛ list_field_le {head} {fields} (h : head ∈ fields) : head ≤ listValue fields := by
-  induction fields with
-  | nil => cases h
-  | cons first rest ih =>
-    rcases List.mem_cons.mp h with rfl | h
-    · exact Nat.le_trans (ProofCode.left_le_godel_pair_value _ _)
-        (Nat.le_trans (ProofCode.right_le_godel_pair_value _ _) (Nat.le_succ _))
-    · exact Nat.le_trans (ih h) (Nat.le_trans (ProofCode.right_le_godel_pair_value _ _)
-        (Nat.le_trans (ProofCode.right_le_godel_pair_value _ _) (Nat.le_succ _)))
+  exact ObjectCodeBounds.list_field_le fields head h
 
 theoremₛ field_le (tag) {field} {fields} (h : field ∈ fields) :
     field ≤ nodeValue tag fields := by
-  balance [Nat.le_trans, (list_field_le h), ProofCode.right_le_godel_pair_value, Nat.le_succ]
+  exact ObjectCodeBounds.node_field_le tag fields field h
 
 noncomputable def Expr.addConst {n : Nat} : Nat → Expr n → Expr n
   | 0, input => input

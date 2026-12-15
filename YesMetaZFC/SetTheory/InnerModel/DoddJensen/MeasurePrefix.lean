@@ -48,8 +48,7 @@ theoremₛ dj_prefix_exists_l (Z : M.Models ZF) (β L Q G K U : M.Domain) : ∃ 
   obtainₛ u, hu := ⟪U ↾ β⟫ using I
   refine ⟨l, q, g, a, u, ?_, ?_, hq, hg, ha, hu⟩
   · intro p hp
-    obtain_dep ⟨i, _, j, _, pair, _⟩ := (hl p).mp hp
-    exact ⟨i, j, pair⟩
+    balance via [hl]
   · intro i j
     exact (hl.entry_l k).trans (and_congr_right fun _ => and_congr_right fun _ => by
       simp only [φ, schema_read, rd_entry0_sat_l k.1]; rfl)

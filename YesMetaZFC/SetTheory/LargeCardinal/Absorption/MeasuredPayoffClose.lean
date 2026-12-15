@@ -18,7 +18,8 @@ noncomputable def nm_payoff_safe_m (φ : Formula 1 4) : Formula 1 9 :=
   .forallE (.forallE (.forallE (.neg ((qs_source_m φ).rename nm_payoff_slot_l))))
 
 theoremₛ nm_payoff_safe_closed_l {φ} (hc : φ.FreeClosed) : (nm_payoff_safe_m φ).FreeClosed := by
-  simp -implicitDefEqProofs [nm_payoff_safe_m,Definitional.Formula.FreeClosed,qs_source_closed_l hc]
+  dsimp only [nm_payoff_safe_m, Definitional.Formula.FreeClosed]
+  exact (Definitional.Formula.freeClosed_rename ..).mpr (qs_source_closed_l hc)
 
 noncomputable def nm_payoff_env_l (ρ : Env M 9) (q a b : M.Domain) : Env M 12 :=
   (((ρ.push q).push a).push b).reindex nm_payoff_slot_l
@@ -27,6 +28,17 @@ theoremₛ nm_payoff_safe_sat_l (hZF : M.Models ZF) .. (hc) (ρ : Env M 9) :
     Formula.satisfies ρ (nm_payoff_safe_m φ) ↔ ∀ q a b, ¬ Qs_source_d hZF φ (nm_payoff_env_l ρ q a b) := by
   simp only [nm_payoff_safe_m,Formula.satisfies_forall_iff,Formula.satisfies_neg_iff,Formula.satisfies_rename,nm_payoff_env_l,
     qs_source_sat_l hZF hc]
+
+private theoremₛ nm_min_forces_swap_l {N : Structure.{u}} (ext : Extensional N) {φ : Formula 1 4}
+    (hc : φ.FreeClosed) (η : Env N 12) (f₁ f₂ : FreeVarId → N.Domain)
+    (h : Forces_d N (η.bound 2) (η.bound 3) (η.bound 2) (dm_min_m φ)
+      ⟨fun i => [η.bound 5,η.bound 10,η.bound 11].get i,f₁⟩ (η.bound 7)) :
+    Forces_d N (η.bound 2) (η.bound 3) (η.bound 2) (dm_min_m φ)
+      ⟨fun i => [η.bound 5,η.bound 10,η.bound 11].get i,f₂⟩ (η.bound 7) :=
+  (forces_env_l (B := η.bound 2) (R := η.bound 3) (z := η.bound 2)
+    ext (dm_min_m φ) (dm_min_closed_l hc)
+    ⟨fun i => [η.bound 5,η.bound 10,η.bound 11].get i,f₁⟩
+    ⟨fun i => [η.bound 5,η.bound 10,η.bound 11].get i,f₂⟩ (fun _ => rfl) (η.bound 7)).mp h
 
 variable (hZFC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l hZFC
@@ -45,15 +57,11 @@ theoremₛ nm_payoff_safe_rank_l .. (hc) {c X R θ α Vα}
   let native := ZFC.models_zf_l (cert.native_l I Z hw)
   apply (nm_payoff_safe_sat_l native hc ρ).mpr
   intro q sa sq data
-  let η := nm_payoff_env_l ρ q sa sq
-  let ν : Env _ 3 := ⟨fun i => [η.bound 5,η.bound 10,η.bound 11].get i,η.free⟩
-  let ν' : Env _ 3 := ⟨ν.bound,fun _ => η.bound 5⟩
-  have forced := (forces_env_l (B := η.bound 2) (R := η.bound 3) (z := η.bound 2)
-    native.1 (dm_min_m φ) (dm_min_closed_l hc) ν ν' (fun _ => rfl) (η.bound 7)).mp data.minimum
   exact qs_no_minimum_l hZFC hc src (v_transitive_l I rank) rank (ρ.bound 0) hw cert
     (A₀ := ρ.bound 1) (P := ρ.bound 2) (V := ρ.bound 3) (W₀ := ρ.bound 4) (σ := ρ.bound 5)
     (a₀ := ρ.bound 6) (o := ρ.bound 7) (κ := ρ.bound 8) (q₀ := q) (sa := sa) (sq := sq) data.function
-    data.product data.name data.binary data.empty data.alphabet hK data.a_check data.q_check forced seq hα rankα inside bound
+    data.product data.name data.binary data.empty data.alphabet hK data.a_check data.q_check
+    (nm_min_forces_swap_l native.1 hc (nm_payoff_env_l ρ q sa sq) _ _ data.minimum) seq hα rankα inside bound
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -108,12 +116,9 @@ theoremₛ nm_payoff_derived_l (native : N.Models ZF) {φ : Formula 1 4} (hc : �
   obtain_dep ⟨q₀,o,sa,sq,_,eo,ca,cq,_,forced,_⟩ := name.minimum_top_l native hc clock fa.1 product generic k ground value bad
   have eq := native.1.eq_of_same_members o (ρ.bound 7) (fun x => iff_of_false (eo x) (empty x))
   subst o
-  let η := nm_payoff_env_l ρ q₀ sa sq
-  let ν : Env N 3 := ⟨fun i => [η.bound 5,η.bound 10,η.bound 11].get i,fun _ => η.bound 5⟩
-  let ν' : Env N 3 := ⟨ν.bound,η.free⟩
-  have f := (forces_env_l (B := η.bound 2) (R := η.bound 3) (z := η.bound 2) native.1 (dm_min_m φ)
-    (dm_min_closed_l hc) ν ν' (fun _ => rfl) (η.bound 7)).mp forced
-  exact (nm_payoff_safe_sat_l native hc ρ).mp safe q₀ sa sq ⟨fa,product,name,binary,empty,first,ca,cq,f⟩
+  exact (nm_payoff_safe_sat_l native hc ρ).mp safe q₀ sa sq
+    ⟨fa,product,name,binary,empty,first,ca,cq,
+      nm_min_forces_swap_l native.1 hc (nm_payoff_env_l ρ q₀ sa sq) _ _ forced⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasuredPayoffSafe
@@ -170,26 +175,18 @@ theoremₛ nm_payoff_close_l {Ω P γ ℓ c X R H₀} {y}
     (name.background_image_l Z model tx native clock fa product generic value f fi ff fixed r).trans (same r))
   have functions t (ht : E.mem t B) : Fn0_d (k w) (k w) t :=
     ((members t).mp ht).function_l native clock fa product g k ground
-  have wt : E.TransitiveSet (k w) := by
-    intro u hu v hv
-    apply (image_member_l f fi ff).mp
-    have hu' := (image_member_l f fi ff).mpr hu
-    rw [fw] at hu'
-    exact fw.symm ▸ hw.transitive (ZF.modelsKP Z) (f u) hu' (f v) ((image_member_l f fi ff).mpr hv)
+  have wt : E.TransitiveSet (k w) := fun u hu v hv => (image_member_l f fi ff).mp
+    (fw.symm ▸ hw.transitive (ZF.modelsKP Z) (f u) (fw ▸ (image_member_l f fi ff).mpr hu)
+      (f v) ((image_member_l f fi ff).mpr hv))
   have ha := name.ground_real_l native clock fa product g k ground value binary.1
   have seedImage := real_tc_image_l (ZF.modelsKP hE) Z.1 f fi ff wt functions ⟨k (ρ.bound 6),ha⟩ tc
   rw [realSet] at seedImage
   have seedEq : f S = y 1 := by balance [tc_unique_l Z.1]
   let e : D.Domain → M.Domain := fun t => f t.val
   have ei : Function.Injective e := fun _ _ eq => Subtype.ext (fi eq)
-  have ef : ∀ t x, M.mem x (e t) ↔ ∃ u, D.mem u t ∧ e u = x := by
-    intro t x
-    constructor
-    · intro hx
-      obtain_dep ⟨u,hu,ux⟩ := (ff t.val x).mp hx
-      exact ⟨⟨u,la_transitive_l S (ZF.models_kpi_l hE) tc.1 t.property hu⟩,hu,ux⟩
-    · rintro ⟨u,hu,ux⟩
-      exact (ff t.val x).mpr ⟨u.val,hu,ux⟩
+  have ef t x : M.mem x (e t) ↔ ∃ u, D.mem u t ∧ e u = x := (ff t.val x).trans
+    ⟨fun ⟨u,hu,ux⟩ => ⟨⟨u,la_transitive_l S (ZF.models_kpi_l hE) tc.1 t.property hu⟩,hu,ux⟩,
+     fun ⟨u,hu,ux⟩ => ⟨u.val,hu,ux⟩⟩
   have eω : e w' = Ω := (congrArg f ww).trans fw
   have eb : e b = y 2 := (congrArg f bb).trans realSet
   have es : e s = y 1 := (congrArg f ss).trans seedEq
@@ -198,14 +195,12 @@ theoremₛ nm_payoff_close_l {Ω P γ ℓ c X R H₀} {y}
       ∃ t : D.Domain, D.IsOrdinal t ∧ e t = α := by
     let u : N.Domain := ⟨α,by balance [high, ol.transitive, height.bound]⟩
     have fu : f (k u) = α := fixed u (k u) (ground u)
-    have ofu : M.IsOrdinal (f (k u)) := fu.symm ▸ oα
     have ou : E.IsOrdinal (k u) :=
-      (image_ordinal_kp_iff_l f fi ff (ZF.modelsKP hE) (ZF.modelsKP Z)).mpr ofu
+      (image_ordinal_kp_iff_l f fi ff (ZF.modelsKP hE) (ZF.modelsKP Z)).mpr (fu.symm ▸ oα)
     let t : D.Domain := ⟨k u,la_ordinal_l S (ZF.models_kpi_l hE) tc.1 ou⟩
-    let η : Env D 1 := ⟨fun _ => t,fun _ => t⟩
-    have ot : D.IsOrdinal t := (KP.ord0_sat_l (ZF.modelsKP hD) η .newest).mp
-      ((la_model_delta_l S (ZF.models_kpi_l hE) tc.1 (KP.ord0_delta_l .newest) η).mpr
-        ((KP.ord0_sat_l (ZF.modelsKP hE) (image_env_l (M := D) (N := E) Subtype.val η) .newest).mpr ou))
+    have ot : D.IsOrdinal t := by
+      transferₛ from ou via [delta0_image_l (M := D) (N := E) Subtype.val
+        (fun _ _ e => Subtype.ext e) (la_full_l S (ZF.models_kpi_l hE) tc.1)]
     exact ⟨t,ot,fu⟩
   obtain_dep ⟨square,cert₀,_,_,row,_,_⟩ := data.check
   obtain_dep ⟨p,hp,α,hα,q,hq,V,hV,pair,pc,αV,hB,hparam,hindex,define⟩ := row
@@ -213,15 +208,13 @@ theoremₛ nm_payoff_close_l {Ω P γ ℓ c X R H₀} {y}
   have layer : Ja_d (y 1) α V := ⟨square.1.mem hα,(rc_value_sat_l Z.1 ..).mpr (cert₀.value_l αV)⟩
   obtain_dep ⟨α',oα,eα⟩ := lift (tp (y 11) (owned 11) α hα) (square.1.mem hα)
   obtain_dep ⟨q',oq,eq⟩ := lift (tp (y 11) (owned 11) q hq) (square.1.mem hq)
-  have code' : Oc_pair_d I (e α') (e q') (y 5) := by simpa only [eα,eq] using code
-  have layer' : Ja_d (e s) (e α') V := by simpa only [es,eα] using layer
-  obtain_dep ⟨c',A',present,_,eA⟩ := jp_pull_l hD Z e ei ef lr_payoff_closed_l oα oq code' layer'
-    (eb.symm ▸ hB) (ep.symm ▸ hparam) (eq.symm ▸ hindex) (by simpa only [eb,ep,eq] using define)
+  obtain_dep ⟨c',A',present,_,eA⟩ := jp_pull_l hD Z e ei ef lr_payoff_closed_l oα oq
+    (eα ▸ eq ▸ code) (es ▸ eα ▸ layer) (eb.symm ▸ hB) (ep.symm ▸ hparam) (eq.symm ▸ hindex)
+    (eb ▸ ep ▸ eq ▸ define)
   have parity : Gs_parity_d Ω (y 8) := ey ▸ data.base.2.2
   have win := det_canonical_image_l hD Z e ei ef seed.1 finite' (eω.symm ▸ hw)
     (eω.symm ▸ finite) (eω.symm ▸ number) (eω.symm ▸ parity) (determined c' A' present)
-  apply no
-  simpa only [eω,eb,eA] using win
+  exact no (eω ▸ eb ▸ eA ▸ win)
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_MeasuredPayoffClose

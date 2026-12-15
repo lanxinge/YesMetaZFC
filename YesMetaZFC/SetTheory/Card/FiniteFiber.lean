@@ -25,8 +25,7 @@ theoremₛ ZF.finite_union_family_l (Z : M.Models ZF) {ω F U} (hω : M.IsOmega 
   · intro e empty
     refine (sat e).mpr (fun _ U u => ZF.finite_empty_l I Z hω ?_)
     rintro x hx
-    obtain ⟨V,ve,_⟩ := (u x).mp hx
-    balance [empty]
+    balance [empty] via [(u x).mp hx]
   · intro A a B _ ih ins
     refine (sat B).mpr (fun f U u => ?_)
     obtainₛ V, v := ⟪⋃A⟫
@@ -64,8 +63,7 @@ theoremₛ ZFC.finite_fiber_card_l (Z : M.Models ZFC) {ω X Y f} (hω)
   have on : M.IsSetSurjectiveOnto I G Y D :=
     fun V v => ((d V).mp v).imp fun y yv => ⟨g.input_mem_of_pairMember yv,yv⟩
   have fd V (vd : M.mem V D) : Finite_d I ω V := by
-    obtain ⟨y,yv⟩ := (d V).mp vd
-    balance [small, g.input_mem_of_pairMember, fiber]
+    balance [small, g.input_mem_of_pairMember, fiber] via [(d V).mp vd]
   have union : M.IsUnionOf X D := by
     intro x
     refine ⟨?_,?_⟩

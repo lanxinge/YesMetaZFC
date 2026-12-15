@@ -39,9 +39,7 @@ theoremₛ tg_reply_reflect_l {ω c X R} (hω : M.IsOmega ω) (hX : M.Transitive
   obtain_dep ⟨A, hA, names⟩ := tn_names_source_l hZF hω hX model theory (l.eval ρ).property (U.eval ρ).property
   let v₀ : (N).Domain := ⟨v, hv⟩
   have sub : Formula.satisfies ε (Formula.subset (.bound 9) (.bound 7)) := by
-    apply (rt_model_delta_l hX nx (.atom ..) ε).mpr
-    apply (Formula.satisfies_subset_iff ..).mpr
-    exact subset
+    transferₛ from subset via hX
   simp only [tg_reply_m, Formula.satisfies_bind, tg_reply0_m]
   refine_pack ⟨sub, v₀, ?_, ?_, root, bound, height⟩
   · apply (td_dcp_source_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hX nx (theory.algebra_l _ (ZF.modelsKP hZF) hX model).pair ..).mpr

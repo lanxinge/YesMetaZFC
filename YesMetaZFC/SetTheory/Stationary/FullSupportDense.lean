@@ -18,8 +18,7 @@ theoremₛ ft_support_mem_l (hZF : M.Models ZF) {δ V a Y}
   obtain_dep ⟨β, W, hβ, hw, sub⟩ := (ZF.v_unfold_l I hZF hV a).mp ha
   apply (ZF.v_unfold_l I hZF hV Y).mpr
   refine ⟨β, W, hβ, hw, fun x hx => ?_⟩
-  obtain_dep ⟨z, hz, hxz⟩ := (union x).mp hx
-  balance [v_transitive_l, sub]
+  balance [v_transitive_l, sub] via [(union x).mp hx]
 
 /-- 每个条件都有支撑包含指定 X 的实际平稳加强，并保持原秩界。 -/
 theoremₛ ft_support_refine_l (hZFC : M.Models ZFC) {ω δ V X a}
@@ -77,7 +76,6 @@ theoremₛ ft_generic_support_l (hZFC) {ω δ V P R X}
   obtain_dep ⟨D, read, dense⟩ := ft_support_dense_l hZFC hω hδ hV carrier order hX
   obtain ⟨a, ha⟩ := generic.inhabited
   obtain_dep ⟨b, hb, hbD⟩ := generic.meets a ha D (dense a)
-  obtain_dep ⟨_, Y, union, sub⟩ := (read b).mp hbD
-  exact ⟨b, Y, hb, union, sub⟩
+  balance via [read]
 
 end YesMetaZFC.SetTheory.Stationary

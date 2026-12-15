@@ -73,8 +73,7 @@ theoremₛ Td_bad_descents_d.seed_table_l (CM : M.Models ZFC)
       obtain_dep ⟨v,hv,nv⟩ := fs.2.2 n nl.predecessor_mem
       have alphabet : M.IsCartesianProduct I μ.Y μ.F ω := p.time ▸ p.tree.alphabet
       obtain_dep ⟨q,_,i,_,vi⟩ := (alphabet v).mp hv
-      obtain_dep ⟨x,ix⟩ := (value hh sh ha nv vi).2.1
-      exact ⟨x,⟨h,a,v,q,i,hh,sh,hr',ha,nv,vi,ix⟩⟩
+      balance via [(value hh sh ha nv vi).2.1]
     case unique =>
       intro r _ x y hx hy
       obtain_dep ⟨h,a,v,q,i,hh,sh,hr,ha,nv,vi,ix⟩ := hx
@@ -90,8 +89,7 @@ theoremₛ Td_bad_descents_d.seed_table_l (CM : M.Models ZFC)
       exact (value hh sh ha nv vi).2.2 x ix
     refine ⟨B,f,idx,fn0_of_function_l kp fn,fun r x => (rows r x).trans ?_⟩
     refine ⟨fun h => h.2,fun h => ⟨?_,h⟩⟩
-    obtain_dep ⟨h,a,v,q,i,hh,sh,hr,_,_,_,_⟩ := h
-    exact (idx r).mpr ⟨h,hh,sh,hr⟩
+    balance via [h, idx]
   let χ : BinarySchema 5 := { code := closedₛ (td_seed_row_m
     (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   let ξ : Env M 5 := ⟨fun i => [θ,F,e,D,μ.Y].get i,fun _ => θ⟩
@@ -139,8 +137,7 @@ theoremₛ Td_seed_table_d.support_l
     obtain_dep ⟨n,l,B',f',_,_,pair',fiber⟩ := seeds.read s w sw
     have eq := (kpair_injective_l M pair' pair).1
     have bp : M.MemberSubset B P := fun r hr => by
-      obtain_dep ⟨k,_,_,kr⟩ := (fiber.1 r).mp (eq.symm ▸ hr)
-      exact code.1.output_mem_of_pairMember kr
+      balance [code.1.output_mem_of_pairMember] via [(fiber.1 r).mp (eq.symm ▸ hr)]
     refine_pack ⟨(pV x).mpr (fun q hq => ?_),s,w,B,f,sw,pair,fn⟩
     obtain_dep ⟨r,hr,y,hy,pr⟩ := fn.1 q hq
     exact (pk q).mpr ⟨r,bp r hr,y,hy,pr⟩

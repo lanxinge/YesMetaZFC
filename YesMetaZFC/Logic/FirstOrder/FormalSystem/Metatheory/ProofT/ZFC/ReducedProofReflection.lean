@@ -108,7 +108,6 @@ theoremₛ introspection_of_verification_reflection (φ)
   intro 𝒩 h𝒩 input hInput hMatrix
   rw [proofMatrix_split, Formula.satisfies] at hMatrix
   obtain_dep ⟨named, hNamed, hGraph, hVerification⟩ := hReflection 𝒩 h𝒩 input hInput hMatrix.2
-  obtain_dep ⟨proof, hp, hProof⟩ := matrix_of_verification h𝒩 φ hInput hNamed hGraph hVerification
-  exact_pack ⟨named, proof, hNamed, hGraph, hp, hProof⟩
+  balance via [matrix_of_verification h𝒩 φ hInput hNamed hGraph hVerification]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedProvability

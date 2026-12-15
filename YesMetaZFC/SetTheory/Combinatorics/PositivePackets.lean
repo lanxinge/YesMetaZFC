@@ -361,8 +361,7 @@ theoremₛ sp_positive_packets_l (Z : M.Models ZFC) {ω W B Y E P J} (hω : M.Is
     have fS : M.IsSetInjectionFromTo I F ω S :=
       ⟨⟨hf.1.1, hf.1.2.1, fun i hi => (hf.1.2.2 i hi).imp fun e ⟨he, hie⟩ =>
         ⟨hFS e he ⟨i, hie⟩, hie⟩⟩, hf.2⟩
-    obtain ⟨n, hn, _, g⟩ := fs
-    balance [ZF.omega_not_le_finite_l, ZF.exists_compositionInjection]
+    balance [ZF.omega_not_le_finite_l, ZF.exists_compositionInjection] via [fs]
 
 
 end YesMetaZFC.SetTheory.Combinatorics

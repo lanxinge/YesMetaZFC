@@ -73,7 +73,7 @@ theoremₛ Er_coord_d.pull_l {ω L N T w z A B D D' E t Γ Y k F g h}
   obtain_dep ⟨f', comp⟩ := cp0_exists_l hN fp ff
   obtain_dep ⟨F', fF', grF', value'⟩ := rr_cross_pull_l hZF ⟨w, numbers.member⟩ hN.1 d e β p f f'
     fp ff comp dc ec fk fF graph gF value pull
-  exact_pack ⟨ec, q, p, f', F', fq, factor, fp, ps, comp, fF', grF', value'⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -133,7 +133,7 @@ theoremₛ er_support_factor_l {ω L N T w z A B}
     have eq := factor.1.2.2 i' (factor.1.bound_l hia).1 y hy x' (factor.1.bound_l hia).2 hay hia
     obtain_dep ⟨j₀, _, hjj⟩ := (numbers.predecessors n₀ n.val hnn j.val).mp hj
     exact ⟨j₀, (gb j₀ j.val x hjj).mpr ((rf_val_native_l I _ ext j x' b).mpr (eq ▸ hby))⟩)
-  exact_pack ⟨r, m₀, n₀, hm₀, hn₀, fr, fB, comp⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -377,20 +377,20 @@ theoremₛ It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o 
     obtain_dep ⟨α, index, code⟩ := er_index_decode_l hZF numbers hN.1 ℓ α' length ((indices α').mp hα)
     exact_pack ⟨α, m, α', d, f, index, code, hm, fa, ds, hf, ff, pair⟩
   let I₀ := I
-  obtainₛ v, vf, values := ⟪u ∈ D₁ ↦ E ∈ C | er_eval_sat_l(ω, L, N, T, z, Γ, Y, k, r, u, E)⟫ using I₀
-  case total =>
+  obtainₛ (point) v, vf, values := ⟪u ∈ D₁ ↦ E ∈ C | er_eval_sat_l(ω, L, N, T, z, Γ, Y, k, r, u, E)⟫ using I₀
+  case value =>
     intro u hu
     let u' : N₀.Domain := ⟨u, ((ca u).mp hu).1⟩
     obtain_dep ⟨α, m, α', d, f, index, code, _, fa, ds, hf, ff, pair⟩ := prepare u' ((ca u).mp hu).2
     obtain_dep ⟨D, F, g, E, dc, fF, graph, comp, value, _⟩ := h.bounded_value_l hZF hω model ext theory
       nx hN U w ξ ℓ e β numbers finite powers carrier ownerClosed fk image pred closed hξ length limit hβb
       m α' d f ((h.indices α).mpr index) code fa ds hf ff loc
-    exact ⟨E, by balance [Er_eval_d.write_l, hN.1]⟩
-  case unique =>
-    intro u hu E P he hp
-    let u' : N₀.Domain := ⟨u, ((ca u).mp hu).1⟩
-    obtain_dep ⟨α, m, α', d, f, index, code, _, fa, ds, _, ff, pair⟩ := prepare u' ((ca u).mp hu).2
-    obtain_dep ⟨D, F, g, dc, fF, graph, comp, value⟩ := he.read_l hZF numbers hN.1 u' α' f d β code ff pair
+    have ec : M.mem E C := by
+      obtain_dep ⟨_, _, _, _, edge⟩ := value
+      exact (limit.projection.bound_l edge).2
+    have eval := Er_eval_d.write_l hZF nx hN.1 u' α' f d β code ff pair dc fF graph comp value
+    refine ⟨E, ec, eval, ?_⟩
+    intro P hp
     obtain_dep ⟨D', F', g', dc', fF', graph', comp', value'⟩ := hp.read_l hZF numbers hN.1 u' α' f d β code ff pair
     have eq := hZF.1.eq_of_same_members D' D (fun x => (dc' x).trans (dc x).symm)
     subst D'
@@ -418,10 +418,6 @@ theoremₛ It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o 
     have eq := hZF.1.eq_of_same_members D₂ D (fun x => (dc₂ x).trans (dc x).symm)
     subst D₂
     exact (h.repr_atoms_l hZF diagram limit hαo quotient ultra.base value value').1.mpr (rp_eq_refl_l ultra.base comp.1)
-  case bound =>
-    intro u E _ he
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, x, B, pair, hg, hxE⟩ := he
-    exact (limit.projection.bound_l hxE).2
   have entry (u : N₀.Domain) E (huE : Rd_entry_d u.val E v) :
       ∃ α, ∃ m α' d f : N₀.Domain, ∃ D F g,
         N₀.mem m w ∧ M.mem α J ∧ Rr_finite_d I ω L N T z α α'.val ∧ Fn0_d m ℓ α' ∧ Ep_space_d ξ m d ∧
@@ -548,8 +544,7 @@ theoremₛ It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o 
       obtain_dep ⟨x, hx, hux⟩ := sf.2.1 u hu
       exact ⟨x, hx, (graph x E).mpr ⟨u, hu, hux, huE⟩⟩
     · rintro ⟨x, _, hxE⟩
-      obtain_dep ⟨u, hu, _, huE⟩ := (graph x E).mp hxE
-      exact ⟨u, hu, huE⟩
+      balance via [(graph x E).mp hxE]
   · exact (predecessors x E hx P).trans ⟨fun ⟨y, hy, hyP⟩ => ⟨y, hy.2, hyP⟩,
       fun ⟨y, hy, hyP⟩ => ⟨y, ⟨((cz y).mp (ft.1.input_mem_of_pairMember hyP)).1, hy⟩, hyP⟩⟩
   · intro x y b E a D f old hxb ff fc fv

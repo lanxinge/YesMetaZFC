@@ -54,7 +54,7 @@ private theoremₛ dj_key_agrees_l {o κ F d x u} {P a ρ p}
   have hκ := (image_member_l e ei full).mpr suc.predecessor_mem
   have fixed : Dj_index_value_d k (e d) (e x) (e u) (e κ) (e κ) := by
     obtain_dep ⟨_, _, _, _, β, L', Q', G', K', V', _, _, _, _, _, _, _, s, r, _, _, at', _, _, _⟩ := h
-    exact ⟨β, L', Q', G', K', V', s, r, at'.1⟩
+    balance via [at']
   have fixed₀ := (hist.index_value_iff_l W suc.predecessor_mem).mpr
     (entry.mpr ((out.index_value_iff_l Z hκ).mp fixed))
   obtain_dep ⟨b, σ, q, h₀⟩ := m.fixed_key_l W ho stage₀.1 stage₀.2.1 stage₀.2.2 fixed₀
@@ -74,10 +74,8 @@ private theoremₛ dj_key_agrees_l {o κ F d x u} {P a ρ p}
       obtain_dep ⟨v, hv, rfl⟩ := (full q y).mp hy
       exact (KP.kp_ord_image_l l k e ei full).mp (ord v hv)
     · intro y hy
-      obtain_dep ⟨v, hv, _⟩ := (full z y).mp hy
-      balance [zero]
-  obtain ⟨eb, eσ, eq⟩ := lift.unique_l Z h
-  exact ⟨b, σ, q, h₀, eb, eσ, eq⟩
+      balance [zero] via [(full z y).mp hy]
+  balance via [lift.unique_l Z h]
 
 /-- 同一对鼠模型的比较在包含它们的传递内模型中绝对。 -/
 theoremₛ dj_lt_l (C : M.Models ZFC) {o s t}
@@ -126,8 +124,7 @@ theoremₛ dj_lt_l (C : M.Models ZFC) {o s t}
     obtain_dep ⟨a₀, r₀, p₀, k₀, ea, er, ep⟩ := dj_key_agrees_l inner W Z ho hw stage stage₀ mv kv
     obtain_dep ⟨j₀, jv₀⟩ := pc_triple_exists_l l a₀ r₀ p₀
     have small : N.mem ζ κ := by balance [mem.mp, stage.2.1.isCardinal.1.transitive]
-    exact ⟨j, j₀, a, r, p, a₀, r₀, p₀, saved, ⟨D, X, U, vD, mv, ⟨ζ, small, sv⟩, a₀, r₀, p₀, jv₀, k₀⟩,
-      jv, jv₀, ea, er, ep⟩
+    balance via []
   obtain_dep ⟨i, i₀, a, r, p, a₀, r₀, p₀, sk, sk₀, si, si₀, rfl, rfl, rfl⟩ :=
     read sx m aδ size ((hA (e s)).mpr (.inl rfl))
   obtain_dep ⟨j, j₀, b', r', p', b₀, r₁, p₁, tk, tk₀, tj, tj₀, rfl, rfl, rfl⟩ :=

@@ -26,8 +26,7 @@ theoremₛ es_strength_relative_l {X} (hX : M.TransitiveSet X)
     Formula.satisfies ρ (es_strength_m L Y) ↔ Es_strength_d X (L.eval ρ).val (Y.eval ρ).val := by
   have sub {n} (η : Env (rt_model_l X nx) n) (a b : Term n) : Formula.satisfies η (Formula.subset a b) ↔
       M.MemberSubset (a.eval η).val (b.eval η).val := by
-    simpa only [Formula.subset, Structure.MemberSubset, eval_image_env_l (M := rt_model_l X nx) (N := M) Subtype.val] using
-      (rt_model_delta_l hX nx (.atom ..) η).trans (Formula.satisfies_subset_iff _ a b)
+    transferₛ via hX
   simp only [es_strength_m, Es_strength_d, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_exists_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, sub, Definitional.Term.eval_weaken]
@@ -205,8 +204,7 @@ theoremₛ er_subset_read_l {N R C W Γ t H l}
     constructor
     · rintro ⟨a, ha, hp⟩
       exact ⟨a, ((carrier a).mp (ft.1.input_mem_of_pairMember hp)).1, ha, hp⟩
-    · rintro ⟨a, _, ha, hp⟩
-      exact ⟨a, ha, hp⟩
+    · balance via []
   have hLY : N₀.mem L Y := ((carrier L.val).mp (ft.1.input_mem_of_pairMember hL)).2
   intro x E sub
   refine ⟨fun rep => ?_, entry x E⟩

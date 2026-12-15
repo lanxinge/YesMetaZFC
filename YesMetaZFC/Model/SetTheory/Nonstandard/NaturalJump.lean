@@ -42,8 +42,7 @@ theoremₛ ns_steps_iff_l {a b d} (ha : M.IsOrdinal a)
     induction n generalizing e with
     | zero => exact Structure.IsOrdinal.of_no_members he
     | succ n ih =>
-      obtain_dep ⟨v, hv, hs⟩ := he
-      balance [KP.successor_isOrdinal, ZF.modelsKP, ih]
+      balance [KP.successor_isOrdinal, ZF.modelsKP, ih] via [he]
   have steps {n : Nat} {e y : M.Domain} (he : Num_d n e) :
       Ns_steps_d a n y ↔ M.IsOrdinalAddition I y a e := by
     induction n generalizing e y with

@@ -48,8 +48,7 @@ theoremₛ Ft_rep_m.eval_total_l (hE) ..
   have eq := hY.eq hE r.union
   subst Y
   obtain_dep ⟨t, ht, cap⟩ := trace z hz
-  obtain_dep ⟨x, hx⟩ := (r.domain t).mp ht
-  exact ⟨x, t, cap, hx⟩
+  balance via [r.domain]
 
 theoremₛ Ft_rep_m.eval_at_l (hE) ..
     (r) {z x} (hz : M.mem z r.condition) :
@@ -186,8 +185,7 @@ omit order in
 theoremₛ ft_const_rep_l (x) : ∃ r : Ft_rep_m I G, Ft_const_d I x r := by
   obtain_dep ⟨a, ha⟩ := generic.inhabited
   obtainₛ X, hX := ⟪⋃a⟫
-  obtain_dep ⟨r, _, hr⟩ := ft_const_on_rep_l hZF ha hX x
-  exact ⟨r, hr⟩
+  balance via [ft_const_on_rep_l hZF ha hX x]
 
 omit order generic in
 /-- 常值代表在每个更强条件的交迹处仍取同一个地面值。 -/
@@ -201,8 +199,7 @@ omit order in
 include carrier in
 /-- 泛型条件的实际非空性来自全平稳条件的非空条款。 -/
 theoremₛ ft_generic_point_l {a} (ha) : ∃ z, M.mem z a := by
-  obtain_dep ⟨_, _, _, _, stationary⟩ := (carrier a).mp (generic.proper a ha).1
-  exact stationary.2.2.1
+  balance via [(carrier a).mp (generic.proper a ha).1]
 
 /-- 常值代表的全部原子直接反映地面原子，不使用 Łoś 或良基性。 -/
 theoremₛ ft_const_atom_l (points : ∀ a, G a → ∃ z, M.mem z a)

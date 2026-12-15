@@ -22,17 +22,17 @@ theoremₛ ts_query_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d
   simp only [ts_query_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_exists_iff, Formula.satisfies_forallMem_iff] at h
   obtain_dep ⟨constants, A, C, v₀, v₁, v₂, v₃, v₄, v₅, v₆, names, fn, old, slots, values, pair⟩ := h
-  have Δ {k} (η : Env N k) (φ : Formula 1 k) (hd : φ.IsDelta0) (h : Formula.satisfies η φ) :=
+  have Δ {k} {η : Env N k} {φ : Formula 1 k} (hd : φ.IsDelta0) (h : Formula.satisfies η φ) :=
     (rt_model_delta_l hX nx hd η).mp h
-  have names := Δ _ _ (tn_names0_delta_l ..) names
-  have fn := Δ _ _ (fn0_delta_l ..) fn
-  have values := Δ _ _ (ts_names_delta_l ..) values
-  have pair := Δ _ _ (kpair0_delta_l ..) pair
+  have names := Δ (tn_names0_delta_l ..) names
+  have fn := Δ (fn0_delta_l ..) fn
+  have values := Δ (ts_names_delta_l ..) values
+  have pair := Δ (kpair0_delta_l ..) pair
   simp only [tn_names0_sat_l hKP, fn0_sat_l hKP.1, ts_names_sat_l hKP.1, kpair0_sat_l hKP.1,
     @eval_image_env_l N M Subtype.val, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at names fn values pair
   have entry {k} (η : Env N k) (a c F : Term k) (h : Formula.satisfies η (rd_entry0_m a c F)) :
       Rd_entry_d (a.eval η).val (c.eval η).val (F.eval η).val := by
-    simpa only [rd_entry0_sat_l hKP.1, @eval_image_env_l N M Subtype.val] using Δ η _ (rd_entry0_delta_l ..) h
+    transferₛ from h via hX
   obtain_dep ⟨h₀, h₁, h₂, h₃, h₄, h₅, h₆⟩ := slots
   have h₀ := entry _ _ _ _ h₀
   have h₁ := entry _ _ _ _ h₁
@@ -95,7 +95,7 @@ theoremₛ ts_query_reflect_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term 
   let v₀ : Fin 7 → (N).Domain := fun i => ⟨v i, hv i⟩
   have Δ {k} (η : Env N k) (φ : Formula 1 k) (hd : φ.IsDelta0)
       (truth : Formula.satisfies (image_env_l Subtype.val η) φ) : Formula.satisfies η φ :=
-    (rt_model_delta_l hX nx hd η).mpr truth
+    by transferₛ from truth via hX
   have entry {k} (η : Env N k) (a c F : Term k)
       (h : Rd_entry_d (a.eval η).val (c.eval η).val (F.eval η).val) : Formula.satisfies η (rd_entry0_m a c F) := by
     apply Δ η _ (rd_entry0_delta_l ..)
@@ -139,9 +139,7 @@ theoremₛ ts_subtype_reflect_l .. (ρ) (ω n κ τ m U w b z u : Term d) (σ) (
   simp only [ts_subtype_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_exists_iff,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   have subset : Formula.satisfies ρ (Formula.subset n m) := by
-    apply (rt_model_delta_l hX nx (.atom ..) ρ).mpr
-    apply (Formula.satisfies_subset_iff ..).mpr
-    simpa only [@eval_image_env_l N M Subtype.val, Structure.MemberSubset] using sub
+    transferₛ from sub via hX
   let q₀ : (N).Domain := ⟨q, hX (u.eval ρ).val (u.eval ρ).property q hq⟩
   refine ⟨bound, subset, q₀, ?_, hq⟩
   refine_balance [ts_query_reflect_l]

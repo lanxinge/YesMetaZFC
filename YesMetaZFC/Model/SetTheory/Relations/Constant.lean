@@ -28,8 +28,7 @@ theoremₛ sc_constant_raw_l (ext : Extensional M) (ρ : Env M 0)
   change (∀ p, M.mem p f → ∃ s, M.mem s d ∧ ∃ y, M.mem y B ∧ KPair_d M p s y) ∧
     (∀ s, M.mem s d → ∀ y, M.mem y B → True → ∃ p, M.mem p f ∧ KPair_d M p s y) at hf
   have value s (hs : M.mem s d) : Rd_entry_d s x f := by
-    obtain_dep ⟨p, hp, code⟩ := hf.2 s hs x bx trivial
-    exact ⟨p, code, hp⟩
+    balance via [hf.2 s hs x bx trivial]
   exact ⟨B, f, ⟨hf.1, fun s hs => ⟨x, bx, value s hs⟩,
     fun _ _ y hy z hz _ _ => (unique y hy).trans (unique z hz).symm⟩, value⟩
 
@@ -75,8 +74,7 @@ theoremₛ sc_identity_raw_l {ω c Y S}
   refine ⟨F, ⟨?_, fun x hx => ⟨x, hx, (graph x x).mpr ⟨hx, rfl⟩⟩, ?_⟩,
     fun x hx => (graph x x).mpr ⟨hx, rfl⟩⟩
   · intro p hp
-    obtain_dep ⟨x, hx, pair⟩ := (members p).mp hp
-    exact ⟨x, hx, x, hx, pair⟩
+    balance via [members]
   · exact fun x _ y _ z _ hxy hxz => ((graph x y).mp hxy).2.symm.trans ((graph x z).mp hxz).2
 
 end YesMetaZFC.SetTheory.Internal

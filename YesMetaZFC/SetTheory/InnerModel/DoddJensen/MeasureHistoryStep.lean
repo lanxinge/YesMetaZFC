@@ -137,7 +137,7 @@ theoremₛ dj_history_successor_l (Z)
     dj_diagram_successor_l Z (h.elementary_l Z) hs s.1 s.2.2.1 model src next
   obtain_dep ⟨u, out⟩ := dj_history_append_l Z h hβ chart st dst qs ks gs
     (.inl ⟨ξ, a, A, B, c, R, e, hs, s, next, last⟩)
-  exact ⟨β, l, q, g, k, u, hβ, out, chart⟩
+  balance via []
 
 /-- 将成功的规范直极限及其全部投影写入实际历史。 -/
 theoremₛ dj_history_limit_l (Z)
@@ -148,7 +148,6 @@ theoremₛ dj_history_limit_l (Z)
       Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) β l q g k := by
   obtain_dep ⟨β, l, q, g, k, d, S, e, hβ, chart, st, dst, qs, ks, gs⟩ :=
     dj_diagram_limit_l Z (h.elementary_l Z) lim next
-  obtain_dep ⟨u, out⟩ := dj_history_append_l Z h hβ chart st dst qs ks gs (.inr ⟨lim, next⟩)
-  exact ⟨β, l, q, g, k, u, hβ, out, chart⟩
+  balance via [dj_history_append_l Z h hβ chart st dst qs ks gs (.inr ⟨lim, next⟩)]
 
 end YesMetaZFC.SetTheory.InnerModel

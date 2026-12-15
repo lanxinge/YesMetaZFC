@@ -78,11 +78,7 @@ theoremₛ fn_bg_ground_l (B T z D A f : (smdl_structure_l I (R := R) source.1.2
   obtain ⟨b,hb⟩ := generic.inhabited
   obtain_dep ⟨j,checks,jfull,ji⟩ := check_map_l order native generic hb
   have hE := preserves_zf_l order native generic
-  let ρ : Env N 3 := ⟨fun i => [D,A,f].get i,fun _ => f⟩
-  have fn' : Fn0_d (j D) (j A) (j f) :=
-    (fn0_sat_l hE.1 (image_env_l j ρ) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l j ji jfull (fn0_delta_l (.bound 0) (.bound 1) (.bound 2)) ρ).mp
-        ((fn0_sat_l native.1 ρ (.bound 0) (.bound 1) (.bound 2)).mpr fn))
+  have fn' : Fn0_d (j D) (j A) (j f) := by transferₛ from fn via j
   have read := function_read_ground_l (ZF.modelsKP native) hM hE.1 Subtype.val inj full j ji jfull
     (fn0_function_l (ZF.modelsKP native) fn).1.1
   exact (fn_bg_read_l I hM source trans native.1 B T z D A H f.val).mpr

@@ -76,8 +76,7 @@ theoremₛ il_pick_exists_l (kp sep wf)
     induction i using wf.induction with
     | h i ih =>
       by_cases h : ∃ k, M.mem k i ∧ A k
-      · obtain_dep ⟨k,ki,hk⟩ := h
-        balance [ih]
+      · balance [ih] via [h]
       · exact ⟨i,hi,fun k ki hk => h ⟨k,ki,hk⟩⟩
   obtain_dep ⟨i,hi⟩ := nonempty
   obtain_dep ⟨j,⟨hj,p,hp,g,jg,pg,d⟩,least⟩ := min i hi
@@ -112,8 +111,8 @@ theoremₛ il_pick_unique_l (kp) {Q R b τ T ν L C f g h}
   have rQ := gen.proper r hr
   have pp : Below_d M Q R Q r p := ⟨rQ.1,rQ.2,rp⟩
   have qq : Below_d M Q R Q r q := ⟨rQ.1,rQ.2,rq⟩
-  rcases o.wellOrder.linear.compare i hi j hj with e | ij | ji
-  · exact fn.1.2 i g h ig ((kp.1.eq_of_same_members _ _ e).symm ▸ jh)
+  rcases o.compare_eq_l kp.1 hi hj with rfl | ij | ji
+  · exact fn.1.2 i g h ig jh
   · exact (lj r qq ⟨i,ij,il_hit_lower_l O p r (gen.proper p hp).1 pp ⟨g,ig,pg,dg⟩⟩).elim
   · exact (li r pp ⟨j,ji,il_hit_lower_l O q r (gen.proper q hq).1 qq ⟨h,jh,qh,dh⟩⟩).elim
 
@@ -127,11 +126,14 @@ open Definitional.Project InnerModel Model.Forcing.Internal Model.SmallGraph
 universe u
 variable {M : Structure.{u}}
 
+section
+local_alias "I" => kp_pair_l kp
+
 private theoremₛ il_append_l (kp : M.Models KP) {n m C F a}
     (s : M.SuccessorOf m n) (f : Fn0_d n C F) (aC : M.mem a C) :
     ∃ G, Fn0_d m C G ∧ ∀ i x, Rd_entry_d i x G ↔ Rd_entry_d i x F ∨ i = n ∧ x = a := by
-  obtain_dep ⟨p,c⟩ := (kp_pair_l kp).total n a
-  obtainₛ G, hG := ⟪F ∪ {p}⟫
+  obtain_dep ⟨p,c⟩ := I.total n a
+  letₛ G := ⟪F ∪ {p}⟫
   have read i x : Rd_entry_d i x G ↔ Rd_entry_d i x F ∨ i = n ∧ x = a := by
     constructor
     · rintro ⟨q,code,h⟩
@@ -208,7 +210,7 @@ theoremₛ il_descent_name_l (kp) (sep : Sep_schema_d M)
       obtain_dep ⟨m,sm,hm⟩ := hw.1.2 n hn
       rcases pred n hn with eq | ⟨k,hk,sk⟩
       · subst n
-        obtainₛ e, he := ⟪∅[M]⟫
+        letₛ e := ⟪∅[M]⟫
         have f₀ : Fn0_d z C e := ⟨fun q h => (he q h).elim,fun q h => (hz q h).elim,
           fun q h => (hz q h).elim⟩
         obtain_dep ⟨F,ff,read⟩ := il_append_l kp sm f₀ aC
@@ -222,8 +224,7 @@ theoremₛ il_descent_name_l (kp) (sep : Sep_schema_d M)
         subst l
         obtain_dep ⟨g,q,hq,step⟩ := il_pick_exists_l kp sep wf O gen gb val o onto (next f fC fY)
         have gC : M.mem g C := by
-          obtain_dep ⟨_,_,ag,_⟩ := step
-          exact fn.output_mem_of_pairMember ag
+          balance [fn.output_mem_of_pairMember] via [step]
         have gY := (il_pick_read_l kp sep wf O gen gb val ⟨q,hq,step⟩).1
         obtain_dep ⟨G,gf,read⟩ := il_append_l kp sm ff gC
         obtain_dep ⟨r,hr,rp,rq⟩ := gen.directed p q hp hq
@@ -264,7 +265,7 @@ theoremₛ il_descent_name_l (kp) (sep : Sep_schema_d M)
         have e := ih k s.predecessor_mem _ _ kx ky
         subst y
         exact il_pick_unique_l kp O o fn gen ⟨p,hp,sF k n x f s kx nf⟩ ⟨q,hq,sG k n x g s ky ng⟩
-  obtainₛ P, hP := ⟪ω ×ₖ C⟫
+  letₛ P := ⟪ω ×ₖ C⟫
   let ρ : Env M 11 := ⟨fun n => [Q,R,b,τ,T,ν,L,ω,C,z,a].get n,fun _ => Q⟩
   let φ : BinarySchema 11 := {
     code := closedₛ il_trace_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
@@ -283,12 +284,12 @@ theoremₛ il_descent_name_l (kp) (sep : Sep_schema_d M)
     constructor
     · rintro ⟨w,c,wA⟩
       obtain_dep ⟨j,hj,g,hg,d,p,hp,t⟩ := elem w wA
-      obtain ⟨e₁,e₂⟩ := kpair_injective_l E d c
+      obtain_dep ⟨e₁,e₂⟩ := kpair_injective_l E d c
       obtain rfl := ii e₁
       obtain rfl := ii e₂
       exact ⟨hj,hg,p,hp,t⟩
     · rintro ⟨hn,hf,p,hp,h⟩
-      obtain_dep ⟨w,c⟩ := (kp_pair_l kp).total n f
+      obtain_dep ⟨w,c⟩ := I.total n f
       exact ⟨i w,opair c,(read (i w)).mpr ⟨w,(hP w).mpr ⟨n,hn,f,hf,c⟩,
         ⟨p,hp,(sat w p).mpr ⟨n,hn,f,hf,c,h⟩⟩,rfl⟩⟩
   refine ⟨t,A,hA,⟨?_,?_,?_⟩,?_⟩
@@ -345,6 +346,8 @@ theoremₛ id_named_subset_min_l (kp sep)
   obtain_dep ⟨ν,L,o,fn,onto⟩ := enum C
   obtain_dep ⟨t,A,eval,seq,down⟩ := il_descent_name_l kp sep wf hw O o fn onto gen hb val ha hy next
   exact id_named_val_descent_false_l kp sep power enum wf hw ideal prec O pos order gen hb well pool eval seq down
+
+end
 
 end YesMetaZFC.SetTheory.Ideal
 end _merged_1_WeakSuccessor

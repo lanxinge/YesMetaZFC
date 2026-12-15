@@ -134,7 +134,7 @@ theoremₛ rc_copy_lift_l {ω c a X R Y S π D E d e t u P Q U V G H p q C N}
   obtain_dep ⟨j, hj, lift⟩ := rp_lift_exists_l I hZF hU hV hp hq hK (fun f g f' g' hf hg =>
     rc_copy_kernel_l hZF hω mx my map ext theory hd ft fu dt du hP hQ hU hV up vp measure
       ((spec f f').mp hf).2.2 ((spec g g').mp hg).2.2)
-  exact_pack ⟨K, j, hK, spec, hj, lift⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -164,8 +164,7 @@ theoremₛ rc_code_map_l {X R D d t G} (nx : ∃ x, M.mem x X)
   obtainₛ L, fn, graph := ⟪g ∈ G ↦ f ∈ X | read(g, f)⟫ using I
   case total =>
     intro g hg
-    obtain_dep ⟨_, f, ff, code⟩ := (family g).mp hg
-    exact ⟨f, ⟨ff, code⟩⟩
+    balance via [family]
   case unique =>
     exact fun g _ f f' hf hf' => hf.2.code_unique_l I nx ext onto
       hf.1 hf'.1 hf'.2
@@ -381,6 +380,6 @@ theoremₛ rs_copy_embedding_l {ω c d X R Y S π D D' P Q U V o₀ o₁ G H p�
       exact (raw f g).mpr ⟨hf, (hH g).mpr ⟨fn.1, fn.function_l hY⟩, f, g,
         (rf_fun_mem_l I hZF.1 hX hm hDX).mpr (sf f hf), decode hX hm ts ((hG f).mp hf).1,
         hfg, decode hY hn us fn.1⟩
-  exact_pack ⟨K, j, hK, ks, hj, lift⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

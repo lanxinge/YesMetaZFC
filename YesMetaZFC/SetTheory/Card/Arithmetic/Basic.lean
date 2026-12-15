@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Card.Arithmetic.Syntax
 import YesMetaZFC.SetTheory.Card.Basic
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 /-!
 # 基数算术的基础语义
 本层把基数和、积、幂公式解释为普通 Lean 关系。运算结果仍由显式 `IsCardinalOf`
@@ -49,8 +50,8 @@ theoremₛ satisfies_isCardinalAddition_iff
     satisfies_exists_iff, satisfies_conj_iff,
     satisfies_isCardinalOf_iff 𝕀 hExt,
     satisfies_isDisjoint_iff, satisfies_isUnionOfTwo_iff,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Definitional.Term.eval_weaken]
+    Definitional.Term.eval_weaken]
+  rfl
 /-- 基数乘法公式与纸面笛卡尔积定义一致。 -/
 
 theoremₛ satisfies_isCardinalMultiplication_iff
@@ -62,8 +63,8 @@ theoremₛ satisfies_isCardinalMultiplication_iff
     satisfies_exists_iff, satisfies_conj_iff,
     satisfies_isCardinalOf_iff 𝕀 hExt,
     satisfies_isCartesianProduct_iff 𝕀,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Definitional.Term.eval_weaken]
+    Definitional.Term.eval_weaken]
+  rfl
 /-- 基数指数公式与纸面函数集定义一致。 -/
 
 theoremₛ satisfies_isCardinalExponentiation_iff
@@ -75,10 +76,13 @@ theoremₛ satisfies_isCardinalExponentiation_iff
     satisfies_exists_iff, satisfies_conj_iff,
     satisfies_isCardinalOf_iff 𝕀 hExt,
     satisfies_isFunctionSpace_iff 𝕀 hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Definitional.Term.eval_weaken]
+    Definitional.Term.eval_weaken]
+  rfl
 end Formula
 end Project
 end Definitional
+set_predicate_rule cardAdd := Definitional.Project.Formula.satisfies_isCardinalAddition_iff
+set_predicate_rule cardMul := Definitional.Project.Formula.satisfies_isCardinalMultiplication_iff
+set_predicate_rule cardExp := Definitional.Project.Formula.satisfies_isCardinalExponentiation_iff
 end SetTheory
 end YesMetaZFC

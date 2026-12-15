@@ -87,14 +87,12 @@ theoremₛ nm_power_iterate_l (hZFC)
     let ρ : Env (smdl_structure_l I (R := T) old.code.2.1) 2 :=
       ⟨Fin.cases ⟨b,old.map.projection.output_mem_of_pairMember Up⟩
         (fun _ => ⟨a,old.map.projection.output_mem_of_pairMember κp⟩),fun _ => ⟨a,old.map.projection.output_mem_of_pairMember κp⟩⟩
-    let η : Env (smdl_structure_l I (R := K) dst.1.2.1) 2 := ⟨Fin.cases w (fun _ => k),fun _ => k⟩
     have ground := nm_measure_transitive_l Z.1 tx κX uX (fun _ => v_subset_mem_l I rank κX) measure
     have read : Formula.satisfies ζ φ := by balance [Iff.mpr, nm_measure_sat_l, rt_model_ext_l, Z.1]
     have truth := (rp_full_source_l hZFC hw oldU src.1 old functions φ cl (Fin.cases v (fun _ => u)) ρ
       (Fin.cases Up (fun _ => κp))).mpr ⟨D,oldU.1.2.1,fun s hs => ⟨⟨ζ.bound,ζ.free⟩,
         Fin.cases (Uconst s hs) (fun _ => κconst s hs),(smem_formula_l I src h φ ζ).mp read⟩⟩
-    exact (nm_measure_sat_l (smem_ext_l I dst.1 dst.2 ty Z.1) η _ _).mp
-      ((smap_source_l I Z hw old.code dst.1 collapse φ cl ρ η (Fin.cases Uj (fun _ => κj))).mp truth)
+    transferₛ from truth via collapse using [old.code, dst.1]
   have inner := nm_base_trans_l Z ty dst internal
   obtainₛ H, hs := ⟪κ ⟶ X⟫ using I
   obtainₛ _f, id := ⟪idₛ(κ)⟫ using I
@@ -138,7 +136,7 @@ theoremₛ nm_power_iterate_l (hZFC)
     obtain_dep ⟨B,hB,gB⟩ := old.map.projection.2.2 g ((functions g).mpr (fg.mono_target_l I own))
     obtain_dep ⟨h,hY,Bh⟩ := collapse.1.1.2.2 B hB
     obtain_dep ⟨b,_,hb⟩ := nested.map.projection.2.2 h ((fam h).mpr ⟨hY,dom fg gB Bh⟩)
-    exact ⟨b,⟨f,g,B,h,fa,gB,Bh,hb,read⟩⟩
+    balance via []
   case unique =>
     intro a _ b c ab ac
     exact (equal ab ac).mp rfl

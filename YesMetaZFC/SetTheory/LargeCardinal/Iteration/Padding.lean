@@ -3,16 +3,29 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Branch
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchTail
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.ReturnFactor
 import YesMetaZFC.Model.SetTheory.DirectedSystem.Isomorphism
+import YesMetaZFC.Tactic.Witness.Let
 
-/-! # 极限处的迭代树扩张
-
-新顶点的严格前驱恰是指定共尾树枝；旧模型、嵌入、扩展器操作与极限
-条件逐项保留。当前长度是极限，故本次不添加扩展器或 pad 操作。
--/
+/-! # 极限处的迭代树扩张、恒等填充与良基共尾扩张 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+variable {M : Structure.{u}}
+
+/-- 极限阶段保留旧系统与新节点直接极限证书的迭代树扩张结构。 -/
+structure It_limit_extension_d (hZF : M.Models ZF) (ω c₀ α T Q G E B β U Q' G' : M.Domain) : Prop where
+  successor : M.SuccessorOf β α
+  tree : It_tree_d hZF ω c₀ β U Q' G' E
+  order : ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B)
+  old_maps : ∀ i j f, M.mem j α → (It_map_d G' i j f ↔ It_map_d G i j f)
+  limit : ∃ L A p H R r d N W P,
+    (∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) ∧
+    It_system_d B L Q G A p H R ∧ Di_limit_d A p H R r N W ∧
+    Smem_d (kp_pair_l (ZF.modelsKP hZF)) d N W ∧ M.TransitiveSet N ∧ It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P ∧
+    (∀ i c, Rd_entry_d i c Q' ↔ Rd_entry_d i c Q ∨ i = α ∧ c = d) ∧
+    ∀ i f, M.mem i α → (It_map_d G' i α f ↔ Rd_entry_d i f P)
+
+variable (hZF : M.Models ZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ it_tree_limit_l {ω c₀ α T Q G E B d N W P}
     (tree : It_tree_d hZF ω c₀ α T Q G E) (hl : M.IsLimitOrdinal α) (b : It_branch_d α T B)
@@ -69,19 +82,11 @@ theoremₛ it_tree_limit_l {ω c₀ α T Q G E B d N W P}
       sources := fun i c hc => ((qs i c).mp hc).elim (tree.sources i c) (fun hh => hh.2.symm ▸ source) },
     us, qs, gold, gtip⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 任意原关系模型上的真实恒等填充核心
 
 常模型、恒等嵌入及空操作直接作为背景集合图构造。整个论证只读取
 背景时间序数与给定原模型，不要求原模型的自然数对象正确，也不附加
-完整数字图或源求值证书。所有后继及极限条件均由实际常图方程验证。
--/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+完整数字图或源求值证书。所有后继及极限条件均由实际常图方程验证。 -/
 
 /-- 任意非空序数长度的常模型 pad 树；每个操作都是真实空集。 -/
 theoremₛ it_padding_core_l {ω c X R α}
@@ -90,17 +95,17 @@ theoremₛ it_padding_core_l {ω c X R α}
       (∀ i p, Rd_entry_d i p E → ∀ x, ¬ M.mem x p) ∧
       (∀ i j, Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j)) := by
   obtain_dep ⟨T, order, ts, pred⟩ := it_linear_order_l (ZF.modelsKP hZF) ho
-  obtainₛ C, hc := ⟪{c}⟫
-  obtainₛ Q, qf, qs := ⟪α ↦ c⟫ using I via ((hc c).mpr rfl)
+  letₛ C := ⟪{c}⟫ with hc
+  letₛ Q := ⟪α ↦ c ∈ C⟫ using I via ((hc c).mpr rfl) with qf, qs
   obtain_dep ⟨e, he, es⟩ := smap_identity_l I hZF (c := c) (X := X) hw
-  obtainₛ D, hd := ⟪{e}⟫
-  obtainₛ G, gf, gs := ⟪T ↦ e⟫ using I via ((hd e).mpr rfl)
-  obtainₛ P, pf, ps := ⟪α ↦ e⟫ using I via ((hd e).mpr rfl)
+  letₛ D := ⟪{e}⟫ with hd
+  letₛ G := ⟪T ↦ e ∈ D⟫ using I via ((hd e).mpr rfl) with gf, gs
+  letₛ P := ⟪α ↦ e ∈ D⟫ using I via ((hd e).mpr rfl) with pf, ps
   have maps i j f : It_map_d G i j f ↔ Rd_entry_d i j T ∧ f = e := by
     constructor
     · rintro ⟨r, hr, hrf⟩
-      obtain_dep ⟨hrT, eq⟩ := (gs r f).mp hrf
-      exact ⟨⟨r, hr, hrT⟩, eq⟩
+      have hgs := (gs r f).mp hrf
+      exact ⟨⟨r, hr, hgs.1⟩, hgs.2⟩
     · rintro ⟨⟨r, hr, hrT⟩, rfl⟩
       exact ⟨r, hr, (gs r _).mpr ⟨hrT, rfl⟩⟩
   have typed i b Y S (hb : Rd_entry_d i b Q) (my : Smdl_d I b Y S) : b = c ∧ Y = X := by
@@ -116,17 +121,17 @@ theoremₛ it_padding_core_l {ω c X R α}
       fun i f hf => ident f ((maps i i f).mp hf).2, ?_⟩
     · intro i j f b Y S d Z V hf hb hd my mz
       obtain ⟨rfl, rfl⟩ := typed j d Z V hd mz
-      balance [elem, ((maps i j f).mp hf).2]
+      exact elem i f b Y S ((maps i j f).mp hf).2 hb my
     · intro i j k f g v hf hg hv x y z hxy hyz
       have eq := ((maps j k g).mp hg).2.trans ((maps i k v).mp hv).2.symm
       exact eq ▸ (ident f ((maps i j f).mp hf).2 x y hxy).symm ▸ hyz
-  obtainₛ z, hz := ⟪∅[M]⟫
-  obtainₛ J, js := ⟪i ∈ α | ∃ j ∈ α, Formula.satisfies_isSuccessor_iff(j, i)⟫
+  letₛ z := ⟪∅[M]⟫ with hz
+  letₛ J := ⟪i ∈ α | ∃ j ∈ α, Formula.satisfies_isSuccessor_iff(j, i)⟫ with js
   have indices i : M.mem i J ↔ ∃ j, M.mem j α ∧ M.SuccessorOf j i := by
     exact (js i).trans ⟨And.right,
       fun ⟨j, hj, hs⟩ => ⟨ho.transitive j hj i hs.predecessor_mem, j, hj, hs⟩⟩
-  obtainₛ Z, hZ := ⟪{z}⟫
-  obtainₛ E, ef, es' := ⟪J ↦ z⟫ using I via ((hZ z).mpr rfl)
+  letₛ Z := ⟪{z}⟫ with hZ
+  letₛ E := ⟪J ↦ z ∈ Z⟫ using I via ((hZ z).mpr rfl) with ef, es'
   have tree : It_tree_core_d hZF ω c α T Q G E := by
     refine {
       omega := hw
@@ -160,32 +165,7 @@ theoremₛ it_padding_core_l {ω c X R α}
       exact ⟨i, e, x, (ps i e).mpr ⟨hi, rfl⟩, (es x x).mpr ⟨hx, rfl⟩⟩
   exact_pack ⟨T,Q,G,E,P,tree,cone,fun i p hp x hx => hz x (((es' i p).mp hp).2 ▸ hx),ts⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
-/-! ## 从良基共尾树枝自动完成极限扩张
-
-输出保留同一个带标号系统，坍塌后的新结点仍带有它的实际直接极限证书。
-非可数共尾度与相容良基实现两种入口直接构造证书，再调用同一添枝定理。
--/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
-
-structure It_limit_extension_d (hZF : M.Models ZF) (ω c₀ α T Q G E B β U Q' G' : M.Domain) : Prop where
-  successor : M.SuccessorOf β α
-  tree : It_tree_d hZF ω c₀ β U Q' G' E
-  order : ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B)
-  old_maps : ∀ i j f, M.mem j α → (It_map_d G' i j f ↔ It_map_d G i j f)
-  limit : ∃ L A p H R r d N W P,
-    (∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) ∧
-    It_system_d B L Q G A p H R ∧ Di_limit_d A p H R r N W ∧
-    Smem_d (kp_pair_l (ZF.modelsKP hZF)) d N W ∧ M.TransitiveSet N ∧ It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P ∧
-    (∀ i c, Rd_entry_d i c Q' ↔ Rd_entry_d i c Q ∨ i = α ∧ c = d) ∧
-    ∀ i f, M.mem i α → (It_map_d G' i α f ↔ Rd_entry_d i f P)
-
-variable (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+/-! ## 从良基共尾树枝自动完成极限扩张 -/
 
 theoremₛ it_wf_branch_extend_l {ω c₀ α T Q G E B}
     (tree : It_tree_d hZF ω c₀ α T Q G E) (hl : M.IsLimitOrdinal α) (built : It_wf_branch_d hZF ω α T Q G B) :
@@ -219,20 +199,19 @@ theoremₛ it_pruned_extend_l {ω c₀ α T Q G E F a Y V P}
       It_limit_extension_d hZF ω c₀ α T Q G E B β U Q' G' := by
   obtain_dep ⟨B, b, haB⟩ := it_pruned_wf_branch_l hZF tree.omega tree.diagram cf ha pruned realizer wf
   obtain_dep ⟨β, U, Q', G', ext⟩ := it_wf_branch_extend_l hZF tree cf.isLimitOrdinal b
-  exact_pack ⟨B, β, U, Q', G', b, haB, ext⟩
+  exact ⟨B, β, U, Q', G', b, haB, ext⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+/-! ## 任意非空内部序数长度的 padding 树 -/
 
-/-! ## 任意非空内部序数长度的 padding 树
-
-常模型、恒等嵌入和空操作由公共核心逐项编码；同一常值锥回拉实际源
-证书，供原执行树及极限扩张使用。两种强度共用同一份构造。
--/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+private theoremₛ it_padding_pruned_rel_l {α T} (ext : Extensional M) (ho : M.IsOrdinal α)
+    (ts : ∀ i j, Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j))
+    (refl : ∀ i, M.mem i α → Rd_entry_d i i T)
+    (i k : M.Domain) (hi : M.mem i α) (hk : M.mem k α) :
+    ∃ j, M.mem j α ∧ Rd_entry_d i j T ∧ (k = j ∨ M.mem k j) := by
+  rcases ho.wellOrder.linear.compare i hi k hk with eq | hik | hki
+  · exact ⟨k, hk, (ts i k).mpr ⟨hi, hk, Or.inl (ext.eq_of_same_members i k eq)⟩, Or.inl rfl⟩
+  · exact ⟨k, hk, (ts i k).mpr ⟨hi, hk, Or.inr hik⟩, Or.inl rfl⟩
+  · exact ⟨i, hi, refl i hi, Or.inr hki⟩
 
 theoremₛ it_padding_l {ω c α} (ready : It_source_d hZF ω c)
     (ho : M.IsOrdinal α) (ne : ∃ i, M.mem i α) :
@@ -244,7 +223,7 @@ theoremₛ it_padding_l {ω c α} (ready : It_source_d hZF ω c)
   have sources i b (hb : Rd_entry_d i b Q) : It_source_d hZF ω b := by
     obtain_dep ⟨Y,S,model⟩ := core.diagram.models i b hb
     obtain_dep ⟨j,leg⟩ := (cone.domain i).mp ((core.diagram.model_domain i).mpr ⟨b,hb⟩)
-    balance [ready.pull_l, (cone.elementary i j b Y S leg hb model)]
+    exact ready.pull_l hZF model code (cone.elementary i j b Y S leg hb model)
   exact_pack ⟨T,Q,G,E,X,R,P,{ toIt_tree_core_d := core, sources := sources },code,cone,order⟩
 
 /-- 实际良基根在任意极限长度的恒等迭代，经一般商与坍塌得到极限添枝。 -/
@@ -261,7 +240,7 @@ theoremₛ it_padding_limit_l {ω c α} (ready) (well : It_wf_d I c) (hl : M.IsL
   have wf := well.read_l I code
   have built := it_realized_branch_l hZF tree.omega tree.diagram b hl.2.1 (cone.toIt_embedding_d.realizer_l hZF tree.omega) wf
   obtain_dep ⟨β, U, Q', G', ext⟩ := it_wf_branch_extend_l hZF tree hl built
-  exact_pack ⟨T, Q, G, E, β, U, Q', G', tree, built, ext⟩
+  exact ⟨T, Q, G, E, β, U, Q', G', tree, built, ext⟩
 
 /-- 同一实例同时满足可数共尾枝选择的延伸条件，起点可指定为任意旧结点。 -/
 theoremₛ it_padding_pruned_l {ω c α F a} (ready well)
@@ -269,14 +248,10 @@ theoremₛ it_padding_pruned_l {ω c α F a} (ready well)
     ∃ T Q G E B β U Q' G', It_tree_d hZF ω c α T Q G E ∧ M.mem a B ∧
       It_wf_branch_d hZF ω α T Q G B ∧ It_limit_extension_d hZF ω c α T Q G E B β U Q' G' := by
   obtain_dep ⟨T, Q, G, E, X, R, P, tree, code, cone, ts⟩ := it_padding_l hZF ready cf.1.1 cf.1.2.1
-  have pruned i k (hi : M.mem i α) (hk : M.mem k α) : ∃ j, M.mem j α ∧ Rd_entry_d i j T ∧ (k = j ∨ M.mem k j) := by
-    rcases cf.1.1.wellOrder.linear.compare i hi k hk with eq | hik | hki
-    · exact ⟨k, hk, (ts i k).mpr ⟨hi, hk, Or.inl (hZF.1.eq_of_same_members i k eq)⟩, Or.inl rfl⟩
-    · exact ⟨k, hk, (ts i k).mpr ⟨hi, hk, Or.inr hik⟩, Or.inl rfl⟩
-    · exact ⟨i, hi, tree.diagram.order.refl i hi, Or.inr hki⟩
   have wf := well.read_l I code
-  obtain_dep ⟨B, β, U, Q', G', built, haB, ext⟩ := it_pruned_extend_l hZF tree cf ha pruned (cone.toIt_embedding_d.realizer_l hZF tree.omega) wf
-  exact_pack ⟨T, Q, G, E, B, β, U, Q', G', tree, haB, built, ext⟩
+  obtain_dep ⟨B, β, U, Q', G', built, haB, ext⟩ := it_pruned_extend_l hZF tree cf ha
+    (it_padding_pruned_rel_l hZF.1 cf.1.1 ts tree.diagram.order.refl) (cone.toIt_embedding_d.realizer_l hZF tree.omega) wf
+  exact ⟨T, Q, G, E, B, β, U, Q', G', tree, haB, built, ext⟩
 
 /-! 同一 padding 树上的全部阶段一次选出良基共尾枝。
 这里复用公共 `it_padding_l` 的同一 diagram、cone 和修剪证明，
@@ -288,14 +263,8 @@ theoremₛ it_padding_choice_l .. (ready well cf) :
         ∀ a, M.mem a α → It_wf_branch_d hZF ω α T Q G (choose a) ∧ M.mem a (choose a) := by
   obtain_dep ⟨T, Q, G, E, X, R, P, tree, code, cone, ts⟩ :=
     it_padding_l hZF ready cf.1.1 cf.1.2.1
-  have pruned (i k : M.Domain) (hi : M.mem i α) (hk : M.mem k α) :
-      ∃ j, M.mem j α ∧ Rd_entry_d i j T ∧ (k = j ∨ M.mem k j) := by
-    rcases cf.1.1.wellOrder.linear.compare i hi k hk with eq | hik | hki
-    · exact ⟨k, hk, (ts i k).mpr ⟨hi, hk, Or.inl (hZF.1.eq_of_same_members i k eq)⟩, Or.inl rfl⟩
-    · exact ⟨k, hk, (ts i k).mpr ⟨hi, hk, Or.inr hik⟩, Or.inl rfl⟩
-    · exact ⟨i, hi, tree.diagram.order.refl i hi, Or.inr hki⟩
   obtain_dep ⟨choose, chosen⟩ := it_pruned_wf_branch_choice_l hZF tree.omega tree.diagram cf
-    pruned (cone.toIt_embedding_d.realizer_l hZF tree.omega) (well.read_l I code)
+    (it_padding_pruned_rel_l hZF.1 cf.1.1 ts tree.diagram.order.refl) (cone.toIt_embedding_d.realizer_l hZF tree.omega) (well.read_l I code)
   exact_pack ⟨T, Q, G, E, X, R, P, tree, code, cone, ⟨choose, chosen⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

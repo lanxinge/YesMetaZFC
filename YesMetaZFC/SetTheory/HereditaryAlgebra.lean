@@ -61,10 +61,13 @@ theoremₛ h_product_l {A B P} (ha : M.mem A H) (hb : M.mem B H)
 
 theoremₛ h_fibers_l {R B T} (hR : M.mem R H) (hB : M.mem B H)
     (hT : InnerModel.Rd_fun_d .fibers R B R T) : M.mem T H := by
-  obtainₛ F, hf, spec := ⟪b ∈ B ↦ t ∈ T | InnerModel.Rd_fiber_d(R, b, t)⟫ using I
-  case total => exact fun b _ => InnerModel.rd_fiber_exists_l (ZF.modelsKP hZF) R b
-  case unique => exact fun b _ t u ht hu => hZF.1.eq_of_same_members t u fun x => (ht x).trans (hu x).symm
-  case bound => exact fun b t hb ht => (hT t).mpr ⟨b, hb, ht⟩
+  obtainₛ (point) F, hf, spec := ⟪b ∈ B ↦ t ∈ T | InnerModel.Rd_fiber_d(R, b, t)⟫ using I
+  case value =>
+    intro b hb
+    obtain_dep ⟨t, ht⟩ := InnerModel.rd_fiber_exists_l (ZF.modelsKP hZF) R b
+    refine ⟨t, (hT t).mpr ⟨b, hb, ht⟩, ht, ?_⟩
+    intro u hu
+    exact hZF.1.eq_of_same_members t u fun x => (ht x).trans (hu x).symm
   have onto t (ht : M.mem t T) : ∃ b, M.mem b B ∧ M.PairMember I b t F := by
     obtain_dep ⟨b, hb, hbt⟩ := (hT t).mp ht
     exact ⟨b, hb, (spec b t).mpr ⟨hb, hbt⟩⟩

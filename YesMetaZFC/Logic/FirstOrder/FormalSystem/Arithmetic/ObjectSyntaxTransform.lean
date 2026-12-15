@@ -115,7 +115,8 @@ noncomputable def rank (code : Nat) : Nat := if tag code = 0 then field code 0 e
 theoremₛ descending : Descending rules rank := by
   intro rule hRule values _ _ premise hPremise
   simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
-  rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  repeat' rcases hRule with rfl | hRule
+  all_goals try subst rule
   all_goals dsimp only [lookupHead, lookupTail, boundIdentity, boundAbstract,
     boundPoint, boundPredecessor, freeWeaken, freeAbstractHead, freeAbstractTail,
     freeIdentity, freeReplace, application, nilArguments, consArguments,
@@ -159,15 +160,13 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (mode depth parameter input output) (h : checked mode depth parameter input output = true) :
     Derives T [] (condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) :=
-  ObjectHorn.transport rules (FirstOrder.Derives.eq_symm
-    (node_evaluate C 3 [mode, depth, parameter, input, output]))
-    (check_positive C S hPower hInfinity rules rank descending _ h)
+  ObjectHorn.node_positive C S hPower hInfinity 3 [mode, depth, parameter, input, output]
+    (check_acceptance rules rank descending _ h)
 
 theoremₛ negative {T} (C) (A : ArithmeticSupport T)
     (mode depth parameter input output) (h : checked mode depth parameter input output = false) :
     Derives T [] (¬ₘ condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) :=
-  ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm
-    (node_evaluate C 3 [mode, depth, parameter, input, output]))
-    (check_negative C A rules rank descending _ h)
+  ObjectHorn.node_negative C A 3 [mode, depth, parameter, input, output]
+    (check_rejection rules rank descending _ h)
 
 end YesMetaZFC.Automation.ObjectSyntaxTransform

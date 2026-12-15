@@ -47,8 +47,7 @@ theoremₛ value_truth_l (hZF : M.Models ZF) {U} (hU : Generic_d M B R z U)
     obtain_dep ⟨a, ha⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total x y
     have hve : v = e a := kpair_unique_l E (extension_ext_l O hZF hU) hvp (image_kpair_l e he ha)
     obtain_dep ⟨s, hs, _, _⟩ := zf_check_l M hZF (hU.proper b hb).1 a
-    obtain_dep ⟨p, hp, hmem⟩ := (qval_mem_forcing_l O hZF hU (hv a s hs) hf).mpr (hve ▸ hvF)
-    exact_pack ⟨p, hp, a, s, ha, hs, hmem⟩
+    balance via [(qval_mem_forcing_l O hZF hU (hv a s hs) hf).mpr (hve ▸ hvF)]
 
 /-- 在实际良基弱源上，从规范有序对名直接读取真实求值图的条目。 -/
 theoremₛ value_val_truth_l (kp : M.Models KP) (sep : Sep_schema_d M)
@@ -74,8 +73,7 @@ theoremₛ value_val_truth_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have eq := kpair_unique_l SmallGraph.sg_structure SmallGraph.sg_extensional c
       (image_kpair_l (N := SmallGraph.sg_structure) i full dc)
     obtain_dep ⟨s,check,_,_⟩ := check_weak_l M kp sep ind (g.proper b gb).1 d
-    obtain_dep ⟨p,hp,hp'⟩ := (val_mem_forcing_l O kp sep g (eval check) val).mpr (eq ▸ h)
-    exact_pack ⟨p,hp,d,s,dc,check,hp'⟩
+    balance via [(val_mem_forcing_l O kp sep g (eval check) val).mpr (eq ▸ h)]
 
 /-- 排除碰撞的一个条件下，每个旧值的可能原像集合在地模型内可数。 -/
 theoremₛ ccc_fiber_l (hZFC : M.Models ZFC) {ω}
@@ -126,8 +124,7 @@ theoremₛ ccc_fiber_l (hZFC : M.Models ZFC) {ω}
       exact ⟨q, (hA q).mpr ⟨y, hyq⟩, hyq⟩
     · have hq := (hgq hy).1
       exact hu hy hv ⟨q, below_refl_l O hq.1 hq.2.1, O.refl q hq.1⟩
-  obtain_dep ⟨F, hF⟩ := hc A hanti
-  balance [ZF.exists_compositionInjection hZF I]
+  balance [ZF.exists_compositionInjection hZF I] via [hc A hanti]
 
 variable (hZFC : M.Models ZFC) {U : M.Domain → Prop} (hU : Generic_d M B R z U)
 local_alias "E" => extension_l M (ZFC.models_zf_l hZFC) B R z U
@@ -182,8 +179,7 @@ theoremₛ ccc_set_cover_l {μ κ X A W b} {T}
         exact ⟨fun h => ⟨((hY y).mp h.1).1, h.2⟩,
           fun h => ⟨(hY y).mpr ⟨h.1, x, hx, (hφ x y).mpr h.2⟩, h.2⟩⟩
       obtain_dep ⟨g, hg⟩ := ccc_fiber_l O hZFC hc (hU.proper p hp).1 hx hn hd
-      obtain_dep ⟨k, hk⟩ := hμκ
-      balance [ZF.exists_compositionInjection]
+      balance [ZF.exists_compositionInjection] via [hμκ]
     · exact fun y hy => ((hY y).mp hy).2
   refine ⟨Y, fun y hy => ((hY y).mp hy).1, hbound, fun y hy => ?_⟩
   obtain ⟨x, hx, rfl⟩ := (he X y).mp (hT y hy)
@@ -205,8 +201,7 @@ theoremₛ ccc_injection_bound_l {ω κ X Y W b}
     (show (E).MemberSubset (e Y) (e Y) from fun _ h => h) ⟨F, hf⟩
   obtainₛ G, hG := ⟪Y ↪ A⟫ using I via (show M.MemberSubset Y A from
     fun y hy => (image_member_l e hi he).mp (hYA (e y) ((image_member_l e hi he).mpr hy)))
-  obtain_dep ⟨K, hK⟩ := hA
-  balance [ZF.exists_compositionInjection]
+  balance [ZF.exists_compositionInjection] via [hA]
 
 /-- 可数链条件反射到任意旧无限基数的基数上界。 -/
 theoremₛ ccc_cardinal_reflect_l {ω κ Y b} (hω : M.IsOmega ω) (hc)

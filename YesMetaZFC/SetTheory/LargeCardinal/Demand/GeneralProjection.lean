@@ -153,7 +153,7 @@ theoremₛ Td_fixed_gp_d.projection_l {Ω o c X A S f C} {μ}
   refine_pack ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,?_⟩
   intro b wf
   obtain_dep ⟨d,N,W,P,j,S',Y,F,U,V,target,trans,cone,leg,image,space,closed,alphabet,projection,_⟩ := branches b wf
-  exact_pack ⟨d,N,W,P,j,S',Y,F,U,V,target,trans,cone,leg,image,space,closed,alphabet,projection⟩
+  balance via []
 
 theoremₛ Td_run_d.fixed_shifted_l {g} {X K r a f H C} {U} {μ}
     (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)

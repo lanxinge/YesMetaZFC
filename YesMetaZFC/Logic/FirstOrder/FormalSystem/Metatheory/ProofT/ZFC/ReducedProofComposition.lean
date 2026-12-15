@@ -190,7 +190,7 @@ theoremₛ modus_ponens_code (h𝒩)
       intro index hi
       simp only [ObjectProofTree.mpShape, List.mem_cons, List.not_mem_nil, or_false] at hi
       rcases hi with rfl | rfl
-      · exact ⟨left, hLeftBound, hpHeader.2.1, hLeftClosed⟩
+      balance via [hpHeader]
       · exact ⟨right, hRightBound, hiHeader.2.1, hRightClosed⟩)
   simpa [values, expr_node, exprValue, mpCodeOf] using! h
 

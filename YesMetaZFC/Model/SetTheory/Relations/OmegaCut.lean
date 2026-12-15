@@ -261,7 +261,7 @@ theoremₛ Sc_bounded_omega_closed_d.capture_l {ω N R z f}
     obtain_dep ⟨n, _, hnx⟩ := (numbers.image x.val).mp (fb.bound_l hxy).1
     exact values n y.val ((graph n x.val y.val hnx).mpr ((rf_val_native_l I nx en x y F).mpr hxy)))
   obtain_dep ⟨hf, B', hb, fn⟩ := bound.function_l J rank limit hw fu
-  exact_pack ⟨F, B', hf, hb, fn, graph⟩
+  balance via []
 
 theoremₛ Sc_bounded_omega_closed_d.cut_l {ω N R D S z}
     (hω nx J ext w δ U numbers rank limit bound hw)
@@ -302,7 +302,7 @@ theoremₛ Sc_bounded_omega_closed_d.cut_l {ω N R D S z}
     let φ : Formula 1 3 := rd_entry0_m .newest (.bound 1) (.bound 2)
     have delta : φ.IsDelta0 := rd_entry0_delta_l ..
     have relative : Formula.satisfies η φ ↔ Formula.satisfies ε φ :=
-      rt_model_delta_l (M := P) ut nu delta η
+      by transferₛ via ut
     have absolute : Formula.satisfies η φ ↔ Rd_entry_d x y F := by
       balance [relative.trans, rd_entry0_sat_l]
     have equal : Formula.satisfies (image_env_l l η) φ ↔ Formula.satisfies τ φ :=
@@ -351,19 +351,16 @@ theoremₛ Sc_bounded_omega_closed_d.image_l
   let Q := smdl_structure_l Kp (R := S) ny
   have et := ec.native_l Kp ny
   intro f ff inside
-  obtainₛ g, fg, graph := ⟪n ∈ ω ↦ x ∈ D | ∃ y, Rd_entry_d(n, y, f) ∧ Rd_entry_d(x, y, k)⟫ using Kp
-  case total =>
+  obtainₛ (point) g, fg, graph := ⟪n ∈ ω ↦ x ∈ D | ∃ y, Rd_entry_d(n, y, f) ∧ Rd_entry_d(x, y, k)⟫ using Kp
+  case value =>
     intro n hn
     obtain_dep ⟨y, _, hny⟩ := ff.2.1 n hn
     obtain_dep ⟨x, _, hxy⟩ := (full y).mp (inside n y hny)
-    exact ⟨x, ⟨y, hny, hxy⟩⟩
-  case unique =>
-    intro n hn x y hx hy
-    obtain_dep ⟨a, hna, hxa⟩ := hx
+    refine ⟨x, fk.1.input_mem_of_pairMember hxy, ⟨y, hny, hxy⟩, ?_⟩
+    intro y' hy
     obtain_dep ⟨b, hnb, hyb⟩ := hy
-    have same := ff.2.2 n hn a (ff.bound_l hna).2 b (ff.bound_l hnb).2 hna hnb
-    exact fk.2 x y a hxa (same.symm ▸ hyb)
-  case bound => exact fun n x _ hx => hx.elim fun y hy => fk.1.input_mem_of_pairMember hy.2
+    have same := ff.2.2 n hn y (ff.bound_l hny).2 b (ff.bound_l hnb).2 hny hnb
+    exact fk.2 x y' y hxy (same.symm ▸ hyb)
   have fg' := fn0_of_function_l (ZF.modelsKP hZF) fg
   have values n x (hnx : Rd_entry_d n x g) := ((graph n x).mp hnx).2
   obtain_dep ⟨F, B, hf, hb, fn, original⟩ := closed.capture_l (ZF.modelsKP hZF) hω nx J ext w δ U numbers rank limit bound hw

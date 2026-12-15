@@ -99,12 +99,8 @@ theoremₛ ep_copy_bounded_l
   have hffσ := maps.function_l hZF source owner hY owner'.transitive hm hn hπ h₀ h₁ hσ hκπ hκσ hnω space hfX fn hff
   obtain_dep ⟨a', _, haa⟩ := hσ.1.1.2.2 a (owner.transitive J₀ pool.indices a haJ)
   obtain_dep ⟨u', _, huu⟩ := hσ.1.1.2.2 u (owner.transitive D pool.carrier u hu)
-  have tr := smap_delta_l I hZF source.omega owner.transitive owner'.transitive h₀ h₁ hσ (n := 3)
-    (kpair0_m (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs) (kpair0_delta_l ..)
-    ⟨Fin.cases f (Fin.cases a (fun _ => u)), fun _ => u⟩ ⟨Fin.cases f' (Fin.cases a' (fun _ => u')), fun _ => u'⟩
-    (Fin.cases hffσ (Fin.cases haa (fun _ => huu)))
-  simp only [kpair0_sat_l hZF.1] at tr
-  have pair' := tr.mp pair
+  have pair' : KPair_d M u' a' f' := by
+    transferₛ from pair via hσ using [source.omega, owner.transitive, owner'.transitive]
   have hux' := (hσ.entry_l hZF source.omega owner.transitive owner'.transitive h₀ h₁ huu hxx hee).mp hux
   obtain_dep ⟨_, a'', f'', pair'', E', ev', hE'x'⟩ := (evaluation' u' x').mp hux'
   obtain_dep ⟨ea, ef⟩ := kpair_injective_l M pair'' pair'

@@ -93,7 +93,6 @@ theoremₛ universal_closed_l (hZF) .. (hB hA) (ha : M.CardinalLessOrEqual I A �
     ∃ C, Cl_d A B C ∧ ∀ K, Cl_d A B K → ∃ p, Sect_d I B J C p K := by
   obtain_dep ⟨E,he⟩ := ha
   obtain_dep ⟨z,hz,hzω⟩ := hB.1.1.1
-  obtain_dep ⟨C,hc,_,all⟩ := universal_closed_data_l I hZF hB hA he hJ hz hzω
-  exact ⟨C,hc,all⟩
+  balance via [universal_closed_data_l I hZF hB hA he hJ hz hzω]
 
 end YesMetaZFC.SetTheory.Descriptive

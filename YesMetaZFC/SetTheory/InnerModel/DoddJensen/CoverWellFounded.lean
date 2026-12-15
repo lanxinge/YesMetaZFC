@@ -48,8 +48,6 @@ theoremₛ Dj_lift_d.well_l {S R T f G V : M.Domain} {a r : D.Domain}
     exact ⟨⟨y, B'.property.transitive_l Z yb⟩, yb, fun z zb zy =>
       min z.val zb (KP.kp_edge_image_l l k e im.inj im.full zy)⟩
   · let ξ : Env D 2 := ⟨Fin.cases a (fun _ => r), fun _ => a⟩
-    exact (wc_ext_sat_l W.1 ξ .newest (.bound 1)).mp
-      ((delta0_image_l e im.inj im.full (wc_ext_delta_l ..) ξ).mpr
-        ((wc_ext_sat_l Z.1 _ _ _).mpr ext))
+    transferₛ from ext via e using [W.1, im.inj, im.full]
 
 end YesMetaZFC.SetTheory.InnerModel

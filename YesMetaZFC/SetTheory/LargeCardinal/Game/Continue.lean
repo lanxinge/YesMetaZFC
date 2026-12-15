@@ -114,10 +114,7 @@ theoremₛ Tg_context_d.issued_queries_l {ω X R μ K η C γ Z}
   obtain_dep ⟨h, x, s, _, _, _, r, m, b, q, f, endt, digits, rest, _, _, node, query, _, _, hk, hl, hN,
     χ, same, candidate, _⟩ := tg_issued_query_l J ext ρ valid
   have fn {a b f : (rt_model_l C nc).Domain} (h : Fn0_d a b f) : Fn0_d a.val b.val f.val := by
-    let ε : Env (rt_model_l C nc) 3 := ⟨fun i => [a, b, f].get i, fun _ => a⟩
-    exact (fn0_sat_l hZF.1 _ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((rt_model_delta_l fs.transitive nc (fn0_delta_l (.bound 0) (.bound 1) (.bound 2)) ε).mp
-        ((fn0_sat_l ext ε (.bound 0) (.bound 1) (.bound 2)).mpr h))
+    transferₛ from h via fs.transitive
   have fx := fn digits.1
   have ft := fn state.labels
   have play : Tg_play_d I X R C (ρ.bound 4).val (ρ.bound 3).val (ρ.bound 20).val s.val := by
@@ -594,10 +591,8 @@ theoremₛ Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S 
     (rt_model_ext_l hZF.1 fs.transitive nc) ι).mp issued
   let ζ : Env (rt_model_l C nc) 3 := ⟨fun i => [ι.bound 26, ι.bound 0, ι.bound 23].get i, ι.free⟩
   have ew : (ι.bound 0).val = ω := links 0
-  have labels₀ : Fn0_d (ι.bound 26).val ω (ι.bound 23).val := ew ▸
-    (fn0_sat_l hZF.1 _ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((rt_model_delta_l fs.transitive nc (fn0_delta_l (.bound 0) (.bound 1) (.bound 2)) ζ).mp
-        ((fn0_sat_l (rt_model_ext_l hZF.1 fs.transitive nc) ζ (.bound 0) (.bound 1) (.bound 2)).mpr issued₀.labels))
+  have labels₀ : Fn0_d (ι.bound 26).val ω (ι.bound 23).val := by
+    transferₛ from issued₀.labels via fs.transitive using [hZF.1]
   have label_eq : (εr.bound 16).val = (ι.bound 23).val := (eqr 9).trans ((eqψ 6).trans (queryRequest 5))
   have labels₁ : Fn0_d (ι.bound 26).val ω (εr.bound 16).val := label_eq.symm ▸ labels₀
   obtain_dep ⟨_, labels⟩ := tg_restart_labels_l (ZF.modelsKP hZF) ft.transitive nv εr recovered

@@ -130,10 +130,7 @@ theoremₛ ct_reals_l
       obtain ⟨c,hc,rfl⟩ := (ef ω b).mp hb
       obtain_dep ⟨p,ip⟩ := ft_image_total_l Z order generic a
       obtain_dep ⟨s,js⟩ := ft_image_total_l Z order generic c
-      let ρ : Env (N) 3 := ⟨fun i => [p,s,g].get i,fun _ => p⟩
-      have readE : Rd_entry_d p s g ↔ Rd_entry_d (π p) (π s) (π g) :=
-        (rd_entry0_sat_l ZN.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-          ((delta0_image_l π pi pf (rd_entry0_delta_l ..) ρ).trans (rd_entry0_sat_l ZE.1 _ _ _ _))
+      have readE : Rd_entry_d p s g ↔ Rd_entry_d (π p) (π s) (π g) := by transferₛ via π
       have rowN := readE.mpr (by simpa only [fixed a p ha ip,fixed c s hc js] using ab)
       exact ⟨e c,ab,by balance [Iff.mp, read]⟩
     · rintro ⟨g,fn,rfl⟩

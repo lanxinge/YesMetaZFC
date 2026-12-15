@@ -81,8 +81,7 @@ private theoremₛ ra_fs_next_iff_l (Z) {i j X E D} (oi : M.IsOrdinal i)
   · intro next g
     constructor
     · intro hg
-      obtain_dep ⟨f, hf, x, hx, app⟩ := next.1 g hg
-      balance [add, Iff.mp, hE]
+      balance [add, Iff.mp, hE] via [next.1 g hg]
     · intro hg
       obtain_dep ⟨f, x, hf, hx, app⟩ := ra_fs_append_decomp_l Z hs hg
       obtain_dep ⟨G, hG, app'⟩ := next.2 f ((hE f).mpr hf) x hx

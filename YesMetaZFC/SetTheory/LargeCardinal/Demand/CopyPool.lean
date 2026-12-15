@@ -413,7 +413,6 @@ theoremₛ Td_mark_pool_d.rank_work_l (CM) {ω o c X C V A π α R a S}
   obtain_dep ⟨B,F,bW,fW,levels,_⟩ := vr_source_l Z budget.rank budget.regular.isLimitOrdinal αη rank
   have rel : Vr_d W α A := ⟨B,F,bW,fW,fun i _ => levels i⟩
   obtain_dep ⟨z,row⟩ := ic_initial_row_l CM first mx ma map budget.omega budget.regular budget.rank (inW 0) rel lim
-  obtain_dep ⟨t,L,work⟩ := p.work_pool_l Z CM row
-  exact_pack ⟨P,τ,η,W,z,t,L,budget,work⟩
+  balance via [p.work_pool_l Z CM row]
 
 end YesMetaZFC.SetTheory.LargeCardinal

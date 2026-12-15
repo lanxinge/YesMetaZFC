@@ -108,11 +108,7 @@ theoremₛ rt_truth_image_l {N : Structure.{v}} (hM : Extensional M) (hN : Exten
     (ef : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {n : Nat} (φ) (A B : M.Domain) (v : Fin n → M.Domain) :
     Rt_truth_d A B φ v ↔ Rt_truth_d (e A) (e B) φ (e ∘ v) := by
-  let ρ : Env M (n+2) := ⟨Fin.cases A (Fin.cases B v),fun _ => A⟩
-  let τ (i : Fin n) : Term (n+2) := .bound i.succ.succ
-  exact (rt_lower_sat_l hM φ ρ (.bound 0) (.bound 1) τ).symm.trans
-    ((delta0_image_l e ei ef (rt_lower_delta_l φ (.bound 0) (.bound 1) τ) ρ).trans
-      (rt_lower_sat_l hN φ (image_env_l e ρ) (.bound 0) (.bound 1) τ))
+  transferₛ via e reading rt_lower_sat_l
 
 /-- 固定集合谓词与实数域占前两槽，其余槽只保存输入的实数。 -/
 noncomputable def rt_arguments_l {X : Type v} {n : Nat} (a b : X) (v : Fin n → X) : Fin (n+2) → X :=
@@ -140,9 +136,8 @@ theoremₛ rt_form_code_l {ω X c R A B} (hw : M.IsOmega ω) (src : Smem_d I c X
   have vals i : (ξ.bound i).val = rt_arguments_l A B v i :=
     Fin.cases rfl (Fin.cases rfl (fun _ => rfl)) i
   have fE := (space f).mpr fn
-  exact (satisfies_decode_l I z.1 src.1 code space).trans ((read X R src.1.2.1 E space f fE ξ
-    (fun i => (vals i).symm ▸ args i (w i) (wn i))).trans
-    ((smem_delta_image_l I src tr (rt_lower_delta_l φ _ _ τ) ξ).trans
-      (rt_lower_sat_l z.1 φ (image_env_l Subtype.val ξ) _ _ τ)))
+  apply (satisfies_decode_l I z.1 src.1 code space).trans
+  apply (read X R src.1.2.1 E space f fE ξ (fun i => (vals i).symm ▸ args i (w i) (wn i))).trans
+  transferₛ via src reading rt_lower_sat_l
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

@@ -24,7 +24,7 @@ theoremₛ Scompile_d.delta_l {d ω n F k v X R E c f} {φ}
     fun _ => ⟨x, hx⟩⟩
   let θ : Env (smdl_structure_l I (R := R) hm.1.2.1) d := ⟨η.bound, η.free⟩
   have hh : Formula.satisfies θ φ ↔ Formula.satisfies ρ φ :=
-    (smem_formula_l I hm hn φ η).symm.trans ((rt_model_delta_l hX hn hd η).trans (Formula.closed_env_l φ hφ rfl))
+    by transferₛ via [(smem_formula_l I hm hn φ η), hX]
   exact (h X R hm.1.2.1 E hE f hf θ hp).trans hh
 
 /-- 固定模板的原关系语义；传递性只在下方读取背景 Δ₀ 公式时使用。 -/

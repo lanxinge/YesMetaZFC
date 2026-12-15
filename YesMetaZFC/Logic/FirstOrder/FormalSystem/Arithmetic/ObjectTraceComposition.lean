@@ -29,12 +29,12 @@ noncomputable def Monotone (step : FormulaTemplate.Binary) : Prop :=
 theoremₛ horn_monotone (rules : List ObjectHorn.Rule) :
     Monotone (𝒩 := 𝒩) (ObjectHorn.step rules) := by
   intro left right hSubset row hRow
-  obtain_dep ⟨rule, hRule, hStep⟩ := (ObjectHornSemantics.step_satisfies rules row left).mp hRow
-  obtain_dep ⟨values, hBound, hHead, hGuard, hPremise⟩ :=
-    (ObjectHornSemantics.rule_satisfies rule row left).mp hStep
-  exact (ObjectHornSemantics.step_satisfies rules row right).mpr
-    ⟨rule, hRule, (ObjectHornSemantics.rule_satisfies rule row right).mpr
-      ⟨values, hBound, hHead, hGuard, fun premise h => hSubset _ (hPremise premise h)⟩⟩
+  rw [ObjectHornSemantics.step_satisfies] at hRow ⊢
+  obtain ⟨r, hr, h⟩ := hRow
+  refine ⟨r, hr, ?_⟩
+  rw [ObjectHornSemantics.rule_satisfies] at h ⊢
+  obtain ⟨v, hv, he, hg, hp⟩ := h
+  exact ⟨v, hv, he, hg, fun p h => hSubset _ (hp p h)⟩
 
 theoremₛ checked_monotone (rules) (localCondition : FormulaTemplate.Unary) :
     Monotone (𝒩 := 𝒩) (ObjectCheckedTrace.step rules localCondition) := by
@@ -42,7 +42,7 @@ theoremₛ checked_monotone (rules) (localCondition : FormulaTemplate.Unary) :
   change ((ObjectHorn.step rules).body.satisfies (templateEnv (.cons row (.cons left .nil))) ∧
     (localCondition (.fvar .here)).satisfies (templateEnv (.cons row (.cons left .nil)))) at hRow
   change _ ∧ _
-  refine ⟨by balance [horn_monotone, hRow.1] , ?_⟩
+  refine ⟨horn_monotone rules hSubset row hRow.1, ?_⟩
   exact (unary_satisfies localCondition _ _).mpr
     ((unary_satisfies localCondition (templateEnv (.cons row (.cons left .nil)))
       (.fvar .here)).mp hRow.2)
@@ -66,9 +66,10 @@ theoremₛ closed_insert (step hMono)
     Closed step extended := by
   have hSubset : Included trace extended := fun point hp => (hExtended point).mpr (Or.inr hp)
   intro point hp
+  apply hMono hSubset
   rcases (hExtended point).mp hp with rfl | h
-  · balance [hMono]
-  · balance [hMono, hTrace]
+  · exact hRow
+  · exact hTrace point h
 
 end YesMetaZFC.Automation.ObjectTrace
 

@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.SmallGraph.Sets
-import YesMetaZFC.Tactic.ObtainDep
 
 section _merged_0_Closure
 /-! # 小图模型的分离、幂集与收集
@@ -115,8 +114,7 @@ theoremₛ foundation (x : SG_set.{u}) (h : ∃ a, a ∈ x) :
     apply mem_wf.induction a
     intro a ih ha
     by_cases h : ∃ b, b ∈ x ∧ b ∈ a
-    · obtain_dep ⟨b, hb, hba⟩ := h
-      balance [ih]
+    · balance [ih] via [h]
     · exact ⟨a, ha, fun b hb hba => h ⟨b, hb, hba⟩⟩
   balance [hmin]
 

@@ -155,8 +155,7 @@ theoremₛ two_step_on_l {A T b W} (hW : Supp_d M B W) (hAW : M.mem A W)
     ∃ p s, KPair_d(x, p, s) ∧ s ∈ W ∧ Below_d(B, R, z, p, b) ∧ Mem_force_d(B, R, z, p, s, A)⟫
   have hC x : M.mem x C ↔ Step_cond_d M B R z b W A x := by
     refine (cut x).trans ⟨And.right, fun h => ⟨?_, h⟩⟩
-    obtain_dep ⟨p, s, hx, hs, hp, _⟩ := h
-    exact (hP' x).mpr ⟨p, hp.1, s, hs, hx⟩
+    balance via [h, hP']
   obtainₛ S, hGraph, hr := ⟪x, y ∈ C | Step_le_d(B, R, z, T, x, y)⟫ using I
   let h : Two_step_d M B R z b A T W C S := ⟨hGraph.1, hb, hAW, hW, hC, hr⟩
   exact ⟨C, S, h, by balance [two_step_order_l]⟩

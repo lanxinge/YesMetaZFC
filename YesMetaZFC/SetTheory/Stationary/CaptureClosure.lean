@@ -143,8 +143,7 @@ theoremₛ cs_union_l {ω V H F g Q} (hω : M.IsOmega ω)
     (fun i r v hr tuple => (power (v 1)).mpr ((state hr tuple).1.subset_l 𝕀))
   have decode {i X} (edge : Rd_entry_d i X E) : ∃ r, ∃ v : Fin 4 → M.Domain,
       Rd_entry_d i r g ∧ Rt_tuple_d v r ∧ v 1 = X := by
-    obtain_dep ⟨r,hr,v,pack,eq⟩ := (entry i X).mp edge
-    exact ⟨r,v,hr,pack,eq⟩
+    balance via [entry]
   obtain_dep ⟨A,Y,range,union,elem,count⟩ := bh_chain_union_l 𝕀 hZFC hω (fn0_function_l (ZF.modelsKP Z₀) fn₀) (by
     intro i X edge
     obtain_dep ⟨r,v,hr,pack,rfl⟩ := decode edge

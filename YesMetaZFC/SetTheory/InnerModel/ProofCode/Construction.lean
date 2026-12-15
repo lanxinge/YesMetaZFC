@@ -38,8 +38,7 @@ theoremₛ pc_cover_l (hM : M.Models KPi) (L : List M.Domain) :
 
 theoremₛ pc_triple_exists_l (hKP : M.Models KP) (a b c : M.Domain) : ∃ r, Rd_triple_d r a b c := by
   obtain_dep ⟨q, hq⟩ := (kp_pair_l hKP).total b c
-  obtain_dep ⟨r, hr⟩ := (kp_pair_l hKP).total a q
-  exact ⟨r, q, hq, hr⟩
+  balance via [(kp_pair_l hKP).total a q]
 
 theoremₛ pc_height_bound_l (hM L) (hn : ∀ x ∈ L, KP.N0_d x) :
     ∃ n, KP.N0_d n ∧ ∀ x ∈ L, M.mem x n := by

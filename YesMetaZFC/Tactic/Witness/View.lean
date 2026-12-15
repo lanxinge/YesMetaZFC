@@ -369,4 +369,28 @@ theorem image_graph_l (Z : M.Models ZF)
     t u (fun x y hx hy => (s y).mpr ⟨x,hx,hy⟩) (k S s)
 
 end View
+
+/-- 逐点形式与原有图构造使用同一份模型内存在定理。全定义、单值和陪域的换算只证明一次，
+调用处只保存逐点证据和后续证明。 -/
+theorem View.point_graph_l {M : Structure.{u}} {n : Nat} (ρ : Env M n) (φ : BinarySchema n)
+    (P : M.Domain → M.Domain → Prop) (read : ∀ x y, φ.denote ρ x y ↔ P x y)
+    (X : M.Domain) {C : OrderedPairConvention} (I : C.Interpretation M) {T : Prop}
+    (Y : M.Domain)
+    (make :
+      (∀ x, M.mem x X → ∃ y, φ.denote ρ x y) →
+      (∀ x, M.mem x X → ∀ y z, φ.denote ρ x y → φ.denote ρ x z → y = z) →
+      (∀ x y, M.mem x X → φ.denote ρ x y → M.mem y Y) →
+      ∃ F, M.IsSetFunctionFromTo I F X Y ∧
+        ∀ x y, M.PairMember I x y F ↔ M.mem x X ∧ φ.denote ρ x y)
+    (v : ∀ x, M.mem x X → ∃ y, M.mem y Y ∧ P x y ∧ ∀ z, P x z → y = z)
+    (k : ∀ F, M.IsSetFunctionFromTo I F X Y →
+      (∀ x y, M.PairMember I x y F ↔ M.mem x X ∧ P x y) → T) : T := by
+  refine View.graph_l ρ φ P read X I Y make (fun x h => (v x h).imp fun _ a => a.2.1) ?_ ?_ k
+  · intro x hx y z hy hz
+    obtain ⟨_, _, _, u⟩ := v x hx
+    exact (u y hy).symm.trans (u z hz)
+  · intro x y hx hy
+    obtain ⟨_, hm, _, u⟩ := v x hx
+    exact u y hy ▸ hm
+
 end YesMetaZFC.SetTheory.Witness

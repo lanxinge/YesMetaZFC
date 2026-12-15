@@ -23,8 +23,7 @@ theoremₛ size_chain_bound_l (hZF : M.Models ZF) {μ}
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   intro A hA
   obtainₛ F, hF := ⟪A ↪ B⟫ using I via (fun a ha => (hA.1 a ha).1)
-  obtain_dep ⟨G, hG⟩ := hB
-  balance [ZF.exists_compositionInjection]
+  balance [ZF.exists_compositionInjection] via [hB]
 
 variable (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hU : Generic_d M B R z U)
 local_alias "hZF" => ZFC.models_zf_l hZFC

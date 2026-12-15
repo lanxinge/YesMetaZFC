@@ -21,25 +21,19 @@ theoremₛ lift_unique_l (hE : Extensional M) {B J f g h} (hg : Lift_d I B J f g
 
 theoremₛ lift_exists_l (hZF : M.Models ZF) {ω B J f} (hB : Baire_d I ω B) (hJ : Npair_d I ω J)
     (hf : M.IsSetFunctionFromTo I f B B) : ∃ g, Lift_d I B J f g := by
-  obtainₛ g, hg, eg := ⟪p ∈ B ↦ q ∈ B | Lv_d(B, J, f, p, q)⟫ using I
-  case total =>
+  obtainₛ (point) g, hg, eg := ⟪p ∈ B ↦ q ∈ B | Lv_d(B, J, f, p, q)⟫ using I
+  case value =>
     intro p hpB
     obtain_dep ⟨x, y, hx, hy, hxy⟩ := rp_decode_l I hZF hJ ((hB.2 p).mp hpB)
     obtain_dep ⟨z, hz, hxz⟩ := hf.2.2 x ((hB.2 x).mpr hx)
-    obtain_dep ⟨q, _, hzy⟩ := rp_exists_l I hZF hJ ((hB.2 z).mp hz) hy
-    exact ⟨q, ⟨x, y, z, (hB.2 x).mpr hx, (hB.2 y).mpr hy, hxz, hxy, hzy⟩⟩
-  case unique =>
-    intro p _ q r hq hr
-    obtain_dep ⟨x, y, z, hx, hy, hxz, hxy, hzy⟩ := hq
+    obtain_dep ⟨q, hq, hzy⟩ := rp_exists_l I hZF hJ ((hB.2 z).mp hz) hy
+    refine ⟨q, (hB.2 q).mpr hq, ⟨x, y, z, (hB.2 x).mpr hx, (hB.2 y).mpr hy, hxz, hxy, hzy⟩, ?_⟩
+    intro r hr
     obtain_dep ⟨x', y', z', hx', hy', hxz', hxy', hzy'⟩ := hr
     obtain_dep ⟨ex, ey⟩ := rp_injective_l I hZF.1 hJ ((hB.2 x').mp hx') ((hB.2 y').mp hy')
-      ((hB.2 x).mp hx) ((hB.2 y).mp hy) hxy' hxy
+      hx hy hxy' hxy
     subst x' y'
     exact rp_unique_l I hZF.1 hzy (hf.1.2 x z' z hxz' hxz ▸ hzy')
-  case bound =>
-    intro p q _ hq
-    obtain_dep ⟨_, y, z, _, hy, hxz, _, hzy⟩ := hq
-    exact (hB.2 q).mpr (rp_type_l I hZF hJ ((hB.2 z).mp (hf.output_mem_of_pairMember hxz)) ((hB.2 y).mp hy) hzy)
   refine ⟨g, hg, fun p q => (eg p q).trans ⟨And.right, fun h => ?_⟩⟩
   obtain_dep ⟨x, y, z, hx, hy, hxz, hxy, hzy⟩ := h
   exact_pack ⟨(hB.2 p).mpr (rp_type_l I hZF hJ ((hB.2 x).mp hx) ((hB.2 y).mp hy) hxy), x, y, z, hx, hy, hxz, hxy, hzy⟩

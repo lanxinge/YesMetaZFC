@@ -79,14 +79,14 @@ private theoremₛ unary_sound (tag) (binder : Bool) (mode depth parameter input
   rcases hTag with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   all_goals exact read_m h rfl
 
-set_option maxHeartbeats 1000000 in
 private theoremₛ rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
     (_hBound : ∀ i, values i ≤ rule.head.eval values)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
     (hPremises : ∀ premise, premise ∈ rule.premises → Meaning (premise.eval values)) :
     Meaning (rule.head.eval values) := by
   simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
-  rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  repeat' rcases hRule with rfl | hRule
+  all_goals try subst rule
   all_goals dsimp only [lookupHead, lookupTail, boundIdentity, boundAbstract,
     boundPoint, boundPredecessor, freeWeaken, freeAbstractHead, freeAbstractTail,
     freeIdentity, freeReplace, application, nilArguments, consArguments,
@@ -108,11 +108,11 @@ private theoremₛ rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : F
     have hNot : ¬ values 2 + 1 < values 0 := by omega
     have hNe : values 2 + 1 ≠ values 0 := by omega
     simp [SyntaxTransform.boundValue, hNot, hNe, SyntaxSubstitution.bvar, leaf]
-  · balance [fvar_sound, Eq.refl]
-  · balance [fvar_sound, Eq.refl]
-  · balance [fvar_sound, Eq.refl]
-  · balance [fvar_sound, Eq.refl]
-  · balance [fvar_sound]
+  · exact fvar_sound 0 _ _ _ _ rfl
+  · exact fvar_sound 1 _ _ _ _ rfl
+  · exact fvar_sound 1 _ _ _ _ rfl
+  · exact fvar_sound 2 _ _ _ _ rfl
+  · exact fvar_sound 3 _ _ _ _ hPremises
   · simpa [Meaning] using application_sound 1 _ _ _ _ _ _ (Or.inl rfl) hPremises
   · exact ⟨[] , rfl, by simpa [SyntaxTransform.arguments] using hGuards⟩
   · balance [cons_sound, hPremises.1, hPremises.2]
@@ -124,10 +124,9 @@ private theoremₛ rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : F
     exact ⟨.node 3 [left, right] , by simp [hLeft, hRight] ,
       by balance [read_m, Eq.refl]⟩
   · exact unary_sound 4 false _ _ _ _ _ (Or.inl ⟨rfl, rfl⟩) hPremises
-  · exact binary_sound 5 _ _ _ _ _ _ _ (by simp) hPremises.1 hPremises.2
-  · exact binary_sound 6 _ _ _ _ _ _ _ (by simp) hPremises.1 hPremises.2
-  · exact binary_sound 7 _ _ _ _ _ _ _ (by simp) hPremises.1 hPremises.2
-  · exact binary_sound 8 _ _ _ _ _ _ _ (by simp) hPremises.1 hPremises.2
+  all_goals
+    try
+      with_reducible exact binary_sound _ _ _ _ _ _ _ _ (by decide) hPremises.1 hPremises.2
   · exact unary_sound 9 true _ _ _ _ _ (Or.inr (Or.inl ⟨rfl, rfl⟩)) hPremises
   · exact unary_sound 10 true _ _ _ _ _ (Or.inr (Or.inr ⟨rfl, rfl⟩)) hPremises
 

@@ -60,8 +60,7 @@ theoremₛ il_ordinal_tail_l (Z : M.Models ZF) {α γ k z} (oγ : M.IsOrdinal γ
   refine_pack ⟨β,δ,F,endβ,leδ,⟨oβ,fn,root,?_,?_,order,?_,?_,?_⟩,
     (val δ γ).mpr ⟨endβ.predecessor_mem,addδ⟩⟩
   · intro u j uj
-    obtain_dep ⟨hu,hj⟩ := (val u j).mp uj
-    balance [ZF.ordinalAddition_left_eq_or_mem, oβ.mem]
+    balance [ZF.ordinalAddition_left_eq_or_mem, oβ.mem] via [(val u j).mp uj]
   · intro j hj later
     rcases later with rfl | h
     · exact ⟨z,(fn.bound_l root).1,root⟩
@@ -145,33 +144,28 @@ private theoremₛ il_tail_edges_l {α T k z β F U}
     (new : ∀ u v, Rd_entry_d u v U ↔ M.mem u β ∧ M.mem v β ∧ (u = v ∨ M.mem u v)) :
     ∃ E, Fn0_d U T E ∧
       ∀ p q, Rd_entry_d p q E ↔ M.mem p U ∧ Il_tail_edge_d F p q := by
-  obtainₛ E, fn, read := ⟪p ∈ U ↦ q ∈ T | Il_tail_edge_d(F, p, q)⟫ using I
-  case total =>
+  obtainₛ (point) E, fn, read := ⟪p ∈ U ↦ q ∈ T | Il_tail_edge_d(F, p, q)⟫ using I
+  case value =>
     intro p hp
     obtain_dep ⟨u,v,c⟩ := newOrder.relation p hp
     obtain_dep ⟨hu,hv,_⟩ := (new u v).mp ⟨p,c,hp⟩
     obtain_dep ⟨i,_,ui⟩ := tail.graph.2.1 u hu
     obtain_dep ⟨j,_,vj⟩ := tail.graph.2.1 v hv
     obtain_dep ⟨q,d⟩ := (I).total i j
-    exact ⟨q,⟨u,v,i,j,c,ui,vj,d⟩⟩
-  case unique =>
-    intro p _ q r hq hr
-    obtain_dep ⟨u,v,i,j,c,ui,vj,d⟩ := hq
-    obtain_dep ⟨u',v',i',j',c',ui',vj',d'⟩ := hr
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M c c'
-    have hi := il_tail_value_l tail.graph ui ui'
-    have hj := il_tail_value_l tail.graph vj vj'
-    exact kpair_unique_l M Z.1 d (hi.symm ▸ hj.symm ▸ d')
-  case bound =>
-    intro p q hp h
-    obtain_dep ⟨u,v,i,j,c,ui,vj,d⟩ := h
-    have ij : Rd_entry_d i j T := by
-      rcases ((new u v).mp ⟨p,c,hp⟩).2.2 with e | uv
-      · have eq := il_tail_value_l tail.graph ui (e.symm ▸ vj)
-        exact eq ▸ old.refl i (tail.graph.bound_l ui).2
-      · balance [linear, (tail.graph.bound_l vj).2, Iff.mp, tail.order]
-    obtain_dep ⟨r,cr,hr⟩ := ij
-    exact kpair_unique_l M Z.1 cr d ▸ hr
+    refine ⟨q, ?_, ⟨u,v,i,j,c,ui,vj,d⟩, ?_⟩
+    · have ij : Rd_entry_d i j T := by
+        rcases ((new u v).mp ⟨p,c,hp⟩).2.2 with e | uv
+        · have eq := il_tail_value_l tail.graph ui (e.symm ▸ vj)
+          exact eq ▸ old.refl i (tail.graph.bound_l ui).2
+        · balance [linear, (tail.graph.bound_l vj).2, Iff.mp, tail.order]
+      obtain_dep ⟨r,cr,hr⟩ := ij
+      exact kpair_unique_l M Z.1 cr d ▸ hr
+    · intro r hr
+      obtain_dep ⟨u',v',i',j',c',ui',vj',d'⟩ := hr
+      obtain ⟨rfl,rfl⟩ := kpair_injective_l M c c'
+      have hi := il_tail_value_l tail.graph ui ui'
+      have hj := il_tail_value_l tail.graph vj vj'
+      exact kpair_unique_l M Z.1 d (hi.symm ▸ hj.symm ▸ d')
   exact ⟨E,fn0_of_function_l kp fn,read⟩
 
 /-- 模型列与箭头列按同一尾段编号分别拉回，沿新编号读到的仍是原集合。 -/

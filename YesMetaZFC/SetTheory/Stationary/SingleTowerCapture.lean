@@ -178,6 +178,6 @@ theoremₛ ct_generic_capture_l {ω δ V P R F A a} (hw woodin rank carrier orde
       (sep c).mpr ⟨cp,⟨ft_le_trans_l Z.1 cb ((order b a).mp hb.2.2).2.2,
         κ,K,E,U,hκ,rK,uc,cover,ef,points⟩⟩⟩)
   obtain_dep ⟨ca,κ,K,E,U,hκ,rK,uc,cover,ef,points⟩ := ((sep c).mp cb).2
-  exact_pack ⟨κ,K,c,E,U,hκ,rK,gc,ca,uc,cover,ef,points⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Stationary

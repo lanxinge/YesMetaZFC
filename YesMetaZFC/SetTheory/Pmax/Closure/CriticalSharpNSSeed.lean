@@ -180,8 +180,7 @@ theoremₛ cl_ns_seed_member_l {ω Ω J Q R X A e : M.Domain} {U : M.Domain → 
   · rintro ⟨D,hD,read⟩
     have small i (hi : M.mem i D) : ∃ a β, Rd_entry_d i a f.graph ∧ M.mem a A ∧ Rd_entry_d a β e ∧ M.mem β i := by
       obtain_dep ⟨a,b,ia,ib,ab⟩ := read i hi
-      obtain_dep ⟨ha,β,aβ,βi⟩ := (seed i b ib a).mp ab
-      exact_pack ⟨a,β,ia,ha,aβ,βi⟩
+      balance via [(seed i b ib a).mp ab]
     obtainₛ v, vr := ⟪f.graph ↾ D⟫ using I
     have vd := vr.isDomainOf f.domain (uΩ D hD)
     have vf : M.IsSetFunctionFromTo I v D X := ⟨vr.isSetFunction f.function,vd,fun i hi =>

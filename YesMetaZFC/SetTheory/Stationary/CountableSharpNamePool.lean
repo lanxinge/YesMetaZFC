@@ -48,8 +48,7 @@ theoremₛ cr_task_name_pool_l {ω P θ V c R}
   have hwE := image_omega_kp_l e ei ef z (ZF.modelsKP zE) hw
   have hnum {x : M.Domain} {n : Nat} (hn : Num_d n x) : Num_d n (e x) := by
     let σ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
-    exact (num0_sat_l zE.1 n (image_env_l e σ) .newest).mp
-      ((delta0_image_l e ei ef (num0_delta_l n (.newest : Term 1)) σ).mp ((num0_sat_l z.1 n σ .newest).mpr hn))
+    transferₛ from hn via e
   have ck (a : L.Domain) : ∃ s : L.Domain, Qval_d M P R' b G s.val (e a.val) := by
     obtain_dep ⟨s,hs⟩ := check_exists_l L native.1 (check_ind_l L native) (check_ops_l L native) p₀ a
     exact ⟨s,ec a.val s.val (image_check_l f fi ff (ZF.modelsKP native) z.1 hs)⟩

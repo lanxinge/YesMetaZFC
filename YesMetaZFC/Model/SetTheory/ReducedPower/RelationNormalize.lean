@@ -77,19 +77,16 @@ theoremₛ rs_eval_exists_l (hZF : M.Models ZF) {ω D X R G p C E a}
     (ha : M.mem a E) (hr : Pe_repr_d I ω D X R a) :
     ∃ e, M.IsSetFunctionFromTo I e ω C ∧ Rs_eval_d I ω D X R p a e := by
   have hA := (hE a).mp ha
-  obtainₛ e, he, spec := ⟪i ∈ ω ↦ B ∈ C | ∃ g, ⟨i, g⟩[_] ∈ a ∧ ⟨g, B⟩[_] ∈ p⟫ using I
-  case total =>
+  obtainₛ (point) e, he, spec := ⟪i ∈ ω ↦ B ∈ C | ∃ g, ⟨i, g⟩[_] ∈ a ∧ ⟨g, B⟩[_] ∈ p⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨g, _, hg⟩ := hA.2.2 i hi
     have hf := hr i g hi hg
     obtain_dep ⟨B, _, hB⟩ := hp.2.2 g (hG g hf)
-    exact ⟨B, ⟨g, hg, hB⟩⟩
-  case unique =>
-    intro i _ B C hB hC
-    obtain_dep ⟨g, hg, hBg⟩ := hB
+    refine ⟨B, hp.output_mem_of_pairMember hB, ⟨g, hg, hB⟩, ?_⟩
+    intro C hC
     obtain_dep ⟨f, hf, hCf⟩ := hC
-    exact hp.1.2 g B C hBg (hA.1.2 i f g hf hg ▸ hCf)
-  case bound => exact fun i B _ hB => hB.elim fun _ hg => hp.output_mem_of_pairMember hg.2
+    exact hp.1.2 g B C hB (hA.1.2 i f g hf hg ▸ hCf)
   refine ⟨e, he, fun i hi => ?_⟩
   obtain_dep ⟨B, _, hB⟩ := he.2.2 i hi
   obtain_dep ⟨g, hg, hgp⟩ := ((spec i B).mp hB).2
@@ -217,8 +214,7 @@ theoremₛ rc_holds_member_l {b d X R E F n r t U a D P A}
   rintro ⟨B, hB, holds⟩
   apply hU.upward B A hB hA
   intro s hs
-  obtain_dep ⟨x, _, hsx⟩ := ft.2.1 s (hU.base.bounds B hB s hs)
-  balance [Iff.mpr, truth, holds]
+  balance [Iff.mpr, truth, holds] via [ft.2.1 s (hU.base.bounds B hB s hs)]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -808,8 +804,7 @@ theoremₛ sc_bound_raw_l {ω c' Y S}
   -- 分离关系已经单值，直接取它作修改图，不调用源内选择。
   refine ⟨Q, ⟨?_, total, ?_⟩, fun x y hx hy hxy => (graph x y).mpr ⟨hx, hy, Or.inl hxy⟩⟩
   · intro p hp
-    obtain_dep ⟨x, hx, y, hy, pair, _⟩ := (read p).mp ((sep p).mp hp).2
-    exact ⟨x, hx, y, hy, pair⟩
+    balance via [(read p).mp ((sep p).mp hp).2]
   · intro x hx y hy v hv hxy hxv
     rcases ((graph x y).mp hxy).2.2 with hf | ⟨no, eq⟩
     · rcases ((graph x v).mp hxv).2.2 with hf' | ⟨no, _⟩
@@ -888,8 +883,7 @@ theoremₛ Rp_model_d.low_cover_raw_l {ω c X R c' Y S q H Γ k D A t U G o p C 
     obtain_dep ⟨g, hg, hgE, bound, _⟩ := rc_bounded_representative_l hZF hω source ext
       (theory.map_l I hZF hω hm.1 source hq) d ft domain hU proper hG model
       ((constants a.val A').mp ha) edge
-    obtain_dep ⟨F, hF, fn, comp⟩ := (common g).mp ⟨hg, bound⟩
-    exact_pack ⟨F, g, hF, fn, comp, hgE⟩
+    balance via [(common g).mp ⟨hg, bound⟩]
   · rintro ⟨F, g, hF, fn, comp, hgE⟩
     obtain_dep ⟨hg, bound⟩ := (common g).mpr ⟨F, hF, fn, comp⟩
     obtain_dep ⟨_, f, _, constant, hfA⟩ := (constants a.val A').mp ha

@@ -7,11 +7,11 @@ import Lean.Util.CollectLevelParams
 import Lean.Meta.Tactic.TryThis
 
 /-!
-# 定理签名的局部参数推断
+# 定义和定理签名的局部参数推断
 
-随 `YesMetaZFC.Tactic.Core` 提供。普通定理不受影响。
-`slotsₛ T [h, g]` 显式登记来源，`theoremₛ` 记住本节写出的圆括号参数类型。
-只复用签名，不需要从证明反推假设，不增加全局实例。
+随 `YesMetaZFC.Tactic.Core` 提供。普通 `def` 和 `theorem` 不受影响。
+`slotsₛ T [h, g]` 显式登记来源，`defₛ` 和 `theoremₛ` 记住本节写出的圆括号参数类型。
+参数推断只用签名。`exposeₛ` 可在命题定义中指定存在见证，保留其余量词和条件。
 -/
 
 /-!
@@ -45,7 +45,7 @@ register_option slots.naming : Bool := {
 
 register_option slots.learn : Bool := {
   defValue := true
-  descr := "在当前作用域登记 theoremₛ 中写明类型的普通参数。"
+  descr := "在当前作用域登记定义和定理的普通参数，保留跨声明复用时的依赖次序。"
 }
 
 register_option slots.preview : Bool := {
@@ -243,10 +243,21 @@ def Bank.add (bank : Bank) (b : Batch) : Bank := Id.run do
       roles := roles.insert r ((roles[r]?.getD {}).insert s.key)
   return ⟨names,roles⟩
 
-initialize registry : SimpleScopedEnvExtension Batch Bank ←
+/-- 上下文中可以同时有公式参数和模型对象。分开保存两类来源，内层先于外层；
+在同一层优先显式登记，再取与当前声明同类的来源，另一类用来补缺。 -/
+structure Sources where
+  theorems : Bank := {}
+  definitions : Bank := {}
+  deriving Inhabited
+
+private def Sources.add (s : Sources) (which : Bool × Batch) : Sources :=
+  if which.1 then {s with definitions := s.definitions.add which.2}
+  else {s with theorems := s.theorems.add which.2}
+
+initialize registry : SimpleScopedEnvExtension (Bool × Batch) Sources ←
   registerSimpleScopedEnvExtension {
     initial := {}
-    addEntry := Bank.add
+    addEntry := Sources.add
   }
 
 /-- 本条声明中的相对位置仅用作快速定位。在局部上下文再次核对名字。 -/
@@ -258,6 +269,8 @@ structure Layout where
   total : Nat := 0
   duplicates : NameSet := {}
   chosen : NameMap Slot := {}
+  defining : Bool := false
+  pending : NameSet := {}
   deriving Inhabited
 
 def Layout.push (l : Layout) (n : Name) : Layout :=
@@ -277,7 +290,7 @@ def Layout.find? (lt : Layout) (l : LocalContext) (x : Name) : Option LocalDecl 
 initialize localLayout : EnvExtension Layout ← registerEnvExtension (pure {}) (asyncMode := .local)
 initialize mutualLayouts : EnvExtension (NameMap Layout) ← registerEnvExtension (pure {}) (asyncMode := .local)
 
-def current [Monad m] [MonadEnv m] : m Bank := do
+def current [Monad m] [MonadEnv m] : m Sources := do
   return registry.getState (← getEnv)
 
 /-- 计算传递依赖后按源声明次序抽象。缺少名字的依赖不在以后猜测。 -/
@@ -321,7 +334,7 @@ private def compileSlot (cv : ConstantVal) (d : LocalDecl) (m : Renames)
 def collect (src : Name) (only : Array Name) (m : Renames) (auto : Bool) :
     MetaM (Array Slot) := do
   let info ← getAsyncConstInfo src
-  unless info.kind == .thm do throwError "{src} 不是定理"
+  unless info.kind == .thm || info.kind == .defn do throwError "{src} 不是定义或定理"
   let cv := info.toConstantVal
   if cv.type.hasSorry then
     if auto then return #[]
@@ -374,10 +387,11 @@ private def uniqueSlots (bank : Bank) (depth : Nat) (pin : Bool) (xs : Array Slo
   return out
 
 def record (src : Name) (only : Array Name) (m : Renames := {}) (pin := true)
-    (origin : Option Nat := none) : CommandElabM Unit := do
+    (origin : Option Nat := none) (defining := false) : CommandElabM Unit := do
   if !pin && only.isEmpty then return
   let depth := (← getScopes).length
-  let bank ← current
+  let sources ← current
+  let bank := if defining then sources.definitions else sources.theorems
   let items ← liftTermElabM do
     let xs ← collect src only m (!pin)
     if xs.isEmpty && pin then throwError "{src} 没有可登记的显式参数"
@@ -393,7 +407,7 @@ def record (src : Name) (only : Array Name) (m : Renames := {}) (pin := true)
           throwError "{s.key} 在本层已有显式来源 {old.items.head!.source}，可另开 section 或改名"
   trace[slots.detail] "登记 {src}，显式指定 {pin}，共 {items.size} 项"
   let items := if origin.isSome then items.map fun s => {s with origin} else items
-  registry.add ⟨depth,pin,items⟩ .local
+  registry.add (defining,⟨depth,pin,items⟩) .local
 
 syntax "slotsₛ " ident (" [" ident,+ "]")? (" (" ident " := " ident ")")* : command
 elab_rules : command
@@ -451,6 +465,33 @@ def Bank.lookup (t : Bank) (x : Name) (naming : Bool) : Option Bucket := do
       else chosen := some {c with items := items ++ c.items}
     | none => chosen := some {b with items}
   chosen
+
+/-- 同一依赖表只参与一次。保留所有类型不同的来源，让签名消歧。 -/
+private def mergeCandidates (main next : Bucket) : Bucket :=
+  let items := next.items.filter fun b => !(main.neighbors b).any fun a =>
+    a.levels == b.levels && Expr.equal a.body b.body && a.deps.size == b.deps.size &&
+    (a.deps.zip b.deps).all fun (u,v) =>
+      u.name == v.name && u.bi == v.bi && u.fixed == v.fixed && Expr.equal u.type v.type
+  if items.isEmpty then main else {main with items := main.items ++ items, index := none}
+
+/-- 插入隐式参数时优先同类声明的书写次序。判断类型时核对同层的两类来源。 -/
+def Sources.lookup (s : Sources) (x : Name) (naming : Bool) (defining := false)
+    (all := false) : Option Bucket :=
+  if s.definitions.exact.isEmpty then s.theorems.lookup x naming
+  else if s.theorems.exact.isEmpty then s.definitions.lookup x naming
+  else
+    match s.theorems.lookup x naming,s.definitions.lookup x naming with
+    | some a,some b =>
+      if a.depth != b.depth then some (if a.depth > b.depth then a else b)
+      else if a.pinned then some a
+      else
+        let (main,next) := if defining then (b,a) else (a,b)
+        some (if all then mergeCandidates main next else main)
+    | a,none => a
+    | none,b => b
+
+def Sources.candidates (s : Sources) (x : Name) (naming : Bool) (defining := false) : Option Bucket :=
+  s.lookup x naming defining true
 
 /-- 只改动由查询明确指出的那一个对象，其余依赖仍按原名绑定。 -/
 structure Change where
@@ -788,40 +829,43 @@ def solve (bucket : Bucket) (id target : Name) (levels : List Name)
 
 private def displaySource (s : Slot) := (privateToUserName? s.source).getD s.source
 
-private def typeFrom (id : Ident) (bucket : Bucket) (forced : Bool) : TermElabM Expr := do
-    let env ← getEnv
-    let outer := localLayout.getState env
-    let name := (← Term.getDeclName?).getD outer.target
-    let target := (privateToUserName? name).getD name
-    let lt := ((mutualLayouts.getState env).find? target).getD outer
-    let choice := if forced then none else lt.chosen.find? id.getId
-    let b := match choice with
-      | some p => {bucket with items := [p]}
-      | none => bucket
-    match ← solve b id.getId target (← Term.getLevelNames) (some lt) with
-    | .found p ty tried =>
-      trace[slots] "{id} ← {displaySource p.spec} 的 {p.spec.param}，尝试 {tried} 次，类型 {ty}"
-      return ty
-    | .reject why => throwErrorAt id "{why.message}"
-    | .many a b delay =>
-      if delay then Term.tryPostpone
-      let t := a.spec.body.instantiateRev (a.locals.map (·.toExpr))
-      let u := b.spec.body.instantiateRev (b.locals.map (·.toExpr))
-      throwErrorAt id "{id} 的类型不唯一，请写出类型，或使用 slotTypeₛ(参数 from 定理)。\n  {displaySource a.spec} 的 {a.spec.param} 给出 {t}\n  {displaySource b.spec} 的 {b.spec.param} 给出 {u}"
-    | .limit n => throwErrorAt id "{id} 尝试 {n} 个类型后仍不能确认唯一性。请缩小来源范围或调整 slots.maxTries"
-    | .unknown => throwErrorAt id "无法确定 {id} 的类型"
+private def activeLayout : TermElabM Layout := do
+  let env ← getEnv
+  let outer := localLayout.getState env
+  let name := (← Term.getDeclName?).getD outer.target
+  let target := (privateToUserName? name).getD name
+  return { ((mutualLayouts.getState env).find? target).getD outer with target }
+
+private def typeFrom (lt : Layout) (id : Ident) (bucket : Bucket) : TermElabM Expr := do
+  let target := lt.target
+  match ← solve bucket id.getId target (← Term.getLevelNames) (some lt) with
+  | .found p ty tried =>
+    trace[slots] "{id} ← {displaySource p.spec} 的 {p.spec.param}，尝试 {tried} 次，类型 {ty}"
+    return ty
+  | .reject why => throwErrorAt id "{why.message}"
+  | .many a b delay =>
+    if delay then Term.tryPostpone
+    let t := a.spec.body.instantiateRev (a.locals.map (·.toExpr))
+    let u := b.spec.body.instantiateRev (b.locals.map (·.toExpr))
+    throwErrorAt id "{id} 的类型不唯一，请写出类型，或使用 slotTypeₛ(参数 from 声明)。\n  {displaySource a.spec} 的 {a.spec.param} 给出 {t}\n  {displaySource b.spec} 的 {b.spec.param} 给出 {u}"
+  | .limit n => throwErrorAt id "{id} 尝试 {n} 个类型后仍不能确认唯一性。请缩小来源范围或调整 slots.maxTries"
+  | .unknown => throwErrorAt id "无法确定 {id} 的类型"
 
 /-- 在范围内复用一个名字。from 只影响这一个位置，不改动当前登记。 -/
 syntax "slotTypeₛ(" ident (" from " ident)? ")" : term
 elab_rules : term
   | `(slotTypeₛ($id:ident $[from $src:ident]?)) => do
+    let lt ← activeLayout
     if let some src := src then
       let n ← realizeGlobalConstNoOverloadWithInfo src
       let xs ← collect n #[id.getId] {} false
-      return ← typeFrom id {depth := 0, pinned := true, items := xs.toList} true
-    let some bucket := (← current).lookup id.getId (slots.naming.get (← getOptions)) |
+      return ← typeFrom lt id {depth := 0, pinned := true, items := xs.toList}
+    if let some p := lt.chosen.find? id.getId then
+      return ← typeFrom lt id {depth := 0, pinned := false, items := [p]}
+    if lt.pending.contains id.getId then return ← mkFreshTypeMVar
+    let some b := (← current).candidates id.getId (slots.naming.get (← getOptions)) lt.defining |
       throwErrorAt id "没有可见的 {id} 槽位。请显式标注类型或用 slotsₛ 登记来源"
-    typeFrom id bucket false
+    typeFrom lt id b
 
 /-- 查看局部槽位的来源和依赖。查询不登记名字，也不选择候选。 -/
 syntax "#slotsₛ " ident,+ : command
@@ -831,7 +875,7 @@ elab_rules : command
     let naming := slots.naming.get (← getOptions)
     for id in ids.getElems do
       let x := id.getId
-      let some b := bank.lookup x naming |
+      let some b := bank.candidates x naming |
         logInfoAt id m!"{id} 未登记"
         continue
       let mut msgs := #[]
@@ -854,8 +898,15 @@ def withLayout (lt : Layout) (work : CommandElabM α) : CommandElabM α := do
   try work
   finally modifyEnv fun e => localLayout.setState e old
 
-private partial def mentions (s : Syntax) (id : Name) : Bool :=
-  if s.isIdent then id.isPrefixOf s.getId else s.getArgs.any (mentions · id)
+/-- 从后向前只读一次签名。点记号 r.eval 也引用 r。 -/
+private partial def references (seen : NameSet) (s : Syntax) : NameSet := Id.run do
+  if !s.isIdent then return s.getArgs.foldl references seen
+  let mut n := s.getId
+  let mut found := seen
+  while !n.isAnonymous && !found.contains n do
+    found := found.insert n
+    n := n.getPrefix
+  return found
 
 def slotGroup (b : Syntax) : Bool :=
   b.isOfKind ``Lean.Parser.Term.explicitBinder && b[2].isNone && b[3].isNone
@@ -869,72 +920,191 @@ private def admits (s : Slot) (lt : Layout) (id : Name) (naming : Bool) : Bool :
     if !present x && !(naming && (p.background || (!p.fixed && (alternate x p.type).any present))) then return false
   return true
 
-/-- 只试有下游约束的参数。前提本身不再被使用时，证明正文不能充当选择依据。 -/
-private def alternatives (lt : Layout) (args : Array Syntax) (target : Syntax)
-    (budget : Nat) : CommandElabM (Array (NameMap Slot)) := do
+private abbrev Alternatives := Array (Name × Array Slot)
+
+/-- 只有后面的参数类型或结论用到了该名称，才可能靠签名进一步消歧。 -/
+private def alternatives (lt : Layout) (args : Array Syntax) (target : Syntax) :
+    CommandElabM Alternatives := do
   let bank ← current
   let naming := slots.naming.get (← getOptions)
-  let mut states : Array (NameMap Slot) := #[{}]
+  let mut candidates := #[]
   for b in args, j in [:args.size] do
     if !slotGroup b then continue
     for ref in b[1].getArgs do
       let n := ref.getId
       if lt.duplicates.contains n then continue
-      let some r := bank.lookup n naming | continue
+      let some r := bank.candidates n naming lt.defining | continue
       if r.items.length < 2 then continue
       let live := rank n lt.target lt (r.items.filter (admits · lt n naming)) naming
       if live.length < 2 then continue
-      unless mentions target n || (args.extract (j+1) args.size).any (mentions · n) do continue
-      if live.length * states.size > budget then
-        trace[slots.detail] "签名分支超过 {budget}，退回逐项推断"
-        return #[]
-      states := states.flatMap fun u => live.toArray.map fun p => u.insert n p
-  if states.size == 1 then return #[]
-  return states
+      candidates := candidates.push (j,n,live.toArray)
+  if candidates.isEmpty then return #[]
+  let mut seen := references {} target
+  let mut next := args.size
+  let mut rows := #[]
+  for (j,n,cs) in candidates.reverse do
+    while next > j+1 do
+      next := next-1
+      seen := references seen args[next]!
+    if seen.contains n then rows := rows.push (n,cs)
+  return rows.reverse
 
-/-- 只展开参数和结论。所有临时约束、提示信息和名字生成器随该分支撤销。 -/
-private def accepts (lt : Layout) (args : Array Syntax) (result : Syntax) :
-    CommandElabM Bool := do
+/-- 大量同名位置共同受一个关键参数约束时，先让 Lean 从签名求出各位置的
+期望类型。只从已登记的类型中选取精确匹配，不保存任何临时元变量。 -/
+private def matchTypes (lt : Layout) (rows : Alternatives) : TermElabM (Except (Option Name) (NameMap Slot)) := do
+  let ctx ← getLCtx
+  let levels ← Term.getLevelNames
+  let opts ← getOptions
+  let naming := slots.naming.get opts
+  let mut chosen := lt.chosen
+  let mut pending := rows
+  while !pending.isEmpty do
+    let mut rest := #[]
+    let mut blocked := none
+    for (n,cs) in pending do
+      if chosen.contains n then continue
+      let some d := lt.find? ctx n | return .error none
+      if cs.size > slots.maxTries.get opts then return .error (some n)
+      let state ← Meta.saveState
+      let mut only := none
+      let mut several := false
+      for c in cs do
+        state.restore
+        let .ok p ← prepare c n ctx lt naming | continue
+        if p.locals.any (·.index >= d.index) then continue
+        let .ok u ← p.instantiate levels | continue
+        unless ← withReducible <| isDefEq u d.type do continue
+        if only.isSome then
+          several := true
+          break
+        only := some (c,← Meta.saveState)
+      state.restore
+      if !several then
+        if let some (c,saved) := only then
+          saved.restore
+          chosen := chosen.insert n c
+          continue
+      if several && blocked.isNone then blocked := some n
+      rest := rest.push (n,cs)
+    if rest.size == pending.size then return .error blocked
+    pending := rest
+    Term.synthesizeSyntheticMVars (postpone := .yes)
+  return .ok chosen
+
+private inductive HeaderCheck where
+  | invalid
+  | stuck (n : Name)
+  | resolved (type : Expr) (chosen : NameMap Slot)
+
+/-- 只展开参数和结论。每次试探结束都撤销约束、提示和名字生成器。 -/
+private def probeHeader (lt : Layout) (args : Array Syntax) (result : Syntax) (isThm : Bool)
+    (rows : Alternatives := #[]) : CommandElabM HeaderCheck := do
   let old ← get
   try
-    let ok ← withLayout lt <| runTermElabM fun _ => do
+    let res ← withLayout lt <| runTermElabM fun vs =>
       Term.withoutErrToSorry <| Term.elabBinders args fun xs => do
-        let prop ← Term.elabType result
-        Term.synthesizeSyntheticMVarsNoPostponing
-        let closed ← instantiateMVars (← mkForallFVars xs prop)
-        return !closed.hasExprMVar && !closed.hasSorry && (← isProp prop)
-    return ok && !(← get).messages.hasErrors
+        -- 返回类型省略时，简写建议只比较独立于正文就能确定的绑定表。
+        -- 两边以同一个末尾封闭参数，不将它传给真正的定义。
+        let target ← if result.isMissing then pure (mkSort .zero) else Term.elabType result
+        let mut selected := lt.chosen
+        if rows.isEmpty then Term.synthesizeSyntheticMVarsNoPostponing
+        else
+          Term.synthesizeSyntheticMVars (postpone := .yes)
+          match ← matchTypes lt rows with
+          | .error none => return HeaderCheck.invalid
+          | .error (some n) => return HeaderCheck.stuck n
+          | .ok cs => selected := cs
+        if isThm && !(← isProp target) then return .invalid
+        let t ← instantiateMVars (← mkForallFVars (vs ++ xs) target)
+        if result.isMissing && t.hasMVar then return .invalid
+        let e ← Term.levelMVarToParam t
+        if e.hasMVar || e.hasFVar || e.hasSorry then return .invalid
+        return .resolved e selected
+    return if (← get).messages.hasErrors then .invalid else res
   catch ex =>
     if ex.isInterrupt || ex.isMaxRecDepth || ex.isMaxHeartbeat then throw ex
-    return false
+    return .invalid
   finally set old
 
-def disambiguate (lt : Layout) (raw args : Array Syntax) (result : Syntax) :
+/-- 忽略卫生宏的作用域编号，仍要求用户写出的名字、隐式标记和表达式形状一致。 -/
+private partial def sameBinders (x y : Expr) : Bool :=
+  if Expr.equal x y then true else
+  match x, y with
+  | .forallE a u v i, .forallE b t w j
+  | .lam a u v i, .lam b t w j =>
+    i == j && a.eraseMacroScopes == b.eraseMacroScopes && sameBinders u t && sameBinders v w
+  | .letE a t v u i, .letE b r w s j =>
+    i == j && a.eraseMacroScopes == b.eraseMacroScopes &&
+      sameBinders t r && sameBinders v w && sameBinders u s
+  | .app f a, .app g b => sameBinders f g && sameBinders a b
+  | .mdata _ a, .mdata _ b | .proj _ _ a, .proj _ _ b => sameBinders a b
+  | _, _ => false
+
+/-- 小表逐一验证。大表先按一个参数分组，反推其余槽位；若某处仍有多解，
+就在该处继续分支。预算用尽时不把还没验证的分支视为失败。 -/
+def disambiguate (lt : Layout) (raw args : Array Syntax) (result : Syntax) (isThm := true) :
     CommandElabM Layout := do
   let cap := slots.headerTries.get (← getOptions)
-  if cap < 2 then return lt
-  let options ← alternatives lt raw result cap
-  if options.isEmpty then return lt
-  trace[slots.detail] "签名候选 {options.size} 项"
-  let mut win := none
-  for choices in options do
-    let trial := {lt with chosen := choices}
-    if ← accepts trial args result then
-      if win.isSome then
+  if cap < 2 || result.isMissing then return lt
+  let rows ← alternatives lt raw result
+  if rows.isEmpty then return lt
+  let size := rows.foldl (fun k xs => min (cap+1) (k*xs.2.size)) 1
+  let mut options : List (NameMap Slot) := [{}]
+  let mut testing := lt
+  let guided := size > cap || (rows.size > 1 && size >= 2 * rows[0]!.2.size && cap >= 8)
+  if !guided then
+    for (n,cs) in rows do
+      options := options.flatMap fun u => cs.toList.map fun p => u.insert n p
+  else
+    let (n,cs) := rows[0]!
+    if cs.size >= cap then return lt
+    testing := {lt with pending := rows.foldl (fun s x => s.insert x.1) {}}
+    options := cs.toList.map fun p => lt.chosen.insert n p
+  trace[slots.detail] "签名初始分组 {options.length}，按期望类型匹配 {guided}"
+  let mut win : Option (Expr × Layout) := none
+  let mut tries := 0
+  while !options.isEmpty do
+    if tries + options.length > cap then
+      trace[slots.detail] "仍有未核对的签名，保留逐项消歧"
+      return lt
+    let choices := options.head!
+    options := options.tail!
+    let projected := guided && choices.size < rows.size
+    let trial := {testing with chosen := choices}
+    tries := tries+1
+    match ← probeHeader trial args result isThm (if projected then rows else #[]) with
+    | .invalid => continue
+    | .stuck n =>
+      let some (_,cs) := rows.find? (fun r => r.1 == n) | return lt
+      if choices.contains n || cs.size > slots.maxTries.get (← getOptions) then return lt
+      options := cs.foldr (fun p more => (choices.insert n p) :: more) options
+    | .resolved t solved =>
+      let final := {lt with chosen := solved}
+      let mut checked := t
+      if projected then
+        if tries >= cap then return lt
+        tries := tries+1
+        let .resolved u _ ← probeHeader final args result isThm | continue
+        if t != u then
+          unless ← liftTermElabM (withNewMCtxDepth <| withReducible <| isDefEq t u) do continue
+        checked := u
+      if let some (u,_) := win then
+        if sameBinders checked u then continue
         trace[slots.detail] "签名中至少两种解释成立，需要明确标注类型"
         return lt
-      win := some trial
-  if let some winner := win then
-    trace[slots] "共试 {options.size} 种签名，参数和结论唯一确定了候选"
+      win := some (checked,final)
+  if let some (_,winner) := win then
+    trace[slots] "核对 {tries} 次后得到唯一签名"
     return winner
   return lt
 
 end LexicalSlots
 
 /-!
-## 四　定理签名中的局部参数槽位
+## 四　定义和定理签名中的局部参数槽位
 
 `slotsₛ T [h, g]` 在当前节内登记 T 的两个显式参数。
+`defₛ` 沿用 Lean 定义的可选返回类型、方程、属性与递归机制。省略返回类型时不靠正文消歧。
 `theoremₛ` 在声明结束后登记本次写明类型的普通圆括号参数。后续定理写 `(h g)` 即可按序引用。
 -/
 
@@ -956,6 +1126,22 @@ syntax (name := localThm) slotMods "theoremₛ " declId slotSig declVal : comman
 open Lean.Parser.Command in
 syntax (name := localThmShow) slotMods "theoremₛ? " declId slotSig declVal : command
 
+open Lean.Parser Lean.Parser.Command in
+def defSig := leading_parser
+  withForbiddens #["given", "requires", "ensures", "throws"]
+    (many (ppSpace >> (Term.binderIdent <|> Term.bracketedBinder <|> inputs))) >>
+  optional defTypeSpec
+
+open Lean.Parser.Command in
+syntax (name := localDef) slotMods "defₛ " declId defSig (declVal <|> contractDeclVal) optDefDeriving : command
+open Lean.Parser.Command in
+syntax (name := localDefShow) slotMods "defₛ? " declId defSig (declVal <|> contractDeclVal) optDefDeriving : command
+
+private def isDefinition (s : Syntax) : Bool := s.isOfKind ``localDef || s.isOfKind ``localDefShow
+
+private def resultType (s : Syntax) : Syntax :=
+  if isDefinition s then s[3][1][0][1] else s[3][1][1]
+
 private def bind (x : Ident) : CommandElabM Syntax := do
   return (← `(bracketedBinder| ($x : slotTypeₛ($x)))).raw
 
@@ -975,8 +1161,8 @@ private def expand (args : Array Syntax) : CommandElabM (Array Syntax × Array N
           if x.isIdent then named := named.push x.getId
   return (out,named)
 
-def layout (args : Array Syntax) : CommandElabM Layout := do
-  let mut lt : Layout := {}
+def layout (args : Array Syntax) (defining := false) : CommandElabM Layout := do
+  let mut lt : Layout := {defining}
   for b in (← getScope).varDecls do
     for x in ← getBracketedBinderIds b do lt := lt.push x
   lt := {lt with sectionCount := lt.total}
@@ -1012,9 +1198,11 @@ private def missing (s : Slot) (id : Name) (lt : Layout) (naming : Bool) :
   return ⟨s,ch,order⟩
 
 /-- 若多项候选要求引入不同对象，不允许把某一项的参数预先放进上下文。 -/
-private def consensus (bank : Bank) (lt : Layout) (id : Syntax) (naming : Bool) :
+private def consensus (bank : Sources) (lt : Layout) (id : Syntax) (naming : Bool) :
     CommandElabM Need := do
-  let some b := bank.lookup id.getId naming | throwErrorAt id "找不到 {id} 的声明来源"
+  let some main := bank.lookup id.getId naming lt.defining | throwErrorAt id "找不到 {id} 的声明来源"
+  let b := if main.items.any (fun s => (missing s id.getId lt naming).isOk) then main
+    else (bank.candidates id.getId naming lt.defining).getD main
   let mut chosen : Option Need := none
   let mut fail := none
   for s in b.items do
@@ -1095,11 +1283,11 @@ private def arrange (needs : Array (Nat × Need)) (written : NameMap Nat) :
         for q in (prev.find? a).getD [] do todo := (q,false) :: todo
   return out
 
-private def complete (args : Array Syntax) : CommandElabM (Array Syntax) := do
+private def complete (args : Array Syntax) (defining := false) : CommandElabM (Array Syntax) := do
   let some i := args.findIdx? (·.isOfKind ``inputs) | return args
   let dot := args[i]!
   let left := args.extract 0 i
-  let mut lt ← layout left
+  let mut lt ← layout left defining
   let bank ← current
   let naming := slots.naming.get (← getOptions)
   let mut needs := #[]
@@ -1138,9 +1326,13 @@ private def complete (args : Array Syntax) : CommandElabM (Array Syntax) := do
   return out
 
 private def toDecl (s : Syntax) (args : Array Syntax) : Syntax :=
-  let sig := mkNode ``Lean.Parser.Command.declSig #[mkNullNode args,s[3][1]]
-  let thm := mkNode ``Lean.Parser.Command.«theorem» #[mkAtomFrom s[1] "theorem",s[2],sig,s[4]]
-  mkNode ``Lean.Parser.Command.declaration #[s[0],thm]
+  let cmd : Syntax := if isDefinition s then
+      let sig := mkNode ``Lean.Parser.Command.optDeclSig #[mkNullNode args,s[3][1]]
+      mkNode ``Lean.Parser.Command.definition #[mkAtomFrom s[1] "def",s[2],sig,s[4],s[5]]
+    else
+      let sig := mkNode ``Lean.Parser.Command.declSig #[mkNullNode args,s[3][1]]
+      mkNode ``Lean.Parser.Command.«theorem» #[mkAtomFrom s[1] "theorem",s[2],sig,s[4]]
+  mkNode ``Lean.Parser.Command.declaration #[s[0],cmd]
 
 /-- 互递归块内已经写明的参数。它们要等整个块结束后才有编译签名。 -/
 private structure TextSlot where
@@ -1208,7 +1400,7 @@ private def recoverable (name : Name) (lt : Layout) : MetaM (NameMap Nat) := do
       let d ← ref.fvarId!.getDecl
       let x := d.userName
       unless lt.inner x && !lt.duplicates.contains x && d.binderInfo == .default do continue
-      let some b := bank.lookup x naming | continue
+      let some b := bank.candidates x naming lt.defining | continue
       -- 先按原签名中的对象判断候选是否合法。排除的项不应拖累别的槽位。
       let mut n := 0
       let mut matched := false
@@ -1238,17 +1430,11 @@ private def headerExpr (s : Syntax) (name : Name) (binders : Array Syntax)
   let old ← get
   try
     let actual ← if siblings.isEmpty then pure binders else Prod.fst <$> borrow binders siblings
-    let raw ← complete actual
+    let raw ← complete actual (isDefinition s)
     let (args,_) ← expand raw
-    let result := s[3][1][1]
-    let lt ← disambiguate { (← layout args) with target := name } raw args result
-    let e ← withLayout lt <| runTermElabM fun vs =>
-      Term.withoutErrToSorry <| Term.elabBinders args fun xs => do
-        let prop ← Term.elabType result
-        Term.synthesizeSyntheticMVarsNoPostponing
-        let t ← instantiateMVars (← Lean.Meta.mkForallFVars (vs ++ xs) prop)
-        Term.levelMVarToParam t
-    if e.hasMVar || e.hasFVar || e.hasSorry || (← get).messages.hasErrors then return none
+    let result := resultType s
+    let lt ← disambiguate { (← layout args (isDefinition s)) with target := name } raw args result (!isDefinition s)
+    let .resolved e _ ← probeHeader lt args result (!isDefinition s) | return none
     return some e
   catch ex =>
     if ex.isInterrupt || ex.isMaxRecDepth || ex.isMaxHeartbeat then throw ex
@@ -1263,7 +1449,7 @@ private def slice (source : String) (x : Syntax) : String :=
 private def propose (s : Syntax) (file : String) (keep : NameMap Nat) (degree style : Nat) :
     CommandElabM (Array Syntax × String) := do
   let mut out := #[]
-  let mut text := "theoremₛ"
+  let mut text := if isDefinition s then "defₛ" else "theoremₛ"
   let mut last := s[1].getTailPos?.getD 0
   let mut group := 0
   let mut dot := false
@@ -1306,22 +1492,8 @@ private def propose (s : Syntax) (file : String) (keep : NameMap Nat) (degree st
     text := text ++ gap ++ raw
   return (out,if changed then text else "")
 
-/-- 忽略卫生宏的作用域编号，仍要求用户写出的名字、隐式标记和表达式形状一致。 -/
-private partial def sameBinders (x y : Expr) : Bool :=
-  if Expr.equal x y then true else
-  match x, y with
-  | .forallE a u v i, .forallE b t w j
-  | .lam a u v i, .lam b t w j =>
-    i == j && a.eraseMacroScopes == b.eraseMacroScopes && sameBinders u t && sameBinders v w
-  | .letE a t v u i, .letE b r w s j =>
-    i == j && a.eraseMacroScopes == b.eraseMacroScopes &&
-      sameBinders t r && sameBinders v w && sameBinders u s
-  | .app f a, .app g b => sameBinders f g && sameBinders a b
-  | .mdata _ a, .mdata _ b | .proj _ _ a, .proj _ _ b => sameBinders a b
-  | _, _ => false
-
 /-- 批量简写只需保留被引用的登记。竞争方案也要保留，以免改变消歧结果。 -/
-private def origins (bs : Array Syntax) (siblings : NameMap TextSlot) :
+private def origins (bs : Array Syntax) (siblings : NameMap TextSlot) (defining : Bool) :
     CommandElabM (Nat × Array Nat) := do
   let bank ← current
   let naming := slots.naming.get (← getOptions)
@@ -1333,7 +1505,7 @@ private def origins (bs : Array Syntax) (siblings : NameMap TextSlot) :
       count := count+1
       if let some a := siblings.find? x.getId then
         if let some k := a.origin then positions := positions.insert k
-      else if let some r := bank.lookup x.getId naming then
+      else if let some r := bank.candidates x.getId naming defining then
         for p in r.items do
           if let some k := p.origin then positions := positions.insert k
   return (count, positions.toArray.qsort (· < ·))
@@ -1345,7 +1517,7 @@ private def suggest (s : Syntax) (n : Name) (siblings : NameMap TextSlot) : Comm
   let file := (← getFileMap).source
   let raw := slice file span
   if raw.isEmpty then return none
-  let lt ← layout args
+  let lt ← layout args (isDefinition s)
   let keep ← liftTermElabM <| recoverable n lt
   if keep.isEmpty && !(args.any (·.isOfKind ``Lean.Parser.Term.implicitBinder)) then return none
   let some original ← headerExpr s n args siblings | return none
@@ -1368,7 +1540,7 @@ private def suggest (s : Syntax) (n : Name) (siblings : NameMap TextSlot) : Comm
     if checked != original || !sameBinders checked original then continue
     if ← isTracingEnabledFor `slots.edits then
       if let some pos := span.getRange? then
-        let (count,ps) ← origins bs siblings
+        let (count,ps) ← origins bs siblings (isDefinition s)
         let mod := (← getEnv).header.mainModule
         let msg := Json.mkObj [("module",toJson mod.toString), ("name", toJson n.toString),
           ("sources",toJson ps), ("slots",toJson count), ("start", toJson pos.start.byteIdx),
@@ -1384,13 +1556,31 @@ private def targetName (s : Syntax) : CommandElabM Name := do
   let short := s[2][0].getId
   return if (`_root_).isPrefixOf short then short.replacePrefix `_root_ .anonymous else ns ++ short
 
+/-- 首次从本节定义借用某项时，保留它在定理中的实际位置。之后 `..`
+沿用定理已经确定的依赖顺序，不会因定义参数交错而移动到另一个前提之后。 -/
+private def anchorOrder (bs : Array Syntax) (names : Array Name) : CommandElabM (Array Name) := do
+  let data ← current
+  if data.definitions.exact.isEmpty then return names
+  let depth := (← getScopes).length
+  let mut out := names
+  for b in bs do
+    if !slotGroup b then continue
+    for x in b[1].getArgs do
+      let n := x.getId
+      let some use := data.definitions.exact.find? n | continue
+      if use.depth != depth then continue
+      if (data.theorems.exact.find? n).any (·.depth >= depth) then continue
+      out := out.push n
+  return out
+
 /-- 交互模式登记作者实际写出的类型。整篇预览按已采纳的简写推进，
 避免后文借用一项已经省掉的类型，尤其是跨节、跨命名空间时。 -/
 private def remember (s : Syntax) (names : Array Name) (before : Environment)
     (siblings : NameMap TextSlot := {}) : CommandElabM (Option (Array Syntax)) := do
   let id := s[2][0]
-  let showType := s.isOfKind ``localThmShow
+  let showType := s.isOfKind ``localThmShow || s.isOfKind ``localDefShow
   let opts ← getOptions
+  let names ← if isDefinition s || !slots.learn.get opts then pure names else anchorOrder s[3][0].getArgs names
   let learn := slots.learn.get opts && !names.isEmpty
   if !learn && !showType then return none
   let name ← targetName s
@@ -1408,28 +1598,29 @@ private def remember (s : Syntax) (names : Array Name) (before : Environment)
       | none => pure names
       | some bs => do
         let actual ← if siblings.isEmpty then pure bs else Prod.fst <$> borrow bs siblings
-        Prod.snd <$> expand actual
-    record n retained {} false (s[1].getPos?.map (·.byteIdx))
+        let (_,explicit) ← expand actual
+        if isDefinition s then pure explicit else anchorOrder actual explicit
+    record n retained {} false (s[1].getPos?.map (·.byteIdx)) (isDefinition s)
   return proposal
 
-@[command_elab localThm, command_elab localThmShow]
+@[command_elab localThm, command_elab localThmShow, command_elab localDef, command_elab localDefShow]
 def elabLocal : CommandElab := fun s => do
-  let raw ← complete s[3][0].getArgs
+  let raw ← complete s[3][0].getArgs (isDefinition s)
   let (args,names) ← expand raw
   let decl := toDecl s args
   let before ← getEnv
   let name ← targetName s
-  let lt ← disambiguate { (← layout args) with target := name } raw args s[3][1][1]
+  let lt ← disambiguate { (← layout args (isDefinition s)) with target := name } raw args (resultType s) (!isDefinition s)
   withLayout lt (elabCommand decl)
   discard <| remember s names before
 
 /-! ## 七　互递归声明
 
-同一个 mutual 块内没有已完成的前一定理。只复用前文写出的绑定项语法，
+同一个 mutual 块内没有已完成的前一声明。只复用前文写出的绑定项语法，
 对同名变量仍由当前声明的 Lean 上下文定型。整个块交由原生互递归展开器处理。
 -/
 
-private def member (s : Syntax) := s.isOfKind ``localThm || s.isOfKind ``localThmShow
+private def member (s : Syntax) := isDefinition s || s.isOfKind ``localThm || s.isOfKind ``localThmShow
 
 @[command_elab Lean.Parser.Command.«mutual»]
 def elabMutualSlots : CommandElab := fun s => do
@@ -1443,10 +1634,10 @@ def elabMutualSlots : CommandElab := fun s => do
   for x in xs do
     if member x then
       let (bs,table) ← borrow x[3][0].getArgs prev (x[1].getPos?.map (·.byteIdx))
-      let raw ← complete bs
+      let raw ← complete bs (isDefinition x)
       let (args,names) ← expand raw
       let name ← targetName x
-      let lt ← disambiguate { (← layout args) with target := name } raw args x[3][1][1]
+      let lt ← disambiguate { (← layout args (isDefinition x)) with target := name } raw args (resultType x) (!isDefinition x)
       plans := plans.insert name lt
       commands := commands.push (toDecl x args)
       done := done.push (x,names,prev)
@@ -1464,5 +1655,69 @@ def elabMutualSlots : CommandElab := fun s => do
     if preview then
       let bs := selected.getD x[3][0].getArgs
       active := (← borrow bs active (x[1].getPos?.map (·.byteIdx))).2
+
+end LexicalSlots
+
+/-! ## 八　从存在式中指定对象
+
+只展开源定义一次。保留其余变量的次序，原有的有界条件、关系和合取仍在原位。
+例如 `exposeₛ [j] from Hist x` 把 Hist 最外层存在量词链中的 j 换成局部的 j。
+`[j := f]` 指定别的对象。所得命题直接成为新定义的正文。
+-/
+
+namespace LexicalSlots
+open Lean Meta Elab Term
+
+syntax exposedArg := ident (" := " term)?
+syntax (name := exposed) "exposeₛ " "[" exposedArg,+ "]" " from " term : term
+
+/-- 在最外层逐个记录绑定项，在叶子上一次代入所有参数。保留的量词使用新的相对下标。 -/
+private def specializeBody (body : Expr) (args : NameMap Syntax) : TermElabM Expr := do
+  let mut seen : NameSet := {}
+  let mut wrappers := #[]
+  let mut values : Array (Option Expr) := #[]
+  let mut e := body.consumeMData
+  let subst := fun (vs : Array (Option Expr)) (t : Expr) => Id.run do
+    if !t.hasLooseBVars then return t
+    let mut i := 0
+    let mut rev := #[]
+    for v in vs.reverse do
+      match v with
+      | some a => rev := rev.push a
+      | none =>
+        rev := rev.push (mkBVar i)
+        i := i+1
+    return t.instantiate rev
+  while e.isAppOfArity ``Exists 2 && e.appArg!.isLambda do
+    let b := e.appArg!
+    let n := b.bindingName!.eraseMacroScopes
+    let ty := subst values b.bindingDomain!
+    if let some stx := args.find? n then
+      if seen.contains n then throwErrorAt stx "存在量词中有多个 {n}，请使用不同的绑定名"
+      if ty.hasLooseBVars then throwErrorAt stx "{n} 的类型依赖仍被量化的对象，请一并指定依赖"
+      let v ← elabTermEnsuringType stx (some ty)
+      seen := seen.insert n
+      values := values.push (some v)
+    else
+      wrappers := wrappers.push (mkApp e.appFn!.appFn! ty,b,ty)
+      values := values.push none
+    e := b.bindingBody!.consumeMData
+  for (n,stx) in args do
+    unless seen.contains n do throwErrorAt stx "源定义最外层的存在量词中没有 {n}"
+  let mut result := subst values e
+  for (f,b,t) in wrappers.reverse do
+    result := mkApp f (b.updateLambdaE! t result)
+  return result
+
+@[term_elab exposed] def elabExposed : TermElab := fun stx _ => do
+  let mut args : NameMap Syntax := {}
+  for a in stx[2].getSepArgs do
+    let n := a[0].getId.eraseMacroScopes
+    if args.contains n then throwErrorAt a "{n} 被指定了两次"
+    args := args.insert n (if a[1].isNone then a[0] else a[1][1])
+  let e ← elabTermEnsuringType stx[5] (some (mkSort .zero))
+  let e := (← instantiateMVars e).consumeMData
+  let some body ← unfoldDefinition? e | throwErrorAt stx[5] "需要给出可展开的命题定义"
+  specializeBody body args
 
 end LexicalSlots

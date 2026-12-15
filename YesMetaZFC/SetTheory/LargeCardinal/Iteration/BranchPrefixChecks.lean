@@ -3,8 +3,8 @@ import YesMetaZFC.SetTheory.RelationChain
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.Model.SetTheory.Internal.ClosureLetters
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.TreeProjectionTransfer
+import YesMetaZFC.Tactic.Witness.Let
 
-section _merged_0_BranchPrefixSchedule
 /-! # 同枝上各有限初段的实际共尾代表表 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive
@@ -55,8 +55,8 @@ theoremₛ It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A
       h.elim (fun e => e.symm ▸ ji) (fun lt => (ord.mem (branch.subset i hi)).transitive j ji t lt)
     exact ⟨i,hi,step a ha.2.2,step b hb.2.2⟩
   obtain_dep ⟨D,td,pD⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) P
-  obtainₛ C, prod := ⟪B × D⟫ using I
-  obtainₛ E, ext := ⟪ω × C⟫ using I
+  letₛ C := ⟪B × D⟫ using I with prod
+  letₛ E := ⟪ω × C⟫ using I with ext
   have pick n t (nw : M.mem n ω) (tw : M.mem t ω) : ∃ u i v, M.mem u C ∧ KPair_d M u i v ∧ M.mem t i ∧
       It_prefix_owner_d Z B P q S n u := by
     obtain_dep ⟨m,succ,mw⟩ := hw.1.2 n nw
@@ -73,9 +73,9 @@ theoremₛ It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A
     have ni := (ord.mem (branch.subset i ib)).transitive l li n nl
     have ti := (ord.mem (branch.subset i ib)).transitive l li t tl
     exact_pack ⟨u,i,v,(prod u).mpr ⟨i,ib,v,vD,uv⟩,uv,ti,i,v,m,s,g',uv,ib,ni,succ,hs,cut,ig,vs⟩
-  obtainₛ H, state := ⟪t ∈ E | It_owner_state_d(ω, B, P, q, S, t)⟫
+  letₛ H := ⟪t ∈ E | It_owner_state_d(ω, B, P, q, S, t)⟫ with state
   let η : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
-  obtainₛ R, _rel, rel := ⟪t, t' ∈ H | It_owner_next_d(t, t')⟫ using I
+  letₛ R := ⟪t, t' ∈ H | It_owner_next_d(t, t')⟫ using I with _rel, rel
   have total t (ht : M.mem t H) : ∃ t', M.mem t' H ∧ Rd_entry_d t t' R := by
     obtain_dep ⟨n,u,nu,nw,i,a,_,_,_,iu,ib,_,_,_,_,_,_⟩ := ((state t).mp ht).2
     obtain_dep ⟨m,succ,mw⟩ := hw.1.2 n nw
@@ -89,9 +89,8 @@ theoremₛ It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A
   have tH := (state t).mpr ⟨(ext t).mpr ⟨o,ow,u,uC,ot⟩,o,u,ot,ow,uown⟩
   obtain_dep ⟨L,fL,first,step⟩ := ZFC.dependent_choice_l I CM hw tH total
   have idx : ∀ n, M.mem n ω → It_owner_index_d L n := by
-    refine_balance [hw.induction]
-    · obtainₛ V, sep := ⟪n ∈ ω | It_owner_index_d(L, n)⟫
-      exact ⟨V,sep⟩
+    letₛ V := ⟪n ∈ ω | It_owner_index_d(L, n)⟫ with sep
+    refine hw.induction (It_owner_index_d L) ⟨V, sep⟩ ?_ ?_
     · intro e zero s es
       have eq := Z.1.eq_of_same_members o e (fun x => iff_of_false (empty x) (zero x))
       subst e
@@ -143,16 +142,7 @@ theoremₛ It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M vb vb'
   exact ij
 
-end YesMetaZFC.SetTheory.LargeCardinal
-end _merged_0_BranchPrefixSchedule
-
-section _merged_1_BranchPrefixChecks
-/-! # 共尾代表表的有限树节点检验 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive
-universe u
-variable {M : Structure.{u}} (Z : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+/-! ## 共尾代表表的有限树节点检验 -/
 
 set_predicate It_prefix_digit_d / it_prefix_digit_m (s i a) in M using Z.1 :=
   ⟪∃ p ∈ s, ∃ r ∈ p, ∃ v ∈ r,
@@ -168,7 +158,19 @@ theoremₛ it_prefix_digit_iff_l {s i a} :
   rintro ⟨v,b,⟨p,iv,hp⟩,code⟩
   obtain_dep ⟨r,hr,vr⟩ := (kpair_union_l M iv v).mpr (.inr rfl)
   obtain_dep ⟨t,ht,bt⟩ := (kpair_union_l M code b).mpr (.inr rfl)
-  exact_pack ⟨p,hp,r,hr,v,vr,iv,t,ht,b,bt,code⟩
+  exact ⟨p,hp,r,hr,v,vr,iv,t,ht,b,bt,code⟩
+
+private theoremₛ it_prefix_pull_truth3_l {ω a d N W X R g x₀ x₁ x₂ y₀ y₁ y₂}
+    (hw : M.IsOmega ω) (src : Smdl_d I a X R) (dst : Smem_d I d N W) (tr : M.TransitiveSet N)
+    (leg : Smap_d I ω a d X N g) (φ : Formula 1 3) (hφ : φ.FreeClosed) (dφ : φ.IsDelta0)
+    (h₀ : Rd_entry_d x₀ y₀ g) (h₁ : Rd_entry_d x₁ y₁ g) (h₂ : Rd_entry_d x₂ y₂ g)
+    (before : Formula.satisfies (⟨fun l => [y₀, y₁, y₂].get l, fun _ => y₀⟩ : Env M 3) φ) :
+    Rr_truth_d I X R φ (fun l => [x₀, x₁, x₂].get l) := by
+  have good := (rr_truth_mem_l I tr dst φ dφ (fun l => [y₀, y₁, y₂].get l)).mpr
+    ⟨Fin.cases (leg.1.1.output_mem_of_pairMember h₀)
+      (Fin.cases (leg.1.1.output_mem_of_pairMember h₁)
+        (Fin.cases (leg.1.1.output_mem_of_pairMember h₂) (fun i => Fin.elim0 i))), before⟩
+  exact good.pull_l I Z hw src dst.1 leg hφ (Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂ (fun i => Fin.elim0 i))))
 
 /-- 有限节点只检查所属阶段、原树成员、长度及实数坐标。 -/
 noncomputable def It_prefix_test_d (ω o Q G B A₀ S₀ x n u : M.Domain) : Prop :=
@@ -205,27 +207,17 @@ theoremₛ It_prefix_schedule_d.row_truth_l {ω o c T Q G E B d N W P C L q A S 
   have mem := (leg.relation_l I Z hw src dst.1 vs gS).mpr
     ((dst.2 s S).mpr ⟨leg.1.1.output_mem_of_pairMember vs,leg.1.1.output_mem_of_pairMember gS,hs⟩)
   refine_pack ⟨i,v,m,a,X,R,w,z,k,Aᵢ,Sᵢ,j,uv,ib,ni,su,ha,src,numbers,mk,hj,jA,jS,mem,?_,?_⟩
-  · let φ := fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
-    have before : Fn0_d m A s := fn0_of_function_l (ZF.modelsKP Z) (rs.isSetFunctionFromTo fq
+  · have before : Fn0_d m A s := fn0_of_function_l (ZF.modelsKP Z) (rs.isSetFunctionFromTo fq
       (hw.transitive (ZF.modelsKP Z) m mw))
-    have good := (rr_truth_mem_l I tr dst φ (fn0_delta_l ..) (fun l => [m,A,s].get l)).mpr
-      ⟨Fin.cases (leg.1.1.output_mem_of_pairMember (num.2 m k mk)) (Fin.cases
-        (leg.1.1.output_mem_of_pairMember gA) (Fin.cases (leg.1.1.output_mem_of_pairMember vs) (fun i => Fin.elim0 i))),
-        by balance [Iff.mpr, fn0_sat_l, Z.1]⟩
-    exact good.pull_l I Z hw src dst.1 leg (fn0_m_freeClosed _ _ _ rfl rfl rfl)
-      (Fin.cases (num.2 m k mk) (Fin.cases gA (Fin.cases vs (fun i => Fin.elim0 i))))
+    exact it_prefix_pull_truth3_l Z hw src dst tr leg (fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2))
+      (fn0_m_freeClosed _ _ _ rfl rfl rfl) (fn0_delta_l ..) (num.2 m k mk) gA vs
+      ((fn0_sat_l Z.1 _ (.bound 0 : Term 3) (.bound 1) (.bound 2)).mpr before)
   · intro l a l' a' lm la ll aa
-    let φ := it_prefix_digit_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
     obtain_dep ⟨y,b,ly,ab⟩ := (proj.2 l a).mp la
     have before := (it_prefix_digit_iff_l (s := s) (i := l) (a := a)).mpr ⟨y,b,(rs.2 l y).mpr ⟨lm,ly⟩,ab⟩
-    have xl := num.2 l l' ll
-    have xa := num.2 a a' aa
-    have good := (rr_truth_mem_l I tr dst φ (it_prefix_digit_delta_l ..) (fun p => [s,l,a].get p)).mpr
-      ⟨Fin.cases (leg.1.1.output_mem_of_pairMember vs) (Fin.cases
-        (leg.1.1.output_mem_of_pairMember xl) (Fin.cases (leg.1.1.output_mem_of_pairMember xa) (fun i => Fin.elim0 i))),
-        by balance [Iff.mpr, it_prefix_digit_sat_l]⟩
-    exact good.pull_l I Z hw src dst.1 leg (it_prefix_digit_m_freeClosed _ _ _ rfl rfl rfl)
-      (Fin.cases vs (Fin.cases xl (Fin.cases xa (fun i => Fin.elim0 i))))
+    exact it_prefix_pull_truth3_l Z hw src dst tr leg (it_prefix_digit_m (.bound 0 : Term 3) (.bound 1) (.bound 2))
+      (it_prefix_digit_m_freeClosed _ _ _ rfl rfl rfl) (it_prefix_digit_delta_l ..) vs (num.2 l l' ll) (num.2 a a' aa)
+      ((it_prefix_digit_sat_l Z _ (.bound 0 : Term 3) (.bound 1) (.bound 2)).mpr before)
 
 noncomputable def It_prefix_link_d (Q G u v : M.Domain) : Prop :=
     ∃ i j a b f t c X R, KPair_d M u i a ∧ KPair_d M v j b ∧ M.mem i j ∧
@@ -234,7 +226,8 @@ noncomputable def It_prefix_link_d (Q G u v : M.Domain) : Prop :=
 
 /-- 两行按原树的实际边比较。较早代表的像在较晚模型中是较晚代表的初段。 -/
 theoremₛ It_prefix_schedule_d.compatible_l {ω T Q G B d N W P C L q A S n m u v}
-    (hw : M.IsOmega ω) (diagram : It_diagram_d I ω ω T Q G) (branch cone dst tr fq table)
+    (hw : M.IsOmega ω) (diagram : It_diagram_d I ω ω T Q G)
+    (branch cone dst tr) (fq : M.IsSetFunctionFromTo I q ω A) (table)
     (nm : M.mem n m) (nu : Rd_entry_d n u L) (mv : Rd_entry_d m v L) : It_prefix_link_d Z Q G u v := by
   obtain_dep ⟨i,a,k,s,g,ua,ib,_,su,_,rs,ig,as⟩ := table.owner n u nu
   obtain_dep ⟨j,b,l,s',g',vb,jb,_,sv,_,rt,jg,bt⟩ := table.owner m v mv
@@ -263,7 +256,7 @@ theoremₛ It_prefix_schedule_d.compatible_l {ω T Q G B d N W P C L q A S n m u
     ⟨Fin.cases (leg.1.1.output_mem_of_pairMember ts) (Fin.cases (leg.1.1.output_mem_of_pairMember bt)
       (fun i => Fin.elim0 i)),(Formula.satisfies_subset_iff ..).mpr sub⟩
   exact_pack ⟨i,j,a,b,f,t,c,X,R,ua,vb,ij,hf,at',jc,mdl,
-    truth.pull_l I Z hw mdl dst.1 leg (by simp -implicitDefEqProofs [φ])
+    truth.pull_l I Z hw mdl dst.1 leg ((Formula.subset_freeClosed_iff ..).mpr ⟨rfl, rfl⟩)
       (Fin.cases ts (Fin.cases bt (fun i => Fin.elim0 i)))⟩
 
 /-- 共尾标记及当前模型代表的完整有限检验。 -/
@@ -286,4 +279,3 @@ theoremₛ Tp_projection_d.prefix_tests_l (CM : M.Models ZFC) {ω o c T Q G E B 
     fun _ _ _ _ => tab.compatible_l Z tree.omega tree.diagram branch cone dst tr fq⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
-end _merged_1_BranchPrefixChecks

@@ -119,8 +119,7 @@ theoremₛ exists_unique_m (c : code_m) (x : num_l ℳ) :
       have hS (a i v : num_l ℳ) : ∃ w, S a i v w := by
         obtain ⟨p, hp⟩ := Pairing.total_m i v
         obtain ⟨q, hq⟩ := Pairing.total_m a p
-        obtain_dep ⟨w, hw, _⟩ := hd q
-        exact_pack ⟨w, p, q, hp, hq, hw⟩
+        balance via [hd q]
       have hRu (a v w : num_l ℳ) (hv : R a v) (hw : R a w) : v = w := by
         obtain_dep ⟨z, _, hz⟩ := hc a
         exact (hz v hv).trans (hz w hw).symm
@@ -140,8 +139,7 @@ theoremₛ exists_unique_m (c : code_m) (x : num_l ℳ) :
       balance [PA.History.unique_m]
 
 theoremₛ total_m (c x) : ∃ y, relation_l c x y := by
-  obtain_dep ⟨y, h, _⟩ := exists_unique_m hPA c x
-  exact ⟨y, h⟩
+  balance via [exists_unique_m hPA c x]
 
 theoremₛ unique_m (c) {x y z : num_l ℳ} (hy : relation_l c x y) (hz : relation_l c x z) : y = z := by
   obtain_dep ⟨a, _, h⟩ := exists_unique_m hPA c x

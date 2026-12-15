@@ -22,12 +22,14 @@ theoremₛ fi_centered_pseudo_l (Z : M.Models ZFC) {ω P N d μ S f} (hw : M.IsO
   let K := ZF.modelsKP h
   let wo := hw.isOrdinal K
   obtain ⟨B, bb, bm⟩ := fi_finite_base_l I h hw mi sm
-  obtainₛ g, gf, gr := ⟪T ∈ B ↦ D ∈ P | Fi_complement_d(ω, T, D)⟫ using I
-  case total => exact fun T _ => KP.difference_exists_d K T ω
-  case unique =>
-    exact fun T _ D E d e => h.1.eq_of_same_members D E (fun x =>
-      (d x).trans (e x).symm)
-  case bound => exact fun T D _ td => (hP D).mpr (fun x xd => ((td x).mp xd).1)
+  obtainₛ (point) g, gf, gr := ⟪T ∈ B ↦ D ∈ P | Fi_complement_d(ω, T, D)⟫ using I
+  case value =>
+    intro T _
+    obtain_dep ⟨D, td⟩ := KP.difference_exists_d K T ω
+    refine ⟨D, (hP D).mpr (fun x xd => ((td x).mp xd).1), td, ?_⟩
+    intro E e
+    exact h.1.eq_of_same_members D E (fun x =>
+      (td x).trans (e x).symm)
   obtainₛ E, er := ⟪ranₛ(g)⟫
   have gE : M.IsSetFunctionFromTo I g B E := ⟨gf.1, gf.2.1, fun T tb =>
     (gf.2.2 T tb).imp fun D td => ⟨(er D).mpr ⟨T, td.2⟩, td.2⟩⟩

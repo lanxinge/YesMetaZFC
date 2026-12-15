@@ -137,8 +137,7 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
       obtain_dep ⟨_,y,_,_,_,yx⟩ := (table _ _).mp edge
       exact (jY x).mpr ⟨y,yx⟩
   have high U (rU : V_d J (e δ) U) x (hx : E.mem x Y) : E.mem x U := by
-    obtain_dep ⟨t,tN,tx,_⟩ := (reads x).mp hx
-    balance [name_value_rank_l, strong.bounded]
+    balance [name_value_rank_l, strong.bounded] via [(reads x).mp hx]
   have allord x (hx : E.mem x (e δ)) : E.mem x Y := by
     obtain ⟨a,aδ,rfl⟩ := (ef δ x).mp hx
     have ao := rδ.isCardinal.1.mem aδ

@@ -48,8 +48,7 @@ private theoremₛ dj_high_keys_l {s} (hs : Hmem_d I θ s ∧ Dj_mouse_code_d k 
   obtainₛ _, inc := ⟪X ↪ T⟫ using I via (tc.1 X (rd_triple_mem_l code tc.1 tc.2.1).2.1)
   have size := ZF.exists_compositionInjection Z I inc inj
   obtain_dep ⟨a, ρ, q, data⟩ := m.regular_key_l C hw wt reg mt size club
-  obtain_dep ⟨v, tag⟩ := pc_triple_exists_l k a ρ q
-  exact ⟨v, d, X, U, code, m, ⟨μ, mt, size⟩, a, ρ, q, tag, data⟩
+  balance via [pc_triple_exists_l k a ρ q]
 
 theoremₛ dj_height_alternative_l :
     (∃ A, Hmem_d I θ A ∧ ∀ s, Hmem_d I θ s → Dj_mouse_code_d k ω s → Dj_mouse_construct_d A s) ∨

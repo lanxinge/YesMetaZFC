@@ -18,91 +18,43 @@ theoremₛ isSetCodedLinearOrder
       sumCarrier sumRelation leftCarrier leftRelation
       rightCarrier rightRelation) :
     ℳ.IsSetCodedLinearOrder 𝕀 sumRelation sumCarrier := by
-  rcases hSum with
-    ⟨hLeft, hRight, hDisjoint, hCarrier,
-      hSetRelation, hRelation⟩
-  refine ⟨hSetRelation, ?_⟩
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · intro value hValue hSelf
-    rcases (hCarrier value).mp hValue with
-      hValueLeft | hValueRight
-    · rcases (hRelation value value).mp hSelf with
-        hInsideLeft | hInsideRight | hAcross
-      · balance [hLeft.2.1.1, hInsideLeft.2.2]
-      · exact hDisjoint value
-          ⟨hValueLeft, hInsideRight.1⟩
-      · exact hDisjoint value
-          ⟨hAcross.1, hAcross.2⟩
-    · rcases (hRelation value value).mp hSelf with
-        hInsideLeft | hInsideRight | hAcross
-      · exact hDisjoint value
-          ⟨hInsideLeft.1, hValueRight⟩
-      · balance [hRight.2.1.1, hInsideRight.2.2]
-      · exact hDisjoint value
-          ⟨hAcross.1, hAcross.2⟩
-  · intro left hLeftCarrier middle hMiddleCarrier
-      right hRightCarrier hLeftMiddle hMiddleRight
-    rcases (hRelation left middle).mp hLeftMiddle with
-      hLeftLeft | hLeftRight | hLeftAcross
-    · rcases (hRelation middle right).mp hMiddleRight with
-        hRightLeft | hRightRight | hRightAcross
+  obtain_dep ⟨hLeft, hRight, hDisjoint, hCarrier, hSetRelation, hRelation⟩ := hSum
+  refine ⟨hSetRelation, ⟨⟨?_, ?_⟩, ?_⟩⟩
+  · intro value _ hSelf
+    rcases (hRelation value value).mp hSelf with ⟨hl, _, h⟩ | ⟨hr, _, h⟩ | hCross
+    · exact hLeft.2.1.1 value hl h
+    · exact hRight.2.1.1 value hr h
+    · exact hDisjoint value hCross
+  · intro left _ middle _ right _ hLM hMR
+    rcases (hRelation left middle).mp hLM with ⟨hl, hm, hL⟩ | ⟨hl, hm, hR⟩ | ⟨hl, hm⟩
+    · rcases (hRelation middle right).mp hMR with ⟨hm', hr, hL'⟩ | ⟨hm', _⟩ | ⟨_, hr⟩
       · exact (hRelation left right).mpr <| Or.inl
-          ⟨hLeftLeft.1, hRightLeft.2.1,
-            hLeft.2.1.2 left hLeftLeft.1
-              middle hLeftLeft.2.1
-              right hRightLeft.2.1
-              hLeftLeft.2.2 hRightLeft.2.2⟩
-      · exact False.elim <| hDisjoint middle
-          ⟨hLeftLeft.2.1, hRightRight.1⟩
-      · exact (hRelation left right).mpr <| Or.inr <| Or.inr
-          ⟨hLeftLeft.1, hRightAcross.2⟩
-    · rcases (hRelation middle right).mp hMiddleRight with
-        hRightLeft | hRightRight | hRightAcross
-      · exact False.elim <| hDisjoint middle
-          ⟨hRightLeft.1, hLeftRight.2.1⟩
+          ⟨hl, hr, hLeft.2.1.2 left hl middle hm right hr hL hL'⟩
+      · exact False.elim <| hDisjoint middle ⟨hm, hm'⟩
+      · exact (hRelation left right).mpr <| Or.inr <| Or.inr ⟨hl, hr⟩
+    · rcases (hRelation middle right).mp hMR with ⟨hm', _⟩ | ⟨hm', hr, hR'⟩ | ⟨hm', _⟩
+      · exact False.elim <| hDisjoint middle ⟨hm', hm⟩
       · exact (hRelation left right).mpr <| Or.inr <| Or.inl
-          ⟨hLeftRight.1, hRightRight.2.1,
-            hRight.2.1.2 left hLeftRight.1
-              middle hLeftRight.2.1
-              right hRightRight.2.1
-              hLeftRight.2.2 hRightRight.2.2⟩
-      · exact False.elim <| hDisjoint middle
-          ⟨hRightAcross.1, hLeftRight.2.1⟩
-    · rcases (hRelation middle right).mp hMiddleRight with
-        hRightLeft | hRightRight | hRightAcross
-      · exact False.elim <| hDisjoint middle
-          ⟨hRightLeft.1, hLeftAcross.2⟩
-      · exact (hRelation left right).mpr <| Or.inr <| Or.inr
-          ⟨hLeftAcross.1, hRightRight.2.1⟩
-      · exact False.elim <| hDisjoint middle
-          ⟨hRightAcross.1, hLeftAcross.2⟩
-  · intro left hLeftCarrier right hRightCarrier
-    rcases (hCarrier left).mp hLeftCarrier with
-      hLeftInLeft | hLeftInRight
-    · rcases (hCarrier right).mp hRightCarrier with
-        hRightInLeft | hRightInRight
-      · rcases hLeft.2.2 left hLeftInLeft
-            right hRightInLeft with
-          hSame | hLess | hGreater
+          ⟨hl, hr, hRight.2.1.2 left hl middle hm right hr hR hR'⟩
+      · exact False.elim <| hDisjoint middle ⟨hm', hm⟩
+    · rcases (hRelation middle right).mp hMR with ⟨hm', _⟩ | ⟨hm', hr, _⟩ | ⟨hm', _⟩
+      · exact False.elim <| hDisjoint middle ⟨hm', hm⟩
+      · exact (hRelation left right).mpr <| Or.inr <| Or.inr ⟨hl, hr⟩
+      · exact False.elim <| hDisjoint middle ⟨hm', hm⟩
+  · intro left hL right hR
+    rcases (hCarrier left).mp hL with hLL | hLR
+    · rcases (hCarrier right).mp hR with hRL | hRR
+      · rcases hLeft.2.2 left hLL right hRL with hSame | hLess | hGreater
         · exact Or.inl hSame
-        · exact Or.inr <| Or.inl <| (hRelation left right).mpr <| Or.inl
-              ⟨hLeftInLeft, hRightInLeft, hLess⟩
-        · exact Or.inr <| Or.inr <| (hRelation right left).mpr <| Or.inl
-              ⟨hRightInLeft, hLeftInLeft, hGreater⟩
-      · exact Or.inr <| Or.inl <| (hRelation left right).mpr <| Or.inr <| Or.inr
-            ⟨hLeftInLeft, hRightInRight⟩
-    · rcases (hCarrier right).mp hRightCarrier with
-        hRightInLeft | hRightInRight
-      · exact Or.inr <| Or.inr <| (hRelation right left).mpr <| Or.inr <| Or.inr
-            ⟨hRightInLeft, hLeftInRight⟩
-      · rcases hRight.2.2 left hLeftInRight
-            right hRightInRight with
-          hSame | hLess | hGreater
+        · exact Or.inr <| Or.inl <| (hRelation left right).mpr <| Or.inl ⟨hLL, hRL, hLess⟩
+        · exact Or.inr <| Or.inr <| (hRelation right left).mpr <| Or.inl ⟨hRL, hLL, hGreater⟩
+      · exact Or.inr <| Or.inl <| (hRelation left right).mpr <| Or.inr <| Or.inr ⟨hLL, hRR⟩
+    · rcases (hCarrier right).mp hR with hRL | hRR
+      · exact Or.inr <| Or.inr <| (hRelation right left).mpr <| Or.inr <| Or.inr ⟨hRL, hLR⟩
+      · rcases hRight.2.2 left hLR right hRR with hSame | hLess | hGreater
         · exact Or.inl hSame
-        · exact Or.inr <| Or.inl <| (hRelation left right).mpr <| Or.inr <| Or.inl
-              ⟨hLeftInRight, hRightInRight, hLess⟩
-        · exact Or.inr <| Or.inr <| (hRelation right left).mpr <| Or.inr <| Or.inl
-              ⟨hRightInRight, hLeftInRight, hGreater⟩
+        · exact Or.inr <| Or.inl <| (hRelation left right).mpr <| Or.inr <| Or.inl ⟨hLR, hRR, hLess⟩
+        · exact Or.inr <| Or.inr <| (hRelation right left).mpr <| Or.inr <| Or.inl ⟨hRR, hLR, hGreater⟩
 end Structure.IsLinearOrderSum
 namespace Structure.IsLinearOrderProduct
 /-- 右字典序积关系在笛卡尔积载体上仍是严格线序。 -/
@@ -116,137 +68,54 @@ theoremₛ isSetCodedLinearOrder
       rightCarrier rightRelation) :
     ℳ.IsSetCodedLinearOrder 𝕀
       productRelation productCarrier := by
-  rcases hProduct with
-    ⟨hLeft, hRight, hCarrier, hSetRelation, hRelation⟩
-  have lex_iff
-      {firstPair secondPair firstLeft firstRight
-        secondLeft secondRight : ℳ.Domain} (hFirstCode :
-        𝕀.Codes firstPair firstLeft firstRight) (hSecondCode :
-        𝕀.Codes secondPair secondLeft secondRight) (hFirstLeft : ℳ.mem firstLeft leftCarrier) (hFirstRight : ℳ.mem firstRight rightCarrier)
-      (hSecondLeft : ℳ.mem secondLeft leftCarrier) (hSecondRight : ℳ.mem secondRight rightCarrier) :
-      ℳ.PairMember 𝕀 firstPair secondPair productRelation ↔
-        ℳ.PairMember 𝕀 firstRight secondRight
-            rightRelation ∨ (ℳ.SameMembers firstRight secondRight ∧
-            ℳ.PairMember 𝕀 firstLeft secondLeft
-              leftRelation) := by
-    constructor
-    · intro hPair
-      rcases (hRelation firstPair secondPair).mp hPair with
-        ⟨encodedFirstLeft, hEncodedFirstLeft,
-          encodedFirstRight, hEncodedFirstRight,
-          encodedSecondLeft, hEncodedSecondLeft,
-          encodedSecondRight, hEncodedSecondRight,
-          hEncodedFirst, hEncodedSecond, hOrder⟩
-      have hFirstCoordinates :=
-        𝕀.injective hFirstCode hEncodedFirst
-      have hSecondCoordinates :=
-        𝕀.injective hSecondCode hEncodedSecond
-      simpa [hFirstCoordinates.1, hFirstCoordinates.2,
-        hSecondCoordinates.1, hSecondCoordinates.2] using hOrder
-    · intro hOrder
-      exact (hRelation firstPair secondPair).mpr
-        ⟨firstLeft, hFirstLeft,
-          firstRight, hFirstRight,
-          secondLeft, hSecondLeft,
-          secondRight, hSecondRight,
-          hFirstCode, hSecondCode, hOrder⟩
-  refine ⟨hSetRelation, ?_⟩
-  refine ⟨⟨?_, ?_⟩, ?_⟩
+  obtain_dep ⟨hLeft, hRight, hCarrier, hSetRelation, hRelation⟩ := hProduct
+  have lex_iff {p q l₁ r₁ l₂ r₂ : ℳ.Domain} (hp : 𝕀.Codes p l₁ r₁) (hq : 𝕀.Codes q l₂ r₂)
+      (hl₁ : ℳ.mem l₁ leftCarrier) (hr₁ : ℳ.mem r₁ rightCarrier)
+      (hl₂ : ℳ.mem l₂ leftCarrier) (hr₂ : ℳ.mem r₂ rightCarrier) :
+      ℳ.PairMember 𝕀 p q productRelation ↔
+        ℳ.PairMember 𝕀 r₁ r₂ rightRelation ∨
+          (ℳ.SameMembers r₁ r₂ ∧ ℳ.PairMember 𝕀 l₁ l₂ leftRelation) := by
+    refine ⟨fun h => ?_, fun h => (hRelation p q).mpr ⟨l₁, hl₁, r₁, hr₁, l₂, hl₂, r₂, hr₂, hp, hq, h⟩⟩
+    obtain_dep ⟨_, _, _, _, _, _, _, _, ha, hc, ho⟩ := (hRelation p q).mp h
+    obtain ⟨rfl, rfl⟩ := 𝕀.injective hp ha
+    obtain ⟨rfl, rfl⟩ := 𝕀.injective hq hc
+    exact ho
+  refine ⟨hSetRelation, ⟨⟨?_, ?_⟩, ?_⟩⟩
   · intro pair hPair hSelf
-    rcases (hCarrier pair).mp hPair with
-      ⟨left, hLeftCarrier, right, hRightCarrier, hCode⟩
-    rcases (lex_iff hCode hCode
-      hLeftCarrier hRightCarrier hLeftCarrier hRightCarrier).mp
-      hSelf with
-      hRightSelf | ⟨_, hLeftSelf⟩
+    obtain_dep ⟨l, hl, r, hr, hCode⟩ := (hCarrier pair).mp hPair
+    rcases (lex_iff hCode hCode hl hr hl hr).mp hSelf with hR | ⟨_, hL⟩
     · balance [hRight.2.1.1]
     · balance [hLeft.2.1.1]
-  · intro firstPair hFirstPair secondPair hSecondPair
-      thirdPair hThirdPair hFirstSecond hSecondThird
-    rcases (hCarrier firstPair).mp hFirstPair with
-      ⟨firstLeft, hFirstLeft, firstRight, hFirstRight, hFirstCode⟩
-    rcases (hCarrier secondPair).mp hSecondPair with
-      ⟨secondLeft, hSecondLeft, secondRight, hSecondRight,
-        hSecondCode⟩
-    rcases (hCarrier thirdPair).mp hThirdPair with
-      ⟨thirdLeft, hThirdLeft, thirdRight, hThirdRight, hThirdCode⟩
-    rcases (lex_iff hFirstCode hSecondCode
-        hFirstLeft hFirstRight hSecondLeft hSecondRight).mp
-        hFirstSecond with
-      hFirstRightSecond | hFirstEqual
-    · rcases (lex_iff hSecondCode hThirdCode
-        hSecondLeft hSecondRight hThirdLeft hThirdRight).mp
-        hSecondThird with
-        hSecondRightThird | hSecondEqual
-      · exact (lex_iff hFirstCode hThirdCode
-          hFirstLeft hFirstRight hThirdLeft hThirdRight).mpr <| Or.inl <|
-          hRight.2.1.2 firstRight hFirstRight
-            secondRight hSecondRight thirdRight hThirdRight
-            hFirstRightSecond hSecondRightThird
-      · have hSecondThirdEq :=
-          hExt.eq_of_same_members secondRight thirdRight
-            hSecondEqual.1
-        subst thirdRight
-        exact (lex_iff hFirstCode hThirdCode
-          hFirstLeft hFirstRight hThirdLeft hThirdRight).mpr <|
-          Or.inl hFirstRightSecond
-    · rcases (lex_iff hSecondCode hThirdCode
-        hSecondLeft hSecondRight hThirdLeft hThirdRight).mp
-        hSecondThird with
-        hSecondRightThird | hSecondEqual
-      · have hFirstSecondEq :=
-          hExt.eq_of_same_members firstRight secondRight
-            hFirstEqual.1
-        subst secondRight
-        exact (lex_iff hFirstCode hThirdCode
-          hFirstLeft hFirstRight hThirdLeft hThirdRight).mpr <|
-          Or.inl hSecondRightThird
-      · have hFirstSecondEq :=
-          hExt.eq_of_same_members firstRight secondRight
-            hFirstEqual.1
-        have hSecondThirdEq :=
-          hExt.eq_of_same_members secondRight thirdRight
-            hSecondEqual.1
-        subst secondRight
-        subst thirdRight
-        exact (lex_iff hFirstCode hThirdCode
-          hFirstLeft hFirstRight hThirdLeft hThirdRight).mpr <| Or.inr
-          ⟨fun _ => Iff.rfl,
-            by balance [hLeft.2.1.2, hFirstEqual.2, hSecondEqual.2]⟩
-  · intro firstPair hFirstPair secondPair hSecondPair
-    rcases (hCarrier firstPair).mp hFirstPair with
-      ⟨firstLeft, hFirstLeft, firstRight, hFirstRight, hFirstCode⟩
-    rcases (hCarrier secondPair).mp hSecondPair with
-      ⟨secondLeft, hSecondLeft, secondRight, hSecondRight,
-        hSecondCode⟩
-    rcases hRight.2.2 firstRight hFirstRight
-        secondRight hSecondRight with
-      hSameRight | hRightLess | hRightGreater
-    · have hRightEq :=
-        hExt.eq_of_same_members firstRight secondRight hSameRight
-      subst secondRight
-      rcases hLeft.2.2 firstLeft hFirstLeft
-          secondLeft hSecondLeft with
-        hSameLeft | hLeftLess | hLeftGreater
-      · have hLeftEq :=
-          hExt.eq_of_same_members firstLeft secondLeft hSameLeft
-        subst secondLeft
-        have hPairEq :=
-          𝕀.unique hFirstCode hSecondCode
-        subst secondPair
+  · intro p hp q hq s hs hPQ hQS
+    obtain_dep ⟨l₁, hl₁, r₁, hr₁, hc₁⟩ := (hCarrier p).mp hp
+    obtain_dep ⟨l₂, hl₂, r₂, hr₂, hc₂⟩ := (hCarrier q).mp hq
+    obtain_dep ⟨l₃, hl₃, r₃, hr₃, hc₃⟩ := (hCarrier s).mp hs
+    rcases (lex_iff hc₁ hc₂ hl₁ hr₁ hl₂ hr₂).mp hPQ with hR₁₂ | ⟨hEq₁₂, hL₁₂⟩
+    · rcases (lex_iff hc₂ hc₃ hl₂ hr₂ hl₃ hr₃).mp hQS with hR₂₃ | ⟨hEq₂₃, _⟩
+      · exact (lex_iff hc₁ hc₃ hl₁ hr₁ hl₃ hr₃).mpr <| Or.inl <|
+          hRight.2.1.2 r₁ hr₁ r₂ hr₂ r₃ hr₃ hR₁₂ hR₂₃
+      · obtain rfl := hExt.eq_of_same_members r₂ r₃ hEq₂₃
+        exact (lex_iff hc₁ hc₃ hl₁ hr₁ hl₃ hr₃).mpr <| Or.inl hR₁₂
+    · rcases (lex_iff hc₂ hc₃ hl₂ hr₂ hl₃ hr₃).mp hQS with hR₂₃ | ⟨hEq₂₃, hL₂₃⟩
+      · obtain rfl := hExt.eq_of_same_members r₁ r₂ hEq₁₂
+        exact (lex_iff hc₁ hc₃ hl₁ hr₁ hl₃ hr₃).mpr <| Or.inl hR₂₃
+      · obtain rfl := hExt.eq_of_same_members r₁ r₂ hEq₁₂
+        obtain rfl := hExt.eq_of_same_members r₁ r₃ hEq₂₃
+        exact (lex_iff hc₁ hc₃ hl₁ hr₁ hl₃ hr₃).mpr <| Or.inr
+          ⟨fun _ => Iff.rfl, hLeft.2.1.2 l₁ hl₁ l₂ hl₂ l₃ hl₃ hL₁₂ hL₂₃⟩
+  · intro p hp q hq
+    obtain_dep ⟨l₁, hl₁, r₁, hr₁, hc₁⟩ := (hCarrier p).mp hp
+    obtain_dep ⟨l₂, hl₂, r₂, hr₂, hc₂⟩ := (hCarrier q).mp hq
+    rcases hRight.2.2 r₁ hr₁ r₂ hr₂ with hSameR | hRLess | hRGreater
+    · obtain rfl := hExt.eq_of_same_members r₁ r₂ hSameR
+      rcases hLeft.2.2 l₁ hl₁ l₂ hl₂ with hSameL | hLLess | hLGreater
+      · obtain rfl := hExt.eq_of_same_members l₁ l₂ hSameL
+        obtain rfl := 𝕀.unique hc₁ hc₂
         exact Or.inl fun _ => Iff.rfl
-      · exact Or.inr <| Or.inl <| (lex_iff hFirstCode hSecondCode
-            hFirstLeft hFirstRight hSecondLeft hSecondRight).mpr <| Or.inr
-            ⟨fun _ => Iff.rfl, hLeftLess⟩
-      · exact Or.inr <| Or.inr <| (lex_iff hSecondCode hFirstCode
-            hSecondLeft hSecondRight hFirstLeft hFirstRight).mpr <| Or.inr
-            ⟨fun _ => Iff.rfl, hLeftGreater⟩
-    · exact Or.inr <| Or.inl <| (lex_iff hFirstCode hSecondCode
-          hFirstLeft hFirstRight hSecondLeft hSecondRight).mpr <|
-          Or.inl hRightLess
-    · exact Or.inr <| Or.inr <| (lex_iff hSecondCode hFirstCode
-          hSecondLeft hSecondRight hFirstLeft hFirstRight).mpr <|
-          Or.inl hRightGreater
+      · exact Or.inr <| Or.inl <| (lex_iff hc₁ hc₂ hl₁ hr₁ hl₂ hr₂).mpr <| Or.inr ⟨fun _ => Iff.rfl, hLLess⟩
+      · exact Or.inr <| Or.inr <| (lex_iff hc₂ hc₁ hl₂ hr₂ hl₁ hr₁).mpr <| Or.inr ⟨fun _ => Iff.rfl, hLGreater⟩
+    · exact Or.inr <| Or.inl <| (lex_iff hc₁ hc₂ hl₁ hr₁ hl₂ hr₂).mpr <| Or.inl hRLess
+    · exact Or.inr <| Or.inr <| (lex_iff hc₂ hc₁ hl₂ hr₂ hl₁ hr₁).mpr <| Or.inl hRGreater
 end Structure.IsLinearOrderProduct
 end SetTheory
 end YesMetaZFC

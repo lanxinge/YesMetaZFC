@@ -41,89 +41,33 @@ noncomputable def diagonalTemplate (D : Delta0CodeDomain) (P : FormulaTemplate.U
 noncomputable def fixedPoint (D : Delta0CodeDomain) (P : FormulaTemplate.Unary) : SetSentence :=
   instantiate (diagonalTemplate D P).body (code (diagonalTemplate D P).body)
 
-private theoremₛ instantiate_template (P) (number : Nat) :
-    instantiate P.body number = P (numₘ(number) : Code) := by
-  unfold instantiate FormulaTemplate.apply_one FormulaTemplate.instantiate
-  simp only [Formula.substituteFree, Formula.substitute, Substitution.free_map]
+/-- 对闭项应用一元模板，相当于实例化唯一的自由槽。 -/
+theorem apply_unary_m (P : FormulaTemplate.Unary) (t : Code) :
+    P t = P.body.instantiateFreeTop t := by
+  unfold FormulaTemplate.apply_one FormulaTemplate.instantiate
+  simp only [Formula.instantiateFreeTop, Formula.substitute, Substitution.instantiateFreeTop]
   congr 1
-  funext sort entry
-  exact nomatch entry
+  · funext s v
+    cases v
+  · funext s v
+    cases v with
+    | here => rfl
+    | there v => cases v
 
 /-- 暴露最外层存在量词形状，避免使用者展开具体固定点的巨大 quotation。 -/
 theoremₛ fixedPoint_shape (D P) :
     fixedPoint D P = diagonalCondition D P (numₘ(code (diagonalTemplate D P).body)) := by
-  rw [fixedPoint, instantiate_template, diagonalTemplate_apply]
-
-private theoremₛ diagonalBody_at (D P)
-    {free} (input point : SetOpenTerm free) :
-    (diagonalBody D P input).instantiateTop point = (relation D (parameters := []) input point ∧ₘ P point) := by
-  rw [diagonalBody, Formula.instantiateTop_conj,
-    ObjectRelationBinder.second_at (relation D) input point,
-    FormulaTemplate.apply_one_instantiateTop_bvar P point]
-
-private theoremₛ diagonalBody_open (D P)
-    {free} (input) :
-    Formula.openBoundTop (σ := signature) SetSort.set (diagonalBody D P input) =
-      (relation D (parameters := []) (input.weakenFree SetSort.set) (.fvar .here) ∧ₘ P (.fvar .here)) := by
-  simp only [diagonalBody, Formula.openBoundTop_eq_instantiateTop_weakenFree,
-    Formula.weakenFree_conj, FormulaTemplate.apply_two_weakenFree,
-    FormulaTemplate.apply_one_weakenFree, Term.weakenFree_bvar,
-    ← Term.weakenFree_weakenBound SetSort.set SetSort.set input,
-    Formula.instantiateTop_conj]
-  rw [ObjectRelationBinder.second_at (relation D) (input.weakenFree SetSort.set)
-    (FreshVariable.newest (σ := signature) SetSort.set),
-    FormulaTemplate.apply_one_instantiateTop_bvar P (FreshVariable.newest (σ := signature) SetSort.set)]
-  rfl
-
-private theoremₛ fixedPoint_numeral {T} (S : Support T) (P) :
-    Derives T [] (fixedPoint S.core.code_domain P ↔ₘ
-      P (numₘ(IntrinsicQuotation.value (fixedPoint S.core.code_domain P)))) := by
-  let body := (diagonalTemplate S.core.code_domain P).body
-  have hValue : IntrinsicQuotation.value (fixedPoint S.core.code_domain P) = value body (code body) := rfl
-  rw [hValue]
-  apply FirstOrder.Derives.iff_intro
-  · have h : Derives T [fixedPoint S.core.code_domain P]
-        (diagonalCondition S.core.code_domain P (numₘ(code body))) := by
-      rw [← fixedPoint_shape]
-      exact FirstOrder.Derives.assumption List.mem_cons_self
-    change Derives T [fixedPoint S.core.code_domain P] (.existsE SetSort.set _) at h
-    apply ObjectRelationBinder.eliminate _ h
-    rw [diagonalBody_open]
-    simp only [finite_numeral_term_weakenFree, FormulaTemplate.apply_one_weakenFree]
-    let opened : SetOpenFormula [SetSort.set] :=
-      relation S.core.code_domain (parameters := []) (numₘ(code body)) (.fvar .here) ∧ₘ P (.fvar .here)
-    have hBoth : Derives T (opened :: FreshVariable.extendContext SetSort.set [fixedPoint S.core.code_domain P]) opened :=
-      FirstOrder.Derives.assumption List.mem_cons_self
-    have hEq := unique S body (.fvar .here) (FirstOrder.Derives.conj_elim_left hBoth)
-    have hTransport := FirstOrder.Derives.eq_subst (body := P (.bvar .here)) hEq
-    rw [FormulaTemplate.apply_one_instantiateTop_bvar,
-      FormulaTemplate.apply_one_instantiateTop_bvar] at hTransport
-    balance [hTransport, FirstOrder.Derives.conj_elim_right]
-  · rw [fixedPoint_shape, diagonalCondition]
-    apply FirstOrder.Derives.exists_intro (numₘ(value body (code body)))
-    rw [diagonalBody_at]
-    exact FirstOrder.Derives.conj_intro (positive S body)
-      (FirstOrder.Derives.assumption List.mem_cons_self)
+  rw [fixedPoint, instantiate_eq_m, ← apply_unary_m, diagonalTemplate_apply]
 
 /-- 对任意固定一元对象公式，给出当前 quotation 下的具体固定点及普通推导。 -/
-theoremₛ fixedPoint_spec .. (S P) :
+theoremₛ fixedPoint_spec {T} (S : Support T) (P) :
     Derives T [] (fixedPoint S.core.code_domain P ↔ₘ
       P (IntrinsicQuotation.quote (fixedPoint S.core.code_domain P))) := by
-  have hFixed := fixedPoint_numeral S P
-  have hQuote := IntrinsicQuotation.quote_evaluate S.certificate (fixedPoint S.core.code_domain P)
-  apply FirstOrder.Derives.iff_intro
-  · have hNum := FirstOrder.Derives.iff_elim_left (FirstOrder.Derives.context_weaken_cons hFixed)
-      (FirstOrder.Derives.assumption List.mem_cons_self)
-    have hTransport := FirstOrder.Derives.eq_subst (Γ := [fixedPoint S.core.code_domain P]) (body := P (.bvar .here))
-      (FirstOrder.Derives.context_weaken_cons (FirstOrder.Derives.eq_symm hQuote))
-    rw [FormulaTemplate.apply_one_instantiateTop_bvar,
-      FormulaTemplate.apply_one_instantiateTop_bvar] at hTransport
-    exact hTransport hNum
-  · have hTransport := FirstOrder.Derives.eq_subst (Γ := [P (IntrinsicQuotation.quote (fixedPoint S.core.code_domain P))]) (body := P (.bvar .here))
-      (FirstOrder.Derives.context_weaken_cons hQuote)
-    rw [FormulaTemplate.apply_one_instantiateTop_bvar,
-      FormulaTemplate.apply_one_instantiateTop_bvar] at hTransport
-    exact FirstOrder.Derives.iff_elim_right (FirstOrder.Derives.context_weaken_cons hFixed)
-      (hTransport (FirstOrder.Derives.assumption List.mem_cons_self))
+  let A := (diagonalTemplate S.core.code_domain P).body
+  have h := exists_at_quote_m S A (Γ := []) (P (.bvar .here))
+    _ (IntrinsicQuotation.quote_evaluate S.certificate (fixedPoint S.core.code_domain P))
+  rw [FormulaTemplate.apply_one_instantiateTop_bvar] at h
+  change Derives T [] (diagonalCondition S.core.code_domain P (numₘ(code A)) ↔ₘ _) at h
+  rwa [← fixedPoint_shape] at h
 
 end YesMetaZFC.Automation.ObjectDiagonal

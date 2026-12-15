@@ -63,9 +63,8 @@ private theoremₛ cl_hindex_l {ω κ z V} (hw : M.IsOmega ω) (hκ : M.IsHartog
     have sub : M.MemberSubset b t := fun i ib => ((ab i).mp ib).elim
       ((lim.1.mem tκ).transitive a at' i) (fun h => (Z.1.eq_of_same_members i a h).symm ▸ at')
     exact ordinal_down_l K (KP.successor_isOrdinal K (lim.1.mem aκ) ab) lim.1 sub tκ
-  obtainₛ S, fn, read := ⟪a ∈ κ ↦ b ∈ κ | Formula.satisfies_isSuccessor_iff(b, a)⟫ using I
-  case total => exact fun a _ => KP.exists_successor K a
-  case unique => exact fun a _ b c hb hc => Structure.SuccessorOf.eq Z.1 hb hc
+  obtainₛ (via [KP.exists_successor K, Structure.SuccessorOf.eq Z.1]) S, fn, read :=
+    ⟪a ∈ κ ↦ b ∈ κ | Formula.satisfies_isSuccessor_iff(b, a)⟫ using I
   have injective : M.IsSetInjective I S := by
     intro a b s as bs
     have sa := ((read a s).mp as).2
@@ -88,8 +87,7 @@ private theoremₛ cl_hindex_l {ω κ z V} (hw : M.IsOmega ω) (hκ : M.IsHartog
     exact hf.2 a b i ai ((injective i j n in' jn).symm ▸ bj)⟩
   obtainₛ D, range := ⟪ranₛ(g)⟫
   have sub : M.MemberSubset D κ := fun n hn => by
-    obtain_dep ⟨v,vn⟩ := (range n).mp hn
-    exact hg.1.output_mem_of_pairMember vn
+    balance [hg.1.output_mem_of_pairMember] via [(range n).mp hn]
   have no : ¬ M.mem z D := by
     intro h
     obtain_dep ⟨v,vz⟩ := (range z).mp h

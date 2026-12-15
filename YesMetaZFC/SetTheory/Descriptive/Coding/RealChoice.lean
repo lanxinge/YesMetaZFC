@@ -51,9 +51,8 @@ theoremₛ rg_unique_l (hE) {B E f g} (h : Rg_d I B E f) (k : Rg_d I B E g) : f 
 
 theoremₛ rg_exists_l (hZF) {ω B E} (hB : Baire_d I ω B)
     (he) : ∃ f, Rg_d I B E f := by
-  obtainₛ f, hf, ef := ⟪x ∈ B ↦ y ∈ B | Re_d(E, x, y)⟫ using I
+  obtainₛ (via [re_unique_l I hZF.1]) f, hf, ef := ⟪x ∈ B ↦ y ∈ B | Re_d(E, x, y)⟫ using I
   case total => exact fun x hx => (re_exists_l I hZF he ((hB.2 x).mp hx)).imp fun y h => h.2
-  case unique => exact fun _ _ _ _ h k => re_unique_l I hZF.1 h k
   case bound =>
     intro x y hx hy
     obtain_dep ⟨z, hz, hz'⟩ := re_exists_l I hZF he ((hB.2 x).mp hx)
@@ -95,10 +94,11 @@ theoremₛ row_unique_l (hE : Extensional M) {J i w x y} (h : Row_d I J i w x) (
 
 theoremₛ row_index_l (hZF : M.Models ZF) {ω J i} (hJ : Npair_d I ω J) (hi : M.mem i ω) :
     ∃ E, M.IsSetFunctionFromTo I E ω ω ∧ ∀ j k, M.PairMember I j k E ↔ Np_d I J i j k := by
-  obtainₛ E, he, eqn := ⟪j ∈ ω ↦ k ∈ ω | Np_d(J, i, j, k)⟫ using I
-  case total => exact fun j hj => (np_total_l I hJ hi hj).imp fun k h => h.2
-  case unique => exact fun _ _ _ _ h k => np_unique_l I hJ h k
-  case bound => exact fun _ _ _ h => (np_type_l I hJ h).2.2
+  obtainₛ (point) E, he, eqn := ⟪j ∈ ω ↦ k ∈ ω | Np_d(J, i, j, k)⟫ using I
+  case value =>
+    intro j hj
+    obtain_dep ⟨k, hk, h⟩ := np_total_l I hJ hi hj
+    exact ⟨k, hk, h, fun _ p => np_unique_l I hJ h p⟩
   exact ⟨E, he, fun j k => (eqn j k).trans
     ⟨And.right, fun h => ⟨(np_type_l I hJ h).2.1, h⟩⟩⟩
 

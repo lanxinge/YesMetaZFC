@@ -103,7 +103,7 @@ theoremₛ il_history_records_l ..
   have countW := ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp)
     (ZF.exists_compositionInjection Z I da ab) fs
     (fun p pW => ((ran p).mp pW).imp fun _ e => ⟨fs.input_mem_of_pairMember e,e⟩)
-  exact_pack ⟨D,W,A,S,dom,fs,ran,countW,tr,inside,check⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_RelationHistoryRecords

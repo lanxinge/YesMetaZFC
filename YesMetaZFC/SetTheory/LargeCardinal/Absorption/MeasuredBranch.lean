@@ -36,7 +36,7 @@ theoremₛ It_cone_d.collapse_returns_l
         Smap_d I ω a v Y V f ∧ Nm_branch_leg_d C P η i f ∧
         ∃ g, Smap_d I ω c v X V g ∧ It_comp_d l η g ∧ It_comp_d s f g := by
     obtain_dep ⟨Y,a,T,iso,my,es⟩ := table i s c X R is ic mx
-    obtainₛ u, bu, inv := ⟪invₛ(s)⟫ via (iso.bijection_l (ZF.modelsKP Z))
+    obtain_dep ⟨u, bu, inv⟩ := ZF.exists_inverseBijectionWithPairs Z I (iso.bijection_l (ZF.modelsKP Z))
     have eu := smap_of_iso_l I Z hw my.1 mx bu (fun x y z w xz yw =>
       (es.relation_l I Z hw mx my.1 ((inv x z).mp xz) ((inv y w).mp yw)).symm)
     obtain_dep ⟨g,eg,lg⟩ := it_comp_elementary_l Z (cone.elementary i l c X R il ic mx) ret
@@ -59,14 +59,13 @@ theoremₛ It_cone_d.collapse_returns_l
     subst t u
     exact (show M.IsSetRelation I f from rf).eq_of_pairMember_iff Z.1 rg
       (fun x y => (fs x y).trans (gs x y).symm)
-  obtainₛ A, range, F, fn, spec := ⟪i ∈ B ↦ f | Nm_branch_leg_d(C, P, η, i, f)⟫ using I
-  case total =>
-    intro i hi
+  have total i (hi : M.mem i B) : ∃ f, Nm_branch_leg_d C P η i f := by
     obtain_dep ⟨c,X,R,ic,mx⟩ := tree.model_l Z (inside i hi)
     obtain_dep ⟨s,is⟩ := (cdom i).mp (inside i hi)
     obtain_dep ⟨l,il⟩ := (cone.domain i).mp hi
-    obtain_dep ⟨_,_,_,f,_,_,_,_,step,_⟩ := row i s l c X R is il ic mx
-    exact ⟨f,step⟩
+    balance via [row i s l c X R is il ic mx]
+  letₛ (via [total]) A := ⟪i ∈ B ↦ f | Nm_branch_leg_d(C, P, η, i, f)⟫ using I with range
+  letₛ (via [total, unique, range]) F := ⟪i ∈ B ↦ f ∈ A | Nm_branch_leg_d(C, P, η, i, f)⟫ using I with fn, spec
   refine ⟨F,fn.1,fn.2.1,spec,?_⟩
   intro i f s l c X R if₀ is il ic mx
   obtain_dep ⟨Y,a,T,g,iso,my,es,eg,step,rest⟩ := row i s l c X R is il ic mx

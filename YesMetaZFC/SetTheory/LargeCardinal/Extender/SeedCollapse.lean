@@ -334,8 +334,7 @@ theoremₛ ep_seed_segment_l {ω κ K L X R F J O Z A p T S q C W}
   obtainₛ r, fr, inverse := ⟪invₛ(i)⟫ via bij
   have decode E α : Rd_entry_d E α r ↔ Ep_seed_d κ L q α E := (inverse E α).trans (read α E)
   have sub E (hE : M.mem E B) : M.mem E C := by
-    obtain ⟨α, hα⟩ := (range E).mp hE
-    exact fi.output_mem_of_pairMember hα
+    balance [fi.output_mem_of_pairMember] via [(range E).mp hE]
   have down E H (hE : M.mem E B) (edge : Rd_entry_d H E W) : M.mem H B := by
     obtain ⟨α, hα⟩ := (range E).mp hE
     obtain_dep ⟨β, _, seed⟩ := ep_seed_down_l hZF source hκ family coherent normal system limit ((read α E).mp hα) edge

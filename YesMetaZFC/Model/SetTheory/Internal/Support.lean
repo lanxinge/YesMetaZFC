@@ -43,8 +43,7 @@ theoremₛ sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF
       ∃ i j, Scoord_d I F r i j ∧ M.mem i ω ∧ M.mem j ω := by
     have op {k i j} (hs : Sop_d I k c i j) (hi : M.mem i ω) (hj : M.mem j ω) :
         ∃ i j, Scoord_d I F r i j ∧ M.mem i ω ∧ M.mem j ω := by
-      obtain_dep ⟨a, o, _, ha, ho⟩ := hs
-      exact ⟨i, j, ⟨c, o, a, hc, ho, ha⟩, hi, hj⟩
+      balance via [hs]
     rcases hF.2.2 r c hc with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
     · balance [op]
     · balance [op]
@@ -80,8 +79,7 @@ theoremₛ sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF
           exact (hx ⟨c, hc⟩).elim
   obtain_dep ⟨b, hb, hh⟩ := bound n hF.1
   refine ⟨b, hb, fun r i j hr => hh r i j ?_ hr⟩
-  obtain_dep ⟨c, _, _, hc, _⟩ := hr
-  exact (hF.2.1.2.2 r).mpr ⟨c, hc⟩
+  balance via [hr, hF.2.1.2.2]
 
 end YesMetaZFC.SetTheory.Internal
 

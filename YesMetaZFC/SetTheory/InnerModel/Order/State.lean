@@ -59,7 +59,7 @@ theoremₛ rw_state_total_l (hKP p) : ∃ q, Rw_state_d p q := by
   obtain_dep ⟨R, hr⟩ := rp_proj_total_l hKP true p
   obtain_dep ⟨V, S, h⟩ := rw_successor_exists_l hKP U R
   obtain_dep ⟨q, hq⟩ := (kp_pair_l hKP).total V S
-  exact_pack ⟨q, U, R, V, S, hu, hr, h, hq⟩
+  balance via []
 
 theoremₛ rw_state_unique_l (hE : Extensional M) {p q r : M.Domain} (h : Rw_state_d p q) (g : Rw_state_d p r) : q = r := by
   obtain_dep ⟨U, R, V, S, hu, hr, h, hq⟩ := h

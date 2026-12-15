@@ -53,8 +53,7 @@ theoremₛ ep_comparison_l (hZF : M.Models ZF) {ω X A Y B j R q c C V}
     constructor
     · rintro ⟨z, hzy⟩
       obtain_dep ⟨_, E, _, hEy⟩ := (ks z y).mp hzy
-      obtain_dep ⟨hE, u, hu, value⟩ := (gs E y).mp hEy
-      exact ⟨E, u, hE, hu, value⟩
+      balance via [gs]
     · rintro ⟨E, u, hE, hu, value⟩
       obtain_dep ⟨z, hz, hEz⟩ := bij.1.1.2.2 E hE
       exact ⟨z, (ks z y).mpr ⟨hz, E, (inverse E z).mpr hEz, (gs E y).mpr ⟨hE, u, hu, value⟩⟩⟩

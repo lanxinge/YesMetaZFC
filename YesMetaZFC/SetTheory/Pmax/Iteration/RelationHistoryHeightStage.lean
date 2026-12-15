@@ -48,7 +48,7 @@ theoremₛ il_height_frame_l (Z : M.Models ZF) (d : Nat) {ω} (hw : M.IsOmega ω
     intro x _ y _ i _ j _ xy xi yj
     balance [ZF.rk_member_l, ((read x i).mp xi).2, ((read y j).mp yj).2]) hw A
   obtainₛ X, union := ⟪θ ∪ A⟫
-  exact_pack ⟨A,ν,μ,θ,X,tr,wp,vp,tower,budget,union⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_RelationHistoryHeightFrame

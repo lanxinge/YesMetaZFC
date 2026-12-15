@@ -25,30 +25,23 @@ theoremₛ co_partition_captured_branch_l {ω κ J S F Y b}
       ∃ C, Id_pos_d κ J C ∧ M.MemberSubset C A ∧ M.MemberSubset C B) :
     ∃ B, Id_part_branch_d ω F B := by
   obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z κ
-  obtainₛ B, fn, values := ⟪n ∈ ω ↦ A ∈ P | A ∈ Y ∧ b ∈ A ∧ ∃ W, Rd_entry_d(n, W, F) ∧ A ∈ W⟫ using I
-  case total =>
+  obtainₛ (point) B, fn, values := ⟪n ∈ ω ↦ A ∈ P | A ∈ Y ∧ b ∈ A ∧ ∃ W, Rd_entry_d(n, W, F) ∧ A ∈ W⟫ using I
+  case value =>
     intro n hn
     obtain_dep ⟨W,nW⟩ := seq.2.2.1 n hn
     obtain_dep ⟨A,aW,aY,ba⟩ := hit n W hn nW
-    exact ⟨A,⟨aY,ba,W,nW,aW⟩⟩
-  case unique =>
-    intro n hn A B hA hB
-    obtain_dep ⟨aY,ba,W,nW,aW⟩ := hA
+    refine ⟨A, (power A).mpr ((seq.2.2.2.2.1 n W hn nW).2.1 A aW).1.1, ⟨aY,ba,W,nW,aW⟩, ?_⟩
+    intro B hB
     obtain_dep ⟨bY,bb,V,nV,bV⟩ := hB
     have eq := seq.2.2.2.1 n W V nW nV
     exact (seq.2.2.2.2.1 n W hn nW).2.2.1 A aW B (eq.symm ▸ bV) (meet A B aY bY ba bb)
-  case bound =>
-    intro n A hn hA
-    obtain_dep ⟨_,_,W,nW,aW⟩ := hA
-    exact (power A).mpr ((seq.2.2.2.2.1 n W hn nW).2.1 A aW).1.1
   have edge {n A} (h : Rd_entry_d n A B) := (values n A).mp h
   refine_pack ⟨B,?_,?_,fn.1.2,?_,?_,b,?_⟩
   · intro p hp
     obtain_dep ⟨n,A,code⟩ := fn.1.1 p hp
     exact ⟨n,A,(edge ⟨p,code,hp⟩).1,code⟩
   · intro n hn
-    obtain_dep ⟨A,_,nA⟩ := fn.2.2 n hn
-    exact ⟨A,nA⟩
+    balance via [fn.2.2 n hn]
   · intro n W A _ nW nA
     obtain_dep ⟨_,_,V,nV,aV⟩ := (edge nA).2
     exact (seq.2.2.2.1 n V W nV nW) ▸ aV

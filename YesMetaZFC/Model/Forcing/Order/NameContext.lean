@@ -98,6 +98,6 @@ theoremₛ nr_link_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l 
     ∃ de df Z' W' H a' b' c' d' l' r' Y' dx dh F' S, Nr_link_d hZF joint T de df Z' W' H a' b' c' d' l' r' Y' dx dh F' S := by
   obtain_dep ⟨de,df,fe,ff,compatible⟩ := joint.projections_l hZF
   obtain_dep ⟨Z',W',H,a',b',c',d',l',r',Y',dx,dh,F',S,tree⟩ := nr_tree_l hZF (T := T) hw fe ff joint.sequences joint.tree
-  exact_pack ⟨de,df,Z',W',H,a',b',c',d',l',r',Y',dx,dh,F',S,tree,compatible⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

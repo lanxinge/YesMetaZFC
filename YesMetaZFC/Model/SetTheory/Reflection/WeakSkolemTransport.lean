@@ -90,8 +90,7 @@ theoremₛ sfm_atmost_l (hZF) {ω n F i r} (hω hF hi) (hr : M.mem r n) : ∃ k 
     obtain_dep ⟨w, hw, _⟩ := senv_update_exists_l I hZF ((hE q).mp hqE) hi hz
     exact (read hz hv hw).mp (h z w hz hw) hvT
   · intro h z v hz hv
-    obtain_dep ⟨w, hw, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hz
-    balance [Iff.mpr, read, h]
+    balance [Iff.mpr, read, h] via [senv_update_exists_l I hZF ((hE f).mp hf) hi hz]
 
 /-- 唯一见证沿任意内部初等图保持；正向使用全称程序，逆向只用单射性。 -/
 theoremₛ Smap_d.wsk_unique_l (hZF) {ω c d X R Y S j a i n F r l s t u v x y}

@@ -53,23 +53,17 @@ theoremₛ fe_binary_ad_l (h : M.Models ZF) {ω P X ν} (hw : M.IsOmega ω)
   have labels {b Y} (bf : M.IsSetFunctionFromTo I b ω D) (yy : Fe_branch_codes_d I f b Y) :
       ∃ l, M.IsSetInjectionFromTo I l ω Y ∧
         ∀ n x, M.PairMember I n x l ↔ M.mem n ω ∧ Fe_prefix_code_d I D f b n x := by
-    obtainₛ l, lf, edge := ⟪n ∈ ω ↦ x ∈ Y | Fe_prefix_code_d(D, f, b, n, x)⟫ using I
-    case total =>
+    obtainₛ (point) l, lf, edge := ⟪n ∈ ω ↦ x ∈ Y | Fe_prefix_code_d(D, f, b, n, x)⟫ using I
+    case value =>
       intro n nw
       obtain ⟨s, sf, sb, _⟩ := ds_prefix_l I h hw bf nw
       obtain ⟨x, _, sx⟩ := ff.1.2.2 s ((ss s).mpr ⟨n, nw, sf⟩)
-      exact ⟨x, ⟨s, sf, sb, sx⟩⟩
-    case unique =>
-      intro n _ x y nx ny
-      obtain ⟨s, _, sb, sx⟩ := nx
+      refine ⟨x, (yy x).mpr ⟨s, (ds_restrict_iff_l I sf bf.1).mp sb, sx⟩, ⟨s, sf, sb, sx⟩, ?_⟩
+      intro y ny
       obtain ⟨t, _, tb, ty⟩ := ny
       have eq := sb.eq h.1 tb
       subst t
       balance [ff.1.1.2]
-    case bound =>
-      intro n x _ nx
-      obtain ⟨s, sf, sb, sx⟩ := nx
-      exact (yy x).mpr ⟨s, (ds_restrict_iff_l I sf bf.1).mp sb, sx⟩
     refine ⟨l, ⟨lf, ?_⟩, edge⟩
     intro n m x nx mx
     obtain ⟨s, sf, _, sx⟩ := ((edge n x).mp nx).2

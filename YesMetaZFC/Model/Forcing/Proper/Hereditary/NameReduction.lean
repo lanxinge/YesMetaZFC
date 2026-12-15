@@ -59,8 +59,7 @@ theoremₛ hchild_choice_l (hZFC : M.Models ZFC) {B R z b f t p H u D μ}
     · exact ⟨u, hu, (hφ k u).mpr ⟨i, q, hk, Or.inr ⟨h, rfl⟩⟩⟩)
   obtainₛ A, hA := ⟪ranₛ(G)⟫
   have hAS : M.MemberSubset A H := fun s hs => by
-    obtain_dep ⟨k, hk⟩ := (hA s).mp hs
-    exact hG.output_mem_of_pairMember hk
+    balance [hG.output_mem_of_pairMember] via [(hA s).mp hs]
   refine_pack ⟨G, A, ⟨hG.1, hG.2.1,
     fun k hk => (hG.2.2 k hk).elim fun s hs => ⟨s, (hA s).mpr ⟨k, hs.2⟩, hs.2⟩⟩,
     ?_, hAS, ?_, ?_⟩

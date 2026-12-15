@@ -263,7 +263,7 @@ theoremₛ er_ultrapower_l {ω c X R c' Y S q H N κ L F Γ cΓ RΓ k}
     obtain_dep ⟨_, _, _, inj⟩ := (indices b).mp hb
     obtain_dep ⟨j, C₀, T₀, C₁, T₁, mc₀, mc₁, embed, spec, lift, _⟩ :=
       maps hm hn ft fb inj fta (components a c₀ hac) (components b c₁ hbd)
-    exact_pack ⟨j, c₀, C₀, T₀, c₁, C₁, T₁, hac, hbd, mc₀, mc₁, embed, spec, lift⟩
+    balance via []
   have reps a B (hat : Ep_at_d Z a B) : ∃ n, M.mem n ω ∧ Fn0_d n L a ∧
       (∃ f, M.mem f B) ∧ ∀ f, M.mem f B → Ep_fun_d κ Y n f := by
     obtain_dep ⟨o, C, W, hao, pair, hB⟩ := hat
@@ -296,8 +296,7 @@ theoremₛ er_ultrapower_l {ω c X R c' Y S q H N κ L F Γ cΓ RΓ k}
     composition, a, D, empty, space, fun x E hxE => ?_⟩
   obtain_dep ⟨_, B₁, hxB, hBE⟩ := (square x E).mp hxE
   obtain_dep ⟨_, _, f, ff, hf, fc⟩ := (const x B₁).mp hxB
-  obtain_dep ⟨_, u, pair, huE⟩ := (values B₁ E).mp hBE
-  exact_pack ⟨B₁, f, u, ff, hf, fc, pair, huE⟩
+  balance via [(values B₁ E).mp hBE]
 
 /-- 原关系所属证书生成全部支撑及同一未坍塌极限，源和所属侧都可保留原关系。 -/
 theoremₛ It_local_d.raw_ultrapower_l {ω c X R c' Y S q Γ cΓ RΓ H k N T H₀ k₀ κ}
@@ -760,7 +759,7 @@ theoremₛ Eb_collapse_d.next_raw_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k
     subst a' f'
     have eq := ff'.domain_eq_l hZF.1 (ff.mono_target_l sub)
     subst D'
-    exact_pack ⟨n, a, D, f, g, hn, ha, fa, ds, hf, ff, pair, comp, ev⟩
+    balance via []
   have relation u w E P (hu : Rd_entry_d u E v) (hw : Rd_entry_d w P v) : Rd_entry_d u w Q₁ ↔ Rd_entry_d E P W := by
     obtain_dep ⟨m, a, D, f, f', hm, ha, fa, ds, _, ff, pu, cf, ev⟩ := read u E hu
     obtain_dep ⟨n, b, Q, g, g', hn, hb, fb, qs, _, gg, pw, cg, pv⟩ := read w P hw
@@ -836,8 +835,7 @@ theoremₛ Eb_collapse_d.next_raw_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k
       obtain_dep ⟨x, hx, hux⟩ := collapse.function.2.1 u hu
       exact ⟨x, hx, (graph x E).mpr ⟨u, hu, hux, huE⟩⟩
     · rintro ⟨x, _, hxE⟩
-      obtain_dep ⟨u, hu, _, huE⟩ := (graph x E).mp hxE
-      exact ⟨u, hu, huE⟩
+      balance via [graph]
 
 end Low
 
@@ -892,8 +890,7 @@ theoremₛ er_successor_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k B₀ D Q 
     hΓ₁, ⟨transitive, embed.1.1.output_mem_of_pairMember hbH, fk', covers, predecessor⟩,
     graph, ?_, b, hBb, hbH⟩
   intro x E hxE
-  obtain_dep ⟨P, f, u, ff, hf, fc, pair, huE⟩ := constants x E hxE
-  exact_pack ⟨a₀, D₀, f, ff, fc, u, P, pair, hf, huE⟩
+  balance via [constants x E hxE]
 
 end Successor
 end YesMetaZFC.SetTheory.LargeCardinal

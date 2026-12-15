@@ -162,7 +162,7 @@ theoremₛ li_canonical_l {ω δ} (hω : M.IsOmega ω) (hδ : M.IsOrdinal δ) :
   obtain_dep ⟨e, γ, U, D, he, heω, sum, hU, pool, pairs⟩ := li_indiscernibles_l I hZF hω hδ
   obtain_dep ⟨ν, μ, _, _, hδν, _, _, pair⟩ := pairs δ hδ
   obtain_dep ⟨a, b, least⟩ := li_least_l I hZF hδν pair
-  exact_pack ⟨e, γ, U, D, a, b, he, heω, sum, hU, pool, least⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -408,7 +408,7 @@ theoremₛ li_canonical_finite_l .. (hω hδ hωδ) :
   obtain_dep ⟨e, γ, W, F, ν, μ, he, heω, band, hw, pool, least⟩ := li_canonical_l Q hZF hω hδ.1
   obtain_dep ⟨C, P, Z, hc, params, names, all⟩ :=
     least.2.1.finite_types_l hZF hω he heω hδ hωδ band hw pool least.1
-  exact_pack ⟨e, γ, W, F, ν, μ, C, P, Z, he, heω, band, hw, pool, least, hc, params, names, all⟩
+  balance via []
 
 /-- 参数带可取任意 θ≥δ；自动选出最小对后，直接搬运已有元组和原完整类型。 -/
 theoremₛ li_canonical_transport_l {ω δ θ} (hω hδ hωδ) (hθ : M.IsOrdinal θ) (hδθ : δ = θ ∨ M.mem δ θ) :

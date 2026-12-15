@@ -197,7 +197,6 @@ theoremₛ tg_restart_labels_l (hK : M.Models KP) {C} (hC : M.TransitiveSet C)
   have node := (tg_node_source_l hC nc hK.1 (KP.exists_pair hK) _ _ _ _ _ _).mp node
   have eq := (fn0_function_l hK labels).2.1.eq hK.1 node.2.1.2
   have labels : Fn0_d (ε.bound 10).val (ε.bound 7).val (ε.bound 16).val := eq ▸ labels
-  exact ⟨eq, (rt_model_delta_l hC nc (fn0_delta_l (.bound 10) (.bound 7) (.bound 16)) ε).mpr
-    ((fn0_sat_l hK.1 _ (.bound 10) (.bound 7) (.bound 16)).mpr labels)⟩
+  exact ⟨eq, by transferₛ from labels via hC using [hK.1]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

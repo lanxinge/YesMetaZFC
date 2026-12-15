@@ -100,6 +100,6 @@ theoremₛ ra_prefix_enclosed_l (Z : M.Models ZF) {ω A X Y t} (hw : M.IsOmega �
   obtain_dep ⟨S', W', hs', hw', hstep⟩ := succ a b U V hs ((hf.2 a U).mp hU).2 ((hf.2 b V).mp hV).2
   have e := Structure.SuccessorOf.eq h.1 hs' hS; subst S'
   have e := rd_step_unique_l h.1 hw' hW; subst W'
-  exact ⟨S, hST, W, hWT, hS, hW, hstep⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

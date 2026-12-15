@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.Arithmetic.PA.LinearOrder
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # PA 模型中的带参数可定义最小元
 
@@ -41,8 +40,7 @@ theoremₛ minimum_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
         have hk₁ : lt_l k (succ_l n) := hm ▸ hk
         balance [hn, Iff.mp, lt_succ_m, PA.qf_models_m]
       · balance [hn, Iff.mp, lt_succ_m, PA.qf_models_m]
-  obtain ⟨n, hn⟩ := hP
-  balance [h₂, le_refl_m, PA.q_models_m]
+  balance [h₂, le_refl_m, PA.q_models_m] via [hP]
 
 /-- 候选以下没有 P 点，则该候选不大于任意 P 点；不要求 P 可定义。 -/
 theoremₛ minimum_le_m (hPA)

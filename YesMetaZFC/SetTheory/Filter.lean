@@ -188,10 +188,8 @@ theoremₛ finiteInter_append_l {α : Type u} (xs ys : List (α → Prop)) :
       simp only [List.cons_append, finiteInter, Inter]
       rw [ih x]
       constructor
-      · rintro ⟨hs, hss, hys⟩
-        exact ⟨⟨hs, hss⟩, hys⟩
-      · rintro ⟨⟨hs, hss⟩, hys⟩
-        exact ⟨hs, hss, hys⟩
+      · balance via []
+      · balance via []
 
 /-- 若 `base` 的每个有限子族都有非空交，则称其具有有限交性质。
 见证列表中允许重复出现同一个子集。 -/

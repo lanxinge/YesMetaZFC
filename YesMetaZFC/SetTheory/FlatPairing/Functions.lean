@@ -15,11 +15,7 @@ variable {M : Structure.{u}}
 theoremₛ rt_fp_tag_l {X} (hX : M.TransitiveSet X) (nx : Nonempty {x // M.mem x X})
     (hE : Extensional M) (ω x y : (rt_model_l X nx).Domain) (hω : M.IsOmega ω.val) (b : Bool) :
     Fp_tag_d (M := rt_model_l X nx) b ω x y ↔ Fp_tag_d b ω.val x.val y.val := by
-  let ρ : Env (rt_model_l X nx) 3 := ⟨Fin.cases y (Fin.cases x (fun _ => ω)), fun _ => ω⟩
-  exact (fp_tag0_sat_l (rt_model_ext_l hE hX nx) ρ b (.bound 2) (.bound 1) .newest
-    (rt_omega_l hX nx hE ω hω).1).symm.trans
-    ((rt_model_delta_l hX nx (fp_tag0_delta_l b (.bound 2) (.bound 1) .newest) ρ).trans
-      (fp_tag0_sat_l hE _ _ _ _ _ hω.1))
+  transferₛ via hX using [(rt_omega_l hX nx hE ω hω).1, hω.1]
 
 theoremₛ rt_fp_pair_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
     {ν X : M.Domain} (hV : V_d I ν X) (nx)

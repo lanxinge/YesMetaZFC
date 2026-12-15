@@ -97,7 +97,7 @@ theoremₛ ct_collapse_l :
   have sp := (sb.member_l Z order generic qu pa).mpr
     ((is.member b hb a (is.function.bound_l ax).1 y (is.function.bound_l by').2 x
       (is.function.bound_l ax).2 by' ax).mpr yx)
-  exact_pack ⟨s,sp,θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,fw,bk,b,sb,by'⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_SingleTowerUniverse

@@ -48,10 +48,7 @@ theoremₛ cl_history_filtration_inside_l
   have entry := image_entry_iff_l incl (fun _ _ h => Subtype.ext h) full (KP.exists_pair K) Z.1
   have mem (x y : N.Domain) := smem_member_l I srcE.1 srcE.2 x y
   obtain_dep ⟨U,F,fn,rows⟩ := cl_filtration_restrict_l K l₀ θ₀ S₀
-  let η : Env N 3 := ⟨fun i => [l₀,U,F].get i,fun _ => l₀⟩
-  have fn₀ : Fn0_d l U.val F.val :=
-    (fn0_sat_l Z.1 (image_env_l incl η) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((smem_delta_image_l I srcE trE (fn0_delta_l ..) η).mp ((fn0_sat_l K.1 η ..).mpr fn))
+  have fn₀ : Fn0_d l U.val F.val := by transferₛ from fn via srcE
   have read i A : Rd_entry_d i A F.val ↔ M.mem i l ∧
       ∀ y, M.mem y A ↔ M.mem y θ ∧ ∃ f x, It_map_d G i l f ∧ Rd_entry_d x y f := by
     have transfer (A : M.Domain) (it : M.mem i l) (aE : M.mem A E) :
@@ -140,10 +137,7 @@ theoremₛ cl_history_filtration_counted_inside_l
   let incl : N.Domain → M.Domain := Subtype.val
   have entry := image_entry_iff_l incl (fun _ _ h => Subtype.ext h) (smem_full_l I srcE trE) (KP.exists_pair K) Z.1
   have mem (x y : N.Domain) := smem_member_l I srcE.1 srcE.2 x y
-  let η : Env N 3 := ⟨fun i => [l₀,U₀,F₀].get i,fun _ => l₀⟩
-  have fn' : Fn0_d l₀ U₀ F₀ := (fn0_sat_l K.1 η (.bound 0) (.bound 1) (.bound 2)).mp
-    ((smem_delta_image_l I srcE trE (fn0_delta_l ..) η).mpr
-      ((fn0_sat_l Z.1 (image_env_l incl η) (.bound 0) (.bound 1) (.bound 2)).mpr fn))
+  have fn' : Fn0_d l₀ U₀ F₀ := by transferₛ from fn via srcE
   refine_pack ⟨θ₀,U₀,F₀,⟨fn',?_,?_,?_,?_⟩,height,read⟩
   · intro i A iA
     have iA' := (entry i A F₀).mp iA
@@ -164,9 +158,7 @@ theoremₛ cl_history_filtration_counted_inside_l
     exact (mem y B).mpr (inc i.val k.val A.val B.val ((mem i k).mp ik)
       ((entry i A F₀).mp iA) ((entry k B F₀).mp kB) y.val ((mem y A).mp yA))
   · intro i A li iA y
-    let ρ : Env N 1 := ⟨fun _ => i,fun _ => i⟩
-    have li' : M.IsLimitOrdinal i.val := (KP.limit0_sat_l K₀ (image_env_l incl ρ) .newest).mp
-      ((smem_delta_image_l I srcE trE (KP.limit0_delta_l _) ρ).mp ((KP.limit0_sat_l K ρ .newest).mpr li))
+    have li' : M.IsLimitOrdinal i.val := by transferₛ from li via srcE
     refine ⟨fun ya => ?_,fun ⟨k,B,ki,kB,yb⟩ => ?_⟩
     · obtain_dep ⟨k,B,ki,kB,yb⟩ := (cont i.val A.val li' ((entry i A F₀).mp iA) y.val).mp ((mem y A).mp ya)
       have h := rd_entry_transitive_l trE fE kB
@@ -217,11 +209,8 @@ theoremₛ cl_history_filtration_club_inside_l
       trE srcE K wE jE ωE lE own count
   have eq := Z.1.eq_of_same_members β θ.val (fun y => (βW y).trans (ht y).symm)
   have pf' : Fn0_d l₀ θ p₀ := by
-    let ρ : Env N 3 := ⟨fun i => [l₀,θ,p₀].get i,fun _ => l₀⟩
     have pf₀ : Fn0_d l θ.val p := eq ▸ pf
-    exact (fn0_sat_l K.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((smem_delta_image_l I srcE trE (fn0_delta_l ..) ρ).mpr
-        ((fn0_sat_l Z.1 (image_env_l incl ρ) (.bound 0) (.bound 1) (.bound 2)).mpr pf₀))
+    transferₛ from pf₀ via srcE
   have lim' := co_hartogs_omega_limit_l K hw' height
   obtain_dep ⟨V,B,second,readB⟩ := cl_prefix_filtration_l K (hw'.isOrdinal K) lim' height pf' (fun y hy => by
     obtain_dep ⟨x,xy⟩ := onto y.val (eq.symm ▸ (mem y θ).mp hy)

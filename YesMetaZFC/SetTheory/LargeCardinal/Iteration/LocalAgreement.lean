@@ -39,12 +39,10 @@ theoremₛ it_local_apply_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K' L F 
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF agree
   obtain_dep ⟨p, payload, active⟩ := ultra.active_l hZF (owner.read_source_l hZF) mx owner.theory
     source my loc agree family coherent
-  obtain_dep ⟨β, U, Q', G', E', built, extension, hb, edge, payload', move⟩ :=
+  obtain_dep ⟨β, U, Q', G', E', built, extension, hb, edge, move, _⟩ :=
     it_apply_l hZF active tree hα hc hd (it_source_mem_l hZF target ready)
   exact_pack ⟨β, U, Q', G', E', b, j, p, N, V, K₀, built, extension, hb, edge, ultra,
-    payload, payload', target, ready, nb, nh, np, nc, ns⟩
-
-end YesMetaZFC.SetTheory.LargeCardinal
+    payload, move, target, ready, nb, nh, np, nc, ns⟩
 
 /-! ## 内部所属扩展器的两侧实际后继保持子集一致性
 
@@ -52,12 +50,6 @@ end YesMetaZFC.SetTheory.LargeCardinal
 所属判断，后者由原有限幂一致性传到树前驱；两侧实际坍塌在支撑端点上一致。
 这些有界子集还返回原所属模型，直接提供下一步小模型编码所需的搬运方向。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local_alias "hZF" => ZFC.models_zf_l hZFC
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ it_local_apply_agree_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K' L F}
     (tree : It_tree_d hZF ω c₀ α T Q G E) (hα : M.SuccessorOf α ξ)

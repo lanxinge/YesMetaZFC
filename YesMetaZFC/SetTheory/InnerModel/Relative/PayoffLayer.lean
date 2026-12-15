@@ -294,7 +294,7 @@ theoremₛ la0_internal_collection_with_layer_l
   obtain_dep ⟨T, hTC, hT⟩ := hC x hx
   have hTU : M.mem T.val U :=
     ja_transitive_l S hM hS hU.2 C.val hCU T.val hTC
-  exact ⟨T, hTC, hT, ⟨a, U, hU, hTU⟩⟩
+  balance via []
 
 /-! 将池自身的层、覆盖见证和每个证书成员的层归属一次性导出。
 这个出口保留内部 subtype 的真实证明字段，后续 producer 可以直接读取
@@ -342,8 +342,7 @@ theoremₛ la0_certificate_layer_fields_l
   have hAU : M.mem A U := by balance [ja_transitive_l, hU.2, hcert.domain]
   have hFU : M.mem F U := by balance [ja_transitive_l, hU.2, hcert.graph]
   have hxU : M.mem x U := by balance [ja_transitive_l, hU.2]
-  exact_pack ⟨a, Y, A, F, U, α, hU, hTU, haU, hYU, hAU, hFU, hxU,
-    ha, haT, hYT, hxY, hcert, haA, hYF⟩
+  balance via []
 
 /-! 内部收集的载体本身带有 `La_d` 证明，因此可以把该证明逐项运输到
 证书成员上。这个定理把缺失的 Jensen 层归属字段显式构造出来，所有字段
@@ -407,8 +406,7 @@ theoremₛ la0_internal_certificate_layered_fields_l
   obtain_dep ⟨a, Y, A₀, F, U, α, hU, hTU, haU, hYU, hA₀U, hFU, hxU,
       ha, haT, hYT, hxY, hcert, haA₀, hYF⟩ :=
     la0_certificate_layer_fields_l hZF hS hOuter hLayer'
-  exact_pack ⟨T, hTC, hT, a, Y, A₀, F, U, α, hU, hTU, haU, hYU, hA₀U, hFU,
-    hxU, ha, haT, hYT, hxY, hcert, haA₀, hYF⟩
+  balance via []
 
 theoremₛ la0_layered_family_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)

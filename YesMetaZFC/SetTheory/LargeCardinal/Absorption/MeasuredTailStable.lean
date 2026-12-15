@@ -29,9 +29,7 @@ theoremₛ nm_fibers_ground_l (hZFC : M.Models ZFC)
     (rf_val_native_l I src.1.2.1 ex a b f).symm.trans (rf_val_mem_l I Z.1 ty src f.property)
   intro x hx f hf B hB pred
   have ⟨C,fn⟩ := hf
-  let ρ : Env N 3 := ⟨Fin.cases D (Fin.cases C (fun _ => f)),fun _ => D⟩
-  have df : Fn0_d κ C.val f.val := dκ ▸ ((smem_delta_image_l I src ty (fn0_delta_l .newest (.bound 1) (.bound 2)) ρ).trans
-    (fn0_sat_l Z.1 _ _ _ _)).mp ((fn0_sat_l ex ρ _ _ _).mpr fn)
+  have df : Fn0_d κ C.val f.val := by transferₛ from fn via src
   let g : Nu_rep_m I κ := ⟨f.val,(fn0_function_l (ZF.modelsKP Z) df).1,(fn0_function_l (ZF.modelsKP Z) df).2.1⟩
   obtain_dep ⟨t,ct⟩ := nu_const_exists_l I Z (κ := κ) x.val
   have xp : M.mem x.val V := vV ▸ (mem x V₁).mp hx
@@ -62,15 +60,7 @@ theoremₛ nm_fibers_map_l {ω c d X R Y S j : M.Domain}
     {D' U' V' : (smdl_structure_l I (R := S) dst.1.2.1).Domain}
     (dd : Rd_entry_d D.val D'.val j) (uu : Rd_entry_d U.val U'.val j) (vv : Rd_entry_d V.val V'.val j) :
     Nm_small_fibers_d D U V ↔ Nm_small_fibers_d D' U' V' := by
-  let ρ : Env (smdl_structure_l I (R := R) src.1.2.1) 3 :=
-    ⟨Fin.cases D (Fin.cases U (fun _ => V)),fun _ => V⟩
-  let η : Env (smdl_structure_l I (R := S) dst.1.2.1) 3 :=
-    ⟨Fin.cases D' (Fin.cases U' (fun _ => V')),fun _ => V'⟩
-  let φ : Formula 1 3 := nm_small_fibers_m .newest (.bound 1) (.bound 2)
-  exact (nm_small_fibers_sat_l (smem_ext_l I src.1 src.2 tx Z.1) ρ _ _ _).symm.trans
-    ((smap_source_l I Z hw src.1 dst.1 map φ (nm_small_fibers_m_freeClosed _ _ _ rfl rfl rfl)
-      ρ η (Fin.cases dd (Fin.cases uu (fun _ => vv)))).trans
-      (nm_small_fibers_sat_l (smem_ext_l I dst.1 dst.2 ty Z.1) η _ _ _))
+  transferₛ via map
 
 /-- 在传递源中直接使用已经搬运的低秩纤维性质。 -/
 theoremₛ nm_fibers_use_l {c X R f x B : M.Domain} (tx src)
@@ -95,6 +85,27 @@ theoremₛ nm_fibers_use_l {c X R f x B : M.Domain} (tx src)
     let a₀ : N.Domain := ⟨a,tx A.val A.property a ha⟩
     exact (rd a₀ y g).mp (eq a₀ ((mem a₀ A).mpr ha))⟩
 
+private set_predicate Nm_seed_pre_d / nm_seed_pre_m (x f v) in M using Z :=
+  ⟪∃ y ∈ x, rd_entry0_sat_l(v, y, f)⟫
+
+private theoremₛ nm_seed_pre_delta_l {n} (x f v : Term n) :
+    (nm_seed_pre_m x f v).IsDelta0 :=
+  .existsMem _ (rd_entry0_delta_l ..)
+
+private set_predicate Nm_seed_pre_cover_d / nm_seed_pre_cover_m (B x f D) in M using Z :=
+  ⟪∀ v ∈ D, v ∈ B ↔ nm_seed_pre_sat_l(x, f, v)⟫
+
+private theoremₛ nm_seed_pre_cover_delta_l {n} (B x f D : Term n) :
+    (nm_seed_pre_cover_m B x f D).IsDelta0 :=
+  .forallMem _ (.iff (.mem ..) (nm_seed_pre_delta_l ..))
+
+private set_predicate Nm_fiber_eq_d / nm_fiber_eq_m (C x f) in M using Z :=
+  ⟪∀ v ∈ C, rd_entry0_sat_l(v, x, f)⟫
+
+private theoremₛ nm_fiber_eq_delta_l {n} (C x f : Term n) :
+    (nm_fiber_eq_m C x f).IsDelta0 :=
+  .forallMem _ (rd_entry0_delta_l ..)
+
 /-- 若种子的函数值属于某旧集合的像，旧模型中实际存在取值落在该集合的测度一集。 -/
 theoremₛ nm_seed_member_set_l {ω c d X R Y S j D D' u a f f' x x' y}
     (hw tx ty)
@@ -103,30 +114,18 @@ theoremₛ nm_seed_member_set_l {ω c d X R Y S j D D' u a f f' x x' y}
     (trace : Ed_filter_d I j a D u) (ff : Rd_entry_d f f' j) (xx : Rd_entry_d x x' j)
     (ay : Rd_entry_d a y f') (yx : M.mem y x') :
     ∃ B, M.mem B u ∧ ∀ v, M.mem v B → ∃ y, M.mem y x ∧ Rd_entry_d v y f := by
-  let φ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))}
+  let φ : UnarySchema 2 := {code := closedₛ nm_seed_pre_m (.bound 1) (.bound 2) .newest}
   let ρ : Env M 2 := ⟨Fin.cases x (fun _ => f),fun _ => x⟩
-  have sat a : φ.denote ρ a ↔ ∃ y, M.mem y x ∧ Rd_entry_d a y f := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨B,hB,read⟩ := sc_separate_source_l I Z hw tx src theory φ (by
-    simp only [schema_read,φ]
-    exact .existsMem _ (rd_entry0_delta_l ..)) ρ
+  have sat a : φ.denote ρ a ↔ Nm_seed_pre_d x f a := readₛ nm_seed_pre_sat_l Z.1 ..
+  obtain_dep ⟨B,hB,read⟩ := sc_separate_source_l I Z hw tx src theory φ
+    (deltaₛ nm_seed_pre_delta_l ..) ρ
     (Fin.cases (map.1.1.input_mem_of_pairMember xx) (fun _ => map.1.1.input_mem_of_pairMember ff))
     (map.1.1.input_mem_of_pairMember dd)
   obtain_dep ⟨B',_,BB'⟩ := map.1.1.2.2 B hB
-  let ψ : Formula 1 4 := Formula.forallMem (.bound 3) (.iff (.mem .newest (.bound 1))
-    (Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 4))))
-  have tr := smap_delta_l I Z hw tx ty src dst map ψ (by
-    simp -implicitDefEqProofs [ψ,Definitional.Formula.FreeClosed])
-    (.forallMem _ (.iff (.mem ..) (.existsMem _ (rd_entry0_delta_l ..))))
-    ⟨Fin.cases B (Fin.cases x (Fin.cases f (fun _ => D))),fun _ => D⟩
-    ⟨Fin.cases B' (Fin.cases x' (Fin.cases f' (fun _ => D'))),fun _ => D'⟩
-    (Fin.cases BB' (Fin.cases xx (Fin.cases ff (fun _ => dd))))
-  simp only [ψ,Formula.satisfies_forallMem_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1] at tr
-  have field : ∀ v, M.mem v D → (M.mem v B ↔ ∃ y, M.mem y x ∧ Rd_entry_d v y f) :=
-    fun v hv => (read v).trans ((and_iff_right hv).trans (sat v))
-  exact ⟨B,(trace B).mpr ⟨fun v hv => ((read v).mp hv).1,B',BB',((tr.mp field) a ad).mpr ⟨y,yx,ay⟩⟩,
+  have field : Nm_seed_pre_cover_d B x f D := fun v hv => (read v).trans ((and_iff_right hv).trans (sat v))
+  have field' : Nm_seed_pre_cover_d B' x' f' D' := by
+    transferₛ from field via map using [BB', xx, ff, dd]
+  exact ⟨B,(trace B).mpr ⟨fun v hv => ((read v).mp hv).1,B',BB',(field' a ad).mpr ⟨y,yx,ay⟩⟩,
     fun v hv => (sat v).mp ((read v).mp hv).2⟩
 
 /-- 旧函数在测度一集上的常值等式，经同一个派生种子读取。 -/
@@ -136,12 +135,8 @@ theoremₛ nm_seed_fiber_value_l {ω c d X R Y S j D u a f f' x x' C}
     (hC : M.mem C u) (fiber : ∀ v, M.mem v C → Rd_entry_d v x f) :
     Rd_entry_d a x' f' := by
   obtain_dep ⟨_,C',cc,ac⟩ := (trace C).mp hC
-  let φ : Formula 1 3 := Formula.forallMem .newest (rd_entry0_m .newest (.bound 2) (.bound 3))
-  have tr := smap_delta_l I Z hw tx ty src dst map φ (by simp -implicitDefEqProofs [φ])
-    (.forallMem _ (rd_entry0_delta_l ..)) ⟨Fin.cases C (Fin.cases x (fun _ => f)),fun _ => C⟩
-    ⟨Fin.cases C' (Fin.cases x' (fun _ => f')),fun _ => C'⟩ (Fin.cases cc (Fin.cases xx (fun _ => ff)))
-  simp only [φ,Formula.satisfies_forallMem_iff,rd_entry0_sat_l Z.1] at tr
-  balance [tr.mp]
+  have fiber' : Nm_fiber_eq_d C' x' f' := by transferₛ from fiber via map using [cc, xx, ff]
+  exact fiber' a ac
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasuredTailFibers
@@ -172,7 +167,7 @@ theoremₛ nm_tail_low_step_l
   let kp := ZF.modelsKP Z
   have ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,tw,_,_,_,_,_,_,_,_,_,_,_,_⟩ := target.frame
   obtain_dep ⟨c₀,Y₀,R₀,c₁,Y₁,R₁,k,l₀,l₁,D,U₁,s,m₀,t₀,m₁,t₁,ek,el₀,el₁,ord,dK,uK,sa,normal,move,range,_,J₀,eJ,dd,uu,leg⟩ :=
-    nm_target_edge_l Z hw lim.1 oκ (dκ ▸ Dₛ.property) src ty target hi hj js kJ uJ av
+    fillₛ nm_target_edge_l via [lim.1, (dκ ▸ Dₛ.property)]
   obtain_dep ⟨b,X,Rₛ,r,mX,tX,er,rr⟩ := old
   obtain_dep ⟨π,eπ,_,pr⟩ := nm_range_factor_l Z er el₀ rr (fun z hz => (range z).mpr (inside z hz))
   have pull z w (zw : Rd_entry_d z w l₀) (hw : M.mem w P) : ∃ v, Rd_entry_d v z π := by
@@ -204,7 +199,7 @@ theoremₛ nm_tail_low_step_l
   have xV₀ := (eπ.member_l I Z hw mX m₀ xx₀ vV').mpr
     ((el₀.member_l I Z hw m₀ target.terminal xx₁ vV).mpr xV)
   obtain_dep ⟨tr,D₂,d₂,ad,_⟩ := normal
-  obtainₛ o, empty := ⟪∅[M]⟫
+  letₛ o := ⟪∅[M]⟫ with empty
   have emb : Spred_emb_d I ω Y₀ o Y₁ o k := ⟨c₀,R₀,c₁,R₁,m₀.empty_pred_l I empty,m₁.empty_pred_l I empty,ek⟩
   obtain_dep ⟨y₁,hy₁,fv,_⟩ := ed_evaluation_l Z hw emb t₀ t₁ d₂ ad sf₁
   obtain_dep ⟨f₂,fk,sy⟩ := fv
@@ -263,7 +258,7 @@ theoremₛ nm_tail_predecessors_l
   have all b (hb : M.mem b β) : Q b := by
     suffices M.mem b β → Q b from this hb
     apply Structure.IsOrdinal.induction (seq.1.mem hb) (fun i => M.mem i β → Q i)
-    · obtainₛ C, sep := ⟪i ∈ b | ¬ (i ∈ β → Nm_tail_low_d(F, H₀, V₀, i))⟫
+    · letₛ C := ⟪i ∈ b | ¬ (i ∈ β → Nm_tail_low_d(F, H₀, V₀, i))⟫ with sep
       exact ⟨C, sep⟩
     · intro j oj ih jb P jP x xH xV y yP yx
       have ih i hi := ih i hi (seq.1.transitive j jb i hi)
@@ -284,6 +279,9 @@ theoremₛ nm_tail_predecessors_l
         balance [ih i hi Q]
   exact fun i P iP => all i ((seq.2.2 i).mpr ⟨P,iP⟩) P iP
 
+private set_predicate Nm_tail_fix_d / nm_tail_fix_m (N i x) in M using Z :=
+  ⟪x ∈ N → rd_entry0_sat_l(x, x, i)⟫
+
 /-- 前驱像已经闭合时，两个返回图之间的实际尾映射逐点固定原低秩段。 -/
 theoremₛ nm_tail_fixed_l {ω c X R b Y S d W T N H₀ H V₀ root r i}
     (hw) (mX : Smem_d I c X R) (mY : Smem_d I b Y S) (mW : Smem_d I d W T)
@@ -293,11 +291,9 @@ theoremₛ nm_tail_fixed_l {ω c X R b Y S d W T N H₀ H V₀ root r i}
     (comm : ∀ x y z, Rd_entry_d x y i → Rd_entry_d y z r → Rd_entry_d x z root)
     (keep : ∀ x, M.mem x H₀ → M.mem x V₀ → ∀ y, M.mem y H → M.mem y x → M.mem y H₀) :
     ∀ x, M.mem x N → Rd_entry_d x x i := by
-  let φ : UnarySchema 2 := {code := closedₛ (.imp (.mem .newest (.bound 1)) (rd_entry0_m .newest .newest (.bound 2)))}
+  let φ : UnarySchema 2 := {code := closedₛ nm_tail_fix_m (.bound 1) (.bound 2) .newest}
   let ρ : Env M 2 := ⟨Fin.cases N (fun _ => i),fun _ => N⟩
-  have sat x : φ.denote ρ x ↔ (M.mem x N → Rd_entry_d x x i) := by
-    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l Z.1]
-    rfl
+  have sat x : φ.denote ρ x ↔ Nm_tail_fix_d N i x := readₛ nm_tail_fix_sat_l Z.1 ..
   have all x := ZF.mem_ind_l M Z I φ ρ (by
     intro x ih
     apply (sat x).mpr

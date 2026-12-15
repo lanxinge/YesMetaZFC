@@ -34,8 +34,7 @@ private theoremₛ cl_otp_s1_sat_l (K : M.Models KP) (β p i θ : M.Domain) :
     balance [cl_otp_box0_sat_l]
   constructor
   · rintro ⟨W,h⟩
-    obtain_dep ⟨A,_,R,_,F,_,slice⟩ := (read W).mp h
-    exact ⟨A,R,F,slice⟩
+    balance via [read]
   · rintro ⟨A,R,F,h⟩
     obtain_dep ⟨W,box⟩ := kp_finite_cover_l K [A,R,F]
     exact ⟨W,(read W).mpr ⟨A,(box A (by simp)).2,R,(box R (by simp)).2,F,(box F (by simp)).2,h⟩⟩
@@ -61,11 +60,9 @@ theoremₛ cl_canonical_exists_l (K) (sep : Sep_schema_d M) {κ β p}
       obtain_dep ⟨t,tag⟩ := (kp_pair_l K).total i θ
       exact ⟨t,tag,(rows t).mpr ⟨i,iκ,θ,(cl_otp_s1_sat_l K β p i θ).mpr h,tag⟩⟩
   refine ⟨f,⟨fun t tf => ?_,fun i x y ix iy => ?_⟩,read⟩
-  · obtain_dep ⟨i,_,y,_,tag⟩ := (rows t).mp tf
-    exact ⟨i,y,tag⟩
+  · balance via [(rows t).mp tf]
   · obtain_dep ⟨A,R,F,h⟩ := ((read i x).mp ix).2
-    obtain_dep ⟨B,S,G,g⟩ := ((read i y).mp iy).2
-    balance [cl_slice_unique_l]
+    balance [cl_slice_unique_l] via [((read i y).mp iy).2]
 
 private noncomputable def Cl_first_d (i β p h n : M.Domain) : Prop :=
   ∃ t θ A R F a, Rd_entry_d i t h ∧ Cl_slice0_d i β p A R θ F ∧ Rd_entry_d a t F ∧
@@ -95,8 +92,7 @@ private theoremₛ cl_first_sat_l (K) (β p h i n : M.Domain) :
     balance [cl_first_box0_sat_l]
   constructor
   · rintro ⟨W,g⟩
-    obtain_dep ⟨t,_,θ,_,A,_,R,_,F,_,a,_,s⟩ := (read W).mp g
-    exact_pack ⟨t,θ,A,R,F,a,s⟩
+    balance via [(read W).mp g]
   · rintro ⟨t,θ,A,R,F,a,g⟩
     obtain_dep ⟨W,box⟩ := kp_finite_cover_l K [t,θ,A,R,F,a]
     exact ⟨W,(read W).mpr ⟨t,(box t (by simp)).2,θ,(box θ (by simp)).2,A,(box A (by simp)).2,
@@ -114,8 +110,7 @@ theoremₛ cl_regressive_exists_l (K sep) {κ β p h C}
   let ρ : Env M 3 := ⟨fun j => [β,p,h].get j,fun _ => h⟩
   have read i n : cl_first_s.schema.denote ρ i n ↔ Cl_first_d i β p h n := cl_first_sat_l K β p h i n
   have edge {i n} (v : Cl_first_d i β p h n) : M.mem n i := by
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,hi,_⟩ := v
-    exact hi
+    balance via [v]
   obtain_dep ⟨r,rf,rows⟩ := s1_function_l K cl_first_s ρ C κ (by
     intro i iC
     obtain_dep ⟨t,θ,it,⟨A,R,F,s⟩,tθ⟩ := lt i iC
@@ -166,18 +161,13 @@ theoremₛ cl_inside_ordinal_l {c X R} (src : Smem_d I c X R) (tr : M.Transitive
     (a : (smdl_structure_l I (R := R) src.1.2.1).Domain) :
     (smdl_structure_l I (R := R) src.1.2.1).IsOrdinal a ↔ M.IsOrdinal a.val := by
   let L := smdl_structure_l I (R := R) src.1.2.1
-  let ρ : Env L 1 := ⟨fun _ => a,fun _ => a⟩
-  exact (KP.ord0_sat_l K ρ .newest).symm.trans
-    ((smem_delta_image_l I src tr (KP.ord0_delta_l _) ρ).trans (KP.ord0_sat_l K₀ (image_env_l Subtype.val ρ) .newest))
+  transferₛ via src
 
 theoremₛ cl_slice_image_l {c X R : M.Domain} (src tr K)
     {i β p A S θ F : (smdl_structure_l I (R := R) src.1.2.1).Domain} :
     Cl_slice0_d i β p A S θ F ↔ Cl_slice0_d i.val β.val p.val A.val S.val θ.val F.val := by
   let L := smdl_structure_l I (R := R) src.1.2.1
-  let ρ : Env L 7 := ⟨fun j => [i,β,p,A,S,θ,F].get j,fun _ => p⟩
-  exact (cl_slice0_sat_l K ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).symm.trans
-    ((smem_delta_image_l I src tr (cl_slice0_delta_l ..) ρ).trans (cl_slice0_sat_l K₀
-      (image_env_l Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)))
+  transferₛ via src
 
 /-- 同一传递工作行造出的规范函数，其各取值在背景中仍是原来截面的序型。 -/
 theoremₛ cl_canonical_inside_l .. (src tr K)
@@ -207,8 +197,7 @@ theoremₛ cl_canonical_inside_l .. (src tr K)
     exact ⟨y.val,y.property,(entry a y f).mp ((rows a y).mpr ⟨(mem a k).mpr ik,A,S,F,h⟩)⟩
   have unique i x y (hx : Cl_otp_d i β p x) (hy : Cl_otp_d i β p y) : x = y := by
     obtain_dep ⟨A,S,F,h⟩ := hx
-    obtain_dep ⟨B,T,G,g⟩ := hy
-    balance [cl_slice_unique_l K₀, ZF.separates_l]
+    balance [cl_slice_unique_l K₀, ZF.separates_l] via [hy]
   refine ⟨f.val,f.property,⟨?_,total,fun i _ x _ y _ ix iy =>
     unique i x y (direct i x ix).2 (direct i y iy).2⟩,fun i θ => ⟨direct i θ,?_⟩⟩
   · intro t tf
@@ -248,10 +237,7 @@ theoremₛ cl_regressive_inside_l .. (src tr K sep) {κ β p h C}
     have ab := tag.mem_l M tr q.property
     let a₀ : (L).Domain := ⟨a,ab.1⟩
     let b₀ : (L).Domain := ⟨b,ab.2⟩
-    let ρ : Env L 3 := ⟨fun j => [q,a₀,b₀].get j,fun _ => q⟩
-    exact ⟨a₀,b₀,(kpair0_sat_l K.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((smem_delta_image_l I src tr (kpair0_delta_l ..) ρ).mpr
-        ((kpair0_sat_l Z.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr tag))⟩
+    exact ⟨a₀, b₀, by transferₛ from tag via src reading kpair0_sat_l⟩
   have ord := cl_inside_ordinal_l Z src tr K
   have ok' := (ord k).mpr ok
   have ob' := (ord b).mpr ob

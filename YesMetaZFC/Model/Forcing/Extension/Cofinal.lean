@@ -27,25 +27,17 @@ theoremₛ Generic_d.cofinal_sequence_l (O : Cond_order_d M P R z) (generic : Ge
     · exact ⟨p, O.refl p.val (generic.proper p.val p.property).1, fun h => (hn h).elim⟩
   obtain_dep ⟨p, hp⟩ := generic.inhabited
   let f : Nat → A := Nat.rec ⟨p, hp⟩ (fun n r => Classical.choose (extend n r))
+  have prop n : M.mem (f n).val P := (generic.proper _ (f n).property).1
   have step n : Entry_d M (f (n+1)).val (f n).val R ∧
       (U (a n) → Entry_d M (f (n+1)).val (a n) R) := Classical.choose_spec (extend n (f n))
-  have mono n m (h : n ≤ m) : Entry_d M (f m).val (f n).val R := by
-    induction m with
-    | zero =>
-      have eq : n = 0 := by omega
-      subst n
-      exact O.refl _ (generic.proper _ (f 0).property).1
-    | succ m ih =>
-      by_cases eq : n = m + 1
-      · subst n; exact O.refl _ (generic.proper _ (f (m+1)).property).1
-      · exact O.trans _ _ _ (generic.proper _ (f (m+1)).property).1
-          (generic.proper _ (f m).property).1 (generic.proper _ (f n).property).1 (step m).1 (ih (by omega))
-  refine ⟨fun n => (f n).val, fun n => (f n).property, mono, ?_⟩
-  intro r hr k
-  obtain_dep ⟨n, eq⟩ := onto r (generic.proper r hr).1
-  exact ⟨max k (n+1), Nat.le_max_left .., O.trans _ _ _
-    (generic.proper _ (f (max k (n+1))).property).1 (generic.proper _ (f (n+1)).property).1
-    (generic.proper _ hr).1 (mono _ _ (Nat.le_max_right ..)) (eq ▸ (step n).2 (eq.symm ▸ hr))⟩
+  have mono {n m} (h : n ≤ m) : Entry_d M (f m).val (f n).val R := by
+    induction h with
+    | refl => exact O.refl _ (prop n)
+    | @step k _ ih => exact fillₛ O.trans .. (prop (k + 1)) (prop k) (prop n) (step k).1 ih
+  refine_pack ⟨fun n => (f n).val, fun n => (f n).property, fun n m h => mono h, fun r hr k => ?_⟩
+  obtain_dep ⟨n, rfl⟩ := onto r (generic.proper r hr).1
+  exact ⟨max k (n + 1), Nat.le_max_left .., O.trans _ _ _ (prop _) (prop _)
+    (generic.proper _ hr).1 (mono (Nat.le_max_right ..)) ((step n).2 hr)⟩
 
 variable (O : Cond_order_d M P R z) (hZF : M.Models ZF) (generic : Generic_d M P R z U)
 include O generic
@@ -56,16 +48,17 @@ theoremₛ generic_nonrefute_l {q : Nat → M.Domain} (accepted : ∀ n, U (q n)
     {d} (φ : Formula 1 d) (hc : φ.FreeClosed) (ρ : Env M d) (η : Env E d)
     (values : Env_val_d hZF ρ η) (k : Nat) :
     Formula.satisfies η φ ↔ ∀ n, k ≤ n → ¬ Forces_d M P R z (.neg φ) ρ (q n) := by
+  have htruth := forcing_truth_l O hZF generic (.neg φ) hc ρ η values
   constructor
-  · intro truth n _ forced
-    exact ((forcing_truth_l O hZF generic (.neg φ) hc ρ η values).mp ⟨q n, accepted n, forced⟩) truth
+  · exact fun truth _ _ forced => (htruth.mp ⟨_, accepted _, forced⟩) truth
   · intro no
     apply Classical.byContradiction
     intro falsehood
-    obtain_dep ⟨p, hp, forced⟩ := (forcing_truth_l O hZF generic (.neg φ) hc ρ η values).mpr falsehood
+    obtain_dep ⟨p, hp, forced⟩ := htruth.mpr falsehood
     obtain_dep ⟨n, hn, below⟩ := cofinal p hp k
+    have hqn := generic.proper _ (accepted n)
     exact no n hn ((forces_regular_l O hZF (.neg φ) ρ (env_val_name_l hZF values)).1 p (q n)
-      (generic.proper p hp).1 ⟨(generic.proper _ (accepted n)).1, (generic.proper _ (accepted n)).2, below⟩ forced)
+      (generic.proper p hp).1 ⟨hqn.1, hqn.2, below⟩ forced)
 
 /-- 给定可数条件域与实际泛型，一次生成适用于全部原公式、名称赋值和尾段的判据。 -/
 theoremₛ Generic_d.nonrefute_sequence_l (a onto) :
@@ -74,7 +67,6 @@ theoremₛ Generic_d.nonrefute_sequence_l (a onto) :
         Env_val_d hZF ρ η → ∀ k, Formula.satisfies η φ ↔
           ∀ n, k ≤ n → ¬ Forces_d M P R z (.neg φ) ρ (q n) := by
   obtain_dep ⟨q, accepted, mono, cofinal⟩ := generic.cofinal_sequence_l O a onto
-  exact ⟨q, accepted, mono, fun φ hc ρ η values k => generic_nonrefute_l O hZF generic
-    accepted cofinal φ hc ρ η values k⟩
+  exact_pack ⟨q, accepted, mono, generic_nonrefute_l O hZF generic accepted cofinal⟩
 
 end YesMetaZFC.Model.Forcing.Internal

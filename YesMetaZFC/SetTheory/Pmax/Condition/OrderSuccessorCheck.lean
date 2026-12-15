@@ -72,29 +72,22 @@ theoremₛ co_succ_graph_read_l {ω D c R κ J P H q Y d S j}
     compare f fx.1.1 g gy.1.1 x fx.2.1 y gy.2.1 fx gy
   have kernel {f g b v} (fb : Rd_entry_d f b π) (gv : Rd_entry_d g v π) :=
     rp_kernel_l I Z.1 ultra.base model.map fb gv
-  obtainₛ ν, fn, read := ⟪b ∈ B ↦ y ∈ Y | ∃ f ∈ F, Rd_entry_d(f, b, π) ∧ Co_succ_eval0_d(D, Y, κ, j, f, y)⟫ using I
-  case total =>
+  obtainₛ (point) ν, fn, read := ⟪b ∈ B ↦ y ∈ Y | ∃ f ∈ F, Rd_entry_d(f, b, π) ∧ Co_succ_eval0_d(D, Y, κ, j, f, y)⟫ using I
+  case value =>
     intro b bB
     obtain_dep ⟨f,fb⟩ := (model.map.range b).mp bB
     have fF := model.map.projection.input_mem_of_pairMember fb
     have sf := (pool f).mp fF
     obtain_dep ⟨y,_,fy⟩ := total f sf.1 sf
-    exact ⟨y,⟨f,fF,fb,fy⟩⟩
-  case unique =>
-    intro b _ x y bx by₀
-    obtain_dep ⟨f,_,fb,fx⟩ := bx
+    refine ⟨y, fy.2.1, ⟨f,fF,fb,fy⟩, ?_⟩
+    intro y' by₀
     obtain_dep ⟨g,_,gb,gy⟩ := by₀
-    exact (cmp fx gy).1.mpr ((kernel fb gb).mp rfl)
-  case bound =>
-    intro b y _ by₀
-    obtain_dep ⟨f,_,_,fy⟩ := by₀
-    exact fy.2.1
+    exact (cmp fy gy).1.mpr ((kernel fb gb).mp rfl)
   have leg {f b y} (fb : Rd_entry_d f b π) (fy : Co_succ_eval0_d D Y κ j f y) : Rd_entry_d b y ν :=
     (read b y).mpr ⟨model.map.projection.output_mem_of_pairMember fb,
       ⟨f,model.map.projection.input_mem_of_pairMember fb,fb,fy⟩⟩
   have get {b y} (by₀ : Rd_entry_d b y ν) : ∃ f, Rd_entry_d f b π ∧ Co_succ_eval0_d D Y κ j f y := by
-    obtain_dep ⟨f,_,fb,fy⟩ := ((read b y).mp by₀).2
-    exact ⟨f,fb,fy⟩
+    balance via [((read b y).mp by₀).2]
   have bij : M.IsSetBijectionFromTo I ν B Y := by
     refine ⟨⟨fn,?_⟩,?_⟩
     · intro b v y by₀ vy

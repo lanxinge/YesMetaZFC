@@ -67,8 +67,7 @@ theoremₛ image_l {D T g} (coll : Ra_collect_d Y D) (dy : M.mem D Y)
       · intro yx
         obtain_dep ⟨j, jy⟩ := (ran y).mp (tr x (fn.bound_l ix).2 y yx)
         exact ⟨j, (fn.bound_l jy).1, (edge jy ix).mpr yx, jy⟩
-      · rintro ⟨_, _, ji, jy⟩
-        exact (edge jy ix).mp ji
+      · balance via [edge]
   exact coll.collapse_l Z ob ly dy ry (wf_of_collapse_l Z fn graph) fn graph (fun y => (ran y).mp)
 
 end Ra_agree_d

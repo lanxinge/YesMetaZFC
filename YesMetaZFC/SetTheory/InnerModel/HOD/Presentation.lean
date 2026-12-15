@@ -54,9 +54,8 @@ theoremₛ ob_code_graph_l .. (hT : Ob_d A T) (h) :
   have hC q : M.mem q C ↔ M.mem q κ ∧ ∃ y, M.mem y T ∧ Ob_eval_d I q A y :=
     (hc q).trans (and_congr_right fun _ => sat q)
   let I₀ := I
-  obtainₛ F, hf, eqn := ⟪q ∈ C ↦ y ∈ T | Ob_eval_d(q, A, y)⟫ using I₀
+  obtainₛ (via [ob_eval_unique_l I hZF]) F, hf, eqn := ⟪q ∈ C ↦ y ∈ T | Ob_eval_d(q, A, y)⟫ using I₀
   case total => exact fun q hq => ((hC q).mp hq).2.imp fun y hy => hy.2
-  case unique => exact fun q _ y z hy hz => ob_eval_unique_l I hZF hy hz
   case bound =>
     intro q y hq hy
     obtain_dep ⟨z, hz, hqz⟩ := ((hC q).mp hq).2
@@ -113,8 +112,7 @@ theoremₛ hb_presentation_l {A x} (hx : Hb_d A x) :
     exact ⟨a, b, (hR.2 a b ⟨p, hab, hp⟩).1, (hR.2 a b ⟨p, hab, hp⟩).2, hab⟩
   refine_pack ⟨κ, C, R, T, F, hκ, hCκ, bound, hoC, hoR, fn, ⟨?_, ?_⟩, cover x ht.2.1⟩
   · intro p hp
-    obtain_dep ⟨a, _, y, _, hab⟩ := fn.1 p hp
-    exact ⟨a, y, hab⟩
+    balance via [fn.1 p hp]
   · intro a y hay
     obtain_dep ⟨ha, hy⟩ := (entry a y).mp hay
     refine ⟨ha, fun b hb _ => (fn.2.1 b hb).imp fun _ h => h.2, fun z => ?_⟩

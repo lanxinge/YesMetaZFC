@@ -88,7 +88,7 @@ theoremₛ row_part_exists_l (hZF : M.Models ZF) {S}
     obtain_dep ⟨j, c, a, b, hwc, hc, hv⟩ := hmap
     obtain_dep ⟨hi, hx⟩ := kpair_injective_l M hix hv
     subst j
-    exact_pack ⟨c, a, b, ⟨w, hwc, hw⟩, hc, hx⟩
+    balance via []
   · rintro ⟨c, a, b, ⟨w, hwc, hw⟩, hc, hx⟩
     obtain_dep ⟨v, hv⟩ := I.total i x
     refine ⟨v, hv, (hF v).mpr ⟨w, hw, ⟨i, c, a, b, hwc, hc, ?_⟩⟩⟩
@@ -110,8 +110,7 @@ theoremₛ row_part_sequence_l (hE hP) {δ S F k}
     obtain_dep ⟨a, b, hab⟩ := hPair i c hc
     exact ⟨if k then b else a, (h.2 i _).mpr ⟨c, a, b, hc, hab, rfl⟩⟩
   · rintro ⟨x, hx⟩
-    obtain_dep ⟨c, _, _, hc, _⟩ := (h.2 i x).mp hx
-    exact (hS.2.2 i).mpr ⟨c, hc⟩
+    balance via [(h.2 i x).mp hx, hS.2.2]
 
 theoremₛ row_history_exists_l (hZF) {δ S}
     (hS : M.IsSequenceOfLength (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) S δ)

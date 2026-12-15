@@ -20,15 +20,8 @@ theoremₛ tr_s_countable_union_l (Z : M.Models ZFC) {ω P κ D C} (hω : M.IsOm
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
   obtainₛ A, len := ⟪a ∈ κ | Tr_lengths_d(C, D, a)⟫ using I
-  obtainₛ f, hf, hs' := ⟪s ∈ C ↦ a ∈ A | Formula.satisfies_isDomain_iff(a, s)⟫ using I
-  case total => exact fun s hs => by obtain ⟨a, _, h⟩ := ht s hs; exact ⟨a, h.2.1⟩
-  case unique => exact fun s _ a b ha hb => ha.eq Z.1 hb
-  case bound =>
-    intro s a hs ha
-    obtain ⟨b, hb, h⟩ := ht s hs
-    have he := ha.eq Z.1 h.2.1
-    subst b
-    exact (len a).mpr ⟨hb, s, hs, h⟩
+  obtainₛ (point [Structure.IsDomainOf.eq, Z.1] via [ht, len]) f, hf, hs' :=
+    ⟪s ∈ C ↦ a ∈ A | Formula.satisfies_isDomain_iff(a, s)⟫ using I
   have onto : M.IsSetSurjectiveOnto I f C A := fun a ha => by
     obtain ⟨_, s, hs, h⟩ := (len a).mp ha
     exact ⟨s, hs, (hs' s a).mpr ⟨hs, h.2.1⟩⟩

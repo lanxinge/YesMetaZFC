@@ -25,10 +25,8 @@ theoremₛ dst_borel_rank_l (hZF : M.Models ZF) : ∃ ω D B C A S,
   obtain_dep ⟨ω, D, B, C, A, S, hB, hD, hC, hA, ha, hS, _⟩ := ds_spaces_l I hZF
   refine_pack ⟨ω, D, B, C, A, S, hB, hD, hC, hA, hS, fun Q c hc => bcr_exists_l I hZF hB.1 ha hc, ?_, ?_⟩
   · intro K hK
-    obtain_dep ⟨α, ho, hc, hr, _⟩ := bsr_exists_l I hZF hB.1 hB.2 hA ha hK
-    exact ⟨α, ho, hc, hr⟩
+    balance via [bsr_exists_l I hZF hB.1 hB.2 hA ha hK]
   · intro K hK
-    obtain_dep ⟨α, ho, hc, hr, _⟩ := bsr_exists_l I hZF hB.1 hC hS ha hK
-    exact ⟨α, ho, hc, hr⟩
+    balance via [bsr_exists_l I hZF hB.1 hC hS ha hK]
 
 end YesMetaZFC.SetTheory.Descriptive

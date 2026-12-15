@@ -53,8 +53,7 @@ theoremₛ cl_clip_cover_l {X κ A h z} (cover : Cl_kp_cover_d Z X)
     exact ⟨x,jx,val⟩
   refine ⟨r,sub r rD,⟨?_,?_,?_⟩,fun i x ix xκ => pick (hf.bound_l ix).1 xκ ix (.inl ⟨xκ,rfl⟩)⟩
   · intro q qr
-    obtain_dep ⟨i,ik,y,yk,tag,_⟩ := (pair q).mp qr
-    exact ⟨i,ik,y,yk,tag⟩
+    balance via [pair]
   · intro i ik
     obtain_dep ⟨x,_,ix⟩ := hf.2.1 i ik
     by_cases xκ : M.mem x A

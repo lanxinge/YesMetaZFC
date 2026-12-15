@@ -26,77 +26,65 @@ theoremₛ packet_accept (input : Tree) : Acceptance rules (nodeValue 5 [NatPack
   have hPacket : NatPacket.encode input ≤ root := field_le 5 (by simp)
   have hInput : treeValue input ≤ root := field_le 5 (by simp)
   have hBody : tree input 1 ≤ root := by rw [encode_eq] at hPacket; omega
-  have h := Acceptance.of_rule (rules := rules) packetRule (by table_mem)
+  refine Acceptance.of_rule packetRule (by table_mem)
     (fun i : Fin 3 => [treeValue input, NatPacket.encode input, tree input 1][i])
-    (by
-      change ∀ i : Fin 3, [treeValue input, NatPacket.encode input, tree input 1][i] ≤ root
-      apply list_bounds [treeValue input, NatPacket.encode input, tree input 1] root
-      intro v hv
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-      rcases hv with rfl | rfl | rfl <;> assumption)
-    (by intro guard h; exact False.elim (List.not_mem_nil h))
-    (by
-      intro premise hPremise
-      dsimp only [packetRule] at hPremise
-      rcases List.mem_cons.mp hPremise with rfl | hPremise
-      · change Acceptance rules (nodeValue 1 [1, tree input 1, NatPacket.encode input])
-        rw [encode_eq]
-        exact affine_accept true 1 _ (by decide)
-      · have hPremise := List.mem_singleton.mp hPremise
-        subst premise
-        exact tree_accept input 1)
-  exact h
+    (list_bounds [treeValue input, NatPacket.encode input, tree input 1] root (by
+      simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+      exact ⟨hInput, hPacket, hBody⟩)) nofun
+    (List.forall_mem_cons.mpr ⟨?_, List.forall_mem_singleton.mpr (tree_accept input 1)⟩)
+  change Acceptance rules (nodeValue 1 [1, tree input 1, NatPacket.encode input])
+  rw [encode_eq]
+  exact affine_accept true 1 _ (by decide)
+
+/-- 先核对版本字节，再将全部可能的树交给同一个前缀反演。 -/
+theorem reject_code (packet code : Nat)
+    (bad : ∀ x : Tree, treeValue x = code → NatPacket.encode x ≠ packet) :
+    Rejection rules (nodeValue 5 [packet, code]) := by
+  apply Rejection.of_tagged heads_tagged
+  intro r hr v _ he _
+  rw [rulesFor_five, List.mem_singleton] at hr
+  subst r
+  dsimp only [packetRule] at v he ⊢
+  simp only [node, Expr.node_eval, Expr.eval, List.map_cons, List.map_nil, nodeValue_eq_iff,
+    List.cons.injEq, and_true, true_and] at he
+  obtain ⟨rfl, rfl⟩ := he
+  by_cases h : 1 + 256 * v 2 = v 1
+  · refine ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, (reject_prefix (v 0)).1 1 (v 2) ?_⟩
+    intro x hx ht
+    exact bad x hx (by rw [encode_eq, ht, h])
+  · exact ⟨_, List.mem_cons_self, affine_reject true 1 (v 2) (v 1) (fun ha => h ha.2)⟩
 
 theoremₛ packet_reject (packet : Nat) (input) (hBad : NatPacket.encode input ≠ packet) :
     Rejection rules (nodeValue 5 [packet, treeValue input]) := by
-  refine_balance [Rejection.of_tagged heads_tagged]
-  intro rule hRule values _ hHead _
-  rw [rulesFor_five] at hRule
-  have hRule := List.mem_singleton.mp hRule
-  subst rule
-  dsimp only [packetRule] at values hHead ⊢
-  have h := ((nodeValue_eq_iff 5 5 [packet, treeValue input] [values 1, values 0]).mp hHead).2
-  simp only [List.cons.injEq, and_true] at h
-  by_cases hBody : tree input 1 = values 2
-  · refine ⟨node (n := 3) 1 [.literal 1, .var 2, .var 1] , List.mem_cons_self, ?_⟩
-    apply affine_reject true
-    intro hGood
-    apply hBad
-    rw [encode_eq, hBody, h.1]
-    exact hGood.2
-  · refine ⟨node (n := 3) 3 [.var 0, .literal 1, .var 2] , List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
-    change Rejection rules (nodeValue 3 [values 0, 1, values 2])
-    rw [← h.2]
-    balance [tree_reject]
+  apply reject_code
+  intro x hx
+  rwa [treeValue_injective hx]
 
 theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (packet input) (h : NatPacket.decode packet = some input) :
     Derives T [] (condition (numₘ(packet)) (numₘ(treeValue input) : Code)) := by
-  have hCode := NatPacket.encode_of_decode h
-  obtain_dep ⟨rows, hRoot, hRows⟩ := hCode ▸ packet_accept input
-  exact ObjectHorn.transport rules (FirstOrder.Derives.eq_symm
-    (node_evaluate C 5 [packet, treeValue input]))
-    (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)
+  exact ObjectHorn.node_positive C S hPower hInfinity 5 [packet, treeValue input]
+    (NatPacket.encode_of_decode h ▸ packet_accept input)
 
 /-- 失败包和成功包的错误候选树使用同一个否定出口，无规范性前提。 -/
 theoremₛ negative {T} (C) (A : ArithmeticSupport T)
     (packet input) (h : NatPacket.decode packet ≠ some input) :
     Derives T [] (¬ₘ condition (numₘ(packet)) (numₘ(treeValue input) : Code)) :=
-  ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm (node_evaluate C 5 [packet, treeValue input]))
-    (ObjectHorn.negative C A (packet_reject packet input
-      (fun hCode => h ((NatPacket.decode_eq_some_iff packet input).mpr hCode))))
+  ObjectHorn.node_negative C A 5 [packet, treeValue input]
+    (packet_reject packet input
+      (fun hCode => h ((NatPacket.decode_eq_some_iff packet input).mpr hCode)))
 
 theoremₛ positive_at_tree {T} (C S hPower hInfinity packet input) (h : NatPacket.decode packet = some input) :
     Derives T [] (condition (numₘ(packet)) (IntrinsicQuotation.tree input)) :=
-  ObjectHorn.transport rules (node_congr 5 (.cons (Metatheory.Derives.equality_refl _)
-    (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input)) .nil)))
+  ObjectHorn.transport rules (node_congr 5 (.cons (.eq_refl _)
+    (.cons (.eq_symm (tree_evaluate C input)) .nil)))
     (positive C S hPower hInfinity packet input h)
 
 theoremₛ negative_at_tree {T} (C A packet input) (h : NatPacket.decode packet ≠ some input) :
     Derives T [] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.tree input)) :=
-  ObjectHorn.transport_negative rules (node_congr 5 (.cons (Metatheory.Derives.equality_refl _)
-    (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input)) .nil))) (negative C A packet input h)
+  ObjectHorn.transport_negative rules (node_congr 5 (.cons (.eq_refl _)
+    (.cons (.eq_symm (tree_evaluate C input)) .nil))) (negative C A packet input h)
 
 end YesMetaZFC.Automation.ObjectPacket

@@ -29,24 +29,19 @@ theoremₛ ev_space_unbound_l (Z : M.Models ZF) {ω N} (hω : M.IsOmega ω)
     (hN : M.IsFunctionSpace I N ω ω) : ¬ Ev_bound_d I ω N N := by
   rintro ⟨g, hg, h⟩
   have gf := (hN g).mp hg
-  obtainₛ f, hf, hφ := ⟪i ∈ ω ↦ a ∈ ω | ∃ b, ⟨i, b⟩[_] ∈ g ∧ Formula.satisfies_isSuccessor_iff(a, b)⟫ using I
-  case total =>
+  obtainₛ (point) f, hf, hφ := ⟪i ∈ ω ↦ a ∈ ω | ∃ b, ⟨i, b⟩[_] ∈ g ∧ Formula.satisfies_isSuccessor_iff(a, b)⟫ using I
+  case value =>
     intro i hi
     obtain ⟨b, hb, hib⟩ := gf.2.2 i hi
     obtain ⟨a, ha, _⟩ := hω.1.2 b hb
-    exact ⟨a, ⟨b, hib, ha⟩⟩
-  case unique =>
-    intro i _ a c ha hc
-    obtain ⟨b, hb, hab⟩ := ha
-    obtain ⟨d, hd, hcd⟩ := hc
-    have he := gf.1.2 i b d hb hd
-    subst d
-    balance [Structure.SuccessorOf.eq Z.1]
-  case bound =>
-    intro i a _ ha
-    obtain ⟨b, hb, hab⟩ := ha
-    obtain ⟨s, hs, hsw⟩ := hω.1.2 b (gf.output_mem_of_pairMember hb)
-    exact Structure.SuccessorOf.eq Z.1 hab hs ▸ hsw
+    refine ⟨a, ?_, ⟨b, hib, ha⟩, ?_⟩
+    · obtain ⟨s, hs, hsw⟩ := hω.1.2 b (gf.output_mem_of_pairMember hib)
+      exact Structure.SuccessorOf.eq Z.1 ha hs ▸ hsw
+    · intro c hc
+      obtain ⟨d, hd, hcd⟩ := hc
+      have he := gf.1.2 i b d hib hd
+      subst d
+      balance [Structure.SuccessorOf.eq Z.1]
   obtain ⟨n, hn, h⟩ := h f ((hN f).mpr hf)
   obtain ⟨a, ha, hna⟩ := hf.2.2 n hn
   obtain ⟨b, hnb, hab⟩ := ((hφ n a).mp hna).2

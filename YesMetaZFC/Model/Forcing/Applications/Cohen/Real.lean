@@ -173,8 +173,7 @@ theoremₛ cohen_extension_l (r)
     (fun n => (positive_order_l cohen_algebra_l.toBA_alg).toPO_pre.dense_inter_l
       (cohen_avoid_dense_l (r n)) (hD n) (cohen_avoid_lower_l (r n))) p
   refine_pack ⟨U, hU, hp, fun n => ?_, fun n => ?_, cohen_names_generic_l r U hg⟩
-  · obtain_dep ⟨q, hq, _, hd⟩ := h n
-    exact ⟨q, hq, hd⟩
+  · balance via [h n]
   · obtain_dep ⟨q, hq, ha, _⟩ := h n
     exact cohen_fresh_l U hU.1 (r n) ⟨q, hq, ha⟩
 

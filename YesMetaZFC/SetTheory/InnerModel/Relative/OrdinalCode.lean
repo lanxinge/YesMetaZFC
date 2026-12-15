@@ -56,8 +56,7 @@ private theoremₛ la_relation_code_l .. (oa hr)
   have sub : M.MemberSubset R P := by
     intro p pr
     obtain_dep ⟨i, j, pair⟩ := rel.1 p pr
-    obtain ⟨ia, ja⟩ := rel.2 i j ⟨p, pair, pr⟩
-    exact (prod p).mpr ⟨i, ia, j, ja, pair⟩
+    balance via [rel.2 i j ⟨p, pair, pr⟩, prod]
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }

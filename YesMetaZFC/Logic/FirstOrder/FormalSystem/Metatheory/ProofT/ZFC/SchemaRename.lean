@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaBody
-import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 模式正文的有限表重命名

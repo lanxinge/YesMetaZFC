@@ -109,8 +109,7 @@ theoremₛ rc_map_code_iff_l {ω n o c d e E D b y} (hn) :
     Rc_map_code_d z ω n o c d e E D b y ↔ ∃ j, Rc_task_code_d I ω o c d e E D b y j := by
   constructor
   · rintro ⟨S,F,T,R,j,six,lab,iso,rr,rel,bits,read⟩
-    obtain_dep ⟨_,s,hj,sh,ss⟩ := (rc_six_iff_l z hn).mp six
-    exact ⟨j,⟨s,S,F,T,R,hj,sh,ss,lab,iso,⟨rr,rel⟩,bits⟩,read⟩
+    balance via [(rc_six_iff_l z hn).mp six]
   · rintro ⟨j,⟨s,S,F,T,R,hj,sh,ss,lab,iso,rel,bits⟩,read⟩
     have inside (i : Fin 6) : M.mem (s i) T := by
       obtain_dep ⟨k,ik⟩ := num_exists_l (ZF.modelsKP z) i.val
@@ -145,26 +144,22 @@ theoremₛ rc_task_map_l {ω B V o c d e n E D} (space : Baire_d I ω B) (r : V_
     apply (BinarySchema.read_open _ _ ρ b y).trans
     exact (rc_map_code_sat_l (z := z) z ..).trans (rc_map_code_iff_l z ix.slots)
   have base {b : M.Domain} (hb : M.mem b B) := fn0_of_function_l kp ((space.2 b).mp hb)
-  have unique b y y' (bB : M.mem b B) (hy : ∃ j, Rc_task_code_d I ω o c d e E D b y j) (hy' : ∃ j, Rc_task_code_d I ω o c d e E D b y' j) : y = y' := by
-    obtain ⟨j,by₀⟩ := hy
-    obtain ⟨j',by₁⟩ := hy'
-    have f := fn0_function_l kp by₀.read.1.1
-    have f' := fn0_function_l kp by₁.read.1.1
+  obtainₛ (point) g, fn, read := ⟪b ∈ B ↦ y ∈ B | sat(b, y)⟫ using I
+  case value =>
+    intro b bB
+    have fb := base bB
+    obtain_dep ⟨_, j, y, _, _, code⟩ := rc_task_code_l z hw r ow empty cV hd he ix fb
+    have f := fn0_function_l kp code.read.1.1
+    refine ⟨y, (space.2 y).mpr f, ⟨j, code⟩, ?_⟩
+    rintro y' ⟨j', other⟩
+    have f' := fn0_function_l kp other.read.1.1
     refine Structure.IsSetRelation.eq_of_pairMember_iff z.1 f.1.1 f'.1.1 fun i v => ?_
     have use (iw : M.mem i ω) : Rd_entry_d i v y ↔ Rd_entry_d i v y' := by
-      obtain_dep ⟨h,ih,hw⟩ := space.1.1.2 i iw
-      exact by₀.prefix_l z space.1 r hw oV cV dV eV ix (base bB) (base bB) by₁
+      obtain_dep ⟨h, ih, hw⟩ := space.1.1.2 i iw
+      exact code.prefix_l z space.1 r hw oV cV dV eV ix fb fb other
         (fun _ _ _ => Iff.rfl) i ih.predecessor_mem v
-    exact ⟨fun h => (use (f.input_mem_of_pairMember h)).mp h,fun h => (use (f'.input_mem_of_pairMember h)).mpr h⟩
-  obtainₛ g, fn, read := ⟪b ∈ B ↦ y ∈ B | sat(b, y)⟫ using I
-  case total =>
-    intro b bB
-    obtain_dep ⟨_,j,y,_,_,code⟩ := rc_task_code_l z hw r ow empty cV hd he ix (base bB)
-    exact ⟨y,⟨j,code⟩⟩
-  case bound =>
-    intro b y _ h
-    obtain_dep ⟨_,code⟩ := h
-    exact (space.2 y).mpr (fn0_function_l kp code.read.1.1)
+    exact ⟨fun h => (use (f.input_mem_of_pairMember h)).mp h,
+      fun h => (use (f'.input_mem_of_pairMember h)).mpr h⟩
   refine ⟨g,fn,read,fun b b' y y' h h' s sw agree => ?_⟩
   obtain_dep ⟨u,_,p⟩ := (read b y).mp h
   obtain_dep ⟨v,_,q⟩ := (read b' y').mp h'

@@ -149,20 +149,16 @@ theoremₛ Tg_run_choice_d.response_unique_l {ω c o C γ Z A S r X D K a s x y}
 theoremₛ Tg_run_choice_d.strategy_l {ω c o C γ Z A S r X D K a F}
     (h hw ho ha) (space : Fseq_space_d I ω A F) : ∃ σ, Fn0_d F A σ ∧
       ∀ s y, Rd_entry_d s y σ ↔ M.mem s F ∧ Tg_response_d hZF ω A X K r a s y := by
-  obtainₛ σ, fn, values := ⟪s ∈ F ↦ y ∈ A | Tg_response_d(ω, A, X, K, r, a, s, y)⟫ using I
-  case total =>
+  obtainₛ (point) σ, fn, values := ⟪s ∈ F ↦ y ∈ A | Tg_response_d(ω, A, X, K, r, a, s, y)⟫ using I
+  case value =>
     intro s hs
     obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
     obtain_dep ⟨y,hy⟩ := h.response_l hZF hw ho ha hn fs
-    exact ⟨y,hy⟩
-  case unique =>
-    intro s hs x y hx hy
-    obtain_dep ⟨_,_,fs⟩ := (space s).mp hs
-    exact h.response_unique_l hZF hw ho fs.1 hx hy
-  case bound =>
-    intro s y _ hy
-    obtain_dep ⟨n,_,_,_,_,_,q,_,_,_,_,_,_,real,last⟩ := hy
-    exact ((real.function_l I).bound_l last).2
+    refine ⟨y, ?_, hy, ?_⟩
+    · obtain_dep ⟨n,_,_,_,_,_,q,_,_,_,_,_,_,real,last⟩ := hy
+      exact ((real.function_l I).bound_l last).2
+    · intro y' hy'
+      exact h.response_unique_l hZF hw ho fs.1 hy hy'
   exact ⟨σ,by balance [fn0_of_function_l] ,values⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -238,21 +234,15 @@ theoremₛ Tg_run_choice_d.sequence_l ..
       ∀ i u, Rd_entry_d i u H → ∃ n s, M.SuccessorOf n i ∧ Tg_run_real_d I A n u s ∧ M.IsRestrictionOf I s f n := by
   have fn := fn0_function_l (ZF.modelsKP hZF) ff
   obtain_dep ⟨G,run⟩ := gi_exists_l hZF (b := true) hw h.product h.function h.member ha fn.1 (fun _ _ hi => fn.output_mem_of_pairMember hi)
-  obtainₛ H, hf, hs := ⟪i ∈ ω ↦ u ∈ X | ∃ n, Formula.satisfies_isSuccessor_iff(n, i) ∧ Rd_entry_d(n, u, G)⟫ using I
-  case total =>
+  obtainₛ (point) H, hf, hs := ⟪i ∈ ω ↦ u ∈ X | ∃ n, Formula.satisfies_isSuccessor_iff(n, i) ∧ Rd_entry_d(n, u, G)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨n,succ,hn⟩ := hw.1.2 i hi
     obtain_dep ⟨u,_,nu⟩ := run.1.2.1 n hn
-    exact ⟨u,⟨n,succ,nu⟩⟩
-  case unique =>
-    intro i _ u v hu hv
-    obtain_dep ⟨n,ni,nu⟩ := hu
+    refine ⟨u, (run.1.bound_l nu).2, ⟨n,succ,nu⟩, ?_⟩
+    intro v hv
     obtain_dep ⟨m,mi,mv⟩ := hv
-    exact (fn0_function_l (ZF.modelsKP hZF) run.1).1.2 n u v nu ((mi.eq hZF.1 ni) ▸ mv)
-  case bound =>
-    intro i u _ hu
-    obtain_dep ⟨n,_,nu⟩ := hu
-    exact (run.1.bound_l nu).2
+    exact (fn0_function_l (ZF.modelsKP hZF) run.1).1.2 n u v nu ((mi.eq hZF.1 succ) ▸ mv)
   have read i u (hu : Rd_entry_d i u H) := ((hs i u).mp hu).2
   refine ⟨H,⟨by balance [fn0_of_function_l] ,?_,?_⟩,?_,?_⟩
   · intro i u hu

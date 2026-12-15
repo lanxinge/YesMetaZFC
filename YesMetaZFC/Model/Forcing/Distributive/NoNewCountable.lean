@@ -60,14 +60,11 @@ theoremₛ distributive_fn_dense_l {ω a b T w f X} (hD : Distributive_d (M := M
     simp only [schema_eval, ψ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       old_value_sat_l hZF.1]
     rfl
-  obtainₛ F, hF, hf := ⟪i ∈ ω ↦ x ∈ X | hψ(i, x)⟫ using I
+  obtainₛ (via [old_value_unique_l O hZF h ha.1 hb hqa hqb]) F, hF, hf := ⟪i ∈ ω ↦ x ∈ X | hψ(i, x)⟫ using I
   case total =>
     intro i hi
     obtain_dep ⟨x, hx⟩ := (hφ i q).mp (hdec i hi)
     exact ⟨x, hx⟩
-  case unique =>
-    intro i _ x y hx hy
-    exact old_value_unique_l O hZF h ha.1 hb hqa hqb hx.2 hy.2
   exact ⟨q, hq, F, hF, fun i x hi => (((hf i x).mp hi).2).2⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -183,8 +180,7 @@ theoremₛ no_new_countable_l {ω b X} (hω : M.IsOmega ω) (hD : Distributive_d
     refine ⟨A, (fun x hx => ?_),
       (ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I (hω.isOrdinal (ZF.modelsKP hZF)) hGA
         (fun x hx => ?_)).imp (fun _ h => h.1), ?_⟩
-    · obtain_dep ⟨i, hix⟩ := (hA x).mp hx
-      exact hG.output_mem_of_pairMember hix
+    · balance [hG.output_mem_of_pairMember] via [(hA x).mp hx]
     · obtain_dep ⟨i, hix⟩ := (hA x).mp hx
       exact ⟨i, hG.input_mem_of_pairMember hix, hix⟩
     · apply (extension_ext_l O hZF hU).eq_of_same_members

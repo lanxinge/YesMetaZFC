@@ -42,8 +42,7 @@ private theoremₛ ep_finite_enum_l (z : M.Models ZF) {ω κ H e A}
   obtainₛ a, fa, raw := ⟪e ∘ f⟫ via (fb.1.1.mono_target_l I sub), en
   refine_pack ⟨d,a,dω,⟨fn0_of_function_l kp fa,⟨⟨⟨do₀,fa.1,fa.2.1⟩,?_⟩,?_⟩⟩,?_,?_⟩
   · intro i _ x ix
-    obtain_dep ⟨_,δ,iδ,δx⟩ := (raw i x).mp ix
-    balance [inc.1.2, sub, fb.1.1.output_mem_of_pairMember]
+    balance [inc.1.2, sub, fb.1.1.output_mem_of_pairMember] via [(raw i x).mp ix]
   · intro i _ j _ ij x y ix jy
     obtain_dep ⟨_,α,iα,αx⟩ := (raw i x).mp ix
     obtain_dep ⟨_,δ,jδ,δy⟩ := (raw j y).mp jy
@@ -181,8 +180,7 @@ theoremₛ Et_flat_d.sh30_internal_l (z)
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M ts pair
   obtain_dep ⟨m,hm,params⟩ := (terms.params s).mp hs
   have all i (hi : M.mem i F) : M.mem i κ := by
-    obtain_dep ⟨y,_,iy,_⟩ := (support i).mp hi
-    exact en.1.1.input_mem_of_pairMember iy
+    balance [en.1.1.input_mem_of_pairMember] via [(support i).mp hi]
   obtainₛ F₀, h₀ := ⟪z ∈ F | z ∈ β⟫
   obtainₛ F₁, h₁ := ⟪z ∈ F | z ∉ β⟫
   have M₀ : M.MemberSubset F₀ F := fun i hi => ((h₀ i).mp hi).1
@@ -253,8 +251,7 @@ theoremₛ Et_flat_d.sh30_internal_l (z)
       obtain_dep ⟨ε,hε,εw⟩ := vread j w jw
       balance [readLt, cross, all, M₁, ((h₁ ε).mp hε).2]
     have ab i y (iy : Rd_entry_d i y a) : M.mem y b := by
-      obtain_dep ⟨δ,hδ,δy⟩ := aread i y iy
-      balance [readLt, f₀β]
+      balance [readLt, f₀β] via [aread i y iy]
     have bv i y (iy : Rd_entry_d i y v) : b = y ∨ M.mem b y := by
       obtain_dep ⟨δ,hδ,δy⟩ := vread i y iy
       rcases lim.1.wellOrder.linear.compare β hβ δ (all δ (M₁ δ hδ)) with eq | lt | gt
@@ -288,8 +285,7 @@ theoremₛ Et_flat_d.sh30_internal_l (z)
       rcases (ZF.ordinalAddition_mem_iff z I (hw.members_areOrdinals kp n hn) add).mp jκ with hj | ⟨i,hi,ji⟩
       · obtain_dep ⟨δ,hδ,δy⟩ := aread j y ((aq'.2 j y).mpr ⟨hj,jy⟩)
         exact (initial y).mpr ⟨δ,f₀β δ hδ,δy⟩
-      · obtain_dep ⟨_,δ,hδ,_,δy⟩ := (run i y).mp ((vq'.2 i y).mpr ⟨hi,j,ji,jy⟩)
-        exact (initial y).mpr ⟨δ,hδ,δy⟩
+      · balance via [(run i y).mp ((vq'.2 i y).mpr ⟨hi,j,ji,jy⟩), initial]
   · refine_pack ⟨l,s,t,ts,s,ts,value,?_⟩
     intro i y iy
     rcases (seeds y).mp (params.output_mem_of_pairMember iy) with yB | yH

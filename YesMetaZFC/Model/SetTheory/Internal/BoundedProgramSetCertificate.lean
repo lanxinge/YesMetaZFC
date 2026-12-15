@@ -116,8 +116,7 @@ theoremₛ sg_trace0_read_l {k} {U D t n l m F R r} (tr fU)
   constructor
   · rintro ⟨_, fn, nr, ⟨z, _, a, _, b, _, ze, za, op, no⟩, rows⟩
     refine ⟨l,nl,fn0_function_l k fn,nr,⟨z,a,ze,za,b,op,no⟩,fun i hi => ?_⟩
-    obtain_dep ⟨j,jl,ij,p,_,q,_,rest⟩ := rows i hi
-    exact ⟨j,jl,ij,p,q,rest⟩
+    balance via [rows i hi]
   · rintro ⟨l', nl', fn, nr, ⟨z,a,ze,za,b,op,no⟩, rows⟩
     have eq := Structure.SuccessorOf.eq k.1 nl' nl
     subst l'

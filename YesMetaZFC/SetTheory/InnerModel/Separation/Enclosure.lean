@@ -53,8 +53,7 @@ theoremₛ rd_finite_bounded_l (hKP) {C B} (hC)
     ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.MemberSubset B T ∧ ∀ A ∈ L, M.mem A T := by
   refine_balance [rd_finite_enclosed_l]
   intro A ha
-  obtain_dep ⟨T, htC, ht, _, hAT⟩ := rd_bounded_enclosed_l hKP hC hBC hb (hL A ha).1 (hL A ha).2
-  exact ⟨T, htC, ht, hAT⟩
+  balance via [rd_bounded_enclosed_l hKP hC hBC hb (hL A ha).1 (hL A ha).2]
 
 theoremₛ rd_kpair_bound_l (hKP) .. (hC hU hu) : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.MemberSubset U T ∧
       ∀ a b p, M.mem a U → M.mem b U → KPair_d M p a b → M.mem p T := by

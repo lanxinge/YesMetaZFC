@@ -83,7 +83,7 @@ theoremₛ dj_family_at_l {κ F} (hw : M.IsOmega ω) (stage : Dj_compare_stage_d
   have total s (sa : M.mem s A) : ∃ a, Dj_mheight_d k ω κ F s a := by
     obtain_dep ⟨v, key⟩ := keys s sa
     obtain_dep ⟨a, ρ, p, tuple, _⟩ := key.tuple_l
-    exact ⟨a, v, ρ, p, key, tuple⟩
+    balance via []
   obtainₛ J, image := ⟪s ∈ A ↦ a | Dj_mheight_d(ω, κ, F, s, a)⟫
   case unique => exact fun s _ a b ha hb => ha.unique_l z hb
   have read a : M.mem a J ↔ ∃ s, M.mem s A ∧ Dj_mheight_d k ω κ F s a :=
@@ -107,12 +107,11 @@ theoremₛ dj_family_at_l {κ F} (hw : M.IsOmega ω) (stage : Dj_compare_stage_d
     exact ⟨c, hc, fun i hi => (un i).mpr ⟨c, (read c).mpr ⟨t, ta, hc⟩, hi⟩⟩
   · intro i hi
     obtain_dep ⟨c, jc, ic⟩ := (un i).mp hi
-    obtain_dep ⟨t, ta, ht⟩ := (read c).mp jc
-    exact ⟨t, c, ta, ht, ic⟩
+    balance via [read]
   · intro x xy
     obtain_dep ⟨c, X, U, jc, lx, cu, _, xx⟩ := pre x xy
     obtain_dep ⟨t, ta, ht⟩ := (read c).mp jc
-    exact ⟨t, c, X, U, ta, ht, lx, cu, xx⟩
+    balance via []
 
 /-- 任一非空鼠模型集在足够高的共同临界点有实际的比较并层。 -/
 theoremₛ dj_family_stage_l {δ} (hw) (od : M.IsOrdinal δ)
@@ -124,8 +123,7 @@ theoremₛ dj_family_stage_l {δ} (hw) (od : M.IsOrdinal δ)
       ∀ x, M.mem x Y → ∃ s a X U, M.mem s A ∧ Dj_mheight_d k ω κ F s a ∧
         Ja_value_d F a X ∧ Ra_cut_d F X U ∧ M.mem x X := by
   obtain_dep ⟨κ, F, dk, stage, keys⟩ := dj_family_comparison_l C hw od fam
-  obtain_dep ⟨b, Y, W, data⟩ := dj_family_at_l C hw stage keys ne
-  exact ⟨κ, F, b, Y, W, dk, stage, data⟩
+  balance via [dj_family_at_l C hw stage keys ne]
 
 end
 

@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.OraclePredicates
 import YesMetaZFC.Model.Arithmetic.RCA0.Bounded
-import YesMetaZFC.Tactic.ObtainDep
 import YesMetaZFC.Model.Arithmetic.RCA0.OmegaInduction
 
 section _merged_0_OracleEnvironment

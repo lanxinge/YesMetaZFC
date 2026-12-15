@@ -48,8 +48,7 @@ structure Sp_projection_d (X P Q f : M.Domain) : Prop where
 
 theoremₛ sp_projection_exists_l (hZF : M.Models ZF) {X P}
     (hP : M.IsPowerSetOf P X) (Q : M.Domain) : ∃ f, Sp_projection_d I X P Q f := by
-  obtainₛ f, hf, graph := ⟪z ∈ Q ↦ t ∈ P | Sp_inter_d(X, z, t)⟫
-  case total => exact fun z _ => sp_inter_exists_l (ZF.modelsKP hZF) X z
+  obtainₛ (via [sp_inter_exists_l (ZF.modelsKP hZF) X]) f, hf, graph := ⟪z ∈ Q ↦ t ∈ P | Sp_inter_d(X, z, t)⟫
   case unique => exact fun _ _ _ _ h k => h.unique_l hZF.1 k
   case bound => exact fun _ t _ h => (hP t).mpr fun x hx => ((h x).mp hx).2
   exact ⟨f, hf, graph⟩

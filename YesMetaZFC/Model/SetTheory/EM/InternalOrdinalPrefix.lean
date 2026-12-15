@@ -27,8 +27,7 @@ theoremₛ Et_flat_d.seed_l (z : M.Models ZF) {ω c X R u B C T P D f x}
     obtain_dep ⟨l,F,r,_,ha,_,_,_⟩ := code
     exact ⟨l,F,r,ha⟩)
   have hi : M.mem i ω := by
-    obtain_dep ⟨_,_,_,_,_,_,hi,_⟩ := code
-    balance [num_mem_l z.1]
+    balance via [code, num_mem_l z.1]
   obtain_dep ⟨s,seq⟩ := wt_seq_exists_l I kp (fun _ : Fin 1 => x)
   obtain_dep ⟨n,hn⟩ := num_exists_l kp 1
   have fs := seq.function_l I kp hn (fun _ => hx)
@@ -121,7 +120,7 @@ theoremₛ Et_flat_d.prefix_l {ω κ α c X B H e u V C T P D f}
   obtainₛ V₀, union := ⟪B ∪ L⟫
   obtain_dep ⟨P₀,D₀,f₀,small,read⟩ := terms.narrow_l z hw (fun x hx =>
     (seeds x).mpr (((union x).mp hx).imp_right (LH x)))
-  exact_pack ⟨L,V₀,P₀,D₀,f₀,E,initial,restrict,eb,ei,union,small,read⟩
+  balance via []
 
 /-- 非零极限指标处，短项的序数值恰是全项序数值在该不可分辨元以下的截口。
     正则性不参与此比较，原齐性涵盖全部内部有限长度。 -/

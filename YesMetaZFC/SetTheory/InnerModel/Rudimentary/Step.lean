@@ -79,8 +79,7 @@ theoremₛ rd_image_exists_l (hKP k) (U : M.Domain) :
   refine ⟨V, fun t => (hV t).trans ?_⟩
   constructor
   · rintro ⟨p, _, h⟩
-    obtain_dep ⟨a, ha, b, hb, c, hc, _, ht⟩ := (hφ p t).mp h
-    exact_pack ⟨a, b, c, ha, hb, hc, ht⟩
+    balance via [(hφ p t).mp h]
   · rintro ⟨a, b, c, ha, hb, hc, ht⟩
     let I := kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
     obtain_dep ⟨q, hq⟩ := I.total b c
@@ -170,8 +169,7 @@ theoremₛ rd_step_transitive_l (hE) ..
       balance [hU s, hU]
     exact ⟨lift a (Or.inl rfl), lift b (Or.inr rfl)⟩
   have entry {R a b : M.Domain} (hR : M.mem R U) (h : Rd_entry_d a b R) : M.mem a U ∧ M.mem b U := by
-    obtain_dep ⟨p, hp, hpR⟩ := h
-    balance [coords, hU]
+    balance [coords, hU] via [h]
   have pair {w a b : M.Domain} (ha : M.mem a U) (hb : M.mem b U) (hw : KPair_d M w a b) : M.mem w V :=
     gen .opair a b a w ha hb ha (rd_opair_value_l hE hw)
   have triple {w a b c : M.Domain} (ha : M.mem a U) (hb : M.mem b U) (hc : M.mem c U)

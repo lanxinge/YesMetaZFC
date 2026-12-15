@@ -48,7 +48,7 @@ theoremₛ ee_common_edge_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S u v
   have rel := (ep_rel_read_l hz hcd hm.1).mp (((h.toEp_graph_d.relation_l hw he).mp hwz).2.2)
   obtain_dep ⟨U, hcU⟩ := hF.total l c hl hlc
   obtain_dep ⟨H, hHU, point⟩ := (ep_relation_l I hZF.1 hF hcM hm hDY hEY hf' hg' hcU).mp rel
-  exact_pack ⟨H, U, hcU, hHU, m, n, l, q, r, f', g', hq, hr, hlc, hqa, hrb, hff', hgg', point⟩
+  balance via []
 
 theoremₛ Ee_constraint_d.realize_l (hKP : M.Models KP) {ω κ L X R a f b g c E H K s}
     (hh : Fn0_d ω L H) (hk : Fn0_d ω κ K) (he : Ee_constraint_d I κ L X R a f b g c E)
@@ -152,17 +152,10 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
     exact ⟨f, (funcs f hf).1, (cs i f).mpr ⟨a, u, B, hiu, hu, hf⟩⟩)
   have rows i (hi : M.mem i ω) : ∃ a f, Ee_row_d H G i a f := by
     obtain_dep ⟨f, _, hif⟩ := hG.2.1 i hi
-    obtain_dep ⟨a, ha⟩ := (cs i f).mp (gs i f hif)
-    exact ⟨a, f, hif, ha⟩
+    balance via [(cs i f).mp (gs i f hif)]
   -- N(i) 记录下一节点的支撑；它同时容纳本步下降的两个代表。
-  obtainₛ N, hn, nn := ⟪i ∈ ω ↦ a ∈ J |
+  obtainₛ (via [hω.1.2, hH.2.1, h.projection.2.1]) N, hn, nn := ⟪i ∈ ω ↦ a ∈ J |
     ∃ m u, Formula.satisfies_isSuccessor_iff(m, i) ∧ Rd_entry_d(m, u, H) ∧ Rd_entry_d(u, a, p)⟫ using I
-  case total =>
-    intro i hi
-    obtain_dep ⟨m, hmi, hmω⟩ := hω.1.2 i hi
-    obtain_dep ⟨u, huA, hmu⟩ := hH.2.1 m hmω
-    obtain_dep ⟨a, _, hua⟩ := h.projection.2.1 u huA
-    exact ⟨a, ⟨m, u, hmi, hmu, hua⟩⟩
   case unique =>
     intro i _ a b ha hb
     obtain_dep ⟨m, u, hmi, hmu, hua⟩ := ha
@@ -223,29 +216,21 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
     obtain_dep ⟨l, n, r, _, _, _, _, hr, hnc, hra, _⟩ := ((h.arrow_l hu hw).mp huw).2.2
     obtain_dep ⟨k, _, hjk⟩ := hr.2.1 j (hra.1.bound_l hjx).1
     exact cover i c k x hic ((hra.value_l hr hnc hjk).mp hjx)
-  obtainₛ Y, hy, ys := ⟪i ∈ ω ↦ x ∈ X |
+  obtainₛ (point) Y, hy, ys := ⟪i ∈ ω ↦ x ∈ X |
     ∃ a f r, Ee_row_d(H, G, i, a, f) ∧ Ec_eval_d(ω, κ, L, e, t, a, r) ∧ Rd_entry_d(r, x, f)⟫ using I
-  case total =>
+  case value =>
     intro i hi
     obtain_dep ⟨a, f, row⟩ := rows i hi
     obtain_dep ⟨_, n, _, ha, D, hD, hf⟩ := rep i a f row.2
     obtain_dep ⟨r, er⟩ := ec_eval_exists_l hZF ha he ht (covered i a f row)
     obtain_dep ⟨x, _, hrx⟩ := hf.2.1 r ((hD r).mpr (ec_eval_type_l hZF.1 ha er))
-    exact ⟨x, ⟨a, f, r, row, er, hrx⟩⟩
-  case unique =>
-    intro i _ x y hx hy
-    obtain_dep ⟨a, f, r, row, er, hrx⟩ := hx
+    refine ⟨x, (hf.bound_l hrx).2, ⟨a, f, r, row, er, hrx⟩, ?_⟩
+    intro y hy
     obtain_dep ⟨b, g, s, row', es, hsy⟩ := hy
     obtain ⟨rfl, rfl⟩ := ee_row_unique_l hH hG row row'
     have e := ec_eval_unique_l hZF.1 he.2 ht es er
     subst s
-    obtain_dep ⟨_, _, _, _, D, _, hf⟩ := rep i a f row.2
     exact (fn0_function_l (ZF.modelsKP hZF) hf).1.2 r x y hrx hsy
-  case bound =>
-    intro i x _ hx
-    obtain_dep ⟨a, f, r, row, _, hrx⟩ := hx
-    obtain_dep ⟨_, _, _, _, D, _, hf⟩ := rep i a f row.2
-    exact (hf.bound_l hrx).2
   apply wf_no_desc_l hZF hω wf (fn0_of_function_l (ZF.modelsKP hZF) hy)
   -- 每个 B(i) 在共同纤维上成立，所以 Y 的每个后继值都严格下降，矛盾。
   intro i m x y hmi hix hmy

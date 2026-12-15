@@ -53,8 +53,7 @@ theoremₛ ed_critical_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k U}
     (hc : Wd_crit_d I X j κ k) (hU : Ed_filter_d I j κ κ U) : Nm_normal_d κ U := by
   have hX := v_transitive_l I hV
   have hj : M.IsSetFunctionFromTo I j X Y := by
-    obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h
-    exact hj.1.1
+    balance via [h]
   intro A f hAU hf regressive
   obtain_dep ⟨hAκ, A', hjA, hκA⟩ := (hU A).mp hAU
   -- 同一个种子属于 j(A)，故可以在种子 κ 处求 j(f) 的值。

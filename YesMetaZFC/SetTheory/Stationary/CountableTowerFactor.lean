@@ -50,8 +50,7 @@ theoremₛ ct_factor_holds_l {n} (φ : Formula 0 n) (closed : φ.FreeClosed)
     Ft_holds_d hZF φ r o ↔ Ft_holds_d hZF φ (fun i => ct_factor_rep_l hZF (r i)) o := by
   let s : Fin n → Ft_rep_m I G := fun i => ct_factor_rep_l hZF (r i)
   constructor
-  · rintro ⟨a,ha,cover,truth⟩
-    exact ⟨a,ha.2,cover,truth⟩
+  · balance via []
   · rintro ⟨a,ha,cover,truth⟩
     obtain_dep ⟨b,hb,cb⟩ := ft_common_reps_l hZF lowOrder low r
     obtain_dep ⟨c,hc,below,decided⟩ := ft_generic_decides_l hZF hω rank (Ct_carrier_d.refines_l _ carrier) lowOrder low hb

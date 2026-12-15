@@ -65,8 +65,7 @@ theoremₛ inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V}
   intro P hp
   obtain_dep ⟨β, hβ, hp⟩ := (hb P).mp hp
   obtain_dep ⟨U, hU, hP⟩ := hp
-  obtain_dep ⟨μ, hμ, hu⟩ := (sat β).mp (ih β hβ) (hr.isCardinal.1.transitive a ha β hβ) U hU
-  balance [ZF.strong_power_bound_l]
+  balance [ZF.strong_power_bound_l] via [(sat β).mp (ih β hβ) (hr.isCardinal.1.transitive a ha β hβ) U hU]
 
 /-- 不可达秩层的每个元素都有严格较小的基数界。 -/
 theoremₛ inaccessible_member_small_l {J : 𝒞.Interpretation M} (hZFC) {ω δ V A : M.Domain}
@@ -86,8 +85,7 @@ theoremₛ inaccessible_hereditary_l (hZFC) {ω δ V}
   constructor
   · intro hx
     obtain_dep ⟨α, W, hα, hW, hx⟩ := (ZF.v_limit_mem_l I hZF hV hr.isLimitOrdinal.2.2 x).mp hx
-    obtain_dep ⟨μ, hμ, hw⟩ := inaccessible_level_small_l I hZFC hω hωδ hr hs hα hW
-    balance [ZF.hmem_of_transitive_l, v_transitive_l]
+    balance [ZF.hmem_of_transitive_l, v_transitive_l] via [inaccessible_level_small_l I hZFC hω hωδ hr hs hα hW]
   · rintro ⟨T, μ, ht, hμ, htμ⟩
     balance [ZF.rk_transitive_bound_l, ht.1, hr.isCardinal, ht.2.1]
 

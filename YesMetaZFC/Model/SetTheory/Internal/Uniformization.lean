@@ -32,12 +32,9 @@ theoremₛ sfm_uniform_l (hZF : M.Models ZF) {ω n F r i j s t u σ b} (hω : M.
   have ext := smem_ext_l I hm.1 hm.2 hX hZF.1
   have fn (B C : N.Domain) : Fn0_d D₀ C B ↔ Fn0_d D C.val B.val := by
     let ρ : Env N 3 := ⟨Fin.cases D₀ (Fin.cases C (fun _ => B)), fun _ => B⟩
-    exact (fn0_sat_l ext ρ .newest (.bound 1) (.bound 2)).symm.trans
-      ((smem_delta_image_l I hm hX (fn0_delta_l ..) ρ).trans (fn0_sat_l hZF.1 ..))
+    transferₛ via hm
   have entry (x y B : N.Domain) : Rd_entry_d x y B ↔ Rd_entry_d x.val y.val B.val := by
-    let ρ : Env N 3 := ⟨Fin.cases x (Fin.cases y (fun _ => B)), fun _ => B⟩
-    exact (rd_entry0_sat_l ext ρ .newest (.bound 1) (.bound 2)).symm.trans
-      ((smem_delta_image_l I hm hX (rd_entry0_delta_l ..) ρ).trans (rd_entry0_sat_l hZF.1 ..))
+    transferₛ via hm
   rw [read X R E c f hm.1 D₀ ext hE hf hD]
   constructor
   · rintro ⟨B, C, hBC, truth⟩
@@ -140,7 +137,7 @@ theoremₛ h_uniform_l {ω χ H R E F n r i j f D} (hω : M.IsOmega ω)
   have hb := fn0_of_function_l (ZF.modelsKP hZF) hB
   have hBH := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (ZFC.h_product_l hZFC hω hχ hωχ hH hD hC hP) B
     (fun p hp => (hP p).mpr (hb.1 p hp))
-  exact_pack ⟨B, C, hBH, hC, hb, select⟩
+  balance via []
 
 
 end YesMetaZFC.SetTheory.Internal

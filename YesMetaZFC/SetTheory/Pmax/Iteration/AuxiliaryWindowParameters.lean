@@ -93,8 +93,7 @@ theoremₛ il_smem_exists_l {H} (nonempty : ∃ x, M.mem x H) :
   obtain_dep ⟨c,pair⟩ := (I).total H R
   refine ⟨c,R,⟨pair,nonempty,?_,fun x y h => ⟨((rel x y).mp h).1,((rel x y).mp h).2.1⟩⟩,rel⟩
   intro p hp
-  obtain_dep ⟨x,_,y,_,pair,_⟩ := (r p).mp hp
-  exact ⟨x,y,pair⟩
+  balance via [r]
 
 omit kp in
 theoremₛ il_ideal_union_l {κ J} (base : Id_base_d κ J) (points : Id_nonprincipal_d κ J) :
@@ -204,8 +203,7 @@ theoremₛ il_window_seed_image_l {N : Structure.{v}} (Z : N.Models ZF)
       N.IsCartesianProduct (kp_pair_l kn) (f P) (f A) (f B) :=
     image_product_l (hEN := Z.1) (hPN := KP.exists_pair kn) f fi full h
   have empty x (hx : N.mem x (f (s 4))) : False := by
-    obtain_dep ⟨y,hy,_⟩ := (full (s 4) x).mp hx
-    balance [hz]
+    balance [hz] via [(full (s 4) x).mp hx]
   have member {a b : M.Domain} (h : M.mem a b) := (image_member_l f fi full).mpr h
   exact_pack ⟨hw',product prod,product ops,by balance [image_scode_kp_l] ,
     image_successor_l (hEN := Z.1) f fi full kp.1 hα,empty,
@@ -306,8 +304,7 @@ theoremₛ il_aux_original_bad_l {N : Structure.{u}} (zc : N.Models ZFC)
         (Il_bad_window_d (ZFC.models_zf_l zc) (j (s 0)) (j (s 3)) (j (s 4)) (j (s 5)) (j J) (j γ) (j η) (j (s 9))) := by
   let a := il_window_args_m γ η J s
   have hw : M.IsOmega (a 0) := by
-    obtain_dep ⟨_,_,_,_,_,h,_⟩ := seed
-    exact h
+    balance via [seed]
   obtain_dep ⟨f,zfc,fmap,fi,full,read⟩ := il_aux_bad_window_l kp zc sep power enum wf wn j ji jf a hw v frame g
   let Z₀ := ZFC.models_zf_l zc
   let Z := ZFC.models_zf_l zfc
@@ -391,8 +388,7 @@ theoremₛ il_aux_original_recover_l .. (zc sep) (power : ∀ A, ∃ P, M.IsPowe
       (j J) (j γ) (j η) (j (s 9))) : Il_original_bad_d kp γ χ η J := by
   let a := il_window_args_m γ η J s
   have hw : M.IsOmega (a 0) := by
-    obtain_dep ⟨_,_,_,_,_,w,_⟩ := seed
-    exact w
+    balance via [seed]
   obtain_dep ⟨v,frame⟩ := il_ground_frame_exists_l kp sep power rank 0 a hw
   obtain_dep ⟨space,order,_⟩ := il_aux_collapse_order_l kp frame.1
   obtain_dep ⟨q,empty,qω⟩ := hw.1.1

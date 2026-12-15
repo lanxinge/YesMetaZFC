@@ -30,8 +30,8 @@ theoremₛ ab_outer_trace_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.
       M.SuccessorOf (v 7) i ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω.val (v 7) (v 22) (v 23) (v 24) cY.val Y.val S.val (v 25) := by
     obtain_dep ⟨r,ir,v,tuple,quad⟩ := (graph i s).mp hs
     obtain_dep ⟨w,tuple',_,_,stage⟩ := run.columns_l hZF.1 model trans ir
-    have eq : w = v := rt_tuple_inj_l tuple' tuple
-    exact_pack ⟨r,v,ir,tuple,quad,eq ▸ stage,by balance [run.histories]⟩
+    obtain_dep rfl := rt_tuple_inj_l tuple' tuple
+    exact_pack ⟨r,v,ir,tuple,quad,stage,by balance [run.histories]⟩
   have trace {i r : M.Domain} {v : Fin 26 → M.Domain} (ir : Rd_entry_d i r F) (tuple : Rt_tuple_d v r) :
       Wi_at_d H i (v 22) (v 23) (v 24) (v 25) := by
     obtain_dep ⟨s,quad⟩ := rd_quad_exists_l (ZF.modelsKP hZF) (v 22) (v 23) (v 24) (v 25)
@@ -131,10 +131,9 @@ theoremₛ Ab_run_d.limit_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.
   have nodes {i r : M.Domain} {v : Fin 26 → M.Domain} (ir : Rd_entry_d i r F) (vr : Rt_tuple_d v r) :
       Rd_entry_d i (v 0) Q₀ ∧ Rd_entry_d i (v 3) U₀ := by
     obtain_dep ⟨w,wr,code,ret,_⟩ := run.columns_l hZF.1 model trans ir
-    have eq := rt_tuple_inj_l vr wr
-    subst v
+    obtain_dep rfl := rt_tuple_inj_l vr wr
     have keep := records i r _ ir wr
-    exact ⟨keep.1 i (w 0) code,keep.2.2 i (w 3) ret⟩
+    exact ⟨keep.1 i _ code,keep.2.2 i _ ret⟩
   obtain_dep ⟨o,empty₀,ho⟩ := hΩ.1.1
   obtain_dep ⟨r₀,_,start⟩ := run.function.2.1 o ho
   obtain_dep ⟨v,tuple₀,_,_⟩ := run.columns_l hZF.1 model trans start
@@ -143,7 +142,7 @@ theoremₛ Ab_run_d.limit_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.
   obtain_dep ⟨L,B,p,H,R',r,d,X,V,J,σ,_,_,mdl,cone,⟨K,source⟩,ret,_,squares,_,_⟩ :=
     it_embedding_limit_l hZF hΩ system.diagram (system.branch_l hZF) ho (nodes start tuple₀).1
       (it_source_mem_l hZF mx₀ source₀) run.target system.returns
-  obtain ⟨j₀,oj⟩ := (cone.domain o).mp ho
+  obtain_dep ⟨j₀,oj⟩ := (cone.domain o).mp ho
   have root := cone.elementary o j₀ (v 0) (v 1) (v 2) oj (nodes start tuple₀).1 base.model.1
   have cert := base.theory.map_l hZF hΩ mdl.1 root
   let A₀ := smdl_structure_l I (R := v 2) base.model.1.2.1
@@ -154,10 +153,8 @@ theoremₛ Ab_run_d.limit_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.
   let a : A₀.Domain := ⟨v 4,base.inside.2.1⟩
   let q : A₀.Domain := ⟨v 5,base.inside.2.2.1⟩
   let t : A₀.Domain := ⟨v 6,base.inside.2.2.2.1⟩
-  let n : A₀.Domain := ⟨v 7,base.inside.2.2.2.2.1⟩
-  let c₀ : A₀.Domain := ⟨v 8,base.inside.2.2.2.2.2.1⟩
-  let u₀ : A₀.Domain := ⟨v 9,base.inside.2.2.2.2.2.2.1⟩
-  obtain_dep ⟨hw₀,sequence,product,_⟩ := (ab_kernel_read_l I base.model base.transitive hA w a q t n c₀ u₀).mp base.kernel
+  obtain_dep ⟨hw₀,sequence,product,_⟩ := (ab_kernel_read_l I base.model base.transitive hA w a q t
+    ⟨_,base.inside.2.2.2.2.1⟩ ⟨_,base.inside.2.2.2.2.2.1⟩ ⟨_,base.inside.2.2.2.2.2.2.1⟩).mp base.kernel
   obtain_dep ⟨e,elem,values⟩ := root.project_l I hZF hΩ base.model.1 mdl.1
   have ew : e w = (⟨ω.val,source.omega_mem⟩ : B₀.Domain) := Subtype.ext
     (root.1.1.1.2 _ _ _ (values w) (root.omega_l I hZF hΩ base.transitive source.transitive base.model mdl base.inside.1))
@@ -165,15 +162,13 @@ theoremₛ Ab_run_d.limit_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.
   rw [ew] at product'
   have sequence' := sequence.image_l (kp_pair_l (ZF.modelsKP hA)) (kp_pair_l (ZF.modelsKP hB)) hA.1 hB.1 e elem
   rw [ew] at sequence'
-  let ρ : Env A₀ 1 := ⟨fun _ => w,fun _ => w⟩
-  have hw' : B₀.IsOmega (e w) := (Formula.satisfies_isOmega_iff (image_env_l e ρ) .newest).mp
-    ((elem (Formula.isOmega .newest) (by simp -implicitDefEqProofs) ρ).mp
-      ((Formula.satisfies_isOmega_iff ρ .newest).mpr hw₀))
+  have hw' : B₀.IsOmega (e w) := by transferₛ from hw₀ via elem reading Formula.satisfies_isOmega_iff
   rw [ew] at hw'
   have square := squares o (v 3) j₀ (nodes start tuple₀).2 oj
   have factor {x y z : M.Domain} (xy : Rd_entry_d x y j₀) (xz : Rd_entry_d x z (v 3)) : Rd_entry_d y z σ := by
     obtain_dep ⟨y',xy',yz⟩ := (square.2 x z).mp xz
-    exact root.1.1.1.2 _ _ _ xy' xy ▸ yz
+    obtain_dep rfl := root.1.1.1.2 _ _ _ xy' xy
+    exact yz
   have qC := factor (values q) (ctx.rows o r₀ v start tuple₀).1
   have tU := factor (values t) (ctx.rows o r₀ v start tuple₀).2
   refine_pack ⟨d,X,V,J,σ,(e a).val,(e q).val,(e t).val,
@@ -186,17 +181,15 @@ theoremₛ Ab_run_d.limit_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.
     have square := squares i (v 3) j node.2 ij
     have productEq {x y z : M.Domain} (xz : Rd_entry_d x z (v 3)) (yz : Rd_entry_d y z σ) : Rd_entry_d x y j := by
       obtain_dep ⟨y',xy',yz'⟩ := (square.2 x z).mp xz
-      exact ret.1.2 _ _ _ yz' yz ▸ xy'
+      obtain_dep rfl := ret.1.2 _ _ _ yz' yz
+      exact xy'
     exact ⟨leg,square,productEq (ctx.rows i r v ir vr).1 qC,productEq (ctx.rows i r v ir vr).2 tU⟩
   · -- 零轮及其锥腿由实际函数图唯一确定，故字母表就是构造时采用的同一个像。
     intro i r w j empty ir wr ij
-    have ei : i = o := hZF.1.eq_of_same_members _ _ (fun x => iff_of_false (empty x) (empty₀ x))
-    subst i
-    have er : r = r₀ := (fn0_function_l (ZF.modelsKP hZF) run.function).1.2 _ _ _ ir start
-    subst r
-    have ev := rt_tuple_inj_l wr tuple₀
-    have ej := cone.function.2 _ _ _ ij oj
-    subst w j
+    obtain_dep rfl := hZF.1.eq_of_empty_l empty empty₀
+    obtain_dep rfl := (fn0_function_l (ZF.modelsKP hZF) run.function).1.2 _ _ _ ir start
+    obtain_dep rfl := rt_tuple_inj_l wr tuple₀
+    obtain_dep rfl := cone.function.2 _ _ _ ij oj
     exact values a
   · intro n hn y hy
     obtain_dep ⟨i,j,x,ij,xy⟩ := cone.cover y hy
@@ -218,7 +211,7 @@ theoremₛ Ab_run_d.limit_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.
       obtain_dep ⟨k,nk⟩ := (cone.domain n).mp hn
       have new := cone.elementary n k _ _ _ nk (nodes ns ws).1 right.model.1
       obtain_dep ⟨y',_,zy⟩ := new.1.1.2.2 z hz
-      have eq := old.1.1.1.2 _ _ _ (cone.commute i n f j k arrow ij nk x z y' xz zy) xy
-      exact_pack ⟨n,k,z,Or.inl rfl,nk,eq ▸ zy⟩
+      obtain_dep rfl := old.1.1.1.2 _ _ _ (cone.commute i n f j k arrow ij nk x z y' xz zy) xy
+      exact_pack ⟨n,k,z,Or.inl rfl,nk,zy⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

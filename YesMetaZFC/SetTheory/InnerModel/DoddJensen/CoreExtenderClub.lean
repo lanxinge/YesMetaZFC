@@ -54,8 +54,7 @@ private theoremₛ joint_club_l :
     exact ⟨z,zt,(read i x z).mpr ⟨p,q,zp,zq⟩⟩)
   refine ⟨D,cd,fun α ad i x ia xa => ?_⟩
   obtain_dep ⟨z,za,hit⟩ := all α ad i ia x xa
-  obtain_dep ⟨p,q,zp,zq⟩ := (read i x z).mp hit
-  exact ⟨z,p,q,za,zp,zq⟩
+  balance via [(read i x z).mp hit]
 
 private theoremₛ fiber_club_l (mt : M.mem μ θ) (size : M.CardinalLessOrEqual I X μ) :
     ∃ D, Oc_club_d θ D ∧ ∀ α, M.mem α D → M.mem μ α ∧ Dj_closed_d θ j α := by

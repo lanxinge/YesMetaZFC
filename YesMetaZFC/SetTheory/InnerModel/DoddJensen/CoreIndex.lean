@@ -79,8 +79,7 @@ theoremₛ dj_block_bound_l {κ D} (mk : M.mem μ κ) (ok : M.IsOrdinal κ)
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, f, fi⟩ := block
     obtainₛ _, inc := ⟪D ↪ Y⟫ using I via sub
     obtainₛ _, g := ⟪μ ↪ κ⟫ using I via (ok.transitive μ mk)
-    obtain_dep ⟨_, fg⟩ := ZF.exists_compositionInjection Z I fi g
-    balance [ZF.exists_compositionInjection Z]
+    balance [ZF.exists_compositionInjection Z] via [ZF.exists_compositionInjection Z I fi g]
   · exact ZF.exists_inclusionInjection Z I (fun x hx => (ne ⟨x, hx⟩).elim)
 
 end YesMetaZFC.SetTheory.InnerModel

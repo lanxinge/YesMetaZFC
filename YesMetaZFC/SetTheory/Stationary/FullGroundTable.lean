@@ -26,19 +26,16 @@ theoremₛ fg_table_exists_l {m V T A} (limit : M.IsLimitOrdinal m)
   let φ := BinarySchema.constantFunctionValue kpair_convention_l
   have sat x f : φ.denote ρ x f ↔ Fg_code_d hZF A x f :=
     Formula.denote_constantFunctionValue_iff I hZF.1 ρ x f
-  obtainₛ K, fn, read := ⟪x ∈ T ↦ f ∈ V | sat(x, f)⟫ using I
-  case total =>
+  obtainₛ (point) K, fn, read := ⟪x ∈ T ↦ f ∈ V | sat(x, f)⟫ using I
+  case value =>
     intro x hx
-    obtain_dep ⟨f,fn,read⟩ := ZF.exists_constantFunction hZF I (source := A) ((power x).mpr (trans x hx))
-    exact ⟨f,⟨fn,read⟩⟩
-  case unique =>
-    intro x _ f g hf hg
-    obtain_dep ⟨ff,ef⟩ := hf
-    obtain_dep ⟨fg,eg⟩ := hg
-    exact ff.1.1.eq_of_pairMember_iff hZF.1 fg.1.1 (fun z y => (ef z y).trans (eg z y).symm)
-  case bound =>
-    exact fun x f _ hf => v_relation_mem_l I rank limit (v_power_mem_l I rank limit hT power)
-      (fn0_of_function_l (ZF.modelsKP hZF) hf.1).1
+    obtain_dep ⟨f, ff, ef⟩ := ZF.exists_constantFunction hZF I (source := A) ((power x).mpr (trans x hx))
+    have fv := v_relation_mem_l I rank limit (v_power_mem_l I rank limit hT power)
+      (fn0_of_function_l (ZF.modelsKP hZF) ff).1
+    refine ⟨f, fv, ⟨ff, ef⟩, ?_⟩
+    intro g hg
+    obtain_dep ⟨fg, eg⟩ := hg
+    exact ff.1.1.eq_of_pairMember_iff hZF.1 fg.1.1 fun z y => (ef z y).trans (eg z y).symm
   exact ⟨K,fn,read⟩
 
 end YesMetaZFC.SetTheory.Stationary

@@ -89,7 +89,7 @@ theoremₛ long_l (no : ¬ Im_measurable_d Z) :
   obtain_dep ⟨b,ob,d⟩ := m.descent_l C hw (hd.1.transitive μ md ω wm) (ZFC.hartogs_regular_l I C hw inf hd)
     md (ZF.exists_compositionInjection Z I sub sz) no
   obtain_dep ⟨α,oa,desc,first⟩ := d.least_l C ob
-  exact ⟨r,α,res,m,oa,g.long_floor_l C hw hd bad agree wk m.toDj_frame_d oa desc,desc,first⟩
+  exact ⟨r,α,res,m,oa,(by balance [g.long_floor_l, m.toDj_frame_d]),desc,first⟩
 
 end Dj_reduction_d
 

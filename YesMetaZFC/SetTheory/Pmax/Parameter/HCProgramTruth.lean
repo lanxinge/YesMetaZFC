@@ -137,18 +137,13 @@ theoremₛ kh_function_iff_l .. (src) (tr : M.TransitiveSet U)
     (a b f : (smdl_structure_l I (R := Q) src.1.2.1).Domain) :
     Fn0_d a b f ↔ Fn0_d a.val b.val f.val := by
   let N := smdl_structure_l I (R := Q) src.1.2.1
-  let ρ : Env N 3 := ⟨fun i => [a,b,f].get i,fun _ => a⟩
-  exact (fn0_sat_l K₀.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-    ((smem_delta_image_l I src tr (fn0_delta_l ..) ρ).trans (fn0_sat_l Z.1 (image_env_l Subtype.val ρ) ..))
+  transferₛ via src
 
 /-- 同一有界程序的合法性在两个传递载体中逐项一致。 -/
 theoremₛ kh_program_guard_l {U c Q} (src tr K₀ w b n L F) :
     Fb_program_d K₀ w b n L F ↔ Fb_program_d K w.val b.val n.val L.val F.val := by
   let N := smdl_structure_l I (R := Q) src.1.2.1
-  let ρ : Env N 5 := ⟨fun i => [w,b,n,L,F].get i,fun _ => w⟩
-  exact (fb_program_sat_l K₀ ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
-    ((smem_delta_image_l I src tr (fb_program_delta_l ..) ρ).trans
-      (fb_program_sat_l K (image_env_l Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)))
+  transferₛ via src
 
 /-- 更新一份完整赋值时，实际更新图也属于原遗传片段。 -/
 theoremₛ kh_update_exists_l {ω χ U X i f x} (hw) (lim : M.IsLimitOrdinal χ)
@@ -164,12 +159,7 @@ theoremₛ kh_update_iff_l .. (src tr K₀)
     (ff : M.IsSetFunctionFromTo I f.val w.val X.val) (hi : M.mem i.val w.val) (hx : M.mem x.val X.val) :
     Se_update0_d w X f i x g ↔ Senv_update_d I f.val i.val x.val g.val := by
   let N := smdl_structure_l I (R := Q) src.1.2.1
-  let ρ : Env N 6 := ⟨fun j => [w,X,f,i,x,g].get j,fun _ => w⟩
-  exact (se_update0_sat_l K₀.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).symm.trans
-    ((smem_delta_image_l I src tr (se_update0_delta_l ..) ρ).trans
-      ((se_update0_sat_l Z.1 (image_env_l (M := N) (N := M) Subtype.val ρ)
-          (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).trans
-        (se_update0_l K (fn0_of_function_l K ff) hi hx)))
+  transferₛ via src using [se_update0_l K (fn0_of_function_l K ff) hi hx]
 
 /-- 单次赋值更新的真值与原分离程序使用的查询逐值相同。 -/
 theoremₛ kh_unary_hc_l {ω χ U c Q E₀} (hw reg wχ layer src K₀ w X R J L n F r i f x we words pg fn hr space₀ f₀)

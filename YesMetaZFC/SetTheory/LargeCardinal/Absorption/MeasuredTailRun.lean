@@ -37,78 +37,76 @@ theoremₛ nm_tail_run_l
       (∀ α H, M.IsLimitOrdinal α → Rd_entry_d α H F →
         ∀ y, M.mem y H ↔ ∃ i P, M.mem i α ∧ Rd_entry_d i P F ∧ M.mem y P) ∧
       ∀ i H, Rd_entry_d i H F → Nm_tail_valid_d I ω ℓ d W p g F K U₀ i H := by
-  let kp := ZF.modelsKP Z
-  have ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,tw,_,_,_,sys,_,limit,_,order,_,_,_,_⟩ := target.frame
+  have kp := ZF.modelsKP Z
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,tw,_,_,_,sys,_,limit,_,order,_,_,_,_⟩ := target.frame
   have κY := ret.1.1.output_mem_of_pairMember dκ
   obtain_dep ⟨K,_,kJ⟩ := target.origin.1.1.2.2 κ κY
   obtain_dep ⟨U₀,_,uJ⟩ := target.origin.1.1.2.2 U (ret.1.1.output_mem_of_pairMember μU)
   obtain_dep ⟨root,er,rs⟩ := smap_comp_l I Z ret target.origin
-  obtainₛ H₀, hr := ⟪ranₛ(root)⟫ via er.1.1
+  letₛ H₀ := ⟪ranₛ(root)⟫ via er.1.1 with hr
   obtain_dep ⟨o,empty,ho,spec⟩ := target.zero
   have kH : M.mem K H₀ := (hr K).mpr ⟨D,(rs D K).mpr ⟨ret.1.1.input_mem_of_pairMember dκ,κ,dκ,kJ⟩⟩
   have uH : M.mem U₀ H₀ := (hr U₀).mpr ⟨μ,(rs μ U₀).mpr ⟨ret.1.1.input_mem_of_pairMember μU,U,μU,uJ⟩⟩
+  have extW := smem_ext_l I target.terminal.1 target.terminal.2 tw Z.1
   have thW := th.map_l I Z hw src.1 target.terminal.1 target.origin
-  have clW := Sc_collection_d.map_l I Z hw cl src.1 target.terminal.1 (smem_ext_l I src.1 src.2 ty Z.1)
-    (smem_ext_l I target.terminal.1 target.terminal.2 tw Z.1) target.origin
+  have clW := Sc_collection_d.map_l I Z hw cl src.1 target.terminal.1
+    (smem_ext_l I src.1 src.2 ty Z.1) extW target.origin
   obtain_dep ⟨β,F,succ,seq,base,next,atLimit⟩ := nm_tail_ranges_l Z (K := K) (H₀ := H₀) target.seeds lim.1
   let P i := Nm_tail_good_d I ω ℓ d W p g F K U₀ i
   have atIndex {i} (hi : M.mem i β) : M.mem i ℓ ∨ i = ℓ :=
     ((succ i).mp hi).elim Or.inl (fun e => Or.inr (Z.1.eq_of_same_members i ℓ e))
+  have stepRange {j Q z} (jℓ : M.mem j ℓ) (vj : Nm_tail_valid_d I ω ℓ d W p g F K U₀ j Q)
+      (hz : M.mem z Q) : ∃ a, Rd_entry_d a j p ∧ Rd_entry_d a z g :=
+    vj.2.2.2.1.elim (fun e => (KP.mem_irrefl_d kp ℓ (e ▸ jℓ)).elim) (fun h => h z hz)
   have all : ∀ i, M.mem i β → P i := by
     intro b hb
     suffices M.mem b β → P b from this hb
     apply Structure.IsOrdinal.induction (seq.1.mem hb) (fun i => M.mem i β → P i)
-    · obtainₛ C, sep := ⟪i ∈ b |
-        ¬ (i ∈ β → Nm_tail_good_d(ω, ℓ, d, W, p, g, F, K, U₀, i))⟫ using I
+    · letₛ C := ⟪i ∈ b | ¬ (i ∈ β → Nm_tail_good_d(ω, ℓ, d, W, p, g, F, K, U₀, i))⟫ using I with sep
       exact ⟨C, sep⟩
     · intro α oa ih αβ H αH
       have ih i hi := ih i hi (seq.1.transitive α αβ i hi)
       rcases js_ordinal_cases_l Z.1 oa with e | ⟨i,hi,hs⟩ | la
-      · have eq := base α H e αH
-        have eo := Z.1.eq_of_same_members α o (fun x => iff_of_false (e x) (empty x))
-        subst H α
+      · obtain_dep rfl := base α H e αH
+        obtain_dep rfl := Z.1.eq_of_empty_l e empty
         refine ⟨⟨d₀,X,R₀,root,mx,tx,er,hr⟩,kH,uH,Or.inr (fun z hz => ?_),fun j hj => (empty j hj).elim⟩
         obtain_dep ⟨x,xz⟩ := (hr z).mp hz
-        obtain_dep ⟨_,y,_,yz⟩ := (rs x z).mp xz
-        exact (spec z).mp ⟨y,yz⟩
+        balance via [(rs x z).mp xz, spec]
       · have hα : M.mem α ℓ := (atIndex αβ).elim id (fun e =>
           (it_successor_not_limit_l Z.1 (oa.mem hi) (e ▸ hs) lim).elim)
         have iℓ := lim.1.transitive α hα i hi
         obtain_dep ⟨P,iP⟩ := (seq.2.2 i).mp (seq.1.transitive α αβ i hi)
-        obtain_dep ⟨d',X',S',r,m',t',er',hr'⟩ := (ih i hi P iP).1
+        have vP := ih i hi P iP
+        obtain_dep ⟨d',X',S',r,m',t',er',hr'⟩ := vP.1
         obtain_dep ⟨v,_,iv⟩ := target.seeds.2.2 i iℓ
         obtain_dep ⟨c₀,Y₀,R₁,c₁,Y₁,R₂,j,l₀,l₁,D₀,U₁,a,m₀,t₀,m₁,t₁,ej,el₀,el₁,oD,dK,uM,av,normal,
           commute,rg₀,rg₁,_⟩ := nm_target_edge_l Z hw lim.1 oκ κY src ty target iℓ hα hs kJ uJ iv
-        have sub z (zP : M.mem z P) : ∃ y, Rd_entry_d y z l₀ :=
-          (rg₀ z).mpr (((ih i hi P iP).2.2.2.1).elim (fun e => (KP.mem_irrefl_d kp ℓ (e ▸ iℓ)).elim)
-            (fun h => h z zP))
+        have sub z zP := (rg₀ z).mpr (stepRange iℓ vP zP)
         obtain_dep ⟨π,eπ,_,comp⟩ := nm_range_factor_l Z er' el₀ hr' sub
-        obtain_dep ⟨x,k,xk,kK⟩ := (comp K).mp (ih i hi P iP).2.1
-        obtain_dep ⟨u,w,uw,wU⟩ := (comp U₀).mp (ih i hi P iP).2.2.1
+        obtain_dep ⟨x,k,xk,kK⟩ := (comp K).mp vP.2.1
+        obtain_dep ⟨u,w,uw,wU⟩ := (comp U₀).mp vP.2.2.1
         have xd : Rd_entry_d x D₀ π := el₀.1.2 k D₀ K kK dK ▸ xk
         have uu : Rd_entry_d u U₁ π := el₀.1.2 w U₁ U₀ wU uM ▸ uw
         have th' := thW.pull_l I Z hw m'.1 target.terminal.1 er'
-        have cl' := Sc_collection_d.pull_l I Z hw clW m'.1 target.terminal.1 (smem_ext_l I m'.1 m'.2 t' Z.1)
-          (smem_ext_l I target.terminal.1 target.terminal.2 tw Z.1) er'
+        have cl' := Sc_collection_d.pull_l I Z hw clW m'.1 target.terminal.1
+          (smem_ext_l I m'.1 m'.2 t' Z.1) extW er'
         obtain_dep ⟨b,N,R',f,ν,h,model,nt,ef,eν,eh,rh,square,read,up⟩ :=
           nm_tail_copy_eval_l Z hw t' t₀ t₁ tw m' m₀ m₁ target.terminal eπ ej el₀ el₁ commute xd uu dK av
             oD th' cl' normal comp (next i α v P H hs iv iP αH)
-        refine ⟨⟨b,N,R',h,model,nt,eh,rh⟩,up K (ih i hi P iP).2.1,up U₀ (ih i hi P iP).2.2.1,
-          Or.inr (fun z hz => ?_),?_⟩
+        refine ⟨⟨b,N,R',h,model,nt,eh,rh⟩,up K vP.2.1,up U₀ vP.2.2.1,Or.inr (fun z hz => ?_),?_⟩
         · obtain_dep ⟨y,yz⟩ := (rh z).mp hz
-          obtain_dep ⟨_,v,_,vz⟩ := (read y z).mp yz
-          exact (rg₁ z).mp ⟨v,vz⟩
+          balance via [(read y z).mp yz, rg₁]
         · intro j hj Q jQ z hz
           rcases (hs j).mp hj with h | h
-          · exact up z ((ih i hi P iP).2.2.2.2 j h Q jQ z hz)
-          · have eq := Z.1.eq_of_same_members j i h
-            exact up z (seq.2.1.2 i Q P (eq ▸ jQ) iP ▸ hz)
-      · obtainₛ F₀, cut := ⟪F ↾ α⟫ using I
-        have dom : M.IsDomainOf I α F₀ := by
-          intro i
-          exact ⟨fun hi => ((seq.2.2 i).mp (seq.1.transitive α αβ i hi)).imp
+          · exact up z (vP.2.2.2.2 j h Q jQ z hz)
+          · obtain_dep rfl := Z.1.eq_of_same_members j i h
+            obtain_dep rfl := seq.2.1.2 j Q P jQ iP
+            exact up z hz
+      · letₛ F₀ := ⟪F ↾ α⟫ using I with cut
+        have dom : M.IsDomainOf I α F₀ := fun i =>
+          ⟨fun hi => ((seq.2.2 i).mp (seq.1.transitive α αβ i hi)).imp
             fun H iH => (cut.2 i H).mpr ⟨hi,iH⟩,fun ⟨H,iH⟩ => ((cut.2 i H).mp iH).1⟩
-        obtainₛ J₀, ran := ⟪ranₛ(F₀)⟫ via cut.isSetFunction seq.2.1, dom
+        letₛ J₀ := ⟪ranₛ(F₀)⟫ via cut.isSetFunction seq.2.1, dom with ran
         have row P : M.mem P J₀ ↔ ∃ i, M.mem i α ∧ Rd_entry_d i P F :=
           (ran P).trans (exists_congr fun i => cut.2 i P)
         have union : M.IsUnionOf H J₀ := fun z => (atLimit α H la αH z).trans
@@ -121,23 +119,23 @@ theoremₛ nm_tail_run_l
           obtain_dep ⟨i,hi,iP⟩ := (row P).mp pJ
           obtain_dep ⟨j,hj,jQ⟩ := (row Q).mp qJ
           rcases oa.wellOrder.linear.compare i hi j hj with e | lt | gt
-          · have eq := Z.1.eq_of_same_members i j e
-            exact ⟨Q,qJ,fun z h => seq.2.1.2 j P Q (eq ▸ iP) jQ ▸ h,fun _ h => h⟩
+          · obtain_dep rfl := Z.1.eq_of_same_members i j e
+            obtain_dep rfl := seq.2.1.2 i P Q iP jQ
+            exact ⟨P,qJ,fun _ h => h,fun _ h => h⟩
           · exact ⟨Q,qJ,(ih j hj Q jQ).2.2.2.2 i lt P iP,fun _ h => h⟩
           · exact ⟨P,pJ,fun _ h => h,(ih i hi P iP).2.2.2.2 j gt Q jQ⟩
         obtain_dep ⟨_,_,_,_,_,_,_,_,b,N,S,r,u,_,_,_,_,_,_,m,tn,eu,ru⟩ :=
           nm_return_union_l Z hw target.terminal tw union ⟨P,(row P).mpr ⟨i,hi,iP⟩⟩ dir
             (fun Q h => by obtain_dep ⟨j,hj,jQ⟩ := (row Q).mp h; exact (ih j hj Q jQ).1)
         have up j hj Q jQ : M.MemberSubset Q H := fun z hz => (atLimit α H la αH z).mpr ⟨j,Q,hj,jQ,hz⟩
-        refine ⟨⟨b,N,S,u,m,tn,eu,ru⟩,up i hi P iP K (ih i hi P iP).2.1,
-          up i hi P iP U₀ (ih i hi P iP).2.2.1,?_,up⟩
+        have vP := ih i hi P iP
+        refine ⟨⟨b,N,S,u,m,tn,eu,ru⟩,up i hi P iP K vP.2.1,up i hi P iP U₀ vP.2.2.1,?_,up⟩
         rcases atIndex αβ with hα | e
         · right
           intro z hz
           obtain_dep ⟨j,Q,hj,jQ,zQ⟩ := (atLimit α H la αH z).mp hz
           have jℓ := lim.1.transitive α hα j hj
-          obtain_dep ⟨a,aj,az⟩ := ((ih j hj Q jQ).2.2.2.1).elim
-            (fun e => (KP.mem_irrefl_d kp ℓ (e ▸ jℓ)).elim) (fun h => h z zQ)
+          obtain_dep ⟨a,aj,az⟩ := stepRange jℓ (ih j hj Q jQ) zQ
           obtain_dep ⟨b,bα,ab⟩ := sys.total a j α aj ((order j α).mpr ⟨jℓ,hα,Or.inr hj⟩)
           obtain_dep ⟨v,_,bv⟩ := limit.projection.2.1 b (sys.index.bound_l bα).1
           exact ⟨b,bα,(limit.commute_l sys ab az bv).symm ▸ bv⟩

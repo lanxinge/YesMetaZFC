@@ -90,11 +90,7 @@ theoremₛ psi_finite_seq_acc_l (Z : M.Models ZFC) {ω A X τ H σ P R C} (hω)
   have finite n W (h : M.PairMember I n W D) : Finite_d I ω W := by
     obtain ⟨i, _, F, _, W', _, _, _, _, hiF, hF, _, hW⟩ := data n (hD.input_mem_of_pairMember h)
     exact ZF.finite_subset_l I z (hf i F hiF).2.1 (fun x hx => (hF x).mpr (Or.inr (hD.1.2 n W W' h hW ▸ hx)))
-  obtainₛ J, hJ, hindex := ⟪n ∈ ω ↦ i ∈ ω | Tp_decomp_index_d(B, n, i)⟫ using I
-  case total =>
-    intro n hn
-    obtain ⟨i, D, _, _, _, _, _, _, h, _, _, _, _⟩ := data n hn
-    exact ⟨i, ⟨D, h⟩⟩
+  obtainₛ (via [data]) J, hJ, hindex := ⟪n ∈ ω ↦ i ∈ ω | Tp_decomp_index_d(B, n, i)⟫ using I
   case unique =>
     intro n _ i j hi hj
     obtain ⟨_, s, hns, hs⟩ := hi
@@ -118,8 +114,7 @@ theoremₛ psi_finite_seq_acc_l (Z : M.Models ZFC) {ω A X τ H σ P R C} (hω)
       (fun h => KP.mem_irrefl_d K i (incr m i D n i E h hm' hn'))).elim)
   have index_mono n m i j (h : M.mem n m) (hi : M.PairMember I n i J) (hj' : M.PairMember I m j J) : M.mem i j := by
     obtain ⟨E, he⟩ := ((hindex n i).mp hi).2
-    obtain ⟨F, hf⟩ := ((hindex m j).mp hj').2
-    balance [incr]
+    balance [incr] via [((hindex m j).mp hj').2]
   have above k (hk : M.mem k ω) : ∃ n i, M.PairMember I n i J ∧ M.mem k i := Classical.byContradiction fun h => by
     obtain ⟨s, hs, hsω⟩ := hω.1.2 k hk
     apply ZF.omega_not_le_finite_l I z hω s hsω

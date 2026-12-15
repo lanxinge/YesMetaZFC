@@ -14,7 +14,10 @@ import YesMetaZFC.SetTheory.TransitiveClosure
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+variable {M : Structure.{u}}
+
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ it_tree_extend_l {ω c₀ α ξ T Q G E k c d b X R Y S j p}
@@ -85,7 +88,7 @@ theoremₛ it_tree_extend_l {ω c₀ α ξ T Q G E k c d b X R Y S j p}
       sources := ?_ }, us, qs, gold, es, edge⟩
   intro i a ha
   rcases (qs i a).mp ha with ha | ⟨_, rfl⟩
-  · balance [tree.sources]
+  · exact tree.sources i a ha
   · exact source
 
 /-- 本次原关系超幂的同一目标、常值图和操作码直接进入指定树前驱。 -/
@@ -122,18 +125,11 @@ theoremₛ it_apply_l {ω c₀ α ξ T Q G E k c d b j p}
       exact ⟨y, hxy, rr.1.1.1.2 x z' z (square x y z' hxy hyz) hxz ▸ hyz⟩
     exact (comp.unique_l hZF.1 actual).symm ▸ hr
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 原树操作列的实际支撑列
 
 空操作没有支撑，实际扩展器操作恰追加它自己的支撑。
 两种更新只读取原树和操作载荷，不要求任何工作复制历史。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原恒等边不产生支撑；原支撑列逐项保持。 -/
 theoremₛ It_extension_d.levels_pad_l
@@ -190,18 +186,11 @@ theoremₛ It_tree_d.levels_extend_l
     · exact (entries i ρ).mpr
         (Or.inl ((levels i ρ).mpr ⟨q,a,B,(extension.2.2.2.2.2 i q eq).mp hq,pay⟩))
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 单根迭代树及恒等延长的实际实例
 
 长度是对象模型中的 1，模型列、对角嵌入列和空操作列均实际构造。
 pad 随后复用同一个后继扩张定理，自动保存全部旧图与极限条件。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ it_root_l {ω c} (ready : It_source_d hZF ω c) :
     ∃ z α T Q G, (∀ x, ¬ M.mem x z) ∧ M.SuccessorOf α z ∧ It_tree_d hZF ω c α T Q G z := by
@@ -210,7 +199,7 @@ theoremₛ it_root_l {ω c} (ready : It_source_d hZF ω c) :
   obtain_dep ⟨α, hα, hαω⟩ := ready.omega.1.2 z hzω
   have one i (hi : M.mem i α) : i = z := ((hα i).mp hi).elim
     (fun hi => (hz i hi).elim) (hZF.1.eq_of_same_members i z)
-  obtainₛ T, ht, ts₀ := ⟪i ∈ α ↦ j ∈ α | i = j⟫ using I
+  letₛ T := ⟪i ∈ α ↦ j ∈ α | i = j⟫ using I with ht, ts₀
   have ts i j : Rd_entry_d i j T ↔ M.mem i α ∧ i = j := ts₀ i j
   have impossible i j (hj : M.mem j α) (hs : M.SuccessorOf j i) : False :=
     hz i (one j hj ▸ hs.predecessor_mem)
@@ -246,7 +235,7 @@ theoremₛ it_pad_l {ω c₀ α ξ T Q G E} (tree : It_tree_d hZF ω c₀ α T Q
   obtain_dep ⟨c, hc⟩ := (tree.diagram.model_domain ξ).mp hα.predecessor_mem
   obtain_dep ⟨X, R, _, _, _, code, _, _⟩ := (tree.sources ξ c hc).objects
   obtain_dep ⟨j, hj, js⟩ := smap_identity_l I hZF (c := c) (X := X) tree.omega
-  obtainₛ p, hp := ⟪∅[M]⟫
+  letₛ p := ⟪∅[M]⟫ with hp
   have idj x y (hxy : Rd_entry_d x y j) := ((js x y).mp hxy).2
   obtain_dep ⟨β, U, Q', G', E', hβ, h', us, qs, gs, es, edge⟩ := it_tree_extend_l hZF tree hα hc hc code code hj
     (tree.sources ξ c hc) (Or.inl ⟨hp, rfl, rfl, idj⟩)
@@ -258,19 +247,12 @@ theoremₛ it_pad_l {ω c₀ α ξ T Q G E} (tree : It_tree_d hZF ω c₀ α T Q
     have eq := h'.move_function.2 ξ q p hq ((es ξ p).mpr (Or.inr ⟨rfl, rfl⟩))
     exact eq.symm ▸ hp
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## nice 支撑证书及实际空树实例
 
 每个非空操作给出所属模型的实际传递呈示及其强度证据，字面支撑由该规范呈示解释。
 支撑比较属于该附加证书；
 一般原关系迭代树独立保存真实超幂边。单根实例直接来自原源的恒等图。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 支撑列只记录实际扩展器；恒等 padding 不添加虚假的支撑。 -/
 structure It_pnice_d (ω c α T Q G E L : M.Domain) : Prop where
@@ -311,18 +293,11 @@ theoremₛ it_nice_root_l {ω c} (source : It_source_d hZF ω c) :
     fun i p _ _ _ h _ => (no i p h).elim,
     fun i _ ρ _ h => (no i ρ h).elim⟩, fun i p h => (no i p h).elim⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## nice 树的原始强度条件
 
 操作列中的每个扩展器以支撑为最大强度，该支撑在所属模型中不可达，
 并沿操作序严格递增。单根及实际超幂添枝直接构造这些条件的实例。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原树步中的 padding 与非空扩展器码矛盾，故读取的是同一条实际超幂边。 -/
 theoremₛ It_pnice_d.step_l {ω c₀ α T Q G E L i j}
@@ -408,8 +383,8 @@ theoremₛ it_pnice_apply_l {ω c₀ α ξ T Q G E L k c d b j X R κ ρ F p}
   · intro i m φ ψ hi hm him
     rcases (ls i φ).mp hi with hi | ⟨rfl, rfl⟩
     · rcases (ls m ψ).mp hm with hm | ⟨rfl, rfl⟩
-      · balance [h.increasing]
-      · balance [above]
+      · exact h.increasing i m φ ψ hi hm him
+      · exact above i φ hi
     · rcases (ls m ψ).mp hm with hm | ⟨rfl, rfl⟩
       · obtain_dep ⟨q, _, _, hq, _⟩ := (h.levels m ψ).mp hm
         exact (ir _ ((h.tree.diagram.order.ordinal.mem hα.predecessor_mem).transitive m (old m q hq) _ him)).elim
@@ -430,26 +405,16 @@ theoremₛ It_pnice_d.pad_l {ω c₀ α ξ T Q G E L}
       obtain_dep ⟨r, ⟨u, v, _, _, pair⟩, _⟩ := pay
       exact (empty p hp u ((pair u).mpr (Or.inl rfl))).elim
     · exact (ext.2.2.2.2.2 i p eq).mp hp
-  refine_pack ⟨β, U, Q', G', E', c, j, ⟨tree, h.function, ?_, ?_, h.increasing⟩,
+  refine_pack ⟨β, U, Q', G', E', c, j, ⟨tree, h.function, ext.levels_pad_l empty h.levels, ?_, h.increasing⟩,
     ext, hc, hc', edge, identity, empty⟩
-  · intro i ρ
-    exact (h.levels i ρ).trans ⟨fun ⟨p, κ, F, hp, pay⟩ => ⟨p, κ, F, keep i p hp, pay⟩,
-      fun ⟨p, κ, F, hp, pay⟩ => ⟨p, κ, F, old hp pay, pay⟩⟩
   · intro i p κ ρ F hp pay
     obtain_dep ⟨a, X, R, ha, mx, xt, strong, card⟩ := h.exactness i p κ ρ F (old hp pay) pay
     exact_pack ⟨a, X, R, ext.2.2.1 i a ha, mx, xt, strong, card⟩
-
-end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! ## 拥有的列图与操作三元组回拉
 
 列的全定义域由原图反射；条目与操作码保留给定大图中的原值。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Smap_d.column_l
     {ω B R b U S u π C V A A' f g} (hω : M.IsOmega ω)
@@ -479,16 +444,9 @@ theoremₛ it_payload_pull_l {ω B R b U S u π p p' κ' L' F'}
   obtain_dep ⟨r', hp, hr⟩ := big
   obtain_dep ⟨κ, r, _, _, pair, hk, hrr⟩ := hj.kpair_preimage_l hZF hω bt ut mb mu hpp hp
   obtain_dep ⟨L, F, _, _, pair', hl, hf⟩ := hj.kpair_preimage_l hZF hω bt ut mb mu hrr hr
-  exact_pack ⟨κ, L, F, ⟨r, pair, pair'⟩, hk, hl, hf⟩
-
-end YesMetaZFC.SetTheory.LargeCardinal
+  exact ⟨κ, L, F, ⟨r, pair, pair'⟩, hk, hl, hf⟩
 
 /-! ## 工作模型中的实际正则秩段列 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 structure It_cut_d (ω α Q E A D : M.Domain) : Prop where
   heights : M.IsSetFunction I A
@@ -511,10 +469,10 @@ theoremₛ it_root_cut_l {ω c X R K β V} (source : Ep_source_d (kp_pair_l (ZF.
       It_cut_d hZF ω α Q z A D ∧ Rd_entry_d z a D ∧ Smem_d I a V S := by
   obtain_dep ⟨z, α, T, Q, G, hz, hα, nice⟩ := it_nice_root_l hZF (it_source_mem_l hZF model source)
   obtain_dep ⟨a, S, code⟩ := smdl_membership_l I hZF ⟨ω, hω⟩
-  obtainₛ C, cs := ⟪{β}⟫
-  obtainₛ A, af, as := ⟪α ↦ β⟫ using I via ((cs β).mpr rfl)
-  obtainₛ B, bs := ⟪{a}⟫
-  obtainₛ D, df, ds := ⟪α ↦ a⟫ using I via ((bs a).mpr rfl)
+  letₛ C := ⟪{β}⟫ with cs
+  letₛ A := ⟪α ↦ β ∈ C⟫ using I via (cs β).mpr rfl with af, as
+  letₛ B := ⟪{a}⟫ with bs
+  letₛ D := ⟪α ↦ a ∈ B⟫ using I via (bs a).mpr rfl with df, ds
   refine_pack ⟨z, α, T, Q, G, A, D, a, S, hz, hα, nice, ⟨af.1, af.2.1, df.1, df.2.1, ?_, ?_, ?_, ?_⟩,
     (ds z a).mpr ⟨hα.predecessor_mem, rfl⟩, code⟩
   · intro i d hd
@@ -537,17 +495,13 @@ theoremₛ it_root_cut_l {ω c X R K β V} (source : Ep_source_d (kp_pair_l (ZF.
   · intro i j p _ _ _ _ _ _ _ hp
     exact (hp.elim fun r hr => hz r hr.2).elim
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 实际终点向前恢复有限 nice 树的隶属呈示
 
 归纳只向已给定的实际终点回溯。活动步的所属证书给出前一节点，padding 保留
 同一模型码；因此无需假定一般原关系树的活动目标本身已经坍塌。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 section
 variable (hKP : M.Models KP)
@@ -560,8 +514,9 @@ end
 
 private theoremₛ it_mem0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (c : Term d) :
     Formula.satisfies ρ (it_mem0_m c) ↔ It_mem_d (kp_pair_l hKP) (c.eval ρ) := by
-  simp (disch := assumption) only [it_mem0_read_l, It_mem0_native_d, It_mem_d]
+  rw [it_mem0_read_l hKP]; rfl
 
+section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -573,9 +528,9 @@ theoremₛ It_pnice_d.models_before_l {ω c α T Q G E L n b}
   have all : ∀ m, M.mem m ω → M.mem m α → ∀ b, Rd_entry_d m b Q → It_mem_d I b →
       ∀ i a, (i = m ∨ M.mem i m) → Rd_entry_d i a Q → It_mem_d I a := by
     apply nice.tree.omega.induction
-    · obtainₛ D, ds := ⟪m ∈ ω |
+    · letₛ D := ⟪m ∈ ω |
         m ∈ α → ∀ b, rd_entry0_sat_l(m, b, Q) → it_mem0_sat_l(b) → ∀ i a,
-          (i = m ∨ i ∈ m) → rd_entry0_sat_l(i, a, Q) → it_mem0_sat_l(a)⟫
+          (i = m ∨ i ∈ m) → rd_entry0_sat_l(i, a, Q) → it_mem0_sat_l(a)⟫ with ds
       exact ⟨D,ds⟩
     · intro m empty _ b hb mb i a bound ha
       rcases bound with eq | hi
@@ -598,18 +553,14 @@ theoremₛ It_pnice_d.models_before_l {ω c α T Q G E L n b}
         · exact ha
   exact all n hn ((nice.tree.diagram.model_domain n).mpr ⟨b,hb⟩) b hb model
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 原树延伸保持旧图及支撑列
 
 四张树图的保持只用原树和实际延伸。支撑列另由操作载荷回读，不需要原树的nice假设。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-theoremₛ It_tree_d.extension_keep_l {ω c α T Q G E β T' Q' G' E' ξ k}
+theoremₛ It_tree_d.extension_keep_l (hZF : M.Models ZF) {ω c α T Q G E β T' Q' G' E' ξ k}
     (h : It_tree_d hZF ω c α T Q G E) (e : It_extension_d α ξ k T Q G E β T' Q' G' E') :
     (∀ i j, M.mem j α → (Rd_entry_d i j T' ↔ Rd_entry_d i j T)) ∧
     M.MemberSubset T T' ∧ M.MemberSubset Q Q' ∧ M.MemberSubset G G' ∧ M.MemberSubset E E' := by
@@ -641,17 +592,11 @@ theoremₛ it_levels_subset_l (hE : Extensional M) {E E' L L'}
   obtain_dep ⟨p',pc,hp'⟩ := next i l ⟨q,κ,F,⟨r,rp,keep r hr⟩,payload⟩
   exact kpair_unique_l M hE pc pair ▸ hp'
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 有限树框架及其记录之间的保持关系
 
 框架只读取前十四个数学坐标。记录的其余坐标由实际索引映射保留，
 同一证明同时用于旧记录和完整75项原关系状态。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 set_predicate Tg_tree_keep_d / tg_tree_keep_m (v:14 w:14) in M :=
   ⟪v[6] ⊆ w[6] ∧ (∀ i j, j ∈ v[6] → (esp_entry(i, j, w[8]) ↔ esp_entry(i, j, v[8]))) ∧
@@ -659,8 +604,8 @@ set_predicate Tg_tree_keep_d / tg_tree_keep_m (v:14 w:14) in M :=
     ∀ i, esp_entry(i, (v[7]), v[8]) → esp_entry(i, (w[7]), w[8])⟫
 
 @[simp] theoremₛ tg_tree_keep_closed_l {d} (v w : Fin 14 → Term d)
-    (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = []) : (tg_tree_keep_m v w).FreeClosed := by
-  simp -implicitDefEqProofs [tg_tree_keep_m,Definitional.Formula.FreeClosed,hv,hw]
+    (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = []) : (tg_tree_keep_m v w).FreeClosed :=
+  tg_tree_keep_m_freeClosed v w hv hw
 
 theoremₛ Tg_tree_keep_d.refl_l (v : Fin 14 → M.Domain) : Tg_tree_keep_d v v :=
   ⟨fun _ h => h,fun _ _ _ => Iff.rfl,fun _ _ h => h,fun _ h => h⟩
@@ -680,8 +625,8 @@ set_predicate Tg_run_keep_d / tg_run_keep_m[idx] (s t) in M satisfies tg_run_kee
 end
 
 @[simp] theoremₛ tg_run_keep_closed_l {d n} (idx : Fin 14 → Fin (n+1)) (s t : Term d)
-    (hs : s.freeSupport = []) (ht : t.freeSupport = []) : (tg_run_keep_m idx s t).FreeClosed := by
-  simp -implicitDefEqProofs [hs, ht]
+    (hs : s.freeSupport = []) (ht : t.freeSupport = []) : (tg_run_keep_m idx s t).FreeClosed :=
+  tg_run_keep_m_freeClosed idx s t hs ht
 
 theoremₛ tg_run_keep_sat_l (hE : Extensional M) .. (η : Env M d) (idx s t) :
     Formula.satisfies η (tg_run_keep_m idx s t) ↔ Tg_run_keep_d idx (s.eval η) (t.eval η) :=
@@ -695,6 +640,14 @@ theoremₛ Tg_run_keep_d.trans_l {n} {idx : Fin 14 → Fin (n+1)} {s t u : M.Dom
   subst w'
   exact ⟨v,z,vs,zu,h.trans_l g⟩
 
+section
+variable {n : Nat} (idx : Fin 14 → Fin (n+1)) (hE : Extensional M)
+
+private set_predicate Tg_chain_prefix_d / tg_chain_prefix_m[idx] (f j) in M using hE :=
+  ⟪∀ i x y, i ∈ j → esp_entry(i, x, f) → esp_entry(j, y, f) → tg_run_keep_sat_l[n, idx] (x, y)⟫
+
+end
+
 /-- 可定义保持关系沿内部ω传播；两份记录在较晚的真实阶段共同比较。 -/
 theoremₛ Tg_run_keep_d.merge_l (hZF : M.Models ZF) {n} {idx}
     {ω D f} (hω : M.IsOmega ω) (hf : Fn0_d ω D f)
@@ -704,15 +657,21 @@ theoremₛ Tg_run_keep_d.merge_l (hZF : M.Models ZF) {n} {idx}
     ∃ k r, ∃ z : Fin (n+1) → M.Domain, Rd_entry_d k r f ∧ Rt_tuple_d z r ∧
       Tg_tree_keep_d (fun a => v (idx a)) (fun a => z (idx a)) ∧
       Tg_tree_keep_d (fun a => w (idx a)) (fun a => z (idx a)) := by
-  let η : Env M 0 := ⟨Fin.elim0, fun _ => f⟩
-  let φ : BinarySchema 0 := { code := closedₛ tg_run_keep_m idx (.bound 1) .newest }
-  have sat s t : φ.denote η s t ↔ Tg_run_keep_d idx s t := readₛ tg_run_keep_sat_l hZF.1 ..
-  have chain := ZF.rel_chain_l (kp_pair_l (ZF.modelsKP hZF)) hZF φ η hω (fn0_function_l (ZF.modelsKP hZF) hf)
-    (fun _ _ _ _ _ _ a b => (sat _ _).mpr (((sat _ _).mp a).trans_l ((sat _ _).mp b)))
-    (fun _ _ _ _ ij hs ht => (sat _ _).mpr (next _ _ _ _ ij hs ht))
+  have all : ∀ j, M.mem j ω → Tg_chain_prefix_d idx f j := by
+    apply hω.induction (Tg_chain_prefix_d idx f)
+    · letₛ C := ⟪j ∈ ω | Tg_chain_prefix_d[n, idx] (f, j)⟫ with hC
+      exact ⟨C, hC⟩
+    · exact fun e he i _ _ hi _ _ => (he i hi).elim
+    · intro k hk ih j hj i x y hij hx hy
+      obtain_dep ⟨z, _, hz⟩ := hf.2.1 k hk
+      rcases (hj i).mp hij with hik | hik
+      · exact (ih i x z hik hx hz).trans_l (next k j z y hj hz hy)
+      · have eq := hZF.1.eq_of_same_members i k hik
+        subst i
+        exact (fn0_function_l (ZF.modelsKP hZF) hf).1.2 k x z hx hz ▸ next k j z y hj hz hy
   have mono {i j s t} {v w : Fin (n+1) → M.Domain} (ij : M.mem i j)
       (hs : Rd_entry_d i s f) (ht : Rd_entry_d j t f) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) : Tg_tree_keep_d (fun i => v (idx i)) (fun i => w (idx i)) := by
-    obtain_dep ⟨v', w', ps', pt', keep⟩ := (sat _ _).mp (chain i j s t ij hs ht)
+    obtain_dep ⟨v', w', ps', pt', keep⟩ := all j (hf.bound_l ht).1 i s t ij hs ht
     have ev : v' = v := rt_tuple_inj_l ps' ps
     have ew : w' = w := rt_tuple_inj_l pt' pt
     exact ev ▸ ew ▸ keep
@@ -724,20 +683,14 @@ theoremₛ Tg_run_keep_d.merge_l (hZF : M.Models ZF) {n} {idx}
     have eq : w = v := rt_tuple_inj_l pt ps
     subst w
     exact_pack ⟨i, s, v, hs, ps, .refl_l (fun i => v (idx i)), .refl_l (fun i => v (idx i))⟩
-  · exact_pack ⟨j, t, w, ht, pt, by balance [mono] , .refl_l (fun i => w (idx i))⟩
-  · exact_pack ⟨i, s, v, hs, ps, .refl_l (fun i => v (idx i)), by balance [mono]⟩
-
-end YesMetaZFC.SetTheory.LargeCardinal
+  · exact_pack ⟨j, t, w, ht, pt, mono ij hs ht ps pt, .refl_l (fun i => w (idx i))⟩
+  · exact_pack ⟨i, s, v, hs, ps, .refl_l (fun i => v (idx i)), mono ji ht hs pt ps⟩
 
 /-! ## 共尾有限树框架的内部并
 
 所有原图都来自同一实际记录列。两个阶段在共同后继比较，旧终点的完整前驱保持
 使并树在每个原阶段上的限制精确恢复；工作性质不作为原树的额外前提。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 section
 variable {n : Nat} (a : Fin (n+1))
@@ -748,13 +701,14 @@ set_predicate Tg_run_value_d / tg_run_value0_m[a] (f x) bound in M satisfies tg_
 
 end
 
-theoremₛ tg_run_value0_closed_l {n} (a : Fin (n+1)) : (tg_run_value0_m a).FreeClosed := by
-  simp -implicitDefEqProofs []
+theoremₛ tg_run_value0_closed_l {n} (a : Fin (n+1)) : (tg_run_value0_m a).FreeClosed :=
+  tg_run_value0_m_freeClosed a
 
 theoremₛ tg_run_value0_sat_l (hE : Extensional M) .. (a) (η : Env M 2) :
     Formula.satisfies η (tg_run_value0_m a) ↔ Tg_run_value_d a (η.bound 0) (η.bound 1) :=
   tg_run_value0_read_l a hE η
 
+section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -809,10 +763,10 @@ theoremₛ It_frames_d.union_l .. (h)
     h.merge i j s t v w hs ht ps pt
   obtain_dep ⟨B, bt, hDB, _⟩ := ZF.tc_exists_l I hZF D
   have collect (a : Fin 6) : ∃ U, ∀ x, M.mem x U ↔ Tg_run_value_d (idx ⟨8+a.val, by omega⟩) f x := by
-    obtainₛ U, us := ⟪x ∈ B | Tg_run_value_d[n, (idx ⟨8+a.val, by omega⟩)] (f, x)⟫
-    refine ⟨U, fun x => (us x).trans (⟨And.right, fun hx => ⟨?_, hx⟩⟩)⟩
+    letₛ U := ⟪x ∈ B | Tg_run_value_d[n, (idx ⟨8+a.val, by omega⟩)] (f, x)⟫ with us
+    refine ⟨U, fun x => (us x).trans ⟨And.right, fun hx => ⟨?_, hx⟩⟩⟩
     obtain_dep ⟨q, i, s, hs, code, hx⟩ := hx
-    balance [bt, Rt_tuple_d.members_l, (h.function.bound_l hs).2]
+    exact bt _ (Rt_tuple_d.members_l code bt (bt _ hDB _ (h.function.bound_l hs).2) _) _ hx
   obtain_dep ⟨T, ts⟩ := collect 0
   obtain_dep ⟨Q, qs⟩ := collect 1
   obtain_dep ⟨G, gs⟩ := collect 2
@@ -827,7 +781,7 @@ theoremₛ It_frames_d.union_l .. (h)
       Rd_entry_d i s f ∧ Rt_tuple_d v s ∧ Rd_entry_d x y (v (idx ⟨8+a.val, by omega⟩)) := by
     refine ⟨fun ⟨p, pair, hp⟩ => ?_, fun ⟨i, s, v, hs, code, p, pair, hp⟩ => ?_⟩
     · obtain_dep ⟨v, i, s, hs, code, hp⟩ := (us a p).mp hp
-      exact_pack ⟨i, s, v, hs, code, p, pair, hp⟩
+      exact ⟨i, s, v, hs, code, p, pair, hp⟩
     · exact ⟨p, pair, (us a p).mpr ⟨v, i, s, hs, code, hp⟩⟩
   have part {i s} {v : Fin (n+1) → M.Domain} (hs : Rd_entry_d i s f) (code : Rt_tuple_d v s) (a : Fin 5) :
       M.IsSetFunction I (v (idx ⟨8+a.succ.val, by omega⟩)) := by
@@ -849,8 +803,8 @@ theoremₛ It_frames_d.union_l .. (h)
       {x y} (xy : Rd_entry_d x y (v (idx ⟨8+a.val, by omega⟩))) : Rd_entry_d x y (U a) :=
     (entries a x y).mpr ⟨i, s, v, hs, code, xy⟩
   have orderOld {i s} {v : Fin (n+1) → M.Domain} (hs : Rd_entry_d i s f) (code : Rt_tuple_d v s)
-      {x y} (hy : M.mem y (v (idx 6))) : Rd_entry_d x y (U 0) ↔ Rd_entry_d x y (v (idx 8)) := by
-    balance [h.order_l]
+      {x y} (hy : M.mem y (v (idx 6))) : Rd_entry_d x y (U 0) ↔ Rd_entry_d x y (v (idx 8)) :=
+    h.order_l hZF us hs code hy
   have bound {i j} (ij : Rd_entry_d i j (U 0)) : M.mem i ω ∧ M.mem j ω := by
     obtain_dep ⟨k, s, v, hs, code, ij⟩ := (entries 0 i j).mp ij
     have bounds := (read hs code).tree.diagram.order.bound i j ij
@@ -867,7 +821,7 @@ theoremₛ It_frames_d.union_l .. (h)
       exact (read hs code).tree.diagram.order.relation p hp
     · intro i hi
       obtain_dep ⟨s, v, hs, code⟩ := stage i hi
-      balance [keeps, ((read hs code).tree.diagram.order.refl i (read hs code).span)]
+      exact keeps hs code 0 ((read hs code).tree.diagram.order.refl i (read hs code).span)
     · intro i j k ij jk
       obtain_dep ⟨s, v, hs, code⟩ := stage k (bound jk).2
       have st := (read hs code).tree.diagram.order
@@ -913,7 +867,7 @@ theoremₛ It_frames_d.union_l .. (h)
       Rd_entry_d k s f ∧ Rt_tuple_d v s ∧ It_map_d (v (idx 10)) i j g := by
     refine ⟨fun ⟨r, pair, hr⟩ => ?_, fun ⟨k, s, v, hs, code, r, pair, hr⟩ => ?_⟩
     · obtain_dep ⟨k, s, v, hs, code, hr⟩ := (entries 2 r g).mp hr
-      exact_pack ⟨k, s, v, hs, code, r, pair, hr⟩
+      exact ⟨k, s, v, hs, code, r, pair, hr⟩
     · exact ⟨r, pair, keeps hs code 2 hr⟩
   have gdom : M.IsDomainOf I (U 0) (U 2) := by
     intro r
@@ -922,7 +876,7 @@ theoremₛ It_frames_d.union_l .. (h)
       obtain_dep ⟨g, hg⟩ := ((read hs code).tree.diagram.map_domain r).mp hr
       exact ⟨g, keeps hs code 2 hg⟩
     · obtain_dep ⟨k, s, v, hs, code, hr⟩ := (entries 2 r g).mp hr
-      balance [inside, (((read hs code).tree.diagram.map_domain r).mpr ⟨g, hr⟩)]
+      exact inside hs code 0 r (((read hs code).tree.diagram.map_domain r).mpr ⟨g, hr⟩)
   have mapBound {i j g} (hg : It_map_d (U 2) i j g) : Rd_entry_d i j (U 0) := by
     obtain_dep ⟨r, pair, hr⟩ := hg
     exact ⟨r, pair, (gdom r).mpr ⟨g, hr⟩⟩
@@ -950,7 +904,10 @@ theoremₛ It_frames_d.union_l .. (h)
     · intro i j k a b d ha hb hd x y z hxy hyz
       obtain_dep ⟨s, v, hs, code⟩ := stage k (bound (mapBound hb)).2
       have st := (read hs code).tree.diagram
-      balance [st.comp, Iff.mp, mapOld, small, st.order, (read hs code).span, mapBound]
+      exact st.comp i j k a b d
+        ((mapOld hs code (small st.order (read hs code).span (mapBound hb)) a).mp ha)
+        ((mapOld hs code (read hs code).span b).mp hb)
+        ((mapOld hs code (read hs code).span d).mp hd) x y z hxy hyz
   have sources i a (ha : Rd_entry_d i a (U 1)) : It_source_d hZF ω a := by
     obtain_dep ⟨k, s, v, hs, code, ha⟩ := (entries 1 i a).mp ha
     exact (read hs code).tree.sources i a ha
@@ -958,7 +915,7 @@ theoremₛ It_frames_d.union_l .. (h)
     refine ⟨fun ⟨p, hp⟩ => ?_, fun ⟨j, hj, succ⟩ => ?_⟩
     · obtain_dep ⟨k, s, v, hs, code, hp⟩ := (entries 3 i p).mp hp
       obtain_dep ⟨j, hj, succ⟩ := ((read hs code).tree.move_domain i).mp ⟨p, hp⟩
-      exact ⟨j, by balance [hω.transitive, ZF.modelsKP, finite] , succ⟩
+      exact ⟨j, hω.transitive (ZF.modelsKP hZF) _ (finite hs code) j hj, succ⟩
     · obtain_dep ⟨s, v, hs, code⟩ := stage j hj
       obtain_dep ⟨p, hp⟩ := ((read hs code).tree.move_domain i).mpr ⟨j, (read hs code).span, succ⟩
       exact ⟨p, keeps hs code 3 hp⟩
@@ -974,7 +931,7 @@ theoremₛ It_frames_d.union_l .. (h)
       sources := sources }
     · intro e he
       obtain_dep ⟨s, v, hs, code⟩ := stage e (num_mem_l hZF.1 hω (show Num_d 0 e from he))
-      balance [keeps, ((read hs code).tree.root e he)]
+      exact keeps hs code 1 ((read hs code).tree.root e he)
     · intro i j hj succ
       obtain_dep ⟨s, v, hs, code⟩ := stage j hj
       have st := (read hs code).tree
@@ -991,7 +948,8 @@ theoremₛ It_frames_d.union_l .. (h)
       obtain_dep ⟨p, κ, F, hp, payload⟩ := ((read hs code).levels i ρ).mp hi
       exact ⟨p, κ, F, keeps hs code 3 hp, payload⟩
     · obtain_dep ⟨k, s, v, hs, code, hp⟩ := (entries 3 i p).mp hp
-      balance [keeps, (((read hs code).levels i ρ).mpr ⟨p, κ, F, hp, payload⟩)]
+      exact keeps hs code 4 (((read hs code).levels i ρ).mpr ⟨p, κ, F, hp, payload⟩)
   exact_pack ⟨U,tree,functions 3,levels,functions 4,us⟩
 
+end
 end YesMetaZFC.SetTheory.LargeCardinal

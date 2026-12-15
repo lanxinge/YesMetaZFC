@@ -2,6 +2,7 @@ import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Collapse.ProductGroundComparison
 import YesMetaZFC.Model.Forcing.Order.GenericTreeGround
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 在实际背景中延长原乘积的泛型前缀 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -13,17 +14,21 @@ local_alias "I" => kp_pair_l (ZF.modelsKP z)
 private theoremₛ fp_cut_table_l {ω A n m C R D S}
     (small : Fp_prefix_d z ω A n C R) (big : Fp_prefix_d z ω A m D S) (nm : M.MemberSubset n m) :
     ∃ K, M.IsSetFunctionFromTo I K D C ∧ ∀ p q, Rd_entry_d p q K ↔ M.mem p D ∧ M.IsRestrictionOf I q p n := by
-  obtainₛ K, f, law := ⟪p ∈ D ↦ q ∈ C | Formula.satisfies_isRestriction_iff(q, p, n)⟫ using I
-  case total =>
+  letₛ (point) K := ⟪p ∈ D ↦ q ∈ C | Formula.satisfies_isRestriction_iff(q, p, n)⟫ using I with f, law
+  case value =>
     intro p hp
-    obtain_dep ⟨q,cut,_⟩ := ((big.conditions p).mp hp).restrict_l z nm
-    exact ⟨q,cut⟩
-  case unique => exact fun p _ q r hq hr => hq.eq z.1 hr
-  case bound =>
-    intro p q hp hq
-    obtain_dep ⟨r,cut,fr⟩ := ((big.conditions p).mp hp).restrict_l z nm
-    exact (cut.eq z.1 hq) ▸ (small.conditions r).mpr fr
+    obtain_dep ⟨q, cut, fr⟩ := ((big.conditions p).mp hp).restrict_l z nm
+    exact ⟨q, (small.conditions q).mpr fr, cut, fun r hr => cut.eq z.1 hr⟩
   exact ⟨K,f,law⟩
+
+private theoremₛ fp_le_of_restriction_l {ω A n C R : M.Domain}
+    (small : Fp_prefix_d z ω A n C R) {a b q : M.Domain} (hb : M.mem b C)
+    (cut : M.IsRestrictionOf I a q n)
+    (pq : ∀ i x, Entry_d M i x b → ∃ y, Entry_d M i y q ∧ M.MemberSubset x y) :
+    Fp_le_d I a b := by
+  intro i x ix
+  obtain_dep ⟨y, iy, xy⟩ := pq i x ix
+  exact ⟨y, (cut.2 i y).mpr ⟨(((small.conditions b).mp hb).domain i).mpr ⟨x, ix⟩, iy⟩, xy⟩
 
 private theoremₛ fp_cut_dense_l {ω A n m C R D S K}
     (small big nm)
@@ -31,7 +36,7 @@ private theoremₛ fp_cut_dense_l {ω A n m C R D S K}
     {H} (g : Generic_d M C R C H) {p c Y}
     (pc : Rd_entry_d p c K) (gc : H c) (dy : Dense_set_d M D S D Y) :
     ∃ q a, Entry_d M q p S ∧ M.mem q Y ∧ Rd_entry_d q a K ∧ H a := by
-  obtainₛ J, j := ⟪a ∈ C | ∃ q ∈ Y, entry_sat_l(q, p, S) ∧ rd_entry0_sat_l(q, a, K)⟫
+  letₛ J := ⟪a ∈ C | ∃ q ∈ Y, entry_sat_l(q, p, S) ∧ rd_entry0_sat_l(q, a, K)⟫ with j
   obtain_dep ⟨a,ga,aj⟩ := g.meets c gc J (by
     intro b hb
     have fp := (big.conditions p).mp ((cuts p c).mp pc).1
@@ -41,22 +46,19 @@ private theoremₛ fp_cut_dense_l {ω A n m C R D S K}
     obtain_dep ⟨q,qr,qy⟩ := dy.2 r rD (fun eq => KP.mem_irrefl_d (ZF.modelsKP z) D (eq ▸ rD))
     obtain_dep ⟨a,ca,fa⟩ := ((big.conditions q).mp qr.1).restrict_l z nm
     have aC := (small.conditions a).mpr fa
-    have ab : Fp_le_d I a b := by
-      intro i x ix
-      obtain_dep ⟨s,is,xs⟩ := ((big.order q r).mp qr.2.2).2.2 i x ((cut.2 i x).mp ix).2
-      exact ⟨s,(ca.2 i s).mpr ⟨(((small.conditions b).mp hb.1).domain i).mpr ⟨x,ix⟩,is⟩,xs⟩
+    have ab := fp_le_of_restriction_l z small hb.1 ca
+      (fun i x ix => ((big.order q r).mp qr.2.2).2.2 i x ((cut.2 i x).mp ix).2)
     have qp := (big.order q p).mpr ⟨qr.1,((cuts p c).mp pc).1,
       (((big.order q r).mp qr.2.2).2.2).trans_l I rp⟩
     exact ⟨a,⟨aC,fun eq => KP.mem_irrefl_d (ZF.modelsKP z) C (eq ▸ aC),(small.order a b).mpr ⟨aC,hb.1,ab⟩⟩,
       (j a).mpr ⟨aC,⟨q,qy,qp,(cuts q a).mpr ⟨qr.1,ca⟩⟩⟩⟩)
-  obtain_dep ⟨q,qy,qp,qa⟩ := ((j a).mp aj).2
-  exact_pack ⟨q,a,qp,qy,qa,ga⟩
+  balance via [((j a).mp aj).2]
 
 section
-variable {M : YesMetaZFC.SetTheory.Structure}
+variable {M : SetTheory.Structure.{u}} (hE : Extensional M)
 
-private set_predicate fp_cut_hit_native_d / fp_cut_hit_m (K H p) in M satisfies fp_cut_hit_shape_l :=
-  ⟪∃ a ∈ H, rd_entry0_sat_l(p, a, K)⟫
+private set_predicate Fp_seq_step_d / fp_seq_step_m (S x D y) in M using hE :=
+  ⟪rd_entry0_sat_l(y, x, S) ∧ y ∈ D⟫
 
 end
 
@@ -77,7 +79,7 @@ theoremₛ Fp_prefix_d.extend_in_l {ω A n m C R B S Y}
   have em {a b : M.Domain} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) ZE.1
   obtain_dep ⟨L,_,cuts⟩ := fp_cut_table_l z small big nm
-  obtainₛ U, inU := ⟪x ∈ (e B) | ∃ a ∈ H, rd_entry0_sat_l(x, a, ⌜e L⌝ₛ)⟫
+  letₛ U := ⟪x ∈ (e B) | ∃ a ∈ H, rd_entry0_sat_l(x, a, ⌜e L⌝ₛ)⟫ with inU
   have pU := (inU (e p)).mpr ⟨em.mpr pB,e c,hc,(ee p c L).mp ((cuts p c).mpr ⟨pB,cut⟩)⟩
   have nonempty : M.mem B Y := (family B).mpr
     ⟨fun p hp => ⟨hp,fun eq => KP.mem_irrefl_d (ZF.modelsKP z) B (eq ▸ hp)⟩,
@@ -88,11 +90,10 @@ theoremₛ Fp_prefix_d.extend_in_l {ω A n m C R B S Y}
     intro x hx
     obtain_dep ⟨n,hn,xn⟩ := fi.1.2.2 x hx
     exact ⟨n,hn,back x n xn⟩
-  let σ : Env E 1 := ⟨fun _ => e S,fun _ => e S⟩
-  let χ : UnarySchema 3 := { code := closedₛ .conj (rd_entry0_m .newest (.bound 2) (.bound 3)) (.mem .newest (.bound 1)) }
-  have sat x D y : χ.denote ((σ.push x).push D) y ↔ Entry_d E y x (e S) ∧ E.mem y D := by
-    simp only [χ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l ZE.1]
-    rfl
+  let σ : Env E 1 := ⟨fun _ => e S, fun _ => e S⟩
+  let χ : UnarySchema 3 := { code := closedₛ fp_seq_step_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat x D y : χ.denote ((σ.push x).push D) y ↔ Fp_seq_step_d (e S) x D y :=
+    readₛ fp_seq_step_sat_l ZE.1 ..
   obtain_dep ⟨f,hf,zero,step⟩ := dc.parameter_l J ZE hw χ σ fg pU (by
     intro x D hx hD
     obtain_dep ⟨xp,a,ha,xa⟩ := (inU x).mp hx
@@ -128,10 +129,7 @@ theoremₛ Fp_prefix_d.extend_in_l {ω A n m C R B S Y}
     obtain ⟨b',_,rfl⟩ := (ef C b).mp (hH b hb)
     have da := (((big.order d q).mp ((ee _ _ _).mpr rq)).2.2).trans_l I qa
     have cap := ((cuts d b').mp ((ee _ _ _).mpr rb)).2
-    have ba : Fp_le_d I b' a := by
-      intro i x ix
-      obtain_dep ⟨y,iy,xy⟩ := da i x ix
-      exact ⟨y,(cap.2 i y).mpr ⟨(((small.conditions a).mp aC).domain i).mpr ⟨x,ix⟩,iy⟩,xy⟩
+    have ba := fp_le_of_restriction_l z small aC cap da
     exact gen.upward b' a hb aC ((small.order b' a).mpr ⟨(gen.proper b' hb).1,aC,ba⟩)
   refine ⟨K,pK,gK,fun a aC => ⟨?_,fun h => sub a ⟨aC,h⟩⟩⟩
   intro ha

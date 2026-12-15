@@ -24,22 +24,20 @@ theoremₛ it_countable_cover_l {ω c₀ T Q G E X₀ R₀}
   have count := it_countable_l hZF tree (fun _ h => h) mx cx
   obtain_dep ⟨D, fq⟩ := tree.diagram.family_l hZF
   let ρ : Env M 1 := ⟨fun _ => Q, fun _ => Q⟩
-  obtainₛ U, us := ⟪i ∈ ω ↦ X | ∃ c R, Rd_entry_d(i, c, Q) ∧ KPair_d(c, X, R)⟫
-  case total =>
-    intro i hi
-    obtain_dep ⟨c, X, R, hc, mx⟩ := tree.diagram.model_l hZF hi
-    exact ⟨X, ⟨c, R, hc, mx.1⟩⟩
+  letₛ (via [tree.diagram.model_l hZF]) U := ⟪i ∈ ω ↦ X | ∃ c R, Rd_entry_d(i, c, Q) ∧ KPair_d(c, X, R)⟫ with us
   case unique =>
     intro i _ X Y hx hy
     obtain_dep ⟨c, R, hc, mx⟩ := hx
     obtain_dep ⟨d, S, hd, my⟩ := hy
     exact (kpair_injective_l M mx ((tree.diagram.model_function.2 i d c hd hc) ▸ my)).1
-  obtainₛ Z, hz := ⟪⋃U⟫
+  letₛ Z := ⟪⋃U⟫ with hz
   have sub i c X R (hc : Rd_entry_d i c Q) (hp : KPair_d M c X R) : M.MemberSubset X Z :=
     fun x hx => (hz x).mpr ⟨X, (us X).mpr ⟨i, (tree.diagram.model_domain i).mpr ⟨c, hc⟩, ⟨c, R, hc, hp⟩⟩, hx⟩
-  let ψ : BinarySchema 1 := { code := closedₛ ep_at_m (.bound 2) (.bound 1) .newest }
+  let ψ : BinarySchema 1 := {
+    code := closedₛ[ep_at_m_freeClosed (.bound 2) (.bound 1) .newest rfl rfl rfl]
+      ep_at_m (.bound 2) (.bound 1) .newest }
   have psat i x : ψ.denote ρ i x ↔ Ep_at_d Q i x := readₛ ep_at_sat_l hZF.1 ..
-  obtainₛ id, hid := ⟪idₛ(ω)⟫ using I
+  letₛ id := ⟪idₛ(ω)⟫ using I with hid
   obtain ⟨ι, hι⟩ := ZFC.countable_cover_l I hZFC tree.omega ψ ρ ⟨id, hid.1⟩ (X := Z) (by
     intro i hi B bs
     obtain_dep ⟨c, X, R, hc, mx⟩ := tree.diagram.model_l hZF hi
@@ -64,7 +62,7 @@ theoremₛ It_tree_d.ja_enum_l {ω c₀ T Q G E X₀ R₀}
     (hZFC : M.Models ZFC) (tree mx cx) :
     ∃ E', Ja_enum_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω ω Q E' := by
   obtain_dep ⟨Z, ι, count, cover⟩ := it_countable_cover_l hZFC tree mx cx
-  balance [YesMetaZFC.SetTheory.LargeCardinal.ja_enum_l, ZFC.models_zf_l, tree.omega, tree.diagram]
+  exact YesMetaZFC.SetTheory.LargeCardinal.ja_enum_l (ZFC.models_zf_l hZFC) tree.omega tree.diagram count cover
 
 /-! owner 与逐行枚举的第一次真正接合。
 
@@ -88,8 +86,8 @@ theoremₛ It_cone_d.owner_row_countable_l
   have hiα : M.mem i α := inside i hiB
   obtain_dep ⟨e, he⟩ := (en.domain i).mp hiα
   obtain_dep ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF0 hiα
-  obtain_dep ⟨fe, row⟩ := en.row_countable_l (kp_pair_l (ZF.modelsKP hZF0)) he hc mx.1
-  exact_pack ⟨i, f, x, e, c, X, R, hf, hxy, he, hc, mx, fe, row⟩
+  obtain_dep ⟨fn, row⟩ := en.row_countable_l (kp_pair_l (ZF.modelsKP hZF0)) he hc mx.1
+  exact ⟨i, f, x, e, c, X, R, hf, hxy, he, hc, mx, fn, row⟩
 
 /-! owner 代表的三坐标关系：阶段码、阶段行码和行内 ω 坐标。
 它把阶段行的覆盖见证压缩成正好可由 `Bk_owner_code` 枚举的外部代码。 -/
@@ -133,9 +131,36 @@ theoremₛ Smap_d.countable_fixed_mem_l
     (hωX : M.mem ω X) (hA : M.mem A X) (hAt : M.TransitiveSet A)
     (hι : M.mem ι X)
     (inj : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF0)) ι A ω) :
-    M.mem A Y := by
-  obtain_dep ⟨hAA, _, _⟩ := map.countable_fixed_l hZF0 hω hX hY hm hn hωX hA hAt hι inj
-  exact map.1.1.output_mem_of_pairMember hAA
+    M.mem A Y :=
+  map.1.1.output_mem_of_pairMember (map.countable_fixed_l hZF0 hω hX hY hm hn hωX hA hAt hι inj).1
+
+/-! 固定一个 branch front 后的 owner transport 核心。
+
+该接口不负责选择 front，只消费已有 owner 图和 `It_front_d`，因此可以和
+`IterationBranchSchedule.chain_l` 组合，构造 eventual `decode/extend`。 -/
+theoremₛ It_cone_d.owner_code_transport_l
+    (hZF0) {ω α T Q G B d N W P Ec i j f x y}
+    (diagram en cone) (branch : It_branch_d α T B)
+    (hf : Rd_entry_d i f P) (hxy : Rd_entry_d x y f)
+    (hfront : It_front_d α B i j) :
+    ∃ e n, M.mem n ω ∧ It_owner_code_d P Ec Q y j e n := by
+  have hiB : M.mem i B := (cone.domain i).mpr ⟨f, hf⟩
+  have hij : Rd_entry_d i j T :=
+    branch.forward_l diagram.order hiB hfront.2.1 hfront.2.2
+  obtain_dep ⟨g, hmap⟩ := diagram.map_l hZF0 hij
+  obtain_dep ⟨v, hv⟩ := (cone.domain j).mp hfront.2.1
+  have comp := It_embedding_d.comp_l hZF0 diagram branch.subset
+    cone.toIt_embedding_d hmap hf hv
+  obtain_dep ⟨z, hxz, hzy⟩ := (comp.2 x y).mp hxy
+  have hjα : M.mem j α := branch.subset j hfront.2.1
+  obtain_dep ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF0 hjα
+  obtain_dep ⟨e, he⟩ := (en.domain j).mp hjα
+  obtain_dep ⟨_, row⟩ := en.row_countable_l
+    (kp_pair_l (ZF.modelsKP hZF0)) he hc mx.1
+  have stage := cone.elementary j v c X R hv hc mx
+  have hzX : M.mem z X := stage.1.1.input_mem_of_pairMember hzy
+  obtain_dep ⟨n, hn, hzn⟩ := row z hzX
+  exact ⟨e, n, hn, v, z, c, X, R, hv, hzy, he, hc, mx.1, hzn⟩
 
 /-! 把 owner 沿分支前端实际运输到更高节点。
 
@@ -160,52 +185,9 @@ theoremₛ It_cone_d.owner_code_front_l
   have hiα : M.mem i α := inside i hiB
   obtain_dep ⟨m, hm, hfront⟩ :=
     branch.external_front_code_l enum slot replete i hiα k
-  have hjB : M.mem (enum m) B := hfront.2.1
-  have hij : Rd_entry_d i (enum m) T :=
-    branch.forward_l diagram.order hiB hjB hfront.2.2
-  obtain_dep ⟨g, hmap⟩ := diagram.map_l hZF0 hij
-  obtain_dep ⟨v, hv⟩ := (cone.domain (enum m)).mp hjB
-  have comp := It_embedding_d.comp_l hZF0 diagram branch.subset
-    cone.toIt_embedding_d hmap hf hv
-  obtain_dep ⟨z, hxz, hzy⟩ := (comp.2 x y).mp hxy
-  have hjα : M.mem (enum m) α := enum_sub m
-  obtain_dep ⟨c', X', R', hc', mx'⟩ := diagram.model_l hZF0 hjα
-  obtain_dep ⟨e', he'⟩ := (en.domain (enum m)).mp hjα
-  obtain_dep ⟨_, row'⟩ := en.row_countable_l
-    (kp_pair_l (ZF.modelsKP hZF0)) he' hc' mx'.1
-  have stage' := cone.elementary (enum m) v c' X' R' hv hc' mx'
-  have hzX : M.mem z X' := stage'.1.1.input_mem_of_pairMember hzy
-  obtain_dep ⟨n, hn, hzn⟩ := row' z hzX
-  refine_pack ⟨m, i, e', n, hm, hfront, hiB, hn, ?_⟩
-  exact_pack ⟨v, z, c', X', R', hv, hzy, he', hc', mx'.1, hzn⟩
-
-/-! 固定一个 branch front 后的 owner transport 核心。
-
-该接口不负责选择 front，只消费已有 owner 图和 `It_front_d`，因此可以和
-`IterationBranchSchedule.chain_l` 组合，构造 eventual `decode/extend`。 -/
-theoremₛ It_cone_d.owner_code_transport_l
-    (hZF0) {ω α T Q G B d N W P Ec i j f x y}
-    (diagram en cone branch)
-    (hf : Rd_entry_d i f P) (hxy : Rd_entry_d x y f)
-    (hfront : It_front_d α B i j) :
-    ∃ e n, M.mem n ω ∧ It_owner_code_d P Ec Q y j e n := by
-  have hiB : M.mem i B := (cone.domain i).mpr ⟨f, hf⟩
-  have hij : Rd_entry_d i j T :=
-    branch.forward_l diagram.order hiB hfront.2.1 hfront.2.2
-  obtain_dep ⟨g, hmap⟩ := diagram.map_l hZF0 hij
-  obtain_dep ⟨v, hv⟩ := (cone.domain j).mp hfront.2.1
-  have comp := It_embedding_d.comp_l hZF0 diagram branch.subset
-    cone.toIt_embedding_d hmap hf hv
-  obtain_dep ⟨z, hxz, hzy⟩ := (comp.2 x y).mp hxy
-  have hjα : M.mem j α := branch.subset j hfront.2.1
-  obtain_dep ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF0 hjα
-  obtain_dep ⟨e, he⟩ := (en.domain j).mp hjα
-  obtain_dep ⟨_, row⟩ := en.row_countable_l
-    (kp_pair_l (ZF.modelsKP hZF0)) he hc mx.1
-  have stage := cone.elementary j v c X R hv hc mx
-  have hzX : M.mem z X := stage.1.1.input_mem_of_pairMember hzy
-  obtain_dep ⟨n, hn, hzn⟩ := row z hzX
-  exact ⟨e, n, hn, ⟨v, z, c, X, R, hv, hzy, he, hc, mx.1, hzn⟩⟩
+  have _ := enum_sub m
+  obtain_dep ⟨e', n, hn, code⟩ := cone.owner_code_transport_l hZF0 diagram en branch hf hxy hfront
+  exact ⟨m, i, e', n, hm, hfront, hiB, hn, code⟩
 
 /-! 将上一接口专门化到显式可数的阶段枚举。 -/
 theoremₛ It_cone_d.owner_code_front_countable_l
@@ -232,9 +214,7 @@ theoremₛ It_cone_d.owner_code_front_countable_l
     intro j hj k
     have h := replete j hj k
     exact ⟨h.1, congrArg Subtype.val h.2⟩
-  simpa only [enum] using
-    (cone.owner_code_front_l hZF0 diagram inside en transitive hA branch
-      enum enum_sub slot replete')
+  exact cone.owner_code_front_l hZF0 diagram inside en transitive hA branch enum enum_sub slot replete'
 
 /-! 阶段枚举已给定时，自动生成分支 slot 的 owner 前端出口。 -/
 theoremₛ It_cone_d.owner_code_front_auto_l
@@ -251,11 +231,9 @@ theoremₛ It_cone_d.owner_code_front_auto_l
       (count.pick ⟨j, branch.subset j hj⟩) (k + 1)
   have replete : ∀ j hj k, k < slot j hj k ∧
       count.enum (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l
-        (slot j hj k)).1 = ⟨j, branch.subset j hj⟩ := by
-    intro j hj k
-    simpa only [slot] using
-      (count.replete_l (c := ⟨j, branch.subset j hj⟩) k)
-  balance [It_cone_d.owner_code_front_countable_l]
+        (slot j hj k)).1 = ⟨j, branch.subset j hj⟩ := fun j hj k =>
+    count.replete_l (c := ⟨j, branch.subset j hj⟩) k
+  exact cone.owner_code_front_countable_l hZF0 diagram inside en transitive hA branch count slot replete
 
 /-! 三段运输的相容性。`direct` 是树上两步 map 的复合图，左右两段由
 同一个 cone 的 owner embedding 产生；`It_comp_d.assoc_l` 因而给出直接 map
@@ -266,7 +244,10 @@ theoremₛ It_cone_d.owner_transport_assoc_l
     (direct : It_comp_d f g h)
     (hf : It_map_d G i j f) (hg : It_map_d G j k g)
     (hu : Rd_entry_d i u P) (hv : Rd_entry_d j v P) (hw : Rd_entry_d k w P) :
-    It_comp_d h w u := by balance [It_comp_d.assoc_l, It_embedding_d.comp_l, cone.toIt_embedding_d]
+    It_comp_d h w u :=
+  It_comp_d.assoc_l direct
+    (It_embedding_d.comp_l hZF0 diagram inside cone.toIt_embedding_d hg hv hw)
+    (It_embedding_d.comp_l hZF0 diagram inside cone.toIt_embedding_d hf hu hv)
 
 /-! 允许在外部使用显式选择时，从内部 `Smap_d` 图读取 host 值。
 `value_l` 保留图成员性和目标成员性，后续 Bk system 可直接消费这个 section。 -/
@@ -305,8 +286,8 @@ theoremₛ Ja_enum_d.row_transport_l
       (∀ n y, Rd_entry_d n y g ↔ M.mem n ω ∧
         ∃ x, Rd_entry_d n x e ∧ Rd_entry_d x y f) ∧
       ∀ y, M.mem y A → ∃ n, M.mem n ω ∧ Rd_entry_d n y g := by
-  obtainₛ g, hg, graph := ⟪f ∘ e⟫ via (fn0_function_l (ZF.modelsKP hZF0) row), map
-  have fn : Fn0_d ω A g := by balance [fn0_of_function_l]
+  letₛ g := ⟪f ∘ e⟫ via (fn0_function_l (ZF.modelsKP hZF0) row), map with hg, graph
+  have fn : Fn0_d ω A g := fn0_of_function_l (ZF.modelsKP hZF0) hg
   have cover : ∀ y, M.mem y A → ∃ n, M.mem n ω ∧ Rd_entry_d n y g := by
     intro y hy
     obtain_dep ⟨x, hx, hxy⟩ := onto y hy

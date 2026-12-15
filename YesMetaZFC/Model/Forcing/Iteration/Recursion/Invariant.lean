@@ -161,11 +161,9 @@ theoremₛ row_recursive_good_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)
       have hi := (hT.1.2.2 i).mpr ⟨c, hic⟩
       obtain_dep ⟨Q, hQ, hc⟩ := hT.2 i hi c hic
       obtain_dep ⟨F, H, hg⟩ := (row_invariant_sat_l I hZF.1 φ ρ k ω e i).mp (ih i hi) Q (hT.restriction hi hQ)
-      obtain_dep ⟨D, V, hdv, _, hExt⟩ := row_op_extend_l hZF hω hRule hg hc
-      exact_pack ⟨Q, F, H, D, V, hQ, hg, hdv, hExt⟩
+      balance via [row_op_extend_l hZF hω hRule hg hc]
     have hpairs i c (hic : Entry_d M i c T) : ∃ D V, KPair_d M c D V := by
-      obtain_dep ⟨_, _, _, D, V, _, _, hc, _⟩ := step i c hic
-      exact ⟨D, V, hc⟩
+      balance via [step i c hic]
     obtain_dep ⟨F, H, hh, hF, hH⟩ := row_history_exists_l hZF hT.1 hpairs
     -- 双投影在每个前缀上与归纳所得系统相同，故可直接转移前缀链接。
     have stage i B R (hB : Entry_d M i B F) (hR : Entry_d M i R H) :

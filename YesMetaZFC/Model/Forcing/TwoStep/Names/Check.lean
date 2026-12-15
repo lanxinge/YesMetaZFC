@@ -31,8 +31,7 @@ theoremₛ curry_check_l (h : Two_step_d M B R z b A T W C S)
   case total =>
     intro y _
     obtain_dep ⟨t,ht,_,_⟩ := zf_check_l M hZF hc y
-    obtain_dep ⟨v,hv⟩ := curry_exists_l M hZF B C t
-    exact ⟨v,⟨t,ht,hv⟩⟩
+    balance via [curry_exists_l M hZF B C t]
   case unique =>
     intro y _ v w hv hw
     obtain_dep ⟨t,ht,hv⟩ := hv
@@ -53,8 +52,7 @@ theoremₛ curry_check_l (h : Two_step_d M B R z b A T W C S)
     constructor
     · rintro ⟨k,v,kv,eq,va⟩
       obtain_dep ⟨hk,kv⟩ := (graph k v).mp kv
-      obtain_dep ⟨t,kt,tv⟩ := kv
-      exact_pack ⟨k,t,v,hk,kt,tv,eq,va⟩
+      exact ⟨k, by balance via [kv]⟩
     · rintro ⟨k,t,v,hk,kt,tv,eq,va⟩
       exact ⟨k,v,(graph k v).mpr ⟨hk,⟨t,kt,tv⟩⟩,eq,va⟩
   refine ⟨G,⟨rel,?_⟩,(edges (j x) a).mpr ⟨x,t,v,hX.2.1,check,curry,rfl,va⟩⟩

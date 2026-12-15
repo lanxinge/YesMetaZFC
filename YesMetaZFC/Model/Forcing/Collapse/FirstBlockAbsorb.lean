@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Collapse.ProductRankAbsorption
 import YesMetaZFC.Model.Forcing.Collapse.ProductGroundComparison
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 原乘积实际首块的稠密吸收 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -35,18 +36,16 @@ theoremₛ Dmap_at_d.precompose_l {P U C S Q V f g a}
   let J := kp_pair_l (ZF.modelsKP z)
   have nz {p P : M.Domain} (hp : M.mem p P) : p ≠ P := fun eq =>
     KP.mem_irrefl_d (ZF.modelsKP z) P (eq ▸ hp)
-  obtainₛ h, fn, raw := ⟪p ∈ P ↦ q ∈ Q | ∃ x, Entry_d(p, x, f) ∧ Entry_d(x, q, g)⟫ using J
-  case total =>
+  letₛ (point) h := ⟪p ∈ P ↦ q ∈ Q | ∃ x, Entry_d(p, x, f) ∧ Entry_d(x, q, g)⟫ using J with fn, raw
+  case value =>
     intro p hp
-    obtain_dep ⟨x,px⟩ := first.total p hp (nz hp)
-    obtain_dep ⟨q,xq⟩ := last.total x (first.domain p x px).2.1 (first.domain p x px).2.2
-    exact ⟨q,⟨x,px,xq⟩⟩
-  case unique =>
-    intro p _ x y px py
-    obtain_dep ⟨a,pa,ax⟩ := px
-    obtain_dep ⟨b,pb,by'⟩ := py
-    exact last.functional a x y ax ((first.functional p a b pa pb).symm ▸ by')
-  case bound => exact fun p y _ h => h.elim fun x hx => (last.domain x y hx.2).2.2.1
+    obtain_dep ⟨x, px⟩ := first.total p hp (nz hp)
+    have hx := (first.domain p x px).2
+    obtain_dep ⟨q, xq⟩ := last.total x hx.1 hx.2
+    refine ⟨q, (last.domain x q xq).2.2.1, ⟨x, px, xq⟩, ?_⟩
+    intro y py
+    obtain_dep ⟨b, pb, by'⟩ := py
+    exact last.functional x q y xq ((first.functional p x b px pb).symm ▸ by')
   have graph p q : Entry_d M p q h ↔ ∃ x, Entry_d M p x f ∧ Entry_d M x q g :=
     (raw p q).trans ⟨fun h => h.2,fun ⟨x,px,xq⟩ =>
       ⟨(first.domain p x px).1.1,⟨x,px,xq⟩⟩⟩
@@ -55,15 +54,12 @@ theoremₛ Dmap_at_d.precompose_l {P U C S Q V f g a}
       fn.output_mem_of_pairMember pq,nz (fn.output_mem_of_pairMember pq)⟩) fn.1.2 ?_ ?_ ?_ ?_,graph⟩
   · intro p q x y px qy pq
     obtain_dep ⟨s,ps,sx⟩ := (graph p x).mp px
-    obtain_dep ⟨t,qt,ty⟩ := (graph q y).mp qy
-    balance [last.mono, first.mono]
+    balance [last.mono, first.mono] via [(graph q y).mp qy]
   · intro p q x y px qy xy
     obtain_dep ⟨s,ps,sx⟩ := (graph p x).mp px
-    obtain_dep ⟨t,qt,ty⟩ := (graph q y).mp qy
-    balance [first.compat, last.compat]
+    balance [first.compat, last.compat] via [(graph q y).mp qy]
   · intro p q pq
-    obtain_dep ⟨s,_,sq⟩ := (graph p q).mp pq
-    balance [last.range]
+    balance [last.range] via [(graph p q).mp pq]
   · intro q hq
     obtain_dep ⟨s,x,sx,xq⟩ := last.dense q hq
     obtain_dep ⟨p,t,pt,ts⟩ := first.dense s (last.domain s x sx).1 (last.domain s x sx).2.1
@@ -105,11 +101,12 @@ theoremₛ first_prefix_absorb_l {ω κ η o one Q R b A S P T}
   obtain_dep ⟨l,cl,lf,li⟩ := check_map_l OP Z gen hq
   have lg x := (gval_check_map_l OP Z gen hq l cl x (l x)).mpr rfl
   have eq x : j (k x) = l x := (jg x (k x) (kg x)).unique_l OP Z gen (lg x)
-  have fin : E.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP zE)) (j a) (j (k ω)) (j (k κ)) :=
+  let JE := kp_pair_l (ZF.modelsKP zE)
+  have fin : E.IsSetFunctionFromTo JE (j a) (j (k ω)) (j (k κ)) :=
     image_function_l j ji jf fn
-  have fin' : E.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP zE)) (j a) (l ω) (l κ) :=
+  have fin' : E.IsSetFunctionFromTo JE (j a) (l ω) (l κ) :=
     eq ω ▸ eq κ ▸ fin
-  have onto' : E.IsSetSurjectiveOnto (kp_pair_l (ZF.modelsKP zE)) (j a) (l ω) (l κ) := by
+  have onto' : E.IsSetSurjectiveOnto JE (j a) (l ω) (l κ) := by
     intro y hy
     obtain ⟨v,hv,rfl⟩ := (jf (k κ) y).mp ((eq κ).symm ▸ hy)
     obtain_dep ⟨u,hu,uv⟩ := onto v hv
@@ -123,26 +120,18 @@ theoremₛ first_prefix_absorb_l {ω κ η o one Q R b A S P T}
   let ρ : Env M 2 := ⟨Fin.cases s (fun _ => t),fun _ => t⟩
   have trueF : Formula.satisfies ξ φ := (Formula.satisfies_exists_iff ξ coll_surj_s.code.erase).mpr
     ⟨j a,(Formula.satisfies_conj_iff (ξ.push (j a)) fn_body_m onto_body_m).mpr
-      ⟨(Formula.satisfies_isFunctionFromTo_iff (kp_pair_l (ZF.modelsKP zE)) zE.1
-        (ξ.push (j a)) .newest (.bound 1) (.bound 2)).mpr fin',
-       (Formula.satisfies_isSurjectiveOnto_iff (kp_pair_l (ZF.modelsKP zE))
-        (ξ.push (j a)) .newest (.bound 1) (.bound 2)).mpr onto'⟩⟩
-  have vals : Env_val_d Z ρ ξ := by
-    intro x
-    cases x with
-    | bound i => exact Fin.cases (cl ω s cs) (fun _ => cl κ t ct) i
-    | free _ => exact cl κ t ct
-  obtain_dep ⟨d,hd,force⟩ := (forcing_truth_l OP Z gen φ coll_surj_s.code.closed ρ ξ vals).mpr trueF
+      ⟨(Formula.satisfies_isFunctionFromTo_iff JE zE.1 (ξ.push (j a)) .newest (.bound 1) (.bound 2)).mpr fin',
+       (Formula.satisfies_isSurjectiveOnto_iff JE (ξ.push (j a)) .newest (.bound 1) (.bound 2)).mpr onto'⟩⟩
+  obtain_dep ⟨d,hd,force⟩ :=
+    (forcing_closed_truth_l Z OP gen φ coll_surj_s.code.closed ρ ξ
+      (Fin.cases (cl ω s cs) (fun _ => cl κ t ct))).mpr trueF
   obtain_dep ⟨c,hc,cd,cq⟩ := gen.directed d q hd hq
   have cP := (gen.proper c hc).1
   have lower : Collapses_d P T P c ω κ := ⟨q,s,t,qP,cq,cs,ct,
-    (forces_regular_l OP Z φ ρ (by
-      have ns := check_name_l M (check_range_l M Z) qP cs
-      have nt := check_name_l M (check_range_l M Z) qP ct
-      intro x
-      cases x with
-      | bound i => exact Fin.cases ns (fun _ => nt) i
-      | free _ => exact nt)).1 d c (gen.proper d hd).1 ⟨cP,(gen.proper c hc).2,cd⟩ force⟩
+    (forces_closed_regular_l OP Z φ coll_surj_s.code.closed ρ
+      (Fin.cases (check_name_l M (check_range_l M Z) qP cs)
+        (fun _ => check_name_l M (check_range_l M Z) qP ct))).1
+      d c (gen.proper d hd).1 ⟨cP,(gen.proper c hc).2,cd⟩ force⟩
   have inf : M.IsInfiniteCardinal I ω κ :=
     ⟨card.1,ZF.exists_inclusionInjection Z I (card.1.1.transitive ω card.2)⟩
   have size := stage.bound_l Z hw h₁ inf (by
@@ -154,7 +143,6 @@ theoremₛ first_prefix_absorb_l {ω κ η o one Q R b A S P T}
   obtain_dep ⟨C,R₀,space,OC,order⟩ := fseq_collapse_order_l Z hw κ
   obtain_dep ⟨f,last,_,_⟩ := kripke_generic_l zC OP hw card psize space OC order gen hc lower
   obtain_dep ⟨d,_,_,first⟩ := stage.first_map_l Z hw empty succ fa row space OC order
-  obtain_dep ⟨Q',map,_⟩ := last.precompose_l Z first OP cP
-  exact ⟨c,Q',hc,map⟩
+  balance via [last.precompose_l Z first OP cP]
 
 end YesMetaZFC.Model.Forcing.Internal

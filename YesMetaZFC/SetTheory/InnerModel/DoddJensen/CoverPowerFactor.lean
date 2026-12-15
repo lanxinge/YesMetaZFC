@@ -41,18 +41,15 @@ theoremₛ Dj_rows_d.factor_l (ck : Dj_core_d k ω κ) (ce : Dj_core_d k ω E)
     exact ⟨(r.equal fx gy).trans (dj_eval_eq_l Z hw h move kd u pow ultra cut ck ce ef cf cg
       fa gh ka kb (fn fx fa) (fn gy gh)), (r.member fx gy).trans (dj_eval_mem_l Z hw h move kd u pow ultra cut
       ck ce ef cf cg fa gh ka kb (fn fx fa) (fn gy gh))⟩
-  obtainₛ p, fp, spec := ⟪x ∈ Y ↦ y ∈ F | Dj_evaluate_d(κ, j, q, x, y)⟫ using I
-  case total =>
+  obtainₛ (point) p, fp, spec := ⟪x ∈ Y ↦ y ∈ F | Dj_evaluate_d(κ, j, q, x, y)⟫ using I
+  case value =>
     intro x xy
     obtain_dep ⟨f, fx⟩ := r.onto x xy
     obtain_dep ⟨A, fa⟩ := h.value_l (gb f (r.values.bound_l fx).1)
     obtain_dep ⟨a, _, ka⟩ := (fn fx fa).2.1 κ kd
-    exact ⟨a, ⟨f, A, fx, fa, ka⟩⟩
-  case unique => exact fun x _ a b xa xb => (compare xa xb).1.mp rfl
-  case bound =>
-    intro x a _ xa
-    obtain_dep ⟨_, _, fx, fa, ka⟩ := xa
-    exact ((fn fx fa).bound_l ka).2
+    refine ⟨a, ((fn fx fa).bound_l ka).2, ⟨f, A, fx, fa, ka⟩, ?_⟩
+    intro b xb
+    exact (compare ⟨f, A, fx, fa, ka⟩ xb).1.mp rfl
   have val x a : Rd_entry_d x a p ↔ Dj_evaluate_d κ j q x a := by
     refine (spec x a).trans ⟨fun e => e.2, fun e => ⟨?_, e⟩⟩
     obtain_dep ⟨_, _, fx, _⟩ := e

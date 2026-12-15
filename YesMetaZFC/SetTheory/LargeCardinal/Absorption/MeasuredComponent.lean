@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.ValueApply
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawCoherence
 import YesMetaZFC.Model.SetTheory.Source.Field
 import YesMetaZFC.Model.SetTheory.ReducedPower.Copy
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 
 section _merged_0_MeasuredSeed
 /-! # 吸收边的种子与高层返回图 -/
@@ -11,6 +12,12 @@ universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+
+private set_predicate Nm_seed_pull_d / nm_seed_pull_m (B g s) in M :=
+  ⟪∃ x ∈ B, rd_entry0_sat_l(s, x, g)⟫
+
+private theoremₛ nm_seed_pull_delta_l {n} (B g s : Term n) : (nm_seed_pull_m B g s).IsDelta0 :=
+  .existsMem _ (rd_entry0_delta_l ..)
 
 /-- 在已经实现的传递吸收后继中，同一个支撑列判定它的原测度。
 比较恒等代表与集合常值代表即可，判定仍使用原行中的实际测度。 -/
@@ -62,20 +69,17 @@ theoremₛ It_ultra_d.seed_measure_l {ω κ K L X R F c d j N S}
     constructor
     · rintro ⟨B₀,hB₀,rel⟩
       refine ultra₁.upward B₀ Z₀ hB₀ ?_ (fun s hs => ((pull s).mp hs).1 |> (ds s).mpr) ?_
-      · let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
-        let ρ : Env M 2 := ⟨Fin.cases g (fun _ => B),fun _ => B⟩
+      · let φ : UnarySchema 2 := { code := closedₛ nm_seed_pull_m (.bound 1) (.bound 2) .newest }
+        let ρ : Env M 2 := ⟨Fin.cases B (fun _ => g),fun _ => B⟩
         obtain_dep ⟨Z₁,hZ₁,tr₀⟩ := sc_separate_source_l I Z source.omega source.transitive mx source.theory φ
-          (by simp only [φ,schema_read]; exact .existsMem _ (rd_entry0_delta_l ..)) ρ (Fin.cases hg (fun _ => hB)) (source.space_mem_l Z hm ds)
-        have tr s : M.mem s Z₁ ↔ M.mem s D₁ ∧ ∃ x, M.mem x B ∧ Rd_entry_d s x g :=
-          (tr₀ s).trans (and_congr_right fun _ => by
-            simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]; rfl)
-        have eq := Z.1.eq_of_same_members Z₀ Z₁ (fun s => (pull s).trans (by
-          refine ⟨?_,?_⟩
-          · rintro ⟨sd,x,hx,sx⟩
-            exact (tr s).mpr ⟨(ds s).mpr sd,x,hx,(gs s x).mpr ⟨(ds s).mpr sd,sx⟩⟩
-          · intro hs
-            obtain_dep ⟨sd,x,hx,sx⟩ := (tr s).mp hs
-            exact ⟨(ds s).mp sd,x,hx,((gs s x).mp sx).2⟩))
+          (deltaₛ nm_seed_pull_delta_l ..) ρ (Fin.cases hB (fun _ => hg)) (source.space_mem_l Z hm ds)
+        have tr s : M.mem s Z₁ ↔ M.mem s D₁ ∧ Nm_seed_pull_d B g s :=
+          (tr₀ s).trans (and_congr_right fun _ => readₛ nm_seed_pull_sat_l Z.1 ..)
+        have eq := Z.1.eq_of_same_members Z₀ Z₁ fun s => (pull s).trans
+          ⟨fun ⟨sd,x,hx,sx⟩ => (tr s).mpr ⟨(ds s).mpr sd,x,hx,(gs s x).mpr ⟨(ds s).mpr sd,sx⟩⟩,
+           fun hs => by
+             obtain_dep ⟨sd,x,hx,sx⟩ := (tr s).mp hs
+             exact ⟨(ds s).mp sd,x,hx,((gs s x).mp sx).2⟩⟩
         exact eq.symm ▸ hZ₁
       · intro s hs
         obtain_dep ⟨x,_,y,_,sx,sy,xy⟩ := rel s hs
@@ -111,7 +115,7 @@ theoremₛ It_ultra_d.seed_return_l
   intro n a D U hn ha hD hu
   have hj := ultra.elementary_l Z mx.1 mn.1
   have eq {B B'} (sub : M.MemberSubset B D) (BB : Rd_entry_d B B' j) :=
-    ultra.seed_measure_l hZFC source mx mn family coherent atoms normal hκ hL hn ha hD hu sub BB
+    fillₛ ultra.seed_measure_l via [hn, ha, hD, hu, sub, BB]
   have dx := source.space_mem_l Z hn hD
   obtain_dep ⟨D₀,_,dd⟩ := hj.1.1.2.2 D dx
   have aD := (eq (fun _ h => h) dd).mp (family.at_l Z.1 hu ha hD).base.top
@@ -155,13 +159,13 @@ theoremₛ ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T}
   have kp := ZF.modelsKP Z
   have dY := map.1.1.output_mem_of_pairMember dd
   have aY := yt D' dY a ha
-  have th := theory.map_l I Z hw mx.1 my.1 map
-  have cy := Sc_collection_d.map_l I Z hw collect mx.1 my.1 (smem_ext_l I mx.1 mx.2 xt Z.1)
-    (smem_ext_l I my.1 my.2 yt Z.1) map
-  have sx := collect.uniform_l I small
-  have sy := cy.uniform_l I ((map.small_l I Z hw mx.1 my.1 dd).mp small)
+  haveₛ th := theory.map_l .. Z hw mx.1 my.1 map
+        cy := Sc_collection_d.map_l .. Z hw collect mx.1 my.1 (smem_ext_l I mx.1 mx.2 xt Z.1)
+          (smem_ext_l I my.1 my.2 yt Z.1) map
+        sx := collect.uniform_l .. small
+        sy := cy.uniform_l .. ((map.small_l I Z hw mx.1 my.1 dd).mp small)
   obtain_dep ⟨Q,hQ,q⟩ := sc_source_field_l I Z hw yt my th dY
-  obtainₛ V, hv := ⟪B ∈ Q | a ∈ B⟫ via₀ kp
+  letₛ V := ⟪B ∈ Q | a ∈ B⟫ via₀ kp with hv
   have v : Rel_ultra_d D' Q V := by
     refine_pack ⟨q,⟨fun B h => q.bounds B ((hv B).mp h).1,(hv D').mpr ⟨q.top,ha⟩,?_⟩,
       fun B h => ((hv B).mp h).1,fun B E hB hE sub => (hv E).mpr ⟨hE,sub a ((hv B).mp hB).2⟩,
@@ -184,9 +188,8 @@ theoremₛ ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T}
     exact ⟨f,(hH f).mpr ⟨hf,ff.mono_target_l (yt B hB)⟩,fun s hs => (fs s x).mpr ⟨hs,rfl⟩⟩
   obtain_dep ⟨z,r,E,W,mod⟩ := rp_model_exists_l I Z v.base (fun f hf => ((hH f).mp hf).2)
     ((constant a aY).imp fun _ h => h.1) S
-  obtain_dep ⟨i,ei,ci⟩ := rs_constant_embedding_l Z hw yt my th sy dY hQ v hH mod
-  obtain_dep ⟨K,j,hK,ks,ej,lift⟩ := rs_copy_embedding_l Z hw xt yt mx my map theory sx sy dd field hQ ultra v
-    read family hH source mod
+  obtain_dep ⟨i,ei,ci⟩ := fillₛ rs_constant_embedding_l .. Z hw yt my th sy dY hQ v hH mod
+  obtain_dep ⟨K,j,hK,ks,ej,lift⟩ := fillₛ rs_copy_embedding_l .. Z hw xt yt mx my map theory sx sy dd field hQ ultra v read family hH source mod
   obtain_dep ⟨A,aY',as⟩ := (th.algebra_l I kp yt my).pair a a aY aY
   have aA : M.mem a A := (as a).mpr (.inl rfl)
   have aV := (hv A).mpr ⟨(hQ A).mpr ⟨aY',fun s hs => ((as s).mp hs).elim (fun h => h ▸ ha) (fun h => h ▸ ha)⟩,aA⟩

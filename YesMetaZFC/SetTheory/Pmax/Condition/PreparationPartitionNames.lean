@@ -64,19 +64,16 @@ theoremₛ co_partition_predense_rows_l {ω κ η S J F P}
     · obtain_dep ⟨B,V,bW,vp,vb,vd⟩ := part.2.2.2 D ⟨dκ,dn⟩ (fun x hx => ((hD x).mp hx).2)
       exact_pack ⟨B,V,(spec B).mpr (.inl bW),(ns_pos_iff_stationary_l ns V).mp vp,fun x hx => ((hD x).mp (vd x hx)).1,vb⟩
   obtainₛ U, pU := ⟪𝒫(P)⟫
-  obtainₛ A, af, ac := ⟪n ∈ ω ↦ A ∈ U | Co_part_row_d(n, F, C, A)⟫ using I
-  case total =>
+  obtainₛ (point) A, af, ac := ⟪n ∈ ω ↦ A ∈ U | Co_part_row_d(n, F, C, A)⟫ using I
+  case value =>
     intro n hn
     obtain_dep ⟨W,nW⟩ := seq.2.2.1 n hn
     obtain_dep ⟨A,hA⟩ := KP.exists_insert K W C
-    exact ⟨A,⟨W,nW,hA⟩⟩
-  case unique =>
-    intro n _ A B a b
-    obtain_dep ⟨W,nW,aW⟩ := a
+    refine ⟨A, (pU A).mpr fun B hB => (power B).mpr ((fields hn ⟨W,nW,hA⟩).2.1 B hB), ⟨W,nW,hA⟩, ?_⟩
+    intro B b
     obtain_dep ⟨V,nV,bV⟩ := b
     obtain rfl := seq.2.2.2.1 n W V nW nV
-    exact Z.1.eq_of_same_members A B (fun x => (aW x).trans (bV x).symm)
-  case bound => exact fun n A hn ha => (pU A).mpr fun B hB => (power B).mpr ((fields hn ha).2.1 B hB)
+    exact Z.1.eq_of_same_members A B (fun x => (hA x).trans (bV x).symm)
   have arow {n U} (e : Rd_entry_d n U A) := ((ac n U).mp e).2
   obtainₛ D, prod := ⟪η × P⟫ using I
   obtainₛ Q, pQ := ⟪𝒫(D)⟫

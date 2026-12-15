@@ -16,14 +16,13 @@ set_predicate Ev_cof_func_at_d / ev_cof_func_at_m (F i g) in M using I :=
 theoremₛ ev_cof_functions_l (h : M.Models ZF) {ω N e Seed F γ}
     (seq : M.IsRecursiveSequence I (Ev_cof_next_d I ω N e Seed) F γ) :
     ∃ v, M.IsSetFunctionFromTo I v γ N ∧ ∀ i g, M.PairMember I i g v ↔ Ev_cof_func_at_d I F i g := by
-  obtainₛ v, hv, read := ⟪i ∈ γ ↦ g ∈ N | Ev_cof_func_at_d(F, i, g)⟫ using I
-  case total => exact fun i hi => (ev_cof_at_l I seq hi).elim fun p ⟨B, g, row⟩ => ⟨g, ⟨p, B, row⟩⟩
-  case unique =>
-    intro i _ g f hg hf
-    obtain ⟨p, B, a⟩ := hg
-    obtain ⟨q, L, b⟩ := hf
-    exact (ev_cof_at_eq_l I seq.1.2.1 a b).2.2
-  case bound => exact fun i g _ hg => hg.elim fun _ ⟨_, row⟩ => (ev_cof_read_l I h seq row).func
+  obtainₛ (point) v, hv, read := ⟪i ∈ γ ↦ g ∈ N | Ev_cof_func_at_d(F, i, g)⟫ using I
+  case value =>
+    intro i hi
+    obtain_dep ⟨p, B, g, row⟩ := ev_cof_at_l I seq hi
+    refine ⟨g, (ev_cof_read_l I h seq row).func, ⟨p, B, row⟩, ?_⟩
+    rintro f ⟨q, L, b⟩
+    exact (ev_cof_at_eq_l I seq.1.2.1 row b).2.2
   exact ⟨v, hv, fun i g => (read i g).trans ⟨fun h => h.2, fun ⟨p, B, row⟩ =>
     ⟨ev_cof_index_l I seq.1.2.2 row, ⟨p, B, row⟩⟩⟩⟩
 

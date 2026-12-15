@@ -16,21 +16,16 @@ theoremₛ v_finite_function_of_mem_l {ω η Y n F} (hω : M.IsOmega ω)
     (hη : M.IsLimitOrdinal η) (hY : V_d Q η Y) (hnY : M.mem n Y) (hn : M.mem n ω)
     (hf : M.IsSetFunctionFromTo Q F n Y) :
     ∃ C, M.mem C Y ∧ M.IsSetFunctionFromTo Q F n C ∧ M.mem F Y := by
-  obtainₛ G, hg, graph := ⟪i ∈ n ↦ α ∈ η | ∃ x ∈ Y, Rd_entry_d(i, x, F) ∧ Rk_d(x, α)⟫ using Q
-  case total =>
+  obtainₛ (point) G, hg, graph := ⟪i ∈ n ↦ α ∈ η | ∃ x ∈ Y, Rd_entry_d(i, x, F) ∧ Rk_d(x, α)⟫ using Q
+  case value =>
     intro i hi
     obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
     obtain ⟨α, hα⟩ := rk_exists_l Q hZF x
-    exact ⟨α, ⟨x, hx, hix, hα⟩⟩
-  case unique =>
-    intro i _ α β ha hb
-    obtain_dep ⟨x, _, hix, ha⟩ := ha
-    obtain_dep ⟨y, _, hiy, hb⟩ := hb
-    exact rk_unique_l Q hZF.1 ha (hf.1.2 i y x hiy hix ▸ hb)
-  case bound =>
-    intro i α _ h
-    obtain_dep ⟨x, hx, _, hα⟩ := h
-    balance [Iff.mp, rk_mem_l]
+    refine ⟨α, ?_, ⟨x, hx, hix, hα⟩, ?_⟩
+    · balance [Iff.mp, rk_mem_l]
+    · intro β hb
+      obtain_dep ⟨y, _, hiy, hb⟩ := hb
+      exact rk_unique_l Q hZF.1 hα (hf.1.2 i y x hiy hix ▸ hb)
   obtainₛ S, range := ⟪ranₛ(G)⟫
   have gs : M.IsSetFunctionFromTo Q G n S := ⟨hg.1, hg.2.1,
     fun i hi => (hg.2.2 i hi).imp fun α ha => ⟨(range α).mpr ⟨i, ha.2⟩, ha.2⟩⟩

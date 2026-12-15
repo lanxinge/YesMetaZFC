@@ -77,11 +77,6 @@ theoremₛ il_local_rank_iff_l {ω c X R a Y S j} (hw)
       Il_local_rank_d (M := smdl_structure_l I (R := S) dst.2.1) := by
   obtain_dep ⟨x,hx⟩ := src.2.1
   obtain_dep ⟨y,hy,xy⟩ := map.1.1.2.2 x hx
-  let ρ : Env (smdl_structure_l I (R := R) src.2.1) 0 := ⟨Fin.elim0,fun _ => ⟨x,hx⟩⟩
-  let σ : Env (smdl_structure_l I (R := S) dst.2.1) 0 := ⟨Fin.elim0,fun _ => ⟨y,hy⟩⟩
-  have moved := smap_source_l I Z hw src dst map il_local_rank_m il_local_rank_m_freeClosed ρ σ
-    (fun i => Fin.elim0 i)
-  exact (il_local_rank_sat_l kp ρ).symm.trans (moved.trans
-    (il_local_rank_sat_l (map.native_models_l Z hw src dst kp) σ))
+  transferₛ via map reading il_local_rank_sat_l
 
 end YesMetaZFC.SetTheory.Pmax

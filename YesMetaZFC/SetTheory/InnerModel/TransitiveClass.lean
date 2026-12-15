@@ -31,8 +31,7 @@ theoremₛ comp_l {f} (g : Im_d (M := N) (N := P) f)
     apply (h.full (f a) y).trans
     constructor
     · rintro ⟨b, hb, rfl⟩
-      obtain_dep ⟨c, hc, rfl⟩ := (g.full a b).mp hb
-      exact ⟨c, hc, rfl⟩
+      balance via [g.full]
     · rintro ⟨b, hb, rfl⟩
       exact ⟨f b, g.mem_l.mpr hb, rfl⟩
   · intro a oa

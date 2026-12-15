@@ -43,7 +43,7 @@ theoremₛ td_arity_exists_l (hZF : M.Models ZF) {ω k}
   obtain_dep ⟨q,sq,hq⟩ := hw.1.2 d hd
   obtain_dep ⟨n,sn,hn⟩ := hw.1.2 q hq
   obtain_dep ⟨m,sm,hm⟩ := hw.1.2 n hn
-  exact_pack ⟨d,q,n,m,⟨add,sq,sn,sm⟩,hd,hq,hn,hm⟩
+  balance via []
 
 /-- 同一节点长度的两份实际元数证书逐项一致。 -/
 theoremₛ Td_arity_d.unique_l (hZF)

@@ -62,37 +62,101 @@ noncomputable def rank (row : Nat) : Nat :=
 @[simp] theoremₛ rank_formula (bound free input) : rank (nodeValue 4 [bound, free, input]) = input := by
   simp [rank]
 
-set_option maxHeartbeats 1000000 in
-theoremₛ descending : Descending rules rank := by
-  intro rule hRule values _ _ premise hPremise
-  simp only [rules, termRules, argumentRules, formulaRules, List.mem_append,
-    List.mem_cons, List.not_mem_nil, or_false] at hRule
+end YesMetaZFC.Automation.ObjectFormulaSyntax
+
+namespace YesMetaZFC.Automation.ObjectSyntaxReflection
+open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem Logic.FirstOrder.Nonlogical.BasicSetTheory
+open ObjectHorn ObjectTermSyntax ObjectFormulaSyntax
+set_option autoImplicit false
+universe u v
+
+inductive Row (α : Type u) where
+  | term (bound free input : α)
+  | arguments (bound free count input : α)
+  | formula (bound free input : α)
+
+noncomputable def Row.tag {α : Type u} : Row α → Nat
+  | .term .. => 0
+  | .arguments .. => 1
+  | .formula .. => 4
+noncomputable def Row.fields {α : Type u} : Row α → List α
+  | .term b f input | .formula b f input => [b, f, input]
+  | .arguments b f count input => [b, f, count, input]
+noncomputable def Row.input {α : Type u} : Row α → α
+  | .term _ _ input | .arguments _ _ _ input | .formula _ _ input => input
+noncomputable def Row.map {α : Type u} {β : Type v} (f : α → β) : Row α → Row β
+  | .term b c input => .term (f b) (f c) (f input)
+  | .arguments b c count input => .arguments (f b) (f c) (f count) (f input)
+  | .formula b c input => .formula (f b) (f c) (f input)
+
+@[simp] theoremₛ Row.map_tag {α : Type u} {β : Type v} (f : α → β) (row : Row α) :
+    (row.map f).tag = row.tag := by cases row <;> rfl
+@[simp] theoremₛ Row.map_fields .. (f row) :
+    (row.map f).fields = row.fields.map f := by cases row <;> rfl
+@[simp] theoremₛ Row.map_input .. (f row) :
+    (row.map f).input = f row.input := by cases row <;> rfl
+theoremₛ Row.input_mem .. (row) : row.input ∈ row.fields := by
+  cases row <;> simp [Row.input, Row.fields]
+
+noncomputable def Row.expr {n : Nat} (row : Row (Expr n)) : Expr n := .node (.literal row.tag) row.fields
+
+/-- 每个递归输入都出现在头输入最外层后继的内部，因此严格小于头输入。 -/
+noncomputable def Below {n : Nat} (child parent : Expr n) : Prop :=
+  ∃ index body, child = .var index ∧ parent = .succ body ∧ index ∈ body.variables
+
+noncomputable def Ranked (rule : Rule) : Prop :=
+  ∃ head : Row (Expr rule.arity), head.expr = rule.head ∧
+    ∀ premise ∈ rule.premises, ∃ child : Row (Expr rule.arity),
+      child.expr = premise ∧ Below child.input head.input
+
+theoremₛ ranked (rule : Rule) (hRule : rule ∈ ObjectFormulaSyntax.rules) : Ranked rule := by
+  simp only [ObjectFormulaSyntax.rules, termRules, argumentRules, formulaRules,
+    List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with (((rfl | rfl) | hRule) | rfl | rfl) |
     ((rfl | rfl) | hRule) | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals try obtain ⟨symbol, _, rfl⟩ := List.mem_map.mp hRule
-  all_goals dsimp only [variableRule, applicationRule, nilRule, consRule,
-    constantRule, relationRule, equalityRule, unaryRule, binaryRule] at values premise hPremise ⊢
-  -- 先按项的外形匹配原始配数界，避免失败分支展开配数算法。
-  all_goals first
-    | exact False.elim (List.not_mem_nil hPremise)
-    | have h := List.mem_cons.mp hPremise
-      rcases h with rfl | hTail
-  all_goals try exact False.elim (List.not_mem_nil hTail)
-  all_goals try obtain rfl := List.mem_singleton.mp hTail
-  -- 秩只读取输入码。保留符号的参数域，避免为每个符号生成匹配等式。
-  all_goals simp -iota [ObjectTermSyntax.node, rawNode, cons, Expr.node_eval,
-    List.map_cons, List.map_nil, Expr.eval, Bool.false_eq_true,
-    rank, ObjectCodeProjection.field, ObjectCodeProjection.tag, ObjectCodeProjection.payload,
-    ObjectCodeProjection.get, ObjectCodeProjection.head, ObjectCodeProjection.tail,
-    nodeValue, listValue, ProofCode.godel_unpair_value_pair]
-  all_goals first
-    | with_reducible exact (Nat.lt_trans (ObjectCodeProjection.tail_lt_cons _ _)
-        (Nat.lt_succ_of_le (ProofCode.right_le_godel_pair_value _ _)))
-    | with_reducible exact ObjectCodeProjection.head_lt_cons _ _
-    | with_reducible exact ObjectCodeProjection.tail_lt_cons _ _
-    | exact ObjectCodeProjection.node_field_lt _ [values 2] _ List.mem_cons_self
-    | exact ObjectCodeProjection.node_field_lt _ [values 2, values 3] _ List.mem_cons_self
-    | exact ObjectCodeProjection.node_field_lt _ [values 2, values 3] _ (List.mem_cons_of_mem _ List.mem_cons_self)
+  -- 规则的头及每个前提都必须确实是三种行之一。
+  all_goals
+    first
+    | refine ⟨.term _ _ _, rfl, ?_⟩
+    | refine ⟨.arguments _ _ _ _, rfl, ?_⟩
+    | refine ⟨.formula _ _ _, rfl, ?_⟩
+  all_goals
+    intro premise hp
+    first
+    | exact False.elim (List.not_mem_nil hp)
+    | rcases List.mem_cons.mp hp with rfl | hp
+  all_goals try exact False.elim (List.not_mem_nil hp)
+  all_goals try obtain rfl := List.mem_singleton.mp hp
+  all_goals
+    first
+    | refine ⟨.term _ _ _, rfl, ?_⟩
+    | refine ⟨.arguments _ _ _ _, rfl, ?_⟩
+    | refine ⟨.formula _ _ _, rfl, ?_⟩
+  all_goals
+    exact ⟨_, _, rfl, rfl, by
+      first | exact List.mem_cons_self | exact List.mem_cons_of_mem _ List.mem_cons_self⟩
+
+/-- 同一份行形状证据同时给出外部检查器和内部反射所需的下降。 -/
+theorem Row.rank_eval {n : Nat} (row : Row (Expr n)) (v : Fin n → Nat) :
+    ObjectFormulaSyntax.rank (row.expr.eval v) = row.input.eval v := by
+  cases row <;> simp [Row.expr, Row.tag, Row.fields, Row.input, Expr.eval]
+
+end YesMetaZFC.Automation.ObjectSyntaxReflection
+
+namespace YesMetaZFC.Automation.ObjectFormulaSyntax
+open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
+open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT QuineEncoding IntrinsicQuotation
+open ObjectHorn ObjectSyntaxReflection
+open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
+set_option autoImplicit false
+
+theoremₛ descending : Descending rules rank := by
+  intro rule hr v _ _ p hp
+  obtain ⟨parent, he, children⟩ := ranked rule hr
+  obtain ⟨child, rfl, i, body, hi, hb, hm⟩ := children p hp
+  rw [← he, Row.rank_eval, Row.rank_eval, hi, hb]
+  exact Nat.lt_succ_of_le (body.variable_le v hm)
 
 /-- 检查器覆盖所有自然数，包括不编码任何语法树的输入。 -/
 noncomputable def checked (bound free input : Nat) : Bool := ObjectHorn.check rules rank (nodeValue 4 [bound, free, input])
@@ -120,15 +184,15 @@ theoremₛ delta0 {bound free} (b f input) :
 theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
-    (bound free input) (h : checked bound free input = true) :
+    (bound free input : Nat) (h : checked bound free input = true) :
     Derives T [] (condition (numₘ(bound)) (numₘ(free)) (numₘ(input) : Code)) :=
-  ObjectHorn.transport rules (FirstOrder.Derives.eq_symm (node_evaluate C 4 [bound, free, input]))
-    (check_positive C S hPower hInfinity rules rank descending _ h)
+  ObjectHorn.node_positive C S hPower hInfinity 4 [bound, free, input]
+    (check_acceptance rules rank descending _ h)
 
 theoremₛ negative {T} (C) (A : ArithmeticSupport T)
     (bound free input) (h : checked bound free input = false) :
     Derives T [] (¬ₘ condition (numₘ(bound)) (numₘ(free)) (numₘ(input) : Code)) :=
-  ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm (node_evaluate C 4 [bound, free, input]))
-    (check_negative C A rules rank descending _ h)
+  ObjectHorn.node_negative C A 4 [bound, free, input]
+    (check_rejection rules rank descending _ h)
 
 end YesMetaZFC.Automation.ObjectFormulaSyntax

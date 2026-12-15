@@ -91,8 +91,7 @@ theoremₛ ds_path_run_l (hZF) .. (hω hT hH he hz hnext) :
     constructor
     · rintro ⟨p, hp, hpf⟩
       obtain_dep ⟨s, hs, hps⟩ := (hf p).mp hpf
-      obtain_dep ⟨n, hn⟩ := (hR s).mp hs
-      exact_pack ⟨n, s, hn, p, hp, hps⟩
+      balance via [(hR s).mp hs]
     · rintro ⟨n, s, hs, p, hp, hps⟩
       exact ⟨p, hp, sub hs p hps⟩
   have total i (hi : M.mem i ω) : ∃ x, M.mem x X ∧ M.PairMember I i x f := by
@@ -270,8 +269,7 @@ theoremₛ tree_edges_l (hZF) (ω T : M.Domain) : ∃ R, Edge_d I ω T R := by
 
 theoremₛ tree_step_not_empty_l {ω s e} (he : ∀ p, ¬ M.mem p e) : ¬ Step_d I ω s e := by
   rintro ⟨a, n, m, h⟩
-  obtain_dep ⟨p, _, hp⟩ := h.last_value
-  balance [he]
+  balance [he] via [h.last_value]
 
 theoremₛ tree_edges_unique_l (hE) {ω T R Q}
     (h : Edge_d I ω T R) (k : Edge_d I ω T Q) : R = Q := by
@@ -571,20 +569,17 @@ theoremₛ cons_cases_l (hZF : M.Models ZF) {ω X A z t} (hω : M.IsOmega ω)
   obtain_dep ⟨m, hm, hnm⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hn hne
   obtain_dep ⟨a, ha, hza⟩ := ht.2.2 z (Structure.IsOrdinal.empty_mem_of_nonempty
     (ZF.modelsKP hZF) ((hω.isOrdinal (ZF.modelsKP hZF)).mem hn) hne hz)
-  obtainₛ s, hs, he := ⟪i ∈ m ↦ x ∈ X | ∃ j, Formula.satisfies_isSuccessor_iff(j, i) ∧ ⟨j, x⟩[_] ∈ t⟫ using I
-  case total =>
+  obtainₛ (point) s, hs, he := ⟪i ∈ m ↦ x ∈ X | ∃ j, Formula.satisfies_isSuccessor_iff(j, i) ∧ ⟨j, x⟩[_] ∈ t⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨j, hj, _⟩ := hω.1.2 i (hω.transitive (ZF.modelsKP hZF) m hm i hi)
     have hjn : M.mem j n := (tree_successor_le_l hZF hω hm hi hj).elim
       (fun e => e.symm ▸ hnm.predecessor_mem) (fun h => (hnm j).mpr (Or.inl h))
     obtain_dep ⟨x, _, hx⟩ := ht.2.2 j hjn
-    exact ⟨x, ⟨j, hj, hx⟩⟩
-  case unique =>
-    intro i _ x y hx hy
-    obtain_dep ⟨j, hj, hx⟩ := hx
+    refine ⟨x, ht.output_mem_of_pairMember hx, ⟨j, hj, hx⟩, ?_⟩
+    intro y hy
     obtain_dep ⟨k, hk, hy⟩ := hy
     exact ht.1.2 j x y hx (Structure.SuccessorOf.eq hZF.1 hk hj ▸ hy)
-  case bound => exact fun i x _ hx => hx.elim fun _ h => ht.output_mem_of_pairMember h.2
   refine Or.inr ⟨a, s, ha, (hA s).mpr ⟨m, hm, hs⟩, ht.1.1, fun j x => ⟨?_, ?_⟩⟩
   · intro hx
     by_cases h0 : ∀ i, ¬ M.mem i j

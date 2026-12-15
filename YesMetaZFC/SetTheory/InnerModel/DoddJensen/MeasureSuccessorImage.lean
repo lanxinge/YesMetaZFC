@@ -23,14 +23,9 @@ theoremₛ Dj_raw_d.image_l {D X U R c G p C T} (h : Dj_raw_d D X U R c G p C T)
   let ts : Fin 9 → Term 9 := .bound
   have readSrc (r X R : M.Domain) (h : Smdl0_d r X R) : Smdl0_d (e r) (e X) (e R) := by
     let σ : Env M 3 := ⟨fun i => [r, X, R].get i, fun _ => X⟩
-    exact (smdl0_sat_l l.1 (image_env_l e σ) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e ei full (smdl0_delta_l (.bound 0) (.bound 1) (.bound 2)) σ).mp
-        ((smdl0_sat_l k.1 σ (.bound 0) (.bound 1) (.bound 2)).mpr h))
+    transferₛ from h via e
   have fn f : Fn0_d D X f ↔ Fn0_d (e D) (e X) (e f) := by
-    let σ : Env M 3 := ⟨fun i => [D, X, f].get i, fun _ => X⟩
-    exact (fn0_sat_l k.1 σ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((delta0_image_l e ei full (fn0_delta_l (.bound 0) (.bound 1) (.bound 2)) σ).trans
-        (fn0_sat_l l.1 (image_env_l e σ) (.bound 0) (.bound 1) (.bound 2)))
+    transferₛ via e using [k.1]
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)
   refine ⟨⟨e r, readSrc r X R model⟩, ?_, ?_, ?_⟩
   · intro x y
@@ -51,9 +46,7 @@ theoremₛ Dj_raw_d.image_l {D X U R c G p C T} (h : Dj_raw_d D X U R c G p C T)
     · rintro ⟨hf, ff⟩
       obtain_dep ⟨g, hg, rfl⟩ := (full X f).mp hf
       exact mem.mpr ((pool g).mpr ⟨hg, (fn g).mpr ff⟩)
-  · exact (rp_model0_sat_l l.1 (image_env_l e ρ) (ts 0) (ts 1) (ts 2) (ts 3) (ts 4) (ts 5) (ts 6) (ts 7) (ts 8)).mp
-      ((delta0_image_l e ei full (rp_model0_delta_l (ts 0) (ts 1) (ts 2) (ts 3) (ts 4) (ts 5) (ts 6) (ts 7) (ts 8)) ρ).mp
-        ((rp_model0_sat_l k.1 ρ (ts 0) (ts 1) (ts 2) (ts 3) (ts 4) (ts 5) (ts 6) (ts 7) (ts 8)).mpr raw))
+  · transferₛ from raw via e using [l.1] reading rp_model0_sat_l
 
 theoremₛ Dj_succ_fail_d.image_l {D X U} (h : Dj_succ_fail_d D X U) :
     Dj_succ_fail_d (e D) (e X) (e U) := by
@@ -64,11 +57,7 @@ theoremₛ Dj_succ_fail_d.image_l {D X U} (h : Dj_succ_fail_d D X U) :
 theoremₛ Dj_succ_d.image_l {D X U b Y V j} (h : Dj_succ_d D X U b Y V j) :
     Dj_succ_d (e D) (e X) (e U) (e b) (e Y) (e V) (e j) := by
   obtain_dep ⟨R, G, c, p, C, T, F, raw, iso, pred, fn, db, arrow⟩ := h
-  let ρ : Env M 4 := ⟨fun i => [C, T, Y, F].get i, fun _ => X⟩
-  have iso' : Wc_iso_d (e C) (e T) (e Y) (e F) :=
-    (wc_iso_sat_l l.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-      ((delta0_image_l e ei full (wc_iso_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3)) ρ).mp
-        ((wc_iso_sat_l k.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr iso))
+  have iso' : Wc_iso_d (e C) (e T) (e Y) (e F) := by transferₛ from iso via e
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)
   have entry (a b g : M.Domain) : Rd_entry_d a b g ↔ Rd_entry_d (e a) (e b) (e g) := by
     balance [image_entry_iff_l, KP.exists_pair, l.1]

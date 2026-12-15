@@ -30,8 +30,7 @@ include refines
 
 omit hω hV order in
 private theoremₛ ft_points_l (a : M.Domain) (ha : G a) : ∃ z, M.mem z a := by
-  obtain_dep ⟨_,_,_,_,stat⟩ := refines.valid a (generic.proper a ha).1
-  exact stat.2.2.1
+  balance via [refines.valid a (generic.proper a ha).1]
 
 theoremₛ ft_seed_extensional_l {X} {s} (seed : Ft_seed_d I X s)
     (transitive : M.TransitiveSet X) :
@@ -70,8 +69,7 @@ theoremₛ ft_seed_iso_copy_l .. {s} {B F}
   · intro x hx
     obtain_dep ⟨p, image⟩ := ft_image_total_l Z order generic x
     have hp := (exactSeed p).mpr ⟨x, hx, image⟩
-    obtain_dep ⟨q, hq, edge⟩ := iso.function.2.1 p hp
-    exact ⟨q, hq, p, image, edge⟩
+    balance via [iso.function.2.1 p hp]
   · intro q hq
     obtain_dep ⟨p, edge⟩ := iso.onto q hq
     obtain_dep ⟨x, hx, image⟩ := (exactSeed p).mp
@@ -125,11 +123,9 @@ theoremₛ ft_rank_copy_l (hδ : M.IsLimitOrdinal δ) {X}
     | intro x _ ih =>
       intro q copy
       refine Acc.intro q (fun v hv => ?_)
-      obtain_dep ⟨y, hyx, image⟩ := (pred x q copy v).mp hv
-      balance [ih]
+      balance [ih] via [(pred x q copy v).mp hv]
   refine_pack ⟨B, F, trans, total, onto, pred, transfer, fun accessible => ?_⟩
   refine Acc.intro B (fun q hq => ?_)
-  obtain_dep ⟨x, hx, copy⟩ := onto q hq
-  balance [transfer, accessible.inv]
+  balance [transfer, accessible.inv] via [onto q hq]
 
 end YesMetaZFC.SetTheory.Stationary

@@ -43,8 +43,7 @@ theoremₛ cs_regular_reflect_l (zN : N.Models ZF) (zF : F.Models ZF)
   have limit : N.IsLimitOrdinal δ := by
     refine ⟨image_ordinal_reflect_l j ji jf zF.1 limitF.1,?_,?_⟩
     · obtain_dep ⟨x,hx⟩ := limitF.2.1
-      obtain_dep ⟨a,ha,_⟩ := (jf δ x).mp hx
-      exact ⟨a,ha⟩
+      balance via [(jf δ x).mp hx]
     · intro x hx
       obtain_dep ⟨y,hy,hxy⟩ := limitF.2.2 (j x) (mem.mpr hx)
       obtain ⟨a,ha,rfl⟩ := (jf δ y).mp hy
@@ -216,8 +215,7 @@ theoremₛ cs_product_height_l (zF) {m W B R b δ c S : M.Domain}
   have qW := ZF.v_product_mem_l I Z rank lim dW dW prod
   have pr := image_product_l (hEN := zN.1) (hPN := KP.exists_pair (ZF.modelsKP zN)) k ki kf prod
   have sub : N.MemberSubset f (k Q) := fun p hp => by
-    obtain_dep ⟨a,b,ha,hb,pair⟩ := bounded p hp
-    exact (pr p).mpr ⟨a,ha,b,hb,pair⟩
+    balance via [bounded p hp, pr]
   obtain_dep ⟨_,_,_,result⟩ := cr_capture_bounded_value_l Z zF rank lim src native bW qW acc O gen k kg e ei ef l lf
     hH hits tr hT fixed zt sub
   exact result

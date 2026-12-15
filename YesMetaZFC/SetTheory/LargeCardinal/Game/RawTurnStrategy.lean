@@ -551,7 +551,7 @@ theoremₛ tg_control_iteration_start_l
       Tg_raw_critical_d.empty_l I empty⟩
   obtain_dep ⟨s,tuple,code⟩ := state.pack_l hZF
   exact_pack ⟨η,C,r,u,o,m,T,Q,J,q,A₀,F₀,J₀,D₀,t₀,k₀,f,Dₛ,hH,header,reset,empty,cut,state,
-    finite,space,domain,bij,codes,letters,restriction,s,tuple,code⟩
+    by balance via []⟩
 
 theoremₛ Tg_game_d.raw_iteration_start_l
     .. (hΩ certificate)
@@ -739,19 +739,15 @@ theoremₛ Tg_raw_iteration_choice_d.response_unique_l {ω c o X₀ R₀ γ₀ D
 theoremₛ Tg_raw_iteration_choice_d.strategy_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K a F}
     (h zero empty ha) (space : Fseq_space_d I ω A F) : ∃ σ, Fn0_d F A σ ∧
       ∀ s y, Rd_entry_d s y σ ↔ M.mem s F ∧ Tg_raw_iteration_response_d hZF ω X K r a s y := by
-  obtainₛ σ, fn, values := ⟪s ∈ F ↦ y ∈ A | Tg_raw_iteration_response_d(ω, X, K, r, a, s, y)⟫ using I
-  case total =>
+  obtainₛ (point) σ, fn, values := ⟪s ∈ F ↦ y ∈ A | Tg_raw_iteration_response_d(ω, X, K, r, a, s, y)⟫ using I
+  case value =>
     intro s hs
     obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
     obtain_dep ⟨y,hy⟩ := h.response_l hZF zero empty ha hn fs
-    exact ⟨y,hy⟩
-  case unique =>
-    intro s hs x y hx hy
-    obtain_dep ⟨_,_,fs⟩ := (space s).mp hs
-    exact h.response_unique_l hZF zero empty fs.1 hx hy
-  case bound =>
-    intro s y _ hy
-    balance [h.response_bound_l]
+    refine ⟨y, ?_, hy, ?_⟩
+    · balance [h.response_bound_l]
+    · intro y' hy'
+      exact h.response_unique_l hZF zero empty fs.1 hy hy'
   exact ⟨σ,by balance [fn0_of_function_l] ,values⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -872,8 +868,7 @@ theoremₛ Tg_raw_iteration_d.strategy_l
   obtain_dep ⟨r,X,D,K,code,choice⟩ := initial.choice_l hZFC root cut
   have index : Rt_coord_d (18 : Fin 66) r o := ⟨_,code,
     (Fin.addCases_left (m := 20) (n := 46) (motive := fun _ => M.Domain) (left := v) (right := u) 18).trans zero⟩
-  obtain_dep ⟨σ,sf,values,runs⟩ := choice.strategy_run_l hZ index empty ha space
-  exact_pack ⟨r,X,D,K,σ,choice,code,sf,values,runs⟩
+  balance via [choice.strategy_run_l hZ index empty ha space]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -903,8 +898,7 @@ theoremₛ Tg_raw_iteration_choice_d.turn_strategy_l
   intro a ha
   obtain_dep ⟨σ,total,_,runs⟩ := h.strategy_run_l hZF zero empty ha space
   refine ⟨σ,total,fun f input follows => ?_⟩
-  obtain_dep ⟨H,U,run,tree,played⟩ := runs f input follows
-  exact_pack ⟨a,H,U,ha,run,tree,played⟩
+  balance via [runs f input follows]
 
 variable (hZFC : M.Models ZFC)
 local_alias "hZ" => ZFC.models_zf_l hZFC
@@ -936,7 +930,6 @@ theoremₛ Tg_game_d.raw_strategy_l
   obtain_dep ⟨o,γ,V,Dₛ,C,A₀,F₀,J₀,D₀,t₀,r,Xs,Ds,K,empty,cut,finite,space,domain,bij,codes,choice,zero,_⟩ :=
     game.raw_recursion_l hZFC hΩ certificate numbers woodin win
   obtain_dep ⟨σ₀,strategy,runs⟩ := choice.turn_strategy_l hZ zero empty space
-  exact_pack ⟨o,γ,V,Dₛ,C,A₀,F₀,J₀,D₀,t₀,r,Xs,Ds,K,σ₀,
-    empty,cut,finite,space,domain,bij,codes,choice,zero,strategy,runs⟩
+  exact_pack ⟨o,γ,V,Dₛ,C,A₀,F₀,J₀,D₀,t₀,r,Xs,Ds,K,σ₀, by balance via []⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

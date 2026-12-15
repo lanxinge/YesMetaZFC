@@ -22,9 +22,8 @@ theoremₛ dc_uniformize_l (hZF : M.Models ZF) {ω X R} (hω : M.IsOmega ω)
     refine (hd s).trans ((and_congr (hW s) Iff.rfl).trans ⟨?_, ?_⟩)
     · rintro ⟨⟨i, hi, x, hx, hs⟩, j, y, hs', hjy⟩
       obtain ⟨rfl, rfl⟩ := I.injective hs hs'
-      exact_pack ⟨i, hi, x, hx, hs, hjy⟩
-    · rintro ⟨i, hi, x, hx, hs, hix⟩
-      exact ⟨⟨i, hi, x, hx, hs⟩, i, x, hs, hix⟩
+      balance via []
+    · balance via []
   let ψ : BinarySchema 0 := { code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj
     (kpair_m (.bound 5) (.bound 3) (.bound 2)) (.conj (kpair_m (.bound 4) (.bound 1) .newest)
       (Formula.isSuccessor (.bound 1) (.bound 3))))))) }
@@ -64,12 +63,8 @@ theoremₛ dc_uniformize_l (hZF : M.Models ZF) {ω X R} (hω : M.IsOmega ω)
     obtain_dep ⟨j, _, y, hy, hty, hjy⟩ := (hD t).mp (hG.output_mem_of_pairMember hit)
     obtain ⟨rfl, rfl⟩ := I.injective htx hty
     exact ⟨hy, hjy⟩
-  obtainₛ F, hf, spec := ⟪i ∈ ω ↦ x ∈ X | ∃ s, Rd_entry_d(i, s, G) ∧ KPair_d(s, i, x)⟫ using I
-  case total =>
-    intro i hi
-    obtain_dep ⟨s, _, his⟩ := hG.2.2 i hi
-    obtain ⟨x, hs⟩ := coords i hi s his
-    exact ⟨x, ⟨s, his, hs⟩⟩
+  obtainₛ (via [hG.2.2, coords]) F, hf, spec :=
+    ⟪i ∈ ω ↦ x ∈ X | ∃ s, Rd_entry_d(i, s, G) ∧ KPair_d(s, i, x)⟫ using I
   case unique =>
     intro i _ x y hx hy
     obtain_dep ⟨s, his, hs⟩ := hx

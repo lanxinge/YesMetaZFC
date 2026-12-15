@@ -30,8 +30,7 @@ theoremₛ cl_branch_transitive_cover_l {Ω} (lim : M.IsLimitOrdinal Ω)
     have members x : M.mem x X ↔ ∃ t A, Rd_entry_d t A F ∧ M.mem x A := by
       refine (read x).trans ⟨?_,?_⟩
       · rintro ⟨A,AR,xA⟩
-        obtain_dep ⟨t,tA⟩ := (range A).mp AR
-        exact ⟨t,A,tA,xA⟩
+        balance via [range]
       · rintro ⟨t,A,tA,xA⟩
         exact ⟨A,(range A).mpr ⟨t,tA⟩,xA⟩
     refine ⟨B,(law F B).mpr fun x => ?_⟩

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyAnchor
 import YesMetaZFC.Model.SetTheory.Relations.Collapse
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.SetTheory.CumulativeRelativeClosure
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 同一原后继的塌缩逆图给出完整共同层
 
@@ -28,13 +29,13 @@ theoremₛ ic_collapse_common_l
       Ic_common_d I X R N S L l W V W t := by
   obtain_dep ⟨l,_,hl⟩ := bij.2 L hLP
   obtain_dep ⟨V,_,hV⟩ := bij.2 W hWP
-  obtainₛ s, bs, inverse := ⟪invₛ(g)⟫ via bij
-  obtainₛ t, rest := ⟪s ↾ W⟫ using I
-  have graph x E : Rd_entry_d x E t ↔ M.mem x W ∧ Rd_entry_d E x g :=
-    (rest.2 x E).trans (and_congr Iff.rfl (inverse x E))
+  letₛ (point) t := ⟪x ∈ W ↦ E ∈ N | rd_entry0_sat_l(E, x, g)⟫ using I with ft0, graph
+  case value =>
+    intro x hx
+    obtain_dep ⟨E, hEN, hEx⟩ := bij.2 x (pt W hWP x hx)
+    exact ⟨E, hEN, hEx, fun E' hE' => bij.1.2 E E' x hEx hE'⟩
   have ft : M.IsSetInjectionFromTo I t W N :=
-    ⟨rest.isSetFunctionFromTo bs.1.1 (pt W hWP),
-      fun x y E hx hy => bs.1.2 x y E ((rest.2 x E).mp hx).2 ((rest.2 y E).mp hy).2⟩
+    ⟨ft0, fun x y E hx hy => bij.1.1.1.2 E x y ((graph x E).mp hx).2 ((graph y E).mp hy).2⟩
   have wt := left.transitive_l xt hWX
   have ords : M.MemberSubset L W := left.ordinal_subset_l hZF xt hWX
   have rel a b x y (ha : Rd_entry_d a x g) (hb : Rd_entry_d b y g) :
@@ -70,8 +71,8 @@ theoremₛ ic_collapse_common_l
         have hax := (rel Q E a x hQa hEx).mp hQE
         exact ⟨a,xt x hx a hax,(mx.2 a x).mpr ⟨xt x hx a hax,hx,hax⟩,
           (graph a Q).mpr ⟨sub a hax,hQa⟩⟩
-      · rintro ⟨a,_,hax,haQ⟩
-        balance [Iff.mpr, rel, ((graph a Q).mp haQ).2, ((mx.2 a x).mp hax).2.2]
+      · rintro ⟨a, _, hax, haQ⟩
+        exact (rel Q E a x ((graph a Q).mp haQ).2 hEx).mpr ((mx.2 a x).mp hax).2.2
   have pred x E (hxE : Rd_entry_d x E t) Q :
       Rd_entry_d Q E S ↔ ∃ y, Rd_entry_d y x R ∧ Rd_entry_d y Q t := by
     have hx := (graph x E).mp hxE
@@ -97,16 +98,16 @@ theoremₛ ic_collapse_common_l
       (fun x hx => ((my.2 x a).mp (sub x (yt b hb x hx) ((my.2 x b).mpr ⟨yt b hb x hx,hb,hx⟩))).2.2)⟩
   have rightRank := (rr_rank_mem_l I (ZF.modelsKP hZF) mp pt hLP hWP).mpr right
   have rawRank := (rr_rank_truth_l I).mpr (((rr_rank_truth_l I).mp rightRank).pull_l I hZF hw mn mp.1 map
-    (by simp -implicitDefEqProofs) (Fin.cases hV (fun _ => hl)))
+    (v_sigma_m_freeClosed _ _ rfl rfl) (Fin.cases hV (fun _ => hl)))
   let nx : Nonempty {x // M.mem x X} := ⟨⟨L,hLX⟩⟩
   have nativeLimit : Rr_truth_d I X R (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => L) := by
     refine ⟨fun _ => hLX,?_⟩
     exact (smem_formula_l I mx nx _
       (⟨fun _ => ⟨L,hLX⟩,fun _ => ⟨L,hLX⟩⟩ : Env (rt_model_l X nx) 1)).mp
         ((Formula.satisfies_isLimitOrdinal_iff ..).mpr ((rt_limit_l xt nx (ZF.modelsKP hZF) ⟨L,hLX⟩).mpr limit))
-  refine_pack ⟨l,V,t,hl,hV,graph,⟨by balance [Iff.mpr, rr_rank_mem_l, ZF.modelsKP] ,
-    rawRank,nativeLimit,?_,ft,?_,pred,by balance [closed] ,
-    (map.rr_closed_l I hZF hw mn mp.1 hV).mpr (closed mp pt hWP right),(rep L l hLX ords).mpr hl,exact'⟩⟩
+  refine_pack ⟨l, V, t, hl, hV, graph, ⟨(rr_rank_mem_l I (ZF.modelsKP hZF) mx xt hLX hWX).mpr left,
+    rawRank, nativeLimit, ?_, ft, ?_, pred, closed mx xt hWX left,
+    (map.rr_closed_l I hZF hw mn mp.1 hV).mpr (closed mp pt hWP right), (rep L l hLX ords).mpr hl, exact'⟩⟩
   · intro x
     exact ⟨fun hx => ⟨xt W hWX x hx,(mx.2 x W).mpr ⟨xt W hWX x hx,hWX,hx⟩⟩,
       fun ⟨_,hx⟩ => ((mx.2 x W).mp hx).2.2⟩

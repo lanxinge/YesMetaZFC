@@ -93,8 +93,7 @@ theoremₛ fe_quotient_exists_l (hE : E.Models ZF)
   refine_pack ⟨A,q,C,L,reps,quot.function,quot.range,?_,fun r s D F hr hs rd sf => kernel r s hr hs rd sf,?_⟩
   · intro z hz
     obtain_dep ⟨D,F,code⟩ := lrel.1 z hz
-    obtain_dep ⟨hD,hF⟩ := lrel.2 D F ⟨z,code,hz⟩
-    exact ⟨D,F,code,hD,hF⟩
+    balance via [lrel.2 D F ⟨z,code,hz⟩]
   · intro r s D F hr hs rd sf
     change Rd_entry_d D F L ↔ _
     rw [lread, and_iff_right (quot.function.bound_l rd).2, and_iff_right (quot.function.bound_l sf).2]

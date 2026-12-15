@@ -145,16 +145,14 @@ private theoremₛ fb_eval_l (ext : Extensional E) .. (C : Formula 1 n) (c : C.F
     · exact eval_congr_l (fb_eval_eq_l O kp sep g wf supp table avail (ts 0) (ts 1) v)
         (Formula.satisfies_extensionalEq_iff_eq ext ..).symm
     · simp only [fb_code_m,Formula.satisfies_atom_subset_iff]
-      apply fb_eval_all_l O kp sep g wf like supp avail
-        (fb_imp_m_freeClosed _ _ (fb_atom_mem_m_freeClosed _ _ rfl (by simpa using c 0))
-          (fb_atom_mem_m_freeClosed _ _ rfl (by simpa using c 1)))
+      have cw (i : Fin 2) := fb_atom_mem_m_freeClosed .newest (ts i).weaken rfl (by simpa using c i)
+      apply fb_eval_all_l O kp sep g wf like supp avail (fb_imp_m_freeClosed _ _ (cw 0) (cw 1))
       intro t x tx
-      exact fb_eval_imp_l O kp sep g (fb_atom_mem_m_freeClosed _ _ rfl (by simpa using c 0))
-        (fb_atom_mem_m_freeClosed _ _ rfl (by simpa using c 1))
-        (by simpa only [Definitional.Term.eval_newest,Definitional.Term.eval_weaken] using
-          fb_eval_mem_l O kp sep g wf supp table avail .newest (ts 0).weaken (fb_push_l avail v tx))
-        (by simpa only [Definitional.Term.eval_newest,Definitional.Term.eval_weaken] using
-          fb_eval_mem_l O kp sep g wf supp table avail .newest (ts 1).weaken (fb_push_l avail v tx))
+      have mem_side (i : Fin 2) : Eval_d M B R z U (W (fb_atom_mem_m .newest (ts i).weaken) (ρ.push t))
+          ((E).mem x ((ts i).eval η)) := by
+        simpa only [Definitional.Term.eval_newest,Definitional.Term.eval_weaken] using
+          fb_eval_mem_l O kp sep g wf supp table avail .newest (ts i).weaken (fb_push_l avail v tx)
+      exact fb_eval_imp_l O kp sep g (cw 0) (cw 1) (mem_side 0) (mem_side 1)
   case neg C ih =>
     simp only [fb_code_m,Formula.satisfies_neg_iff]
     balance [fb_eval_neg_l, (fb_code_closed_l C c), (ih c ρ η v)]

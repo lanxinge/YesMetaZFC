@@ -40,25 +40,20 @@ theoremₛ nm_uncurry_l {κ n m D E X H g} (hn : M.IsOrdinal n) (hm : M.Successo
       ((q.2 n b).mpr (Or.inr ⟨rfl,rfl⟩))⟩
     obtain_dep ⟨x,_,ix⟩ := fs.2.1 i hi
     exact ⟨x,ix,((q.2 i x).mp ((p.2 i x).mpr (Or.inl ix))).elim id (fun h => (nt hi h.1).elim)⟩
-  obtainₛ f, ff, table := ⟪t ∈ E ↦ x ∈ X |
+  obtainₛ (point) f, ff, table := ⟪t ∈ E ↦ x ∈ X |
     ∃ s a h, a ∈ κ ∧ Nm_append_d(n, s, a, t) ∧ Rd_entry_d(s, h, g) ∧ Rd_entry_d(a, x, h)⟫ using I
-  case total =>
+  case value =>
     intro t ht
     obtain_dep ⟨s,a,fs,ha,app⟩ := nm_append_split_l Z hm ((he t).mp ht)
     obtain_dep ⟨h,hh',sh⟩ := fg.2.2 s ((hd s).mpr fs)
     obtain_dep ⟨x,_,ax⟩ := ((hh h).mp hh').2.2 a ha
-    exact ⟨x,⟨s,a,h,ha,app,sh,ax⟩⟩
-  case unique =>
-    intro t _ x y hx hy
-    obtain_dep ⟨s,a,h,_,app,sh,ax⟩ := hx
-    obtain_dep ⟨u,b,k,_,app',uk,by₀⟩ := hy
-    obtain ⟨rfl,rfl⟩ := unique (fg.input_mem_of_pairMember sh) (fg.input_mem_of_pairMember uk) app app'
-    have e := fg.1.2 s h k sh uk
-    exact ((hh h).mp (fg.output_mem_of_pairMember sh)).1.2 a x y ax (e.symm ▸ by₀)
-  case bound =>
-    intro t x _ hx
-    obtain_dep ⟨_,_,h,_,_,sh,ax⟩ := hx
-    exact ((hh h).mp (fg.output_mem_of_pairMember sh)).output_mem_of_pairMember ax
+    refine ⟨x, ?_, ⟨s,a,h,ha,app,sh,ax⟩, ?_⟩
+    · exact ((hh h).mp (fg.output_mem_of_pairMember sh)).output_mem_of_pairMember ax
+    · intro y hy
+      obtain_dep ⟨u,b,k,_,app',uk,by₀⟩ := hy
+      obtain ⟨rfl,rfl⟩ := unique (fg.input_mem_of_pairMember sh) (fg.input_mem_of_pairMember uk) app app'
+      have e := fg.1.2 s h k sh uk
+      exact ((hh h).mp (fg.output_mem_of_pairMember sh)).1.2 a x y ax (e.symm ▸ by₀)
   refine ⟨f,fn0_of_function_l kp ff,fun s h => ?_⟩
   have read {h} (sh : Rd_entry_d s h g) : Nm_curry_value_d Z n κ X f s h := by
     have sd := fg.input_mem_of_pairMember sh
@@ -88,30 +83,24 @@ theoremₛ nm_curry_l {κ n m D E X H f} (hn hm hd) (he : ∀ s, M.mem s E ↔ F
   let kp := ZF.modelsKP Z
   have one s (hs : M.mem s D) : ∃ h, M.mem h H ∧ Nm_curry_value_d Z n κ X f s h := by
     have total a (ha : M.mem a κ) := nm_append_full_l Z hn hm ((hd s).mp hs) ha
-    obtainₛ h, fh, read := ⟪a ∈ κ ↦ x ∈ X | ∃ t, Nm_append_d(n, s, a, t) ∧ Rd_entry_d(t, x, f)⟫ using I
-    case total =>
+    obtainₛ (point) h, fh, read := ⟪a ∈ κ ↦ x ∈ X | ∃ t, Nm_append_d(n, s, a, t) ∧ Rd_entry_d(t, x, f)⟫ using I
+    case value =>
       intro a ha
       obtain_dep ⟨t,app,ft⟩ := total a ha
       obtain_dep ⟨x,_,tx⟩ := hf.2.1 t ((he t).mpr ft)
-      exact ⟨x,⟨t,app,tx⟩⟩
-    case unique =>
-      intro a ha x y hx hy
-      obtain_dep ⟨t,app,tx⟩ := hx
+      refine ⟨x, (hf.bound_l tx).2, ⟨t,app,tx⟩, ?_⟩
+      intro y hy
       obtain_dep ⟨u,app',uy⟩ := hy
       exact (fn0_function_l kp hf).1.2 t x y tx ((app.unique_l Z app') ▸ uy)
-    case bound =>
-      intro a x ha hx
-      obtain_dep ⟨t,_,tx⟩ := hx
-      exact (hf.bound_l tx).2
     exact ⟨h,(hh h).mpr fh,fn0_of_function_l kp fh,read⟩
-  obtainₛ g, fg, read := ⟪s ∈ D ↦ h ∈ H | Nm_curry_value_d(n, κ, X, f, s, h)⟫ using I
+  obtainₛ (via [hh, fn0_function_l kp]) g, fg, read :=
+    ⟪s ∈ D ↦ h ∈ H | Nm_curry_value_d(n, κ, X, f, s, h)⟫ using I
   case unique =>
     intro s hs h h' sh sh'
     obtain_dep ⟨fh,read⟩ := sh
     obtain_dep ⟨fh',read'⟩ := sh'
     exact (fn0_function_l kp fh).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l kp fh').1.1
       (fun a x => (read a x).trans (read' a x).symm)
-  case bound => exact fun s h _ sh => (hh h).mpr (fn0_function_l kp sh.1)
   exact ⟨g,fg,read⟩
 
 /-- 等号和成员关系在两个实际函数截面上的正规超幂比较，精确给出

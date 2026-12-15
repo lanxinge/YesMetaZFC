@@ -50,10 +50,7 @@ theoremₛ cl_history_canonical_cut_l
   have full := smem_full_l I src tr
   have mem (x y : L.Domain) := smem_member_l I src.1 src.2 x y
   have lim' := co_hartogs_omega_limit_l K hω hh
-  let ρ : Env L 1 := ⟨fun _ => k,fun _ => k⟩
-  have lim : M.IsLimitOrdinal l :=
-    (KP.limit0_sat_l K₀ (image_env_l e ρ) .newest).mp
-      ((smem_delta_image_l I src tr (KP.limit0_delta_l _) ρ).mp ((KP.limit0_sat_l K ρ .newest).mpr lim'))
+  have lim : M.IsLimitOrdinal l := by transferₛ from lim' via src
   have zE := tr l lE z (lim.1.empty_mem_of_nonempty K₀ lim.2.1 zero)
   have kw : M.mem l W := (hist.diagram.elementary z l j P.c P.D P.R b W V zj hist.first lb
     P.src.1 last.1).1.1.output_mem_of_pairMember κl
@@ -125,7 +122,7 @@ theoremₛ co_strength_canonical_dominance_l (CM : M.Models ZFC) {ω Ω z p q}
     cl_history_canonical_cut_l Z wf hw zero P root hist hα lb trW last zj κl Q.src Q.transitive Q.kpD
       Q.k.property ωE wQ jQ gQ own count (Co_zf_core_d.separates_l Q.circle.core) Q.circle.choice
       (eq ▸ Q.omega) (eq ▸ Q.height)
-  exact_pack ⟨W,J,β,π,g,wQ,trW,trace,height,cut,dom⟩
+  balance via []
 
 /-- 实际严格加强给出的规范函数在共同商中支配原末行的全部临界长序数函数。 -/
 theoremₛ co_strength_measure_dominance_l (CM) {ω Ω z p q X U}

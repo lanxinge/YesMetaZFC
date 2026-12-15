@@ -13,9 +13,24 @@ private noncomputable def prefix_subset_m : Formula 1 2 := Formula.subset (.boun
 
 private theoremₛ prefix_length_closed_l : prefix_length_m.FreeClosed := fn0_m_freeClosed _ _ _ rfl rfl rfl
 private theoremₛ prefix_digit_closed_l : prefix_digit_m.FreeClosed := it_prefix_digit_m_freeClosed _ _ _ rfl rfl rfl
-private theoremₛ prefix_subset_closed_l : prefix_subset_m.FreeClosed := by simp -implicitDefEqProofs [prefix_subset_m]
+private theoremₛ prefix_subset_closed_l : prefix_subset_m.FreeClosed :=
+  (Formula.subset_freeClosed_iff ..).mpr ⟨rfl, rfl⟩
 
 attribute [local simp] prefix_length_closed_l prefix_digit_closed_l prefix_subset_closed_l
+
+private theoremₛ vec2_eq_l (a b : M.Domain) :
+    Surface.sp_cons a (Surface.sp_cons b Fin.elim0) = (fun i : Fin 2 => [a,b].get i) := by
+  funext i
+  have vals : i.val = 0 ∨ i.val = 1 := by omega
+  have cases : i = 0 ∨ i = 1 := vals.imp Fin.ext Fin.ext
+  rcases cases with rfl | rfl <;> rfl
+
+private theoremₛ vec3_eq_l (a b c : M.Domain) :
+    Surface.sp_cons a (Surface.sp_cons b (Surface.sp_cons c Fin.elim0)) = (fun i : Fin 3 => [a,b,c].get i) := by
+  funext i
+  have vals : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 := by omega
+  have cases : i = 0 ∨ i = 1 ∨ i = 2 := vals.imp Fin.ext (Or.imp Fin.ext Fin.ext)
+  rcases cases with rfl | rfl | rfl <;> rfl
 
 private set_predicate Prefix_length_d / prefix_length_test_m (X R k A v) in M using I,
     (2 : Nat), prefix_length_m, prefix_length_closed_l :=
@@ -39,14 +54,12 @@ set_predicate It_prefix_check_d / it_prefix_check_m (ω o Q G B A S x n u) in M 
 
 theoremₛ it_prefix_check_iff_l (ω o Q G B A S x n u : M.Domain) :
     It_prefix_check_d Z ω o Q G B A S x n u ↔ It_prefix_test_d Z ω o Q G B A S x n u := by
-  have vec (a b c : M.Domain) : Surface.sp_cons a (Surface.sp_cons b (Surface.sp_cons c Fin.elim0)) =
-      (fun i : Fin 3 => [a,b,c].get i) := by
-    funext i
-    have vals : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 := by omega
-    have cases : i = 0 ∨ i = 1 ∨ i = 2 := vals.imp Fin.ext (Or.imp Fin.ext Fin.ext)
-    rcases cases with rfl | rfl | rfl <;> rfl
-  simp only [It_prefix_check_d, It_prefix_test_d, Prefix_length_d, Prefix_digit_d,
-    prefix_length_m, prefix_digit_m, vec]
+  repeat refine exists_congr fun _ => ?_
+  repeat refine and_congr Iff.rfl ?_
+  refine and_congr (iff_of_eq (congrArg (Rr_truth_d I _ _ prefix_length_m) (vec3_eq_l ..))) ?_
+  repeat refine forall_congr' fun _ => ?_
+  repeat refine imp_congr_right fun _ => ?_
+  exact iff_of_eq (congrArg (Rr_truth_d I _ _ prefix_digit_m) (vec3_eq_l ..))
 
 set_predicate It_prefix_edge_d / it_prefix_edge_m (Q G u v) in M using I,Z,Z.1 :=
   ⟪∃ i j a b f t c X R, kpair0_sat_l(u,i,a) ∧ kpair0_sat_l(v,j,b) ∧ i ∈ j ∧
@@ -54,12 +67,8 @@ set_predicate It_prefix_edge_d / it_prefix_edge_m (Q G u v) in M using I,Z,Z.1 :
     prefix_subset_test_sat_l(X,R,t,b)⟫
 
 theoremₛ it_prefix_edge_iff_l (Q G u v : M.Domain) : It_prefix_edge_d Z Q G u v ↔ It_prefix_link_d Z Q G u v := by
-  have vec (a b : M.Domain) : Surface.sp_cons a (Surface.sp_cons b Fin.elim0) =
-      (fun i : Fin 2 => [a,b].get i) := by
-    funext i
-    have vals : i.val = 0 ∨ i.val = 1 := by omega
-    have cases : i = 0 ∨ i = 1 := vals.imp Fin.ext Fin.ext
-    rcases cases with rfl | rfl <;> rfl
-  simp only [It_prefix_edge_d, It_prefix_link_d, Prefix_subset_d, prefix_subset_m, vec]
+  repeat refine exists_congr fun _ => ?_
+  repeat refine and_congr Iff.rfl ?_
+  exact iff_of_eq (congrArg (Rr_truth_d I _ _ prefix_subset_m) (vec2_eq_l ..))
 
 end YesMetaZFC.SetTheory.LargeCardinal

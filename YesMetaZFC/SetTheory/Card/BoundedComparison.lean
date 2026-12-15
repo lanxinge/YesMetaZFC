@@ -14,8 +14,7 @@ include hZF
 theoremₛ bounded_cardinal_l {κ X} (hκ : M.IsOrdinal κ) (bound : M.CardinalLessOrEqual I X κ) :
     ∃ μ F, M.IsCardinal I μ ∧ M.IsSetBijectionFromTo I F μ X := by
   obtain_dep ⟨δ,hδ,κδ⟩ := exists_cardinalAbove hZF I hκ
-  obtain_dep ⟨μ,F,_,hμ,bijection⟩ := small_enumeration_l I hZF hδ κδ bound
-  exact ⟨μ,F,hμ,bijection⟩
+  balance via [small_enumeration_l I hZF hδ κδ bound]
 
 theoremₛ bounded_compare_l {κ X Y} (hκ)
     (hx : M.CardinalLessOrEqual I X κ) (hy : M.CardinalLessOrEqual I Y κ) :
@@ -26,8 +25,7 @@ theoremₛ bounded_compare_l {κ X Y} (hκ)
       (sub : M.MemberSubset μ ν) : M.CardinalLessOrEqual I X Y := by
     obtain ⟨J,j⟩ := exists_inverseBijection hZF I fx
     obtainₛ K, k := ⟪μ ↪ ν⟫ using I via sub
-    obtain ⟨L,l⟩ := exists_compositionInjection hZF I j.1 k
-    balance [exists_compositionInjection, gy.1]
+    balance [exists_compositionInjection, gy.1] via [exists_compositionInjection hZF I j.1 k]
   rcases KP.ordinal_trichotomy_l (modelsKP hZF) hμ.1 hν.1 with same | μν | νμ
   · exact Or.inl (transport fx gy ((same ▸ fun _ h => h)))
   · exact Or.inl (transport fx gy (hν.1.transitive μ μν))

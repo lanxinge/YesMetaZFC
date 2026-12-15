@@ -52,15 +52,11 @@ theoremₛ td_letter_source_l .. (trans)
   have entry {n} (η : Env (rt_model_l X nx) n) (a b f : Term n) :
       Formula.satisfies η (rd_entry0_m a b f) ↔
         Rd_entry_d (a.eval η).val (b.eval η).val (f.eval η).val :=
-    (rt_model_delta_l trans nx (rd_entry0_delta_l ..) η).trans (by
-      simpa only [@eval_image_env_l (rt_model_l X nx) M Subtype.val] using
-        rd_entry0_sat_l hE (image_env_l Subtype.val η) a b f)
+    by transferₛ via trans
   have pair {n} (η : Env (rt_model_l X nx) n) (p a b : Term n) :
       Formula.satisfies η (kpair0_m p a b) ↔
         KPair_d M (p.eval η).val (a.eval η).val (b.eval η).val :=
-    (rt_model_delta_l trans nx (kpair0_delta_l ..) η).trans (by
-      simpa only [@eval_image_env_l (rt_model_l X nx) M Subtype.val] using
-        kpair0_sat_l hE (image_env_l Subtype.val η) p a b)
+    by transferₛ via trans
   cases side <;> simp only [schema_read, td_letter_m,Td_letter_d,Formula.satisfies_existsMem_iff,
     Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry,pair,
     Formula.satisfies_extensionalEq_iff_eq (rt_model_ext_l hE trans nx),
@@ -260,8 +256,7 @@ theoremₛ td_tree_of_l (I)
     obtain_dep ⟨n,hn,fn⟩ := (space q).mp (tree.1 q hq)
     refine ⟨n,hn,⟨fn.1,fn.2.1⟩,fun i p ip => ?_⟩
     obtain_dep ⟨x,hx,t,ht,hp⟩ := (triple p).mp (fn.output_mem_of_pairMember ip)
-    obtain_dep ⟨a,ha,b,hb,code⟩ := (pair t).mp ht
-    exact_pack ⟨x,a,b,t,hx,hp,code⟩
+    balance via [(pair t).mp ht]
   · intro q t n hq hn graph sub
     obtain_dep ⟨m,hm,fn⟩ := (space q).mp (tree.1 q hq)
     have bound i p (ip : M.PairMember I i p t) : M.mem p Y := by
@@ -372,9 +367,7 @@ theoremₛ td_pending_source_l {ν X} (rank : V_d I ν X)
   have trans := v_transitive_l I rank
   have pair {n} (η : Env (rt_model_l X nx) n) (a b c : Term n) :
       Formula.satisfies η (kpair0_m a b c) ↔ KPair_d M (a.eval η).val (b.eval η).val (c.eval η).val :=
-    (rt_model_delta_l trans nx (kpair0_delta_l ..) η).trans (by
-      simpa only [@eval_image_env_l (rt_model_l X nx) M Subtype.val] using
-        kpair0_sat_l hZF.1 (image_env_l Subtype.val η) a b c)
+    by transferₛ via trans using [hZF.1]
   simp only [schema_read, td_pending_m,Td_pending_d,Formula.satisfies_conj_iff,
     td_tree_source_l trans nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
       (fun a b ha sub => v_subset_mem_l I rank ha sub),

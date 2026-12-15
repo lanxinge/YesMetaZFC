@@ -236,7 +236,7 @@ theoremₛ Er_graph_d.mem_system_l
       · rintro ⟨hg,fg⟩
         exact (functions g).mpr ⟨fg,g,(rf_fun_mem_l I hZF.1 parent.transitive my hDY).mpr
           (sc_function_domain_l (parent.algebra_l (ZF.modelsKP hZF)) hg fg),decode hg⟩
-    exact_pack ⟨n,D,U,G,q,C,T,hn,fa,space,au,actual,quotient⟩
+    balance via []
   have arrows a b (ab : Rd_entry_d a b O) : ∀ B C,
       Er_arrow_d I ω L X R κ L z Y a b B C ↔ Ep_arrow_d ω κ L Y a b B C := by
     obtain_dep ⟨_,hb,q,m,n,hm,hn,fq,fb,factor⟩ := (graph.order_spec a b).mp ab

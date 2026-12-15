@@ -46,8 +46,7 @@ theoremₛ row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
     obtain_dep ⟨i, hi⟩ := (hJ α).mp hα
     exact ⟨i, hA'.input_mem_of_pairMember hi, hi⟩)
   have sub α (hα : M.mem α J) : M.mem α γ := by
-    obtain_dep ⟨i, hi⟩ := (hJ α).mp hα
-    exact hA'.output_mem_of_pairMember hi
+    balance [hA'.output_mem_of_pairMember] via [(hJ α).mp hα]
   have cofinal z (hz : M.mem z γ) : ∃ α, M.mem α J ∧ M.mem z α := by
     obtain_dep ⟨K, hK, hu⟩ := hc.isLimit.2.2
     obtain_dep ⟨α, hα, hzα⟩ := (hu z).mp hz
@@ -71,8 +70,7 @@ theoremₛ row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
     obtain_dep ⟨i, hi⟩ := (hJ α).mp hα
     obtain ⟨hiL, hiα⟩ := (ha.2 i α).mp hi
     obtain_dep ⟨x, _, hx⟩ := hQ.2.2 i ((hL i).mp hiL).1
-    obtain_dep ⟨_, _, _, _, _, _, p, τ, _, hxp, _⟩ := hv i x hx
-    exact ⟨p, ⟨i, x, τ, hiL, hiα, hx, hxp⟩⟩
+    balance via [hv i x hx]
   case unique =>
     intro α _ p q hp hq
     obtain_dep ⟨i, x, τ, _, hiα, hix, hxp⟩ := hp
@@ -98,8 +96,7 @@ theoremₛ row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
     exact ⟨B, he ▸ hB, hep ▸ hpm.1⟩
   · intro α β p q hp hq hαβ
     obtain_dep ⟨i, x, τ, _, hiα, hx, hxp⟩ := (edge α p).mp hp
-    obtain_dep ⟨k, y, σ, _, hkβ, hy, hyq⟩ := (edge β q).mp hq
-    balance [coh]
+    balance [coh] via [(edge β q).mp hq]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Tail

@@ -134,8 +134,7 @@ theoremₛ sc_index_image_l (hZF : M.Models ZF) {ω c X R μ e A B q} (hω hX) (
 theoremₛ sc_small_image_l (hZF) .. (hω hX hm theory hA hB hq) (small : Sc_small_d X A)
     (fn onto) : Sc_small_d X B := by
   obtain_dep ⟨μ, e, hμ, he, idx⟩ := small
-  obtain_dep ⟨f, hf, hi⟩ := sc_index_image_l hZF hω hX hm theory hA hB hq hμ he idx fn onto
-  exact ⟨μ, f, hμ, hf, hi⟩
+  balance via [sc_index_image_l hZF hω hX hm theory hA hB hq hμ he idx fn onto]
 
 /-- 小性的回拉只用源内单射，无须字母表本身是序数。 -/
 theoremₛ sc_small_pull_l (hZF) {ω c X R A B p} (hω hX hm theory hA hB) (hp : M.mem p X) (small : Sc_small_d X B)
@@ -435,12 +434,9 @@ theoremₛ sc_uniform_mem_l (h : Extensional M) {ω c X R D}
   have en := smem_ext_l I hm.1 hm.2 ht h
   have fn (A C B : N.Domain) : Fn0_d A C B ↔ Fn0_d A.val C.val B.val := by
     let ρ : Env N 3 := ⟨Fin.cases A (Fin.cases C (fun _ => B)), fun _ => B⟩
-    exact (fn0_sat_l en ρ .newest (.bound 1) (.bound 2)).symm.trans
-      ((smem_delta_image_l I hm ht (fn0_delta_l ..) ρ).trans (fn0_sat_l h ..))
+    transferₛ via hm
   have entry (x y B : N.Domain) : Rd_entry_d x y B ↔ Rd_entry_d x.val y.val B.val := by
-    let ρ : Env N 3 := ⟨Fin.cases x (Fin.cases y (fun _ => B)), fun _ => B⟩
-    exact (rd_entry0_sat_l en ρ .newest (.bound 1) (.bound 2)).symm.trans
-      ((smem_delta_image_l I hm ht (rd_entry0_delta_l ..) ρ).trans (rd_entry0_sat_l h ..))
+    transferₛ via hm
   constructor
   · intro u E F n r i j f A hE hF hr hi hj hij hf hA sub total
     obtain_dep ⟨B, C, fb, select⟩ := u hm.1.2.1 E F n r i j f A hE hF hr hi hj hij hf hA
@@ -467,8 +463,8 @@ theoremₛ sc_collection_mem_l (hKP : M.Models KP) {ω c X R}
   · intro h D hD ⟨μ, e, hμ, he, idx⟩
     let ρ : Env (smdl_structure_l I (R := R) hm.1.2.1) 3 :=
       ⟨Fin.cases ⟨μ, hμ⟩ (Fin.cases ⟨D, hD⟩ (fun _ => ⟨e, he⟩)), fun _ => ⟨D, hD⟩⟩
-    exact h hm.1.2.1 ⟨D, hD⟩ ⟨μ, hμ⟩ ⟨e, he⟩
-      ((smem_delta_image_l I hm ht (sc_index_delta_l ..) ρ).mpr ((sc_index_sat_l hKP ..).mpr idx))
+    apply h hm.1.2.1 ⟨D, hD⟩ ⟨μ, hμ⟩ ⟨e, he⟩
+    transferₛ from idx via hm
   · intro h nx D μ e idx
     let ρ : Env (smdl_structure_l I (R := R) nx) 3 := ⟨Fin.cases μ (Fin.cases D (fun _ => e)), fun _ => D⟩
     exact h D.val D.property ⟨μ.val, e.val, μ.property, e.property,

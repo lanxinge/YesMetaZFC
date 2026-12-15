@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Card.Cofinality.Composition
 import YesMetaZFC.SetTheory.Ord.OrderType
+import YesMetaZFC.Tactic.Witness.Let
 /-!
 # 共尾子集的序型
 本层把序数子集上的成员关系集合化为模型内部良序，并证明共尾子集的成员关系序型
@@ -22,45 +23,29 @@ theoremₛ exists_membershipWellOrderType_of_subsetOrdinal
         ℳ.IsSetCodedWellOrder 𝕀 relation carrier ∧
           ℳ.IsWellOrderType 𝕀
             relation carrier orderType := by
-  obtainₛ relation, hRelationOn, hRelation := ⟪x, y ∈ carrier | x ∈ y⟫ using 𝕀
-  have hOrder :
-      ℳ.IsSetCodedWellOrder 𝕀 relation carrier := by
-    refine ⟨⟨hRelationOn.1, ?_⟩, ?_⟩
-    · refine ⟨⟨?_, ?_⟩, ?_⟩
-      · intro value hValue hSelf
-        balance [hα.wellOrder.linear.irrefl, hCarrierSubset, ((hRelation value value).mp hSelf).2.2]
-      · intro left hLeft middle hMiddle right hRight
-          hLeftMiddle hMiddleRight
-        exact (hRelation left right).mpr
-          ⟨hLeft, hRight,
-            hα.wellOrder.linear.trans
-              left (hCarrierSubset left hLeft)
-              middle (hCarrierSubset middle hMiddle)
-              right (hCarrierSubset right hRight) ((hRelation left middle).mp hLeftMiddle).2.2 ((hRelation middle right).mp hMiddleRight).2.2⟩
-      · intro left hLeft right hRight
-        rcases hα.wellOrder.linear.compare
-            left (hCarrierSubset left hLeft)
-            right (hCarrierSubset right hRight) with
-          hSame | hLeftRight | hRightLeft
-        · exact Or.inl hSame
-        · exact Or.inr <| Or.inl <| (hRelation left right).mpr
-              ⟨hLeft, hRight, hLeftRight⟩
-        · exact Or.inr <| Or.inr <| (hRelation right left).mpr
-              ⟨hRight, hLeft, hRightLeft⟩
-    · intro subset hSubset hNonempty
-      rcases hα.wellOrder.least subset (fun value hValue =>
-            hCarrierSubset value (hSubset value hValue))
-          hNonempty with
-        ⟨least, hLeastSubset, hLeast⟩
-      refine ⟨least, hLeastSubset, ?_⟩
-      intro value hValue
-      rcases hLeast value hValue with hSame | hLeastValue
+  letₛ relation := ⟪x, y ∈ carrier | x ∈ y⟫ using 𝕀 with hRelationOn, hRelation
+  have hOrder : ℳ.IsSetCodedWellOrder 𝕀 relation carrier := by
+    refine ⟨⟨hRelationOn.1, ⟨⟨?_, ?_⟩, ?_⟩⟩, ?_⟩
+    · intro value hValue hSelf
+      balance [hα.wellOrder.linear.irrefl, hCarrierSubset, ((hRelation value value).mp hSelf).2.2]
+    · intro left hLeft middle hMiddle right hRight hLM hMR
+      exact (hRelation left right).mpr ⟨hLeft, hRight, hα.wellOrder.linear.trans
+        left (hCarrierSubset left hLeft) middle (hCarrierSubset middle hMiddle)
+        right (hCarrierSubset right hRight) ((hRelation left middle).mp hLM).2.2 ((hRelation middle right).mp hMR).2.2⟩
+    · intro left hLeft right hRight
+      rcases hα.wellOrder.linear.compare left (hCarrierSubset left hLeft) right (hCarrierSubset right hRight) with
+        hSame | hLR | hRL
       · exact Or.inl hSame
-      · exact Or.inr <| (hRelation least value).mpr
-          ⟨by balance [hSubset] ,
-            hSubset value hValue, hLeastValue⟩
-  rcases wellOrderType_existsUnique hZF 𝕀 hOrder with
-    ⟨orderType, hOrderType, _⟩
+      · exact Or.inr <| Or.inl <| (hRelation left right).mpr ⟨hLeft, hRight, hLR⟩
+      · exact Or.inr <| Or.inr <| (hRelation right left).mpr ⟨hRight, hLeft, hRL⟩
+    · intro subset hSubset hNonempty
+      obtain_dep ⟨least, hLeastSub, hLeast⟩ :=
+        hα.wellOrder.least subset (fun v hv => hCarrierSubset v (hSubset v hv)) hNonempty
+      refine ⟨least, hLeastSub, fun value hValue => ?_⟩
+      rcases hLeast value hValue with hSame | hLV
+      · exact Or.inl hSame
+      · exact Or.inr <| (hRelation least value).mpr ⟨by balance [hSubset], hSubset value hValue, hLV⟩
+  obtain_dep ⟨orderType, hOrderType, _⟩ := wellOrderType_existsUnique hZF 𝕀 hOrder
   exact ⟨relation, orderType, hRelation, hOrder, hOrderType⟩
 end ZF
 namespace Structure.IsCofinalSubset
@@ -78,86 +63,31 @@ theoremₛ orderType_hasCofinalSequence
       ℳ.IsSetCodedWellOrder 𝕀 relation set) (hOrderType :
       ℳ.IsWellOrderType 𝕀 relation set orderType) :
     ℳ.HasCofinalOrdinalSequence 𝕀 orderType α := by
-  have hOrderTypeOrdinal :=
-    hOrderType.isOrdinal hZF 𝕀 hOrder
-  rcases hOrderType with
-    ⟨collapse, hCollapse, hCollapseRange⟩
-  have hCollapseFunction :
-      ℳ.IsSetFunctionFromTo 𝕀
-        collapse set orderType := by
-    refine ⟨hCollapse.1, hCollapse.2.1, ?_⟩
-    intro input hInput
-    rcases (hCollapse.2.1 input).mp hInput with
-      ⟨output, hOutput⟩
-    exact ⟨output, (hCollapseRange output).mpr
-        ⟨input, hOutput⟩,
-      hOutput⟩
-  have hCollapseSurjective :
-      ℳ.IsSetSurjectiveOnto 𝕀
-        collapse set orderType := by
-    intro output hOutput
-    rcases (hCollapseRange output).mp hOutput with
-      ⟨input, hInputOutput⟩
-    exact ⟨input,
-      hCollapseFunction.input_mem_of_pairMember
-        hInputOutput,
-      hInputOutput⟩
-  have hCollapseBijection :
-      ℳ.IsSetBijectionFromTo 𝕀
-        collapse set orderType :=
-    ⟨⟨hCollapseFunction,
-      hCollapse.isSetInjective hZF 𝕀 hOrder⟩,
-      hCollapseSurjective⟩
-  obtainₛ sequence, hSequenceBijection, hSequencePairs := ⟪invₛ(collapse)⟫ via hCollapseBijection
-  have hSequenceFunction :=
-    hSequenceBijection.1.1
-  have hSequenceOfLength :
-      ℳ.IsSequenceOfLength 𝕀 sequence orderType :=
-    ⟨hOrderTypeOrdinal,
-      hSequenceFunction.1,
-      hSequenceFunction.2.1⟩
-  have hSequenceOrdinalValued :
-      ℳ.IsOrdinalValuedSequence 𝕀
-        sequence orderType := by
-    refine ⟨hSequenceOfLength, ?_⟩
-    intro index _ value hValue
-    exact hCofinal.1.1.mem <|
-      hCofinal.2.1 value <|
-        hSequenceFunction.output_mem_of_pairMember hValue
-  have hSequenceIncreasing :
-      ℳ.IsIncreasingOrdinalSequence 𝕀
-        sequence orderType := by
-    refine ⟨hSequenceOrdinalValued, ?_⟩
-    intro left hLeft right hRight hLeftRight
-      leftValue rightValue hLeftValue hRightValue
-    have hLeftCollapse := (hSequencePairs left leftValue).mp hLeftValue
-    have hRightCollapse := (hSequencePairs right rightValue).mp hRightValue
-    have hRelationValue :
-        ℳ.PairMember 𝕀 leftValue rightValue relation := (hCollapse.relation_iff_mem hZF 𝕀 hOrder
-        hLeftCollapse hRightCollapse).mpr hLeftRight
-    exact (hRelation leftValue rightValue).mp
-      hRelationValue |>.2.2
-  have hSequenceRange :
-      ℳ.IsRangeOf 𝕀 set sequence := by
-    intro value
-    constructor
-    · intro hValue
-      rcases hSequenceBijection.2 value hValue with
-        ⟨index, _, hIndexValue⟩
-      exact ⟨index, hIndexValue⟩
-    · rintro ⟨index, hIndexValue⟩
-      balance [hSequenceFunction.output_mem_of_pairMember]
-  have hSequenceLimit :
-      ℳ.IsOrdinalSequenceLimit 𝕀
-        α sequence orderType :=
-    ⟨hCofinal.1.1,
-      hSequenceOrdinalValued,
-      set, hSequenceRange, hCofinal.2.2⟩
+  have hOrderTypeOrdinal := hOrderType.isOrdinal hZF 𝕀 hOrder
+  obtain_dep ⟨collapse, hCollapse, hCollapseRange⟩ := hOrderType
+  have hCollapseFun : ℳ.IsSetFunctionFromTo 𝕀 collapse set orderType := by
+    refine ⟨hCollapse.1, hCollapse.2.1, fun x hx => ?_⟩
+    obtain_dep ⟨y, hy⟩ := (hCollapse.2.1 x).mp hx
+    exact ⟨y, (hCollapseRange y).mpr ⟨x, hy⟩, hy⟩
+  have hCollapseBij : ℳ.IsSetBijectionFromTo 𝕀 collapse set orderType :=
+    ⟨⟨hCollapseFun, hCollapse.isSetInjective hZF 𝕀 hOrder⟩, fun y hy => by
+      obtain_dep ⟨x, hx⟩ := (hCollapseRange y).mp hy
+      exact ⟨x, hCollapseFun.input_mem_of_pairMember hx, hx⟩⟩
+  obtain_dep ⟨sequence, hSequenceBij, hSequencePairs⟩ :=
+    ZF.exists_inverseBijectionWithPairs hZF 𝕀 hCollapseBij
+  have hSeqFun := hSequenceBij.1.1
+  have hSeqOrd : ℳ.IsOrdinalValuedSequence 𝕀 sequence orderType :=
+    ⟨⟨hOrderTypeOrdinal, hSeqFun.1, hSeqFun.2.1⟩,
+      fun _ _ v hv => hCofinal.1.1.mem <| hCofinal.2.1 v <| hSeqFun.output_mem_of_pairMember hv⟩
+  have hSeqRange : ℳ.IsRangeOf 𝕀 set sequence := fun v =>
+    ⟨fun hv => (hSequenceBij.2 v hv).imp fun _ hi => hi.2,
+     fun ⟨_, hi⟩ => hSeqFun.output_mem_of_pairMember hi⟩
   refine ⟨sequence, hCofinal.1,
-    hSequenceIncreasing, hSequenceLimit, ?_⟩
-  intro index _ value hValue
-  exact hCofinal.2.1 value <|
-    hSequenceFunction.output_mem_of_pairMember hValue
+    ⟨hSeqOrd, fun l _ r _ hlr lv rv hlv hrv =>
+      ((hRelation lv rv).mp ((hCollapse.relation_iff_mem hZF 𝕀 hOrder
+        ((hSequencePairs l lv).mp hlv) ((hSequencePairs r rv).mp hrv)).mpr hlr)).2.2⟩,
+    ⟨hCofinal.1.1, hSeqOrd, set, hSeqRange, hCofinal.2.2⟩,
+    fun _ _ v hv => hCofinal.2.1 v <| hSeqFun.output_mem_of_pairMember hv⟩
 /-- 引理 3.7(i)：共尾子集的成员关系序型至少为目标序数的共尾度。 -/
 theoremₛ cofinality_le_orderType
     .. (hZF)

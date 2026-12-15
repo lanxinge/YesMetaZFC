@@ -98,8 +98,7 @@ theoremₛ sc_relation_source_l {ω c X R D C} (hω : M.IsOmega ω)
       exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (hd.rename_l e)))) η
     (Fin.cases hC (Fin.cases hD hρ)) hPX
   refine ⟨Q, hQX, fun q hq => ?_, fun x y => ⟨?_, ?_⟩⟩
-  · obtain_dep ⟨x, _, y, _, h⟩ := (product q).mp ((spec q).mp hq).1
-    exact ⟨x, y, h⟩
+  · balance via [(product q).mp ((spec q).mp hq).1]
   · rintro ⟨q, code, hq⟩
     obtain_dep ⟨a, ha, b, hb, pair, h⟩ := (sat q).mp ((spec q).mp hq).2
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair code

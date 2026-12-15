@@ -88,8 +88,7 @@ theoremₛ exists_output (hℳ)
     have hCondition := identitySchema_correct hℳ env pair
     have hBound (h : ∃ input, membership ℳ input source ∧ PureKuratowski.Code ℳ pair input input) :
         membership ℳ pair product := by
-      obtain_dep ⟨input, hInput, hCode⟩ := h
-      exact (hProduct pair).mpr ⟨input, hInput, input, hInput, hCode⟩
+      balance via [h, hProduct]
     exact (hOutput pair).trans ⟨fun h => hCondition.mp h.2, fun h =>
       ⟨hBound h, hCondition.mpr h⟩⟩
   | restriction =>
@@ -140,8 +139,7 @@ theoremₛ restriction_project (hℳ output function source)
   have hSpec := (restriction_correct output function source).mp hGraph
   constructor
   · intro pair hPair
-    obtain_dep ⟨_, input, value, _, hCode⟩ := (hSpec pair).mp hPair
-    exact ⟨input, value, hCode⟩
+    balance via [hSpec]
   · intro input value
     constructor
     · rintro ⟨pair, hCode, hPair⟩

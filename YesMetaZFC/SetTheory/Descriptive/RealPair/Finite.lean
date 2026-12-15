@@ -30,8 +30,7 @@ theoremₛ npair_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) : ∃ J,
     (fun i _ p q h k => I.unique ((hp i p).mp h) ((hp i q).mp k))
     (fun i p hi h => (hW p).mpr ⟨i, hi, z, hz, (hp i p).mp h⟩)
     (fun i j p _ _ h k => (I.injective ((hp i p).mp h) ((hp j p).mp k)).1)
-  obtain_dep ⟨J, hJ⟩ := ZF.equinumerous_of_cardinalLessOrEqual hZF I hc ⟨F, hF⟩
-  exact ⟨J, W, hW, hJ⟩
+  balance via [ZF.equinumerous_of_cardinalLessOrEqual hZF I hc ⟨F, hF⟩]
 
 set_predicate Np_d / np_m (J a b v) in M using I :=
   ⟪∃ p, OrderedPairConvention.Interpretation.satisfies_code_iff(p, a, b) ∧
@@ -41,8 +40,7 @@ theoremₛ np_total_l {ω J a b} (hJ : Npair_d I ω J) (ha : M.mem a ω) (hb : M
     ∃ v, M.mem v ω ∧ Np_d I J a b v := by
   obtain_dep ⟨W, hW, hJ⟩ := hJ
   obtain_dep ⟨p, hp⟩ := I.total a b
-  obtain_dep ⟨v, hv, hpv⟩ := hJ.1.1.2.2 p ((hW p).mpr ⟨a, ha, b, hb, hp⟩)
-  exact ⟨v, hv, p, hp, hpv⟩
+  balance via [hJ.1.1.2.2 p ((hW p).mpr ⟨a, ha, b, hb, hp⟩)]
 
 theoremₛ np_unique_l {ω J a b v w} (hJ)
     (h : Np_d I J a b v) (k : Np_d I J a b w) : v = w := by
@@ -69,8 +67,7 @@ theoremₛ np_surj_l {ω J v} (hJ) (hv : M.mem v ω) :
     ∃ a b, M.mem a ω ∧ M.mem b ω ∧ Np_d I J a b v := by
   obtain_dep ⟨W, hW, hJ⟩ := hJ
   obtain_dep ⟨p, hpW, hpv⟩ := hJ.2 v hv
-  obtain_dep ⟨a, ha, b, hb, hp⟩ := (hW p).mp hpW
-  exact_pack ⟨a, b, ha, hb, p, hp, hpv⟩
+  balance via [(hW p).mp hpW]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -95,19 +92,15 @@ theoremₛ rp_unique_l (hE : Extensional M) {J x y t u} (h : Rp_d I J x y t) (k 
 theoremₛ rp_exists_l (hZF : M.Models ZF) {ω J D x y} (hJ : Npair_d I ω J)
     (hx : M.IsSetFunctionFromTo I x D ω) (hy : M.IsSetFunctionFromTo I y D ω) :
     ∃ t, M.IsSetFunctionFromTo I t D ω ∧ Rp_d I J x y t := by
-  obtainₛ t, ht, he := ⟪i ∈ D ↦ v ∈ ω | ∃ a b, ⟨i, a⟩[_] ∈ x ∧ ⟨i, b⟩[_] ∈ y ∧ Np_d(J, a, b, v)⟫ using I
-  case total =>
+  obtainₛ (point) t, ht, he := ⟪i ∈ D ↦ v ∈ ω | ∃ a b, ⟨i, a⟩[_] ∈ x ∧ ⟨i, b⟩[_] ∈ y ∧ Np_d(J, a, b, v)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨a, ha, hia⟩ := hx.2.2 i hi
     obtain_dep ⟨b, hb, hib⟩ := hy.2.2 i hi
-    obtain_dep ⟨v, _, hv⟩ := np_total_l I hJ ha hb
-    exact ⟨v, ⟨a, b, hia, hib, hv⟩⟩
-  case unique =>
-    intro i _ v w hv hw
-    obtain_dep ⟨a, b, hia, hib, hv⟩ := hv
-    obtain_dep ⟨c, d, hic, hid, hw⟩ := hw
-    exact np_unique_l I hJ hv (hx.1.2 i c a hic hia ▸ hy.1.2 i d b hid hib ▸ hw)
-  case bound => exact fun i v _ hv => hv.elim fun _ h => h.elim fun _ h => (np_type_l I hJ h.2.2).2.2
+    obtain_dep ⟨v, hv, pair⟩ := np_total_l I hJ ha hb
+    refine ⟨v, hv, ⟨a, b, hia, hib, pair⟩, ?_⟩
+    rintro w ⟨c, d, hic, hid, hw⟩
+    exact np_unique_l I hJ pair (hx.1.2 i c a hic hia ▸ hy.1.2 i d b hid hib ▸ hw)
   refine ⟨t, ht, ht.1.1, fun i v => (he i v).trans ?_⟩
   exact ⟨And.right, fun h => ⟨h.elim fun _ h => h.elim fun _ h => hx.input_mem_of_pairMember h.1, h⟩⟩
 
@@ -236,31 +229,23 @@ theoremₛ rp_graph_l (hZF) {ω B J} (hB : Baire_d I ω B) (hJ) :
   have hp p t : φ.denote ρ p t ↔ ∃ x y, I.Codes p x y ∧ Rp_d I J x y t := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, rp_sat_l I]; rfl
-  obtainₛ F, hF, he := ⟪p ∈ P ↦ t ∈ B | hp(p, t)⟫ using I
-  case total =>
+  obtainₛ (point) F, hF, he := ⟪p ∈ P ↦ t ∈ B | hp(p, t)⟫ using I
+  case value =>
     intro p hpP
     obtain_dep ⟨x, hx, y, hy, hc⟩ := (hP p).mp hpP
     obtain_dep ⟨t, _, ht⟩ := rp_exists_l I hZF hJ ((hB.2 x).mp hx) ((hB.2 y).mp hy)
-    exact ⟨t, ⟨x, y, hc, ht⟩⟩
-  case unique =>
-    intro p _ t u ht hu
-    obtain_dep ⟨x, y, hc, ht⟩ := ht
+    refine ⟨t, (hB.2 t).mpr (rp_type_l I hZF hJ ((hB.2 x).mp hx) ((hB.2 y).mp hy) ht), ⟨x, y, hc, ht⟩, ?_⟩
+    intro u hu
     obtain_dep ⟨x', y', hc', hu⟩ := hu
     obtain ⟨rfl, rfl⟩ := I.injective hc hc'
     balance [rp_unique_l, hZF.1]
-  case bound =>
-    intro p t hpP ht
-    obtain_dep ⟨x, hx, y, hy, hc⟩ := (hP p).mp hpP
-    obtain_dep ⟨x', y', hc', ht⟩ := ht
-    obtain ⟨rfl, rfl⟩ := I.injective hc hc'
-    exact (hB.2 t).mpr (rp_type_l I hZF hJ ((hB.2 x).mp hx) ((hB.2 y).mp hy) ht)
   have eqn p t : M.PairMember I p t F ↔ ∃ x y, M.mem x B ∧ M.mem y B ∧ I.Codes p x y ∧ Rp_d I J x y t := by
     rw [he]
     constructor
     · rintro ⟨hpP, x, y, hc, ht⟩
       obtain_dep ⟨x', hx, y', hy, hc'⟩ := (hP p).mp hpP
       obtain ⟨rfl, rfl⟩ := I.injective hc hc'
-      exact_pack ⟨x, y, hx, hy, hc, ht⟩
+      balance via []
     · rintro ⟨x, y, hx, hy, hc, ht⟩
       exact ⟨(hP p).mpr ⟨x, hx, y, hy, hc⟩, x, y, hc, ht⟩
   refine ⟨P, F, hP, ⟨⟨hF, ?_⟩, ?_⟩, eqn⟩
@@ -300,8 +285,7 @@ theoremₛ rp_open_l (hZF) {ω B A J U} (hB)
     obtain_dep ⟨r, hrf, hst⟩ := rp_exists_l I hZF hJ hs ht
     refine ⟨r, (hA r).mpr ⟨n, hn, hrf⟩, (rp_subset_l I hJ hs ht hst hr).mpr ⟨hsx, hty⟩, fun w hw hrw => ?_⟩
     obtain_dep ⟨u, v, huf, hvf, hp⟩ := rp_decode_l I hZF hJ ((hB.2 w).mp hw)
-    obtain_dep ⟨hsu, htv⟩ := (rp_subset_l I hJ hs ht hst hp).mp hrw
-    balance [hu, Iff.mpr, hB.2]
+    balance [hu, Iff.mpr, hB.2] via [(rp_subset_l I hJ hs ht hst hp).mp hrw]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -335,7 +319,7 @@ theoremₛ fp_type_l (hZF : M.Models ZF) {ω A J r s t} (hA : Fseq_space_d I ω 
 theoremₛ fp_decode_l (hZF) {ω A J r} (hA hJ) (hr : M.mem r A) : ∃ s t, Fp_d I ω J r s t := by
   obtain_dep ⟨n, hn, hr⟩ := (hA r).mp hr
   obtain_dep ⟨s, t, hs, ht, hp⟩ := rp_decode_l I hZF hJ hr
-  exact_pack ⟨s, t, n, hn, hs, ht, hp⟩
+  balance via []
 
 theoremₛ fp_at_l (hZF) {ω J r s t D} (hJ h) (hr : M.IsSetFunctionFromTo I r D ω) :
     M.IsSetFunctionFromTo I s D ω ∧ M.IsSetFunctionFromTo I t D ω ∧ Rp_d I J s t r := by
@@ -346,8 +330,7 @@ theoremₛ fp_at_l (hZF) {ω J r s t D} (hJ h) (hr : M.IsSetFunctionFromTo I r D
 theoremₛ fp_sub_l {ω J r s t q u v} (hJ h) (k : Fp_d I ω J q u v) :
     M.MemberSubset r q ↔ M.MemberSubset s u ∧ M.MemberSubset t v := by
   obtain_dep ⟨_, _, hs, ht, hp⟩ := h
-  obtain_dep ⟨_, _, _, _, hq⟩ := k
-  balance [rp_subset_l]
+  balance [rp_subset_l] via [k]
 
 theoremₛ fp_step_l (hZF) {ω J r s t q u v} (hω : M.IsOmega ω) (hJ h) (k : Fp_d I ω J q u v) :
     Step_d I ω r q ↔ Step_d I ω s u ∧ Step_d I ω t v := by

@@ -1,7 +1,6 @@
 import YesMetaZFC.Logic.Arithmetic.ISigma1.Order
 import YesMetaZFC.Model.Arithmetic.RCA0.InternalOrder
 import YesMetaZFC.Model.Arithmetic.Z2.SetDomain
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 任意 IΣ₁ 数域的单元素集域扩张
 

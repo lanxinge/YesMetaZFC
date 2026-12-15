@@ -36,8 +36,7 @@ theoremₛ fp_trace_rank_l {ω ν X f} (hω hV hων) (hf : M.IsSetFunctionFromT
 theoremₛ fp_finite_rank_l {ω ν X f n} (hω hV hων hf) (hn : M.mem n ω) :
     ∃ p, M.mem p X ∧ Fs_code_d J ω X f n p := by
   obtain_dep ⟨H, hH, _⟩ := fp_trace_rank_l I hZF hω hV hων hf
-  obtain_dep ⟨p, hp, hnp⟩ := hH.1.2.2 n hn
-  exact ⟨p, hp, H, hH, hnp⟩
+  balance via [hH.1.2.2 n hn]
 
 /-- Vν 的隶属关系码和整个结构码均实际属于 V(ν+1)。 -/
 theoremₛ fp_model_rank_l {ω ν μ X Y} (hω hV) (hW : V_d I μ Y) (hs : M.SuccessorOf μ ν) (hων) :

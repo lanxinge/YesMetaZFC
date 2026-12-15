@@ -195,7 +195,7 @@ theoremₛ wt_common_support_l (hE) {α : M.Domain} (hα)
   have members x : x ∈ b ↔ x ∈ s.ord_support ∨ x ∈ t.ord_support := (cover x).trans List.mem_append
   obtain ⟨s₀, hs⟩ := fs_reindex_l b s (fun x hx => (members x).mpr (Or.inl hx))
   obtain ⟨t₀, ht⟩ := fs_reindex_l b t (fun x hx => (members x).mpr (Or.inr hx))
-  exact_pack ⟨b, hb, members, s₀, t₀, hs, ht⟩
+  balance via []
 
 /-- 两个项共同重索引为纯有限槽：序数在前，基集参数在后，与内部真值编码一致。 -/
 theoremₛ wt_common_parameters_l (hE) {α : M.Domain} (hα)

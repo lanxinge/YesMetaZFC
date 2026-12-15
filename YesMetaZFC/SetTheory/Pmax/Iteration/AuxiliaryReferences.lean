@@ -62,7 +62,7 @@ theoremₛ il_aux_surjection_l (kp : M.Models KP) (sep : Sep_schema_d M)
       obtain_dep ⟨n,_,fn⟩ := type hp
       obtain_dep ⟨b,_,d,_,pd⟩ := fn.1 c cp
       have eq := kpair_injective_l E (image_kpair_l e full pd) pair
-      exact_pack ⟨p,hp,b,d,⟨c,pd,cp⟩,eq⟩
+      balance via []
     · rintro ⟨p,hp,i,x,⟨a,pair,ap⟩,rfl,rfl⟩
       exact ⟨e a,image_kpair_l e full pair,(spec (e a)).mpr ⟨p,hp,a,ap,rfl⟩⟩
   obtain_dep ⟨total,onto⟩ := wfc_generic_total_l kp hw space order sep g inh
@@ -108,8 +108,7 @@ theoremₛ il_aux_omega_image_l {E : Structure.{v}} (kp : M.Models KP)
     {ω : M.Domain} (hw : M.IsOmega ω) : E.IsOmega (e ω) := by
   have empty {n : M.Domain} (h : ∀ x, ¬ M.mem x n) : ∀ x, ¬ E.mem x (e n) := by
     rintro x hx
-    obtain_dep ⟨a,ha,_⟩ := (full n x).mp hx
-    balance [h]
+    balance [h] via [(full n x).mp hx]
   have succ {i j : M.Domain} (h : M.SuccessorOf j i) : E.SuccessorOf (e j) (e i) :=
     image_successor_l (hEN := ext) e ei full kp.1 h
   have mem {a b} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei full

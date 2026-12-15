@@ -122,8 +122,7 @@ theoremₛ kc_encode_native_l {X c R ω o L f g T h x}
       exact ⟨p,pke,(spec p).mpr ⟨(prod p).mpr ⟨k,kw,e,ew,pke⟩,(read p).mpr ⟨k,kw,e,ew,pke,test⟩⟩⟩
   have bfun : Fn0_d ω ω b := by
     refine ⟨fun p pb => ?_,fun k kw => ?_,fun k _ e _ u _ he hu => ?_⟩
-    · obtain_dep ⟨k,kw,e,ew,code,_⟩ := (read p).mp ((spec p).mp pb).2
-      exact ⟨k,kw,e,ew,code⟩
+    · balance via [(read p).mp ((spec p).mp pb).2]
     · by_cases test : Active k
       · obtain_dep ⟨e,se,ew⟩ := hw.1.2 k kw
         exact ⟨e,ew,(edges k e).mpr ⟨kw,ew,.inl ⟨se,test⟩⟩⟩

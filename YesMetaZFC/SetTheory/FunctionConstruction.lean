@@ -1,6 +1,5 @@
 import YesMetaZFC.SetTheory.Replacement
 import YesMetaZFC.SetTheory.ProductConstruction
-import YesMetaZFC.Tactic.ObtainDep
 /-!
 # 可定义关系的函数图构造
 本层把对象语言可定义的单值二元关系统一收集为模型内部函数图。上层只需证明值关系在
@@ -216,10 +215,9 @@ theorem exists_setRelationOn_of_denote
         ⟨hLeftEq, hRightEq⟩
       subst selectedLeft
       subst selectedRight
-      exact_pack ⟨left, hLeft, right, hRight, hCode, hValue⟩
+      balance via []
     · rintro ⟨left, hLeft, right, hRight, hCode, hValue⟩
-      exact ⟨⟨left, hLeft, right, hRight, hCode⟩,
-        left, right, hCode, hValue⟩
+      balance via []
   have hSetRelation : ℳ.IsSetRelation 𝕀 relation := by
     intro pair hPair
     rcases (hRelationMember pair).mp hPair with

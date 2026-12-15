@@ -50,8 +50,7 @@ theoremₛ hp_function_family_l {ω B} (ordinal : M.IsOrdinal ω)
   intro x hx
   apply ha_of_members_l hZF (op_member_l hZF hx)
   intro p hp
-  obtain_dep ⟨i,hi,j,hj,pair⟩ := (functions x hx).1 p hp
-  balance [ha_kpair_l, ha_ordinal_l, ordinal.mem]
+  balance [ha_kpair_l, ha_ordinal_l, ordinal.mem] via [(functions x hx).1 p hp]
 
 /-- 任意函数实数族产生的相对层元素，由整个实数族、内部有限实数列及
 一个序数码唯一定义；不要求该族已是背景的完整 Baire 空间。 -/

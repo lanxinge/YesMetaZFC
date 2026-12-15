@@ -179,7 +179,7 @@ theoremₛ tg_low_l (hZF) {ω δ} (hω : M.IsOmega ω) (hδ : M.IsOrdinal δ) (S
     · intro hx
       exact hx.elim (fun h => ⟨δ, (pair δ).mpr (Or.inl rfl), h⟩) (fun h => ⟨ρ, (pair ρ).mpr (Or.inr rfl), h⟩)
   obtain_dep ⟨e, γ, U, D, ν, μ, he, heω, sum, hU, pool, least⟩ := li_canonical_l I hZF hω ordinal
-  exact_pack ⟨e, ν, he, heω, ρ, θ, γ, U, D, μ, rank, ordinal, max, sum, hU, pool, least⟩
+  balance via []
 
 theoremₛ Tg_low_d.read_l (hZF) {ω e δ S ν} (hδ)
     (low : Tg_low_d hZF ω e δ S ν) : M.mem δ ν ∧ ∃ Y, V_d (kp_pair_l (ZF.modelsKP hZF)) ν Y ∧ M.mem S Y := by
@@ -274,7 +274,7 @@ theoremₛ tg_game_l {ω δ A S X} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal 
       p.ω = ω ∧ p.δ = δ ∧ p.A = A ∧ p.S = S ∧ Tg_game_d hZFC p X F L G J B W O Z g := by
   obtain_dep ⟨p, hw, hd, ha, hs, setup⟩ := tg_setup_l hZFC (S := S) hω hδ hwδ hX hA
   obtain_dep ⟨F, L, G, J, B, W, O, Z, g, game⟩ := tg_assemble_l hZFC setup
-  exact_pack ⟨p, F, L, G, J, B, W, O, Z, g, hw, hd, ha, hs, game⟩
+  balance via []
 
 theoremₛ Tg_game_d.empty_l {p} {X F L G J B W O Z g}
     (game : Tg_game_d hZFC p X F L G J B W O Z g) : M.mem p.e G := by
@@ -607,12 +607,10 @@ theoremₛ tg_image_sat_l .. (ρ : Env M d) (ω κ δ l n U D u τ Q w b z r q h
   · rintro ⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u', core, queryRank, pool, reply⟩
     obtain_dep ⟨rank, source, hL, hk, ht, loc, card, strong, mx, my, ultra, critical, bound, limit, hU, hD, hu⟩ := core
     exact_pack ⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u', rank, source, hL, hk, ht, queryRank,
-      loc, card, strong, mx, my, ultra, critical, bound, limit, hU, hD, hu, pool, reply⟩
+      by balance via []⟩
   · rintro ⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u', rank, source, hL, hk, ht, queryRank,
       loc, card, strong, mx, my, ultra, critical, bound, limit, hU, hD, hu, pool, reply⟩
-    exact_pack ⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u',
-      ⟨rank, source, hL, hk, ht, loc, card, strong, mx, my, ultra, critical, bound, limit, hU, hD, hu⟩,
-      queryRank, pool, reply⟩
+    exact_pack ⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u', by balance via []⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -817,8 +815,7 @@ theoremₛ tg_renewal_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain)
   have hQW := lang.pool.rank_mem_l (ZF.modelsKP hZF) hω rank limit (ZF.v_ordinal_mem_l I hZF rank hwL) real.finite hVW
   have hs i := hω.transitive (ZF.modelsKP hZF) _ prog.length _ (prog.slots i)
   have seen : M.mem p.root w ∧ M.mem p.bound w ∧ M.mem p.height w := by
-    obtain_dep ⟨_, _, _, _, hr, hb, hh⟩ := reply
-    exact ⟨hr, hb, hh⟩
+    balance via [reply]
   refine_pack ⟨τ, C, V, Q, w, η, Z, d, H, q'.largest, q'.domain, q'.inaccessible, q'.stretch, p.root, p.bound, p.height,
     hχτ, hκτ, hτδ, level, hZ, model', lang, real, el, target, seen.1, seen.2.1, seen.2.2,
     prog.length, prog.natural, hs 0, hs 1, hs 2, hs 3, hs 4, hs 5, hs 6,
@@ -898,11 +895,7 @@ theoremₛ tg_round_members_l {ω η C α B} (hω : M.IsOmega ω)
   have hk := hω.transitive (ZF.modelsKP hZF) _ hl _ first.predecessor_mem
   have ext := rt_model_ext_l hZF.1 fs.transitive nc
   have labels : Fn0_d (ρ.bound 22) (ρ.bound 16) (ρ.bound 41) := (fn0_sat_l ext ..).mp labels
-  let ζ : Env (rt_model_l C nc) 3 := ⟨fun i => [ρ.bound 22,ρ.bound 16,ρ.bound 41].get i,ρ.free⟩
-  have labels : Fn0_d (M := M) (ρ.bound 22).val ω (ρ.bound 41).val := hw ▸
-    (fn0_sat_l hZF.1 _ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((rt_model_delta_l fs.transitive nc (fn0_delta_l (.bound 0) (.bound 1) (.bound 2)) ζ).mp
-        ((fn0_sat_l ext ζ (.bound 0) (.bound 1) (.bound 2)).mpr labels))
+  have labels : Fn0_d (M := M) (ρ.bound 22).val ω (ρ.bound 41).val := by transferₛ from labels via fs.transitive
   have ht : M.mem (ρ.bound 41).val B := v_relation_mem_l I rank limit hwB (fun p hp => by
     obtain_dep ⟨i,hi,v,hv,pair⟩ := labels.1 p hp
     exact ⟨i,by balance [hω.transitive, ZF.modelsKP] ,v,hv,pair⟩)

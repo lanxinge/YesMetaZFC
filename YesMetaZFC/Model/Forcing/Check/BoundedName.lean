@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Check.SupportBound
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 地面集合的实际有界子集名称 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -27,24 +28,29 @@ theoremₛ named_mem_val_l (kp : M.Models KP) (sep : Sep_schema_d M)
   · intro h
     have ind : Mem_ind_d M := fun _ _ step a => wf.induction a step
     obtain_dep ⟨s,hs,_,_⟩ := check_weak_l M kp sep ind hb a
-    obtain_dep ⟨p,hp,e⟩ := (val_mem_forcing_l O kp sep g (eval hs) val).mpr h
-    exact ⟨p,hp,s,hs,e⟩
+    balance via [(val_mem_forcing_l O kp sep g (eval hs) val).mpr h]
 
 private theoremₛ checked_catalog_l (kp sep) (ind : Mem_ind_d M)
     {B b} (hb : M.mem b B) (A : M.Domain) :
     ∃ F K S, Check_graph_d M b F ∧ Supp_d M B S ∧ M.MemberSubset K S ∧
       (∀ s, M.mem s K ↔ ∃ a, M.mem a A ∧ Rd_entry_d a s F) ∧
       ∀ a, M.mem a A → ∃ s, Rd_entry_d a s F := by
-  obtain_dep ⟨v,hv,nv,_⟩ := check_weak_l M kp sep ind hb A
-  obtain_dep ⟨F,hF,Av⟩ := hv
-  obtain_dep ⟨S,vS,hS⟩ := nv
-  obtainₛ K, hK := ⟪s ∈ S | ∃ a ∈ A, rd_entry0_sat_l(a, s, F)⟫ via sep
+  obtain_dep ⟨v,⟨F,hF,Av⟩,⟨S,vS,hS⟩,_⟩ := check_weak_l M kp sep ind hb A
+  letₛ K := ⟪s ∈ S | ∃ a ∈ A, rd_entry0_sat_l(a, s, F)⟫ via sep
   refine_pack ⟨F,K,S,hF,hS,fun s hs => ((hK s).mp hs).1,fun s => (hK s).trans ?_,(hF.2 A v Av).1⟩
   refine ⟨And.right,?_⟩
   rintro ⟨a,ha,as⟩
   obtain_dep ⟨p,c⟩ := (kp_pair_l kp).total s b
   have pv := ((hF.2 A v Av).2 p).mpr ⟨a,s,ha,as,c⟩
   exact ⟨(supp_entry_l M hS vS (show Entry_d M s b v from ⟨p,c,pv⟩)).1,a,ha,as⟩
+
+section
+variable {n : Nat} (φ : BinarySchema n) (hE : Extensional M)
+
+private set_predicate Check_subset_sat_d / check_subset_sat_m (ρ:assign[n] A F q) in M using φ, hE :=
+  ⟪∃ s p, ∃ a ∈ A, kpair0_sat_l(q, s, p) ∧ rd_entry0_sat_l(a, s, F) ∧ binary_pred_sat_l(ρ, a, p)⟫
+
+end
 
 /-- 在一个闭支撑上分离加权检查名。被实际滤子接受的旧元素恰是新名称的值。 -/
 theoremₛ check_subset_name_l (kp sep wf)
@@ -55,37 +61,30 @@ theoremₛ check_subset_name_l (kp sep wf)
   have hb := (g.proper b gb).1
   have ind : Mem_ind_d M := fun _ _ step a => wf.induction a step
   obtain_dep ⟨F,K,S,hF,hS,low,hK,total⟩ := checked_catalog_l kp sep ind hb A
-  obtainₛ P, hP := ⟪K ×ₖ B⟫
+  letₛ P := ⟪K ×ₖ B⟫
   let η := (ρ.push A).push F
-  let e : Fin n → Term (n+6) := fun i => .bound ⟨i.val+6,by omega⟩
-  let ψ : UnarySchema (n+2) := {
-    code := closedₛ[by simp -implicitDefEqProofs [e,Definitional.Formula.FreeClosed]] .existsE (.existsE (Formula.existsMem (.bound 4)
-      (.conj (kpair0_m (.bound 3) (.bound 2) (.bound 1))
-        (.conj (rd_entry0_m .newest (.bound 2) (.bound 4)) (binary_pred_m φ e .newest (.bound 1)))))) }
-  have sat q : ψ.denote η q ↔ ∃ s p a, M.mem a A ∧
-      KPair_d M q s p ∧ Rd_entry_d a s F ∧ φ.denote ρ a p := by
-    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
-      Formula.satisfies_conj_iff,kpair0_sat_l kp.1,rd_entry0_sat_l kp.1,binary_pred_sat_l]
-    cases ρ
-    rfl
-  obtainₛ t, ht := ⟪q ∈ P | sat(q)⟫ via sep
+  let ψ : UnarySchema (n + 2) := {
+    code := closedₛ check_subset_sat_m φ (fun i => .bound ⟨i.val + 3, by omega⟩) (.bound 2) (.bound 1) .newest }
+  have sat q : ψ.denote η q ↔ Check_subset_sat_d φ ρ A F q := by
+    have read : ψ.denote η q ↔ _ := readₛ check_subset_sat_sat_l φ kp.1 ..
+    have hρ : (⟨fun i : Fin n => (Term.bound ⟨i.val + 3, by omega⟩ : Term (n + 3)).eval (η.push q),
+        (η.push q).free⟩ : Env M n) = ρ := by cases ρ; rfl
+    exact hρ ▸ read
+  letₛ t := ⟪q ∈ P | sat(q)⟫ via sep
   have named : Name_d M B t := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) hS
-    (fun q hq => by
-      obtain_dep ⟨s,hs,p,hp,c⟩ := (hP q).mp ((ht q).mp hq).1
-      exact ⟨s,p,c,low s hs,hp⟩)
+    (fun q hq => by balance via [(hP q).mp ((ht q).mp hq).1, low])
+  have eval {a s} (as : Rd_entry_d a s F) := check_ground_val_l M kp sep wf hb gb ⟨F,hF,as⟩
   obtain_dep ⟨Y,val,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B U named
   refine ⟨t,Y,val,fun y => (val_mem_l M val).trans ⟨?_,?_⟩⟩
   · rintro ⟨s,p,⟨q,c,hq⟩,gp,sy⟩
     obtain_dep ⟨s',p',a,ha,c',as,h⟩ := ((ht q).mp hq).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M c c'
-    have e := check_ground_val_l M kp sep wf hb gb (show Check_d M b a s from ⟨F,hF,as⟩)
-    exact ⟨a,ha,⟨p,gp,h⟩,val_unique_l e sy⟩
+    exact ⟨a,ha,⟨p,gp,h⟩,val_unique_l (eval as) sy⟩
   · rintro ⟨a,ha,⟨p,gp,h⟩,rfl⟩
     obtain_dep ⟨s,as⟩ := total a ha
     obtain_dep ⟨q,d⟩ := (kp_pair_l kp).total s p
     have qP := (hP q).mpr ⟨s,(hK s).mpr ⟨a,ha,as⟩,p,(g.proper p gp).1,d⟩
-    exact ⟨s,p,⟨q,d,(ht q).mpr ⟨qP,⟨s,p,a,ha,d,as,h⟩⟩⟩,gp,
-      check_ground_val_l M kp sep wf hb gb (show Check_d M b a s from ⟨F,hF,as⟩)⟩
+    exact ⟨s,p,⟨q,d,(ht q).mpr ⟨qP,⟨s,p,a,ha,d,as,h⟩⟩⟩,gp,eval as⟩
 
 /-- 同一地面表池涵盖全部命名子集，并在一个闭支撑上解释。 -/
 private theoremₛ checked_subset_pool_l (kp sep)
@@ -98,15 +97,13 @@ private theoremₛ checked_subset_pool_l (kp sep)
   have hb := (g.proper b gb).1
   have ind : Mem_ind_d M := fun _ _ step a => wf.induction a step
   obtain_dep ⟨F,K,S,hF,hS,low,hK,total⟩ := checked_catalog_l kp sep ind hb A
-  obtainₛ P, hP := ⟪K ×ₖ B⟫
+  letₛ P := ⟪K ×ₖ B⟫
   obtain_dep ⟨H,hH⟩ := power P
   have rows {t p} (ht : M.mem t H) (hp : M.mem p t) :
       ∃ a, M.mem a K ∧ ∃ r, M.mem r B ∧ KPair_d M p a r := (hP p).mp ((hH t).mp ht p hp)
   have support {t} (ht : M.mem t H) : Name_d M B t := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) hS
-    (fun p hp => by
-      obtain_dep ⟨a,ha,r,hr,c⟩ := rows ht hp
-      exact ⟨a,r,c,low a ha,hr⟩)
-  obtainₛ V, hV := ⟪S ∪ H⟫
+    (fun p hp => by balance via [rows ht hp, low])
+  letₛ V := ⟪S ∪ H⟫
   have suppV : Supp_d M B V := by
     intro s hs p hp
     rcases (hV s).mp hs with hs | hs
@@ -126,7 +123,7 @@ private theoremₛ checked_subset_pool_l (kp sep)
     obtain_dep ⟨x,hx,xv⟩ := checked ha
     exact (ground_map_full_l M wf A y).mpr ⟨x,hx,val_unique_l xv dv⟩
   · rintro ⟨⟨s,sv⟩,sub⟩
-    obtainₛ T, hT := ⟪q ∈ P | ∃ a p, KPair_d(q, a, p) ∧ Mem_force_d(B, R, z, p, a, s)⟫ via sep
+    letₛ T := ⟪q ∈ P | ∃ a p, KPair_d(q, a, p) ∧ Mem_force_d(B, R, z, p, a, s)⟫ via sep
     have tH : M.mem T H := (hH T).mpr (fun q hq => ((hT q).mp hq).1)
     obtain_dep ⟨X,tx,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B U (support tH)
     have eq : X = Y := SG_set.ext fun y => by
@@ -155,8 +152,7 @@ theoremₛ check_powerset_name_l (kp sep power wf)
       (∃ s, Val_d M B U s Y) ∧ ∀ y, y ∈ Y → y ∈ ground_map_l M wf A := by
   have hb := (g.proper b gb).1
   obtain_dep ⟨H,V,suppV,lower,read⟩ := checked_subset_pool_l kp sep power wf O g gb (A := A)
-  obtainₛ J, hJ := ⟪{b}⟫
-  obtainₛ t, ht := ⟪H ×ₖ J⟫
+  letₛ t := ⟪H ×ₖ ({b} as J)⟫
   have nt : Name_d M B t := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) suppV (fun p hp => by
     obtain_dep ⟨s,hs,r,hr,c⟩ := (ht p).mp hp
     exact ⟨s,r,c,lower s hs,((hJ r).mp hr).symm ▸ hb⟩)
@@ -188,28 +184,30 @@ theoremₛ check_subset_enum_name_l (kp sep power)
         ∀ x w, KPair_d M w i x → (ground_map_l M wf w ∈ S ↔ ground_map_l M wf x ∈ Y) := by
   obtain_dep ⟨H,V,supp,low,spec⟩ := checked_subset_pool_l kp sep power wf O g gb (A := A)
   obtain_dep ⟨ν,L,o,fn,onto⟩ := enum H
-  obtainₛ P, hP := ⟪ν ×ₖ A⟫
+  letₛ P := ⟪ν ×ₖ A⟫
   let ρ : Env M 7 := ⟨fun j => [B,R,z,b,ν,L,A].get j,fun _ => b⟩
   let φ : BinarySchema 7 := {
     code := closedₛ subset_slice_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
-  have sat w p : φ.denote ρ w p ↔ ∃ i, M.mem i ν ∧ ∃ x, M.mem x A ∧ KPair_d M w i x ∧
-      ∃ s, Rd_entry_d i s L ∧ Named_mem_d B R z b s x p := readₛ subset_slice_sat_l kp.1 ((ρ.push w).push p) ..
+  have sat w p : φ.denote ρ w p ↔ Subset_slice_d B R z b ν L A w p :=
+    readₛ subset_slice_sat_l kp.1 ((ρ.push w).push p) ..
   obtain_dep ⟨τ,S,sv,read⟩ := check_subset_name_l kp sep wf (A := P) g gb φ ρ
   let e := ground_map_l M wf
   have ei := ground_map_injective_l M wf kp.1
   refine_pack ⟨ν,τ,S,o,sv,fun Y named sub => ?_⟩
   obtain_dep ⟨s,hs,sy⟩ := (spec Y).mpr ⟨named,sub⟩
   obtain_dep ⟨i,hi,is⟩ := onto s hs
-  refine ⟨i,hi,fun x w hw => ⟨?_,?_⟩⟩
+  refine ⟨i,hi,fun x w hw => ?_⟩
+  have nv := named_mem_val_l kp sep wf O g gb sy x
+  constructor
   · intro m
     obtain_dep ⟨d,_,⟨p,hp,h⟩,dw⟩ := (read (e w)).mp m
     obtain_dep ⟨j,_,y,_,c,t,jt,hit⟩ := (sat d p).mp h
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M hw ((ei dw) ▸ c)
-    exact (named_mem_val_l kp sep wf O g gb sy x).mp ⟨p,hp,fn.1.2 i t s jt is ▸ hit⟩
+    exact nv.mp ⟨p,hp,fn.1.2 i t s jt is ▸ hit⟩
   · intro m
     obtain_dep ⟨y,hy,ex⟩ := (ground_map_full_l M wf A (e x)).mp (sub (e x) m)
     have hx : M.mem x A := ei ex ▸ hy
-    obtain_dep ⟨p,hp,hit⟩ := (named_mem_val_l kp sep wf O g gb sy x).mpr m
+    obtain_dep ⟨p,hp,hit⟩ := nv.mpr m
     exact (read (e w)).mpr ⟨w,(hP w).mpr ⟨i,hi,x,hx,hw⟩,⟨p,hp,(sat w p).mpr ⟨i,hi,x,hx,hw,s,is,hit⟩⟩,rfl⟩
 
 end YesMetaZFC.Model.Forcing.Internal

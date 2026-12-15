@@ -27,6 +27,7 @@ structure Ja_path_d (ω T g B : M.Domain) : Prop where
   wide : ∀ i n, M.mem i B → M.mem n ω → ∃ m s k P,
     Rd_entry_d m s g ∧ KPair_d M s k P ∧ Rd_entry_d i k T ∧ M.mem n k
 
+section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -34,7 +35,9 @@ theoremₛ ja_path_l {ω T Q G E Y W z π A R g} (hω : M.IsOmega ω)
     (h : It_order_d ω T) (space : Ja_space_d I ω T Q G E Y W z π A R)
     (fg : Fn0_d ω A g) (desc : Wf_desc_d R g) : ∃ B, Ja_path_d ω T g B := by
   have gf := fn0_function_l (ZF.modelsKP hZF) fg
-  let φ : BinarySchema 1 := { code := closedₛ ja_extend_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := {
+    code := closedₛ[ja_extend_m_freeClosed (.bound 2) (.bound 1) .newest rfl rfl rfl]
+      ja_extend_m (.bound 2) (.bound 1) .newest }
   let η : Env M 1 := ⟨fun _ => T, fun _ => T⟩
   have sat s t : φ.denote η s t ↔ Ja_extend_d T s t := readₛ ja_extend_sat_l hZF.1 ..
   have chain n m s t (hnm : M.mem n m) (hs : Rd_entry_d n s g) (ht : Rd_entry_d m t g) : Ja_extend_d T s t :=
@@ -42,12 +45,12 @@ theoremₛ ja_path_l {ω T Q G E Y W z π A R g} (hω : M.IsOmega ω)
       (fun s t u hs ht hu st tu => (sat s u).mpr (ja_extend_trans_l hZF h
         ((space.nodes s).mp hs) ((space.nodes t).mp ht) ((space.nodes u).mp hu) ((sat s t).mp st) ((sat t u).mp tu)))
       (fun n m s t hm hs ht => (sat s t).mpr ((space.edges s t).mp (desc n m s t hm hs ht)).2.2) n m s t hnm hs ht)
-  obtainₛ f, ff, fs := ⟪n ∈ ω ↦ k ∈ ω | ∃ s P, Rd_entry_d(n, s, g) ∧ KPair_d(s, k, P)⟫ using I
+  letₛ f := ⟪n ∈ ω ↦ k ∈ ω | ∃ s P, Rd_entry_d(n, s, g) ∧ KPair_d(s, k, P)⟫ using I with ff, fs
   case total =>
     intro n hn
     obtain_dep ⟨s, hs, hns⟩ := fg.2.1 n hn
     obtain_dep ⟨k, P, hp, _⟩ := (space.nodes s).mp hs
-    exact ⟨k, ⟨s, P, hns, hp⟩⟩
+    exact ⟨k, s, P, hns, hp⟩
   case unique =>
     intro n _ k l hk hl
     obtain_dep ⟨s, P, hs, hp⟩ := hk
@@ -80,25 +83,29 @@ theoremₛ ja_path_l {ω T Q G E Y W z π A R g} (hω : M.IsOmega ω)
       · exact (no ⟨n, k, hk, hik⟩).elim
     exact ZF.omega_not_le_finite_l I hZF hω l hlω
       ⟨f, fn0_function_l (ZF.modelsKP hZF) ((fn0_of_function_l (ZF.modelsKP hZF) ff).retarget_l bound), inject⟩
-  obtainₛ B, bs := ⟪i ∈ ω | Ja_seen_d(T, g, i)⟫
+  letₛ B := ⟪i ∈ ω | Ja_seen_d(T, g, i)⟫ with bs
   have seen i : M.mem i B ↔ Ja_seen_d T g i :=
     (bs i).trans ⟨And.right, fun ⟨n, s, k, P, hs, hp, hik⟩ =>
       ⟨(h.bound i k hik).1, n, s, k, P, hs, hp, hik⟩⟩
   have compare i j (hi : M.mem i B) (hj : M.mem j B) : Rd_entry_d i j T ∨ Rd_entry_d j i T := by
     obtain_dep ⟨n, s, k, P, hs, hp, hik⟩ := (seen i).mp hi
     obtain_dep ⟨m, t, l, Q', ht, hq, hjl⟩ := (seen j).mp hj
+    have cmp {i j n m s t k l P Q'} (hnm : M.mem n m) (hs : Rd_entry_d n s g) (ht : Rd_entry_d m t g)
+        (hp : KPair_d M s k P) (hq : KPair_d M t l Q') (hik : Rd_entry_d i k T) (hjl : Rd_entry_d j l T) :
+        Rd_entry_d i j T ∨ Rd_entry_d j i T :=
+      h.chain i j l (h.trans i k l hik ((chain n m s t hnm hs ht).read_l hp hq).2.1) hjl
     rcases h.ordinal.wellOrder.linear.compare n (fg.bound_l hs).1 m (fg.bound_l ht).1 with eq | hnm | hmn
     · have eq := hZF.1.eq_of_same_members n m eq
       subst m
       have eq := (kpair_injective_l M ((gf.1.2 n s t hs ht) ▸ hp) hq).1
       exact h.chain i j l (eq ▸ hik) hjl
-    · balance [h.chain, h.trans, ((chain n m s t hnm hs ht).read_l hp hq).2.1]
-    · balance [h.chain, h.trans, ((chain m n t s hmn ht hs).read_l hq hp).2.1]
+    · exact cmp hnm hs ht hp hq hik hjl
+    · exact (cmp hmn ht hs hq hp hjl hik).symm
   have branch : It_branch_d ω T B := ⟨fun i hi => by
       obtain_dep ⟨_, _, k, _, _, _, hik⟩ := (seen i).mp hi
       exact (h.bound i k hik).1, compare, fun i j hij hj => by
       obtain_dep ⟨n, s, k, P, hs, hp, hjk⟩ := (seen j).mp hj
-      exact (seen i).mpr ⟨n, s, k, P, hs, hp, by balance [h.trans]⟩, fun i hi => by
+      exact (seen i).mpr ⟨n, s, k, P, hs, hp, h.trans i j k hij hjk⟩, fun i hi => by
       obtain_dep ⟨n, k, hk, hik⟩ := cofinal i hi
       obtain_dep ⟨s, P, hs, hp⟩ := point n k hk
       exact ⟨k, (seen k).mpr ⟨n, s, k, P, hs, hp, h.refl k (ff.output_mem_of_pairMember hk)⟩, Or.inr hik⟩⟩
@@ -115,17 +122,13 @@ theoremₛ ja_path_l {ω T Q G E Y W z π A R g} (hω : M.IsOmega ω)
   · have lk := ((chain m n t s hmn ht hs).read_l hq hp).1
     exact_pack ⟨n, s, k, P, hs, hp, hik, (h.ordinal.mem (h.bound i k hik).2).transitive l lk a hal⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 联合枝各行解码为完整初等嵌入
 
 先并合一行的全部有限记录，再取枚举的最小编号截面并复合。
 同一公式给出唯一图，因此随后可收集整列嵌入，无须选择它们。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 set_predicate Ja_observe_d / ja_observe_m (g i a y) in M :=
   ⟪∃ n s k P p, esp_entry(n, s, g) ∧ jf_pair(s, k, P) ∧
@@ -141,6 +144,7 @@ theoremₛ Ja_leg_d.unique_l (hKP : M.Models KP) {E g i f j : M.Domain}
   have rel : M.IsSetRelation (kp_pair_l hKP) f := hf.1
   exact rel.eq_of_pairMember_iff hKP.1 hj.1 (fun x y => (hf.2 x y).trans (hj.2 x y).symm)
 
+section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -156,7 +160,7 @@ theoremₛ ja_row_l {ω T Q G E Y W z π A R g B i c X V e d}
     obtain_dep ⟨n, s, k, P, hs, hp, hik, hak⟩ := path.wide i a hi ha
     obtain_dep ⟨p, hr⟩ := ((space.node_l hZF (fg.bound_l hs).2 hp).domain i).mpr hik
     obtain_dep ⟨y, _, hay⟩ := (row n s k P p hs hp hr).2.1 a hak
-    exact_pack ⟨y, n, s, k, P, p, hs, hp, hr, hay⟩
+    exact ⟨y, n, s, k, P, p, hs, hp, hr, hay⟩
   have unique a u v (hu : Ja_observe_d g i a u) (hv : Ja_observe_d g i a v) : u = v := by
     obtain_dep ⟨n, s, k, P, p, hs, hp, hr, hau⟩ := hu
     obtain_dep ⟨m, t, l, Q', q, ht, hq, hr', hav⟩ := hv
@@ -171,11 +175,11 @@ theoremₛ ja_row_l {ω T Q G E Y W z π A R g B i c X V e d}
       have pq := (kpair_injective_l M (st ▸ hp) hq).2
       have e := (space.node_l hZF (fg.bound_l ht).2 hq).function.2 i p q (pq ▸ hr) hr'
       exact eq (row n t l Q' q ht hq hr') hau hav (fun r hr => e ▸ hr)
-    · balance [eq, (row m t l Q' q ht hq hr'),
-      (((path.chain n m s t hnm hs ht).read_l hp hq).2.2 i p q hr hr')]
+    · exact eq (row m t l Q' q ht hq hr') hau hav
+        (((path.chain n m s t hnm hs ht).read_l hp hq).2.2 i p q hr hr')
     · exact (eq (row n s k P p hs hp hr) hav hau
         (((path.chain m n t s hmn ht hs).read_l hq hp).2.2 i q p hr' hr)).symm
-  obtainₛ v, fv, vs := ⟪a ∈ ω ↦ y ∈ Y | Ja_observe_d(g, i, a, y)⟫ using I
+  letₛ v := ⟪a ∈ ω ↦ y ∈ Y | Ja_observe_d(g, i, a, y)⟫ using I with fv, vs
   case bound =>
     intro a y _ hy
     obtain_dep ⟨n, s, k, P, p, hs, hp, hr, hay⟩ := hy
@@ -185,14 +189,16 @@ theoremₛ ja_row_l {ω T Q G E Y W z π A R g B i c X V e d}
       obtain_dep ⟨n, s, k, P, p, hs, hp, hr, hay⟩ := h
       exact ⟨hω.transitive (ZF.modelsKP hZF) k (space.node_l hZF (fg.bound_l hs).2 hp).length a
         ((row n s k P p hs hp hr).bound_l hay).1, ⟨n, s, k, P, p, hs, hp, hr, hay⟩⟩⟩
-  let ψ : BinarySchema 1 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let ψ : BinarySchema 1 := {
+    code := closedₛ[rd_entry0_m_freeClosed .newest (.bound 1) (.bound 2) rfl rfl rfl]
+      rd_entry0_m .newest (.bound 1) (.bound 2) }
   let η : Env M 1 := ⟨fun _ => e, fun _ => e⟩
   have psat x n : ψ.denote η x n ↔ Rd_entry_d n x e := readₛ rd_entry0_sat_l hZF.1 ..
   obtain_dep ⟨ι, fι, sect⟩ := ZF.ordinal_uniformize_l hZF ψ η (hω.isOrdinal (ZF.modelsKP hZF))
     (fun x hx => ((en.rows i e c X V he hc mx.1).2 x hx).elim fun n hn => ⟨n, (psat x n).mpr hn.2⟩)
     (fun x n _ hn => (enum.bound_l ((psat x n).mp hn)).1)
   obtain_dep ⟨f, ff⟩ := cp0_exists_l (ZF.modelsKP hZF) fι (fn0_of_function_l (ZF.modelsKP hZF) fv)
-  obtainₛ o, ho := ⟪∅[M]⟫
+  letₛ o := ⟪∅[M]⟫ with ho
   have branch n (hn : M.mem n ω) : ∃ p, At_node_d I ω X V Y W e o n p ∧ M.IsRestrictionOf I p v n := by
     obtain_dep ⟨m, s, k, P, hs, hp, hik, hnk⟩ := path.wide i n hi hn
     have node := space.node_l hZF (fg.bound_l hs).2 hp
@@ -200,39 +206,32 @@ theoremₛ ja_row_l {ω T Q G E Y W z π A R g B i c X V e d}
     obtain_dep ⟨fn, coherent, elementary⟩ := node.rows i q c X V e hq hc mx.1 he
     have atnode : At_node_d I ω X V Y W e o k q := ⟨node.length, fn, coherent,
       fun _ _ _ _ _ _ _ ⟨r, _, hr⟩ => (ho r hr).elim, elementary⟩
-    obtainₛ p, pr := ⟪q ↾ n⟫ using I
+    letₛ p := ⟪q ↾ n⟫ using I with pr
     have pf := pr.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) fn)
       (((hω.isOrdinal (ZF.modelsKP hZF)).mem node.length).transitive.memberSubset hnk)
     have sub : M.MemberSubset p q := (Descriptive.ds_restrict_iff_l I pf (fn0_function_l (ZF.modelsKP hZF) fn).1).mp pr
-    refine ⟨p, by balance [atnode.prefix_l, fn0_of_function_l, ZF.modelsKP] , pf.1.1, fun a y => ?_⟩
-    refine (pr.2 a y).trans (and_congr_right fun ha => ?_)
-    have hak := ((hω.isOrdinal (ZF.modelsKP hZF)).mem node.length).transitive n hnk a ha
-    obtain_dep ⟨u, _, hau⟩ := fn.2.1 a hak
-    have hav := (read a u).mpr ⟨m, s, k, P, q, hs, hp, hq, hau⟩
-    exact ⟨fun hay => (read a y).mpr ⟨m, s, k, P, q, hs, hp, hq, hay⟩,
-      fun hay => fv.1.2 a u y hav hay ▸ hau⟩
+    exact ⟨p, atnode.prefix_l hZF hn (fn0_of_function_l (ZF.modelsKP hZF) pf) sub, pf.1.1, fun a y =>
+      (pr.2 a y).trans (and_congr_right fun ha => by
+        have hak := ((hω.isOrdinal (ZF.modelsKP hZF)).mem node.length).transitive n hnk a ha
+        obtain_dep ⟨u, _, hau⟩ := fn.2.1 a hak
+        have hav := (read a u).mpr ⟨m, s, k, P, q, hs, hp, hq, hau⟩
+        exact ⟨fun hay => (read a y).mpr ⟨m, s, k, P, q, hs, hp, hq, hay⟩,
+          fun hay => fv.1.2 a u y hav hay ▸ hau⟩)⟩
   obtain_dep ⟨elem, _, maps⟩ := at_decode_l hZF hω mx my enum fι (fun x n hn => (psat x n).mp (sect x n hn))
     (fn0_of_function_l (ZF.modelsKP hZF) fv) ff branch
   refine ⟨f, elem, elem.1.1.1.1, fun x y => ⟨?_, ?_⟩⟩
   · intro hxy
     obtain_dep ⟨n, _, hxn⟩ := fι.2.1 x (ff.1.bound_l hxy).1
-    exact ⟨e, n, he, (psat x n).mp (sect x n hxn),
-      by balance [Iff.mp, read, ff.value_l, fn0_of_function_l]⟩
+    have hnx := (psat x n).mp (sect x n hxn)
+    exact ⟨e, n, he, hnx, (read n y).mp ((ff.value_l fι (fn0_of_function_l (ZF.modelsKP hZF) fv) hxn).mp hxy)⟩
   · rintro ⟨e', n, he', hnx, hny⟩
     exact maps n x y (en.function.2 i e' e he' he ▸ hnx) ((read n y).mpr hny)
-
-end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! ## 联合尝试枝解码出相容的完整初等嵌入列
 
 每条腿都有唯一图，所以替代收集整列。不同腿的交换律在同一个较长节点
 中检查；目标不必被嵌入像覆盖，正好适用于嵌回固定秩段的情形。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 private theoremₛ ja_common_l {ω T Q G E Y W z π A R g B i j a b u v}
     (h : It_order_d ω T) (space : Ja_space_d I ω T Q G E Y W z π A R)
@@ -250,7 +249,7 @@ private theoremₛ ja_common_l {ω T Q G E Y W z π A R g B i j a b u v}
       (hip : Rd_entry_d i p P) (hau : Rd_entry_d a u p) : ∃ q, Rd_entry_d i q Q' ∧ Rd_entry_d a u q := by
     obtain_dep ⟨q, hiq⟩ := (nq.domain i).mpr (h.trans i k l ((np.domain i).mp ⟨p, hip⟩) hkl)
     obtain_dep ⟨r, hr, hrp⟩ := hau
-    exact ⟨q, hiq, r, hr, by balance [sub]⟩
+    exact ⟨q, hiq, r, hr, sub i p q hip hiq r hrp⟩
   rcases h.ordinal.wellOrder.linear.compare n (fg.bound_l hs).1 m (fg.bound_l ht).1 with eq | hnm | hmn
   · have eq := hZF.1.eq_of_same_members n m eq
     subst m
@@ -258,24 +257,26 @@ private theoremₛ ja_common_l {ω T Q G E Y W z π A R g B i j a b u v}
     have pq := (kpair_injective_l M (st ▸ hp) hq).2
     exact_pack ⟨l, Q', p, q, nq, pq ▸ hip, hjq, hau, hbv⟩
   · have ext := (path.chain n m s t hnm hs ht).read_l hp hq
-    obtain_dep ⟨p', hip', hau'⟩ := move np nq ext.2.1 ext.2.2 hip hau
-    exact_pack ⟨l, Q', p', q, nq, hip', hjq, hau', hbv⟩
+    obtain_dep ⟨q', hiq', hau'⟩ := move np nq ext.2.1 ext.2.2 hip hau
+    exact ⟨l, Q', q', q, nq, hiq', hjq, hau', hbv⟩
   · have ext := (path.chain m n t s hmn ht hs).read_l hq hp
-    obtain_dep ⟨q', hjq', hbv'⟩ := move nq np ext.2.1 ext.2.2 hjq hbv
-    exact_pack ⟨k, P, p, q', np, hip, hjq', hau, hbv'⟩
+    obtain_dep ⟨p', hjp', hbv'⟩ := move nq np ext.2.1 ext.2.2 hjq hbv
+    exact ⟨k, P, p, p', np, hip, hjp', hau, hbv'⟩
 
 theoremₛ ja_decode_l {ω T Q G E Y W z π A R g B d}
     (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (en : Ja_enum_d I ω ω Q E)
     (my : Smdl_d I d Y W) (space fg path) :
     ∃ P, It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d Y W P ∧ ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ Ja_leg_d E g i f := by
-  obtainₛ D, hd, P, pf, read := ⟪i ∈ B ↦ f | Ja_leg_d(E, g, i, f)⟫ using I
-  case total =>
-    intro i hi
+  have leg i (hi : M.mem i B) : ∃ f, Ja_leg_d E g i f := by
     obtain_dep ⟨c, X, V, hc, mx⟩ := h.model_l hZF (path.branch.subset i hi)
     obtain_dep ⟨e, he⟩ := (en.domain i).mp (path.branch.subset i hi)
-    obtain_dep ⟨f, _, hf⟩ := ja_row_l hZF hω en my space fg path hi hc mx he
-    exact ⟨f, hf⟩
+    obtain_dep ⟨f, _, fs⟩ := ja_row_l hZF hω en my space fg path hi hc mx he
+    exact ⟨f, fs⟩
+  letₛ D := ⟪i ∈ B ↦ f | Ja_leg_d(E, g, i, f)⟫ using I with hd
   case unique => exact fun i _ f j hf hj => hf.unique_l (ZF.modelsKP hZF) hj
+  letₛ P := ⟪i ∈ B ↦ f ∈ D | Ja_leg_d(E, g, i, f)⟫ using I with pf, read
+  case unique => exact fun i _ f j hf hj => hf.unique_l (ZF.modelsKP hZF) hj
+  case bound => exact fun i f hi hf => (hd f).mpr ⟨i, hi, hf⟩
   have typed i f c X V (hf : Rd_entry_d i f P) (hc : Rd_entry_d i c Q) (mx : Smdl_d I c X V) :
       Smap_d I ω c d X Y f := by
     obtain_dep ⟨e, he⟩ := (en.domain i).mp (path.branch.subset i ((read i f).mp hf).1)
@@ -311,18 +312,11 @@ theoremₛ ja_root_l {ω T Q G E Y W z π A R g B P c X V}
     exact ⟨y, hxy, (((maps z f).mp hf).2.2 x y).mpr ⟨e, a, he, hax, n, s, k, H, p, hs, hp, hzp, hay⟩⟩)
   exact eq.symm ▸ hf
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 失败的返回嵌入产生联合尝试秩
 
 任何内部下降链都解码为实际共尾枝、传递直接极限及满足根复合式的返回嵌入。
 因此反例的尝试关系内部良基，原良基递归给出实际序数值秩函数。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ ja_counterexample_rank_l {ω T Q G E Y W z π c₀ X₀ V₀ d}
     (hω : M.IsOmega ω) (dc : Dc_d I ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G)
@@ -341,8 +335,9 @@ theoremₛ ja_counterexample_rank_l {ω T Q G E Y W z π c₀ X₀ V₀ d}
     have root := ja_root_l hZF en space fg path hzB hc mx pi ps
       (fun f hf => fn0_of_function_l (ZF.modelsKP hZF) (maps.elementary z f c₀ X₀ V₀ hf hc mx).1.1)
       ((maps.domain z).mp hzB)
-    balance [bad, it_embedding_return_l, path.branch])
-  obtain_dep ⟨β, F, hb, hf, _, rank⟩ := wr_exists_l I hZF wf
-  exact_pack ⟨A, R, β, F, space, hb, hf, rank⟩
+    exact bad (it_embedding_return_l hZF hω h path.branch hzB hc source my maps root))
+  obtain_dep ⟨β, F, ho, hf, _, wr⟩ := wr_exists_l I hZF wf
+  exact ⟨A, R, β, F, space, ho, hf, wr⟩
 
+end
 end YesMetaZFC.SetTheory.LargeCardinal

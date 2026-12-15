@@ -15,7 +15,10 @@ import YesMetaZFC.Model.Forcing.Ground.Collapse
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+variable {M : Structure.{u}}
+
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 omit hZF in
@@ -58,8 +61,8 @@ theoremₛ wi_root_l {ω c X R K a A S π} (source : Ep_source_d I ω ω K X R)
       Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P ∧ Rd_entry_d o c Q ∧ Rd_entry_d o π P := by
   obtain_dep ⟨o, α, T, Q, G, ho, hα, tree⟩ := it_root_l hZF (it_source_mem_l hZF mx source)
   have one i (hi : M.mem i α) : i = o := ((hα i).mp hi).elim (fun h => (ho i h).elim) (hZF.1.eq_of_same_members i o)
-  obtainₛ D, sd := ⟪{π}⟫
-  obtainₛ P, pf, ps := ⟪α ↦ π⟫ using I via ((sd π).mpr rfl)
+  letₛ D := ⟪{π}⟫ with sd
+  letₛ P := ⟪α ↦ π ∈ D⟫ using I via (sd π).mpr rfl with pf, ps
   have code {i d} (hd : Rd_entry_d i d Q) : d = c := by
     have eq := one i ((tree.diagram.model_domain i).mpr ⟨d, hd⟩)
     exact tree.diagram.model_function.2 i d c hd (eq.symm ▸ tree.root o ho)
@@ -84,19 +87,12 @@ theoremₛ wi_root_l {ω c X R K a A S π} (source : Ep_source_d I ω ω K X R)
     subst i j
     exact iu.2.symm ▸ jv.2 ▸ (tree.diagram.identity o f edge x y hxy).symm ▸ hyz
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 反射壳固定原有限历史中的全部内部箭头
 
 历史像中的每个模型都传递可数，故其原代码与载体被反坍塌固定。
 内部箭头的两个端点逐点固定，因而整张箭头图固定。最后恢复原模型列
 及箭头列；完整内部初等性直接来自背景中的真实历史像。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ wi_reflected_fixed_l {ω B α V d S P c R π : M.Domain} {Φ : List Lr_formula}
     {k} {v : Fin k → M.Domain} (h : Rf_hull_d hZF ω B Φ v α V d S P c R π)
@@ -183,10 +179,9 @@ theoremₛ wi_reflected_returns_l .. {Φ}
     have actual := fn0_function_l (ZF.modelsKP hZF)
       ((h.map.function_l hZF hw h.transitive vt h.model h.target fix.1 domain ff).mpr
         (fn0_of_function_l (ZF.modelsKP hZF) next.1.1))
-    refine_balance [smap_factor_l]
-    intro x y z xy yz
-    exact (h.map.entry_l hZF hw h.transitive vt h.model h.target
-      (fix.2 x (actual.input_mem_of_pairMember xy)) ((cut.2 y z).mp yz).2 ff).mp xy
+    exact smap_factor_l I hZF next embed actual fun x y z xy yz =>
+      (h.map.entry_l hZF hw h.transitive vt h.model h.target
+        (fix.2 x (actual.input_mem_of_pairMember xy)) ((cut.2 y z).mp yz).2 ff).mp xy
   refine ⟨model,fn,dom,fun _ _ _ _ _ ir ib mx => returns ir ib mx,?_⟩
   intro i l g p q edge ip lq x y z xy yz
   have bounds := state.diagram.order.bound i l (state.diagram.map_bound_l hZF edge)
@@ -203,14 +198,7 @@ theoremₛ wi_reflected_returns_l .. {Φ}
     ((fixed ib mx).2 x (arrow.1.1.input_mem_of_pairMember xy)) zz pp).mpr
       (state.returns.commute i l g p' q' edge ip' lq' x y z' xy target)
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 线性模型列的返回因子随实际新结点延长 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Wi_state_d.branch_l {ω α T Q G a A S P} (h : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) :
     It_branch_d α T α := by
@@ -245,15 +233,15 @@ theoremₛ Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ}
   refine ⟨P', ⟨⟨diagram, ?_, ?_, ?_⟩, ⟨h.returns.model, pf.2.1, pf.2.2, ?_, ?_⟩⟩, ps⟩
   · intro i j hj hij
     rcases (hβ j).mp hj with hj | eq
-    · balance [order, h.linear]
+    · exact order i j (h.linear i j hj hij)
     · have eq := hZF.1.eq_of_same_members j α eq
       subst j
-      balance [tip]
+      exact tip i hij
   · intro i d hd
     exact ((qs i d).mp hd).elim (h.sources i d) (fun hh => hh.2.symm ▸ source.elim fun K s => ⟨N, W, K, mn, s⟩)
   · intro i d X R hd pair
     rcases (qs i d).mp hd with hd | ⟨_, rfl⟩
-    · balance [h.count]
+    · exact h.count i d X R hd pair
     · obtain_dep ⟨eq, _⟩ := kpair_injective_l M pair mn.1.1
       exact eq.symm ▸ count
   · intro i f d X R hf hd mx
@@ -276,17 +264,13 @@ theoremₛ Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ}
       · subst i u
         exact (diagram.identity α f edge x y hxy).symm ▸ hyz
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 弱迭代历史保留所有此前列图
 
 第 i 行存长度 i+1 的真实状态；每条早期条目在所有后来状态中保持原值。
 这使极限取并只须回到含有有限多个指定条目的同一旧行。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 noncomputable def Wi_keep_d (Q G P Q' G' P' : M.Domain) : Prop :=
   (∀ i c, Rd_entry_d i c Q → Rd_entry_d i c Q') ∧
@@ -305,6 +289,7 @@ structure Wi_history_d (hZF : M.Models ZF) (ω a A S α D H : M.Domain) : Prop w
     M.SuccessorOf β i ∧ Rd_quad_d s T Q G P ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P
   past : ∀ i j T Q G P U Q' G' P', M.mem i j → Wi_at_d H i T Q G P → Wi_at_d H j U Q' G' P' → Wi_keep_d Q G P Q' G' P'
 
+section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -323,22 +308,21 @@ theoremₛ Wi_history_d.at_l {ω a A S α D H i T Q G P}
 theoremₛ Wi_history_d.restrict_l {ω a A S α D H β J}
     (h) (sub : M.MemberSubset β α)
     (r : M.IsRestrictionOf I J H β) : Wi_history_d hZF ω a A S β D J := by
-  refine ⟨by balance [fn0_of_function_l, ZF.modelsKP, r.isSetFunctionFromTo, fn0_function_l, h.function] ,
+  refine ⟨fn0_of_function_l (ZF.modelsKP hZF) (r.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) h.function) sub),
     fun i s hs => h.rows i s ((r.2 i s).mp hs).2, ?_⟩
   intro i j T Q G P U Q' G' P' hij ⟨s, hs, ps⟩ ⟨t, ht, pt⟩
   exact h.past i j T Q G P U Q' G' P' hij ⟨s, ((r.2 i s).mp hs).2, ps⟩ ⟨t, ((r.2 j t).mp ht).2, pt⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 原历史包含关系的无模式向外保持
 
 旧条目中的全部坐标由实际有序对成员路径留在测试壳。
 因而三列保持只需传递性与外延性，不需要壳内替代、收集或初等图解码。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (J : kpair_convention_l.Interpretation M) (hE : Extensional M)
+section
+open Model.Forcing.Internal
+variable (J : kpair_convention_l.Interpretation M) (hE : Extensional M)
   {c P R : M.Domain} (model : Smem_d J c P R) (trans : M.TransitiveSet P)
 include hE trans
 
@@ -350,17 +334,15 @@ theoremₛ wi_keep_outer_l
   have full := smem_full_l J model trans
   have entry (a b f : N.Domain) : Rd_entry_d a b f ↔ Rd_entry_d a.val b.val f.val := by
     let ρ : Env N 3 := ⟨fun k => [a,b,f].get k,fun _ => a⟩
-    exact (rd_entry0_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((smem_delta_image_l J model trans (rd_entry0_delta_l ..) ρ).trans
-        (rd_entry0_sat_l hE (image_env_l (M := N) (N := M) Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2)))
+    transferₛ via model
   have bounds {a b : M.Domain} {f : N.Domain} (edge : Rd_entry_d a b f.val) : M.mem a P ∧ M.mem b P := by
     obtain_dep ⟨p,pair,hp⟩ := edge
-    balance [pair.mem_l, trans, f.property]
+    exact pair.mem_l M trans (trans _ f.property p hp)
   have move {f g : N.Domain} (preserve : ∀ a b : N.Domain, Rd_entry_d a b f → Rd_entry_d a b g)
       {a b : M.Domain} (edge : Rd_entry_d a b f.val) : Rd_entry_d a b g.val := by
     have bound := bounds (f := f) edge
-    balance [Iff.mp, entry,
-      (preserve ⟨a,bound.1⟩ ⟨b,bound.2⟩ ((entry ⟨a,bound.1⟩ ⟨b,bound.2⟩ f).mpr edge))]
+    exact (entry ⟨a,bound.1⟩ ⟨b,bound.2⟩ g).mp
+      (preserve ⟨a,bound.1⟩ ⟨b,bound.2⟩ ((entry ⟨a,bound.1⟩ ⟨b,bound.2⟩ f).mpr edge))
   refine ⟨fun _ _ edge => move keep.1 edge,?_,fun _ _ edge => move keep.2.2 edge⟩
   intro i j f ⟨p,pair,pf⟩
   have bound := bounds (f := G) pf
@@ -369,11 +351,9 @@ theoremₛ wi_keep_outer_l
   let j₀ : N.Domain := ⟨j,ij.2⟩
   let p₀ : N.Domain := ⟨p,bound.1⟩
   let f₀ : N.Domain := ⟨f,bound.2⟩
-  let ρ : Env N 3 := ⟨fun k => [p₀,i₀,j₀].get k,fun _ => p₀⟩
-  have pp : KPair_d N p₀ i₀ j₀ := (kpair0_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2)).mp
-    ((smem_delta_image_l J model trans (kpair0_delta_l ..) ρ).mpr
-      ((kpair0_sat_l hE (image_env_l (M := N) (N := M) Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2)).mpr pair))
+  have pp : KPair_d N p₀ i₀ j₀ := by transferₛ from pair via model
   obtain_dep ⟨q,qp,qf⟩ := keep.2.1 i₀ j₀ f₀ ⟨p₀,pp,(entry p₀ f₀ G).mpr pf⟩
-  exact ⟨q.val,by balance [image_kpair_l] ,(entry q f₀ G').mp qf⟩
+  exact ⟨q.val, by transferₛ from qp via model, (entry q f₀ G').mp qf⟩
 
+end
 end YesMetaZFC.SetTheory.LargeCardinal

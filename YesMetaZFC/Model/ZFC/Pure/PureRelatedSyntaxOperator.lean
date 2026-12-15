@@ -183,7 +183,7 @@ theoremₛ condition_bounded (hℳ) {state} (kind) {symbols depth length code}
   · change ((membership ℳ depth ((E hℳ).function .omega .nil) ∧ membership ℳ length ((E hℳ).function .omega .nil)) ∧
       membership ℳ code ((E hℳ).function .omega .nil)) ∧ _ at hCondition
     rw [omega_eq hℳ] at hCondition
-    exact ⟨hCondition.1.1.1,hCondition.1.1.2,hCondition.1.2⟩
+    balance via [hCondition]
   · change (length = (E hℳ).function .emptySet .nil ∧ (membership ℳ depth ((E hℳ).function .omega .nil) ∧
       membership ℳ code ((E hℳ).function .omega .nil)) ∧ _) at hCondition
     rw [zero_eq hℳ,omega_eq hℳ] at hCondition

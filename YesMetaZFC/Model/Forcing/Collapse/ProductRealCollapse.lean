@@ -14,6 +14,7 @@ import YesMetaZFC.Model.Forcing.Ground.RealValue
 import YesMetaZFC.Model.Forcing.Ground.BackgroundExtension
 import YesMetaZFC.Model.Forcing.Ground.RealGround
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 全乘积及稠密任务沿实际初等嵌入运输
 
@@ -56,35 +57,39 @@ local_alias "I" => kpair_interpretation_l N (And.left hN) (KP.exists_pair (ZF.mo
 local_alias "J" => kpair_interpretation_l M (And.left hM) (KP.exists_pair (ZF.modelsKP hM))
 include elem
 
+private theoremₛ pe_lift_l {k} (ρ : Env N k) (φ : Formula 1 k) (hφ : φ.FreeClosed)
+    {P Q : Prop} (src : P → Formula.satisfies ρ φ)
+    (dst : Formula.satisfies (image_env_l e ρ) φ → Q) (h : P) : Q :=
+  dst ((elem φ hφ ρ).mp (src h))
+
 theoremₛ fp_at_image_l {ω A n p} (h : Fp_at_d I ω A n p) :
-    Fp_at_d J (e ω) (e A) (e n) (e p) := by
-  let ρ : Env N 4 := ⟨fun i => [ω,A,n,p].get i,fun _ => p⟩
-  let φ := fp_at_m (𝒞 := kpair_convention_l) (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
-  exact (fp_at_sat_l J hM.1 (image_env_l e ρ) _ _ _ _).mp
-    ((elem φ (by simp -implicitDefEqProofs [φ]) ρ).mp ((fp_at_sat_l I hN.1 ρ _ _ _ _).mpr h))
+    Fp_at_d J (e ω) (e A) (e n) (e p) :=
+  pe_lift_l e elem ⟨fun i => [ω,A,n,p].get i,fun _ => p⟩
+    (fp_at_m (.bound 0) (.bound 1) (.bound 2) (.bound 3))
+    (fp_at_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
+    (fp_at_sat_l I hN.1 _ _ _ _ _).mpr (fp_at_sat_l J hM.1 _ _ _ _ _).mp h
 
 theoremₛ fp_prefix_image_l {ω A n C S} (h : Fp_prefix_d hN ω A n C S) :
-    Fp_prefix_d hM (e ω) (e A) (e n) (e C) (e S) := by
-  let ρ : Env N 5 := ⟨fun i => [ω,A,n,C,S].get i,fun _ => S⟩
-  let φ := fp_prefix_m (.bound 0 : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-  exact (fp_prefix_sat_l hM (image_env_l e ρ) _ _ _ _ _).mp
-    ((elem φ (by simp -implicitDefEqProofs [φ]) ρ).mp ((fp_prefix_sat_l hN ρ _ _ _ _ _).mpr h))
+    Fp_prefix_d hM (e ω) (e A) (e n) (e C) (e S) :=
+  pe_lift_l e elem ⟨fun i => [ω,A,n,C,S].get i,fun _ => S⟩
+    (fp_prefix_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
+    (fp_prefix_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl)
+    (fp_prefix_sat_l hN _ _ _ _ _ _).mpr (fp_prefix_sat_l hM _ _ _ _ _ _).mp h
 
 theoremₛ fp_product_image_l {ω A P R} (h : Fp_product_d hN ω A P R) :
-    Fp_product_d hM (e ω) (e A) (e P) (e R) := by
-  let ρ : Env N 4 := ⟨fun i => [ω,A,P,R].get i,fun _ => P⟩
-  let φ := fp_product_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
-  exact (fp_product_sat_l hM (image_env_l e ρ) _ _ _ _).mp
-    ((elem φ (by simp -implicitDefEqProofs [φ]) ρ).mp ((fp_product_sat_l hN ρ _ _ _ _).mpr h))
+    Fp_product_d hM (e ω) (e A) (e P) (e R) :=
+  pe_lift_l e elem ⟨fun i => [ω,A,P,R].get i,fun _ => P⟩
+    (fp_product_m (.bound 0) (.bound 1) (.bound 2) (.bound 3))
+    (fp_product_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
+    (fp_product_sat_l hN _ _ _ _ _).mpr (fp_product_sat_l hM _ _ _ _ _).mp h
 
 theoremₛ fp_dense_image_l (hEN : Extensional N) (hEM : Extensional M) {P R D}
     (dense : Dense_set_d N P R P D) :
-    Dense_set_d M (e P) (e R) (e P) (e D) := by
-  let ρ : Env N 3 := ⟨fun i => [P,R,D].get i,fun _ => P⟩
-  let φ := dense_set_m (.bound 0 : Term 3) (.bound 1) (.bound 0) (.bound 2)
-  exact (dense_set_sat_l M hEM (image_env_l e ρ) _ _ _ _).mp
-    ((elem φ (by simp -implicitDefEqProofs [φ,dense_set_m_freeClosed]) ρ).mp
-      ((dense_set_sat_l N hEN ρ _ _ _ _).mpr dense))
+    Dense_set_d M (e P) (e R) (e P) (e D) :=
+  pe_lift_l e elem ⟨fun i => [P,R,D].get i,fun _ => P⟩
+    (dense_set_m (.bound 0) (.bound 1) (.bound 0) (.bound 2))
+    (dense_set_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
+    (dense_set_sat_l N hEN _ _ _ _ _).mpr (dense_set_sat_l M hEM _ _ _ _ _).mp dense
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -106,8 +111,7 @@ theoremₛ fp_le_antisymm_l (J : kpair_convention_l.Interpretation M) (hE : Exte
       {i s} (edge : M.PairMember J i s p) : M.PairMember J i s q := by
     obtain_dep ⟨t,it,st⟩ := qp i s edge
     obtain_dep ⟨u,iu,tu⟩ := pq i t it
-    have eq := fp.2 i u s iu edge
-    have same : s = t := hE.eq_of_same_members s t (fun v => ⟨st v,fun hv => eq ▸ tu v hv⟩)
+    have same : s = t := hE.eq_of_same_members s t fun v => ⟨st v,fun hv => fp.2 i u s iu edge ▸ tu v hv⟩
     exact same.symm ▸ it
   exact fp.1.eq_of_pairMember_iff hE fq.1 (fun i s => ⟨entries fp pq qp,entries fq qp pq⟩)
 
@@ -121,10 +125,9 @@ theoremₛ Fp_product_d.stage_l {ω A P R n U} (product : Fp_product_d hZF ω A 
     (hw : M.IsOmega ω) (hn : M.mem n ω) (fa : M.IsSetFunctionFromTo I A ω U) :
     ∃ C S b, Fp_stage_d hZF ω A n C S b := by
   obtain_dep ⟨C,T,stage⟩ := product.prefix_l hZF hn
-  obtainₛ S, rel, entries := ⟪p, q ∈ C | Fp_le_d(p, q)⟫ using I
+  letₛ S := ⟪p, q ∈ C | Fp_le_d(p, q)⟫ using I with rel, entries
   have new : Fp_prefix_d hZF ω A n C S := ⟨stage.conditions,entries⟩
-  obtain_dep ⟨b,hb,top⟩ := new.top_l hZF hw hn fa
-  exact_pack ⟨C,S,b,new,rel.1,hb,top⟩
+  balance via [new.top_l hZF hw hn fa, rel.1]
 
 theoremₛ Fp_stage_d.unique_l {ω A n C S b D T d}
     (h : Fp_stage_d hZF ω A n C S b) (k : Fp_stage_d hZF ω A n D T d) : C = D ∧ S = T ∧ b = d := by
@@ -193,33 +196,23 @@ theoremₛ Fp_aut_d.restrict_l {ω A P R F n C S b}
   have preserve {p q} (pq : Entry_d M p q F) : M.mem p C ↔ M.mem q C :=
     (section₀.1 p).trans ((and_congr ⟨fun _ => (h.aut.domain p q pq).2,fun _ => (h.aut.domain p q pq).1⟩
       (h.lengths n p q pq)).trans (section₀.1 q).symm)
-  obtainₛ G, rel, graph := ⟪p, q ∈ C | Entry_d(p, q, F)⟫ using J
-  have edges p q : Entry_d M p q G ↔ M.mem p C ∧ Entry_d M p q F := by
-    apply (graph p q).trans
-    exact ⟨fun ⟨hp,_,pq⟩ => ⟨hp,pq⟩,fun ⟨hp,pq⟩ => ⟨hp,(preserve pq).mp hp,pq⟩⟩
+  letₛ G := ⟪p, q ∈ C | Entry_d(p, q, F)⟫ using J with rel, graph
+  have edges p q : Entry_d M p q G ↔ M.mem p C ∧ Entry_d M p q F := (graph p q).trans
+    ⟨fun ⟨hp,_,pq⟩ => ⟨hp,pq⟩,fun ⟨hp,pq⟩ => ⟨hp,(preserve pq).mp hp,pq⟩⟩
+  have irrefl {x} (hx : M.mem x C) (eq : x = C) : False := KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ hx)
   have aut : Aut_d M C S C G := by
-    refine_pack ⟨rel.1,fun p q pq => ⟨((edges p q).mp pq).1,(preserve ((edges p q).mp pq).2).mp ((edges p q).mp pq).1⟩,
-      ?_,?_,?_,?_,?_,?_⟩
-    · intro p hp
-      obtain_dep ⟨q,pq⟩ := h.aut.total p ((section₀.1 p).mp hp).1
-      exact ⟨q,(edges p q).mpr ⟨hp,pq⟩⟩
-    · intro q hq
-      obtain_dep ⟨p,pq⟩ := h.aut.onto q ((section₀.1 q).mp hq).1
-      exact ⟨p,(edges p q).mpr ⟨(preserve pq).mpr hq,pq⟩⟩
-    · intro p q r pq pr
-      exact h.aut.functional p q r ((edges p q).mp pq).2 ((edges p r).mp pr).2
-    · intro p q r pr qr
-      exact h.aut.injective p q r ((edges p r).mp pr).2 ((edges q r).mp qr).2
+    refine_pack ⟨rel.1,fun p q pq => let ⟨hp,pq⟩ := (edges p q).mp pq; ⟨hp,(preserve pq).mp hp⟩,?_,?_,?_,?_,?_,?_⟩
+    · intro p hp; obtain_dep ⟨q,pq⟩ := h.aut.total p ((section₀.1 p).mp hp).1; exact ⟨q,(edges p q).mpr ⟨hp,pq⟩⟩
+    · intro q hq; obtain_dep ⟨p,pq⟩ := h.aut.onto q ((section₀.1 q).mp hq).1; exact ⟨p,(edges p q).mpr ⟨(preserve pq).mpr hq,pq⟩⟩
+    · exact fun p q r pq pr => h.aut.functional p q r ((edges p q).mp pq).2 ((edges p r).mp pr).2
+    · exact fun p q r pr qr => h.aut.injective p q r ((edges p r).mp pr).2 ((edges q r).mp qr).2
     · intro p q s t ps qt
       obtain_dep ⟨hp,ps⟩ := (edges p s).mp ps
       obtain_dep ⟨hq,qt⟩ := (edges q t).mp qt
       rw [section₀.2 p q,section₀.2 s t]
       exact and_congr (iff_of_true hp ((preserve ps).mp hp))
         (and_congr (iff_of_true hq ((preserve qt).mp hq)) (h.aut.order p q s t ps qt))
-    · intro p q pq
-      obtain_dep ⟨hp,pq⟩ := (edges p q).mp pq
-      exact iff_of_false (fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ hp))
-        (fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ (preserve pq).mp hp))
+    · intro p q pq; obtain_dep ⟨hp,pq⟩ := (edges p q).mp pq; exact iff_of_false (irrefl hp) (irrefl ((preserve pq).mp hp))
   obtain_dep ⟨b',bb'⟩ := aut.total b stage.member
   have top p (hp : M.mem p C) : Entry_d M p b' S := by
     obtain_dep ⟨q,qp⟩ := aut.onto p hp
@@ -289,28 +282,28 @@ theoremₛ rp_parts_l {ω A P R U} (hw : M.IsOmega ω)
     ∃ D F, M.IsSetFunctionFromTo I F ω D ∧
       (∀ n s, Entry_d M n s F ↔ M.mem n ω ∧ Rp_part_d hZF ω A n s) ∧
       ∀ s, M.mem s D ↔ ∃ n, M.mem n ω ∧ Rp_part_d hZF ω A n s := by
-  obtainₛ D, range, F, fn, entries := ⟪n ∈ ω ↦ s | Rp_part_d(ω, A, n, s)⟫ using I
-  case total =>
-    intro n hn
+  have total n (hn : M.mem n ω) : ∃ s, Rp_part_d hZF ω A n s := by
     obtain_dep ⟨C,S,b,stage⟩ := product.stage_l hZF hw hn fa
     obtain_dep ⟨s,name⟩ := rn_exists_l hZF stage.member
     exact ⟨s,⟨C,S,b,stage,name⟩⟩
-  case unique => exact fun n _ r s hr hs => hr.unique_l hZF hs
-  exact ⟨D,F,fn,entries,
-    range⟩
+  have unique n (_ : M.mem n ω) r s (hr : Rp_part_d hZF ω A n r) (hs : Rp_part_d hZF ω A n s) :
+      r = s := hr.unique_l hZF hs
+  letₛ (via [total,unique]) D := ⟪n ∈ ω ↦ s | Rp_part_d(ω, A, n, s)⟫ using I
+  letₛ F := ⟪n ∈ ω ↦ s ∈ D | Rp_part_d(ω, A, n, s)⟫ using I with fn, entries
+  case bound => exact fun n s hn hs => (hD s).mpr ⟨n,hn,hs⟩
+  exact ⟨D,F,fn,entries,hD⟩
 
 theoremₛ rp_name_exists_l .. (hw fa product) :
     ∃ r, Rp_name_d hZF ω A P r := by
   obtain_dep ⟨D,_,_,_,range⟩ := rp_parts_l hZF hw fa product
-  obtainₛ r, union := ⟪⋃D⟫
+  letₛ r := ⟪⋃D⟫
   have members v : M.mem v r ↔ ∃ n s, M.mem n ω ∧ Rp_part_d hZF ω A n s ∧ M.mem v s := by
     constructor
     · intro hv
-      obtain_dep ⟨s,hs,vs⟩ := (union v).mp hv
-      obtain_dep ⟨n,hn,ns⟩ := (range s).mp hs
-      exact ⟨n,s,hn,ns,vs⟩
+      obtain_dep ⟨s,hs,vs⟩ := (hr v).mp hv
+      balance via [range]
     · rintro ⟨n,s,hn,ns,vs⟩
-      exact (union v).mpr ⟨s,(range s).mpr ⟨n,hn,ns⟩,vs⟩
+      exact (hr v).mpr ⟨s,(range s).mpr ⟨n,hn,ns⟩,vs⟩
   refine ⟨r,?_,members⟩
   apply (name_unfold_l M (name_ops_l M hZF) P r).mpr
   intro v hv
@@ -322,16 +315,14 @@ theoremₛ rp_name_exists_l .. (hw fa product) :
 theoremₛ Rp_name_d.aut_fixed_l {ω A P R r F} (h product) (aut : Fp_aut_d I P R F) : Nmap_d M F r r := by
   obtain_dep ⟨r',image⟩ := nmap_exists_l M hZF F r
   have fixed {n s} (hn : M.mem n ω) (part : Rp_part_d hZF ω A n s) : Nmap_d M F s s := by
-    obtain_dep ⟨C,S,b,stage,name⟩ := part
-    balance [aut.real_name_fixed_l]
+    balance [aut.real_name_fixed_l] via [part]
   have eq : r' = r := hZF.1.eq_of_same_members r' r (fun v => by
     rw [nmap_mem_l M hZF.1 (check_ind_l M hZF) image]
     constructor
     · rintro ⟨a,p,c,q,⟨u,pair,hu⟩,ac,pq,vpair⟩
       obtain_dep ⟨n,s,hn,part,us⟩ := (h.members u).mp hu
-      have vs := (nmap_mem_l M hZF.1 (check_ind_l M hZF) (fixed hn part) v).mpr
-        ⟨a,p,c,q,⟨u,pair,us⟩,ac,pq,vpair⟩
-      exact (h.members v).mpr ⟨n,s,hn,part,vs⟩
+      exact (h.members v).mpr ⟨n,s,hn,part,
+        (nmap_mem_l M hZF.1 (check_ind_l M hZF) (fixed hn part) v).mpr ⟨a,p,c,q,⟨u,pair,us⟩,ac,pq,vpair⟩⟩
     · intro hv
       obtain_dep ⟨n,s,hn,part,vs⟩ := (h.members v).mp hv
       obtain_dep ⟨a,p,c,q,⟨u,pair,us⟩,ac,pq,vpair⟩ := (nmap_mem_l M hZF.1 (check_ind_l M hZF) (fixed hn part) v).mp vs
@@ -351,56 +342,99 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
+/-- 集合成员排除自反相等。 -/
+private theoremₛ fp_ne_l (hZF : M.Models ZF) {p B : M.Domain} (hp : M.mem p B) : p ≠ B :=
+  fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) B (eq ▸ hp)
+
+/-- 沿包含于指定前缀的限制把加强关系向后传输。 -/
+private theoremₛ fp_cut_le_l {n a x p} (dom : ∀ i s, Entry_d M i s p → M.mem i n)
+    (cut : M.IsRestrictionOf I a x n) (le : Fp_le_d I x p) : Fp_le_d I a p := by
+  intro i s is
+  obtain_dep ⟨t,it,st⟩ := le i s is
+  exact ⟨t,(cut.2 i t).mpr ⟨dom i s is,it⟩,st⟩
+
+/-- 恒等图上的正则嵌入自动把前缀泛型拉回自身并保持名字求值。 -/
+private theoremₛ fp_id_pull_extension_l {C S P R Γ} {H G : M.Domain → Prop}
+    (O : Cond_order_d M C S C) (L : Cond_order_d M P R P)
+    (reg : Reg_map_d M C S C P R P Γ)
+    (entries : ∀ p q, Entry_d M p q Γ ↔ M.mem p C ∧ q = p)
+    (pull : Pull_generic_d M Γ G = H) (generic : Generic_d M P R P G) (inh : ∃ p, H p) :
+    let D := extension_l M hZF C S C H
+    let E := extension_l M hZF P R P G
+    ∃ e : D.Domain → E.Domain,
+      (∀ a t, Qval_d M C S C H t a → Qval_d M P R P G t (e a)) ∧
+      (∀ a y, E.mem y (e a) ↔ ∃ b, D.mem b a ∧ e b = y) ∧
+      Function.Injective e := by
+  have lifted := stage_extension_l O L hZF reg generic (pull.symm ▸ inh)
+  rw [pull] at lifted
+  obtain_dep ⟨e,values,full,inj⟩ := lifted
+  exact ⟨e,fun a t ta => values a t t ta (nmap_identity_l hZF entries (qval_name_l ta)),full,inj⟩
+
+/-- 由恒等自同构图 `Γ` 共享构造正则映射 `Reg_map_d`，仅留容许性与稠密提升两条核验。 -/
+private theoremₛ fp_id_reg_map_l (hZF : M.Models ZF) {C S D T Γ}
+    (entries : ∀ p q, Entry_d M p q Γ ↔ M.mem p C ∧ q = p)
+    (sub : ∀ {p}, M.mem p C → M.mem p D)
+    (order : ∀ {p q}, M.mem p C → M.mem q C → Entry_d M p q S → Entry_d M p q T)
+    (compat : ∀ {p q}, M.mem p C → M.mem q C → Cmp_d M D T D p q →
+      ∃ r, Below_d M C S C r p ∧ Entry_d M r q S)
+    (dense : ∀ {x p}, M.mem x D → M.mem p C → Entry_d M x p T →
+      ∃ r, M.mem r C ∧ r ≠ C ∧ ∀ {q}, M.mem q C → Entry_d M q r S →
+        ∃ s, Below_d M D T D s x ∧ Entry_d M s q T) :
+    Reg_map_d M C S C D T D Γ := by
+  refine ⟨fun p hp _ => ⟨p,(entries p p).mpr ⟨hp,rfl⟩⟩,?_,?_,?_,?_⟩
+  · intro p q pq
+    obtain_dep ⟨hp,rfl⟩ := (entries p q).mp pq
+    exact ⟨hp,fp_ne_l hZF hp,sub hp,fp_ne_l hZF (sub hp)⟩
+  · intro p q x y px qy pq
+    obtain_dep ⟨hp,rfl⟩ := (entries p x).mp px
+    obtain_dep ⟨hq,rfl⟩ := (entries q y).mp qy
+    exact order hp hq pq
+  · intro p q x y px qy cmp
+    obtain_dep ⟨hp,rfl⟩ := (entries p x).mp px
+    obtain_dep ⟨hq,rfl⟩ := (entries q y).mp qy
+    exact compat hp hq cmp
+  · intro x hx _ p y py xy
+    obtain_dep ⟨hp,rfl⟩ := (entries p y).mp py
+    obtain_dep ⟨r,hr,hrc,rest⟩ := dense hx hp xy
+    refine ⟨r,hr,hrc,fun q z qz qr => ?_⟩
+    obtain_dep ⟨hq,rfl⟩ := (entries q z).mp qz
+    exact rest hq qr
+
+/-- 成员满单射嵌入保持 `Fn0_d` 实数函数。 -/
+private theoremₛ fp_fn0_image_l {D E : Structure.{u}} (hD : D.Models ZF) (hE : E.Models ZF)
+    {e : D.Domain → E.Domain} (inj : Function.Injective e)
+    (full : ∀ a y, E.mem y (e a) ↔ ∃ b, D.mem b a ∧ e b = y)
+    {ν x : D.Domain} (fn : SetTheory.InnerModel.Fn0_d ν ν x) :
+    SetTheory.InnerModel.Fn0_d (e ν) (e ν) (e x) :=
+  SetTheory.InnerModel.fn0_of_function_l (ZF.modelsKP hE)
+    (image_function_l e inj full (SetTheory.InnerModel.fn0_function_l (ZF.modelsKP hD) fn))
+
 theoremₛ Fp_prefix_d.regular_l {ω A n C S P R}
     (stage : Fp_prefix_d hZF ω A n C S) (product : Fp_product_d hZF ω A P R) (hn : M.mem n ω) :
     ∃ Γ, Reg_map_d M C S C P R P Γ ∧ ∀ p q, Entry_d M p q Γ ↔ M.mem p C ∧ q = p := by
   obtain_dep ⟨Γ,_,entries⟩ := aut_id_l hZF C S C
   have section₀ := stage.product_read_l hZF product hn
   have sub {p} (hp : M.mem p C) : M.mem p P := ((section₀.1 p).mp hp).1
-  have nz {p B : M.Domain} (hp : M.mem p B) : p ≠ B := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) B (eq ▸ hp)
-  have lower {x p a : M.Domain} (fp : Fp_at_d I ω A n p)
-      (cut : M.IsRestrictionOf I a x n) (le : Fp_le_d I x p) : Fp_le_d I a p := by
-    intro i s is
-    obtain_dep ⟨t,it,st⟩ := le i s is
-    exact ⟨t,(cut.2 i t).mpr ⟨(fp.domain i).mpr ⟨s,is⟩,it⟩,st⟩
-  refine ⟨Γ,⟨fun p hp _ => ⟨p,(entries p p).mpr ⟨hp,rfl⟩⟩,?_,?_,?_,?_⟩,entries⟩
-  · intro p q pq
-    obtain_dep ⟨hp,eq⟩ := (entries p q).mp pq
-    subst q
-    exact ⟨hp,nz hp,sub hp,nz (sub hp)⟩
-  · intro p q x y px qy pq
-    obtain_dep ⟨hp,ex⟩ := (entries p x).mp px
-    obtain_dep ⟨hq,ey⟩ := (entries q y).mp qy
-    subst x y
-    exact (product.order p q).mpr ⟨sub hp,sub hq,((stage.order p q).mp pq).2.2⟩
-  · intro p q x y px qy cmp
-    obtain_dep ⟨hp,ex⟩ := (entries p x).mp px
-    obtain_dep ⟨hq,ey⟩ := (entries q y).mp qy
-    subst x y
-    obtain_dep ⟨z,zp,zq⟩ := cmp
-    obtain_dep ⟨m,_,fz⟩ := (product.conditions z).mp zp.1
+  refine ⟨Γ,fp_id_reg_map_l hZF entries sub (fun hp hq pq => (product.order _ _).mpr ⟨sub hp,sub hq,((stage.order _ _).mp pq).2.2⟩)
+    (fun {p q} hp hq ⟨z,zp,zq⟩ => ?_) (fun {x p} hx hp xy => ?_),entries⟩
+  · obtain_dep ⟨m,_,fz⟩ := (product.conditions z).mp zp.1
     have fp := (stage.conditions p).mp hp
     have lp := ((product.order z p).mp zp.2.2).2.2
     obtain_dep ⟨r,cut,fr⟩ := fz.restrict_l hZF (lp.domain_l I fz fp)
     have hr := (stage.conditions r).mpr fr
-    exact ⟨r,⟨hr,nz hr,(stage.order r p).mpr ⟨hr,hp,lower fp cut lp⟩⟩,
-      (stage.order r q).mpr ⟨hr,hq,lower ((stage.conditions q).mp hq) cut ((product.order z q).mp zq).2.2⟩⟩
-  · intro x hx _ p y py xy
-    obtain_dep ⟨hp,ey⟩ := (entries p y).mp py
-    subst y
-    obtain_dep ⟨m,hm,fx⟩ := (product.conditions x).mp hx
+    exact ⟨r,⟨hr,fp_ne_l hZF hr,(stage.order r p).mpr ⟨hr,hp,fp_cut_le_l hZF (fun _ _ h => (fp.domain _).mpr ⟨_,h⟩) cut lp⟩⟩,
+      (stage.order r q).mpr ⟨hr,hq,fp_cut_le_l hZF (fun _ _ h => (((stage.conditions q).mp hq).domain _).mpr ⟨_,h⟩)
+        cut ((product.order z q).mp zq).2.2⟩⟩
+  · obtain_dep ⟨m,hm,fx⟩ := (product.conditions x).mp hx
     have fp := (stage.conditions p).mp hp
-    have le := ((product.order x p).mp xy).2.2
-    have nm := le.domain_l I fx fp
+    have nm := ((product.order x p).mp xy).2.2.domain_l I fx fp
     obtain_dep ⟨r,cut,fr⟩ := fx.restrict_l hZF nm
     have hr := (stage.conditions r).mpr fr
-    refine ⟨r,hr,nz hr,fun q z qz qr => ?_⟩
-    obtain_dep ⟨hq,ez⟩ := (entries q z).mp qz
-    subst z
+    refine ⟨r,hr,fp_ne_l hZF hr,fun {q} hq qr => ?_⟩
     obtain_dep ⟨s,fs,_,sq,graph⟩ := fx.splice_l hZF ((stage.conditions q).mp hq) nm
     have sx := fp_splice_lower_l hZF cut ((stage.order q r).mp qr).2.2 graph
     have hs := (product.conditions s).mpr ⟨m,hm,fs⟩
-    exact ⟨s,⟨hs,nz hs,(product.order s x).mpr ⟨hs,hx,sx⟩⟩,(product.order s q).mpr ⟨hs,sub hq,sq⟩⟩
+    exact ⟨s,⟨hs,fp_ne_l hZF hs,(product.order s x).mpr ⟨hs,hx,sx⟩⟩,(product.order s q).mpr ⟨hs,sub hq,sq⟩⟩
 
 theoremₛ Fp_prefix_d.extension_l {ω A n C S P R U}
     (stage product)
@@ -415,10 +449,8 @@ theoremₛ Fp_prefix_d.extension_l {ω A n C S P R U}
       ∀ x a, Gval_d M C S C H x a → Gval_d M P R P G x (e a) := by
   let H : M.Domain → Prop := fun p => M.mem p C ∧ G p
   have sub {p} (hp : M.mem p C) := ((stage.product_read_l hZF product hn).1 p).mp hp |>.1
-  have projected : Fp_project_d I C G = H := by
-    funext p
-    apply propext
-    exact ⟨fun ⟨hp,q,hq,qp⟩ => ⟨hp,generic.upward q p hq (sub hp)
+  have projected : Fp_project_d I C G = H := funext fun p => propext
+    ⟨fun ⟨hp,q,hq,qp⟩ => ⟨hp,generic.upward q p hq (sub hp)
       ((product.order q p).mpr ⟨(generic.proper q hq).1,sub hp,qp⟩)⟩,
       fun ⟨hp,hg⟩ => ⟨hp,p,hg,Fp_le_d.refl_l I p⟩⟩
   have small : Generic_d M C S C H := projected ▸ product.project_generic_l hZF hw hn fa stage generic
@@ -426,14 +458,9 @@ theoremₛ Fp_prefix_d.extension_l {ω A n C S P R U}
   have pull : Pull_generic_d M Γ G = H := funext fun p => propext
     ⟨fun ⟨q,pq,hq⟩ => ⟨((entries p q).mp pq).1,((entries p q).mp pq).2 ▸ hq⟩,
       fun ⟨hp,hg⟩ => ⟨p,(entries p p).mpr ⟨hp,rfl⟩,hg⟩⟩
-  have inh : ∃ p, Pull_generic_d M Γ G p := pull.symm ▸ small.inhabited
-  have lifted := stage_extension_l (stage.order_l hZF) (product.order_l hZF) hZF reg generic inh
-  rw [pull] at lifted
-  obtain_dep ⟨e,values,full,inj⟩ := lifted
-  have keep a t (ta : Qval_d M C S C H t a) := values a t t ta (nmap_identity_l hZF entries (qval_name_l ta))
-  refine_pack ⟨small,e,inj,full,keep,?_⟩
-  rintro x a ⟨b,t,hb,check,ta⟩
-  exact ⟨b,t,hb.2,check,keep a t ta⟩
+  obtain_dep ⟨e,keep,full,inj⟩ :=
+    fp_id_pull_extension_l hZF (stage.order_l hZF) (product.order_l hZF) reg entries pull generic small.inhabited
+  exact ⟨small,e,inj,full,keep,fun _ _ ⟨b,t,hb,check,ta⟩ => ⟨b,t,hb.2,check,keep _ t ta⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -454,12 +481,13 @@ private theoremₛ fp_longer_l {ω A P R m D T W r}
     (product : Fp_product_d hZF ω A P R) (stage : Fp_prefix_d hZF ω A m D T) (hr : M.mem r P) :
     ∃ s q, M.mem s P ∧ Fp_le_d I s r ∧ M.mem q D ∧ M.IsRestrictionOf I q s m := by
   obtain_dep ⟨k,hk,fr⟩ := (product.conditions r).mp hr
-  have restrict (sub : M.MemberSubset m k) := fr.restrict_l hZF sub
+  have cutStep (sub : M.MemberSubset m k) :
+      ∃ s q, M.mem s P ∧ Fp_le_d I s r ∧ M.mem q D ∧ M.IsRestrictionOf I q s m := by
+    obtain_dep ⟨q,cut,fq⟩ := fr.restrict_l hZF sub
+    exact_pack ⟨r,q,hr,Fp_le_d.refl_l I r,(stage.conditions q).mpr fq,cut⟩
   rcases (hw.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare m hm k hk with eq | mk | km
-  · obtain_dep ⟨q,cut,fq⟩ := restrict (fun i hi => (eq i).mp hi)
-    exact_pack ⟨r,q,hr,Fp_le_d.refl_l I r,(stage.conditions q).mpr fq,cut⟩
-  · obtain_dep ⟨q,cut,fq⟩ := restrict ((hw.members_areOrdinals (ZF.modelsKP hZF) k hk).transitive m mk)
-    exact_pack ⟨r,q,hr,Fp_le_d.refl_l I r,(stage.conditions q).mpr fq,cut⟩
+  · exact cutStep (fun i hi => (eq i).mp hi)
+  · exact cutStep ((hw.members_areOrdinals (ZF.modelsKP hZF) k hk).transitive m mk)
   · obtain_dep ⟨s,fs,_,sr⟩ := fr.pad_l hZF hw hm fa ((hw.members_areOrdinals (ZF.modelsKP hZF) m hm).transitive k km)
     exact_pack ⟨s,s,(product.conditions s).mpr ⟨m,hm,fs⟩,sr,(stage.conditions s).mpr fs,
       fs.function.1,fun i a => ⟨fun ia => ⟨(fs.domain i).mpr ⟨a,ia⟩,ia⟩,And.right⟩⟩
@@ -471,13 +499,12 @@ theoremₛ Fp_prefix_d.name_extend_l {ω A P R W n m C S D T τ : M.Domain} {G :
     {y : (Model.Forcing.Internal.extension_l M hZF P R P G).Domain} (value : Qval_d M P R P G τ y) :
     ∃ σ, Name_d M D σ ∧ Qval_d M P R P G σ y := by
   have O := product.order_l hZF
-  have nz {p} (hp : M.mem p P) : p ≠ P := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) P (eq ▸ hp)
   have cP : M.MemberSubset C P := fun p hp => ((stage.product_read_l hZF product hn).1 p).mp hp |>.1
   have dP : M.MemberSubset D P := fun p hp => ((later.product_read_l hZF product hm).1 p).mp hp |>.1
-  obtainₛ Γ, _rel, read := ⟪p, q ∈ P | (q ∈ D ∧ Entry_d(q, p, R)) ∨ (¬ (∃ s ∈ D, Entry_d(s, p, R))) ∧ q = p⟫ using I
+  letₛ Γ := ⟪p, q ∈ P | (q ∈ D ∧ Entry_d(q, p, R)) ∨ (¬ (∃ s ∈ D, Entry_d(s, p, R))) ∧ q = p⟫ using I with relΓ, read
   have bound p q (pq : Entry_d M p q Γ) : M.mem p P ∧ Below_d M P R P q p := by
     obtain_dep ⟨hp,hq,case⟩ := (read p q).mp pq
-    exact ⟨hp,hq,nz hq,case.elim And.right (fun h => h.2.symm ▸ O.refl p hp)⟩
+    exact ⟨hp,hq,fp_ne_l hZF hq,case.elim And.right (fun h => h.2.symm ▸ O.refl p hp)⟩
   have dense p (hp : M.mem p P) (_ : p ≠ P) r (rp : Below_d M P R P r p) :
       ∃ q s, Entry_d M p q Γ ∧ Below_d M P R P s r ∧ Entry_d M s q R := by
     classical
@@ -487,14 +514,11 @@ theoremₛ Fp_prefix_d.name_extend_l {ω A P R W n m C S D T τ : M.Domain} {G :
       have km := ((product.order q₀ p).mp q₀p).2.2.domain_l I ((later.conditions q₀).mp hq₀) fp
       obtain_dep ⟨s,q,hs,sr,hq,cut⟩ := fp_longer_l hZF hw hm fa product later rp.1
       have sp := sr.trans_l I ((product.order r p).mp rp.2.2).2.2
-      have qp : Fp_le_d I q p := by
-        intro i a ia
-        obtain_dep ⟨b,ib,ab⟩ := sp i a ia
-        exact ⟨b,(cut.2 i b).mpr ⟨km i ((fp.domain i).mpr ⟨a,ia⟩),ib⟩,ab⟩
+      have qp := fp_cut_le_l hZF (fun i a ia => km i ((fp.domain i).mpr ⟨a,ia⟩)) cut sp
       have qpR := (product.order q p).mpr ⟨dP q hq,hp,qp⟩
       have sq : Fp_le_d I s q := fun i a ia => ⟨a,((cut.2 i a).mp ia).2,fun _ h => h⟩
       exact ⟨q,s,(read p q).mpr ⟨hp,dP q hq,Or.inl ⟨hq,qpR⟩⟩,
-        ⟨hs,nz hs,(product.order s r).mpr ⟨hs,rp.1,sr⟩⟩,(product.order s q).mpr ⟨hs,dP q hq,sq⟩⟩
+        ⟨hs,fp_ne_l hZF hs,(product.order s r).mpr ⟨hs,rp.1,sr⟩⟩,(product.order s q).mpr ⟨hs,dP q hq,sq⟩⟩
     · exact ⟨p,r,(read p p).mpr ⟨hp,hp,Or.inr ⟨short,rfl⟩⟩,below_refl_l O rp.1 rp.2.1,rp.2.2⟩
   have labels p q (hp : M.mem p C) (pq : Entry_d M p q Γ) : M.mem q D := by
     obtain_dep ⟨q₀,fq₀,_,q₀p⟩ := ((stage.conditions p).mp hp).pad_l hZF hw hm fa sub
@@ -537,10 +561,10 @@ theoremₛ Rp_name_d.rank_mem_l {c X S δ ω A P R σ}
     image_member_l (M := N) (N := M) Subtype.val inj full
   let ω₀ : N.Domain := ⟨ω,hω⟩
   let P₀ : N.Domain := ⟨P,hP⟩
-  obtainₛ D₀, square := ⟪ω₀ × ω₀⟫ using J
+  letₛ D₀ := ⟪ω₀ × ω₀⟫ using J with square
   have square' := image_product_l (hEN := hZF.1) (hPN := KP.exists_pair (ZF.modelsKP hZF)) Subtype.val inj full square
   obtain_dep ⟨U,pools⟩ := ck_pools_l native P₀ D₀
-  obtainₛ B, rectangle := ⟪U.val × P⟫ using I
+  letₛ B := ⟪U.val × P⟫ using I with rectangle
   apply v_subset_mem_l I rank (ZF.v_product_mem_l I hZF rank limit U.property hP rectangle)
   intro v hv
   obtain_dep ⟨n,t,hn,⟨C,T,b,stage,real⟩,vt⟩ := (name.members v).mp hv
@@ -595,43 +619,37 @@ theoremₛ Rp_name_d.value_l {ω A P R U r} (h : Rp_name_d hZF ω A P r)
   let D := extension_l M hZF P R P G
   have O := product.order_l hZF
   obtain_dep ⟨Z,value⟩ := name_value_l (R := R) (z := P) (U := G) h.name
+  have topMem {n C S b} {H : M.Domain → Prop} (stage : Fp_stage_d hZF ω A n C S b)
+      (small : Generic_d M C S C H) : H b := by
+    obtain_dep ⟨q,hq⟩ := small.inhabited
+    exact small.upward q b hq stage.member (stage.top q (small.proper q hq).1)
   refine ⟨Z,value,fun x => ⟨?_,?_⟩⟩
   · intro hx
     obtain_dep ⟨τ,p,⟨v,pair,vr⟩,hp,τx⟩ := (qval_mem_l O hZF generic value).mp hx
     obtain_dep ⟨n,s,hn,⟨C,S,b,stage,⟨D₀,t,W,data⟩⟩,vs⟩ := (h.members v).mp vr
-    let H : M.Domain → Prop := fun p => M.mem p C ∧ G p
-    let E := extension_l M hZF C S C H
     obtain_dep ⟨small,e,_,full,keep,_⟩ := stage.stage.extension_l hZF product hw hn fa generic
-    obtain_dep ⟨q,hq⟩ := small.inhabited
-    have hb := small.upward q b hq stage.member (stage.top q (small.proper q hq).1)
-    obtain_dep ⟨j,ground,Y,sy,reals⟩ := data.value_l hZF (stage.stage.order_l hZF) small hb
-    have target := keep Y s sy
-    have xY : D.mem x (e Y) := (qval_mem_l O hZF generic target).mpr ⟨τ,p,⟨v,pair,vs⟩,hp,τx⟩
-    obtain_dep ⟨y,hy,eq⟩ := (full Y x).mp xY
+    obtain_dep ⟨j,ground,Y,sy,reals⟩ := data.value_l hZF (stage.stage.order_l hZF) small (topMem stage small)
+    obtain_dep ⟨y,hy,eq⟩ := (full Y x).mp ((qval_mem_l O hZF generic (keep Y s sy)).mpr ⟨τ,p,⟨v,pair,vs⟩,hp,τx⟩)
     obtain_dep ⟨u,_,uy⟩ := value_name_l y
     exact_pack ⟨n,C,S,b,hn,stage,j,ground,u,y,uy,eq ▸ keep y u uy,(reals y).mp hy⟩
   · rintro ⟨n,C,S,b,hn,stage,j,ground,τ,y,τy,τx,fy⟩
     obtain_dep ⟨s,D₀,t,W,data⟩ := rn_exists_l hZF stage.member (R := S) (ω := ω)
     obtain_dep ⟨small,e,_,full,keep,_⟩ := stage.stage.extension_l hZF product hw hn fa generic
-    obtain_dep ⟨q,hq⟩ := small.inhabited
-    have hb := small.upward q b hq stage.member (stage.top q (small.proper q hq).1)
-    obtain_dep ⟨j₀,ground₀,Y,sy,reals⟩ := data.value_l hZF (stage.stage.order_l hZF) small hb
+    obtain_dep ⟨j₀,ground₀,Y,sy,reals⟩ := data.value_l hZF (stage.stage.order_l hZF) small (topMem stage small)
     have eqω := (ground ω).unique_l (stage.stage.order_l hZF) hZF small (ground₀ ω)
-    have yY := (reals y).mpr (eqω ▸ fy)
-    have xY : D.mem x (e Y) := qval_unique_l (keep y τ τy) τx ▸ (full Y (e y)).mpr ⟨y,yY,rfl⟩
+    have xY : D.mem x (e Y) := qval_unique_l (keep y τ τy) τx ▸ (full Y (e y)).mpr ⟨y,(reals y).mpr (eqω ▸ fy),rfl⟩
     obtain_dep ⟨u,p,⟨v,pair,vs⟩,hp,ux⟩ := (qval_mem_l O hZF generic (keep Y s sy)).mp xY
     exact (qval_mem_l O hZF generic value).mpr ⟨u,p,
       ⟨v,pair,(h.members v).mpr ⟨n,s,hn,⟨C,S,b,stage,D₀,t,W,data⟩,vs⟩⟩,hp,ux⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
-/-! ## 每个原地实数都属于同一规范有限前缀实数并
+/-! ## 原地实数、前缀呈示实数与查询实数的统一二值编码
 
-在实际零前缀取同一个检查名字。前缀与全乘积的规范地映射解释它，
-成员满性保持完整函数图，因而此名字已经给出 R* 中的原地实数。
--/
+在零前缀取检查名字把每个原地实数送入 R*；任意前缀呈示与规范前缀之间的恒等正则比较
+将旧实数与二值编码同时送入全扩张，不另外更换泛型或实数族。 -/
 namespace YesMetaZFC.Model.Forcing.Internal
-open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
+open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Descriptive
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -654,25 +672,11 @@ theoremₛ Rp_name_d.ground_real_l {ω A P R W σ x : M.Domain}
   obtain_dep ⟨l,checks',_,_⟩ := check_map_l (product.order_l hZF) hZF generic hp.2
   have eq : l x = j x := (gval_check_map_l (product.order_l hZF) hZF generic hp.2 l checks' x (l x)).mpr rfl
     |>.unique_l (product.order_l hZF) hZF generic (ground x)
-  have fn := fn0_of_function_l (ZF.modelsKP (preserves_zf_l (stage.stage.order_l hZF) hZF small))
-    (image_function_l k inj full (fn0_function_l (ZF.modelsKP hZF) real))
+  have fn := fp_fn0_image_l hZF (preserves_zf_l (stage.stage.order_l hZF) hZF small) inj full real
   have old : Rp_value_d hZF ω A P R G (j x) :=
     ⟨n,C,S,b,hn,stage,k,base,τ,k x,checks x τ check,eq ▸ checks' x τ check,fn⟩
   obtain_dep ⟨Z',value',members⟩ := name.value_l hZF hw fa product generic
   exact qval_unique_l value' value ▸ (members (j x)).mpr old
-
-end YesMetaZFC.Model.Forcing.Internal
-
-/-! ## 任意前缀呈示中的实数进入同一规范实数并
-
-旧顺序与规范顺序可以有不同集合编码；恒等条件图给出实际正则比较，
-保留原名字和原泛型。随后以成员满嵌入运输完整函数图。
--/
-namespace YesMetaZFC.Model.Forcing.Internal
-open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Fp_prefix_d.real_value_l {ω A P R U n C S τ : M.Domain}
     (stage : Fp_prefix_d hZF ω A n C S) (hw : M.IsOmega ω) (hn : M.mem n ω)
@@ -692,50 +696,24 @@ theoremₛ Fp_prefix_d.real_value_l {ω A P R U n C S τ : M.Domain}
   let H : M.Domain → Prop := fun p => M.mem p C ∧ G p
   have O := stage.order_l hZF
   have L := canonical.stage.order_l hZF
-  have order p q : Entry_d M p q S ↔ Entry_d M p q T :=
-    (stage.order p q).trans (canonical.stage.order p q).symm
+  have order p q : Entry_d M p q S ↔ Entry_d M p q T := (stage.order p q).trans (canonical.stage.order p q).symm
   obtain_dep ⟨Γ,_,entries⟩ := aut_id_l hZF C S C
-  have nz {p} (hp : M.mem p C) : p ≠ C := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ hp)
-  have reg : Reg_map_d M C S C C T C Γ := by
-    refine ⟨fun p hp _ => ⟨p,(entries p p).mpr ⟨hp,rfl⟩⟩,?_,?_,?_,?_⟩
-    · intro p q pq
-      obtain ⟨hp,rfl⟩ := (entries p q).mp pq
-      exact ⟨hp,nz hp,hp,nz hp⟩
-    · intro p q x y px qy pq
-      obtain_dep ⟨_,ex⟩ := (entries p x).mp px
-      obtain_dep ⟨_,ey⟩ := (entries q y).mp qy
-      subst x y
-      exact (order p q).mp pq
-    · intro p q x y px qy cmp
-      obtain_dep ⟨_,ex⟩ := (entries p x).mp px
-      obtain_dep ⟨_,ey⟩ := (entries q y).mp qy
-      subst x y
-      obtain_dep ⟨z,zp,zq⟩ := cmp
-      exact ⟨z,⟨zp.1,zp.2.1,(order z p).mpr zp.2.2⟩,(order z q).mpr zq⟩
-    · intro x hx _ p y _ _
-      refine ⟨x,hx,nz hx,fun q z qz qx => ?_⟩
-      obtain_dep ⟨hq,ez⟩ := (entries q z).mp qz
-      subst z
-      exact ⟨q,⟨hq,nz hq,(order q x).mp qx⟩,L.refl q hq⟩
+  have reg : Reg_map_d M C S C C T C Γ := fp_id_reg_map_l hZF entries id (fun _ _ => (order _ _).mp)
+    (fun _ _ ⟨z,zp,zq⟩ => ⟨z,⟨zp.1,zp.2.1,(order z _).mpr zp.2.2⟩,(order z _).mpr zq⟩)
+    (fun hx _ _ => ⟨_,hx,fp_ne_l hZF hx,fun {q} hq qx => ⟨q,⟨hq,fp_ne_l hZF hq,(order q _).mp qx⟩,L.refl q hq⟩⟩)
   have small := (canonical.stage.extension_l hZF product hw hn fa generic).1
   have pull : Pull_generic_d M Γ H = H := funext fun p => propext
-    ⟨fun ⟨q,pq,hq⟩ => ((entries p q).mp pq).2 ▸ hq,
-      fun hp => ⟨p,(entries p p).mpr ⟨hp.1,rfl⟩,hp⟩⟩
-  have lifted := stage_extension_l O L hZF reg small (pull.symm ▸ small.inhabited)
-  rw [pull] at lifted
-  obtain_dep ⟨e,values,full,inj⟩ := lifted
-  have keep a t (ta : Qval_d M C S C H t a) :=
-    values a t t ta (nmap_identity_l hZF entries (qval_name_l ta))
+    ⟨fun ⟨q,pq,hq⟩ => ((entries p q).mp pq).2 ▸ hq,fun hp => ⟨p,(entries p p).mpr ⟨hp.1,rfl⟩,hp⟩⟩
+  obtain_dep ⟨e,keep,full,inj⟩ := fp_id_pull_extension_l hZF O L reg entries pull small small.inhabited
   have ground' a : Gval_d M C T C H a (e (j a)) := by
     obtain_dep ⟨p,t,hp,check,val⟩ := ground a
     exact ⟨p,t,hp,check,keep (j a) t val⟩
   have old := preserves_zf_l O hZF (stage.extension_l hZF product hw hn fa generic).1
   have new := preserves_zf_l L hZF small
-  exact_pack ⟨n,C,T,b,hn,canonical,e ∘ j,ground',τ,e y,keep y τ value,target,
-    fn0_of_function_l (ZF.modelsKP new) (image_function_l e inj full (fn0_function_l (ZF.modelsKP old) fn))⟩
+  exact_pack ⟨n,C,T,b,hn,canonical,e ∘ j,ground',τ,e y,keep y τ value,target,fp_fn0_image_l old new inj full fn⟩
 
 theoremₛ Rp_value_d.function_l ..
-    (hw fa product)
+    (hw) (fa : M.IsSetFunctionFromTo I A ω U) (product)
     {G} (generic)
     (j : M.Domain → (extension_l M hZF P R P G).Domain)
     (ground : ∀ a, Gval_d M P R P G a (j a))
@@ -743,34 +721,16 @@ theoremₛ Rp_value_d.function_l ..
     Fn0_d (j ω) (j ω) x := by
   obtain_dep ⟨n,C,S,b,hn,stage,k,ground₀,τ,y,value,target,fn⟩ := real
   obtain_dep ⟨small,e,inj,full,keep,base⟩ := stage.stage.extension_l hZF product hw hn fa generic
-  have old := preserves_zf_l (stage.stage.order_l hZF) hZF small
-  have new := preserves_zf_l (product.order_l hZF) hZF generic
   have commute a : e (k a) = j a := (base a (k a) (ground₀ a)).unique_l (product.order_l hZF) hZF generic (ground a)
-  have eq : e y = x := by balance [qval_unique_l, keep]
-  have image := fn0_of_function_l (ZF.modelsKP new) (image_function_l e inj full (fn0_function_l (ZF.modelsKP old) fn))
-  simpa only [commute,eq] using image
-
-end YesMetaZFC.Model.Forcing.Internal
-
-/-! ## 查询实数与二值码的同一有限前缀名字
-
-在原查询点所在的有限前缀扩张内构造二值码及其真实名字。
-正则包含把原名字和编码名字同时送入全乘积扩张，规范解码在此包含下保持。
-编码属于原规范实数并，不将全乘积中的任意新实数加入派生基集。
--/
-namespace YesMetaZFC.Model.Forcing.Internal
-open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Descriptive
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+  have eq : e y = x := qval_unique_l (keep y τ value) target
+  simpa only [commute,eq] using fp_fn0_image_l (preserves_zf_l (stage.stage.order_l hZF) hZF small)
+    (preserves_zf_l (product.order_l hZF) hZF generic) inj full fn
 
 /-- 每个有限阶段实数的实际二值编码仍位于同一阶段，且两张名字在全扩张中
 分别解释为原点及其编码。这里只消费原泛型，不另换扩张。 -/
 theoremₛ Rp_value_d.binary_l {ω A P R W}
-    (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d hZF ω A P R)
-    {G} (generic : Generic_d M P R P G)
-    (j : M.Domain → (extension_l M hZF P R P G).Domain)
-    (ground : ∀ a, Gval_d M P R P G a (j a))
+    (hw) (fa : M.IsSetFunctionFromTo I A ω W) (product)
+    {G} (generic) (j ground)
     {x} (real : Rp_value_d hZF ω A P R G x) :
     let E := extension_l M hZF P R P G
     let hE := preserves_zf_l (product.order_l hZF) hZF generic
@@ -784,14 +744,14 @@ theoremₛ Rp_value_d.binary_l {ω A P R W}
   let D := extension_l M hZF C S C H
   let E := extension_l M hZF P R P G
   obtain_dep ⟨small,e,ei,ef,keep,base⟩ := stage.stage.extension_l hZF product hw hn fa generic
-  have hD : D.Models ZF := by balance [preserves_zf_l, stage.stage.order_l]
-  have hE : E.Models ZF := by balance [preserves_zf_l, product.order_l]
-  have commute a : e (k a) = j a :=
-    (base a (k a) (ground₀ a)).unique_l (product.order_l hZF) hZF generic (ground a)
-  have same : e y = x := by balance [qval_unique_l, keep]
+  have hD : D.Models ZF := preserves_zf_l (stage.stage.order_l hZF) hZF small
+  have hE : E.Models ZF := preserves_zf_l (product.order_l hZF) hZF generic
+  have commute a : e (k a) = j a := (base a (k a) (ground₀ a)).unique_l (product.order_l hZF) hZF generic (ground a)
+  have same : e y = x := qval_unique_l (keep y τ value) target
   obtain_dep ⟨p,hp⟩ := small.inhabited
   obtain_dep ⟨k₀,checks,full,inj⟩ := check_map_l (stage.stage.order_l hZF) hZF small hp
-  have eqw : k₀ ω = k ω := by balance [Iff.mp, gval_check_map_l, stage.stage.order_l, k, ground₀]
+  have eqw : k₀ ω = k ω := (gval_check_map_l (stage.stage.order_l hZF) hZF small hp k₀ checks ω (k₀ ω)).mpr rfl
+    |>.unique_l (stage.stage.order_l hZF) hZF small (ground₀ ω)
   have omega : D.IsOmega (k ω) := eqw ▸ image_omega_kp_l k₀ inj full hZF (ZF.modelsKP hD) hw
   obtain_dep ⟨b,binary,read⟩ := bc_encode_l hD omega fn
   obtain_dep ⟨σ,ns,val⟩ := value_name_l b
@@ -804,13 +764,12 @@ theoremₛ Rp_value_d.binary_l {ω A P R W}
 
 end YesMetaZFC.Model.Forcing.Internal
 
-/-! ## 规范前缀实数并与背景函数图的双向唯一对应
+/-! ## 规范前缀实数并与背景函数图及查询编码的统一对应
 
-有限前缀的原名字经同一正则包含进入全扩张，完整函数图沿该包含保持。
-反向从规范名字成员的实际前缀解释分离背景图，故两个方向共用原泛型。
--/
+有限前缀的原名字经同一正则包含进入全扩张，完整函数图与二值编码均沿原泛型保持；
+反向从规范名字成员与背景证书恢复同一原泛型中的实数及在背景坍塌中的精确像。 -/
 namespace YesMetaZFC.Model.Forcing.Internal
-open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
+open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.Descriptive
 universe u
 variable {M : Structure.{u}} (hM : M.Models ZF) {c X R : M.Domain}
   (source : Smem_d (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))) c X R) (trans : M.TransitiveSet X)
@@ -854,50 +813,49 @@ theoremₛ rp_background_l {ω A P T U : (N).Domain} {H : M.Domain}
     funext p
     apply propext
     rw [Smem_d.project_filter_read_l hM source trans native product stage hn sub projection p]
-    constructor
-    · rintro ⟨hc,q,hq,le⟩
-      have hp := ((stage.product_read_l native product hn).1 p).mp hc |>.1
-      exact ⟨hc,g.upward q p hq hp ((product.order q p).mpr ⟨(g.proper q hq).1,hp,le⟩)⟩
-    · rintro ⟨hc,hg⟩
-      exact ⟨hc,p,hg,by balance [Fp_le_d.refl_l]⟩
+    refine ⟨fun ⟨hc,q,hq,le⟩ => ?_,fun ⟨hc,hg⟩ => ⟨hc,p,hg,Fp_le_d.refl_l (kp_pair_l (ZF.modelsKP native)) p⟩⟩
+    have hp := ((stage.product_read_l native product hn).1 p).mp hc |>.1
+    exact ⟨hc,g.upward q p hq hp ((product.order q p).mpr ⟨(g.proper q hq).1,hp,le⟩)⟩
+  have moveRead {C S} {H : (N).Domain → Prop} (O₀ : Cond_order_d N C S C)
+      (small : Generic_d N C S C H) {e : (extension_l N native C S C H).Domain → E.Domain}
+      (ei : Function.Injective e) (ef : ∀ a y, E.mem y (e a) ↔ ∃ b, (extension_l N native C S C H).mem b a ∧ e b = y)
+      {k} (baseE : ∀ a x, Gval_d N C S C H a x → Gval_d N P T P G a (e x))
+      (base : ∀ a, Gval_d N C S C H a (k a)) {y x} (read : Fn_read_d Subtype.val k y x) :
+      Fn_read_d Subtype.val j (e y) x :=
+    (congrArg (fun f => Fn_read_d (Subtype.val : (N).Domain → M.Domain) f (e y) x)
+      (funext fun a => (baseE a (k a) (base a)).unique_l O native g (ground a))).mp
+      (read.image_l (KP.exists_pair (ZF.modelsKP (preserves_zf_l O₀ native small))) hE.1 e ei ef)
   -- 名字值的每个成员先在原前缀读取，再沿同一包含送入全扩张。
   have forward (y : E.Domain) (real : Rp_value_d native ω A P T G y) :
       ∃ x, Rp_bg_d hM source native ω A T H x ∧ Fn_read_d Subtype.val j y x := by
     obtain_dep ⟨n,C,S,b,hn,stage,k,base,τ,z,value,target,fn⟩ := real
     obtain_dep ⟨K,projection,gK⟩ := Smem_d.product_project_l hM source trans native hw hn fa product stage.stage generic
-    have eqG := project hn stage.stage projection
     have all := real_values_background_l hM source trans native (ω := ω) (stage.stage.order_l native) gK
     dsimp only at all
-    rw [eqG] at all
+    rw [project hn stage.stage projection] at all
     obtain_dep ⟨k₀,base₀,values⟩ := all
     obtain_dep ⟨small,e,ei,ef,keep,baseE⟩ := stage.stage.extension_l native product hw hn fa g
     have eqk : k₀ = k := funext fun a => (base₀ a).unique_l (stage.stage.order_l native) native small (base a)
     subst k₀
     obtain_dep ⟨x,fx,code,read⟩ := values z fn
-    have commute : e ∘ k = j := funext fun a => (baseE a (k a) (base a)).unique_l O native g (ground a)
-    have eq : e z = y := by balance [qval_unique_l, keep]
-    have moved := read.image_l (KP.exists_pair (ZF.modelsKP (preserves_zf_l (stage.stage.order_l native) native small))) hE.1 e ei ef
-    have maps := congrArg (fun f => Fn_read_d (Subtype.val : (N).Domain → M.Domain) f (e z) x) commute
-    have values := congrArg (fun w => Fn_read_d (Subtype.val : (N).Domain → M.Domain) j w x) eq
-    exact ⟨x,⟨fx,n,C,S,ω,K,hn,stage.stage,projection,code⟩, (maps.trans values).mp moved⟩
+    have eq : e z = y := qval_unique_l (keep z τ value) target
+    exact ⟨x,⟨fx,n,C,S,ω,K,hn,stage.stage,projection,code⟩,
+      eq ▸ moveRead (stage.stage.order_l native) small ei ef baseE base read⟩
   -- 反向保留背景证书中的原名字；顺序规范化不更换滤子或函数图。
   have backward (x : M.Domain) (real : Rp_bg_d hM source native ω A T H x) :
       ∃ y, Rp_value_d native ω A P T G y ∧ Fn_read_d Subtype.val j y x := by
     obtain_dep ⟨fx,n,C,S,D,K,hn,stage,projection,code⟩ := real
-    have eqG := project hn stage projection
     have old := (fn_bg_read_l I hM.1 source trans native.1 C S C ω D K x).mp code
-    rw [eqG] at old
+    rw [project hn stage projection] at old
     obtain_dep ⟨small,e,ei,ef,keep,baseE⟩ := stage.extension_l native product hw hn fa g
     obtain_dep ⟨τ,k,y,value,base,fn,read⟩ := old.real_value_l (ZF.modelsKP hM) native Subtype.val ni nf
       (stage.order_l native) small fx
-    have commute : e ∘ k = j := funext fun a => (baseE a (k a) (base a)).unique_l O native g (ground a)
-    have moved := read.image_l (KP.exists_pair (ZF.modelsKP (preserves_zf_l (stage.order_l native) native small))) hE.1 e ei ef
-    have maps := congrArg (fun f => Fn_read_d (Subtype.val : (N).Domain → M.Domain) f (e y) x) commute
-    exact ⟨e y,stage.real_value_l native hw hn fa product g k base value (keep y τ value) fn,maps.mp moved⟩
+    exact ⟨e y,stage.real_value_l native hw hn fa product g k base value (keep y τ value) fn,
+      moveRead (stage.order_l native) small ei ef baseE base read⟩
   refine ⟨j,ground,?_,?_⟩
   · intro y real
     obtain_dep ⟨x,fx,read⟩ := forward y real
-    refine ⟨by balance [real.function_l] ,x,⟨fx,read⟩,fun z hz => ?_⟩
+    refine ⟨real.function_l native hw fa product g j ground,x,⟨fx,read⟩,fun z hz => ?_⟩
     exact hz.2.unique_l (ZF.modelsKP hM) read (fn0_function_l (ZF.modelsKP hM) hz.1.1).1.1
       (fn0_function_l (ZF.modelsKP hM) fx.1).1.1
   · intro x real
@@ -906,26 +864,9 @@ theoremₛ rp_background_l {ω A P T U : (N).Domain} {H : M.Domain}
     exact hz.2.value_unique_l hE.1 ni jf
       (hz.1.function_l native hw fa product g j ground) (fy.function_l native hw fa product g j ground) read
 
-end YesMetaZFC.Model.Forcing.Internal
-
-/-! ## 背景查询点及其二值码的同前缀名字工厂
-
-从原背景实数的前缀证书恢复同一全泛型中的查询点，在其原阶段编码，
-再由背景图分离恢复编码实数。完整图比较证明它解码为原指定查询点。
-结论同时保留两张同阶段名字、扩张中的解码和背景中的解码。
--/
-namespace YesMetaZFC.Model.Forcing.Internal
-open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.Descriptive
-universe u
-variable {M : Structure.{u}} (hM : M.Models ZF) {c X R : M.Domain}
-  (source : Smem_d (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))) c X R) (trans : M.TransitiveSet X)
-  (native : (smdl_structure_l (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))) (R := R) source.1.2.1).Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hM)
-local_alias "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
-
+include trans in
 theoremₛ Rp_bg_d.binary_l {ω A P T U : (N).Domain} {H x : M.Domain}
-    (hw : (N).IsOmega ω) (fa : (N).IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A ω U)
-    (product : Fp_product_d native ω A P T) (generic : Gset_d P.val T.val P.val X H)
+    (hw) (fa : (N).IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A ω U) (product generic)
     (real : Rp_bg_d hM source native ω A T H x) :
     let G : (N).Domain → Prop := fun p => M.mem p.val H
     let E := extension_l N native P T P G
@@ -953,31 +894,13 @@ theoremₛ Rp_bg_d.binary_l {ω A P T U : (N).Domain} {H x : M.Domain}
   obtain_dep ⟨j₀,checks,jf,ji⟩ := check_map_l O native g hp
   have same : j₀ = j := funext fun a => (gval_check_map_l O native g hp j₀ checks a (j a)).mp (ground a)
   subst j₀
-  have ni : Function.Injective (Subtype.val : (N).Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
-  obtain_dep ⟨bits,decoded⟩ := readB.binary_decode_l native hM hE Subtype.val ni (smem_full_l I source trans)
-    j ji jf (hw.isOrdinal (ZF.modelsKP native)) rb.1 real.1 readY binary decode
+  obtain_dep ⟨bits,decoded⟩ := readB.binary_decode_l native hM hE Subtype.val (fun _ _ eq => Subtype.ext eq)
+    (smem_full_l I source trans) j ji jf (hw.isOrdinal (ZF.modelsKP native)) rb.1 real.1 readY binary decode
   exact_pack ⟨b,rb,bits,decoded,j,ground,y,z,ry,rz,readY,readB,binary,decode,n,C,S,τ,σ,hn,stage,nt,ns,vy,vz⟩
 
-end YesMetaZFC.Model.Forcing.Internal
-
-/-! ## 原规范实数并在背景坍塌中的精确像
-
-名字成员的完整函数图双向对应，在实际背景呈示下成为集合成员方程。
-此结论量化给定规范名字的原解释值，不另换泛型或实数族。
--/
-namespace YesMetaZFC.Model.Forcing.Internal
-open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
-universe u
-variable {M : Structure.{u}} (hM : M.Models ZF) {c X R : M.Domain}
-  (source : Smem_d (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))) c X R) (trans : M.TransitiveSet X)
-  (native : (smdl_structure_l (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))) (R := R) source.1.2.1).Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hM)
-local_alias "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
-include trans
-
+include trans in
 theoremₛ Rp_name_d.background_image_l {ω A P T U σ : (N).Domain} {H : M.Domain}
-    (hw : (N).IsOmega ω) (fa : (N).IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A ω U)
-    (product : Fp_product_d native ω A P T) (generic : Gset_d P.val T.val P.val X H)
+    (hw) (fa : (N).IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A ω U) (product generic)
     (name : Rp_name_d native ω A P σ)
     {Z : (extension_l N native P T P (fun p => M.mem p.val H)).Domain}
     (value : Qval_d N P T P (fun p => M.mem p.val H) σ Z)

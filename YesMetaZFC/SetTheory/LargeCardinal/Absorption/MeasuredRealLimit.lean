@@ -10,6 +10,32 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
+private theoremₛ ab_measured_branch_comp_l
+    {ω T β V₀ d₀ S₀ P₀ c₀ R₀ π cY Y cy N' lret c₁ cV X₁ f₀ c₂ X₂ rmap f₁ χ : M.Domain}
+    {n} {v : Fin n → M.Domain} {Φ : List Lr_formula}
+    (test : Rf_hull_d Z ω T Φ v β V₀ d₀ S₀ P₀ c₀ R₀ π)
+    (hw : M.IsOmega ω) (hyP : M.mem Y P₀) (cut : M.IsRestrictionOf I χ π Y)
+    (retY : Smap_d I ω cy cY N' Y lret) (retW : Smap_d I ω c₁ cV X₁ V f₀)
+    (root : Smap_d I ω c₂ cy X₂ N' rmap) (square : It_comp_d rmap lret f₁)
+    (eX : X₂ = X₁) (points : ∀ x, M.mem x X₁ → Rd_entry_d x x π) (f₁f₀ : Rd_entry_d f₁ f₀ π) :
+    It_comp_d f₁ χ f₀ := by
+  have vt := v_transitive_l I test.rank
+  refine ⟨retW.1.1.1.1, fun x t => ⟨?_, ?_⟩⟩
+  · intro xt
+    have hx := retW.1.1.input_mem_of_pairMember xt
+    obtain_dep ⟨y, hy, xy⟩ := root.1.1.2.2 x (eX.symm ▸ hx)
+    obtain_dep ⟨z, hz, yz⟩ := retY.1.1.2.2 y hy
+    have xz₀ := (square.2 x z).mpr ⟨y, xy, yz⟩
+    obtain_dep ⟨t', _, zt'⟩ := test.map.1.1.2.2 z (test.transitive Y hyP z hz)
+    have xt' := (test.map.entry_l Z hw test.transitive vt test.model test.target
+      (points x hx) zt' f₁f₀).mp xz₀
+    exact ⟨z, xz₀, (cut.2 z t).mpr ⟨hz, retW.1.1.1.2 x t' t xt' xt ▸ zt'⟩⟩
+  · rintro ⟨z, xz, zt⟩
+    obtain_dep ⟨y, xy, yz⟩ := (square.2 x z).mp xz
+    have hx : M.mem x X₁ := eX ▸ root.1.1.input_mem_of_pairMember xy
+    exact (test.map.entry_l Z hw test.transitive vt test.model test.target
+      (points x hx) ((cut.2 z t).mp zt).2 f₁f₀).mp xz
+
 /-- 成对记录和其相对低层原像对每个元素给出同一真实返回值。
 用两列的锥覆盖识别返回像，再由传递性识别两个极限的载体和返回图。 -/
 theoremₛ ab_measured_limit_compare_l
@@ -45,24 +71,10 @@ theoremₛ ab_measured_limit_compare_l
     obtain_dep ⟨_,j,ij,jπ⟩ := law i p r s w ip ps wr
     obtain_dep ⟨j',ij'⟩ := (lim.domain i).mp hi
     obtain_dep ⟨root,sσ,_,_⟩ := lim.rows i a u j' ia ua ij'
-    have both : ∀ t, (∃ x, Rd_entry_d x t (w 3)) ↔ ∃ x y, Rd_entry_d x y (u 3) ∧ Rd_entry_d y t χ := by
-      intro t
-      constructor
-      · rintro ⟨x,xt⟩
-        have hx := frame.returns.1.1.input_mem_of_pairMember xt
-        obtain_dep ⟨y,hy,xy⟩ := root.1.1.2.2 x (eq.symm ▸ hx)
-        obtain_dep ⟨c,hc,yc⟩ := lim.returns.1.1.2.2 y hy
-        have xc := (sσ.2 x c).mpr ⟨y,xy,yc⟩
-        obtain_dep ⟨d,_,cd⟩ := test.map.1.1.2.2 c (test.transitive Y hyP c hc)
-        have xd := (test.map.entry_l Z hw test.transitive vt test.model test.target
-          (point x hx) cd (images 3)).mp xc
-        have ed := frame.returns.1.1.1.2 x d t xd xt
-        exact ⟨x,c,xc,(uncollapse.2 c t).mpr ⟨hc,ed ▸ cd⟩⟩
-      · rintro ⟨x,y,xy,yt⟩
-        obtain_dep ⟨z,xz,zy⟩ := (sσ.2 x y).mp xy
-        have hx := eq ▸ root.1.1.input_mem_of_pairMember xz
-        exact ⟨x,(test.map.entry_l Z hw test.transitive vt test.model test.target
-          (point x hx) ((uncollapse.2 y t).mp yt).2 (images 3)).mp xy⟩
+    have both t : (∃ x, Rd_entry_d x t (w 3)) ↔ ∃ x y, Rd_entry_d x y (u 3) ∧ Rd_entry_d y t χ :=
+      have bc := ab_measured_branch_comp_l hZFC test hw hyP uncollapse lim.returns frame.returns root sσ eq point (images 3)
+      ⟨fun ⟨x, xt⟩ => let ⟨y, xy, yt⟩ := (bc.2 x t).mp xt; ⟨x, y, xy, yt⟩,
+        fun ⟨x, y, xy, yt⟩ => ⟨x, (bc.2 x t).mpr ⟨y, xy, yt⟩⟩⟩
     refine ⟨j,j',ij,ij',fun t => ⟨?_,?_⟩⟩
     · rintro ⟨x,y,xy,yt⟩
       obtain_dep ⟨a,b,ab,bt⟩ := (both t).mp ⟨x,(jπ.2 x t).mpr ⟨y,xy,yt⟩⟩
@@ -87,7 +99,7 @@ theoremₛ ab_measured_limit_compare_l
       have eq := lim.function.2 i j f' ij if₁
       obtain_dep ⟨_,a',_,a't⟩ := (compare t).mpr ⟨x,a,eq ▸ xa,ha⟩
       exact ⟨a',a't⟩
-  obtainₛ A, ra := ⟪ranₛ(η)⟫ via ret.1.1
+  letₛ A := ⟪ranₛ(η)⟫ via ret.1.1 with ra
   exact nm_range_return_unique_l Z hw mn lim.model target nt lim.transitive ret returned ra
     (fun t => (ra t).trans (same t))
 
@@ -174,22 +186,8 @@ theoremₛ ab_measured_real_limit_l
     have eX := test.map.1.2 _ _ _ (images 1) fixed
     change a 0 = v 0 at ec
     change a 1 = v 1 at eX
-    have initial : It_comp_d (a 3) χ (v 3) := by
-      refine ⟨fm.returns.1.1.1.1,fun x t => ⟨?_,?_⟩⟩
-      · intro xt
-        have hx := fm.returns.1.1.input_mem_of_pairMember xt
-        obtain_dep ⟨y,hy,xy⟩ := root.1.1.2.2 x (eX.symm ▸ hx)
-        obtain_dep ⟨z,hz,yz⟩ := lim.returns.1.1.2.2 y hy
-        have xz₀ := (square.2 x z).mpr ⟨y,xy,yz⟩
-        obtain_dep ⟨t',_,zt'⟩ := uncollapse.1.1.2.2 z hz
-        have xt' := (test.map.entry_l Z hw test.transitive vt test.model test.target
-          (points x hx) ((cut.2 z t').mp zt').2 (images 3)).mp xz₀
-        exact ⟨z,xz₀,fm.returns.1.1.1.2 x t' t xt' xt ▸ zt'⟩
-      · rintro ⟨z,xz,zt⟩
-        obtain_dep ⟨y,xy,yz⟩ := (square.2 x z).mp xz
-        have hx : M.mem x (v 1) := eX ▸ root.1.1.input_mem_of_pairMember xy
-        exact (test.map.entry_l Z hw test.transitive vt test.model test.target
-          (points x hx) ((cut.2 z t).mp zt).2 (images 3)).mp xz
+    have initial : It_comp_d (a 3) χ (v 3) :=
+      ab_measured_branch_comp_l hZFC test hw Y.property cut lim.returns fm.returns root square eX points (images 3)
     obtain_dep ⟨j,_,js⟩ := it_comp_elementary_l Z root ret
     have eq := (square.assoc_l comp js).unique_l Z.1 initial
     exact_pack ⟨q,ec ▸ eX ▸ root,eq ▸ js,e 4 av ▸ aa,e 5 qv ▸ qq,e 6 gv ▸ gg⟩

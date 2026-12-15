@@ -43,6 +43,12 @@ theoremₛ Oc_index0_d.value_l (Z : M.Models ZF) {ω U i a b} (hw : M.IsOmega ω
   have tw := hw'.eq_l Z.1 hw ▸ (nat t).mpr tn
   exact ⟨c,n,m,base,hw.transitive (ZF.modelsKP Z) t tw i it,nw,mw,add,(sq.entry_l Z it nt).mp pair,add'⟩
 
+private theoremₛ oc_add_unique (Z : M.Models ZF) {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M}
+    {ω c n a b : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
+    (ha : M.IsOrdinalAddition I a c n) (hb : M.IsOrdinalAddition I b c n) : a = b :=
+  let ⟨_, _, u⟩ := ZF.ordinalAddition_existsUnique Z I c ((hw.isOrdinal (ZF.modelsKP Z)).mem hn)
+  (u a ha).trans (u b hb).symm
+
 theoremₛ Oc_index_d.injective_l (Z) {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M}
     {ω i j a b x : M.Domain} (hw) (h : Oc_index_d I ω i a x) (g : Oc_index_d I ω j b x) :
     i = j ∧ a = b := by
@@ -50,26 +56,21 @@ theoremₛ Oc_index_d.injective_l (Z) {𝒞 : OrderedPairConvention} {I : 𝒞.I
   obtain_dep ⟨d,p,q,hd,_,_,qw,hb,hq,hy⟩ := g
   obtain ⟨rfl,rfl⟩ := oc_tail_coordinates_l Z I hw mw qw hc hd hx hy
   obtain ⟨rfl,rfl⟩ := oc_pair_injective_l I Z hm hq
-  obtain_dep ⟨_,_,uniq⟩ := ZF.ordinalAddition_existsUnique Z I c ((hw.isOrdinal (ZF.modelsKP Z)).mem nw)
-  exact ⟨rfl,(uniq a ha).trans (uniq b hb).symm⟩
+  exact ⟨rfl, oc_add_unique Z hw nw ha hb⟩
 
 theoremₛ Oc_index_d.unique_l (Z) {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M}
-    {ω i a b x : M.Domain} (hw) (h : Oc_index_d I ω i a b) (g : Oc_index_d I ω i a x) : b = x := by
+    {ω i a b x} (hw) (h : Oc_index_d I ω i a b) (g : Oc_index_d I ω i a x) : b = x := by
   obtain_dep ⟨c,n,m,hc,_,nw,mw,ha,hm,hb⟩ := h
   obtain_dep ⟨d,p,q,hd,_,pw,_,ha',hq,hx⟩ := g
   obtain ⟨rfl,rfl⟩ := oc_tail_coordinates_l Z I hw nw pw hc hd ha ha'
-  have eq := oc_pair_unique_l I Z hm hq
-  subst q
-  obtain_dep ⟨_,_,uniq⟩ := ZF.ordinalAddition_existsUnique Z I c ((hw.isOrdinal (ZF.modelsKP Z)).mem mw)
-  exact (uniq b hb).trans (uniq x hx).symm
+  obtain rfl := oc_pair_unique_l I Z hm hq
+  exact oc_add_unique Z hw mw hb hx
 
 /-- 解码也保留限序数界。 -/
-theoremₛ Oc_index_d.bound_l (Z) {𝒞} {I}
-    {ω ρ i a b} (hw) (lim : M.IsLimitOrdinal ρ) (br : M.mem b ρ)
-    (h) : M.mem a ρ := by
-  obtain_dep ⟨c,n,m,_,_,nw,mw,ha,_,hb⟩ := h
-  have cr := (ZF.ordinalAddition_left_eq_or_mem Z I ((hw.isOrdinal (ZF.modelsKP Z)).mem mw) hb).elim
-    (fun e => e ▸ br) (lim.1.transitive b br c)
-  balance [ZF.oa_finite_bound_l]
+theoremₛ Oc_index_d.bound_l (Z) {𝒞} {I} {ω ρ i a b} (hw) (lim : M.IsLimitOrdinal ρ)
+    (br : M.mem b ρ) (h) : M.mem a ρ := by
+  obtain_dep ⟨c, n, m, _, _, nw, mw, ha, _, hb⟩ := h
+  exact ZF.oa_finite_bound_l Z I hw lim ((ZF.ordinalAddition_left_eq_or_mem Z I
+    ((hw.isOrdinal (ZF.modelsKP Z)).mem mw) hb).elim (fun e => e ▸ br) (lim.1.transitive b br c)) nw ha
 
 end YesMetaZFC.SetTheory

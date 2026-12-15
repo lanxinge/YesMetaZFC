@@ -79,7 +79,7 @@ theoremₛ rt_dj_initial_l {b Y V : N.Domain} {C P : M.Domain}
   have pe : p.val = P := ra_cut_unique_l Z.1 pc (ce.symm ▸ cut)
   have vo := rt_ordinal_l tr ne v oa
   have vu : N.MemberSubset v u := fun i hi => sub i.val hi
-  exact ⟨c, p, ⟨v, u, vo, ou, vu, h, lu, g⟩, ce, pe⟩
+  balance via []
 
 theoremₛ Dj_local_d.read_l {w θ A t i} {D X U b Y V C P γ ρ q s}
     (hw : M.IsOmega w.val) (h : Dj_local_d l w θ A t i)

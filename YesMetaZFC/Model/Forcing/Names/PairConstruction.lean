@@ -134,9 +134,8 @@ theoremₛ name_rows_l (kp : M.Models KP) (sep : Sep_schema_d M) {n} (φ : Binar
     constructor
     · rintro ⟨⟨s, hs, b, hb, hq⟩, a, c, hq', hφ⟩
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hq'
-      exact_pack ⟨s, b, hs, hb, hq, hφ⟩
-    · rintro ⟨s, b, hs, hb, hq, hφ⟩
-      exact ⟨⟨s, hs, b, hb, hq⟩, s, b, hq, hφ⟩
+      balance via []
+    · balance via []
   refine ⟨t, hm, fun s b => ⟨?_,?_⟩⟩
   · rintro ⟨q, hq, hqt⟩
     obtain_dep ⟨a, c, ha, hc, hq', hφ⟩ := (hm q).mp hqt

@@ -22,8 +22,7 @@ theoremₛ smdl0_iff_l {c X R} : Smdl0_d c X R ↔ Smdl_d I c X R := by
   constructor
   · rintro ⟨code,ne,rule⟩
     refine ⟨code,ne.imp (fun _ h => h.1),fun p hp => ?_,?_⟩
-    · obtain_dep ⟨x,_,y,_,p₀⟩ := rule p hp
-      exact ⟨x,y,p₀⟩
+    · balance via [rule p hp]
     · rintro x y ⟨p,p₀,hp⟩
       obtain_dep ⟨a,ha,b,hb,p₁⟩ := rule p hp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M p₀ p₁

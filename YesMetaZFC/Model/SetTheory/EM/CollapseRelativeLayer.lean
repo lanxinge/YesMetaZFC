@@ -218,8 +218,7 @@ theoremₛ Ep_height_d.relative_collapse_l
     refine ⟨fun ⟨a,ax⟩ => ?_,fun ⟨b,bx⟩ => ?_⟩
     · obtain_dep ⟨b,_,ab⟩ := iso.function.2.1 a (quo.values.bound_l ax).1
       exact ⟨b,(chart b x).mpr ⟨a,ab,ax⟩⟩
-    · obtain_dep ⟨a,_,ax⟩ := (chart b x).mp bx
-      exact ⟨a,ax⟩
+    · balance via [(chart b x).mp bx]
   have oRange x := (os x).trans (and_congr_right fun _ => rv x)
   obtain_dep ⟨ad,ordGraph⟩ := er_height_from_order_l z kf km erord oa normal.1.1.1.1 cut oRange gb gm
   have enum i a : Rd_entry_d i a j ↔ M.mem i δ ∧ ∃ x, Rd_entry_d i x e ∧ Rd_entry_d a x k := by

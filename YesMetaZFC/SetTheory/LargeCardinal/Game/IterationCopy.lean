@@ -521,19 +521,15 @@ theoremₛ Tg_iteration_choice_d.response_unique_l {ω c o C₀ S₀ γ Bγ A r 
 theoremₛ Tg_iteration_choice_d.strategy_l {ω c o C₀ S₀ γ Bγ A r X D K a F}
     (h zero empty ha) (space : Fseq_space_d I ω A F) : ∃ σ, Fn0_d F A σ ∧
       ∀ s y, Rd_entry_d s y σ ↔ M.mem s F ∧ Tg_iteration_response_d hZF ω X K r a s y := by
-  obtainₛ σ, fn, values := ⟪s ∈ F ↦ y ∈ A | Tg_iteration_response_d(ω, X, K, r, a, s, y)⟫ using I
-  case total =>
+  obtainₛ (point) σ, fn, values := ⟪s ∈ F ↦ y ∈ A | Tg_iteration_response_d(ω, X, K, r, a, s, y)⟫ using I
+  case value =>
     intro s hs
     obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
     obtain_dep ⟨y,hy⟩ := h.response_l hZF zero empty ha hn fs
-    exact ⟨y,hy⟩
-  case unique =>
-    intro s hs x y hx hy
-    obtain_dep ⟨_,_,fs⟩ := (space s).mp hs
-    exact h.response_unique_l hZF zero empty fs.1 hx hy
-  case bound =>
-    intro s y _ hy
-    balance [h.response_bound_l]
+    refine ⟨y, ?_, hy, ?_⟩
+    · balance [h.response_bound_l]
+    · intro y' hy'
+      exact h.response_unique_l hZF zero empty fs.1 hy hy'
   exact ⟨σ,by balance [fn0_of_function_l] ,values⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -49,8 +49,7 @@ theoremₛ row_iteration_pr_prepare_l .. {φ} {ρ} {k ω δ F G b A}
       (∀ α β B R D V, M.mem α N → M.SuccessorOf β α → Entry_d M α B F → Entry_d M α R G →
         Entry_d M β D F → Entry_d M β V G → Row_pil_d I α B R b D V N) ∧
       ∀ i, M.mem i ω → Row_pil_stage_d I F G b N i := by
-  obtain_dep ⟨U, hU⟩ := row_iteration_pr_family_l hZFC hω hRule hPr h
-  balance [row_pr_prepare_l, h.1]
+  balance [row_pr_prepare_l, h.1] via [row_iteration_pr_family_l hZFC hω hRule hPr h]
 
 /-- 现有 Cohen 规则满足 proper 名称后继规格，有限及可数支撑共同使用此实例。 -/
 theoremₛ cohen_rule_pr_l (ρ : Env M 1) : Row_pr_rule_d I cohen_rule_s ρ := by

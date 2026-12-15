@@ -99,13 +99,11 @@ theoremₛ tr_first_diff_l (Z) {s t a b D} (ha) (hb : M.IsOrdinal b)
   obtainₛ P, read := ⟪i ∈ a | Tr_diff_d(s, t, i)⟫ using I
   obtain ⟨i, hi⟩ := he
   have hia : M.mem i a := by
-    obtain ⟨x, _, hx, _, _⟩ := hi
-    exact hs.input_mem_of_pairMember hx
+    balance [hs.input_mem_of_pairMember] via [hi]
   obtain ⟨j, hj, hm⟩ := KP.mem_minimal_exists_d K ⟨i, (read i).mpr ⟨hia, hi⟩⟩
   obtain ⟨hja, hjd⟩ := (read j).mp hj
   have hjb : M.mem j b := by
-    obtain ⟨_, y, _, hy, _⟩ := hjd
-    exact ht.input_mem_of_pairMember hy
+    balance [ht.input_mem_of_pairMember] via [hjd]
   exact ⟨j, hja, hjb, hjd, fun i hi h =>
     hm i ((read i).mpr ⟨ha.transitive j hja i hi, h⟩) hi⟩
 
@@ -132,8 +130,7 @@ theoremₛ tr_chain_union_l (Z) {κ D C} (hκ)
   obtainₛ U, hU := ⟪⋃C⟫
   have pair i x : M.PairMember I i x U ↔ ∃ s, M.mem s C ∧ M.PairMember I i x s := by
     refine ⟨fun ⟨p, h, hp⟩ => ?_, fun ⟨s, hs, p, h, hp⟩ => ⟨p, h, (hU p).mpr ⟨s, hs, hp⟩⟩⟩
-    obtain ⟨s, hs, hp⟩ := (hU p).mp hp
-    exact ⟨s, hs, p, h, hp⟩
+    balance via [(hU p).mp hp]
   refine ⟨U, a, hU, sub, ao, ⟨⟨?_, ?_⟩, ?_, ?_⟩, read⟩
   · intro p hp
     obtain ⟨s, hs, hp⟩ := (hU p).mp hp

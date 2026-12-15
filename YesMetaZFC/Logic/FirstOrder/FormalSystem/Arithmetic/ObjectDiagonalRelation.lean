@@ -2,7 +2,6 @@ import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectNumeralSyntax
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectSyntaxTransformConcrete
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectRelationBinder
 
-section _merged_0_ObjectDiagonalSyntax
 /-! # 当前 quotation 的保参数数码自代入关系
 
 先构造 numeral 项码，再用完整同时自由代入图替换首槽，尾部参数逐槽恒等。
@@ -69,33 +68,42 @@ noncomputable def numeral : FormulaTemplate.Ternary where
   simp [numeral, FormulaTemplate.apply_three, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
-noncomputable def substitutionCondition {parameters : SetContext} {bound free : SetContext} (input parameter output : SetTerm bound free) : SetFormula bound free :=
+noncomputable def substitutionCondition {parameters : SetContext} {bound free : SetContext}
+    (input parameter output : SetTerm bound free) : SetFormula bound free :=
   ObjectSyntaxTransform.condition (numₘ(3)) (numₘ(0))
     (structural_list_code_term (parameter :: (parameterCodes_m parameters).map (fun n => numₘ(n)))) input output
 @[simp] theoremₛ substitutionCondition_substituteMapped {parameters : SetContext} {sb sf tb tf : SetContext}
-    (input parameter output : SetTerm sb sf) (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
+    (input parameter output : SetTerm sb sf) (bs : VariableSubstitution signature sb tb tf)
+    (fs : VariableSubstitution signature sf tb tf) :
     (substitutionCondition (parameters := parameters) input parameter output).substituteMapped bs fs =
-      substitutionCondition (parameters := parameters) (input.substituteMapped bs fs) (parameter.substituteMapped bs fs) (output.substituteMapped bs fs) := by
+      substitutionCondition (parameters := parameters) (input.substituteMapped bs fs)
+        (parameter.substituteMapped bs fs) (output.substituteMapped bs fs) := by
   simp [substitutionCondition, List.map_map, Function.comp_def]
 
 noncomputable def substitution {parameters : SetContext} : FormulaTemplate.Ternary where
   body := substitutionCondition (parameters := parameters) (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
 @[simp] theoremₛ substitution_apply {parameters} {bound free} (input parameter output) :
-    substitution (parameters := parameters) input parameter output = substitutionCondition (parameters := parameters) input parameter output := by
+    substitution (parameters := parameters) input parameter output =
+      substitutionCondition (parameters := parameters) input parameter output := by
   simp [substitution, FormulaTemplate.apply_three, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
+/-- 只改写替换表一栏，模式、深度、输入码和候选输出码保持不变。 -/
 private theoremₛ substitution_row_m {parameters} {T} (C : CertificateCore T) (input parameter output : Nat) :
-    Derives T ([] : Context signature []) (IntrinsicQuotation.node 3 [numₘ(3), numₘ(0), numₘ(listValue (parameter :: parameterCodes_m parameters)), numₘ(input), numₘ(output)] ≐ₘ
-      IntrinsicQuotation.node 3 [numₘ(3), numₘ(0), structural_list_code_term ((parameter :: parameterCodes_m parameters).map (fun n => numₘ(n))), numₘ(input), numₘ(output)]) :=
-  node_congr 3 (.cons (Metatheory.Derives.equality_refl _)
-    (.cons (Metatheory.Derives.equality_refl _)
-      (.cons (FirstOrder.Derives.eq_symm (numeral_list_evaluate C (parameter :: parameterCodes_m parameters)))
-        (.cons (Metatheory.Derives.equality_refl _) (.cons (Metatheory.Derives.equality_refl _) .nil)))))
+    Derives T ([] : Context signature [])
+      (IntrinsicQuotation.node 3 [numₘ(3), numₘ(0),
+        numₘ(listValue (parameter :: parameterCodes_m parameters)), numₘ(input), numₘ(output)] ≐ₘ
+      IntrinsicQuotation.node 3 [numₘ(3), numₘ(0),
+        structural_list_code_term ((parameter :: parameterCodes_m parameters).map (fun n => numₘ(n))),
+        numₘ(input), numₘ(output)]) :=
+  node_congr 3 (.cons (.eq_refl _) (.cons (.eq_refl _)
+    (.cons (.eq_symm (numeral_list_evaluate C (parameter :: parameterCodes_m parameters)))
+      (.cons (.eq_refl _) (.cons (.eq_refl _) .nil)))))
 
 private theoremₛ substitution_checked .. (body) (number output : Nat) :
-    ObjectSyntaxTransform.checked 3 0 (listValue (ObjectNumeralSyntax.value number :: parameterCodes_m parameters)) (code body) output = true ↔
-      value body number = output := by
+    ObjectSyntaxTransform.checked 3 0
+      (listValue (ObjectNumeralSyntax.value number :: parameterCodes_m parameters))
+      (code body) output = true ↔ value body number = output := by
   simpa only [code, value, instantiate, ← ObjectNumeralSyntax.value_encode_m, SyntaxEncode.substitutionArguments,
     SyntaxEncode.argumentsList, VariableSubstitution.cons, List.map_cons, parameterCodes_m]
     using ObjectSyntaxTransform.checked_substituteFree body
@@ -112,29 +120,31 @@ theoremₛ numeral_negative {T} (S number output) (h : ObjectNumeralSyntax.value
   balance [ObjectNumeralSyntax.negative, S.certificate, S.sequences.toArithmeticSupport]
 
 theoremₛ substitution_positive .. {T} (S body number) :
-    Derives T [] (substitution (parameters := parameters) (numₘ(code body)) (numₘ(ObjectNumeralSyntax.value number)) (numₘ(value body number) : Code)) := by
+    Derives T [] (substitution (parameters := parameters) (numₘ(code body))
+      (numₘ(ObjectNumeralSyntax.value number)) (numₘ(value body number) : Code)) := by
   rw [substitution_apply]
   change Derives T [] (ObjectHorn.condition ObjectSyntaxTransform.rules _)
   have h := ObjectSyntaxTransform.positive S.certificate S.sequences S.power S.infinity _ _ _ _ _
     ((substitution_checked body number _).mpr rfl)
   exact ObjectHorn.transport ObjectSyntaxTransform.rules
-    (substitution_row_m (parameters := parameters) S.certificate (code body) (ObjectNumeralSyntax.value number) (value body number)) h
+    (substitution_row_m (parameters := parameters) S.certificate (code body) (ObjectNumeralSyntax.value number)
+      (value body number)) h
 
 theoremₛ substitution_negative .. {T} (S body) (number output : Nat)
     (h : value body number ≠ output) :
-    Derives T [] (¬ₘ substitution (parameters := parameters) (numₘ(code body)) (numₘ(ObjectNumeralSyntax.value number)) (numₘ(output) : Code)) := by
+    Derives T [] (¬ₘ substitution (parameters := parameters) (numₘ(code body))
+      (numₘ(ObjectNumeralSyntax.value number)) (numₘ(output) : Code)) := by
   rw [substitution_apply]
   change Derives T [] (¬ₘ ObjectHorn.condition ObjectSyntaxTransform.rules _)
-  have hCheck : ObjectSyntaxTransform.checked 3 0 (listValue (ObjectNumeralSyntax.value number :: parameterCodes_m parameters)) (code body) output = false :=
+  have hCheck : ObjectSyntaxTransform.checked 3 0
+      (listValue (ObjectNumeralSyntax.value number :: parameterCodes_m parameters)) (code body) output = false :=
     Bool.eq_false_iff.mpr (fun hTrue => h ((substitution_checked body number output).mp hTrue))
   have h := ObjectSyntaxTransform.negative S.certificate S.sequences.toArithmeticSupport _ _ _ _ _ hCheck
   exact ObjectHorn.transport_negative ObjectSyntaxTransform.rules
     (substitution_row_m (parameters := parameters) S.certificate (code body) (ObjectNumeralSyntax.value number) output) h
 
 end YesMetaZFC.Automation.ObjectDiagonal
-end _merged_0_ObjectDiagonalSyntax
 
-section _merged_1_ObjectDiagonalRelation
 /-! # 当前 quotation 的具体自代入对象关系
 
 两层最小输出依次确定数码项和保留尾部参数的首槽自由代入结果。唯一性覆盖任意对象见证，
@@ -217,7 +227,8 @@ noncomputable def relation (D : Delta0CodeDomain) {parameters : SetContext} : Fo
   body := condition D (parameters := parameters) (.fvar .here) (.fvar (.there .here))
 
 @[simp] theoremₛ relation_apply (D) {bound free}
-    (input output : SetTerm bound free) : relation D (parameters := parameters) input output = condition D (parameters := parameters) input output := by
+    (input output : SetTerm bound free) :
+    relation D (parameters := parameters) input output = condition D (parameters := parameters) input output := by
   simp [relation, FormulaTemplate.apply_two, FormulaTemplate.instantiate,
     Term.substituteMapped, VariableSubstitution.cons]
 
@@ -261,21 +272,46 @@ theoremₛ unique .. (S) {free}
   apply ObjectRelationBinder.eliminate _ h
   rw [relationBody_open]
   simp only [finite_numeral_term_weakenFree, Formula.weakenFree_equal]
-  let opened : SetOpenFormula (SetSort.set :: free) :=
-    minimumNumeral S.core.code_domain (numₘ(code body)) (numₘ(0)) (.fvar .here) ∧ₘ
-      minimumSubstitution S.core.code_domain (parameters := parameters) (numₘ(code body)) (.fvar .here) (point.weakenFree SetSort.set)
-  have hBoth : Derives T (opened :: FreshVariable.extendContext SetSort.set Γ) opened :=
-    FirstOrder.Derives.assumption List.mem_cons_self
-  have hTerm := minimum_numeral_unique S (code body) (.fvar .here)
-    (FirstOrder.Derives.conj_elim_left hBoth)
-  have hSub := FirstOrder.Derives.conj_elim_right hBoth
-  have hSub' := FirstOrder.Derives.eq_subst
-    (body := minimumSubstitution S.core.code_domain (parameters := parameters) (numₘ(code body)) (.bvar .here)
-      ((point.weakenFree SetSort.set).weakenBound SetSort.set)) hTerm
-  simp only [FormulaTemplate.apply_three_instantiateTop_arguments,
-    ObjectRelationBinder.numeral_at,
-    Term.instantiateTop_weakenBound] at hSub'
-  exact minimum_substitution_unique S body (code body) (point.weakenFree SetSort.set) (hSub' hSub)
+  -- 先由第一分量确定替换项，再把它代入第二分量的唯一性证明。
+  let R := minimumSubstitution S.core.code_domain (parameters := parameters)
+  let y := point.weakenFree SetSort.set
+  let B : SetFormula [SetSort.set] (SetSort.set :: free) :=
+    R (numₘ(code body)) (.bvar .here) (y.weakenBound SetSort.set)
+  have at_x (x : SetOpenTerm (SetSort.set :: free)) :
+      B.instantiateTop x = R (numₘ(code body)) x y := by
+    simp only [B, FormulaTemplate.apply_three_instantiateTop_arguments,
+      ObjectRelationBinder.numeral_at, Term.instantiateTop_weakenBound]
+    rfl
+  apply minimum_substitution_unique S body (code body) y
+  rw [← at_x]
+  apply FirstOrder.Derives.eq_subst (body := B) (left := .fvar .here)
+  · exact minimum_numeral_unique S _ _ (.conj_elim_left (.assumption List.mem_cons_self))
+  · rw [at_x]
+    exact .conj_elim_right (.assumption List.mem_cons_self)
+
+/-- 自代入关系可把存在量词中的任意正文传到实际的 quotation 项上。
+消去见证时使用对象唯一性，因此不要求见证来自标准数码。 -/
+theorem exists_at_quote_m {T : SetTheory} (S : Support T) (A : ParameterFormula_m parameters)
+    {free : SetContext} {Γ : Context signature free} (B : SetFormula [SetSort.set] free)
+    (q : SetOpenTerm free) (hq : Derives T Γ (q ≐ₘ numₘ(value A (code A)))) :
+    Derives T Γ ((.existsE SetSort.set
+      (relation S.core.code_domain (parameters := parameters)
+        ((numₘ(code A) : SetOpenTerm free).weakenBound SetSort.set) (.bvar .here) ∧ₘ B)) ↔ₘ
+      B.instantiateTop q) := by
+  -- 先消去唯一的自代入输出，再沿 q 的求值等式替换。
+  refine Metatheory.Derives.iff_trans ?_ (Metatheory.Derives.equality_iff_of_equality B hq.eq_symm)
+  apply FirstOrder.Derives.iff_intro
+  · apply ObjectRelationBinder.eliminate _ (.assumption List.mem_cons_self)
+    rw [Formula.openBoundTop_eq_instantiateTop_weakenFree, Formula.weakenFree_conj,
+      FormulaTemplate.apply_two_weakenFree, Term.weakenFree_bvar,
+      ← Term.weakenFree_weakenBound, Formula.instantiateTop_conj, ObjectRelationBinder.second_at,
+      ← Formula.instantiateTop_weakenFree]
+    simp only [finite_numeral_term_weakenFree]
+    apply FirstOrder.Derives.eq_subst (body := B.weakenFree SetSort.set) (left := .fvar .here)
+    · exact unique S A _ (.conj_elim_left (.assumption List.mem_cons_self))
+    · exact .conj_elim_right (.assumption List.mem_cons_self)
+  · apply FirstOrder.Derives.exists_intro (numₘ(value A (code A)))
+    rw [Formula.instantiateTop_conj, ObjectRelationBinder.second_at]
+    exact .conj_intro (positive S A) (.assumption List.mem_cons_self)
 
 end YesMetaZFC.Automation.ObjectDiagonal
-end _merged_1_ObjectDiagonalRelation

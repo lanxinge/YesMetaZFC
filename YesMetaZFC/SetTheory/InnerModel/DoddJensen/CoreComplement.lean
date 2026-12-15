@@ -34,10 +34,13 @@ theoremₛ Dj_small_d.complements_l {d} {T}
   have inf : D.IsInfiniteCardinal J w d := ⟨card, ZF.exists_inclusionInjection W J (card.1.transitive w wd)⟩
   obtainₛ P, pow := ⟪𝒫(d)⟫ via W
   have zD := W
-  obtainₛ f, fn, test := ⟪x ∈ a ↦ y ∈ P | ∀ i, i ∈ y ↔ i ∈ d ∧ i ∉ x⟫ using J
-  case total => exact fun x _ => KP.difference_exists_d l x d
-  case unique => exact fun x _ y z h g => W.1.eq_of_same_members _ _ fun i => (h i).trans (g i).symm
-  case bound => exact fun _ _ _ h => (pow _).mpr fun i hi => ((h i).mp hi).1
+  obtainₛ (point) f, fn, test := ⟪x ∈ a ↦ y ∈ P | ∀ i, i ∈ y ↔ i ∈ d ∧ i ∉ x⟫ using J
+  case value =>
+    intro x _
+    obtain_dep ⟨y, h⟩ := KP.difference_exists_d l x d
+    refine ⟨y, (pow _).mpr fun i hi => ((h i).mp hi).1, h, ?_⟩
+    intro z g
+    exact W.1.eq_of_same_members _ _ fun i => (h i).trans (g i).symm
   obtainₛ B, ran := ⟪ranₛ(f)⟫ via W, fn
   obtainₛ S, un := ⟪a ∪ B⟫ via l
   have bsize := ZF.range_size_l J W card.1 size fn ran

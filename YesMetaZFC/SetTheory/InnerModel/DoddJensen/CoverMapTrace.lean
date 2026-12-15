@@ -49,8 +49,7 @@ theoremₛ Dj_elementary_d.trace_l (elem : Dj_elementary_d k ω E F j)
     (Fin.cases (ce.transitive_l Z ke) (Fin.cases (ce.transitive_l Z ee) (fun _ => cf.transitive_l Z gf)))
   refine ⟨r, cr, ?_, fun x y => ⟨?_, ?_⟩⟩
   · intro p pr
-    obtain_dep ⟨x, _, y, _, tag, _⟩ := (pairs p).mp pr
-    exact ⟨x, y, tag⟩
+    balance via [pairs]
   · rintro ⟨p, tag, pr⟩
     obtain_dep ⟨_, xt, _, _, tag', val⟩ := (pairs p).mp pr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag tag'

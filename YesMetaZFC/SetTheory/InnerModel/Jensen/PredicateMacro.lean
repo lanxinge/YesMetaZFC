@@ -157,19 +157,11 @@ theoremₛ spred_macro_image_l (Z) {ω C A D B j X U Y V : M.Domain}
     (M.TransitiveSet X ∧ Ja_step_d A X Y) ↔ M.TransitiveSet U ∧ Ja_step_d B U V := by
   let h := ZF.modelsKP Z
   have fn : M.IsSetFunctionFromTo I j C D := by
-    obtain_dep ⟨c, R, d, S, _, _, map⟩ := ed
-    exact map.1.1
+    balance via [ed]
   have hYC := fn.input_mem_of_pairMember hy
   obtain ⟨E, he⟩ := ra_cut_exists_l h A Y
   obtain_dep ⟨F, _, hEF⟩ := fn.2.2 E (closed.2 Y hYC E he)
   have hf := (spred_cut_image_l I Z hw ed hc hd hy hEF).mp he
-  let row (y x a : M.Domain) : Env M 3 := ⟨Fin.cases y (Fin.cases x (fun _ => a)), fun _ => y⟩
-  let p : Formula 1 3 := ra_macro_m (.bound 2) (.bound 1) .newest
-  have read (y x a : M.Domain) : Formula.satisfies (row y x a) p ↔ Ra_macro_d a x y := by
-    balance [ra_macro_sat_l]
-  exact (ra_macro_trace_l Z he).symm.trans ((read Y X E).symm.trans
-    ((spred_delta_l I Z hw ed hc hd p (ra_macro_m_freeClosed _ _ _ rfl rfl rfl) (ra_macro_delta_l ..)
-      (row Y X E) (row V U F) (Fin.cases hy (Fin.cases hx (fun _ => hEF)))).trans
-      ((read V U F).trans (ra_macro_trace_l Z hf))))
+  transferₛ via ed using [(ra_macro_trace_l Z he), (ra_macro_trace_l Z hf)] reading ra_macro_sat_l
 
 end YesMetaZFC.SetTheory.InnerModel

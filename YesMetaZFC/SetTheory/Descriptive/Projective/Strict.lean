@@ -35,13 +35,11 @@ theoremₛ jc_pair_l (hZF : M.Models ZF) {ω A B J H} (hB : Baire_d I ω B)
       subst K
       exact fun w => (hC w).trans (and_congr_right fun hw => hv w hw)
     obtain_dep ⟨c, hc⟩ := base true
-    obtain_dep ⟨d, hd⟩ := base false
-    exact ⟨c, d, hc, hd⟩
+    balance via [base false]
   · rintro n hn ⟨c, d, hc, hd⟩ m hm
     have next {b c} (hc : Jc_d I b ω A B J n H c) : Jc_d I (!b) ω A B J m H c := by
       refine ⟨hc.1, fun C K hC hK => ?_⟩
-      obtain_dep ⟨D, hd, hk⟩ := (pval_succ_l I hZF hB.1 hn hm).mp hK
-      balance [aj_step_l, hc.2]
+      balance [aj_step_l, hc.2] via [(pval_succ_l I hZF hB.1 hn hm).mp hK]
     exact ⟨d, c, next hd, next hc⟩
 
 /-- 输入实际内部 Borel 矩阵族，在任意内部 Σ 层构造同层并码或交码。 -/
@@ -94,12 +92,7 @@ theoremₛ pf_code_l {ω A n t H i p} (h : Pf_d I ω A n t H) (hp : M.PairMember
 theoremₛ pf_matrix_l (hZF : M.Models ZF) .. (h) :
     ∃ G, Bfam_d I ω A A G ∧ ∀ i c, M.PairMember I i c G ↔ ∃ p, M.PairMember I i p H ∧ Ppack_d I p n t c := by
   obtain_dep ⟨D, _, hD⟩ := family_domain_l I hZF (fun i p hp => (h.2.2.2 i p hp).1)
-  obtainₛ C, hC, G, hg, eg := ⟪i ∈ D ↦ c | ∃ p, ⟨i, p⟩[_] ∈ H ∧ Ppack_d(p, n, t, c)⟫ using I
-  case total =>
-    intro i hi
-    obtain_dep ⟨p, hip⟩ := (hD i).mp hi
-    obtain_dep ⟨c, hc, _⟩ := (h.2.2.2 i p hip).2
-    exact ⟨c, ⟨p, hip, hc⟩⟩
+  obtainₛ (via [hD, h.2.2.2]) C, hC, G, hg, eg := ⟪i ∈ D ↦ c | ∃ p, ⟨i, p⟩[_] ∈ H ∧ Ppack_d(p, n, t, c)⟫ using I
   case unique =>
     intro i _ c d hc hd
     obtain_dep ⟨p, hip, hc⟩ := hc
@@ -167,8 +160,7 @@ theoremₛ pf_countable_with_l (hZF : M.Models ZF) {ω A B J n t H} (hB : Baire_
     obtain_dep ⟨d, hd, val⟩ := pm_countable_l I hZF hB hA ha hJ choice hH.1 hg a
     obtain_dep ⟨q, hq⟩ := ppack_exists_l I n t d
     have code : Pc_d I ω A n t q := ⟨hH.1, hH.2.1, d, hq, hd⟩
-    obtain_dep ⟨K, hk, _⟩ := pden_exists_unique_l I hZF (B := B) (J := J) hB.1 (pc_code_l I code)
-    exact_pack ⟨d, q, K, hd, hq, code, hk, val⟩
+    balance via [pden_exists_unique_l I hZF (B := B) (J := J) hB.1 (pc_code_l I code)]
   rcases hH.2.1 with ht | ht
   · obtain_dep ⟨d, q, K, _, hq, hcode, hk, val⟩ := build b
     have ev {p c x} (hc : Pc_d I ω A n t p) (hp : Ppack_d I p n t c) (hx : M.mem x B) :
@@ -486,12 +478,8 @@ set_predicate Fd_d / fd_m (ω A B J H V) in M using I :=
 theoremₛ fd_exists_l (hZF : M.Models ZF) {ω A B J n t H} (hω : M.IsOmega ω) (h : Pf_d I ω A n t H) :
     ∃ V, Fd_d I ω A B J H V := by
   obtain_dep ⟨D, _, hD⟩ := family_domain_l I hZF (fun i p hp => (h.2.2.2 i p hp).1)
-  obtainₛ C, hC, V, hv, ev := ⟪i ∈ D ↦ K | ∃ p, ⟨i, p⟩[_] ∈ H ∧ Pden_d(ω, A, B, J, p, K)⟫ using I
-  case total =>
-    intro i hi
-    obtain_dep ⟨p, hip⟩ := (hD i).mp hi
-    obtain_dep ⟨K, hk, _⟩ := pden_exists_unique_l I hZF (B := B) (J := J) hω (pc_code_l I (pf_code_l I h hip))
-    exact ⟨K, ⟨p, hip, hk⟩⟩
+  obtainₛ (via [hD, pf_code_l I h, pc_code_l I, pden_exists_unique_l I hZF (B := B) (J := J) hω]) C, hC, V, hv, ev :=
+    ⟪i ∈ D ↦ K | ∃ p, ⟨i, p⟩[_] ∈ H ∧ Pden_d(ω, A, B, J, p, K)⟫ using I
   case unique =>
     intro i _ K L hk hl
     obtain_dep ⟨p, hip, hk⟩ := hk
@@ -552,9 +540,8 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theoremₛ ac_graph_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) : ∃ f, Cont_d I A B f ∧
       ∀ p q, M.PairMember I p q f ↔ M.mem p B ∧ Ac_d I ω J ω p q := by
-  obtainₛ f, hf, eqn := ⟪p ∈ B ↦ q ∈ B | Ac_d(ω, J, ω, p, q)⟫ using I
+  obtainₛ (via [ac_unique_l I hZF.1 hJ]) f, hf, eqn := ⟪p ∈ B ↦ q ∈ B | Ac_d(ω, J, ω, p, q)⟫ using I
   case total => exact fun p hpB => (ac_exists_l I hZF hJ ((hB.2 p).mp hpB)).imp fun q h => h.2
-  case unique => exact fun _ _ _ _ h k => ac_unique_l I hZF.1 hJ h k
   case bound =>
     intro p q hpB hq
     obtain_dep ⟨r, hr, hr'⟩ := ac_exists_l I hZF hJ ((hB.2 p).mp hpB)
@@ -866,8 +853,7 @@ theoremₛ us_positive_l (hZF) .. (hB hA ha hJ) :
 
 /-- 非零内部层号的自动接口，不要求调用者先提供通用集。 -/
 theoremₛ universal_ps_l (hZF) .. (hB hA ha hJ hn) (hne : ∃ i, M.mem i n) : ∃ U, Us_d I ω A B J n U := by
-  obtain_dep ⟨k, hk, hs⟩ := hB.1.exists_predecessor_of_mem_of_nonempty hZF hn hne
-  balance [us_positive_l]
+  balance [us_positive_l] via [hB.1.exists_predecessor_of_mem_of_nonempty hZF hn hne]
 
 theoremₛ universal_pp_l (hZF) .. (hB hA ha hJ hn hne) :
     ∃ U, Pp_d I ω A B J n U ∧ ∀ K, Pp_d I ω A B J n K → ∃ p, Sect_d I B J U p K := by
@@ -939,8 +925,7 @@ theoremₛ us_diagonal_l (hZF) {ω A B J n U} (hB hA ha hJ hn) (hu : Us_d I ω A
 theoremₛ projective_nonselfdual_l (hZF) .. (hB hA ha hJ hn) (hne : ∃ i, M.mem i n) :
     ∃ S P, Ps_d I ω A B J n S ∧ ¬ Pp_d I ω A B J n S ∧
       Pp_d I ω A B J n P ∧ ¬ Ps_d I ω A B J n P ∧ Cm_d B S P := by
-  obtain_dep ⟨U, hu⟩ := universal_ps_l I hZF hB hA ha hJ hn hne
-  balance [us_diagonal_l]
+  balance [us_diagonal_l] via [universal_ps_l I hZF hB hA ha hJ hn hne]
 
 /-- Σ、Π 在每个内部后继层严格增长，包含第零层到第一层。 -/
 theoremₛ projective_strict_l (hZF) .. (hB hA ha hJ hn hm) :

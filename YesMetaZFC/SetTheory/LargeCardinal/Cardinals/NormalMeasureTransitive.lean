@@ -83,12 +83,7 @@ theoremₛ nm_measure_map_l (hZF : M.Models ZF) {ω c d X R Y S π : M.Domain}
     Nm_measure_d k u ↔ Nm_measure_d k' u' := by
   let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) mx.1.2.1
   let L := smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := S) my.1.2.1
-  let ρ : Env N 2 := ⟨Fin.cases u (fun _ => k),fun _ => k⟩
-  let η : Env L 2 := ⟨Fin.cases u' (fun _ => k'),fun _ => k'⟩
-  let φ : Formula 1 2 := nm_measure_m (.bound 1) .newest
-  exact (nm_measure_sat_l (smem_ext_l (kp_pair_l (ZF.modelsKP hZF)) mx.1 mx.2 xt hZF.1) ρ _ _).symm.trans
-    ((smap_source_l (kp_pair_l (ZF.modelsKP hZF)) hZF hw mx.1 my.1 j φ (nm_measure_m_freeClosed _ _ rfl rfl) ρ η
-      (Fin.cases uu (fun _ => kk))).trans (nm_measure_sat_l (smem_ext_l (kp_pair_l (ZF.modelsKP hZF)) my.1 my.2 yt hZF.1) η _ _))
+  transferₛ via j using [mx.1, my.1] reading nm_measure_sat_l
 
 section Base
 variable (Z : M.Models ZF)

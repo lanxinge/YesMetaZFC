@@ -97,10 +97,9 @@ theoremₛ Cbh_d.adjoint_l {A R z B S w F} (h : Cbh_d I A R z B S w F)
     (L : Cba_d I A R z) (K : Boolean_d I B S w) :
     ∃ P, M.IsSetFunctionFromTo I P B A ∧
       ∀ b a, M.PairMember I b a P ↔ Badj_d I A R B S F b a := by
-  obtainₛ P, fn, graph := ⟪b ∈ B ↦ a ∈ A | Badj_d(A, R, B, S, F, b, a)⟫ using I
-  case total => exact fun b hb => h.adjoint_value_l I hZF L K hb
+  obtainₛ (via [h.adjoint_value_l I hZF L K]) P, fn, graph :=
+    ⟪b ∈ B ↦ a ∈ A | Badj_d(A, R, B, S, F, b, a)⟫ using I
   case unique => exact fun _ _ _ _ ha hc => ha.unique_l I L.order h.function hc
-  case bound => exact fun _ _ _ ha => ha.2.1
   exact ⟨P,fn,fun b a => (graph b a).trans (
     ⟨And.right,fun ha => ⟨ha.1,ha⟩⟩)⟩
 

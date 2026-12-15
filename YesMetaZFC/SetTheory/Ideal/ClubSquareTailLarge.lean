@@ -97,8 +97,7 @@ theoremₛ oc_shelah_omega_large_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R
     exact ⟨B,gB,g,by balance [oc_shelah_direct_restrict_l, (ag S S' D D' aS gS id id').2, direct]⟩
   have dχ : M.IsCofinality I χ d := by
     obtain ⟨g,gc⟩ := ci.hasCofinalSequence
-    obtain ⟨u,uc⟩ := pc.exists_composition h I gc
-    balance [cf_regular_length_l, ci.isRegularCardinal]
+    balance [cf_regular_length_l, ci.isRegularCardinal] via [pc.exists_composition h I gc]
   have χκ : M.MemberSubset χ κ := by
     rcases ci.minimal (il.hasCofinalOrdinalSequence_self h I) with eq | lt
     · exact eq.symm ▸ ko.transitive i ik

@@ -20,8 +20,8 @@ set_predicate It_native_quality_d / it_native_quality_m (ω κ L F) in M using h
 
 noncomputable def it_native_quality0_m : Formula 1 4 :=
   it_native_quality_m (.bound 3) (.bound 2) (.bound 1) .newest
-theoremₛ it_native_quality0_closed_l : it_native_quality0_m.FreeClosed := by
-  simp -implicitDefEqProofs [it_native_quality0_m]
+theoremₛ it_native_quality0_closed_l : it_native_quality0_m.FreeClosed :=
+  it_native_quality_m_freeClosed _ _ _ _ rfl rfl rfl rfl
 
 theoremₛ it_native_quality_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L F : Term d) :
     Formula.satisfies ρ (it_native_quality_m ω κ L F) ↔
@@ -30,22 +30,13 @@ theoremₛ it_native_quality_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ
         It_local_d (kp_pair_l hKP) (ω.eval ρ) X R (κ.eval ρ) (L.eval ρ) (F.eval ρ) ∧
         Sc_inaccessible_d (ω.eval ρ) X (L.eval ρ) ∧
         Ex_strength_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) (L.eval ρ) X (F.eval ρ) := by
-  simp only [it_native_quality_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    v_sigma_sat_l hKP,Formula.satisfies_isLimitOrdinal_iff,ep_source_sat_l hKP,
-    Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
-  apply exists_congr; intro δ
-  apply exists_congr; intro X
-  apply exists_congr; intro K
-  apply exists_congr; intro R
-  apply and_congr_right; intro _
-  apply and_congr_right; intro _
-  apply and_congr_right; intro source
-  simpa only [Definitional.Term.eval_weaken,Definitional.Term.eval_newest,
-    Term.eval_bound_two_push,Term.eval_bound_one_push,Term.eval_bound_zero_push] using
-    ex_quality_sat_l hKP ((((ρ.push δ).push X).push K).push R)
-      ω.weaken.weaken.weaken.weaken κ.weaken.weaken.weaken.weaken
-      L.weaken.weaken.weaken.weaken Term.newest.weaken.weaken F.weaken.weaken.weaken.weaken
-      (by simpa only [Definitional.Term.eval_weaken,Definitional.Term.eval_newest] using source)
+  rw [it_native_quality_fields_read_l hKP]
+  refine exists_congr fun δ => exists_congr fun X => exists_congr fun K => exists_congr fun R =>
+    and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun source => ?_
+  let σ : Env M 5 := ⟨Fin.cases (F.eval ρ) (Fin.cases X (Fin.cases (L.eval ρ)
+    (Fin.cases (κ.eval ρ) (fun _ => ω.eval ρ)))), fun _ => ω.eval ρ⟩
+  exact (ex_quality_read_l hKP hKP.1 σ (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
+    (ex_quality_sat_l hKP σ (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest source)
 
 noncomputable def It_owner_d (I : kpair_convention_l.Interpretation M) (Ω c κ L F : M.Domain) : Prop :=
   ∃ X R, Smdl_d I c X R ∧ ∃ w z, Rr_layer_d I Ω X R w z ∧
@@ -61,8 +52,8 @@ set_predicate It_owner_native_d / it_owner_m (Ω c κ L F) in M
 
 @[simp] theoremₛ it_owner_closed_l {d} (Ω c κ L F : Term d)
     (hΩ : Ω.freeSupport = []) (hc : c.freeSupport = []) (hκ : κ.freeSupport = [])
-    (hL : L.freeSupport = []) (hF : F.freeSupport = []) : (it_owner_m Ω c κ L F).FreeClosed := by
-  balance [it_owner_m_freeClosed]
+    (hL : L.freeSupport = []) (hF : F.freeSupport = []) : (it_owner_m Ω c κ L F).FreeClosed :=
+  it_owner_m_freeClosed Ω c κ L F hΩ hc hκ hL hF
 
 theoremₛ it_owner_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     .. (ρ Ω c κ L F) :

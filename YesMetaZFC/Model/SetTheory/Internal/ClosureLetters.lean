@@ -132,39 +132,34 @@ theoremₛ cl_witness_l {ω X T Q D J L E K N e} (hw : M.IsOmega ω)
     (hw.isOrdinal (ZF.modelsKP hZF)) (fn0_function_l (ZF.modelsKP hZF) fe) onto
   have fi := fn0_of_function_l (ZF.modelsKP hZF) inj.1
   have eX := fe.mono_target_l sub
-  obtainₛ F, ff, entries := ⟪v ∈ D ↦ l ∈ ω |
+  obtainₛ (point) F, ff, entries := ⟪v ∈ D ↦ l ∈ ω |
     ∃ t q m s p x, KPair_d(v, t, q) ∧ m ∈ ω ∧ Fn0_d(m, ω, q) ∧ Cp0_d(m, ω, X, q, e, s) ∧ KPair_d(p, t, s) ∧ Rd_entry_d(p, x, K) ∧ Rd_entry_d(x, l, ι)⟫ using I
-  case total =>
+  case value =>
     intro v hv
-    obtain_dep ⟨t,ht,q,hq,pair⟩ := (tasks v).mp hv
-    obtain_dep ⟨m,hm,fq⟩ := (space q).mp hq
+    obtain_dep ⟨t, ht, q, hq, pair⟩ := (tasks v).mp hv
+    obtain_dep ⟨m, hm, fq⟩ := (space q).mp hq
     have fq := fn0_of_function_l (ZF.modelsKP hZF) fq
-    obtain_dep ⟨s,comp⟩ := cp0_exists_l (ZF.modelsKP hZF) fq fe
-    obtain_dep ⟨p,pp⟩ := (I).total t s
-    have hp := (domain p).mpr ⟨t,ht,s,(params s).mpr ⟨m,hm,fn0_function_l (ZF.modelsKP hZF) (comp.1.mono_target_l sub)⟩,pp⟩
-    obtain_dep ⟨x,_,px⟩ := operations.2.2 p hp
-    have hx := closed x ⟨m,s,t,p,hm,by balance [fn0_function_l, comp.1] ,ht,pp,px⟩
-    obtain_dep ⟨l,_,xl⟩ := fi.2.1 x hx
-    exact ⟨l,⟨t,q,m,s,p,x,pair,hm,fq,cp0_mono_l sub comp,pp,px,xl⟩⟩
-  case unique =>
-    intro v _ l l' hl hl'
-    obtain_dep ⟨t,q,m,s,p,x,pair,_,fq,comp,pp,px,xl⟩ := hl
-    obtain_dep ⟨t',q',m',s',p',x',pair',_,fq',comp',pp',px',xl'⟩ := hl'
-    obtain_dep ⟨et,eq⟩ := kpair_injective_l M pair pair'
+    obtain_dep ⟨s, comp⟩ := cp0_exists_l (ZF.modelsKP hZF) fq fe
+    have cs := cp0_mono_l sub comp
+    obtain_dep ⟨p, pp⟩ := (I).total t s
+    have hp := (domain p).mpr ⟨t, ht, s, (params s).mpr ⟨m, hm, fn0_function_l (ZF.modelsKP hZF) cs.1⟩, pp⟩
+    obtain_dep ⟨x, _, px⟩ := operations.2.2 p hp
+    have hx := closed x ⟨m, s, t, p, hm, fn0_function_l (ZF.modelsKP hZF) comp.1, ht, pp, px⟩
+    obtain_dep ⟨l, hl, xl⟩ := fi.2.1 x hx
+    refine ⟨l, hl, ⟨t, q, m, s, p, x, pair, hm, fq, cs, pp, px, xl⟩, ?_⟩
+    intro l' hl'
+    obtain_dep ⟨t', q', m', s', p', x', pair', _, fq', comp', pp', px', xl'⟩ := hl'
+    obtain_dep ⟨et, eq⟩ := kpair_injective_l M pair pair'
     subst t' q'
     have em := fq'.domain_eq_l hZF.1 fq
     subst m'
-    have es := cp0_unique_l hZF.1 fq eX comp' comp
+    have es := cp0_unique_l hZF.1 fq eX comp' cs
     subst s'
     have ep := kpair_unique_l M hZF.1 pp' pp
     subst p'
     have ex := operations.1.2 p x' x px' px
     subst x'
-    balance [inj.1.1.2]
-  case bound =>
-    intro v l _ hl
-    obtain_dep ⟨_,_,_,_,_,x,_,_,_,_,_,_,xl⟩ := hl
-    exact (fi.bound_l xl).2
+    exact inj.1.1.2 x l l' xl xl'
   classical
   by_cases inhabited : ∃ v, M.mem v D
   · obtain_dep ⟨v,hv⟩ := inhabited
@@ -315,26 +310,19 @@ theoremₛ cl_pair_word_l {X W Y d h n e u} (pair)
     (read : ∀ v x l, M.mem v Y → KPair_d M v x l → Rd_entry_d v x d ∧ Rd_entry_d v l h)
     (fe : Fn0_d n X e) (fu : Fn0_d n W u) :
     ∃ f, M.IsSetFunctionFromTo I f n Y ∧ Fseq_recode_d I d f e ∧ Fseq_recode_d I h f u := by
-  obtainₛ f, ff, entries := ⟪i ∈ n ↦ v ∈ Y |
+  obtainₛ (point) f, ff, entries := ⟪i ∈ n ↦ v ∈ Y |
     ∃ x l, Rd_entry_d(i, x, e) ∧ Rd_entry_d(i, l, u) ∧ KPair_d(v, x, l)⟫ using I
-  case total =>
+  case value =>
     intro i hi
-    obtain_dep ⟨x,_,ix⟩ := fe.2.1 i hi
-    obtain_dep ⟨l,_,il⟩ := fu.2.1 i hi
-    obtain_dep ⟨v,xy⟩ := (I).total x l
-    exact ⟨v,⟨x,l,ix,il,xy⟩⟩
-  case unique =>
-    intro i _ v w hv hw
-    obtain_dep ⟨x,l,ix,il,pv⟩ := hv
-    obtain_dep ⟨y,k,iy,ik,pw⟩ := hw
+    obtain_dep ⟨x, hx, ix⟩ := fe.2.1 i hi
+    obtain_dep ⟨l, hl, il⟩ := fu.2.1 i hi
+    obtain_dep ⟨v, pv⟩ := (I).total x l
+    refine ⟨v, (pair v).mpr ⟨x, hx, l, hl, pv⟩, ⟨x, l, ix, il, pv⟩, ?_⟩
+    rintro w ⟨y, k, iy, ik, pw⟩
     have ex := (fn0_function_l (ZF.modelsKP hZF) fe).1.2 i y x iy ix
     have el := (fn0_function_l (ZF.modelsKP hZF) fu).1.2 i k l ik il
     subst y k
-    balance [kpair_unique_l, hZF.1]
-  case bound =>
-    intro i v _ hv
-    obtain_dep ⟨x,l,ix,il,pv⟩ := hv
-    exact (pair v).mpr ⟨x,(fe.bound_l ix).2,l,(fu.bound_l il).2,pv⟩
+    exact (I).unique pv pw
   have lift i x l (ix : Rd_entry_d i x e) (il : Rd_entry_d i l u) :
       ∃ v, Rd_entry_d i v f ∧ Rd_entry_d v x d ∧ Rd_entry_d v l h := by
     obtain_dep ⟨v,pv⟩ := (I).total x l
@@ -344,15 +332,13 @@ theoremₛ cl_pair_word_l {X W Y d h n e u} (pair)
     ⟨(fn0_function_l (ZF.modelsKP hZF) fu).1.1,fun i l => ⟨?_,?_⟩⟩⟩
   · intro ix
     obtain_dep ⟨l,_,il⟩ := fu.2.1 i (fe.bound_l ix).1
-    obtain_dep ⟨v,iv,vx,_⟩ := lift i x l ix il
-    exact ⟨v,iv,vx⟩
+    balance via [lift i x l ix il]
   · rintro ⟨v,iv,vx⟩
     obtain_dep ⟨y,l,iy,il,pv⟩ := ((entries i v).mp iv).2
     exact fd.1.2 v y x (read v y l (ff.output_mem_of_pairMember iv) pv).1 vx ▸ iy
   · intro il
     obtain_dep ⟨x,_,ix⟩ := fe.2.1 i (fu.bound_l il).1
-    obtain_dep ⟨v,iv,_,vl⟩ := lift i x l ix il
-    exact ⟨v,iv,vl⟩
+    balance via [lift i x l ix il]
   · rintro ⟨v,iv,vl⟩
     obtain_dep ⟨x,k,ix,ik,pv⟩ := ((entries i v).mp iv).2
     exact fh.1.2 v k l (read v x k (ff.output_mem_of_pairMember iv) pv).2 vl ▸ ik

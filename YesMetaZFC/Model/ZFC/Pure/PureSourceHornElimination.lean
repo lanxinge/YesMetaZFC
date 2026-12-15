@@ -28,8 +28,7 @@ theoremₛ rule_cases (h𝒩 rules) .. (hr hg) :
       (∀ i, mem 𝒩 (values i) (w 𝒩)) ∧ root = exprValue 𝒩 values rule.head ∧
       (∀ guard ∈ rule.guards, mem 𝒩 (exprValue 𝒩 values guard.1) (exprValue 𝒩 values guard.2)) ∧
       ∀ premise ∈ rule.premises, Witness (ObjectHorn.step rules) (exprValue 𝒩 values premise) := by
-  obtain_dep ⟨rule, hRule, values, hv, he, _, hg, hp⟩ := rule_cases_bounds h𝒩 rules hr hg
-  exact_pack ⟨rule, hRule, values, hv, he, hg, hp⟩
+  balance via [rule_cases_bounds h𝒩 rules hr hg]
 
 theoremₛ node_head_injective (h𝒩)
     {n tag other : Nat} (values : Fin n → 𝒩.Carrier .set) (hv : ∀ i, mem 𝒩 (values i) (w 𝒩))

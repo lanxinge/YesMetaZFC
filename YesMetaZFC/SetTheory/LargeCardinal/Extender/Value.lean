@@ -92,7 +92,7 @@ theoremₛ ep_delta_value_l (hZFC) {ω κ K L X R F J O Z A p T V q c C W d N S 
   let θ : Env (smdl_structure_l I (R := S) target.1.2.1) k :=
     ⟨fun i => ⟨ρ.bound i, (values i).elim fun _ h => he.1.1.output_mem_of_pairMember h.2⟩, fun _ => ⟨y, hy⟩⟩
   have read : Formula.satisfies θ φ ↔ Formula.satisfies ρ φ :=
-    (smem_delta_image_l I target hN hd θ).trans (Formula.closed_env_l φ hφ rfl)
+    by transferₛ via target
   have los := ep_formula_value_l hZFC source family coherent h limit model target.1 he haJ ha hD haU φ hφ f θ values
   refine read.symm.trans (los.trans (exists_congr fun B => and_congr_right fun _ => and_congr_right fun _ =>
     and_congr_right fun _ => ?_))

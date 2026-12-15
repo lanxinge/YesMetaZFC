@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.Transfer
 import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy.Syntax
 import YesMetaZFC.SetTheory.Definitional.Project
 

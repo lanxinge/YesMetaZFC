@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.Zermelo.Tree
-import YesMetaZFC.Tactic.ObtainDep
 import YesMetaZFC.Model.Zermelo.Project
 
 section _merged_0_Rank
@@ -51,8 +50,7 @@ theoremₛ rk_acc (a) : Acc rk_lt a := by
   | sup _ f ih =>
     intro b hb
     refine ⟨b, fun c hc => ?_⟩
-    obtain_dep ⟨i, hi⟩ := rk_lt_le hc hb
-    balance [ih]
+    balance [ih] via [rk_lt_le hc hb]
 
 theoremₛ rk_irrefl (a) : ¬ a ≺ a := by
   induction a using (show WellFounded rk_lt from ⟨rk_acc⟩).induction with

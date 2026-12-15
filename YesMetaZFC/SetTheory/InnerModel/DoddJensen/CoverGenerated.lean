@@ -36,11 +36,7 @@ theoremₛ dj_core_iso_l {S R g} (ok : M.IsOrdinal κ) (sk : M.MemberSubset S κ
     obtain_dep ⟨x, xa, min⟩ := iso.well_founded_l k A.val sub' (ne.elim fun y h => ⟨y.val, h⟩)
     exact ⟨⟨x, A.property.transitive_l Z xa⟩, xa, fun y hy yx =>
       min y.val hy (KP.kp_edge_image_l l k e im.inj im.full yx)⟩
-  let ρ : Env D 2 := ⟨Fin.cases s (fun _ => r), fun _ => s⟩
-  have ext : Wc_ext_d s r :=
-    (wc_ext_sat_l W.1 ρ .newest (.bound 1)).mp
-      ((delta0_image_l e im.inj im.full (wc_ext_delta_l ..) ρ).mpr
-        ((wc_ext_sat_l Z.1 _ _ _).mpr (iso.extensional_l Z.1)))
+  have ext : Wc_ext_d s r := by transferₛ from (iso.extensional_l Z.1) via e using [W.1, im.inj, im.full]
   obtain_dep ⟨B, F, code⟩ := wc_iso_exists_l l (ZF.separates_l W) wf ext
   let η : Env D 4 := ⟨fun i => [s,r,B,F].get i, fun _ => s⟩
   have outer : Wc_iso_d S R B.val F.val :=

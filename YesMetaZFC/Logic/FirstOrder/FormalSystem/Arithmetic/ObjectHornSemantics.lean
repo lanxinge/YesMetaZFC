@@ -61,11 +61,8 @@ theoremₛ quantify_satisfies .. (env)
     simp only [Formula.LevyBound.satisfies_boundedExists, boundEnv_term]
     constructor
     · rintro ⟨tail, hTail, head, hHead, hBody⟩
-      refine ⟨(Fin.cases head tail : Fin (count + 1) → 𝒩.Carrier .set), ?_, ?_⟩
-      · intro i
-        cases i using Fin.cases with
-        | zero => exact hHead
-        | succ i => exact hTail i
+      refine ⟨(Fin.cases head tail : Fin (count+1) → 𝒩.Carrier .set), ?_, ?_⟩
+      · exact Fin.cases hHead hTail
       · exact hBody
     · rintro ⟨values, hValues, hBody⟩
       exact ⟨(fun i => values i.succ), (fun i => hValues i.succ), values 0, hValues 0, hBody⟩
@@ -73,15 +70,11 @@ theoremₛ quantify_satisfies .. (env)
 @[simp] theoremₛ allOf_satisfies {bound free : SetContext} (env : Env 𝒩 bound free)
     (formulas : List (SetFormula bound free)) :
     (allOf formulas).satisfies env ↔ ∀ formula ∈ formulas, formula.satisfies env := by
-  induction formulas with
-  | nil => simp [allOf, Formula.satisfies]
-  | cons head tail ih => simp [allOf, Formula.satisfies, ih]
+  induction formulas <;> simp [allOf, Formula.satisfies, *]
 
 @[simp] theoremₛ anyOf_satisfies {bound free} (env formulas) :
     (anyOf formulas).satisfies env ↔ ∃ formula ∈ formulas, formula.satisfies env := by
-  induction formulas with
-  | nil => simp [anyOf, Formula.satisfies]
-  | cons head tail ih => simp [anyOf, Formula.satisfies, ih]
+  induction formulas <;> simp [anyOf, Formula.satisfies, *]
 
 noncomputable def exprValue {n : Nat} (𝒩 : Structure.{0,0,0,x} signature) (values : Fin n → 𝒩.Carrier .set) : Expr n → 𝒩.Carrier .set
   | .literal number => (finite_numeral_term number : SetTerm [] []).eval (Env.empty : Env 𝒩 [] [])
@@ -119,17 +112,16 @@ theoremₛ rule_satisfies (rule : ObjectHorn.Rule) (row trace : 𝒩.Carrier .se
     boundEnv_variable, boundEnv_free]
   rfl
 
+/-- 有限表的存在分支可以直接按源表取证，映射无需单射。 -/
+theorem exists_map_m {α β : Type _} {xs : List α} {f : α → β} {P : β → Prop} :
+    (∃ y ∈ xs.map f, P y) ↔ ∃ x ∈ xs, P (f x) := by
+  induction xs <;> simp [*, -List.mem_map]
+
 theoremₛ step_satisfies (rules : List ObjectHorn.Rule) (row trace) :
     (ObjectHorn.step rules).body.satisfies (templateEnv (.cons row (.cons trace .nil)) : Env 𝒩 [] [.set,.set]) ↔
       ∃ rule ∈ rules, rule.template.body.satisfies
         (templateEnv (.cons row (.cons trace .nil)) : Env 𝒩 [] [.set,.set]) := by
-  rw [ObjectHorn.step, anyOf_satisfies]
-  constructor
-  · rintro ⟨formula, hFormula, h⟩
-    obtain ⟨rule, hRule, rfl⟩ := List.mem_map.mp hFormula
-    exact ⟨rule, hRule, h⟩
-  · rintro ⟨rule, hRule, h⟩
-    exact ⟨_, List.mem_map.mpr ⟨rule, hRule, rfl⟩, h⟩
+  rw [ObjectHorn.step, anyOf_satisfies, exists_map_m]
 
 theoremₛ local_rule_satisfies {T} (rule : ObjectLocalDecision.Rule T) (row) :
     rule.template.body.satisfies (templateEnv (.cons row .nil) : Env 𝒩 [] [.set]) ↔

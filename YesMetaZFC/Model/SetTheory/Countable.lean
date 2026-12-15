@@ -1,7 +1,6 @@
 import YesMetaZFC.Model.SetTheory.CountableSyntax
 import YesMetaZFC.Model.FirstOrder.Substructure
 import YesMetaZFC.Model.FirstOrder.Valuation
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 纯集合论结构的实际可数初等子模型
 

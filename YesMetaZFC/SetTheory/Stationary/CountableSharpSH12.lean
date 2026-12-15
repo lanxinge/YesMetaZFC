@@ -116,14 +116,11 @@ theoremₛ sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S}
   -- 长度零的前缀保留每个地面实数。
   have symm : ∀ y, U.mem (k' y) A_H ↔ M.mem y A := by
     intro y
-    let ξ : Env M 2 := ⟨Fin.cases ω (fun _ => y),fun _ => ω⟩
     refine ⟨fun hy => (space.2 y).mpr (fn0_function_l (ZF.modelsKP Z) ?_),
       fun hy => name.ground_real_l Z hw fn product gH k' k'g av
         (fn0_of_function_l (ZF.modelsKP Z) ((space.2 y).mp hy))⟩
     have real : Fn0_d (k' ω) (k' ω) (k' y) := by simpa only [same] using realsH (k' y) hy
-    exact (fn0_sat_l Z.1 ξ (.bound 0) (.bound 0) (.bound 1)).mp
-      ((delta0_image_l k' ki kf (fn0_delta_l ..) ξ).mpr
-        ((fn0_sat_l ZU.1 (image_env_l k' ξ) (.bound 0) (.bound 0) (.bound 1)).mpr real))
+    transferₛ from real via k'
   -- 直接运输顶条件的真值，原 SH33 的实际决定集仍是 SH12 的输出。
   refine ⟨Jg,dg,tasks,source,fun r => (cr_decision_top_l Z decision).trans ⟨fun h => (sameTop r).mp h.2,?_⟩⟩
   intro top

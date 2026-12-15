@@ -1,6 +1,5 @@
 import Init.Data.Nat.Coprime
 import YesMetaZFC.Logic.Arithmetic.PrimitiveRecursive.Finite
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 用标准幂根记录任意有限位串
 

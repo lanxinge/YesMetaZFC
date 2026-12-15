@@ -215,8 +215,7 @@ theoremₛ bg_quot_collapse_l (order generic code) :
   have hall (x : E.Domain) : ∃ y, ∃ t a, Qval_d N B T z G t x ∧ Rd_entry_d t.val a q ∧ Rd_entry_d a y F := by
     obtain_dep ⟨t,nt,tx⟩ := value_name_l x
     obtain_dep ⟨a,ha,ta⟩ := fn.2.1 t.val ((names t).mpr nt)
-    obtain_dep ⟨y,_,ay⟩ := bij.1.1.2.2 a ha
-    exact_pack ⟨y,t,a,tx,ta,ay⟩
+    balance via [bij.1.1.2.2 a ha]
   obtain_dep ⟨e,values⟩ := Classical.axiomOfChoice hall
   have keep t x a (tx : Qval_d N B T z G t x) (ta : Rd_entry_d t.val a q) : Rd_entry_d a (e x) F := by
     obtain_dep ⟨s,b,sx,sb,be⟩ := values x
@@ -227,8 +226,7 @@ theoremₛ bg_quot_collapse_l (order generic code) :
     obtain_dep ⟨t,b,ty,tb,by'⟩ := values y
     exact (kernel s t x y a b sx ty sa tb).mp (bij.1.2 a b (e y) (eq ▸ ax) by')
   have range x : M.mem (e x) Y := by
-    obtain_dep ⟨t,a,tx,ta,ax⟩ := values x
-    exact bij.1.1.output_mem_of_pairMember ax
+    balance [bij.1.1.output_mem_of_pairMember] via [values x]
   refine_pack ⟨Y,F,transY,graph,bij,e,inj,range,?_,keep⟩
   intro x y
   obtain_dep ⟨t,a,tx,ta,ax⟩ := values x

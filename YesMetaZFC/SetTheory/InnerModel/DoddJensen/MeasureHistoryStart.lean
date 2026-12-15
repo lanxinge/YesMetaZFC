@@ -41,8 +41,7 @@ theoremₛ dj_history_root_l (Z : M.Models ZF) {z D X U}
     obtain ⟨_, rfl, rfl, rfl, rfl, rfl⟩ := stage_eq s
     exact ⟨stage, A, model⟩
   · intro i a Y W d S _ s
-    obtain ⟨_, ea, ey, ew, _, _⟩ := stage_eq s
-    exact ⟨ea, ey, ew⟩
+    balance via [stage_eq s]
   · intro i j a Y W d S b Y' W' d' S' ij _ sj
     obtain ⟨rfl, _, _, _, _, _⟩ := stage_eq sj
     exact (zero i ij.predecessor_mem).elim

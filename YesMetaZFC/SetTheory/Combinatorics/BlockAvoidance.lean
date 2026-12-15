@@ -102,28 +102,21 @@ theoremₛ bg_family_l (Z) {ω E D P Ω K} (hP : M.IsPowerSetOf P ω)
   have fiber f c (h : ∀ i, M.PairMember I i c f → M.mem i ω) : ∃ A, Bg_fiber_d I f c A := by
     obtainₛ A, hA := ⟪i ∈ ω | ⟨i, c⟩[_] ∈ f⟫ using I
     exact ⟨A, fun i => (hA i).trans ⟨And.right, fun hx => ⟨h i hx, hx⟩⟩⟩
-  obtainₛ g, hg, map := ⟪p ∈ Ω ↦ A ∈ H | Bg_family_index_d(D, p, A)⟫ using I
-  case total =>
+  obtainₛ (point) g, hg, map := ⟪p ∈ Ω ↦ A ∈ H | Bg_family_index_d(D, p, A)⟫ using I
+  case value =>
     intro p hp
     obtain ⟨e, he, c, hcw, hp⟩ := (hΩ p).mp hp
     obtain ⟨f, _, hf⟩ := hD.2.2 e he
     obtain ⟨A, hA⟩ := fiber f c (fun i h => hd e f hf i c h)
-    exact ⟨A, ⟨e, c, hp, f, hf, hA⟩⟩
-  case unique =>
-    intro p _ A B hA hB
-    obtain ⟨e, c, hp, f, hf, hA⟩ := hA
-    obtain ⟨e', c', hp', g, hg, hB⟩ := hB
-    obtain ⟨rfl, rfl⟩ := I.injective hp hp'
-    have e := hD.1.2 _ f g hf hg
-    subst g
-    exact Z.1.eq_of_same_members A B (fun i => (hA i).trans (hB i).symm)
-  case bound =>
-    intro p A hp h
-    obtain ⟨e, c, hp', f, hf, hA⟩ := h
-    obtain ⟨e', he', c', hc', hp⟩ := (hΩ p).mp hp
-    obtain ⟨rfl, rfl⟩ := I.injective hp' hp
-    exact (hh A).mpr ⟨(hP A).mpr (fun i hi => hd e f hf i c ((hA i).mp hi)),
-      e, he', c, hc', f, hf, hA⟩
+    refine ⟨A, ?_, ⟨e, c, hp, f, hf, hA⟩, ?_⟩
+    · exact (hh A).mpr ⟨(hP A).mpr (fun i hi => hd e f hf i c ((hA i).mp hi)),
+        e, he, c, hcw, f, hf, hA⟩
+    · intro B hB
+      obtain ⟨e', c', hp', g, hg, hB⟩ := hB
+      obtain ⟨rfl, rfl⟩ := I.injective hp hp'
+      have e := hD.1.2 _ f g hf hg
+      subst g
+      exact Z.1.eq_of_same_members A B (fun i => (hA i).trans (hB i).symm)
   refine ⟨H, g, fun A hA => ((hh A).mp hA).1, hg, fun A hA => ?_, fun e f c hf hc => ?_⟩
   · obtain ⟨_, e, he, c, hc, f, hf, h⟩ := (hh A).mp hA
     obtain ⟨p, hp⟩ := I.total e c

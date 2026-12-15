@@ -70,7 +70,7 @@ theoremₛ values_l :
   obtain_dep ⟨E, ce, be, all⟩ := go rd_menu_l
   refine ⟨E, ce, fun x xd => be x (db x xd), ?_⟩
   rintro x ⟨r, a, b, c, ha, hb, hc, val⟩
-  exact all r (rd_menu_mem_l r) a b c x ha hb hc val
+  balance [all, rd_menu_mem_l]
 
 end Rj_coded_d
 

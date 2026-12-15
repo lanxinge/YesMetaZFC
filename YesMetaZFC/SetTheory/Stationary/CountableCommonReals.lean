@@ -64,8 +64,7 @@ private theoremₛ cc_prefix_value_l (h : Cr_context_d hZFC ω m W P R a U K η 
   have z₀ := preserves_zf_l O Z g
   have pairs₀ := image_product_l (hEN := z₀.1) (hPN := KP.exists_pair (ZF.modelsKP z₀)) l li lf base
   have subY : (extension_l M Z C S C (fun p => E.mem (e p) H)).MemberSubset y (l B₀) := fun v hv => by
-    obtain_dep ⟨i,hi,j,hj,pair⟩ := fy.1 v hv
-    exact (pairs₀ v).mpr ⟨i,hi,j,hj,pair⟩
+    balance via [fy.1 v hv, pairs₀]
   obtainₛ A₀, p₀ := ⟪B₀ × C⟫ using (I)
   obtain_dep ⟨F₀,_,read₀⟩ := (ct_subset_tables_l Z p₀ (fun _ hp => hp) O g l ground).1 y subY
   obtainₛ A₂, p₂ := ⟪B₀ × s.conditions⟫ using (I)

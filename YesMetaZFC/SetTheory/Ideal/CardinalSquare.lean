@@ -58,8 +58,7 @@ theoremₛ oc_club_rank_acc_l (h) {ν D r β η} (vo : M.IsOrdinal ν)
     obtain ⟨z, zr, yz⟩ := (uu y).mp yu
     exact (uu x).mpr ⟨z, zr, (bo.mem ((rr z).mp zr).2).transitive y yz x xy⟩)
   have into x (xr : M.mem x R) : M.mem x U := by
-    obtain ⟨y, yr, xy⟩ := later x xr
-    exact (uu x).mpr ⟨y, yr, xy⟩
+    balance via [later x xr, uu]
   have acc : Oc_acc_d D U := by
     obtain ⟨i, ie⟩ := lim.2.1
     obtain ⟨x, xd, xb, _⟩ := (rank.2.2 β η be i).mp ie

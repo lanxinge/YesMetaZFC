@@ -48,8 +48,7 @@ theoremₛ rc_representatives_l {ω c Y S D t U o G p C T v}
       g, hg, B, by balance [Iff.mpr, rc_graph_native_l, source.2.1] , gp, hiB⟩⟩)
   refine ⟨a, ha, fun i hi => ?_⟩
   obtain_dep ⟨f, _, hif⟩ := ha.2.2 i hi
-  obtain_dep ⟨ff, g, _, B, graph, gp, hiB⟩ := (read i f).mp (select i f hif)
-  exact_pack ⟨f, g, B, hif, ff, graph, gp, hiB⟩
+  balance via [(read i f).mp (select i f hif)]
 
 theoremₛ rc_pull_assignment_l {ω c X R c' Y S q a}
     (hω : M.IsOmega ω) (hm : Smdl_d I c X R)
@@ -116,7 +115,8 @@ theoremₛ rc_pullback_family_l {ω c X R c' Y S q D E u v t F G}
       M.mem f F ∧ M.mem g G ∧ Cp0_d E D Y t f g := by
   have ext : Rf_ext_d I Y S := by balance [hq.extensional_l hZF]
   have en := ext.native_l I model.2.1
-  obtainₛ K, fn, spec := ⟪f ∈ F ↦ g ∈ G | g ∈ G ∧ Cp0_d(E, D, Y, t, f, g)⟫ using I
+  obtainₛ (via [hF, cp0_unique_l hZF.1 ft]) K, fn, spec :=
+    ⟪f ∈ F ↦ g ∈ G | g ∈ G ∧ Cp0_d(E, D, Y, t, f, g)⟫ using I
   case total =>
     intro f hf
     obtain_dep ⟨ff, B, a, fa, decode⟩ := (hF f).mp hf
@@ -129,7 +129,6 @@ theoremₛ rc_pullback_family_l {ω c X R c' Y S q D E u v t F G}
     have gb := ga.pull_l hZF fu fv ft comm ff pull comp
     exact ⟨g, ⟨(hG g).mpr ⟨comp.1, C, b', fb,
       (rc_graph_native_l I model.2.1 en fv comp.1 b').mp gb⟩, comp⟩⟩
-  case unique => exact fun f hf g k hg hk => cp0_unique_l hZF.1 ft ((hF f).mp hf).1 hg.2 hk.2
   exact ⟨K, fn, spec⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -244,8 +243,7 @@ theoremₛ rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o
     refine ⟨fun h => ⟨A, h, fun s x hs hsx => (read s x hsx).mp hs⟩, fun ⟨B, hB, holds⟩ => ?_⟩
     apply hU.upward B A hB hA
     intro s hs
-    obtain_dep ⟨x, _, hsx⟩ := ft.2.1 s (hU.base.bounds B hB s hs)
-    balance [Iff.mpr, read, holds]
+    balance [Iff.mpr, read, holds] via [ft.2.1 s (hU.base.bounds B hB s hs)]
   have los₀ := rc_satisfies_l hZF hω source ext current d uniform₀ fu du hP hU hG₀ model₀ hL hZ ((hL a).mpr ha) hw₀ eval₀ hz
   have los₁ := rc_satisfies_l hZF hω source ext current e uniform₁ fv dv hQ hV hG₁ model₁ hL hZ ((hL b).mpr hb) hw₁ eval₁ hz
   exact los₀.trans ((truth hU hA fu _ trace).symm.trans (measure.symm.trans ((truth hV hB fv _ trace').trans los₁.symm)))

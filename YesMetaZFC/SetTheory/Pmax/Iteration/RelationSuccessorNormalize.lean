@@ -28,8 +28,7 @@ theoremₛ il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀}
   let d : (smdl_structure_l I (R := R) src.2.1).Domain := ⟨κ,κX⟩
   obtain_dep ⟨ft,bd,ot,old,read,small⟩ := il_rel_ultra_read_l Z hw src κX kX th unif power
   have source : Rt_source_d I X R E t P := by
-    obtain_dep ⟨_,_,_,h,_,_,_,_,_,_⟩ := power
-    exact h
+    balance via [power]
   obtain_dep ⟨D,u,cut,fu,idu⟩ := il_domain_coordinates_l Z (κ := κ) src
   have sub : M.MemberSubset D X := fun x hx => (src.2.2.2 x κ ((cut x).mp hx)).1
   have ftD := ft.retarget_l fun s x sx => (cut x).mpr (bd s x sx)
@@ -87,7 +86,7 @@ theoremₛ il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀}
       obtain_dep ⟨a,_,xa⟩ := small.elementary.1.1.2.2 x (elem.1.1.input_mem_of_pairMember xz)
       have eq := kb.1.1.1.2 z a b (backConst xa xz) zb
       exact (comp.2 x y).mpr ⟨b,eq ▸ xa,by₀⟩
-  exact_pack ⟨q,D,u,Q,W,b,G,r,C,S,j',ν',cut,idu,gen,power',target,bν,eν,final⟩
+  balance via []
 
 /-- 可数行的原后继具有可数规范坐标和同一份有界检验中的可数赋值表。 -/
 theoremₛ il_succ0_normal_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀}

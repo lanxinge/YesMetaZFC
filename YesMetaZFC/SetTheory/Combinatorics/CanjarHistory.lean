@@ -36,8 +36,7 @@ structure Ev_cof_stage_d (ω N e Seed F i p B g : M.Domain) : Prop where
 
 theoremₛ ev_cof_code_l (p B g : M.Domain) : ∃ r, Ev_cof_row_d I r p B g := by
   obtain ⟨u, hu⟩ := I.total B g
-  obtain ⟨r, hr⟩ := I.total p u
-  exact ⟨r, u, hr, hu⟩
+  balance via [I.total p u]
 
 theoremₛ ev_cof_row_eq_l {r p B g q L f} (a : Ev_cof_row_d I r p B g) (b : Ev_cof_row_d I r q L f) :
     p = q ∧ B = L ∧ g = f := by
@@ -53,8 +52,7 @@ theoremₛ ev_cof_at_eq_l {F i p B g q L f} (hf : M.IsSetFunction I F)
   exact ev_cof_row_eq_l I ra ((hf.2 i r s ir is).symm ▸ rb)
 
 theoremₛ ev_cof_index_l {F γ i p B g} (fd : M.IsDomainOf I γ F) (row : Ev_cof_at_d I F i p B g) : M.mem i γ := by
-  obtain ⟨r, ir, _⟩ := row
-  exact (fd i).mpr ⟨r, ir⟩
+  balance via [row, fd]
 
 theoremₛ ev_cof_read_l (h : M.Models ZF) {ω N e Seed F γ i p B g}
     (seq : M.IsRecursiveSequence I (Ev_cof_next_d I ω N e Seed) F γ) (row) :
@@ -71,8 +69,7 @@ theoremₛ ev_cof_read_l (h : M.Models ZF) {ω N e Seed F γ i p B g}
 theoremₛ ev_cof_at_l {ω N e Seed F γ i} (seq)
     (hi : M.mem i γ) : ∃ p B g, Ev_cof_at_d I F i p B g := by
   obtain ⟨r, ir⟩ := (seq.1.2.2 i).mp hi
-  obtain ⟨_, _, _, p, B, g, _, row, _⟩ := seq.2 i hi r ir
-  exact ⟨p, B, g, r, ir, row⟩
+  balance via [seq.2 i hi r ir]
 
 set_predicate Ev_cof_filter_union_d / ev_cof_filter_union_m (F Seed p) in M using I :=
   ⟪∀ T, T ∈ p ↔ T ∈ Seed ∨ ∃ i q B g, Ev_cof_at_d(F, i, q, B, g) ∧ T ∈ q⟫

@@ -143,20 +143,17 @@ theoremₛ aut_comp_l (hZF h) (k : Aut_d M B R z G) :
     ∃ H, Aut_d M B R z H ∧
       ∀ p r, Entry_d M p r H ↔ ∃ q, Entry_d M p q F ∧ Entry_d M q r G := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ H, hH, hh := ⟪p ∈ B ↦ r ∈ B | ∃ q, Entry_d(p, q, F) ∧ Entry_d(q, r, G)⟫ using I
-  case total =>
+  obtainₛ (point) H, hH, hh := ⟪p ∈ B ↦ r ∈ B | ∃ q, Entry_d(p, q, F) ∧ Entry_d(q, r, G)⟫ using I
+  case value =>
     intro p hp
     obtain_dep ⟨q, hpq⟩ := h.total p hp
     obtain_dep ⟨r, hqr⟩ := k.total q (h.domain p q hpq).2
-    exact ⟨r, ⟨q, hpq, hqr⟩⟩
-  case unique =>
-    intro p _ r s hr hs
-    obtain_dep ⟨q, hpq, hqr⟩ := hr
+    refine ⟨r, (k.domain q r hqr).2, ⟨q, hpq, hqr⟩, ?_⟩
+    intro s hs
     obtain_dep ⟨q', hpq', hq's⟩ := hs
     have he := h.functional p q q' hpq hpq'
     subst q'
     balance [k.functional]
-  case bound => exact fun p r _ hr => hr |>.elim fun q hq => (k.domain q r hq.2).2
   have he p r : Entry_d M p r H ↔ ∃ q, Entry_d M p q F ∧ Entry_d M q r G := by
     change M.PairMember I p r H ↔ _
     rw [hh p r]
@@ -404,8 +401,7 @@ private theoremₛ aut_all_l (hZF : M.Models ZF) (h)
     (∀ x, Name_d M B x → P x) ↔ ∀ y, Name_d M B y → Q y := by
   constructor
   · intro hP y hy
-    obtain_dep ⟨x, hx, hxy⟩ := aut_nmap_onto_l hZF h hy
-    balance [Iff.mp, he, hP]
+    balance [Iff.mp, he, hP] via [aut_nmap_onto_l hZF h hy]
   · intro hQ x hx
     obtain_dep ⟨y, hxy⟩ := nmap_exists_l M hZF F x
     exact (he x y hx hxy).mpr (hQ y (nmap_name_l M hZF (fun p q hpq => (h.domain p q hpq).2) hxy))
@@ -607,8 +603,7 @@ theoremₛ Rn_data_d.aut_fixed_l {B R b ω D t W r F}
   have nr' := nmap_name_l M hZF (fun p q pq => (aut.domain p q pq).2) image
   have graph {s : M.Domain} (ns : Name_d M B s) : ∀ v, M.mem v s → ∃ a p, KPair_d M v a p := by
     intro v hv
-    obtain_dep ⟨a,p,pair,_⟩ := (name_unfold_l M (name_ops_l M hZF) B s).mp ns v hv
-    exact ⟨a,p,pair⟩
+    balance via [(name_unfold_l M (name_ops_l M hZF) B s).mp ns v hv]
   have eq : r' = r := entry_ext_l M hZF.1 (graph nr') (graph h.name) (fun u q => by
     rw [nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) image]
     constructor

@@ -2,7 +2,6 @@ import YesMetaZFC.SetTheory.Card.CantorBernstein
 import YesMetaZFC.SetTheory.Foundation
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Semantics
-import YesMetaZFC.Tactic.ObtainDep
 /-!
 # 良序的序型
 本文件为集合编码良序建立 Mostowski 坍缩所需的对象语言谓词与纸面语义。最终得到的
@@ -95,7 +94,7 @@ noncomputable def isWellOrderCollapseValue (𝒞 : OrderedPairConvention)
       current.weaken.weaken) <| .conj (isWellOrderCollapseFunction 𝒞 Term.newest
       relation.weaken.weaken carrier.weaken.weaken (.bound 1)) (isRange 𝒞 value.weaken.weaken Term.newest)
 derive_free_closed isWellOrderCollapseValue
-theorem satisfies_isPredecessorSet_iff
+theoremₛ satisfies_isPredecessorSet_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {depth : Nat} (env : Env ℳ depth) (predecessors relation carrier current : Term depth) :
     satisfies env (isPredecessorSet 𝒞
@@ -106,125 +105,62 @@ theorem satisfies_isPredecessorSet_iff
     satisfies_mem_iff, satisfies_orderedPairMem_iff 𝕀,
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 /-- 集合编码良序公式与纸面语义一致。 -/
-theorem satisfies_isSetCodedWellOrder_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {depth : Nat} (env : Env ℳ depth) (relation carrier : Term depth) :
+theoremₛ satisfies_isSetCodedWellOrder_iff
+    .. (𝕀) {depth} (env) (relation carrier : Term depth) :
     satisfies env (isSetCodedWellOrder 𝒞 relation carrier) ↔
       ℳ.IsSetCodedWellOrder 𝕀 (relation.eval env) (carrier.eval env) := by
-  rw [isSetCodedWellOrder]
-  simp only [satisfies_conj_iff]
-  constructor
-  · rintro ⟨hRelation, hWellOrder⟩
-    rw [isWellOrderRelation, isWellOrderOn,
-      satisfies_conj_iff] at hWellOrder
-    rcases hWellOrder with ⟨hLinear, hLeast⟩
-    have hLinearSemantic :
-        ℳ.IsSetCodedLinearOrder 𝕀 (relation.eval env) (carrier.eval env) := by
-      refine_balance [Iff.mp, satisfies_isSetCodedLinearOrder_iff]
-      rw [isSetCodedLinearOrder, isLinearOrderRelation,
-        satisfies_conj_iff]
-      exact ⟨hRelation, hLinear⟩
-    refine ⟨hLinearSemantic, ?_⟩
-    intro subset hSubset ⟨value, hValue⟩
-    have hLeastSemantic :
-        ∀ subset,
-          ℳ.MemberSubset subset (carrier.eval env) →
+  have hLeast :
+      satisfies env (.forallE <| .imp (.conj (subset Term.newest carrier.weaken) (existsMem Term.newest .truth)) <|
+          .existsE <| isLeastOf (RelationSchema.setCoded 𝒞)
+            (TermVector.singleton relation).weaken.weaken (.bound 1) Term.newest) ↔
+        ∀ subset, ℳ.MemberSubset subset (carrier.eval env) → (∃ value, ℳ.mem value subset) →
+          ∃ candidate, ℳ.mem candidate subset ∧
             ∀ value, ℳ.mem value subset →
-              ∃ candidate, ℳ.mem candidate subset ∧
-                ∀ other, ℳ.mem other subset →
-                  ℳ.SameMembers candidate other ∨
-                    ℳ.PairMember 𝕀 candidate other (relation.eval env) := by
-      simpa [satisfies_forall_iff, satisfies_imp_iff,
-        satisfies_conj_iff, satisfies_existsMem_iff,
-        satisfies_truth_iff, satisfies_exists_iff,
-        satisfies_forallMem_iff, satisfies_mem_iff,
-        satisfies_disj_iff, isLeastOf, lessOrEqual,
-        satisfies_related_iff,
-        BinarySchema.denote_setCoded_iff 𝕀,
-        satisfies_extensionalEq_iff, satisfies_subset_iff,
-        TermVector.evalEnv_weaken,
-        TermVector.evalEnv_singleton_bound,
-        Term.eval_bound_zero_push, Term.eval_bound_one_push,
-        Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-        Structure.MemberSubset, Structure.SameMembers] using! hLeast
-    balance [hLeastSemantic]
-  · rintro ⟨hLinearSemantic, hLeastSemantic⟩
-    have hLinearFormula := (satisfies_isSetCodedLinearOrder_iff
-        𝕀 env relation carrier).mpr hLinearSemantic
-    rw [isSetCodedLinearOrder, isLinearOrderRelation,
-      satisfies_conj_iff] at hLinearFormula
-    rcases hLinearFormula with ⟨hRelation, hLinear⟩
-    refine ⟨hRelation, ?_⟩
-    rw [isWellOrderRelation, isWellOrderOn,
-      satisfies_conj_iff]
-    refine ⟨hLinear, ?_⟩
-    have hLeast :
-        ∀ subset,
-          ℳ.MemberSubset subset (carrier.eval env) →
-            ∀ value, ℳ.mem value subset →
-              ∃ candidate, ℳ.mem candidate subset ∧
-                ∀ other, ℳ.mem other subset →
-                  ℳ.SameMembers candidate other ∨
-                    ℳ.PairMember 𝕀 candidate other (relation.eval env) := by
-      intro subset hSubset value hValue
-      exact hLeastSemantic subset hSubset ⟨value, hValue⟩
-    simpa [satisfies_forall_iff, satisfies_imp_iff,
-      satisfies_conj_iff, satisfies_existsMem_iff,
-      satisfies_truth_iff, satisfies_exists_iff,
-      satisfies_forallMem_iff, satisfies_mem_iff,
-      satisfies_disj_iff, isLeastOf, lessOrEqual,
-      satisfies_related_iff,
-      BinarySchema.denote_setCoded_iff 𝕀,
-      satisfies_extensionalEq_iff, satisfies_subset_iff,
-      TermVector.evalEnv_weaken,
-      TermVector.evalEnv_singleton_bound,
-      Term.eval_bound_zero_push, Term.eval_bound_one_push,
+              ℳ.SameMembers candidate value ∨ ℳ.PairMember 𝕀 candidate value (relation.eval env) := by
+    simp only [satisfies_forall_iff, satisfies_imp_iff, satisfies_conj_iff, satisfies_subset_iff,
+      satisfies_existsMem_iff, satisfies_truth_iff, satisfies_exists_iff, satisfies_forallMem_iff,
+      satisfies_mem_iff, satisfies_disj_iff, satisfies_extensionalEq_iff, satisfies_related_iff,
+      isLeastOf, lessOrEqual, BinarySchema.denote_setCoded_iff 𝕀,
+      TermVector.evalEnv_weaken, TermVector.evalEnv_singleton_bound,
       Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-      Structure.MemberSubset, Structure.SameMembers] using! hLeast
-theorem satisfies_isRelationInitialSegment_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {depth : Nat} (env : Env ℳ depth) (segment relation carrier : Term depth) :
+      Structure.MemberSubset, Structure.SameMembers, and_true]
+    exact ⟨fun h s hs ⟨v, hv⟩ => h s ⟨hs, v, hv⟩, fun h s ⟨hs, v, hv⟩ => h s hs ⟨v, hv⟩⟩
+  rw [isSetCodedWellOrder, isWellOrderRelation, isWellOrderOn, satisfies_conj_iff, satisfies_conj_iff]
+  have hLin := satisfies_isSetCodedLinearOrder_iff 𝕀 env relation carrier
+  rw [isSetCodedLinearOrder, isLinearOrderRelation, satisfies_conj_iff] at hLin
+  exact ⟨fun ⟨hR, hL, hM⟩ => ⟨hLin.mp ⟨hR, hL⟩, hLeast.mp hM⟩,
+    fun ⟨hL, hM⟩ => let ⟨hR, hL'⟩ := hLin.mpr hL; ⟨hR, hL', hLeast.mpr hM⟩⟩
+theoremₛ satisfies_isRelationInitialSegment_iff
+    .. (𝕀) {depth} (env) (segment relation carrier : Term depth) :
     satisfies env (isRelationInitialSegment 𝒞 segment relation carrier) ↔
       ℳ.IsRelationInitialSegment 𝕀 (segment.eval env) (relation.eval env) (carrier.eval env) := by
-  simp only [isRelationInitialSegment,
-    Structure.IsRelationInitialSegment, satisfies_conj_iff,
-    satisfies_subset_iff, satisfies_forallMem_iff,
-    satisfies_imp_iff, satisfies_orderedPairMem_iff 𝕀,
-    satisfies_mem_iff, Definitional.Term.eval_newest,
-    Definitional.Term.eval_weaken, Term.eval_bound_zero_push,
-    Term.eval_bound_one_push, Structure.MemberSubset]
-theorem satisfies_isWellOrderCollapseFunction_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (function relation carrier domain : Term depth) :
+  simp only [isRelationInitialSegment, Structure.IsRelationInitialSegment,
+    satisfies_conj_iff, satisfies_subset_iff, satisfies_forallMem_iff,
+    satisfies_imp_iff, satisfies_orderedPairMem_iff 𝕀, satisfies_mem_iff,
+    Definitional.Term.eval_newest, Definitional.Term.eval_weaken, Structure.MemberSubset]
+  rfl
+theoremₛ satisfies_isWellOrderCollapseFunction_iff
+    .. (𝕀) (hExt : Extensional ℳ) {depth} (env) (function relation carrier domain : Term depth) :
     satisfies env (isWellOrderCollapseFunction 𝒞
           function relation carrier domain) ↔
       ℳ.IsWellOrderCollapseFunction 𝕀 (function.eval env) (relation.eval env) (carrier.eval env) (domain.eval env) := by
-  simp only [isWellOrderCollapseFunction,
-    Structure.IsWellOrderCollapseFunction, satisfies_conj_iff,
-    satisfies_isFunction_iff 𝕀 hExt,
-    satisfies_isDomain_iff 𝕀,
-    satisfies_isRelationInitialSegment_iff 𝕀,
-    satisfies_forallMem_iff, satisfies_existsMem_iff,
-    satisfies_forall_iff, satisfies_imp_iff, satisfies_iff_iff,
-    satisfies_orderedPairMem_iff 𝕀,
-    satisfies_mem_iff, Definitional.Term.eval_newest,
-    Definitional.Term.eval_weaken,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push]
-theorem satisfies_isWellOrderCollapseValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
-    {depth : Nat} (env : Env ℳ depth) (relation carrier current value : Term depth) :
+  simp only [isWellOrderCollapseFunction, Structure.IsWellOrderCollapseFunction,
+    satisfies_conj_iff, satisfies_isFunction_iff 𝕀 hExt, satisfies_isDomain_iff 𝕀,
+    satisfies_isRelationInitialSegment_iff 𝕀, satisfies_forallMem_iff,
+    satisfies_existsMem_iff, satisfies_forall_iff, satisfies_imp_iff, satisfies_iff_iff,
+    satisfies_orderedPairMem_iff 𝕀, satisfies_mem_iff,
+    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+  rfl
+theoremₛ satisfies_isWellOrderCollapseValue_iff
+    .. (𝕀 hExt) {depth} (env) (relation carrier current value : Term depth) :
     satisfies env (isWellOrderCollapseValue 𝒞
           relation carrier current value) ↔
       ℳ.IsWellOrderCollapseValue 𝕀 (relation.eval env) (carrier.eval env) (current.eval env) (value.eval env) := by
-  simp only [isWellOrderCollapseValue,
-    Structure.IsWellOrderCollapseValue, satisfies_exists_iff,
-    satisfies_conj_iff,
-    satisfies_isPredecessorSet_iff 𝕀,
-    satisfies_isWellOrderCollapseFunction_iff 𝕀 hExt,
-    satisfies_isRange_iff 𝕀,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push]
+  simp only [isWellOrderCollapseValue, Structure.IsWellOrderCollapseValue,
+    satisfies_exists_iff, satisfies_conj_iff, satisfies_isPredecessorSet_iff 𝕀,
+    satisfies_isWellOrderCollapseFunction_iff 𝕀 hExt, satisfies_isRange_iff 𝕀,
+    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+  rfl
 end Formula
 namespace BinarySchema
 /-- 用逆双射把序数隶属关系传输到目标载体。 -/
@@ -251,7 +187,7 @@ noncomputable def wellOrderCollapseValueExistsUnique (𝒞 : OrderedPairConventi
 end UnarySchema
 namespace Formula
 /-- 传输后的序关系由逆双射像之间的序数隶属关系精确刻画。 -/
-theorem denote_transportedOrdinalMembership_iff
+theoremₛ denote_transportedOrdinalMembership_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (left right : ℳ.Domain) :
     (BinarySchema.transportedOrdinalMembership 𝒞).denote
         env left right ↔
@@ -259,42 +195,38 @@ theorem denote_transportedOrdinalMembership_iff
         ℳ.PairMember 𝕀 left leftOrdinal (env.bound 0) ∧
           ℳ.PairMember 𝕀 right rightOrdinal (env.bound 0) ∧
             ℳ.mem leftOrdinal rightOrdinal := by
-  simp only [BinarySchema.transportedOrdinalMembership,
-    schema_eval,
-    satisfies_exists_iff, satisfies_conj_iff,
-    satisfies_orderedPairMem_iff 𝕀,
-    satisfies_mem_iff,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Term.eval_bound_four_push]
+  simp only [BinarySchema.transportedOrdinalMembership, schema_eval,
+    satisfies_exists_iff, satisfies_conj_iff, satisfies_orderedPairMem_iff 𝕀, satisfies_mem_iff]
   rfl
 /-- 前驱成员模式的纸面语义。 -/
-theorem satisfies_wellOrderPredecessorMembership_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (value : ℳ.Domain) :
+theoremₛ satisfies_wellOrderPredecessorMembership_iff
+    .. (𝕀) (env : Env ℳ 2) (value : ℳ.Domain) :
     (UnarySchema.wellOrderPredecessorMembership 𝒞).denote env value ↔
       ℳ.PairMember 𝕀 value (env.bound 1) (env.bound 0) := by
-  simp only [schema_read, UnarySchema.wellOrderPredecessorMembership, satisfies_orderedPairMem_iff 𝕀]
+  simp only [schema_read, UnarySchema.wellOrderPredecessorMembership,
+    satisfies_orderedPairMem_iff 𝕀]
   rfl
 /-- 良序值域逆像成员模式的纸面语义。 -/
-theorem satisfies_wellOrderRangePreimageMembership_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (input : ℳ.Domain) :
+theoremₛ satisfies_wellOrderRangePreimageMembership_iff
+    .. (𝕀) (env : Env ℳ 2) (input : ℳ.Domain) :
     (UnarySchema.wellOrderRangePreimageMembership 𝒞).denote env input ↔
       ∃ output,
         ℳ.mem output (env.bound 1) ∧
           ℳ.PairMember 𝕀 input output (env.bound 0) := by
-  simp only [schema_read, UnarySchema.wellOrderRangePreimageMembership, satisfies_existsMem_iff,
-    satisfies_orderedPairMem_iff 𝕀]
+  simp only [schema_read, UnarySchema.wellOrderRangePreimageMembership,
+    satisfies_existsMem_iff, satisfies_orderedPairMem_iff 𝕀]
   rfl
-theorem denote_wellOrderCollapseValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (current value : ℳ.Domain) :
+theoremₛ denote_wellOrderCollapseValue_iff
+    .. (𝕀) (hExt : Extensional ℳ) (env : Env ℳ 2) (current value : ℳ.Domain) :
     (BinarySchema.wellOrderCollapseValue 𝒞).denote
         env current value ↔
       ℳ.IsWellOrderCollapseValue 𝕀 (env.bound 0) (env.bound 1) current value := by
-  simp only [schema_read, BinarySchema.wellOrderCollapseValue, satisfies_isWellOrderCollapseValue_iff 𝕀 hExt]
+  simp only [schema_read, BinarySchema.wellOrderCollapseValue,
+    satisfies_isWellOrderCollapseValue_iff 𝕀 hExt]
   rfl
 /-- 坍缩值存在唯一模式的纸面语义。 -/
-theorem satisfies_wellOrderCollapseValueExistsUnique_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (current : ℳ.Domain) :
+theoremₛ satisfies_wellOrderCollapseValueExistsUnique_iff
+    .. (𝕀 hExt) (env : Env ℳ 2) (current : ℳ.Domain) :
     (UnarySchema.wellOrderCollapseValueExistsUnique 𝒞).denote env current ↔
       ∃ value,
         ℳ.IsWellOrderCollapseValue 𝕀 (env.bound 0) (env.bound 1) current value ∧
@@ -302,63 +234,48 @@ theorem satisfies_wellOrderCollapseValueExistsUnique_iff
             ℳ.IsWellOrderCollapseValue 𝕀 (env.bound 0) (env.bound 1) current other →
               other = value := by
   simp only [schema_read, UnarySchema.wellOrderCollapseValueExistsUnique,
-    satisfies_conj_iff, satisfies_exists_iff,
-    satisfies_forall_iff, satisfies_imp_iff,
-    satisfies_isWellOrderCollapseValue_iff 𝕀 hExt,
-    satisfies_extensionalEq_iff_eq hExt,
-    Term.eval_bound, and_imp]
-  change ((∃ value,
-        ℳ.IsWellOrderCollapseValue 𝕀 (env.bound 0) (env.bound 1) current value) ∧
-      ∀ first second,
-        ℳ.IsWellOrderCollapseValue 𝕀 (env.bound 0) (env.bound 1) current first →
-          ℳ.IsWellOrderCollapseValue 𝕀 (env.bound 0) (env.bound 1) current second →
-            first = second) ↔
-      ∃ value,
-        ℳ.IsWellOrderCollapseValue 𝕀 (env.bound 0) (env.bound 1) current value ∧
-          ∀ other,
-            ℳ.IsWellOrderCollapseValue 𝕀 (env.bound 0) (env.bound 1) current other →
-              other = value
-  constructor
-  · rintro ⟨⟨value, hValue⟩, hUnique⟩
-    refine ⟨value, hValue, ?_⟩
-    intro other hOther
-    balance [Eq.symm, hUnique]
-  · rintro ⟨value, hValue, hUnique⟩
-    constructor
-    · exact ⟨value, hValue⟩
-    · intro first second hFirst hSecond
-      balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
+    satisfies_conj_iff, satisfies_exists_iff, satisfies_forall_iff, satisfies_imp_iff,
+    satisfies_isWellOrderCollapseValue_iff 𝕀 hExt, satisfies_extensionalEq_iff_eq hExt,
+    Term.eval_bound]
+  exact ⟨fun ⟨⟨v, hv⟩, u⟩ => ⟨v, hv, fun o ho => (u v o ⟨hv, ho⟩).symm⟩,
+    fun ⟨v, hv, u⟩ => ⟨⟨v, hv⟩, fun a b ⟨ha, hb⟩ => (u a ha).trans (u b hb).symm⟩⟩
 end Formula
 end Project
 end Definitional
+
+set_predicate_rule wellOrderPredecessor := Definitional.Project.Formula.satisfies_isPredecessorSet_iff
+set_predicate_rule setCodedWellOrder := Definitional.Project.Formula.satisfies_isSetCodedWellOrder_iff
+set_predicate_rule relationInitialSegment := Definitional.Project.Formula.satisfies_isRelationInitialSegment_iff
+set_predicate_rule wellOrderCollapseFn := Definitional.Project.Formula.satisfies_isWellOrderCollapseFunction_iff
+set_predicate_rule wellOrderCollapseVal := Definitional.Project.Formula.satisfies_isWellOrderCollapseValue_iff
+
+private noncomputable abbrev env1 (ℳ : Structure.{u}) (a : ℳ.Domain) : Env ℳ 1 :=
+  ⟨fun _ => a, fun _ => Classical.choice ℳ.nonempty⟩
+
+private noncomputable abbrev env2 (ℳ : Structure.{u}) (a b : ℳ.Domain) : Env ℳ 2 :=
+  ⟨Fin.cases a <| Fin.cases b Fin.elim0, fun _ => Classical.choice ℳ.nonempty⟩
 namespace Structure.IsSetCodedWellOrder
 /-- 良序关系没有载体内自环。 -/
-theorem irrefl {ℳ : Structure.{u}}
+theoremₛ irrefl {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {relation carrier value : ℳ.Domain} (hOrder : ℳ.IsSetCodedWellOrder 𝕀 relation carrier) (hValue : ℳ.mem value carrier) :
     ¬ ℳ.PairMember 𝕀 value value relation :=
   hOrder.linear.2.1.1 value hValue
 /-- 良序关系在载体上保持传递。 -/
-theorem trans {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {relation carrier left middle right : ℳ.Domain} (hOrder : ℳ.IsSetCodedWellOrder 𝕀 relation carrier) (hLeft : ℳ.mem left carrier)
-    (hMiddle : ℳ.mem middle carrier) (hRight : ℳ.mem right carrier) (hLeftMiddle : ℳ.PairMember 𝕀 left middle relation)
-    (hMiddleRight : ℳ.PairMember 𝕀 middle right relation) :
+theoremₛ trans .. {𝕀 relation carrier left middle right} (hOrder)
+    (hLeft : ℳ.mem left carrier) (hMiddle : ℳ.mem middle carrier) (hRight : ℳ.mem right carrier)
+    (hLeftMiddle : ℳ.PairMember 𝕀 left middle relation) (hMiddleRight : ℳ.PairMember 𝕀 middle right relation) :
     ℳ.PairMember 𝕀 left right relation := by balance [hOrder.linear.2.1.2]
 /-- 良序关系在线性载体上给出三分比较。 -/
-theorem compare {ℳ : Structure.{u}}
-    {𝒞 : Definitional.Project.OrderedPairConvention}
-    {𝕀 : 𝒞.Interpretation ℳ}
-    {relation carrier left right : ℳ.Domain} (hOrder : ℳ.IsSetCodedWellOrder 𝕀 relation carrier) (hLeft : ℳ.mem left carrier) (hRight : ℳ.mem right carrier) :
+theoremₛ compare .. {𝕀 relation carrier left right} (hOrder hLeft hRight) :
     ℳ.SameMembers left right ∨
       ℳ.PairMember 𝕀 left right relation ∨
         ℳ.PairMember 𝕀 right left relation := by balance [hOrder.linear.2.2]
 /--
 若反例类能在载体内分离成集合，则集合编码良序支持对应的良序归纳。
 -/
-theorem induction
+theoremₛ induction
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ} (hExt : Extensional ℳ)
@@ -373,41 +290,19 @@ theorem induction
     ∀ current, ℳ.mem current carrier → property current := by
   intro current hCurrent
   apply Classical.byContradiction
-  intro hCurrentProperty
-  rcases hCounterexamples with
-    ⟨counterexamples, hCounterexamples⟩
-  have hCurrentCounterexample :
-      ℳ.mem current counterexamples := (hCounterexamples current).mpr
-      ⟨hCurrent, hCurrentProperty⟩
-  have hCounterexamplesSubset :
-      ℳ.MemberSubset counterexamples carrier := by
-    intro value hValue
-    exact (hCounterexamples value).mp hValue |>.1
-  rcases hOrder.least counterexamples
-      hCounterexamplesSubset
-      ⟨current, hCurrentCounterexample⟩ with
-    ⟨least, hLeastCounterexample, hLeast⟩
-  have hLeastData := (hCounterexamples least).mp hLeastCounterexample
-  apply hLeastData.2
-  apply hProgressive least hLeastData.1
-  intro predecessor hPredecessorCarrier hPredecessorLeast
-  apply Classical.byContradiction
-  intro hPredecessorProperty
-  have hPredecessorCounterexample :
-      ℳ.mem predecessor counterexamples := (hCounterexamples predecessor).mpr
-      ⟨hPredecessorCarrier, hPredecessorProperty⟩
-  rcases hLeast predecessor hPredecessorCounterexample with
-    hSame | hLeastPredecessor
-  · have hEq := hExt.eq_of_same_members least predecessor hSame
-    subst predecessor
-    balance [hOrder.irrefl hLeastData.1]
-  · exact hOrder.irrefl hLeastData.1 <|
-      hOrder.trans hLeastData.1 hPredecessorCarrier hLeastData.1
-        hLeastPredecessor hPredecessorLeast
+  intro hNot
+  obtain_dep ⟨c, hc⟩ := hCounterexamples
+  have hSub : ℳ.MemberSubset c carrier := fun v hv => ((hc v).mp hv).1
+  obtain_dep ⟨least, hLeastMem, hLeast⟩ := hOrder.least c hSub ⟨current, (hc current).mpr ⟨hCurrent, hNot⟩⟩
+  have hL := (hc least).mp hLeastMem
+  refine hL.2 (hProgressive least hL.1 fun p hpC hpl => Classical.byContradiction fun hp => ?_)
+  rcases hLeast p ((hc p).mpr ⟨hpC, hp⟩) with hSame | hlp
+  · exact hOrder.irrefl hL.1 (hExt.eq_of_same_members least p hSame ▸ hpl)
+  · exact hOrder.irrefl hL.1 (hOrder.trans hL.1 hpC hL.1 hlp hpl)
 end Structure.IsSetCodedWellOrder
 namespace Structure.IsPredecessorSet
 /-- 同一载体中同一点的两个前驱集相等。 -/
-theorem eq {ℳ : Structure.{u}}
+theoremₛ eq {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ} (hExt : Extensional ℳ)
     {left right relation carrier current : ℳ.Domain} (hLeft :
@@ -415,7 +310,7 @@ theorem eq {ℳ : Structure.{u}}
       ℳ.IsPredecessorSet 𝕀 right relation carrier current) :
     left = right := hExt.eq_of_spec_l hLeft hRight
 /-- 良序中某一点的前驱集是真初段所需的向下闭初段。 -/
-theorem isInitialSegment {ℳ : Structure.{u}}
+theoremₛ isInitialSegment {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {predecessors relation carrier current : ℳ.Domain} (hOrder : ℳ.IsSetCodedWellOrder 𝕀 relation carrier) (hCurrent : ℳ.mem current carrier) (hPredecessors :
@@ -423,50 +318,33 @@ theorem isInitialSegment {ℳ : Structure.{u}}
         predecessors relation carrier current) :
     ℳ.IsRelationInitialSegment 𝕀
       predecessors relation carrier := by
-  refine ⟨?_, ?_⟩
-  · intro value hValue
-    exact (hPredecessors value).mp hValue |>.1
-  · intro current' hCurrent' predecessor hPredecessor hPair
-    apply (hPredecessors predecessor).mpr
-    refine ⟨hPredecessor, ?_⟩
-    have hCurrentCarrier := (hPredecessors current').mp hCurrent' |>.1
-    balance [hOrder.trans, ((hPredecessors current').mp hCurrent').2]
+  refine ⟨fun v hv => ((hPredecessors v).mp hv).1, fun c hc p hp hpc => (hPredecessors p).mpr ⟨hp, ?_⟩⟩
+  have hc' := (hPredecessors c).mp hc
+  exact hOrder.trans hp hc'.1 hCurrent hpc hc'.2
 end Structure.IsPredecessorSet
 namespace Structure.IsRelationInitialSegment
 /-- 整个载体是自身的向下闭初段。 -/
-theorem refl {ℳ : Structure.{u}}
+theoremₛ refl {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (relation carrier : ℳ.Domain) :
-    ℳ.IsRelationInitialSegment 𝕀 carrier relation carrier := by
-  refine ⟨?_, ?_⟩
-  · intro value hValue
-    exact hValue
-  · intro current hCurrent predecessor hPredecessor hPair
-    exact hPredecessor
+    ℳ.IsRelationInitialSegment 𝕀 carrier relation carrier :=
+  ⟨fun _ h => h, fun _ _ _ h _ => h⟩
 end Structure.IsRelationInitialSegment
 namespace ZF
 /-- ZF 中集合编码关系的载体内前驱集存在。 -/
-theorem exists_wellOrderPredecessorSet
+theoremₛ exists_wellOrderPredecessorSet
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (relation carrier current : ℳ.Domain) :
     ∃ predecessors,
       ℳ.IsPredecessorSet 𝕀
         predecessors relation carrier current := by
-  let env : Env ℳ 2 := {
-    bound := Fin.cases relation <| Fin.cases current Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases separation_exists_d hZF (Definitional.Project.UnarySchema.wellOrderPredecessorMembership 𝒞)
-      env carrier with
-    ⟨predecessors, hPredecessors⟩
-  refine ⟨predecessors, fun value => ?_⟩
-  rw [hPredecessors value,
-    Definitional.Project.Formula.satisfies_wellOrderPredecessorMembership_iff
-      𝕀 env value]
-  rfl
+  let η := env2 ℳ relation current
+  obtain_dep ⟨p, hp⟩ := separation_exists_d hZF (Definitional.Project.UnarySchema.wellOrderPredecessorMembership 𝒞) η carrier
+  exact ⟨p, fun v => (hp v).trans (and_congr_right fun _ =>
+    Definitional.Project.Formula.satisfies_wellOrderPredecessorMembership_iff 𝕀 η v)⟩
 end ZF
 namespace Structure.IsWellOrderCollapseFunction
 /-- 坍缩函数限制到定义域内一点的前驱集后仍满足同一坍缩方程。 -/
-theorem restriction
+theoremₛ restriction
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {function relation carrier domain current predecessors
@@ -479,45 +357,18 @@ theorem restriction
       ℳ.IsRestrictionOf 𝕀 restricted function predecessors) :
     ℳ.IsWellOrderCollapseFunction 𝕀
       restricted relation carrier predecessors := by
-  have hCurrentCarrier :
-      ℳ.mem current carrier :=
-    hFunction.2.2.1.1 current hCurrent
-  have hPredecessorsSubsetDomain :
-      ℳ.MemberSubset predecessors domain := by
-    intro predecessor hPredecessor
-    have hData := (hPredecessors predecessor).mp hPredecessor
-    balance [hFunction.2.2.1.2, hData.1, hData.2]
-  refine ⟨hRestriction.isSetFunction hFunction.1,
-    by balance [hRestriction.isDomainOf hFunction.2.1] ,
-    by balance [hPredecessors.isInitialSegment] , ?_⟩
-  intro index hIndex value hValue member
-  have hIndexDomain :=
-    hPredecessorsSubsetDomain index hIndex
-  have hValueFunction := ((hRestriction.2 index value).mp hValue).2
-  rw [hFunction.2.2.2 index hIndexDomain value
-    hValueFunction member]
-  constructor
-  · rintro ⟨predecessor, hPredecessorDomain,
-      hPredecessorIndex, hPredecessorValue⟩
-    have hIndexData := (hPredecessors index).mp hIndex
-    have hPredecessorCarrier :=
-      hFunction.2.2.1.1 predecessor hPredecessorDomain
-    have hPredecessorCurrent :=
-      hOrder.trans hPredecessorCarrier hIndexData.1
-        hCurrentCarrier hPredecessorIndex hIndexData.2
-    have hPredecessorPredecessors := (hPredecessors predecessor).mpr
-        ⟨hPredecessorCarrier, hPredecessorCurrent⟩
-    exact ⟨predecessor, hPredecessorPredecessors,
-      hPredecessorIndex, (hRestriction.2 predecessor member).mpr
-        ⟨hPredecessorPredecessors, hPredecessorValue⟩⟩
-  · rintro ⟨predecessor, hPredecessorPredecessors,
-      hPredecessorIndex, hPredecessorValue⟩
-    exact ⟨predecessor,
-      by balance [hPredecessorsSubsetDomain] ,
-      hPredecessorIndex, ((hRestriction.2 predecessor member).mp
-        hPredecessorValue).2⟩
+  have hCC : ℳ.mem current carrier := hFunction.2.2.1.1 current hCurrent
+  have hSub : ℳ.MemberSubset predecessors domain := fun p hp =>
+    let d := (hPredecessors p).mp hp; hFunction.2.2.1.2 current hCurrent p d.1 d.2
+  refine ⟨hRestriction.isSetFunction hFunction.1, hRestriction.isDomainOf hFunction.2.1 hSub,
+    hPredecessors.isInitialSegment hOrder hCC, fun x hx v hv m => ?_⟩
+  rw [hFunction.2.2.2 x (hSub x hx) v ((hRestriction.2 x v).mp hv).2 m]
+  refine ⟨fun ⟨p, hpD, hpx, hpm⟩ => ?_, fun ⟨p, hpP, hpx, hpm⟩ => ⟨p, hSub p hpP, hpx, ((hRestriction.2 p m).mp hpm).2⟩⟩
+  have hxc := (hPredecessors x).mp hx
+  have hpP := (hPredecessors p).mpr ⟨hFunction.2.2.1.1 p hpD, hOrder.trans (hFunction.2.2.1.1 p hpD) hxc.1 hCC hpx hxc.2⟩
+  exact ⟨p, hpP, hpx, (hRestriction.2 p m).mpr ⟨hpP, hpm⟩⟩
 /-- 坍缩函数在定义域内一点的函数值正是该点的坍缩值。 -/
-theorem collapseValue_of_pairMember
+theoremₛ collapseValue_of_pairMember
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {function relation carrier domain current value : ℳ.Domain} (hOrder :
@@ -526,141 +377,73 @@ theorem collapseValue_of_pairMember
         function relation carrier domain) (hCurrent : ℳ.mem current domain) (hValue : ℳ.PairMember 𝕀 current value function) :
     ℳ.IsWellOrderCollapseValue 𝕀
       relation carrier current value := by
-  rcases ZF.exists_wellOrderPredecessorSet
-      hZF 𝕀 relation carrier current with
-    ⟨predecessors, hPredecessors⟩
-  rcases ZF.exists_restriction hZF 𝕀 function predecessors with
-    ⟨restricted, hRestriction⟩
-  have hRestricted :=
-    hFunction.restriction 𝕀 hOrder
-      hCurrent hPredecessors hRestriction
-  refine ⟨predecessors, restricted,
-    hPredecessors, hRestricted, fun member => ?_⟩
-  rw [hFunction.2.2.2 current hCurrent value hValue member]
-  constructor
-  · rintro ⟨predecessor, hPredecessorDomain,
-      hPredecessorCurrent, hPredecessorValue⟩
-    have hPredecessorCarrier :=
-      hFunction.2.2.1.1 predecessor hPredecessorDomain
-    exact ⟨predecessor, (hRestriction.2 predecessor member).mpr
-        ⟨(hPredecessors predecessor).mpr
-          ⟨hPredecessorCarrier, hPredecessorCurrent⟩,
-          hPredecessorValue⟩⟩
-  · rintro ⟨predecessor, hPredecessorValue⟩
-    have hPredecessorData := (hRestriction.2 predecessor member).mp hPredecessorValue
-    have hPredecessorSetData := (hPredecessors predecessor).mp hPredecessorData.1
-    exact ⟨predecessor,
-      by balance [hFunction.2.2.1.2, hPredecessorSetData.1, hPredecessorSetData.2] ,
-      hPredecessorSetData.2, hPredecessorData.2⟩
+  obtain_dep ⟨preds, hPreds⟩ := ZF.exists_wellOrderPredecessorSet hZF 𝕀 relation carrier current
+  obtain_dep ⟨rest, hRest⟩ := ZF.exists_restriction hZF 𝕀 function preds
+  refine ⟨preds, rest, hPreds, hFunction.restriction 𝕀 hOrder hCurrent hPreds hRest, fun m => ?_⟩
+  rw [hFunction.2.2.2 current hCurrent value hValue m]
+  refine ⟨fun ⟨p, hpD, hpc, hpm⟩ => ⟨p, (hRest.2 p m).mpr ⟨(hPreds p).mpr ⟨hFunction.2.2.1.1 p hpD, hpc⟩, hpm⟩⟩,
+    fun ⟨p, hpR⟩ => ?_⟩
+  have h1 := (hRest.2 p m).mp hpR
+  have h2 := (hPreds p).mp h1.1
+  exact ⟨p, hFunction.2.2.1.2 current hCurrent p h2.1 h2.2, h2.2, h1.2⟩
 /--
 同一初段上的两个坍缩函数若各点坍缩值唯一，则两个函数图相等。
 -/
-theorem eq_of_collapseValue_unique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left right relation carrier domain : ℳ.Domain} (hOrder :
-      ℳ.IsSetCodedWellOrder 𝕀 relation carrier) (hLeft :
-      ℳ.IsWellOrderCollapseFunction 𝕀
-        left relation carrier domain) (hRight :
-      ℳ.IsWellOrderCollapseFunction 𝕀
-        right relation carrier domain) (hUnique :
-      ∀ current, ℳ.mem current domain →
-        ∀ first second,
-          ℳ.IsWellOrderCollapseValue 𝕀
-              relation carrier current first →
-            ℳ.IsWellOrderCollapseValue 𝕀
-                relation carrier current second →
-              first = second) :
+theoremₛ eq_of_collapseValue_unique
+    .. (hZF 𝕀) {left right relation carrier domain} (hOrder)
+    (hLeft : ℳ.IsWellOrderCollapseFunction 𝕀 left relation carrier domain)
+    (hRight : ℳ.IsWellOrderCollapseFunction 𝕀 right relation carrier domain)
+    (hUnique : ∀ current, ℳ.mem current domain →
+      ∀ first second, ℳ.IsWellOrderCollapseValue 𝕀 relation carrier current first →
+        ℳ.IsWellOrderCollapseValue 𝕀 relation carrier current second → first = second) :
     left = right := by
   apply hLeft.1.1.eq_of_pairMember_iff hZF.1 hRight.1.1
-  intro current value
-  have transfer
-      {first second : ℳ.Domain} (hFirst :
-        ℳ.IsWellOrderCollapseFunction 𝕀
-          first relation carrier domain) (hSecond :
-        ℳ.IsWellOrderCollapseFunction 𝕀
-          second relation carrier domain) (hPair : ℳ.PairMember 𝕀 current value first) :
-      ℳ.PairMember 𝕀 current value second := by
-    have hCurrent :
-        ℳ.mem current domain := (hFirst.2.1 current).mpr ⟨value, hPair⟩
-    rcases (hSecond.2.1 current).mp hCurrent with
-      ⟨selected, hSelected⟩
-    have hValueCollapse :=
-      hFirst.collapseValue_of_pairMember
-        hZF 𝕀 hOrder hCurrent hPair
-    have hSelectedCollapse :=
-      hSecond.collapseValue_of_pairMember
-        hZF 𝕀 hOrder hCurrent hSelected
-    have hEq :=
-      hUnique current hCurrent value selected
-        hValueCollapse hSelectedCollapse
-    simpa [hEq] using hSelected
-  exact ⟨transfer hLeft hRight, transfer hRight hLeft⟩
+  have transfer {f g : ℳ.Domain}
+      (hf : ℳ.IsWellOrderCollapseFunction 𝕀 f relation carrier domain)
+      (hg : ℳ.IsWellOrderCollapseFunction 𝕀 g relation carrier domain)
+      {c v : ℳ.Domain} (hp : ℳ.PairMember 𝕀 c v f) : ℳ.PairMember 𝕀 c v g := by
+    have hc := (hf.2.1 c).mpr ⟨v, hp⟩
+    obtain_dep ⟨s, hs⟩ := (hg.2.1 c).mp hc
+    have heq := hUnique c hc v s (hf.collapseValue_of_pairMember hZF 𝕀 hOrder hc hp)
+      (hg.collapseValue_of_pairMember hZF 𝕀 hOrder hc hs)
+    exact heq ▸ hs
+  exact fun _ _ => ⟨transfer hLeft hRight, transfer hRight hLeft⟩
 /-- 全载体坍缩函数是单射。 -/
-theorem isSetInjective
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {function relation carrier : ℳ.Domain} (hOrder :
-      ℳ.IsSetCodedWellOrder 𝕀 relation carrier) (hFunction :
-      ℳ.IsWellOrderCollapseFunction 𝕀
-        function relation carrier carrier) :
+theoremₛ isSetInjective
+    .. (hZF 𝕀) {function relation carrier} (hOrder)
+    (hFunction : ℳ.IsWellOrderCollapseFunction 𝕀 function relation carrier carrier) :
     ℳ.IsSetInjective 𝕀 function := by
   intro first second output hFirst hSecond
-  have hFirstCarrier :
-      ℳ.mem first carrier := (hFunction.2.1 first).mpr ⟨output, hFirst⟩
-  have hSecondCarrier :
-      ℳ.mem second carrier := (hFunction.2.1 second).mpr ⟨output, hSecond⟩
-  rcases hOrder.compare hFirstCarrier hSecondCarrier with
-    hSame | hFirstSecond | hSecondFirst
+  have hFC := (hFunction.2.1 first).mpr ⟨output, hFirst⟩
+  have hSC := (hFunction.2.1 second).mpr ⟨output, hSecond⟩
+  have no_lt {a b} (ha : ℳ.mem a carrier) (hb : ℳ.mem b carrier)
+      (fa : ℳ.PairMember 𝕀 a output function) (fb : ℳ.PairMember 𝕀 b output function)
+      (hab : ℳ.PairMember 𝕀 a b relation) : False :=
+    KP.mem_irrefl_d (ZF.modelsKP hZF) output ((hFunction.2.2.2 b hb output fb output).mpr ⟨a, ha, hab, fa⟩)
+  rcases hOrder.compare hFC hSC with hSame | hlt | hgt
   · exact hZF.1.eq_of_same_members first second hSame
-  · have hSelf : ℳ.mem output output := (hFunction.2.2.2 second hSecondCarrier
-        output hSecond output).mpr
-        ⟨first, hFirstCarrier, hFirstSecond, hFirst⟩
-    exact False.elim <|
-      KP.mem_irrefl_d (ZF.modelsKP hZF) output hSelf
-  · have hSelf : ℳ.mem output output := (hFunction.2.2.2 first hFirstCarrier
-        output hFirst output).mpr
-        ⟨second, hSecondCarrier, hSecondFirst, hSecond⟩
-    exact False.elim <|
-      KP.mem_irrefl_d (ZF.modelsKP hZF) output hSelf
+  · exact (no_lt hFC hSC hFirst hSecond hlt).elim
+  · exact (no_lt hSC hFC hSecond hFirst hgt).elim
 /-- 坍缩函数把原良序关系精确变为值域上的隶属关系。 -/
-theorem relation_iff_mem
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {function relation carrier first second firstValue secondValue :
-      ℳ.Domain} (hOrder :
-      ℳ.IsSetCodedWellOrder 𝕀 relation carrier) (hFunction :
-      ℳ.IsWellOrderCollapseFunction 𝕀
-        function relation carrier carrier) (hFirst :
-      ℳ.PairMember 𝕀 first firstValue function) (hSecond :
-      ℳ.PairMember 𝕀 second secondValue function) :
+theoremₛ relation_iff_mem
+    .. (hZF 𝕀) {function relation carrier first second firstValue secondValue} (hOrder)
+    (hFunction : ℳ.IsWellOrderCollapseFunction 𝕀 function relation carrier carrier)
+    (hFirst : ℳ.PairMember 𝕀 first firstValue function)
+    (hSecond : ℳ.PairMember 𝕀 second secondValue function) :
     ℳ.PairMember 𝕀 first second relation ↔
       ℳ.mem firstValue secondValue := by
-  have hFirstCarrier :
-      ℳ.mem first carrier := (hFunction.2.1 first).mpr ⟨firstValue, hFirst⟩
-  have hSecondCarrier :
-      ℳ.mem second carrier := (hFunction.2.1 second).mpr ⟨secondValue, hSecond⟩
-  constructor
-  · intro hFirstSecond
-    exact (hFunction.2.2.2 second hSecondCarrier
-        secondValue hSecond firstValue).mpr
-        ⟨first, hFirstCarrier, hFirstSecond, hFirst⟩
-  · intro hMember
-    rcases (hFunction.2.2.2 second hSecondCarrier
-          secondValue hSecond firstValue).mp hMember with
-      ⟨predecessor, hPredecessorCarrier,
-        hPredecessorSecond, hPredecessorValue⟩
-    have hEq :=
-      hFunction.isSetInjective hZF 𝕀 hOrder
-        first predecessor firstValue hFirst hPredecessorValue
-    simpa [hEq] using hPredecessorSecond
+  have hFC := (hFunction.2.1 first).mpr ⟨firstValue, hFirst⟩
+  have hSC := (hFunction.2.1 second).mpr ⟨secondValue, hSecond⟩
+  rw [hFunction.2.2.2 second hSC secondValue hSecond firstValue]
+  refine ⟨fun h => ⟨first, hFC, h, hFirst⟩, fun ⟨p, _, hps, hpf⟩ => ?_⟩
+  exact hFunction.isSetInjective hZF 𝕀 hOrder first p firstValue hFirst hpf ▸ hps
 end Structure.IsWellOrderCollapseFunction
 namespace ZF
 /--
 若某个向下闭初段上每一点的坍缩值都存在唯一，则这些值可由 Replacement 收集成该
 初段上的坍缩函数。
 -/
-theorem exists_wellOrderCollapseFunction
+theoremₛ exists_wellOrderCollapseFunction
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {relation carrier domain : ℳ.Domain} (hOrder :
@@ -677,147 +460,67 @@ theorem exists_wellOrderCollapseFunction
     ∃ function,
       ℳ.IsWellOrderCollapseFunction 𝕀
         function relation carrier domain := by
-  let env : Env ℳ 2 := {
-    bound := Fin.cases relation <| Fin.cases carrier Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  let valueSchema :=
-    Definitional.Project.BinarySchema.wellOrderCollapseValue 𝒞
-  have hGraphTotal :
-      ∀ current, ℳ.mem current domain →
-        ∃ pair, (valueSchema.functionGraph 𝒞).denote
-            env current pair := by
-    intro current hCurrent
-    rcases hValues current hCurrent with
-      ⟨value, hValue, _⟩
-    rcases 𝕀.total current value with ⟨pair, hCode⟩
-    exact ⟨pair, (Definitional.Project.Formula.denote_functionGraph_iff
-        𝕀 valueSchema env current pair).mpr
-          ⟨value, by
-            balance [Iff.mpr, Definitional.Project.Formula.denote_wellOrderCollapseValue_iff, hZF.1],
-            hCode⟩⟩
-  have hGraphUnique :
-      ∀ current, ℳ.mem current domain →
-        ∀ first second, (valueSchema.functionGraph 𝒞).denote
-              env current first → (valueSchema.functionGraph 𝒞).denote
-              env current second →
-            first = second := by
-    intro current hCurrent first second hFirst hSecond
-    rcases (Definitional.Project.Formula.denote_functionGraph_iff
-          𝕀 valueSchema env current first).mp hFirst with
-      ⟨firstValue, hFirstValue, hFirstCode⟩
-    rcases (Definitional.Project.Formula.denote_functionGraph_iff
-          𝕀 valueSchema env current second).mp hSecond with
-      ⟨secondValue, hSecondValue, hSecondCode⟩
-    rcases hValues current hCurrent with
-      ⟨selected, hSelected, hUnique⟩
-    have hValueEq :=
-      hUnique secondValue <| (Definitional.Project.Formula.denote_wellOrderCollapseValue_iff
-          𝕀 hZF.1 env current secondValue).mp hSecondValue
-    have hFirstEq :=
-      hUnique firstValue <| (Definitional.Project.Formula.denote_wellOrderCollapseValue_iff
-          𝕀 hZF.1 env current firstValue).mp hFirstValue
-    rw [hFirstEq] at hFirstCode
-    rw [hValueEq] at hSecondCode
-    balance [𝕀.unique]
-  rcases exists_functionalImageOn hZF (valueSchema.functionGraph 𝒞) env domain
-      hGraphTotal hGraphUnique with
-    ⟨function, hFunctionMembers⟩
-  have hPairMember (current value : ℳ.Domain) :
-      ℳ.PairMember 𝕀 current value function ↔
-        ℳ.mem current domain ∧
-          ℳ.IsWellOrderCollapseValue 𝕀
-            relation carrier current value := by
+  let env := env2 ℳ relation carrier
+  let valueSchema := Definitional.Project.BinarySchema.wellOrderCollapseValue 𝒞
+  have hGraph (x p : ℳ.Domain) :
+      (valueSchema.functionGraph 𝒞).denote env x p ↔
+        ∃ v, ℳ.IsWellOrderCollapseValue 𝕀 relation carrier x v ∧ 𝕀.Codes p x v :=
+    (Definitional.Project.Formula.denote_functionGraph_iff 𝕀 valueSchema env x p).trans
+      (exists_congr fun _ => and_congr_left fun _ =>
+        Definitional.Project.Formula.denote_wellOrderCollapseValue_iff 𝕀 hZF.1 env x _)
+  have hGraphTotal : ∀ current, ℳ.mem current domain → ∃ pair, (valueSchema.functionGraph 𝒞).denote env current pair := by
+    intro c hc
+    obtain_dep ⟨v, hv, _⟩ := hValues c hc
+    obtain_dep ⟨p, hp⟩ := 𝕀.total c v
+    exact ⟨p, (hGraph c p).mpr ⟨v, hv, hp⟩⟩
+  have hGraphUnique : ∀ current, ℳ.mem current domain →
+      ∀ first second, (valueSchema.functionGraph 𝒞).denote env current first →
+        (valueSchema.functionGraph 𝒞).denote env current second → first = second := by
+    intro c hc p₁ p₂ h₁ h₂
+    obtain_dep ⟨v₁, hv₁, hc₁⟩ := (hGraph c p₁).mp h₁
+    obtain_dep ⟨v₂, hv₂, hc₂⟩ := (hGraph c p₂).mp h₂
+    obtain_dep ⟨_, _, hU⟩ := hValues c hc
+    exact 𝕀.unique ((hU v₁ hv₁).symm ▸ hc₁) ((hU v₂ hv₂).symm ▸ hc₂)
+  obtain_dep ⟨function, hFunctionMembers⟩ :=
+    exists_functionalImageOn hZF (valueSchema.functionGraph 𝒞) env domain hGraphTotal hGraphUnique
+  have hPairMember (c v : ℳ.Domain) :
+      ℳ.PairMember 𝕀 c v function ↔ ℳ.mem c domain ∧ ℳ.IsWellOrderCollapseValue 𝕀 relation carrier c v := by
     constructor
-    · rintro ⟨pair, hCode, hPair⟩
-      rcases (hFunctionMembers pair).mp hPair with
-        ⟨source, hSource, hGraph⟩
-      rcases (Definitional.Project.Formula.denote_functionGraph_iff
-            𝕀 valueSchema env source pair).mp hGraph with
-        ⟨output, hOutput, hGraphCode⟩
-      rcases 𝕀.injective hCode hGraphCode with
-        ⟨hSourceEq, hOutputEq⟩
-      subst source
-      subst output
-      exact ⟨hSource, by
-        balance [Iff.mp, Definitional.Project.Formula.denote_wellOrderCollapseValue_iff, hZF.1]⟩
-    · rintro ⟨hCurrent, hValue⟩
-      rcases 𝕀.total current value with ⟨pair, hCode⟩
-      refine ⟨pair, hCode, (hFunctionMembers pair).mpr ?_⟩
-      exact ⟨current, hCurrent, (Definitional.Project.Formula.denote_functionGraph_iff
-          𝕀 valueSchema env current pair).mpr
-            ⟨value, by
-              balance [Iff.mpr, Definitional.Project.Formula.denote_wellOrderCollapseValue_iff, hZF.1],
-              hCode⟩⟩
-  have hRelation : ℳ.IsSetRelation 𝕀 function := by
-    intro pair hPair
-    rcases (hFunctionMembers pair).mp hPair with
-      ⟨current, _, hGraph⟩
-    rcases (Definitional.Project.Formula.denote_functionGraph_iff
-          𝕀 valueSchema env current pair).mp hGraph with
-      ⟨value, _, hCode⟩
-    exact ⟨current, value, hCode⟩
-  have hFunction : ℳ.IsSetFunction 𝕀 function := by
-    refine ⟨hRelation, ?_⟩
-    intro current first second hFirst hSecond
-    have hCurrent := ((hPairMember current first).mp hFirst).1
-    rcases hValues current hCurrent with
-      ⟨selected, hSelected, hUnique⟩
-    exact (hUnique first ((hPairMember current first).mp hFirst).2).trans <| (hUnique second ((hPairMember current second).mp hSecond).2).symm
-  have hDomain : ℳ.IsDomainOf 𝕀 domain function := by
-    intro current
-    constructor
-    · intro hCurrent
-      rcases hValues current hCurrent with ⟨value, hValue, _⟩
-      exact ⟨value, (hPairMember current value).mpr ⟨hCurrent, hValue⟩⟩
-    · rintro ⟨value, hValue⟩
-      exact ((hPairMember current value).mp hValue).1
-  refine ⟨function, hFunction, hDomain, hInitial, ?_⟩
-  intro current hCurrent value hValue member
-  have hValueCollapse := ((hPairMember current value).mp hValue).2
-  rcases hValueCollapse with
-    ⟨predecessors, prior, hPredecessors,
-      hPrior, hRange⟩
-  rw [hRange member]
+    · rintro ⟨p, hCode, hp⟩
+      obtain_dep ⟨s, hs, hg⟩ := (hFunctionMembers p).mp hp
+      obtain_dep ⟨o, ho, hc⟩ := (hGraph s p).mp hg
+      obtain_dep ⟨rfl, rfl⟩ := 𝕀.injective hCode hc
+      exact ⟨hs, ho⟩
+    · rintro ⟨hc, hv⟩
+      obtain_dep ⟨p, hCode⟩ := 𝕀.total c v
+      exact ⟨p, hCode, (hFunctionMembers p).mpr ⟨c, hc, (hGraph c p).mpr ⟨v, hv, hCode⟩⟩⟩
+  have hRel : ℳ.IsSetRelation 𝕀 function := fun p hp => by
+    obtain_dep ⟨c, _, hg⟩ := (hFunctionMembers p).mp hp
+    obtain_dep ⟨v, _, hc⟩ := (hGraph c p).mp hg
+    exact ⟨c, v, hc⟩
+  have hFn : ℳ.IsSetFunction 𝕀 function := ⟨hRel, fun c v₁ v₂ h₁ h₂ => by
+    obtain_dep ⟨hc, hv₁⟩ := (hPairMember c v₁).mp h₁
+    obtain_dep ⟨_, _, hU⟩ := hValues c hc
+    exact (hU v₁ hv₁).trans (hU v₂ ((hPairMember c v₂).mp h₂).2).symm⟩
+  have hDom : ℳ.IsDomainOf 𝕀 domain function := fun c =>
+    ⟨fun hc => let ⟨v, hv, _⟩ := hValues c hc; ⟨v, (hPairMember c v).mpr ⟨hc, hv⟩⟩,
+     fun ⟨_, hv⟩ => ((hPairMember c _).mp hv).1⟩
+  refine ⟨function, hFn, hDom, hInitial, fun c hc v hv m => ?_⟩
+  obtain_dep ⟨preds, prior, hPreds, hPrior, hRange⟩ := ((hPairMember c v).mp hv).2
+  rw [hRange m]
   constructor
-  · rintro ⟨predecessor, hPredecessorValue⟩
-    have hPredecessorPredecessors :
-        ℳ.mem predecessor predecessors := (hPrior.2.1 predecessor).mpr
-        ⟨member, hPredecessorValue⟩
-    have hPredecessorData := (hPredecessors predecessor).mp
-        hPredecessorPredecessors
-    have hPredecessorDomain :=
-      hInitial.2 current hCurrent predecessor
-        hPredecessorData.1 hPredecessorData.2
-    have hPredecessorCollapse :=
-      hPrior.collapseValue_of_pairMember
-        hZF 𝕀 hOrder hPredecessorPredecessors
-        hPredecessorValue
-    exact ⟨predecessor, hPredecessorDomain,
-      hPredecessorData.2, (hPairMember predecessor member).mpr
-        ⟨hPredecessorDomain, hPredecessorCollapse⟩⟩
-  · rintro ⟨predecessor, hPredecessorDomain,
-      hPredecessorCurrent, hPredecessorValue⟩
-    have hPredecessorCarrier :=
-      hInitial.1 predecessor hPredecessorDomain
-    have hPredecessorPredecessors := (hPredecessors predecessor).mpr
-        ⟨hPredecessorCarrier, hPredecessorCurrent⟩
-    rcases (hPrior.2.1 predecessor).mp
-        hPredecessorPredecessors with
-      ⟨priorValue, hPriorValue⟩
-    have hCurrentCollapse := ((hPairMember predecessor member).mp
-        hPredecessorValue).2
-    have hPriorCollapse :=
-      hPrior.collapseValue_of_pairMember
-        hZF 𝕀 hOrder hPredecessorPredecessors hPriorValue
-    rcases hValues predecessor hPredecessorDomain with
-      ⟨selected, hSelected, hUnique⟩
-    have hEq :=
-      hUnique member hCurrentCollapse
-    have hPriorEq :=
-      hUnique priorValue hPriorCollapse
-    exact ⟨predecessor, by
-      simpa [hEq, hPriorEq] using hPriorValue⟩
+  · rintro ⟨p, hpm⟩
+    have hpP := (hPrior.2.1 p).mpr ⟨m, hpm⟩
+    have hpd := (hPreds p).mp hpP
+    have hpD := hInitial.2 c hc p hpd.1 hpd.2
+    exact ⟨p, hpD, hpd.2, (hPairMember p m).mpr ⟨hpD, hPrior.collapseValue_of_pairMember hZF 𝕀 hOrder hpP hpm⟩⟩
+  · rintro ⟨p, hpD, hpc, hpm⟩
+    have hpP := (hPreds p).mpr ⟨hInitial.1 p hpD, hpc⟩
+    obtain_dep ⟨pv, hpv⟩ := (hPrior.2.1 p).mp hpP
+    obtain_dep ⟨_, _, hU⟩ := hValues p hpD
+    have heq := (hU m ((hPairMember p m).mp hpm).2).trans
+      (hU pv (hPrior.collapseValue_of_pairMember hZF 𝕀 hOrder hpP hpv)).symm
+    exact ⟨p, heq ▸ hpv⟩
 end ZF
 namespace Structure
 /-- `ordinal` 是集合编码良序的规范坍缩值域。 -/
@@ -838,7 +541,7 @@ noncomputable def isWellOrderType (𝒞 : OrderedPairConvention)
       relation.weaken carrier.weaken carrier.weaken) (isRange 𝒞 ordinal.weaken Term.newest)
 derive_free_closed isWellOrderType
 /-- 良序规范序型公式与纸面坍缩值域一致。 -/
-theorem satisfies_isWellOrderType_iff
+theoremₛ satisfies_isWellOrderType_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {depth : Nat} (env : Env ℳ depth) (relation carrier ordinal : Term depth) :
     satisfies env (isWellOrderType 𝒞 relation carrier ordinal) ↔
@@ -851,13 +554,30 @@ theorem satisfies_isWellOrderType_iff
 end Formula
 end Project
 end Definitional
+
+set_predicate_rule wellOrderType := Definitional.Project.Formula.satisfies_isWellOrderType_iff
+
 namespace ZF
-/-- 集合编码良序中每一点的规范坍缩值都存在且唯一。 -/
-theorem wellOrderCollapseValue_existsUnique
+private theoremₛ wellOrderCollapseRange_eq
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {relation carrier : ℳ.Domain} (hOrder :
-      ℳ.IsSetCodedWellOrder 𝕀 relation carrier) :
+    {relation carrier domain f₁ f₂ o₁ o₂ : ℳ.Domain}
+    (hOrder : ℳ.IsSetCodedWellOrder 𝕀 relation carrier)
+    (hF₁ : ℳ.IsWellOrderCollapseFunction 𝕀 f₁ relation carrier domain)
+    (hF₂ : ℳ.IsWellOrderCollapseFunction 𝕀 f₂ relation carrier domain)
+    (hR₁ : ℳ.IsRangeOf 𝕀 o₁ f₁) (hR₂ : ℳ.IsRangeOf 𝕀 o₂ f₂)
+    (hUnique : ∀ current, ℳ.mem current domain →
+      ∀ first second,
+        ℳ.IsWellOrderCollapseValue 𝕀 relation carrier current first →
+        ℳ.IsWellOrderCollapseValue 𝕀 relation carrier current second →
+        first = second) :
+    o₂ = o₁ := by
+  have hEq := hF₂.eq_of_collapseValue_unique hZF 𝕀 hOrder hF₁ hUnique
+  subst f₂
+  exact hR₂.eq hZF.1 hR₁
+/-- 集合编码良序中每一点的规范坍缩值都存在且唯一。 -/
+theoremₛ wellOrderCollapseValue_existsUnique
+    .. (hZF 𝕀) {relation carrier} (hOrder) :
     ∀ current, ℳ.mem current carrier →
       ∃ value,
         ℳ.IsWellOrderCollapseValue 𝕀
@@ -866,504 +586,187 @@ theorem wellOrderCollapseValue_existsUnique
             ℳ.IsWellOrderCollapseValue 𝕀
                 relation carrier current other →
               other = value := by
-  let env : Env ℳ 2 := {
-    bound := Fin.cases relation <| Fin.cases carrier Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
+  let η := env2 ℳ relation carrier
   let property : ℳ.Domain → Prop := fun current =>
-    ∃ value,
-      ℳ.IsWellOrderCollapseValue 𝕀
-          relation carrier current value ∧
-        ∀ other,
-          ℳ.IsWellOrderCollapseValue 𝕀
-              relation carrier current other →
-            other = value
-  have hEnvRelation : env.bound 0 = relation := by
-    rfl
-  have hEnvCarrier : env.bound 1 = carrier := by
-    rfl
+    ∃ value, ℳ.IsWellOrderCollapseValue 𝕀 relation carrier current value ∧
+      ∀ other, ℳ.IsWellOrderCollapseValue 𝕀 relation carrier current other → other = value
   apply hOrder.induction hZF.1 property
-  · rcases separation_exists_d hZF (Definitional.Project.UnarySchema.wellOrderCollapseValueExistsUnique
-          𝒞).neg
-        env carrier with
-      ⟨counterexamples, hCounterexamples⟩
-    refine ⟨counterexamples, fun current => ?_⟩
-    rw [hCounterexamples current]
-    simp only [Definitional.Project.UnarySchema.denote_neg, property,
-      hEnvRelation, hEnvCarrier,
-      Definitional.Project.Formula.satisfies_wellOrderCollapseValueExistsUnique_iff
-        𝕀 hZF.1 env current]
+  · obtain_dep ⟨c, hc⟩ := separation_exists_d hZF
+      (Definitional.Project.UnarySchema.wellOrderCollapseValueExistsUnique 𝒞).neg η carrier
+    exact ⟨c, fun x => (hc x).trans (by
+      simp only [Definitional.Project.UnarySchema.denote_neg, property,
+        Definitional.Project.Formula.satisfies_wellOrderCollapseValueExistsUnique_iff 𝕀 hZF.1 η x]
+      rfl)⟩
   · intro current hCurrent hPrevious
-    rcases exists_wellOrderPredecessorSet
-        hZF 𝕀 relation carrier current with
-      ⟨predecessors, hPredecessors⟩
-    have hPredecessorValues :
-        ∀ predecessor, ℳ.mem predecessor predecessors →
-          ∃ value,
-            ℳ.IsWellOrderCollapseValue 𝕀
-                relation carrier predecessor value ∧
-              ∀ other,
-                ℳ.IsWellOrderCollapseValue 𝕀
-                    relation carrier predecessor other →
-                  other = value := by
-      intro predecessor hPredecessor
-      have hData := (hPredecessors predecessor).mp hPredecessor
-      balance [hPrevious, hData.1, hData.2]
-    rcases exists_wellOrderCollapseFunction hZF 𝕀 hOrder (hPredecessors.isInitialSegment hOrder hCurrent)
-        hPredecessorValues with
-      ⟨function, hFunction⟩
-    rcases exists_range_of_setFunction hZF 𝕀
-        hFunction.1 hFunction.2.1 with
-      ⟨value, hRange⟩
-    have hValue :
-        ℳ.IsWellOrderCollapseValue 𝕀
-          relation carrier current value :=
-      ⟨predecessors, function,
-        hPredecessors, hFunction, hRange⟩
-    refine ⟨value, hValue, ?_⟩
-    intro other hOther
-    rcases hOther with
-      ⟨otherPredecessors, otherFunction,
-        hOtherPredecessors, hOtherFunction, hOtherRange⟩
-    have hPredecessorEq :=
-      hOtherPredecessors.eq hZF.1 hPredecessors
-    subst otherPredecessors
-    have hFunctionEq :=
-      hOtherFunction.eq_of_collapseValue_unique
-        hZF 𝕀 hOrder hFunction <| by
-          intro predecessor hPredecessor first second
-            hFirst hSecond
-          have hData := (hPredecessors predecessor).mp hPredecessor
-          rcases hPrevious predecessor hData.1 hData.2 with
-            ⟨selected, hSelected, hUnique⟩
-          balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
-    subst otherFunction
-    balance [hOtherRange.eq hZF.1]
+    obtain_dep ⟨preds, hPreds⟩ := exists_wellOrderPredecessorSet hZF 𝕀 relation carrier current
+    have hPV : ∀ p, ℳ.mem p preds → property p := fun p hp =>
+      let d := (hPreds p).mp hp; hPrevious p d.1 d.2
+    obtain_dep ⟨fn, hFn⟩ := exists_wellOrderCollapseFunction hZF 𝕀 hOrder
+      (hPreds.isInitialSegment hOrder hCurrent) hPV
+    obtain_dep ⟨v, hRange⟩ := exists_range_of_setFunction hZF 𝕀 hFn.1 hFn.2.1
+    refine ⟨v, ⟨preds, fn, hPreds, hFn, hRange⟩, fun other ⟨op, of, hop, hof, hor⟩ => ?_⟩
+    obtain_dep rfl := hop.eq hZF.1 hPreds
+    exact wellOrderCollapseRange_eq hZF 𝕀 hOrder hFn hof hRange hor fun p hp s₁ s₂ hs₁ hs₂ =>
+      let ⟨_, _, hU⟩ := hPV p hp; (hU s₁ hs₁).trans (hU s₂ hs₂).symm
 /-- 每个集合编码良序都有唯一的规范坍缩序型。 -/
-theorem wellOrderType_existsUnique
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {relation carrier : ℳ.Domain} (hOrder :
-      ℳ.IsSetCodedWellOrder 𝕀 relation carrier) :
+theoremₛ wellOrderType_existsUnique
+    .. (hZF 𝕀) {relation carrier} (hOrder) :
     ∃ ordinal,
       ℳ.IsWellOrderType 𝕀 relation carrier ordinal ∧
         ∀ other,
           ℳ.IsWellOrderType 𝕀 relation carrier other →
             other = ordinal := by
-  have hValues :=
-    wellOrderCollapseValue_existsUnique hZF 𝕀 hOrder
-  rcases exists_wellOrderCollapseFunction hZF 𝕀 hOrder (Structure.IsRelationInitialSegment.refl
-        𝕀 relation carrier)
-      hValues with
-    ⟨function, hFunction⟩
-  rcases exists_range_of_setFunction hZF 𝕀
-      hFunction.1 hFunction.2.1 with
-    ⟨ordinal, hRange⟩
-  refine ⟨ordinal, ⟨function, hFunction, hRange⟩, ?_⟩
-  intro other hOther
-  rcases hOther with
-    ⟨otherFunction, hOtherFunction, hOtherRange⟩
-  have hFunctionEq :=
-    hOtherFunction.eq_of_collapseValue_unique
-      hZF 𝕀 hOrder hFunction <| by
-        intro current hCurrent first second hFirst hSecond
-        rcases hValues current hCurrent with
-          ⟨selected, hSelected, hUnique⟩
-        balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
-  subst otherFunction
-  balance [hOtherRange.eq hZF.1]
+  have hValues := wellOrderCollapseValue_existsUnique hZF 𝕀 hOrder
+  obtain_dep ⟨fn, hFn⟩ := exists_wellOrderCollapseFunction hZF 𝕀 hOrder
+    (Structure.IsRelationInitialSegment.refl 𝕀 relation carrier) hValues
+  obtain_dep ⟨ord, hRange⟩ := exists_range_of_setFunction hZF 𝕀 hFn.1 hFn.2.1
+  refine ⟨ord, ⟨fn, hFn, hRange⟩, fun other ⟨of, hof, hor⟩ =>
+    wellOrderCollapseRange_eq hZF 𝕀 hOrder hFn hof hRange hor fun c hc s₁ s₂ hs₁ hs₂ =>
+      let ⟨_, _, hU⟩ := hValues c hc; (hU s₁ hs₁).trans (hU s₂ hs₂).symm⟩
 end ZF
 namespace Structure.IsWellOrderType
 /-- 良序载体与其规范序型等势。 -/
-theorem equinumerous
+theoremₛ equinumerous
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {relation carrier ordinal : ℳ.Domain} (hOrder :
       ℳ.IsSetCodedWellOrder 𝕀 relation carrier) (hType :
       ℳ.IsWellOrderType 𝕀 relation carrier ordinal) :
     ℳ.Equinumerous 𝕀 carrier ordinal := by
-  rcases hType with ⟨function, hFunction, hRange⟩
-  have hIntoOrdinal :
-      ∀ input, ℳ.mem input carrier →
-        ∃ output, ℳ.mem output ordinal ∧
-          ℳ.PairMember 𝕀 input output function := by
-    intro input hInput
-    rcases (hFunction.2.1 input).mp hInput with
-      ⟨output, hOutput⟩
-    exact ⟨output, (hRange output).mpr ⟨input, hOutput⟩,
-      hOutput⟩
-  have hSurjective :
-      ℳ.IsSetSurjectiveOnto 𝕀
-        function carrier ordinal := by
-    intro output hOutput
-    rcases (hRange output).mp hOutput with
-      ⟨input, hInput⟩
-    exact ⟨input, (hFunction.2.1 input).mpr ⟨output, hInput⟩,
-      hInput⟩
-  exact ⟨function,
-    ⟨⟨⟨hFunction.1, hFunction.2.1, hIntoOrdinal⟩,
-      hFunction.isSetInjective hZF 𝕀 hOrder⟩,
-      hSurjective⟩⟩
+  obtain_dep ⟨fn, hFn, hRange⟩ := hType
+  refine ⟨fn, ⟨⟨⟨hFn.1, hFn.2.1, fun i hi => ?_⟩, hFn.isSetInjective hZF 𝕀 hOrder⟩, fun o ho => ?_⟩⟩
+  · obtain_dep ⟨o, ho⟩ := (hFn.2.1 i).mp hi
+    exact ⟨o, (hRange o).mpr ⟨i, ho⟩, ho⟩
+  · obtain_dep ⟨i, hi⟩ := (hRange o).mp ho
+    exact ⟨i, (hFn.2.1 i).mpr ⟨o, hi⟩, hi⟩
 /-- 良序的规范坍缩值域是序数。 -/
-theorem isOrdinal
-    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
-    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {relation carrier ordinal : ℳ.Domain} (hOrder :
-      ℳ.IsSetCodedWellOrder 𝕀 relation carrier) (hType :
-      ℳ.IsWellOrderType 𝕀 relation carrier ordinal) :
+theoremₛ isOrdinal
+    .. (hZF 𝕀) {relation carrier ordinal} (hOrder hType) :
     ℳ.IsOrdinal ordinal := by
-  rcases hType with ⟨function, hFunction, hRange⟩
-  have hInjective :=
-    hFunction.isSetInjective hZF 𝕀 hOrder
-  have hTransitive : ℳ.TransitiveSet ordinal := by
-    intro middle hMiddle member hMember
-    rcases (hRange middle).mp hMiddle with
-      ⟨current, hCurrentValue⟩
-    have hCurrent :
-        ℳ.mem current carrier := (hFunction.2.1 current).mpr
-        ⟨middle, hCurrentValue⟩
-    rcases (hFunction.2.2.2 current hCurrent
-          middle hCurrentValue member).mp hMember with
-      ⟨predecessor, _, _, hPredecessorValue⟩
-    exact (hRange member).mpr
-      ⟨predecessor, hPredecessorValue⟩
-  refine ⟨hTransitive, ?_⟩
-  refine ⟨?_, ?_⟩
-  · refine {
-      irrefl := ?_
-      trans := ?_
-      compare := ?_
-    }
-    · intro value _ hSelf
-      balance [KP.mem_irrefl_d, ZF.modelsKP]
-    · intro left hLeft middle hMiddle right hRight
-        hLeftMiddle hMiddleRight
-      rcases (hRange left).mp hLeft with
-        ⟨leftInput, hLeftValue⟩
-      rcases (hRange middle).mp hMiddle with
-        ⟨middleInput, hMiddleValue⟩
-      rcases (hRange right).mp hRight with
-        ⟨rightInput, hRightValue⟩
-      have hLeftMiddleRelation := (hFunction.relation_iff_mem hZF 𝕀 hOrder
-          hLeftValue hMiddleValue).mpr hLeftMiddle
-      have hMiddleRightRelation := (hFunction.relation_iff_mem hZF 𝕀 hOrder
-          hMiddleValue hRightValue).mpr hMiddleRight
-      have hLeftInputCarrier := (hFunction.2.1 leftInput).mpr
-          ⟨left, hLeftValue⟩
-      have hMiddleInputCarrier := (hFunction.2.1 middleInput).mpr
-          ⟨middle, hMiddleValue⟩
-      have hRightInputCarrier := (hFunction.2.1 rightInput).mpr
-          ⟨right, hRightValue⟩
-      exact (hFunction.relation_iff_mem hZF 𝕀 hOrder
-          hLeftValue hRightValue).mp <|
-          hOrder.trans hLeftInputCarrier
-            hMiddleInputCarrier hRightInputCarrier
-            hLeftMiddleRelation hMiddleRightRelation
-    · intro left hLeft right hRight
-      rcases (hRange left).mp hLeft with
-        ⟨leftInput, hLeftValue⟩
-      rcases (hRange right).mp hRight with
-        ⟨rightInput, hRightValue⟩
-      have hLeftInputCarrier := (hFunction.2.1 leftInput).mpr
-          ⟨left, hLeftValue⟩
-      have hRightInputCarrier := (hFunction.2.1 rightInput).mpr
-          ⟨right, hRightValue⟩
-      rcases hOrder.compare
-          hLeftInputCarrier hRightInputCarrier with
-        hSame | hLeftRight | hRightLeft
-      · have hInputEq :=
-          hZF.1.eq_of_same_members
-            leftInput rightInput hSame
-        subst rightInput
-        have hValueEq :=
-          hFunction.1.2 leftInput left right
-            hLeftValue hRightValue
-        exact Or.inl <| by
-          intro member
-          simp [hValueEq]
-      · exact Or.inr <| Or.inl <| (hFunction.relation_iff_mem hZF 𝕀 hOrder
-            hLeftValue hRightValue).mp hLeftRight
-      · exact Or.inr <| Or.inr <| (hFunction.relation_iff_mem hZF 𝕀 hOrder
-            hRightValue hLeftValue).mp hRightLeft
-  · intro subset hSubset ⟨value, hValue⟩
-    let env : Env ℳ 2 := {
-      bound := Fin.cases function <| Fin.cases subset Fin.elim0
-      free := fun _ => Classical.choice ℳ.nonempty
-    }
-    rcases ZF.separation_exists_d hZF (Definitional.Project.UnarySchema.wellOrderRangePreimageMembership
-          𝒞)
-        env carrier with
-      ⟨preimage, hPreimage⟩
-    have hPreimageSemantic (input : ℳ.Domain) :
-        ℳ.mem input preimage ↔
-          ℳ.mem input carrier ∧
-            ∃ output, ℳ.mem output subset ∧
-              ℳ.PairMember 𝕀 input output function := by
-      rw [hPreimage input,
-        Definitional.Project.Formula.satisfies_wellOrderRangePreimageMembership_iff
-          𝕀 env input]
-      rfl
-    have hPreimageSubset :
-        ℳ.MemberSubset preimage carrier := by
-      intro input hInput
-      exact (hPreimageSemantic input).mp hInput |>.1
-    have hPreimageNonempty :
-        ∃ input, ℳ.mem input preimage := by
-      have hValueOrdinal := hSubset value hValue
-      rcases (hRange value).mp hValueOrdinal with
-        ⟨input, hInputValue⟩
-      exact ⟨input, (hPreimageSemantic input).mpr
-        ⟨(hFunction.2.1 input).mpr
-          ⟨value, hInputValue⟩,
-          value, hValue, hInputValue⟩⟩
-    rcases hOrder.least preimage
-        hPreimageSubset hPreimageNonempty with
-      ⟨leastInput, hLeastInput, hLeast⟩
-    rcases (hPreimageSemantic leastInput).mp hLeastInput with
-      ⟨hLeastCarrier, leastValue,
-        hLeastValueSubset, hLeastValue⟩
-    refine ⟨leastValue, hLeastValueSubset, ?_⟩
-    intro otherValue hOtherValue
-    have hOtherOrdinal := hSubset otherValue hOtherValue
-    rcases (hRange otherValue).mp hOtherOrdinal with
-      ⟨otherInput, hOtherInputValue⟩
-    have hOtherInputPreimage :
-        ℳ.mem otherInput preimage := (hPreimageSemantic otherInput).mpr
-        ⟨(hFunction.2.1 otherInput).mpr
-          ⟨otherValue, hOtherInputValue⟩,
-          otherValue, hOtherValue, hOtherInputValue⟩
-    rcases hLeast otherInput hOtherInputPreimage with
-      hSame | hLeastOther
-    · have hInputEq :=
-        hZF.1.eq_of_same_members
-          leastInput otherInput hSame
-      subst otherInput
-      have hValueEq :=
-        hFunction.1.2 leastInput
-          leastValue otherValue
-          hLeastValue hOtherInputValue
-      exact Or.inl <| by
-        intro member
-        simp [hValueEq]
-    · exact Or.inr <| (hFunction.relation_iff_mem hZF 𝕀 hOrder
-          hLeastValue hOtherInputValue).mp hLeastOther
+  obtain_dep ⟨fn, hFn, hRange⟩ := hType
+  have inv {y} (hy : ℳ.mem y ordinal) : ∃ x, ℳ.mem x carrier ∧ ℳ.PairMember 𝕀 x y fn := by
+    obtain_dep ⟨x, hxy⟩ := (hRange y).mp hy
+    exact ⟨x, (hFn.2.1 x).mpr ⟨y, hxy⟩, hxy⟩
+  have mem_or_eq {a b x y} (hax : ℳ.PairMember 𝕀 a x fn) (hby : ℳ.PairMember 𝕀 b y fn)
+      (hCmp : ℳ.SameMembers a b ∨ ℳ.PairMember 𝕀 a b relation) :
+      ℳ.SameMembers x y ∨ ℳ.mem x y := by
+    rcases hCmp with hSame | hlt
+    · obtain_dep rfl := hZF.1.eq_of_same_members a b hSame
+      have heq := hFn.1.2 a x y hax hby
+      exact .inl fun _ => by simp [heq]
+    · exact .inr ((hFn.relation_iff_mem hZF 𝕀 hOrder hax hby).mp hlt)
+  have hTrans : ℳ.TransitiveSet ordinal := fun y hy m hm => by
+    obtain_dep ⟨c, hc, hcy⟩ := inv hy
+    obtain_dep ⟨p, _, _, hpm⟩ := (hFn.2.2.2 c hc y hcy m).mp hm
+    exact (hRange m).mpr ⟨p, hpm⟩
+  refine ⟨hTrans, ⟨{
+    irrefl := fun v _ h => KP.mem_irrefl_d (ZF.modelsKP hZF) v h
+    trans := fun l hl m hm r hr hlm hmr => by
+      obtain_dep ⟨a, ha, hal⟩ := inv hl
+      obtain_dep ⟨b, hb, hbm⟩ := inv hm
+      obtain_dep ⟨c, hc, hcr⟩ := inv hr
+      have rel := hOrder.trans ha hb hc
+        ((hFn.relation_iff_mem hZF 𝕀 hOrder hal hbm).mpr hlm)
+        ((hFn.relation_iff_mem hZF 𝕀 hOrder hbm hcr).mpr hmr)
+      exact (hFn.relation_iff_mem hZF 𝕀 hOrder hal hcr).mp rel
+    compare := fun l hl r hr => by
+      obtain_dep ⟨a, ha, hal⟩ := inv hl
+      obtain_dep ⟨b, hb, hbr⟩ := inv hr
+      rcases hOrder.compare ha hb with hSame | hlt | hgt
+      · exact (mem_or_eq hal hbr (.inl hSame)).elim Or.inl (fun h => .inr (.inl h))
+      · exact .inr (.inl ((hFn.relation_iff_mem hZF 𝕀 hOrder hal hbr).mp hlt))
+      · exact .inr (.inr ((hFn.relation_iff_mem hZF 𝕀 hOrder hbr hal).mp hgt))
+  }, fun subset hSub ⟨v, hv⟩ => ?_⟩⟩
+  let η := env2 ℳ fn subset
+  obtain_dep ⟨pre, hPre⟩ := ZF.separation_exists_d hZF
+    (Definitional.Project.UnarySchema.wellOrderRangePreimageMembership 𝒞) η carrier
+  have hPreIff x : ℳ.mem x pre ↔ ℳ.mem x carrier ∧ ∃ o, ℳ.mem o subset ∧ ℳ.PairMember 𝕀 x o fn :=
+    (hPre x).trans (and_congr_right fun _ =>
+      Definitional.Project.Formula.satisfies_wellOrderRangePreimageMembership_iff 𝕀 η x)
+  obtain_dep ⟨vIn, _, hvIn⟩ := inv (hSub v hv)
+  obtain_dep ⟨la, hla, hMin⟩ := hOrder.least pre (fun x hx => ((hPreIff x).mp hx).1)
+    ⟨vIn, (hPreIff vIn).mpr ⟨(hFn.2.1 vIn).mpr ⟨v, hvIn⟩, v, hv, hvIn⟩⟩
+  obtain_dep ⟨_, lv, hlvS, hlv⟩ := (hPreIff la).mp hla
+  refine ⟨lv, hlvS, fun ov hov => ?_⟩
+  obtain_dep ⟨oa, _, hoa⟩ := inv (hSub ov hov)
+  have hCmp := hMin oa ((hPreIff oa).mpr ⟨(hFn.2.1 oa).mpr ⟨ov, hoa⟩, ov, hov, hoa⟩)
+  exact mem_or_eq hlv hoa hCmp
 end Structure.IsWellOrderType
 namespace ZF
 /--
 序数经模型内部单射传到目标集合的值域后，得到目标子集上的集合编码良序，且其规范
 序型仍是原序数。
 -/
-theorem exists_wellOrderRealization_of_ordinalInjection
+theoremₛ exists_wellOrderRealization_of_ordinalInjection
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {α source function : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hInjection :
-      ℳ.IsSetInjectionFromTo 𝕀 function α source) :
+    {α source function : ℳ.Domain} (hα : ℳ.IsOrdinal α)
+    (hInjection : ℳ.IsSetInjectionFromTo 𝕀 function α source) :
     ∃ carrier relation,
       ℳ.MemberSubset carrier source ∧
         ℳ.IsSetRelationOn 𝕀 relation carrier ∧
           ℳ.IsSetCodedWellOrder 𝕀 relation carrier ∧
             ℳ.IsWellOrderType 𝕀 relation carrier α := by
-  rcases exists_range_of_setFunction hZF 𝕀
-      hInjection.1.1 hInjection.1.2.1 with
-    ⟨carrier, hCarrierRange⟩
-  have hCarrierSubset : ℳ.MemberSubset carrier source := by
-    intro output hOutput
-    rcases (hCarrierRange output).mp hOutput with
-      ⟨input, hPair⟩
-    balance [hInjection.1.output_mem_of_pairMember]
-  have hForwardBijection :
-      ℳ.IsSetBijectionFromTo 𝕀 function α carrier := by
-    have hForwardFunction :
-        ℳ.IsSetFunctionFromTo 𝕀 function α carrier := by
-      refine ⟨hInjection.1.1, hInjection.1.2.1, ?_⟩
-      intro input hInput
-      rcases hInjection.1.2.2 input hInput with
-        ⟨output, _, hPair⟩
-      exact ⟨output, (hCarrierRange output).mpr
-        ⟨input, hPair⟩, hPair⟩
-    have hForwardSurjective :
-        ℳ.IsSetSurjectiveOnto 𝕀 function α carrier := by
-      intro output hOutput
-      rcases (hCarrierRange output).mp hOutput with
-        ⟨input, hPair⟩
-      exact ⟨input,
-        hInjection.1.input_mem_of_pairMember hPair, hPair⟩
-    exact ⟨⟨hForwardFunction, hInjection.2⟩,
-      hForwardSurjective⟩
-  rcases exists_inverseBijectionWithPairs hZF 𝕀
-      hForwardBijection with
-    ⟨inverse, hInverse, _⟩
-  let env : Env ℳ 1 := {
-    bound := fun _ => inverse
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  rcases exists_setRelationOn_of_denote hZF 𝕀 (Definitional.Project.BinarySchema.transportedOrdinalMembership 𝒞)
-      env carrier with
-    ⟨relation, hRelationOn, hRelationPairs⟩
-  have hRelation (left right : ℳ.Domain) :
-      ℳ.PairMember 𝕀 left right relation ↔
-        ℳ.mem left carrier ∧
-          ℳ.mem right carrier ∧
-            ∃ leftOrdinal rightOrdinal,
-              ℳ.PairMember 𝕀 left leftOrdinal inverse ∧
-                ℳ.PairMember 𝕀 right rightOrdinal inverse ∧
-                  ℳ.mem leftOrdinal rightOrdinal := by
-    rw [hRelationPairs left right,
-      Definitional.Project.Formula.denote_transportedOrdinalMembership_iff 𝕀]
-  have hOrder :
-      ℳ.IsSetCodedWellOrder 𝕀 relation carrier := by
-    refine ⟨⟨hRelationOn.1, ?_⟩, ?_⟩
-    · refine ⟨⟨?_, ?_⟩, ?_⟩
-      · intro value hValue hSelf
-        rcases (hRelation value value).mp hSelf with
-          ⟨_, _, leftOrdinal, rightOrdinal,
-            hLeftValue, hRightValue, hMember⟩
-        have hOrdinalEq :=
-          hInverse.1.1.1.2 value leftOrdinal rightOrdinal
-            hLeftValue hRightValue
-        subst rightOrdinal
-        balance [hα.wellOrder.linear.irrefl, hInverse.1.1.output_mem_of_pairMember]
-      · intro left hLeft middle hMiddle right hRight
-          hLeftMiddle hMiddleRight
-        rcases (hRelation left middle).mp hLeftMiddle with
-          ⟨_, _, leftOrdinal, firstMiddleOrdinal,
-            hLeftValue, hFirstMiddleValue, hLeftMember⟩
-        rcases (hRelation middle right).mp hMiddleRight with
-          ⟨_, _, secondMiddleOrdinal, rightOrdinal,
-            hSecondMiddleValue, hRightValue, hRightMember⟩
-        have hMiddleEq :=
-          hInverse.1.1.1.2 middle
-            firstMiddleOrdinal secondMiddleOrdinal
-            hFirstMiddleValue hSecondMiddleValue
-        subst secondMiddleOrdinal
-        have hTransitive :=
-          hα.wellOrder.linear.trans leftOrdinal (hInverse.1.1.output_mem_of_pairMember hLeftValue)
-            firstMiddleOrdinal (hInverse.1.1.output_mem_of_pairMember
-              hFirstMiddleValue)
-            rightOrdinal (hInverse.1.1.output_mem_of_pairMember hRightValue)
-            hLeftMember hRightMember
-        exact (hRelation left right).mpr
-          ⟨hLeft, hRight, leftOrdinal, rightOrdinal,
-            hLeftValue, hRightValue, hTransitive⟩
-      · intro left hLeft right hRight
-        rcases hInverse.1.1.2.2 left hLeft with
-          ⟨leftOrdinal, hLeftOrdinal, hLeftValue⟩
-        rcases hInverse.1.1.2.2 right hRight with
-          ⟨rightOrdinal, hRightOrdinal, hRightValue⟩
-        rcases hα.compare_eq_l hZF.1
-            hLeftOrdinal hRightOrdinal with
-          hOrdinalEq | hLeftRight | hRightLeft
-        · subst rightOrdinal
-          have hValueEq :=
-            hInverse.1.2 left right leftOrdinal
-              hLeftValue hRightValue
-          exact Or.inl <| by
-            intro member
-            simp [hValueEq]
-        · exact Or.inr <| Or.inl <| (hRelation left right).mpr
-              ⟨hLeft, hRight, leftOrdinal, rightOrdinal,
-                hLeftValue, hRightValue, hLeftRight⟩
-        · exact Or.inr <| Or.inr <| (hRelation right left).mpr
-              ⟨hRight, hLeft, rightOrdinal, leftOrdinal,
-                hRightValue, hLeftValue, hRightLeft⟩
-    · intro subset hSubset ⟨selected, hSelected⟩
-      rcases exists_restriction hZF 𝕀 inverse subset with
-        ⟨restricted, hRestricted⟩
-      have hRestrictedFunction :
-          ℳ.IsSetFunctionFromTo 𝕀 restricted subset α :=
-        hRestricted.isSetFunctionFromTo hInverse.1.1 hSubset
-      rcases exists_range_of_setFunction hZF 𝕀
-          hRestrictedFunction.1 hRestrictedFunction.2.1 with
-        ⟨image, hImageRange⟩
-      have hImageSubset : ℳ.MemberSubset image α := by
-        intro output hOutput
-        rcases (hImageRange output).mp hOutput with
-          ⟨input, hPair⟩
-        balance [hRestrictedFunction.output_mem_of_pairMember]
-      have hImageNonempty : ∃ output, ℳ.mem output image := by
-        rcases hRestrictedFunction.2.2 selected hSelected with
-          ⟨output, _, hPair⟩
-        exact ⟨output, (hImageRange output).mpr
-          ⟨selected, hPair⟩⟩
-      rcases hα.least_eq_l hZF.1
-          hImageSubset hImageNonempty with
-        ⟨leastOrdinal, hLeastOrdinal, hLeast⟩
-      rcases (hImageRange leastOrdinal).mp hLeastOrdinal with
-        ⟨least, hLeastValueRestricted⟩
-      have hLeastSubset :
-          ℳ.mem least subset :=
-        hRestrictedFunction.input_mem_of_pairMember
-          hLeastValueRestricted
-      have hLeastValue :
-          ℳ.PairMember 𝕀 least leastOrdinal inverse := (hRestricted.2 least leastOrdinal).mp
-          hLeastValueRestricted |>.2
-      refine ⟨least, hLeastSubset, ?_⟩
-      intro other hOther
-      rcases hRestrictedFunction.2.2 other hOther with
-        ⟨otherOrdinal, _, hOtherValueRestricted⟩
-      have hOtherOrdinalImage :
-          ℳ.mem otherOrdinal image := (hImageRange otherOrdinal).mpr
-          ⟨other, hOtherValueRestricted⟩
-      have hOtherValue :
-          ℳ.PairMember 𝕀 other otherOrdinal inverse := (hRestricted.2 other otherOrdinal).mp
-          hOtherValueRestricted |>.2
-      rcases hLeast otherOrdinal hOtherOrdinalImage with
-        hOrdinalEq | hMember
-      · subst otherOrdinal
-        have hValueEq :=
-          hInverse.1.2 least other leastOrdinal
-            hLeastValue hOtherValue
-        exact Or.inl <| by
-          intro member
-          simp [hValueEq]
-      · exact Or.inr <| (hRelation least other).mpr
-          ⟨by balance [hSubset] ,
-            hSubset other hOther,
-            leastOrdinal, otherOrdinal,
-            hLeastValue, hOtherValue, hMember⟩
-  have hInverseRange : ℳ.IsRangeOf 𝕀 α inverse := by
-    intro output
-    constructor
-    · intro hOutput
-      rcases hInverse.2 output hOutput with
-        ⟨input, _, hPair⟩
-      exact ⟨input, hPair⟩
-    · rintro ⟨input, hPair⟩
-      balance [hInverse.1.1.output_mem_of_pairMember]
-  have hCollapse :
-      ℳ.IsWellOrderCollapseFunction 𝕀
-        inverse relation carrier carrier := by
-    refine ⟨hInverse.1.1.1, hInverse.1.1.2.1,
-      by balance [Structure.IsRelationInitialSegment.refl] , ?_⟩
-    intro current hCurrent value hCurrentValue member
-    constructor
-    · intro hMember
-      have hValueOrdinal :=
-        hInverse.1.1.output_mem_of_pairMember hCurrentValue
-      have hMemberOrdinal :=
-        hα.transitive value hValueOrdinal member hMember
-      rcases hInverse.2 member hMemberOrdinal with
-        ⟨predecessor, hPredecessor, hPredecessorValue⟩
-      exact ⟨predecessor, hPredecessor, (hRelation predecessor current).mpr
-          ⟨hPredecessor, hCurrent,
-            member, value,
-            hPredecessorValue, hCurrentValue, hMember⟩,
-        hPredecessorValue⟩
-    · rintro ⟨predecessor, _, hPredecessorCurrent,
-        hPredecessorValue⟩
-      rcases (hRelation predecessor current).mp
-          hPredecessorCurrent with
-        ⟨_, _, leftOrdinal, rightOrdinal,
-          hLeftValue, hRightValue, hMember⟩
-      have hLeftEq :=
-        hInverse.1.1.1.2 predecessor
-          leftOrdinal member hLeftValue hPredecessorValue
-      have hRightEq :=
-        hInverse.1.1.1.2 current
-          rightOrdinal value hRightValue hCurrentValue
-      simpa [hLeftEq, hRightEq] using hMember
-  exact_pack ⟨carrier, relation, hCarrierSubset, hRelationOn,
-    hOrder, inverse, hCollapse, hInverseRange⟩
+  obtain_dep ⟨carrier, hCR⟩ := exists_range_of_setFunction hZF 𝕀 hInjection.1.1 hInjection.1.2.1
+  have hCSub : ℳ.MemberSubset carrier source := fun o ho =>
+    let ⟨_, hp⟩ := (hCR o).mp ho; hInjection.1.output_mem_of_pairMember hp
+  have hBij : ℳ.IsSetBijectionFromTo 𝕀 function α carrier :=
+    ⟨⟨⟨hInjection.1.1, hInjection.1.2.1, fun i hi =>
+        let ⟨o, _, hp⟩ := hInjection.1.2.2 i hi; ⟨o, (hCR o).mpr ⟨i, hp⟩, hp⟩⟩, hInjection.2⟩,
+     fun o ho => let ⟨i, hp⟩ := (hCR o).mp ho; ⟨i, hInjection.1.input_mem_of_pairMember hp, hp⟩⟩
+  obtain_dep ⟨inv, hInv, _⟩ := exists_inverseBijectionWithPairs hZF 𝕀 hBij
+  let η := env1 ℳ inv
+  obtain_dep ⟨rel, hRelOn, hRelP⟩ :=
+    exists_setRelationOn_of_denote hZF 𝕀 (Definitional.Project.BinarySchema.transportedOrdinalMembership 𝒞) η carrier
+  have hRel a b : ℳ.PairMember 𝕀 a b rel ↔ ℳ.mem a carrier ∧ ℳ.mem b carrier ∧
+      ∃ oa ob, ℳ.PairMember 𝕀 a oa inv ∧ ℳ.PairMember 𝕀 b ob inv ∧ ℳ.mem oa ob :=
+    (hRelP a b).trans (and_congr_right fun _ => and_congr_right fun _ =>
+      Definitional.Project.Formula.denote_transportedOrdinalMembership_iff 𝕀 η a b)
+  have same_of_eq {a b o} (ha : ℳ.PairMember 𝕀 a o inv) (hb : ℳ.PairMember 𝕀 b o inv) :
+      ℳ.SameMembers a b := fun _ => by simp [hInv.1.2 a b o ha hb]
+  have hOrder : ℳ.IsSetCodedWellOrder 𝕀 rel carrier := by
+    refine ⟨⟨hRelOn.1, ⟨⟨fun v _ hv => ?_, fun a ha b hb c hc hab hbc => ?_⟩, fun a ha b hb => ?_⟩⟩,
+      fun subset hSub ⟨sel, hSel⟩ => ?_⟩
+    · obtain_dep ⟨_, _, oa, ob, ha, hb, hm⟩ := (hRel v v).mp hv
+      obtain_dep rfl := hInv.1.1.1.2 v oa ob ha hb
+      exact hα.wellOrder.linear.irrefl oa (hInv.1.1.output_mem_of_pairMember ha) hm
+    · obtain_dep ⟨_, _, oa, ob1, ha1, hb1, hm1⟩ := (hRel a b).mp hab
+      obtain_dep ⟨_, _, ob2, oc, hb2, hc1, hm2⟩ := (hRel b c).mp hbc
+      obtain_dep rfl := hInv.1.1.1.2 b ob1 ob2 hb1 hb2
+      exact (hRel a c).mpr ⟨ha, hc, oa, oc, ha1, hc1, hα.wellOrder.linear.trans
+        oa (hInv.1.1.output_mem_of_pairMember ha1) ob1 (hInv.1.1.output_mem_of_pairMember hb1)
+        oc (hInv.1.1.output_mem_of_pairMember hc1) hm1 hm2⟩
+    · obtain_dep ⟨oa, hoa, ha1⟩ := hInv.1.1.2.2 a ha
+      obtain_dep ⟨ob, hob, hb1⟩ := hInv.1.1.2.2 b hb
+      rcases hα.compare_eq_l hZF.1 hoa hob with rfl | hlt | hgt
+      · exact .inl (same_of_eq ha1 hb1)
+      · exact .inr (.inl ((hRel a b).mpr ⟨ha, hb, oa, ob, ha1, hb1, hlt⟩))
+      · exact .inr (.inr ((hRel b a).mpr ⟨hb, ha, ob, oa, hb1, ha1, hgt⟩))
+    · obtain_dep ⟨rest, hRest⟩ := exists_restriction hZF 𝕀 inv subset
+      have hRF := hRest.isSetFunctionFromTo hInv.1.1 hSub
+      obtain_dep ⟨img, hImgR⟩ := exists_range_of_setFunction hZF 𝕀 hRF.1 hRF.2.1
+      obtain_dep ⟨so, _, hsp⟩ := hRF.2.2 sel hSel
+      obtain_dep ⟨lo, hlo, hLeast⟩ := hα.least_eq_l hZF.1
+        (fun o ho => let ⟨_, hp⟩ := (hImgR o).mp ho; hRF.output_mem_of_pairMember hp)
+        ⟨so, (hImgR so).mpr ⟨sel, hsp⟩⟩
+      obtain_dep ⟨l, hlR⟩ := (hImgR lo).mp hlo
+      have hl : ℳ.PairMember 𝕀 l lo inv := ((hRest.2 l lo).mp hlR).2
+      refine ⟨l, hRF.input_mem_of_pairMember hlR, fun o ho => ?_⟩
+      obtain_dep ⟨oo, _, hoR⟩ := hRF.2.2 o ho
+      have hoo : ℳ.PairMember 𝕀 o oo inv := ((hRest.2 o oo).mp hoR).2
+      rcases hLeast oo ((hImgR oo).mpr ⟨o, hoR⟩) with rfl | hlt
+      · exact .inl (same_of_eq hl hoo)
+      · exact .inr ((hRel l o).mpr ⟨hSub l (hRF.input_mem_of_pairMember hlR), hSub o ho, lo, oo, hl, hoo, hlt⟩)
+  have hInvRange : ℳ.IsRangeOf 𝕀 α inv := fun o =>
+    ⟨fun ho => let ⟨i, _, hp⟩ := hInv.2 o ho; ⟨i, hp⟩, fun ⟨_, hp⟩ => hInv.1.1.output_mem_of_pairMember hp⟩
+  have hCollapse : ℳ.IsWellOrderCollapseFunction 𝕀 inv rel carrier carrier := by
+    refine ⟨hInv.1.1.1, hInv.1.1.2.1, Structure.IsRelationInitialSegment.refl 𝕀 rel carrier,
+      fun c hc v hcv m => ⟨fun hm => ?_, fun ⟨p, _, hpc, hpv⟩ => ?_⟩⟩
+    · obtain_dep ⟨p, hp, hpv⟩ := hInv.2 m (hα.transitive v (hInv.1.1.output_mem_of_pairMember hcv) m hm)
+      exact ⟨p, hp, (hRel p c).mpr ⟨hp, hc, m, v, hpv, hcv, hm⟩, hpv⟩
+    · obtain_dep ⟨_, _, oa, ob, ha, hb, hm⟩ := (hRel p c).mp hpc
+      exact (hInv.1.1.1.2 p oa m ha hpv) ▸ (hInv.1.1.1.2 c ob v hb hcv) ▸ hm
+  exact ⟨carrier, rel, hCSub, hRelOn, hOrder, inv, hCollapse, hInvRange⟩
 end ZF
 end SetTheory
 end YesMetaZFC

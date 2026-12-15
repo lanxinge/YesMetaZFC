@@ -51,22 +51,9 @@ theoremₛ variable_of_encode (node : Nat → List α → α) (values)
     (input : Term signature bound free sort) →
     SyntaxEncode.term input = .node (if isFree then 1 else 0) [leaf index] →
     term node values input = if isFree then values index else node 0 [node index []]
-  | .bvar entry, h => by
-    cases isFree with
-    | false =>
-      have hi : entry.index = index := by simpa [SyntaxEncode.term_bvar, leaf] using h
-      change node 0 [node entry.index []] = node 0 [node index []]
-      rw [hi]
-    | true => simp [SyntaxEncode.term_bvar] at h
-  | .fvar entry, h => by
-    cases isFree with
-    | false => simp [SyntaxEncode.term_fvar] at h
-    | true =>
-      have hi : entry.index = index := by simpa [SyntaxEncode.term_fvar, leaf] using h
-      change values entry.index = values index
-      rw [hi]
-  | .app symbol args, h => by
-    cases isFree <;> simp [SyntaxEncode.term_app] at h
+  | .bvar x, h | .fvar x, h => by
+    cases isFree <;> simp [leaf] at h <;> subst index <;> rfl
+  | .app _ _, h => by cases isFree <;> cases h
 
 mutual
 /-- 节点代数间的关系逐层传递到项和参数列。 -/
@@ -108,10 +95,7 @@ theoremₛ formula_rel .. (leftNode rightNode leftValues rightValues R hNode)
     {bound free} (hValues) (input : SetFormula bound free) :
     R (formula leftNode leftValues input) (formula rightNode rightValues input) := by
   induction input with
-  | falsum =>
-    exact hNode 0 [] [] .nil
-  | truth =>
-    exact hNode 1 [] [] .nil
+  | falsum | truth => exact hNode _ [] [] .nil
   | rel symbol args =>
     exact hNode 2 _ _ (.cons (hNode symbol.ctorIdx [] [] .nil)
       (arguments_rel leftNode rightNode leftValues rightValues R hNode hValues args))
@@ -119,35 +103,19 @@ theoremₛ formula_rel .. (leftNode rightNode leftValues rightValues R hNode)
     exact hNode 3 _ _
       (.cons (term_rel leftNode rightNode leftValues rightValues R hNode hValues left)
         (.cons (term_rel leftNode rightNode leftValues rightValues R hNode hValues right) .nil))
-  | neg body ih =>
-    exact hNode 4 _ _ (.cons (ih hValues) .nil)
-  | conj left right ihLeft ihRight =>
-    exact hNode 5 _ _ (.cons (ihLeft hValues) (.cons (ihRight hValues) .nil))
-  | disj left right ihLeft ihRight =>
-    exact hNode 6 _ _ (.cons (ihLeft hValues) (.cons (ihRight hValues) .nil))
-  | imp left right ihLeft ihRight =>
-    exact hNode 7 _ _ (.cons (ihLeft hValues) (.cons (ihRight hValues) .nil))
-  | iff left right ihLeft ihRight =>
-    exact hNode 8 _ _ (.cons (ihLeft hValues) (.cons (ihRight hValues) .nil))
-  | forallE sort body ih =>
-    exact hNode 9 _ _ (.cons (ih hValues) .nil)
-  | existsE sort body ih =>
-    exact hNode 10 _ _ (.cons (ih hValues) .nil)
+  | neg _ ih | forallE _ _ ih | existsE _ _ ih =>
+    exact hNode _ _ _ (.cons (ih hValues) .nil)
+  | conj _ _ hl hr | disj _ _ hl hr | imp _ _ hl hr | iff _ _ hl hr =>
+    exact hNode _ _ _ (.cons (hl hValues) (.cons (hr hValues) .nil))
 
 theoremₛ FieldsRel.left_property {β : Type v} {P : α → Prop} {left : List α} {right : List β}
     (h : FieldsRel (fun value _ => P value) left right) : ∀ value ∈ left, P value := by
   induction h with
-  | nil => intro value hv; cases hv
-  | cons h _ ih =>
-    intro value hv
-    cases hv with
-    | head => exact h
-    | tail _ hv => exact ih value hv
+  | nil => exact nofun
+  | cons h _ ih => exact List.forall_mem_cons.mpr ⟨h, ih⟩
 
 theoremₛ FieldsRel.eq {left right : List α} (h : FieldsRel Eq left right) : left = right := by
-  induction h with
-  | nil => rfl
-  | cons h _ ih => rw [h, ih]
+  induction h <;> simp_all
 
 /-- 未使用的自由变量槽位不影响固定公式的码值。 -/
 theoremₛ formula_values_congr (node) (values other : Nat → α)
@@ -186,22 +154,12 @@ theoremₛ arguments_original (node) {bound free sorts}
     arguments node (fun index => node 1 [node index []]) input = forest node (SyntaxEncode.argumentsList input) := by
   cases input with
   | nil => rfl
-  | cons head tail => simp only [arguments, SyntaxEncode.argumentsList, forest, term_original node head, arguments_original node tail]
+  | cons head tail => exact congr (congrArg List.cons (term_original node head)) (arguments_original node tail)
 end
 
 theoremₛ formula_original (node) {bound free} (input) :
     formula node (fun index => node 1 [node index []]) input = tree node (SyntaxEncode.formula input) := by
-  induction input with
-  | falsum => rfl
-  | truth => rfl
-  | rel symbol args => exact congrArg (fun fields => node 2 (node symbol.ctorIdx [] :: fields)) (arguments_original node args)
-  | equal left right => simp only [formula, SyntaxEncode.formula, tree, forest, term_original]
-  | neg body ih => exact congrArg (fun code => node 4 [code]) ih
-  | conj left right ihLeft ihRight => simp only [formula, SyntaxEncode.formula, tree, forest, ihLeft, ihRight]
-  | disj left right ihLeft ihRight => simp only [formula, SyntaxEncode.formula, tree, forest, ihLeft, ihRight]
-  | imp left right ihLeft ihRight => simp only [formula, SyntaxEncode.formula, tree, forest, ihLeft, ihRight]
-  | iff left right ihLeft ihRight => simp only [formula, SyntaxEncode.formula, tree, forest, ihLeft, ihRight]
-  | forallE _ body ih => exact congrArg (fun code => node 9 [code]) ih
-  | existsE _ body ih => exact congrArg (fun code => node 10 [code]) ih
+  induction input <;>
+    simp only [formula, SyntaxEncode.formula, tree, forest, leaf, term_original, arguments_original, *]
 
 end YesMetaZFC.Automation.ObjectCodeInstantiation

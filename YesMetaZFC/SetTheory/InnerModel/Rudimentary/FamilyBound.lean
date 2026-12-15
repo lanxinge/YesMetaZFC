@@ -129,8 +129,7 @@ theoremₛ rd_output_bound_l {U V₁ V₂ V₃ V₄ T} (hu : M.TransitiveSet U)
   have pair {a b p} (ha : M.mem a U) (hb : M.mem b U) (hp : KPair_d M p a b) :=
     rt_pair_to_opair_l p₁ p₂ ha hb hp
   have triple {a b c t} (ha : M.mem a U) (hb : M.mem b U) (hc : M.mem c U) (ht : Rd_triple_d t a b c) : M.mem t T := by
-    obtain_dep ⟨q, hq, ht⟩ := ht
-    balance [incl, rt_pair_to_opair_l, u₂, u₁, pair]
+    balance [incl, rt_pair_to_opair_l, u₂, u₁, pair] via [ht]
   have entry {a x y} (ha : M.mem a U) (h : Rd_entry_d x y a) := rd_entry_transitive_l hu ha h
   intro k a b c t ha hb hc ht
   cases k with

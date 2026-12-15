@@ -34,8 +34,7 @@ theoremₛ co_critical_fixed_of_closed_l {α F i}
     intro x xa
     obtain_dep ⟨b,bC,xb⟩ := (union x).mp xa
     obtain_dep ⟨k,kb⟩ := (range b).mp bC
-    obtain_dep ⟨ki,kbF⟩ := (cut.2 k b).mp kb
-    balance [lim.1.transitive, closed]
+    balance [lim.1.transitive, closed] via [(cut.2 k b).mp kb]
   rcases (inc.1.2 i iα a ia).trichotomy Z.1 lim.1 (KP.difference_exists_d K)
       (KP.intersection_exists_d K a i) with same | ai | il
   · exact Z.1.eq_of_same_members a i same ▸ ia
@@ -53,8 +52,7 @@ theoremₛ co_critical_trace_l {ω α T Q G z c X R κ}
     intro i iα
     obtain_dep ⟨p,zp⟩ := diag.map_l Z (diag.order.root_l Z zero i iα)
     obtain_dep ⟨d,Y,S,id,dst⟩ := diag.model_l Z iα
-    obtain_dep ⟨a,_,ka⟩ := (diag.elementary z i p c X R d Y S zp zc id src dst).1.1.2.2 κ κX
-    exact ⟨a,⟨p,zp,ka⟩⟩
+    balance via [(diag.elementary z i p c X R d Y S zp zc id src dst).1.1.2.2 κ κX]
   case unique =>
     intro i iα a b ha hb
     obtain_dep ⟨p,zp,ka⟩ := ha
@@ -217,8 +215,7 @@ theoremₛ co_critical_omega_l {ω Ω F b C} (hΩ)
     constructor
     · rintro xb
       obtain_dep ⟨a,aC,xa⟩ := (un x).mp xb
-      obtain_dep ⟨i,ia⟩ := (rng a).mp aC
-      balance [hΩ.1.transitive, bound]
+      balance [hΩ.1.transitive, bound] via [(rng a).mp aC]
     · intro xΩ
       apply Classical.byContradiction
       intro xb

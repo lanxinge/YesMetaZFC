@@ -202,18 +202,16 @@ theoremₛ gm_shift_l {ω A F z a σ} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem 
     (ha : M.mem a A) (space : Fseq_space_d I ω A F) (strategy : M.IsSetFunctionFromTo I σ F A) :
     ∃ τ, M.IsSetFunctionFromTo I τ F A ∧ ∀ s v, M.PairMember I s v τ ↔
       M.mem s F ∧ ∃ t, Cons_d I z a s t ∧ M.PairMember I t v σ := by
-  obtainₛ C, fc, graph := ⟪s ∈ F ↦ t ∈ F | Cons_d(z, a, s, t)⟫ using I
-  case total =>
+  obtainₛ (point) C, fc, graph := ⟪s ∈ F ↦ t ∈ F | Cons_d(z, a, s, t)⟫ using I
+  case value =>
     intro s hs
     obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
     obtain_dep ⟨_, t, _, _, _, ct⟩ := cons_exists_l I hZF hw hz ha hn fs
-    exact ⟨t, ct⟩
-  case unique => exact fun _ _ _ _ ht hu => cons_unique_l I hZF.1 ht hu
-  case bound =>
-    intro s t hs ht
-    obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
-    obtain_dep ⟨k, hk, _, ft⟩ := cons_type_l I hZF hw hz ha hn fs ht
-    exact (space t).mpr ⟨k, hk, ft⟩
+    refine ⟨t, ?_, ct, ?_⟩
+    · obtain_dep ⟨k, hk, _, ft⟩ := cons_type_l I hZF hw hz ha hn fs ct
+      exact (space t).mpr ⟨k, hk, ft⟩
+    · intro _ hu
+      exact cons_unique_l I hZF.1 ct hu
   obtainₛ τ, fτ, values := ⟪σ ∘ C⟫ via fc, strategy
   refine ⟨τ, fτ, fun s v => (values s v).trans (and_congr_right fun hs => ?_)⟩
   exact exists_congr fun t => and_congr_left fun _ => ((graph s t).trans

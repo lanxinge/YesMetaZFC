@@ -74,8 +74,7 @@ theoremₛ co_strength_range_inside_l {ω κ D c R P H J a Y T k b W V s r e E L
     (Fin.cases dE (Fin.cases (trE D dE κ root.kappa_mem) (Fin.cases rE (Fin.cases wE (fun i => Fin.elim0 i))))) wE
   refine ⟨C,cE,fun y => ⟨?_,?_⟩⟩
   · intro cy
-    obtain_dep ⟨f,fD,⟨B,bD,fb⟩,F,_,fF,ky⟩ := (read y).mp ((cut y).mp cy).2
-    exact (range y).mpr ⟨f,F,⟨fD,B,bD,fb⟩,fF,ky⟩
+    balance via [(read y).mp ((cut y).mp cy).2, range]
   · rintro ⟨x,xy⟩
     obtain_dep ⟨f,F,⟨fD,B,bD,fb⟩,fF,ky⟩ := (range y).mp ⟨x,xy⟩
     obtain_dep ⟨_,_,h⟩ := (comp.2 f F).mp fF
@@ -110,11 +109,7 @@ private theoremₛ co_owned_collapse_l {e E L C B Y f}
     let x₀ : N.Domain := ⟨x,trE C cE x hx⟩
     exact (entry x₀ a B₀).symm.trans ((same x₀ ((mem x₀ C₀).mpr hx)).trans (entry x₀ b B₀))
   obtain_dep ⟨D,g,out⟩ := wc_iso_exists_l kE sep wf ext
-  let ρ : Env N 4 := ⟨fun i => [C₀,B₀,D,g].get i,fun _ => C₀⟩
-  have actual : Wc_iso_d C B D.val g.val :=
-    (wc_iso_sat_l Z.1 (image_env_l v ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-      ((smem_delta_image_l I srcE trE (wc_iso_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3)) ρ).mp
-        ((wc_iso_sat_l kE.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr out))
+  have actual : Wc_iso_d C B D.val g.val := by transferₛ from out via srcE
   exact ⟨actual.unique_l Z iso ▸ D.property,actual.graph_unique_l Z iso ▸ g.property⟩
 
 /-- 已在加强模型中的末腿像经内坍塌，精确恢复原传递行和它的实际末腿。 -/
@@ -284,8 +279,7 @@ theoremₛ co_strength_limit_inside_l {ω α T Q G i l a Y S b W V s F e E L}
       have ji := (dom j).mpr ⟨D,jD⟩
       obtain_dep ⟨g,jg⟩ := diag.map_l Z (linear j i hi ji)
       obtain_dep ⟨f,jf⟩ := diag.map_l Z (diag.order.trans j i l (diag.map_bound_l Z jg) (diag.map_bound_l Z is))
-      obtain_dep ⟨x,xy⟩ := (read j D jD f jf y).mp yD
-      exact_pack ⟨j,ji,f,x,jf,xy⟩
+      balance via [(read j D jD f jf y).mp yD]
     · rintro ⟨j,ji,f,x,jf,xy⟩
       obtain_dep ⟨D,jD⟩ := (dom j).mp ji
       exact (un y).mpr ⟨D,(ran D).mpr ⟨j,jD⟩,(read j D jD f jf y).mpr ⟨x,xy⟩⟩

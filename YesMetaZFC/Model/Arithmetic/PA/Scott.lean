@@ -151,7 +151,7 @@ theoremₛ scott_realize_m {S} (hS : Scott_d S) (hc : countable_d S) :
     have h := (StdBit.numeral_bit_m ha n n).mp ((hb n).mpr rfl)
     rw [Nat.testBit_lt_two_pow (Nat.lt_two_pow_self (n := n))] at h
     contradiction
-  exact ⟨A,ha,⟨C,surj⟩,⟨b,non⟩,ssy⟩
+  balance via []
 
 /-- Scott 定理。可数 Scott 集恰是可数非标准 PA 模型的标准系统。 -/
 theoremₛ scott_iff_m (S : (Nat → Bool) → Prop) : Scott_d S ∧ countable_d S ↔

@@ -80,8 +80,7 @@ theoremₛ ra_rel_of_spred_l (Z) {d U B R}
     (h : Spred_d (kp_pair_l (ZF.modelsKP Z)) d U B R) : Ra_rel_d U B R := by
   refine ⟨fun p hp => ?_, fun x hx y hy h' => (h.2.2 x y).mpr ⟨hx, hy, h'⟩⟩
   obtain_dep ⟨a, b, tag⟩ := h.1.2.2.1 p hp
-  obtain ⟨ha, hb, h⟩ := (h.2.2 a b).mp ⟨p, tag, hp⟩
-  exact ⟨a, ha, b, hb, tag, h⟩
+  balance via [(h.2.2 a b).mp ⟨p, tag, hp⟩]
 
 /-- 给定载体和谓词迹都属于原层，实际编码关系也属于原层。 -/
 theoremₛ ja_rel_mem_l (Z) {A α C d U B R} (oa : M.IsOrdinal α)

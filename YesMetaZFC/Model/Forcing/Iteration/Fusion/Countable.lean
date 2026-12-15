@@ -25,8 +25,7 @@ theoremₛ row_countable_coords_l (hZFC : M.Models ZFC) {ω J} (hω : M.IsOmega 
   have total p (_ : M.mem p J) : ∃ D, Coord_d M p D := by
     obtain ⟨D, hD⟩ := coord_exists_l M hZF p
     exact ⟨D, hD⟩
-  obtainₛ X, hX, F, hF, hFF := ⟪p ∈ J ↦ D | Coord_d(p, D)⟫ using I
-  case unique => exact fun p _ D E hD hE => coord_unique_l M hZF.1 hD hE
+  obtainₛ (via [coord_unique_l M hZF.1]) X, hX, F, hF, hFF := ⟪p ∈ J ↦ D | Coord_d(p, D)⟫ using I
   obtain ⟨f, hf⟩ := ZFC.surjection_bound_l I hZFC hF (by
     intro D hD
     obtain_dep ⟨p, hp, hpd⟩ := (hX D).mp hD

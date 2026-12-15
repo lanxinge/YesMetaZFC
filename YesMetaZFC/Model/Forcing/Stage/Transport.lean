@@ -90,7 +90,6 @@ theoremₛ order_recode_l (hZF O) {n}
     · exact hi p q x ((hF p x).mp hpx).1 ((hF q x).mp hqx).1 ((hF p x).mp hpx).2 ((hF q x).mp hqx).2
     · obtain_dep ⟨p, hp, hpx⟩ := (hQ x).mp hx
       exact ⟨p, hp, (hF p x).mpr ⟨hp, hpx⟩⟩
-  obtain_dep ⟨S, hGraph, hS, L, h⟩ := order_transport_l hZF O hb
-  exact_pack ⟨Q, S, F, hQ, hF, hb, hGraph, hS, L, h⟩
+  balance via [order_transport_l hZF O hb]
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchTail
 import YesMetaZFC.Model.SetTheory.DirectedSystem.Relative
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.ReturnFactor
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.NiceReturn
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 可沿可数壳搬运的分支下降见证
 
@@ -48,7 +49,7 @@ by
 theoremₛ it_ladder_sat_l (hKP : M.Models KP) .. (η : Env M d) (ω B Q G H D f) :
     Formula.satisfies η (it_ladder_m ω B Q G H D f) ↔
       It_ladder_d (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (H.eval η) (D.eval η) (f.eval η) := by
-  simp (disch := first | assumption | exact hKP.1) only [it_ladder_read_l, It_ladder_native_d, It_ladder_d]
+  refine (it_ladder_read_l hKP η ω B Q G H D f).trans ?_
   exact ⟨fun ⟨f, nodes, steps⟩ => ⟨f, nodes, fun n m u v hn hm hu hv => steps n hn m hm u hu v hv⟩,
     fun ⟨f, nodes, steps⟩ => ⟨f, nodes, fun n hn m hm u hu v hv => steps n m u v hn hm hu hv⟩⟩
 
@@ -58,8 +59,8 @@ private theoremₛ it_ladder_from_tags_l (hZF : M.Models ZF) {ω B L Q G D p A R
     (steps : ∀ n m u v, M.SuccessorOf m n → Rd_entry_d n u f → Rd_entry_d m v f → Di_step_d p A R u v) :
     ∃ H, It_ladder_d ω B Q G H D f := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ U, us := ⟪{Q, G}⟫
-  obtainₛ W, ws := ⟪{U, D}⟫
+  letₛ U := ⟪{Q, G}⟫ with us
+  letₛ W := ⟪{U, D}⟫ with ws
   obtain_dep ⟨H, trans, hWH, _⟩ := ZF.tc_exists_l I hZF W
   have hUH := trans W hWH U ((ws U).mpr (Or.inl rfl))
   have hD := trans W hWH D ((ws D).mpr (Or.inr rfl))
@@ -101,7 +102,7 @@ theoremₛ It_ill_branch_d.ladder_l (hZF) {ω α T Q G B}
     exact ill (di_wf_of_no_step_l hZF dc system.system limit (fun f hf hs => no ⟨f,hf,hs⟩))
   obtain_dep ⟨f,ff,steps⟩ := descent
   obtain_dep ⟨H,ladder⟩ := it_ladder_from_tags_l hZF members system ff steps
-  exact ⟨H,D,f,ladder⟩
+  exact ⟨H, D, f, ladder⟩
 
 /-- 同一下降图的标签在每个后继步严格提高。 -/
 set_predicate It_climb_d / it_climb_m (ω f) in M :=
@@ -134,19 +135,14 @@ theoremₛ It_ill_branch_d.climb_l (hZF) {ω T Q G B}
   obtain_dep ⟨i,j,ui,vj,lt⟩ := (up n m u v su iu jv).2
   obtain_dep ⟨x,ux,_⟩ := system.tags.label_l ui
   obtain_dep ⟨y,vy,_⟩ := system.tags.label_l vj
-  exact_pack ⟨i,j,x,y,ux,vy,lt⟩
-
-end YesMetaZFC.SetTheory.LargeCardinal
+  exact ⟨i,j,x,y,ux,vy,lt⟩
 
 /-! ## 下降见证排除任何传递返回锥
 
 将已有下降链的带标号元素送入实际锥。交换律把逐边下降变成同一传递
-目标中的隶属下降，因此既不要求原模型可数闭，也不重新构造游戏递归。
--/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+目标中的隶属下降，因此既不要求原模型可数闭，也不重新构造游戏递归。 -/
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ It_ladder_d.no_cone_l {ω α T Q G B H D f d N W P}
@@ -161,17 +157,17 @@ theoremₛ It_ladder_d.no_cone_l {ω α T Q G B H D f d N W P}
   obtain_dep ⟨L, A, p, K, R, q, c, C, V, _, system, _, _, _⟩ := it_branch_data_l hZF hw diagram branch ⟨i, hi⟩
   have sub : M.MemberSubset D A := by
     intro u hu
-    obtain_dep ⟨i, hi, x, _, c, _, X, _, S, _, pair, hc, code, hx⟩ := ladder.2.1 u hu
-    exact (system.tags.nodes u).mpr ⟨i, x, hi, pair, c, X, S, hc, code, hx⟩
+    obtain_dep ⟨i, hi, x, _, c, _, X, _, R, _, ux, hc, code, hx⟩ := ladder.2.1 u hu
+    exact (system.tags.nodes u).mpr ⟨i, x, hi, ux, c, X, R, hc, code, hx⟩
   obtain_dep ⟨r, rf, rs, _⟩ := (cone.realizer_l hZF hw).map_l hZF diagram branch.subset system
-  obtainₛ v, vf, vs := ⟪r ∘ f⟫ via (fn0_function_l (ZF.modelsKP hZF) (ladder.1.mono_target_l sub)), (fn0_function_l (ZF.modelsKP hZF) rf)
+  letₛ v := ⟪r ∘ f⟫ via (fn0_function_l (ZF.modelsKP hZF) (ladder.1.mono_target_l sub)), (fn0_function_l (ZF.modelsKP hZF) rf) with vf, vs
   have read {u i x g y} (pair : KPair_d M u i x) (hg : Rd_entry_d i g P) (hy : Rd_entry_d u y r) : Rd_entry_d x y g := by
     obtain_dep ⟨_, j, z, g', pair', hg', hzy⟩ := (rs u y).mp hy
     obtain_dep ⟨eqi, eqx⟩ := kpair_injective_l M pair' pair
     subst j z
     exact cone.function.2 i g' g hg' hg ▸ hzy
   obtain_dep ⟨S, wf, ss⟩ := wf_membership_l hZF N
-  refine_balance [wf_no_desc_l, fn0_of_function_l]
+  refine wf_no_desc_l hZF hw wf (fn0_of_function_l (ZF.modelsKP hZF) vf) ?_
   intro n m a b succ hna hmb
   obtain_dep ⟨_, u, hnu, hua⟩ := (vs n a).mp hna
   obtain_dep ⟨_, v, hmv, hvb⟩ := (vs m b).mp hmb
@@ -182,7 +178,7 @@ theoremₛ It_ladder_d.no_cone_l {ω α T Q G B H D f d N W P}
     obtain_dep ⟨j, hj, y, _, c, _, X, _, R, _, pair', hc, code, hy⟩ := ladder.2.1 u hu
     obtain_dep ⟨eqi, eqx⟩ := kpair_injective_l M pair' pair
     subst j y
-    exact_pack ⟨hj, c, X, R, hc, code, hy⟩
+    exact ⟨hj, c, X, R, hc, code, hy⟩
   have ni := node (ladder.1.bound_l hnu).2 ux
   have nj := node (ladder.1.bound_l hmv).2 vy
   obtain_dep ⟨gi, hgi⟩ := (cone.domain i).mp ni.1
@@ -201,17 +197,12 @@ theoremₛ It_ladder_d.no_cone_l {ω α T Q G B H D f d N W P}
     ((mj.2 y z).mpr ⟨ej.1.1.input_mem_of_pairMember (read vy hgj hvb), old.1.1.output_mem_of_pairMember hxz, hyz⟩))).2.2
   exact (ss b a).mpr ⟨vf.output_mem_of_pairMember hmb, vf.output_mem_of_pairMember hna, eq ▸ less⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 避开指定不良基枝的实际可数返回
 
 同一壳包含完整树、指定下降见证和全部额外参数。Δ₀ 下降证书沿壳回拉，
-因此含 padding 的返回定理所得分支必不同于原指定分支。
--/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
+因此含 padding 的返回定理所得分支必不同于原指定分支。 -/
 
 noncomputable def It_hull_return_d (hZF : M.Models ZF) (ω o c X T Q G E L B b : M.Domain)
     {n} (v : Fin n → M.Domain) : Prop :=
@@ -270,14 +261,8 @@ theoremₛ it_hull_return_l (hZFC : M.Models ZFC) {ω o c X R θ T Q G E L B}
     (hj.1.1.input_mem_of_pairMember hBB) sub
   have eq := hj.1.1.1.2 B₀ B₀ B fixed hBB
   subst B₀
-  have tr := smap_delta_l I hZF hw sa.transitive su.transitive ma mu hj
-    (it_ladder_m (d := 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (it_ladder_delta_l ..)
-    ⟨Fin.cases f₀ (Fin.cases D₀ (Fin.cases H₀ (Fin.cases G₀ (Fin.cases Q₀ (Fin.cases B (fun _ => ω)))))), fun _ => ω⟩
-    ⟨Fin.cases f (Fin.cases D (Fin.cases H (Fin.cases G (Fin.cases Q (Fin.cases B (fun _ => ω)))))), fun _ => ω⟩
-    (Fin.cases hff (Fin.cases hDD (Fin.cases hHH (Fin.cases hGG (Fin.cases hQQ (Fin.cases hBB (fun _ => omega)))))))
-  have ladder₀ : It_ladder_d ω B Q₀ G₀ H₀ D₀ f₀ := (it_ladder_sat_l (ZF.modelsKP hZF) _ ..).mp
-    (tr.mpr ((it_ladder_sat_l (ZF.modelsKP hZF) _ ..).mpr ladder))
+  have ladder₀ : It_ladder_d ω B Q₀ G₀ H₀ D₀ f₀ := by
+    transferₛ from ladder via hj using [sa.transitive, su.transitive] reading it_ladder_sat_l
   obtain_dep ⟨X', R', K', mx', source⟩ := actual o c (nice.tree.root o ho)
   obtain_dep ⟨eqX, eqR⟩ := smdl_unique_l I mx'.1 mx.1
   subst X' R'
@@ -311,7 +296,7 @@ theoremₛ it_hull_return_l (hZFC : M.Models ZFC) {ω o c X R θ T Q G E L B}
     exact ⟨Y₀,S₀,my₀,sy₀.transitive⟩
   obtain_dep ⟨X₀, R₀, _, π₀, mx₀, sx, hXX, restrict, emb⟩ := ep_set_source_pull_l hZF sa su ma mu hj hcc mx source
   obtain_dep ⟨e, injection⟩ := count
-  obtainₛ e₀, er := ⟪e ↾ X₀⟫ using I
+  letₛ e₀ := ⟪e ↾ X₀⟫ using I with er
   have cx : M.CardinalLessOrEqual I X₀ ω := ⟨e₀, er.isSetFunctionFromTo injection.1
     (sa.transitive X₀ (hj.1.1.input_mem_of_pairMember hXX)),
     fun x y z hx hy => injection.2 x y z ((er.2 x z).mp hx).2 ((er.2 y z).mp hy).2⟩

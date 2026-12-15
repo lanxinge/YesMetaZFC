@@ -41,11 +41,9 @@ theoremₛ et_quotient_exists_l (hZF : M.Models ZF) {D f X}
   have eqv : Qt_equiv_d D E := by
     refine ⟨?_, ?_, ?_⟩
     · intro s hs
-      obtain_dep ⟨x, _, hx⟩ := hf.2.1 s hs
-      exact (kernel s s).mpr ⟨x, hx, hx⟩
+      balance via [hf.2.1 s hs, kernel]
     · intro s t h
-      obtain_dep ⟨x, hs, ht⟩ := (kernel s t).mp h
-      exact (kernel t s).mpr ⟨x, ht, hs⟩
+      balance via [(kernel s t).mp h, kernel]
     · intro s t r h k
       obtain_dep ⟨x, hs, ht⟩ := (kernel s t).mp h
       obtain_dep ⟨y, hy, hr⟩ := (kernel t r).mp k

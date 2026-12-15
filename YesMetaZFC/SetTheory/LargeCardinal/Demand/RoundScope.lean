@@ -495,12 +495,10 @@ theoremₛ td_image_sat_l .. (ρ : Env M d) (ω κ δ q n m U E u τ D w b z pp 
   · rintro ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',core,queryRank,pool,reply⟩
     obtain_dep ⟨rank,source,hL,hk,ht,loc,card,strong,mx,my,ultra,critical,bound,limit,hU,hE,hu⟩ := core
     exact_pack ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',rank,source,hL,hk,ht,queryRank,
-      loc,card,strong,mx,my,ultra,critical,bound,limit,hU,hE,hu,pool,reply⟩
+      by balance via []⟩
   · rintro ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',rank,source,hL,hk,ht,queryRank,
       loc,card,strong,mx,my,ultra,critical,bound,limit,hU,hE,hu,pool,reply⟩
-    exact_pack ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',
-      ⟨rank,source,hL,hk,ht,loc,card,strong,mx,my,ultra,critical,bound,limit,hU,hE,hu⟩,
-      queryRank,pool,reply⟩
+    exact_pack ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u', by balance via []⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

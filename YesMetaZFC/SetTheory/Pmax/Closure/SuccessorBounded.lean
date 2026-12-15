@@ -29,9 +29,7 @@ private theoremₛ cl_identity_family_l {c X R κ t G}
   have entry := image_entry_iff_l e ei full (KP.exists_pair kp) Z.1
   have fn (B f : L.Domain) : Fn0_d k B f ↔ Fn0_d κ B.val f.val := by
     let ρ : Env L 3 := ⟨fun i => [k,B,f].get i,fun _ => f⟩
-    exact (fn0_sat_l kp.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((delta0_image_l e ei full (fn0_delta_l (.bound 0 : Term 3) (.bound 1) (.bound 2)) ρ).trans
-        (fn0_sat_l Z.1 ..))
+    transferₛ via e
   intro g
   constructor
   · intro hg
@@ -50,9 +48,7 @@ private theoremₛ cl_identity_family_l {c X R κ t G}
     obtain_dep ⟨B,range⟩ := rd_fun_exists_l kp .range g₀ g₀ g₀
     let ρ : Env L 2 := ⟨Fin.cases g₀ (fun _ => B),fun _ => g₀⟩
     have ran : Rd_fun_d .range g g g B.val :=
-      (rd_graph_sat_l K (image_env_l e ρ) .range (.bound 0) (.bound 0) (.bound 0) (.bound 1)).mp
-        ((delta0_image_l e ei full (rd_graph_delta_l .range (.bound 0 : Term 2)
-          (.bound 0) (.bound 0) (.bound 1)) ρ).mp ((rd_graph_sat_l kp ρ .range ..).mpr range))
+      by transferₛ from range via e reading rd_graph_sat_l
     refine (family g).mpr ⟨gf,B,g₀,(fn B g₀).mpr (gf.retarget_l fun i x ix => ?_),
       (rc_graph_native_l I src.1.2.1 kp.1 ft gf g₀).mpr ?_⟩
     · obtain_dep ⟨p,c,pg⟩ := ix
@@ -129,26 +125,20 @@ theoremₛ cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F}
       ((rename.relation_l I Z hw raw.model.code dst.1 xv yw).symm.trans
         (raw.model.relation f g x y fx gy))
   have toX (f : M.Domain) (fn : Fn0_d κ κ f) := fn.mono_target_l (tr κ kX)
-  have repr f (fF : M.mem f F) : ∃ x v, Rd_entry_d f x p ∧ Rd_entry_d x v ν ∧ M.mem v ζ := by
-    obtain_dep ⟨fX,ff⟩ := (pool f).mp fF
-    have fG := (family f).mpr ⟨fX,toX f ff⟩
-    obtain_dep ⟨x,xC,fx⟩ := raw.model.map.projection.2.2 f fG
-    obtain_dep ⟨v,_,xv⟩ := bij.1.1.2.2 x xC
-    have lt : Rp_rel_d I X U R f cst := by
-      refine ⟨κ,ultra.base.top,fun i ik => ?_⟩
-      obtain_dep ⟨z,zκ,iz⟩ := ff.2.1 i ik
-      exact_pack ⟨z,tr κ kX z zκ,κ,kX,iz,constant i ik,(src.2 z κ).mpr ⟨tr κ kX z zκ,kX,zκ⟩⟩
-    exact ⟨x,v,fx,xv,(calcRel fx cr xv rζ).mpr lt⟩
   -- 比较图的两段均来自规范商投影及其原目标换码。
-  obtainₛ V, vf, tab := ⟪f ∈ F ↦ v ∈ ζ | v ∈ ζ ∧ ∃ x ∈ C, Rd_entry_d(f, x, p) ∧ Rd_entry_d(x, v, ν)⟫ using I
-  case total =>
-    intro f hf
-    obtain_dep ⟨x,v,fx,xv,hz⟩ := repr f hf
-    exact ⟨v,⟨hz,x,raw.model.map.projection.output_mem_of_pairMember fx,fx,xv⟩⟩
-  case unique =>
-    intro f _ v w ev ew
-    obtain_dep ⟨_,x,_,fx,xv⟩ := ev
-    obtain_dep ⟨_,y,_,fy,yw⟩ := ew
+  obtainₛ (point) V, vf, tab := ⟪f ∈ F ↦ v ∈ ζ | ∃ x, Rd_entry_d(f, x, p) ∧ Rd_entry_d(x, v, ν)⟫ using I
+  case value =>
+    intro f fF
+    obtain_dep ⟨fX, ff⟩ := (pool f).mp fF
+    have fG := (family f).mpr ⟨fX, toX f ff⟩
+    obtain_dep ⟨x, xC, fx⟩ := raw.model.map.projection.2.2 f fG
+    obtain_dep ⟨v, _, xv⟩ := bij.1.1.2.2 x xC
+    have lt : Rp_rel_d I X U R f cst := by
+      refine ⟨κ, ultra.base.top, fun i ik => ?_⟩
+      obtain_dep ⟨z, zκ, iz⟩ := ff.2.1 i ik
+      exact_pack ⟨z, tr κ kX z zκ, κ, kX, iz, constant i ik, (src.2 z κ).mpr ⟨tr κ kX z zκ, kX, zκ⟩⟩
+    refine ⟨v, (calcRel fx cr xv rζ).mpr lt, ⟨x, fx, xv⟩, ?_⟩
+    rintro w ⟨y, fy, yw⟩
     exact bij.1.1.1.2 x v w xv ((raw.model.map.projection.1.2 f x y fx fy).symm ▸ yw)
   refine ⟨oz,V,fn0_of_function_l K vf,?_,?_⟩
   · intro v vz
@@ -169,10 +159,10 @@ theoremₛ cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F}
         (constant i (ultra.base.bounds B bU i ib))
       exact ⟨s,sX,is,agree i s is (uk ▸ ((src.2 s u).mp su).2.2)⟩
     have e := (rp_kernel_l I Z.1 ultra.base raw.model.map gx fy).mpr same
-    exact ⟨f,fF,(tab f v).mpr ⟨fF,vz,x,xC,e.symm ▸ fy,xv⟩⟩
+    exact ⟨f,fF,(tab f v).mpr ⟨fF, x, e.symm ▸ fy, xv⟩⟩
   · intro f g v w fv gw
-    obtain_dep ⟨fF,_,x,_,fx,xv⟩ := (tab f v).mp fv
-    obtain_dep ⟨gF,_,y,_,gy,yw⟩ := (tab g w).mp gw
+    obtain_dep ⟨fF, x, fx, xv⟩ := (tab f v).mp fv
+    obtain_dep ⟨gF, y, gy, yw⟩ := (tab g w).mp gw
     exact (calcRel fx gy xv yw).trans (point (toX f ((pool f).mp fF).2) (toX g ((pool g).mp gF).2))
 
 /-- 实际源泛型扩张坍塌同一比较关系。精确序数像是原后继的 j(κ)，由不增序数回到原行。 -/
@@ -254,8 +244,7 @@ theoremₛ cl_successor_ordinal_extension_l ..
       induction v using wf.induction with
       | h v ih =>
         by_cases h : ∃ w, M.mem w v ∧ good w
-        · obtain_dep ⟨w,wv,hw⟩ := h
-          balance [ih]
+        · balance [ih] via [h]
         · exact ⟨v,hv,fun w wv hw => h ⟨w,wv,hw⟩⟩
     obtain_dep ⟨v,hv⟩ := candidate
     obtain_dep ⟨v,⟨f,hf,fv⟩,min⟩ := least v hv

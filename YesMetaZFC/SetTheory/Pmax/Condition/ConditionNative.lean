@@ -34,8 +34,7 @@ private theoremₛ co_condition_algebra_l {D c R} (src : Smem_d I c D R)
     have mem (x y : E.Domain) := smem_member_l I src.1 src.2 x y
     have entry (x y f : E.Domain) : Rd_entry_d x y f ↔ Rd_entry_d x.val y.val f.val := by
       let ρ : Env E 3 := ⟨fun i => [x,y,f].get i,fun _ => x⟩
-      exact (rd_entry0_sat_l kD.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-        ((smem_delta_image_l I src tr (rd_entry0_delta_l ..) ρ).trans (rd_entry0_sat_l Z.1 ..))
+      transferₛ via src
     obtain_dep ⟨ν,e,ord,bij⟩ := choice b
     obtain_dep ⟨f,fn,sub⟩ := co_ordinal_bounded_choice_l kD ord bij (R := r) (A := a) (by
       intro x xa
@@ -45,12 +44,8 @@ private theoremₛ co_condition_algebra_l {D c R} (src : Smem_d I c D R)
     let ρ : Env E 3 := ⟨fun i => [a,b,f].get i,fun _ => a⟩
     let η : Env E 2 := ⟨fun i => [f,r].get i,fun _ => a⟩
     refine ⟨f.val,f.property,?_,?_⟩
-    · exact (fn0_sat_l Z.1 (image_env_l (M := E) (N := M) Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2)).mp
-        ((smem_delta_image_l I src tr (fn0_delta_l ..) ρ).mp
-          ((fn0_sat_l kD.1 ρ (.bound 0) (.bound 1) (.bound 2)).mpr fn))
-    · exact (Formula.satisfies_subset_iff (image_env_l (M := E) (N := M) Subtype.val η) (.bound 0) (.bound 1)).mp
-        ((smem_delta_image_l I src tr (.atom ..) η).mp
-          ((Formula.satisfies_subset_iff η (.bound 0) (.bound 1)).mpr sub))
+    · transferₛ from fn via src using [Z.1]
+    · transferₛ from sub via src
 
 /-- 原根的 KP、ZFC° 与原生高度已经给出分离运算、选择和统一化。 -/
 theoremₛ co_condition_theory_l {ω D c R} (wf : WellFounded M.mem) (hw : M.IsOmega ω)
@@ -72,10 +67,7 @@ theoremₛ Co_pmax_condition_d.row_l {ω Ω z p} (P : Co_pmax_condition_d Z ω �
     ∃ B, Co_row_d Z ω P.c P.D P.R P.k.val P.J.val B := by
   let E := smdl_structure_l I (R := P.R) P.src.1.2.1
   have lim := co_hartogs_omega_limit_l P.kpD P.omega P.height
-  let ρ : Env E 1 := ⟨fun _ => P.k,fun _ => P.k⟩
-  have lim₀ : M.IsLimitOrdinal P.k.val := (KP.limit0_sat_l kp (image_env_l (M := E) (N := M) Subtype.val ρ) .newest).mp
-    ((smem_delta_image_l I P.src P.transitive (KP.limit0_delta_l _) ρ).mp
-      ((KP.limit0_sat_l P.kpD ρ .newest).mpr lim))
+  have lim₀ : M.IsLimitOrdinal P.k.val := by transferₛ from lim via P.src
   obtain_dep ⟨theory,uniform⟩ := co_condition_theory_l Z wf hw P.src P.transitive P.kpD P.omega P.height P.circle
   obtain_dep ⟨B,C,pow,_⟩ := P.circle.double_power
   have mem (a b : E.Domain) := smem_member_l I P.src.1 P.src.2 a b

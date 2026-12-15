@@ -84,9 +84,7 @@ theoremₛ smap_slice_peer_l {ω b B R x X S y Y T j k C₀}
   have hc : Φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl]
   have l := smap_source_l I hZF hω mb mx left Φ hc α β (Fin.cases iC ij)
   have r := smap_source_l I hZF hω mb my right Φ hc α γ (Fin.cases iD ik)
-  exact (sc_relative_sat_l ct nc φ closed ρ β .newest (fun i => .bound i.succ) rfl (fun _ => rfl)).symm.trans
-    (l.symm.trans (r.trans
-      (sc_relative_sat_l dt nd φ closed σ γ .newest (fun i => .bound i.succ) rfl (fun _ => rfl))))
+  transferₛ via [(sc_relative_sat_l ct nc φ closed), l, r, (sc_relative_sat_l dt nd φ closed)]
 
 /-- 原生模型中的数值参数由共同根的完整数字坐标识别，保持整个公式。 -/
 theoremₛ smap_numeric_model_peer_l
@@ -118,7 +116,7 @@ theoremₛ smap_numeric_model_peer_l
 theoremₛ smap_numeric_slice_peer_l
     {ω b B R x X S y Y T j k C₀ w₀ z₀ w₁ z₁ w₂ z₂}
     (hω mb mx my left right eb ex ey root source target C D ct dt nc nd iC iD)
-    {n} (φ closed ρ σ)
+    {n} (φ closed) (ρ : Env (rt_model_l C nc) n) (σ : Env (rt_model_l D nd) n)
     (values : ∀ i, ((ρ.bound i).val.val = w₁ ∧ (σ.bound i).val.val = w₂) ∨
       ∃ a, Rd_entry_d a (ρ.bound i).val.val z₁ ∧ Rd_entry_d a (σ.bound i).val.val z₂) :
     Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by

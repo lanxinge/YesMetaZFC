@@ -62,8 +62,7 @@ theoremₛ row_iteration_l (hZF) .. {φ} {ρ} {k ω e α}
   obtain ⟨S, hS⟩ := ZF.recursiveSequence_exists hZF I (row_op_env_l ρ ω e) (row_op_s φ k)
     (row_op_class_l hZF hω hRule) hα
   rw [ho] at hS
-  obtain_dep ⟨F, H, hg⟩ := row_recursive_good_l hZF hω he hRule hS
-  exact_pack ⟨F, H, hg.2.2.1, hg.2.2.2, S, hg.2.1, hS⟩
+  balance via [row_recursive_good_l hZF hω he hRule hS]
 
 /-- 相同原公式规则、参数与内部长度决定字面相同的两张阶段序列。 -/
 theoremₛ row_iteration_unique_l (hZF) .. {φ} {ρ} {k ω e α F H F' H'}
@@ -116,7 +115,7 @@ theoremₛ row_iteration_limit_l (hZF) .. {φ} {ρ} {k ω b δ F G γ D V}
   rcases ha with ⟨⟨α, hα⟩, _⟩ | hl
   · have hu : M.IsUnionOf γ γ := fun x => ⟨hγ.2.2 x, fun ⟨y, hy, hxy⟩ => hγ.1.transitive y hy x hxy⟩
     exact (successor_not_union_l (hγ.1.mem hα.predecessor_mem) hα hu).elim
-  · exact_pack ⟨F', G', hF, hG, hp, hl⟩
+  · balance via []
 
 /-- 指定支撑模式、地模型添加量和内部长度，自动构造完整 Cohen 迭代。 -/
 theoremₛ cohen_iteration_l (hZF k) (κ : M.Domain) .. (hα) :

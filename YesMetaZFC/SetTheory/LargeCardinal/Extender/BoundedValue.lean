@@ -34,8 +34,7 @@ theoremₛ Eb_pool_d.realize_l
   have evaluation u x : Rd_entry_d u x t ↔ M.mem u D ∧ ∃ a f, KPair_d M u a f ∧ Ep_value_d q g a f x := by
     refine (ts u x).trans ⟨?_, ?_⟩
     · rintro ⟨hu, E, huE, hEx⟩
-      obtain_dep ⟨_, a, f, pair, value⟩ := (values u E).mp huE
-      exact_pack ⟨hu, a, f, pair, E, value, hEx⟩
+      balance via [(values u E).mp huE]
     · rintro ⟨hu, a, f, pair, E, value, hEx⟩
       exact ⟨hu, E, (values u E).mpr ⟨hu, a, f, pair, value⟩, hEx⟩
   have into u x (hux : Rd_entry_d u x t) : M.mem x Γ := by
@@ -89,8 +88,7 @@ theoremₛ eb_owned_value_l
     intro p
     refine ⟨fun hp => ?_, ?_⟩
     · obtain_dep ⟨x, y, pair⟩ := shape p hp
-      obtain_dep ⟨hx, hy, hxy⟩ := (read x y).mp ⟨p, pair, hp⟩
-      exact_pack ⟨x, y, hx, hy, hxy, pair⟩
+      exact ⟨x, y, by balance via [(read x y).mp ⟨p, pair, hp⟩]⟩
     · rintro ⟨x, y, hx, hy, hxy, pair⟩
       obtain_dep ⟨q, qp, hq⟩ := (read x y).mpr ⟨hx, hy, hxy⟩
       exact kpair_unique_l M hZF.1 qp pair ▸ hq

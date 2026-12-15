@@ -77,8 +77,7 @@ private theoremₛ ct_real_copy_l (z) {e : M.Domain → E.Domain}
   obtainₛ D, prod := ⟪ω × ω⟫ using I
   have prodE := image_product_l (hEN := z.1) (hPN := KP.exists_pair (ZF.modelsKP z)) e ei ef prod
   have xD : E.MemberSubset x (e D) := fun p hp => by
-    obtain_dep ⟨a,ha,b,hb,ab⟩ := fx.1 p hp
-    exact (prodE p).mpr ⟨a,ha,b,hb,ab⟩
+    balance via [fx.1 p hp, prodE]
   obtain_dep ⟨l,v,_,base,fv,read⟩ := named
   obtain_dep ⟨p,hp⟩ := gS.inhabited
   obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l OS Z gS hp
@@ -86,8 +85,7 @@ private theoremₛ ct_real_copy_l (z) {e : M.Domain → E.Domain}
   subst k
   have prodS := image_product_l (hEN := zS.1) (hPN := KP.exists_pair (ZF.modelsKP zS)) l ki kf prod
   have vD : S.MemberSubset v (l D) := fun p hp => by
-    obtain_dep ⟨a,ha,b,hb,ab⟩ := fv.1 p hp
-    exact (prodS p).mpr ⟨a,ha,b,hb,ab⟩
+    balance via [fv.1 p hp, prodS]
   have match₀ p : E.mem (e p) x ↔ S.mem (l p) v := by
     classical
     by_cases hp : M.mem p D
@@ -401,7 +399,6 @@ theoremₛ cc_capture_generic_l (z) ..
   obtain_dep ⟨n,C,R₀,b,_,H',_,stage,_,pair,_,_⟩ := (poset.conditions q).mp qS
   obtain ⟨_,rfl⟩ := kpair_injective_l E pair' pair
   obtain_dep ⟨hn,read⟩ := table qS pair stage
-  obtain ⟨σ,named⟩ := read.mpr found
-  exact_pack ⟨q,H,n,C,R₀,b,σ,gq,pair,hn,stage,named⟩
+  balance via [read.mpr found]
 
 end YesMetaZFC.SetTheory.Stationary

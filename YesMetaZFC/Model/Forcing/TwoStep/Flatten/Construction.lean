@@ -80,8 +80,7 @@ theoremₛ flat_mem_l (hE : Extensional M) (hI : Mem_ind_d M) {B R z C x t}
   obtain_dep ⟨H, hH, ht⟩ := h
   constructor
   · intro hv
-    obtain_dep ⟨a, c, p, s, u, ha, hc, hcp, hf, hau, hv⟩ := ((hH.2 x t ht).2 v).mp hv
-    exact_pack ⟨a, c, p, s, u, ha, hc, hcp, hf, ⟨H, hH, hau⟩, hv⟩
+    balance via [((hH.2 x t ht).2 v).mp hv]
   · rintro ⟨a, c, p, s, u, ha, hc, hcp, hf, hu, hv⟩
     obtain_dep ⟨w, haw⟩ := (hH.2 x t ht).1 a ha
     have he := flat_unique_l M hE hI B R z C a u w hu ⟨H, hH, haw⟩
@@ -153,7 +152,7 @@ theoremₛ flat_entry_l (hE : Extensional M) (hI : Mem_ind_d M) (hP : ∀ a b, �
   · rintro ⟨v, hv, hvt⟩
     obtain_dep ⟨a, c', p, s, u', ha, hc, hcp, hf, hau, hv'⟩ := (flat_mem_l M hE hI h v).mp hvt
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
-    exact_pack ⟨a, p, s, ha, hc, hcp, hf, hau⟩
+    balance via []
   · rintro ⟨a, p, s, ha, hc, hcp, hf, hau⟩
     obtain_dep ⟨v, hv⟩ := (kpair_interpretation_l M hE hP).total u c
     exact ⟨v, hv, (flat_mem_l M hE hI h v).mpr ⟨a, c, p, s, u, ha, hc, hcp, hf, hau, hv⟩⟩
@@ -191,11 +190,7 @@ private theoremₛ flat_collect_l (hZF B R z C x)
     ∃ D, (∀ H, M.mem H D → Flat_graph_d M B R z C H) ∧
       ∀ a, Entry_path_d M 3 x a → ∃ H t, M.mem H D ∧ Entry_d M a t H := by
   obtain_dep ⟨A, hA⟩ := entry_path_set_l M hZF 3 x
-  obtainₛ D₀, hd := ⟪∀ a ∈ A, ∃ H ∈ D₀, Flat_graph_d(B, R, z, C, H) ∧ ∃ t, Entry_d(a, t, H)⟫
-  case total =>
-    intro a ha
-    obtain_dep ⟨t, H, hH, ht⟩ := h a ((hA a).mp ha)
-    exact ⟨H, ⟨hH, t, ht⟩⟩
+  obtainₛ (via [hA, h]) D₀, hd := ⟪∀ a ∈ A, ∃ H ∈ D₀, Flat_graph_d(B, R, z, C, H) ∧ ∃ t, Entry_d(a, t, H)⟫
   obtainₛ D, hD := ⟪H ∈ D₀ | Flat_graph_d(B, R, z, C, H)⟫
   refine ⟨D, fun H hH => ((hD H).mp hH).2, fun a ha => ?_⟩
   obtain_dep ⟨H, hH, hφH⟩ := hd a ((hA a).mpr ha)

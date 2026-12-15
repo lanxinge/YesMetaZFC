@@ -308,14 +308,12 @@ structure Ep_source_d (I : kpair_convention_l.Interpretation M) (ω κ K X R : M
 
 theoremₛ Ep_source_d.algebra_l (hKP : M.Models KP) {I : kpair_convention_l.Interpretation M}
     {ω κ K X R : M.Domain} (h : Ep_source_d I ω κ K X R) : Sc_algebra_d X := by
-  obtain_dep ⟨c, model⟩ := h.code
-  balance [h.theory.algebra_l, h.transitive]
+  balance [h.theory.algebra_l, h.transitive] via [h.code]
 
 /-- 字面大小界仅在实际传递隶属实例中读取。 -/
 theoremₛ Ep_source_d.cardinal_small_l (hKP) {I}
     {ω κ K X R} (h) : Sc_small_d X κ := by
-  obtain_dep ⟨c, model⟩ := h.code
-  balance [Iff.mp, rf_small_mem_l, h.transitive, h.cardinal_mem, h.cardinal_small]
+  balance [Iff.mp, rf_small_mem_l, h.transitive, h.cardinal_mem, h.cardinal_small] via [h.code]
 
 /-- 指定有限空间通过实际隶属实例读取；完整性来自有限图闭包。 -/
 theoremₛ Ep_source_d.finite_l (hKP) {I}
@@ -405,7 +403,7 @@ theoremₛ Ep_source_d.family_l (hZF) {ω κ K X R m n q D E F G}
   obtain_dep ⟨c, hM⟩ := h.code
   obtain_dep ⟨P, hp, hs⟩ := rs_pullback_family_l hZF h.omega h.transitive hM h.theory
     (h.space_mem_l hZF hn hE) (h.space_mem_l hZF hm hD) htX ht hF hG
-  exact_pack ⟨t, P, htX, ht, spec, hp, hs⟩
+  balance via []
 
 theoremₛ Ep_source_d.model_l (hZF) {ω κ K X R n D U}
     (h hn hD) (hU : FilterZF.Base_d (ℳ := M) D U) (S : M.Domain) : ∃ G c p C T,
@@ -435,7 +433,7 @@ theoremₛ ep_source_of_h_l (hZFC : M.Models ZFC) {ω κ K χ X}
     ((rf_small_mem_l I (ZF.modelsKP hZF) ht ⟨hc, hr⟩ hκX).mpr (sc_h_small_l hZFC hω hχ hωχ hX hκX))
     finite theory (sc_h_collection_l hZFC hω hχ hωχ hX R ⟨hc, hr⟩)
     (sc_h_sequences_l hZFC hω hχ hωχ hX ⟨hc, hr⟩) (sc_h_collapse_l hZFC hω hχ hωχ hX ⟨hc, hr⟩)
-  exact_pack ⟨R, core, hω, hωκ, ht, hωX, hκX, c, hc, hr⟩
+  balance via []
 
 /-- 传递初等后继在任意源内小参数 κ′ 上重新成为源；无需 κ′ 在旧嵌入的像中。 -/
 theoremₛ Ep_source_d.successor_l (hZF) {ω κ K X R c d N W j κ'}
@@ -616,7 +614,7 @@ theoremₛ ep_regular_source_l (hZFC : M.Models ZFC) {ω δ V κ K}
     (sc_ordinal_small_l hZF hω ht ⟨hc, code⟩ theory hκV (hr.isCardinal.1.mem hκ)) finite theory
     (sc_v_collection_l hZFC hr hV ω R ⟨hc, code⟩) (sc_v_sequences_l hZF hω hr.isLimitOrdinal hωδ hV ⟨hc, code⟩)
     (sc_v_collapse_l hZF hr.isCardinal hr.isLimitOrdinal hV ⟨hc, code⟩)
-  exact_pack ⟨R, core, hω, hωκ, ht, hωV, hκV, c, hc, code⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -688,8 +686,7 @@ theoremₛ eb_trace_l {ω κ K L X R F J m D E a f}
     intro p
     refine ⟨fun hp => ?_, ?_⟩
     · obtain_dep ⟨x, y, pair⟩ := shape p hp
-      obtain_dep ⟨hx, hy, hxy⟩ := (relation x y).mp ⟨p, pair, hp⟩
-      exact_pack ⟨x, y, hx, hy, hxy, pair⟩
+      exact ⟨x, y, by balance via [(relation x y).mp ⟨p, pair, hp⟩]⟩
     · rintro ⟨x, y, hx, hy, hxy, pair⟩
       obtain_dep ⟨q, qp, hq⟩ := (relation x y).mpr ⟨hx, hy, hxy⟩
       exact kpair_unique_l M hZF.1 qp pair ▸ hq

@@ -44,8 +44,7 @@ theoremₛ ps_succ_l (hZF) {ω A B J n m K} (hω)
       ∃ L, Pp_d I ω A B J n L ∧ Pr_d I B J L K := by
   constructor
   · rintro ⟨c, C, hc, hC, hv⟩
-    obtain_dep ⟨D, hD, L, hl, hk⟩ := (pval_succ_l I hZF hω hn hm).mp hv
-    exact ⟨L, ⟨D, ⟨c, C, hc, hC, hD⟩, hl⟩, hk⟩
+    balance via [(pval_succ_l I hZF hω hn hm).mp hv]
   · rintro ⟨L, ⟨D, ⟨c, C, hc, hC, hv⟩, hl⟩, hk⟩
     exact ⟨c, C, hc, hC, (pval_succ_l I hZF hω hn hm).mpr ⟨D, hv, L, hl, hk⟩⟩
 
@@ -132,8 +131,7 @@ theoremₛ plevel_exists_l (hZF : M.Models ZF) (ω A B J n : M.Domain) : ∃ p, 
     (hS' K).trans ⟨And.right, fun h => ⟨(hP K).mpr (ps_subset_l I h), h⟩⟩
   have hQ K : M.mem K Q ↔ Pp_d I ω A B J n K :=
     (hQ' K).trans ⟨And.right, fun h => ⟨(hP K).mpr (h.elim fun _ h => fun x hx => ((h.2 x).mp hx).1), h⟩⟩
-  obtain_dep ⟨p, hp⟩ := I.total S Q
-  exact_pack ⟨p, S, Q, hp, hS, hQ⟩
+  balance via [I.total S Q]
 
 theoremₛ plevel_delta_l (hKP : M.Models KP) .. (h) :
     ∃ D, ∀ K, M.mem K D ↔ Pd_d I ω A B J n K := by
@@ -232,8 +230,7 @@ set_predicate Ppack_d / ppack_m (p n t c) in M using I :=
 
 theoremₛ ppack_exists_l (n t c : M.Domain) : ∃ p, Ppack_d I p n t c := by
   obtain_dep ⟨q, hq⟩ := I.total t c
-  obtain_dep ⟨p, hp⟩ := I.total n q
-  exact ⟨p, q, hp, hq⟩
+  balance via [I.total n q]
 theoremₛ ppack_unique_l {p n t c n' t' c'} (h : Ppack_d I p n t c) (k : Ppack_d I p n' t' c') :
     n = n' ∧ t = t' ∧ c = c' := by
   obtain_dep ⟨q, hp, hq⟩ := h
@@ -344,8 +341,7 @@ set_predicate Pc_d / pc_m (ω A n t p) in M using I :=
     n, t, x1) ∧ Bcode_d(ω, A, A, x1))⟫
 
 theoremₛ pc_code_l {ω A n t p} (h : Pc_d I ω A n t p) : Pcode_d I ω A p := by
-  obtain_dep ⟨hn, ht, c, hp, hc⟩ := h
-  exact_pack ⟨n, t, c, hp, hn, ht, hc⟩
+  balance via [h]
 
 theoremₛ pden_subset_l {ω A B J p K} (h : Pden_d I ω A B J p K) : M.MemberSubset K B := by
   obtain_dep ⟨n, _, _, _, D, _, _, hv, ht⟩ := h
@@ -414,8 +410,7 @@ theoremₛ pedit_exists_l (hKP : M.Models KP) {ω A p} (hω : M.IsOmega ω)
   have level : ∃ m, M.mem m ω ∧ (if b then M.SuccessorOf m n else m = n) := by
     cases b
     · exact ⟨n, hn, rfl⟩
-    · obtain_dep ⟨m, hm, hmω⟩ := hω.1.2 n hn
-      exact ⟨m, hmω, hm⟩
+    · balance via [hω.1.2 n hn]
   obtain_dep ⟨m, hmω, hm⟩ := level
   obtain_dep ⟨q, hq⟩ := ppack_exists_l I m u c
   exact_pack ⟨q, ⟨n, m, t, u, c, hp, hq, hm, hu⟩,
@@ -560,9 +555,8 @@ set_predicate Lgraph_d / lgraph_m (B J X L) in M using I :=
 theoremₛ lgraph_exists_l (hZF : M.Models ZF) {ω B J} (hB : Baire_d I ω B) (hJ : Npair_d I ω J) :
     ∃ X L, Lgraph_d I B J X L := by
   obtainₛ X, hX := ⟪B ⟶ B⟫ using I
-  obtainₛ L, hL, hl := ⟪f ∈ X ↦ g ∈ X | Lift_d(B, J, f, g)⟫ using I
+  obtainₛ (via [lift_unique_l I hZF.1]) L, hL, hl := ⟪f ∈ X ↦ g ∈ X | Lift_d(B, J, f, g)⟫ using I
   case total => exact fun f hf => lift_exists_l I hZF hB hJ ((hX f).mp hf)
-  case unique => exact fun _ _ _ _ h k => lift_unique_l I hZF.1 h k
   case bound => exact fun _ g _ h => (hX g).mpr h.1
   exact ⟨X, L, hX, hL, hl⟩
 
@@ -600,8 +594,7 @@ theoremₛ pval_pull_l (hZF) .. (hB hA hJ hL) :
     have hl := ((hL.2.2 f f').mp hf').2
     have hg' := (iv_shift_l I hZF hB.1 hL.2.1 hn hm hf').mp hg
     obtain_dep ⟨K', hk, hK⟩ := (pval_succ_l I hZF hB.1 hn hm).mp hK
-    obtain_dep ⟨V', hv, hV⟩ := (pval_succ_l I hZF hB.1 hn hm).mp hV
-    balance [lift_step_l I hZF, ih, lift_cont_l, hf.1]
+    balance [lift_step_l I hZF, ih, lift_cont_l, hf.1] via [(pval_succ_l I hZF hB.1 hn hm).mp hV]
 
 set_predicate Ppull_d / ppull_m (ω A E X L f n c e) in M using I :=
   ⟪∃ g, Iv_d(ω, X, L, f, n, g) ∧ Bpull_d(ω, A, E, g, c, e)⟫
@@ -800,8 +793,7 @@ theoremₛ array_base_l (hZF : M.Models ZF) {ω A B J H z} (hB : Baire_d I ω B)
     intro i hi
     obtain_dep ⟨c, hc⟩ := (hD i).mp hi
     obtain_dep ⟨f, hf, _⟩ := rmap_exists_l I hZF hB hA hJ (hH.2 i c hc).1
-    obtain_dep ⟨d, hd, _⟩ := bpull_exists_l I hZF (f := f) hB.1 hA he (hH.2 i c hc).2
-    exact ⟨d, ⟨c, f, hc, hf, hd⟩⟩
+    balance via [bpull_exists_l I hZF (f := f) hB.1 hA he (hH.2 i c hc).2]
   case unique =>
     intro i _ d e hd he'
     obtain_dep ⟨c, f, hc, hf, hd⟩ := hd
@@ -829,8 +821,7 @@ theoremₛ array_base_l (hZF : M.Models ZF) {ω A B J H z} (hB : Baire_d I ω B)
   · obtain_dep ⟨c, hc, cv⟩ := bcode_countable_inter_l I hZF hB.1 hA fam
     refine ⟨c, hc, fun w hw => (cv w).trans ⟨?_, ?_⟩⟩
     · intro hall i d x hid hr
-      obtain_dep ⟨e, _, he'⟩ := hg.2.2 i ((hD i).mpr ⟨d, hid⟩)
-      balance [Iff.mp, value, hall]
+      balance [Iff.mp, value, hall] via [hg.2.2 i ((hD i).mpr ⟨d, hid⟩)]
     · intro hall i d hid
       obtain_dep ⟨c, f, hic, hf, _⟩ := data i d hid
       obtain_dep ⟨x, _, hfx⟩ := hf.1.2.2 w hw

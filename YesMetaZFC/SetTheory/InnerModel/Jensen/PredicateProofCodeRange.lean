@@ -61,8 +61,7 @@ theoremₛ ra_pc_param_range_l (Z : M.Models ZF) {ω a b X A Y B j y P}
       ∃ p, M.PairMember I p x j := by
     obtain_dep ⟨u, ua⟩ := ha
     obtain_dep ⟨v, vb⟩ := hb
-    obtain_dep ⟨w, wc⟩ := hc
-    balance [ra_pc_rud_range_l]
+    balance [ra_pc_rud_range_l] via [hc]
   let ρ : Env M 2 := ⟨fun i => [j, F].get i, fun _ => Y⟩
   let φ : UnarySchema 2 := { code := closedₛ ra_pc_preimage_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
   have sat i : φ.denote ρ i ↔ Ra_pc_preimage_d I F j i := by
@@ -78,8 +77,7 @@ theoremₛ ra_pc_param_range_l (Z : M.Models ZF) {ω a b X A Y B j y P}
     rcases current.2.2.2.2 with ⟨b, bT, _, _, l, _⟩ | ⟨a, _, _, _, ⟨p, _, nt, pq⟩, rec, _⟩ | ⟨_, _, h⟩
     · obtain_dep ⟨p, hp, row⟩ := row
       have bp := (leaves b).mpr ⟨bT, p, hp, i, current.1, q, current.2.1, z, current.2.2.1, row, l⟩
-      obtain_dep ⟨e, _, ne, eq⟩ := l
-      balance [rud, tag, cover, rd_opair_value_l, k.1]
+      balance [rud, tag, cover, rd_opair_value_l, k.1] via [l]
     · balance [rud, tag, child, rd_opair_value_l, k.1]
     · obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, ⟨p, _, r, _, nt, ar, qr⟩, pa, pb, pd, _⟩ := h
       balance [rud, tag, rd_opair_value_l, k.1, child, rd_triple_value_l]) n
@@ -115,8 +113,7 @@ theoremₛ spred_s1_finite_range_l (Z) {ω c X A R d Y B S j P} (hw : M.IsOmega 
       ∃ p, M.PairMember I p x j := by
     obtain_dep ⟨u, ua⟩ := ha
     obtain_dep ⟨v, vb⟩ := hb
-    obtain_dep ⟨w, wc⟩ := hc
-    balance [ra_pc_rud_range_l]
+    balance [ra_pc_rud_range_l] via [hc]
   refine (sat P).mp (ZF.finite_ind_l I Z hw φ ρ ?_ ?_ P fin) cover
   · intro e he
     apply (sat e).mpr

@@ -19,9 +19,7 @@ theoremₛ rk_image_l (hZF : M.Models ZF) {T} (hT : M.TransitiveSet T) :
       ∀ x β, M.PairMember I x β F ↔ M.mem x T ∧ Rk_d I x β := by
   classical
   obtain ⟨γ, hγ⟩ := rk_exists_l I hZF T
-  obtainₛ F, hF, hf := ⟪x ∈ T ↦ β ∈ γ | Rk_d(x, β)⟫ using I
-  case total => exact fun x _ => rk_exists_l I hZF x
-  case unique => exact fun x _ α β ha hb => rk_unique_l I hZF.1 ha hb
+  obtainₛ (via [rk_exists_l I hZF, rk_unique_l I hZF.1]) F, hF, hf := ⟪x ∈ T ↦ β ∈ γ | Rk_d(x, β)⟫ using I
   case bound => exact fun x β hx hβ => rk_member_l I hZF hβ hγ hx
   obtainₛ A, hA := ⟪ranₛ(F)⟫
   have hAγ : M.MemberSubset A γ := fun α ha => (hA α).mp ha |>.elim fun x hx => hF.output_mem_of_pairMember hx

@@ -196,7 +196,6 @@ theoremₛ Dj_history_d.index_limit_l (Z) ..
     have ya := ((access.atoms t y b' x b yx ab).1).mpr hx
     have yy := h.fixed_l Z tj tb ya
     exact ⟨t.index, b', ht, tb, ((access.inject t).1.1.2 y x y yx yy).symm ▸ ya⟩
-  · rintro ⟨i, a, hi, ia, hx⟩
-    balance [st.ordinal.transitive, h.index_lt_l]
+  · balance [st.ordinal.transitive, h.index_lt_l] via []
 
 end YesMetaZFC.SetTheory.InnerModel

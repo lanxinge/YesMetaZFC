@@ -59,7 +59,7 @@ theoremₛ fseq_snoc_total_l (hZF : M.Models ZF) {κ X W Q J L A m n F}
   obtain_dep ⟨b, hb, hxb⟩ := hQ.2.2 x hx
   obtain ⟨p, hp⟩ := I.total a b
   obtain_dep ⟨z, hz, hpz⟩ := hJ.2.2 p ((hW p).mpr ⟨a, ha, b, hb, hp⟩)
-  exact_pack ⟨z, hz, P, x, hP, hFx, a, b, p, hPa, hxb, hp, hpz⟩
+  balance via []
 
 /-- 同一内部递归表在每个内部自然数层都给出实际单射 X^n → κ。 -/
 theoremₛ fseq_numbering_l (hZF) {ω κ X S W Q J H}

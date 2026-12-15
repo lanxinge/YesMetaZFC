@@ -81,10 +81,7 @@ theoremₛ il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
       exact Classical.byContradiction (fun h => none ⟨x,hx,fun y hy edge => h ⟨y,hy,edge⟩⟩)
     obtain_dep ⟨Y,sub,⟨a,ha⟩,down⟩ := badSet
     obtain_dep ⟨ν,L,on,fn,onto⟩ := enum C
-    let η : Env M 3 := ⟨fun i => [ν,C,L].get i,fun _ => ν⟩
-    have fnE : Fn0_d (e ν) (e C) (e L) := (fn0_sat_l ext (image_env_l e η) ..).mp
-      ((delta0_image_l e ei full (fn0_delta_l (.bound (0 : Fin 3)) (.bound 1) (.bound 2)) η).mp
-        ((fn0_sat_l kp.1 η ..).mpr (fn0_of_function_l kp fn)))
+    have fnE : Fn0_d (e ν) (e C) (e L) := by transferₛ from (fn0_of_function_l kp fn) via e
     have entry i j R := image_entry_iff_l e ei full (KP.exists_pair kp) ext i j R
     have ontoE x (hx : E.mem x (e C)) : ∃ i, E.mem i (e ν) ∧ Rd_entry_d i x (e L) := by
       obtain ⟨y,hy,rfl⟩ := (full C x).mp hx
@@ -158,19 +155,13 @@ theoremₛ il_aux_descent_absolute_l {F : Structure.{v}} (extF : Extensional F)
   have ext := ext_extensional_l Q U
   have entry (i x f : E.Domain) : Rd_entry_d i x f ↔ Rd_entry_d (k i) (k x) (k f) := by
     let ρ : Env E 3 := ⟨fun j => [i,x,f].get j,fun _ => f⟩
-    let φ := rd_entry0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
-    exact (rd_entry0_sat_l ext ρ ..).symm.trans
-      ((delta0_image_l k ki kf (rd_entry0_delta_l ..) ρ (φ := φ)).trans (rd_entry0_sat_l extF (image_env_l k ρ) ..))
+    transferₛ via k
   have succ (i j : E.Domain) : E.SuccessorOf j i ↔ F.SuccessorOf (k j) (k i) := by
     let ρ : Env E 2 := ⟨Fin.cases j (fun _ => i),fun _ => i⟩
-    exact (KP.succ0_sat_l ext ρ (.bound 0) (.bound 1)).symm.trans
-      ((delta0_image_l k ki kf (KP.succ0_delta_l ..) ρ).trans (KP.succ0_sat_l extF (image_env_l k ρ) (.bound 0) (.bound 1)))
+    transferₛ via k
   constructor
   · rintro ⟨f,fn,down⟩
-    let ρ : Env E 3 := ⟨fun i => [e ω,e C,f].get i,fun _ => f⟩
-    have ff : Fn0_d (k (e ω)) (k (e C)) (k f) := (fn0_sat_l extF (image_env_l k ρ) ..).mp
-      ((delta0_image_l k ki kf (fn0_delta_l (.bound (0 : Fin 3)) (.bound 1) (.bound 2)) ρ).mp
-        ((fn0_sat_l ext ρ ..).mpr fn))
+    have ff : Fn0_d (k (e ω)) (k (e C)) (k f) := by transferₛ from fn via k
     refine ⟨k f,ff,fun i j x y s ix jy => ?_⟩
     obtain ⟨i,_,rfl⟩ := (kf (e ω) i).mp (ff.bound_l ix).1
     obtain ⟨j,_,rfl⟩ := (kf (e ω) j).mp (ff.bound_l jy).1

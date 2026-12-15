@@ -76,8 +76,7 @@ theoremₛ cl_real_collapse_l {ω x B S κ δ} (hw : M.IsOmega ω) (acc : Acc M.
       obtain_dep ⟨b,_,ab⟩ := iso.function.2.1 a (quo.values.bound_l ax).1
       exact ⟨b,(chart b x).mpr ⟨a,ab,ax⟩⟩
     · rintro ⟨b,bx⟩
-      obtain_dep ⟨a,_,ax⟩ := (chart b x).mp bx
-      exact ⟨a,ax⟩
+      balance via [chart]
   obtain_dep ⟨ad,ordGraph⟩ := er_height_from_order_l Z kf km ordK oa reg.isCardinal.1 cut oRange gb gm
   have lift a (ha : M.mem a K) : ∃ b, M.mem b H ∧ Rd_entry_d a b k := by
     obtain_dep ⟨i,_,ia⟩ := jb.2 a ha

@@ -144,8 +144,7 @@ theoremₛ cs_stage_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : En
 theoremₛ cs_stage_total_l (hM : M.Models KPi) .. (p ρ a) :
     ∃ y, Cs_stage_d p ρ a y := by
   obtain_dep ⟨A, ha⟩ := jh_value_exists_l hM a
-  obtain_dep ⟨y, hy⟩ := cp_eval_total_l (KPi.models_iff_l.mp hM).1 p (ρ.push A)
-  exact ⟨y, A, ha, hy⟩
+  balance via [cp_eval_total_l (KPi.models_iff_l.mp hM).1 p (ρ.push A)]
 
 theoremₛ cs_stage_unique_l (hM) {n} {p : Cp_code (n + 1)} {ρ : Env M n} {a y z : M.Domain}
     (hy : Cs_stage_d p ρ a y) (hz : Cs_stage_d p ρ a z) : y = z := by

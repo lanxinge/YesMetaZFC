@@ -111,8 +111,7 @@ theoremₛ dj_family_join_l (hw : M.IsOmega ω) (od : M.IsOrdinal δ)
   have ts := Relative.la_closed_l S K₀ .triple ks bs ps (rd_triple_value_l z.1 code)
   refine ⟨κ, F, b, Y, W, t, dk, st, ob, ly, cut, it, code, ⟨S, tc, ts⟩, fun s sa => ?_⟩
   obtain_dep ⟨a, ma, ab⟩ := total s sa
-  obtain ⟨_, yt, wt⟩ := Dj_mouse_construct_d.coordinates_l z code
-  balance [ma.recover_l z]
+  balance [ma.recover_l z] via [Dj_mouse_construct_d.coordinates_l z code]
 
 end
 end YesMetaZFC.SetTheory.InnerModel

@@ -31,8 +31,7 @@ theoremₛ rc_bits_exists_l {ω D R} (hw : M.IsOmega ω) (sub : M.MemberSubset D
   have bits : Rc_bits_d I ω D R b := by
     refine ⟨bin,fun k => (rows k).trans (and_congr_right fun _ => ⟨?_,?_⟩)⟩
     · rintro ⟨i,_,j,_,pair,ij⟩
-      obtain_dep ⟨id,jd,h⟩ := (edges i j).mp ij
-      exact_pack ⟨i,id,j,jd,pair,h⟩
+      balance via [(edges i j).mp ij]
     · rintro ⟨i,id,j,jd,pair,h⟩
       exact_pack ⟨i,sub i id,j,sub j jd,pair,(edges i j).mpr ⟨id,jd,h⟩⟩
   refine_pack ⟨b,bits,U,un,read,fun i => ⟨?_,?_⟩,rel.1,fun i j => ⟨?_,?_⟩⟩

@@ -17,15 +17,13 @@ theoremₛ h_small_closed_l (hZFC : M.Models ZFC) {ω χ H A μ} (hω : M.IsOmeg
     (hA : M.MemberSubset A H) (hμ : M.mem μ χ) (ha : M.CardinalLessOrEqual I A μ) : M.mem A H := by
   have hZF := models_zf_l hZFC
   have total x : ∃ T, Tc_d (M := M) x T := (ZF.tc_exists_l I hZF x).elim fun T hT => ⟨T, hT⟩
-  obtainₛ C, hC, F, hF, hf := ⟪x ∈ A ↦ T | tc_sat_l(x, T)⟫ using I
-  case unique => exact fun x _ S T hS hT => tc_unique_l hZF.1 hS hT
+  obtainₛ (via [tc_unique_l hZF.1]) C, hC, F, hF, hf := ⟪x ∈ A ↦ T | tc_sat_l(x, T)⟫ using I
   have hCμ := ZF.ordinal_image_bound_l I hZF (hχ.isCardinal.1.mem hμ) ha hF (fun T hT => by
     obtain_dep ⟨x, hx, ht⟩ := (hC T).mp hT
     exact ⟨x, hx, (hf x T).mpr ⟨hx, ht⟩⟩)
   obtainₛ U, hU := ⟪⋃C⟫
   have hCt T (hT : M.mem T C) : M.TransitiveSet T := by
-    obtain_dep ⟨x, _, hx⟩ := (hC T).mp hT
-    exact hx.1
+    balance via [(hC T).mp hT]
   have hUt : M.TransitiveSet U := by
     intro x hx y hy
     obtain_dep ⟨T, hTC, hxT⟩ := (hU x).mp hx

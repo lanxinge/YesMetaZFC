@@ -57,8 +57,7 @@ theoremₛ generic_coordinate_l {B R z i X Y b} (O : Cond_order_d M B R z)
       obtain_dep ⟨p,hp,ps⟩ := (members s).mp hs
       obtain ⟨q,hq,rfl⟩ := (accepted p).mp hp
       obtain ⟨t,it,rfl⟩ := (row q hq s).mp ps
-      obtain_dep ⟨a,ha,eq⟩ := (full t x).mp hxs
-      exact_pack ⟨q,hq,t,a,it,ha,eq⟩
+      balance via [(full t x).mp hxs]
     · rintro ⟨p,hp,s,a,is,ha,rfl⟩
       exact (union (e a)).mpr ⟨e s,(members (e s)).mpr ⟨e p,
         (accepted (e p)).mpr ⟨p,hp,rfl⟩,((row p hp (e s)).mpr ⟨s,is,rfl⟩)⟩,
@@ -69,8 +68,7 @@ theoremₛ generic_coordinate_l {B R z i X Y b} (O : Cond_order_d M B R z)
     · rintro ⟨v,pair,hv⟩
       obtain_dep ⟨p,hp,s,v,is,vs,rfl⟩ := (mem v).mp hv
       obtain_dep ⟨a,c,ac⟩ := (pfn p hp s is).1.1 v vs
-      obtain ⟨eq₀,eq₁⟩ := kpair_injective_l E (image_kpair_l e full ac) pair
-      exact_pack ⟨p,hp,s,a,c,is,⟨v,ac,vs⟩,eq₀,eq₁⟩
+      balance via [kpair_injective_l E (image_kpair_l e full ac) pair]
     · rintro ⟨p,hp,s,a,c,is,⟨v,ac,hv⟩,rfl,rfl⟩
       exact ⟨e v,image_kpair_l e full ac,(mem (e v)).mpr ⟨p,hp,s,v,is,hv,rfl⟩⟩
   refine ⟨f,⟨⟨?_,?_⟩,?_,?_⟩,graph⟩

@@ -65,8 +65,7 @@ theoremₛ Dj_iterate_d.arrow_l {j b T W} (ij : M.mem i j)
   have le : M.MemberSubset α β := fun t ht =>
     ((si t).mp ht).elim (ob.transitive i ib t) (fun eq => Z.1.eq_of_same_members t i eq ▸ ib)
   have old := ((h.compare_prefix_l Z ((dj_history0_iff_l k).mp short) le).at_iff_l si.predecessor_mem).mp first
-  obtain_dep ⟨f, leg⟩ := h.map_l ib sj.predecessor_mem (.inr ij)
-  exact ⟨β, L, Q, G, R, H, c, P, d, S, f, h, old, last, leg⟩
+  balance via [h.map_l ib sj.predecessor_mem (.inr ij)]
 
 omit hw in
 /-- 较早阶段临界点的子集在后续阶段不增不减。 -/

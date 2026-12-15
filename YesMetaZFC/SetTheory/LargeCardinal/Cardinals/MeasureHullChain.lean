@@ -3,7 +3,6 @@ import YesMetaZFC.SetTheory.Stationary.SupportProjection
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
 import YesMetaZFC.Tactic.DSL.SetTheory
-import YesMetaZFC.Tactic.ObtainDep
 
 section _merged_0_MeasureHullChainSize
 /-! # κ 步真实增长所产生的 κ 大序数迹
@@ -416,8 +415,7 @@ theoremₛ mc_chain_exists_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B}
     obtain_dep ⟨_, d, S, μ, _, _, _, _, same⟩ := stages i X hiX
     exact (same y).mp ⟨hyX, hyV⟩
   obtain_dep ⟨q, cap, size⟩ := mc_trace_size_l I hZFC regular.isLimitOrdinal fnC mono growth allUnion
-  exact_pack ⟨P, C, N, d, S, ⟨power, fnC, first, stages, mono, growth, limit, allUnion⟩,
-    sub, elem, incl, low, q, cap, size⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_4_MeasureHullChain

@@ -96,8 +96,7 @@ theoremₛ sc_pe_witness_raw_l {ω c' Y S E F n r z i j b a}
     rw [a₅ Y S E aU ((hE aU).mpr haU)]
     constructor
     · rintro ⟨g, aG, hg, hG, truth⟩
-      obtain_dep ⟨⟨fn, val⟩, truth⟩ := (body ⟨g, hg⟩ aG hG).mp truth
-      balance [Iff.mpr, row]
+      balance [Iff.mpr, row] via [(body ⟨g, hg⟩ aG hG).mp truth]
     · intro truth
       obtain_dep ⟨g, fn, val⟩ := context.2.2.2.2 x.val x.property
       obtain_dep ⟨aG, hG, _⟩ := senv_update_exists_l I hZF haU hiω (fn.mem_l I)

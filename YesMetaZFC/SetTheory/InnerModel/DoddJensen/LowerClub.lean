@@ -78,7 +78,7 @@ theoremₛ dj_lower_club_l (Z) {ω κ F D X U x}
     obtain_dep ⟨Y, U', move, itY, cut, level⟩ := it'.regular_iterate_l Z hw reg wκ μκ cμ club
     have hY := (move.low_rank_l z (.inr rfl) hS x (vs x xh)).mp (jc x ((un x).mpr (.inl tc.2.1)))
     obtain_dep ⟨b, ob, hy⟩ := level
-    exact ⟨b, ob, Y, U', itY, cut, hy, hY⟩
+    balance via []
   · rintro ⟨_, _, Y, W, q, _, _, xY⟩
     exact .inr ⟨κ, Y, W, V, q, rank, xY, xv⟩
 

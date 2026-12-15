@@ -66,8 +66,7 @@ theoremₛ restrict_l (sub : M.MemberSubset α δ) (ne : ∃ i, M.mem i α)
 
 theoremₛ board_l (ca : Dj_core_d k ω A) (ta : M.TransitiveSet A) (ka : M.mem κ A) :
     ∃ G T F, Dj_board_d k ω κ j δ A G T F := by
-  obtain_dep ⟨T,m,_,_,_,G,F,sp,raw,_⟩ := s.collapse_l C hw s.wf ca ta ka
-  exact ⟨G,T,F,ca,ta,ka,sp,raw⟩
+  balance via [s.collapse_l C hw s.wf ca ta ka]
 
 theoremₛ read_l (b : Dj_board_d k ω κ j δ A G T F) :
     Dj_real_d k κ X θ δ Y j A G T F ∧ Dj_choice_d κ X G := by

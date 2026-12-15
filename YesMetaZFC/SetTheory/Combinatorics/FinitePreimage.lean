@@ -29,8 +29,7 @@ theoremₛ fe_pull_orth_l (h) {ω X Y f A B U V}
   obtainₛ K, hk := ⟪z ∈ U | z ∈ V⟫
   obtainₛ g, hg := ⟪f ↾ K⟫ using I
   have sub i (hi : M.mem i K) : M.mem i X := by
-    obtain ⟨x, _, ix⟩ := (hu i).mp ((hk i).mp hi).1
-    exact hf.1.input_mem_of_pairMember ix
+    balance [hf.1.input_mem_of_pairMember] via [(hu i).mp ((hk i).mp hi).1]
   have gt := hg.isSetFunctionFromTo hf.1 sub
   have inj : M.IsSetInjectionFromTo I g K T := ⟨⟨gt.1, gt.2.1, fun i hi => by
     obtain ⟨x, hx, ix⟩ := (hu i).mp ((hk i).mp hi).1

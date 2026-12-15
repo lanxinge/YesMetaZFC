@@ -265,8 +265,7 @@ theoremₛ st_collapse_l (hM : M.Models KPi) {Q} {n} {φ}
   have rel : Mc_congr_d Q := fun a ha b hb eq z hz =>
     native ⟨a,ha⟩ ⟨b,hb⟩ (fun t => eq t.val t.property) ⟨z,hz⟩
   obtain_dep ⟨B,F,ht,hf,entry⟩ := mc_quotient_l hM rel
-  obtain_dep ⟨y,edge,truth⟩ := st_map_l hf hc ⟨hn,ρ,hx,sat⟩
-  exact_pack ⟨B,F,y,ht,hf,edge,truth,entry⟩
+  balance via [st_map_l hf hc ⟨hn,ρ,hx,sat⟩]
 
 end YesMetaZFC.SetTheory.InnerModel
 
@@ -287,7 +286,7 @@ theoremₛ st_delta_l {Q} (trans : M.TransitiveSet Q) (ne : ∃ x, M.mem x Q)
     (inside : ∀ i, M.mem (ρ.bound i) Q) : St_d Q φ ρ.bound ↔ Formula.satisfies ρ φ := by
   constructor
   · rintro ⟨hn,η,values,sat⟩
-    exact (Formula.closed_env_l φ hc (funext values)).mp ((rt_model_delta_l trans hn hd η).mp sat)
+    transferₛ from sat via trans using [funext values]
   · intro sat
     obtain_dep ⟨z,hz⟩ := ne
     let hn : Nonempty {x // M.mem x Q} := ⟨⟨z,hz⟩⟩
@@ -515,9 +514,8 @@ theoremₛ st_reals_square_l (hKP : M.Models KP) {Q : M.Domain} (ht)
     (hs : St_d Q (st_reals_m w z c s X a E φ) x) : Oc_square_d (x w) (x X) (x a) (x E) := by
   obtain_dep ⟨hn,ρ,values,sat⟩ := hs
   simp only [st_reals_m,st_basis_m,st_nat_m,Formula.satisfies_conj_iff] at sat
-  have square := (oc_square_sat_l hKP _ _ _ _ _).mp
-    ((rt_model_delta_l ht hn (oc_square_delta_l ..) ρ).mp sat.2.2.2.2.1)
-  change Oc_square_d (ρ.bound w).val (ρ.bound X).val (ρ.bound a).val (ρ.bound E).val at square
+  have square : Oc_square_d (ρ.bound w).val (ρ.bound X).val (ρ.bound a).val (ρ.bound E).val := by
+    transferₛ from sat.2.2.2.2.1 via ht
   simpa only [values] using square
 
 /-- 原传递见证由背景实数覆盖自动产生有限解码闭包。 -/

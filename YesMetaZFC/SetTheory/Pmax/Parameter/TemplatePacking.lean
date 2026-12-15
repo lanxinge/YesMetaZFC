@@ -37,24 +37,17 @@ theoremₛ kq_pair_table_l {ω} (hw : M.IsOmega ω) :
     ∃ L J, M.IsCartesianProduct I L ω ω ∧ M.IsSetFunctionFromTo I J L ω ∧
       ∀ a b k, Kq_pair_d L J a b k ↔ M.mem a ω ∧ M.mem b ω ∧ Oc_pair_d I a b k := by
   obtainₛ L, prod := ⟪ω × ω⟫ using I
-  obtainₛ J, fn, read := ⟪p ∈ L ↦ k ∈ ω | ∃ a b, KPair_d(p, a, b) ∧ Oc_pair_d(a, b, k)⟫ using I
-  case total =>
+  obtainₛ (point) J, fn, read := ⟪p ∈ L ↦ k ∈ ω | ∃ a b, KPair_d(p, a, b) ∧ Oc_pair_d(a, b, k)⟫ using I
+  case value =>
     intro p hp
     obtain_dep ⟨a,ha,b,hb,ab⟩ := (prod p).mp hp
     obtain_dep ⟨k,hk⟩ := oc_pair_exists_l I Z ((hw.isOrdinal kp).mem ha) ((hw.isOrdinal kp).mem hb)
-    exact ⟨k,⟨a,b,ab,hk⟩⟩
-  case unique =>
-    intro p _ k k' h h'
-    obtain_dep ⟨a,b,pab,ab⟩ := h
-    obtain_dep ⟨c,d,pcd,cd⟩ := h'
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pab pcd
-    balance [oc_pair_unique_l]
-  case bound =>
-    intro p k hp h
-    obtain_dep ⟨a,b,pab,ab⟩ := h
-    obtain_dep ⟨c,hc,d,hd,pcd⟩ := (prod p).mp hp
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pab pcd
-    balance [oc_pair_natural_l]
+    refine ⟨k, ?_, ⟨a,b,ab,hk⟩, ?_⟩
+    · balance [oc_pair_natural_l]
+    · intro k' h'
+      obtain_dep ⟨c,d,pcd,cd⟩ := h'
+      obtain ⟨rfl,rfl⟩ := kpair_injective_l M ab pcd
+      balance [oc_pair_unique_l]
   refine ⟨L,J,prod,fn,fun a b k => ⟨?_,?_⟩⟩
   · rintro ⟨p,pl,pab,pk⟩
     obtain_dep ⟨c,hc,d,hd,pcd⟩ := (prod p).mp pl
@@ -91,8 +84,7 @@ theoremₛ kq_pack_iff_l {ω B L J n s b}
       obtain_dep ⟨kw,vw⟩ := bin.1.bound_l entry
       exact ⟨kw,(test k).mp ((read k kw).mp ⟨v,vw,succ,entry⟩)⟩
     · rintro ⟨kw,h⟩
-      obtain_dep ⟨v,_,succ,entry⟩ := (read k kw).mpr ((test k).mpr h)
-      exact ⟨v,succ,entry⟩
+      balance via [(read k kw).mpr ((test k).mpr h)]
   · rintro ⟨bin,read⟩
     exact ⟨bin,fun k kw => ⟨fun ⟨v,_,succ,entry⟩ => (test k).mpr ((read k).mp ⟨v,succ,entry⟩).2,
       fun h => by

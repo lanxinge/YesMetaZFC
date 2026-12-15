@@ -25,24 +25,19 @@ theoremₛ nm_seed_table_l {ω κ ℓ U S G X D A Q E q C T f Y}
     ∃ F, M.IsSetFunctionFromTo I F ℓ Y ∧
       (∀ i x, Rd_entry_d i x F ↔ M.mem i ℓ ∧ Nm_seed_at_d Z ω ℓ G q f i x) ∧
       ∀ i j x y, M.mem i j → Rd_entry_d i x F → Rd_entry_d j y F → M.mem x y := by
-  obtainₛ F, hF, graph := ⟪i ∈ ℓ ↦ x ∈ Y | Nm_seed_at_d(ω, ℓ, G, q, f, i, x)⟫ using I
-  case total =>
+  obtainₛ (point) F, hF, graph := ⟪i ∈ ℓ ↦ x ∈ Y | Nm_seed_at_d(ω, ℓ, G, q, f, i, x)⟫ using I
+  case value =>
     intro i hi
-    obtain_dep ⟨t,tt,ht⟩ := nm_seed_term_l Z hw oκ wκ ol hi space funs κX
-    obtain_dep ⟨a,ha,ta⟩ := quot.projection.function.2.1 t ((terms t).mpr tt)
-    obtain_dep ⟨b,_,ab⟩ := fn.2.2 a ha
-    exact ⟨b,⟨t,tt,ht,a,ta,ab⟩⟩
-  case unique =>
-    intro i _ x y hx hy
-    obtain_dep ⟨t,tt,ht,a,ta,ax⟩ := hx
-    obtain_dep ⟨u,ut,hu,b,ub,by₀⟩ := hy
-    have tu := (eqv t u).mpr ⟨(terms t).mpr tt,(terms u).mpr ut,by balance [nm_point_compare_l]⟩
+    obtain_dep ⟨t, tt, ht⟩ := nm_seed_term_l Z hw oκ wκ ol hi space funs κX
+    have tA := (terms t).mpr tt
+    obtain_dep ⟨a, ha, ta⟩ := quot.projection.function.2.1 t tA
+    obtain_dep ⟨x, hx, ax⟩ := fn.2.2 a ha
+    refine ⟨x, hx, ⟨t, tt, ht, a, ta, ax⟩, ?_⟩
+    intro y hy
+    obtain_dep ⟨u, ut, hu, b, ub, by₀⟩ := hy
+    have tu := (eqv t u).mpr ⟨tA, (terms u).mpr ut, nm_point_compare_l Z funs diag top tt ht hu⟩
     have ab := (quot.projection.kernel_l Z.1 quot.equal ta ub).mpr tu
     exact fn.1.2 a x y ax (ab.symm ▸ by₀)
-  case bound =>
-    intro i x _ ix
-    obtain_dep ⟨_,_,_,_,_,ax⟩ := ix
-    exact fn.output_mem_of_pairMember ax
   refine ⟨F,hF,graph,?_⟩
   intro i j x y ij ix jy
   obtain_dep ⟨_,t,tt,ht,a,ta,ax⟩ := (graph i x).mp ix

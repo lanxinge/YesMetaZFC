@@ -25,7 +25,7 @@ theoremₛ fe_pseudointersection_l (Z : M.Models ZF) {ω P C} (hω : M.IsOmega �
   have inω {i x} (h : Pi_point_d I C i x) : M.mem x ω := by
     obtain ⟨_, A, hiA, hx⟩ := h
     exact (hP A).mp (hC.output_mem_of_pairMember hiA) x hx
-  obtainₛ f, hf, spec := ⟪i ∈ ω ↦ x ∈ ω | Pi_min_d(C, i, x)⟫ using I
+  obtainₛ (via [inω]) f, hf, spec := ⟪i ∈ ω ↦ x ∈ ω | Pi_min_d(C, i, x)⟫ using I
   case total =>
     intro i hi
     obtain ⟨A, hA, hiA⟩ := hC.2.2 i hi
@@ -47,7 +47,6 @@ theoremₛ fe_pseudointersection_l (Z : M.Models ZF) {ω P C} (hω : M.IsOmega �
     obtain ⟨hy, hym⟩ := hy
     exact (o.compare_eq_l Z.1 (inω hx) (inω hy)).elim id
       (fun h => (h.elim (fun h => hym x h hx) (fun h => hxm y h hy)).elim)
-  case bound => exact fun i y _ h => inω h.1
   obtainₛ X, ran := ⟪ranₛ(f)⟫
   have hX : M.MemberSubset X ω := fun x hx => ((ran x).mp hx).elim (fun _ h => hf.output_mem_of_pairMember h)
   have point {i x} (h : M.PairMember I i x f) := (((spec i x).mp h).2).1

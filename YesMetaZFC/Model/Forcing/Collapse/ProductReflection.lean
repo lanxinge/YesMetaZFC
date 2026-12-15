@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Boolean.DensePush
 import YesMetaZFC.Model.Forcing.Ground.ProductProjection
 import YesMetaZFC.Model.SetTheory.Reflection.ReflectedSeed
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 全乘积任务的实际滤子列及逐坐标进度
 
@@ -20,7 +21,6 @@ noncomputable def Fp_ready_d (n H d : M.Domain) : Prop := ∀ i p, M.mem i n →
 set_predicate Fp_ready_check_d / fp_ready_m (n H d) in M using I satisfies fp_ready_read_l :=
   ⟪∀ i ∈ n, ∀ p, Formula.satisfies_orderedPairMem_iff(i, p, d) →
     ∃ K, Formula.satisfies_orderedPairMem_iff(i, K, H) ∧ p ∈ K⟫
-
 
 theoremₛ fp_ready_sat_l {k} (ρ : Env M k) (n H d : Term k) :
     Formula.satisfies ρ (fp_ready_m (𝒞 := 𝒞) n H d) ↔
@@ -56,8 +56,8 @@ theoremₛ fp_ready_append_l (hZF : M.Models ZF) {ω n H d p K} (hw : M.IsOmega 
     (ready : Fp_ready_d I n H d) (next : M.PairMember I n p d) (accepted : M.mem p K) :
     ∃ m H', M.SuccessorOf m n ∧ M.mem m ω ∧ M.IsSequenceOfLength I H' m ∧
       M.IsRestrictionOf I H H' n ∧ M.PairMember I n K H' ∧ Fp_ready_d I m H' d := by
-  obtainₛ V, range := ⟪ranₛ(H)⟫ via seq.2
-  obtainₛ W, insert := ⟪V ∪ {K}⟫
+  letₛ V := ⟪ranₛ(H)⟫ via seq.2 with range
+  letₛ W := ⟪V ∪ {K}⟫ with insert
   have fn : M.IsSetFunctionFromTo I H n W := ⟨seq.2.1,seq.2.2,fun i hi => by
     obtain_dep ⟨v,iv⟩ := (seq.2.2 i).mp hi
     exact ⟨v,(insert v).mpr (Or.inl ((range v).mpr ⟨i,iv⟩)),iv⟩⟩
@@ -78,7 +78,7 @@ theoremₛ fp_ready_append_l (hZF : M.Models ZF) {ω n H d p K} (hw : M.IsOmega 
 /-- 已兑现整块时，所选全乘积稠密条件进入该同一实际滤子。 -/
 theoremₛ fp_ready_filter_l (hZF) (n H P : M.Domain) :
     ∃ K, ∀ d, M.mem d K ↔ M.mem d P ∧ Fp_ready_d I n H d := by
-  obtainₛ K, members := ⟪d ∈ P | fp_ready_sat_l(n, H, d)⟫ using I
+  letₛ K := ⟪d ∈ P | fp_ready_sat_l(n, H, d)⟫ using I with members
   exact ⟨K,members⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -94,6 +94,15 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
+private theoremₛ fp_zero_prefix_eq_l {ω A o C S} (stage : Fp_prefix_d hZF ω A o C S)
+    (empty : ∀ x, ¬ M.mem x o) {q} (hq : M.mem q C) : q = o := by
+  have fq := (stage.conditions q).mp hq
+  apply hZF.1.eq_of_same_members q o
+  intro v
+  refine iff_of_false (fun hv => ?_) (empty v)
+  obtain_dep ⟨i, s, c⟩ := fq.function.1 v hv
+  exact empty i ((fq.domain i).mpr ⟨s, ⟨v, c, hv⟩⟩)
+
 theoremₛ fp_start_l {ω A U} (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I A ω U) :
     ∃ P R o C S, Fp_product_d hZF ω A P R ∧ (∀ x, ¬ M.mem x o) ∧ M.mem o ω ∧
       M.IsSequenceOfLength I o o ∧ Fp_prefix_d hZF ω A o C S ∧
@@ -104,13 +113,7 @@ theoremₛ fp_start_l {ω A U} (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I
   have start : Fp_at_d I ω A o o := ⟨seq.2.1,seq.2.2,fun i s ⟨v,_,hv⟩ => (empty v hv).elim⟩
   obtain_dep ⟨C,S,stage⟩ := product.prefix_l hZF ho
   have order := stage.order_l hZF
-  have same q (hq : M.mem q C) : q = o := by
-    have fq := (stage.conditions q).mp hq
-    apply hZF.1.eq_of_same_members q o
-    intro v
-    refine iff_of_false (fun hv => ?_) (empty v)
-    obtain_dep ⟨i,s,c⟩ := fq.function.1 v hv
-    exact empty i ((fq.domain i).mpr ⟨s,⟨v,c,hv⟩⟩)
+  have same q (hq : M.mem q C) : q = o := fp_zero_prefix_eq_l hZF stage empty hq
   have ready q : Fp_ready_d I o o q := fun i _ hi _ => (empty i hi).elim
   have proper q (hq : M.mem q C) : q ≠ C := fun eq =>
     KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ hq)
@@ -159,18 +162,12 @@ theoremₛ Fp_prefix_d.zero_comparison_l {ω A o C S Q T} (stage : Fp_prefix_d h
     refine iff_of_false (fun hv => ?_) (empty v)
     obtain_dep ⟨i,x,pair⟩ := fn.1.1 v hv
     exact empty x (fn.output_mem_of_pairMember ⟨v,pair,hv⟩)
-  have block p (hp : M.mem p C) : p = o := by
-    have fp := (stage.conditions p).mp hp
-    apply hZF.1.eq_of_same_members p o
-    intro v
-    refine iff_of_false (fun hv => ?_) (empty v)
-    obtain_dep ⟨i,s,pair⟩ := fp.function.1 v hv
-    exact empty i ((fp.domain i).mpr ⟨s,⟨v,pair,hv⟩⟩)
+  have block p (hp : M.mem p C) : p = o := fp_zero_prefix_eq_l hZF stage empty hp
   have nzQ : o ≠ Q := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ hoQ)
   have nzC : o ≠ C := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ hoC)
   have O := stage.order_l hZF
   obtain_dep ⟨v,pair⟩ := (I).total o o
-  obtainₛ Γ, single := ⟪{v}⟫
+  letₛ Γ := ⟪{v}⟫ with single
   have entries p q : Entry_d M p q Γ ↔ p = o ∧ q = o := by
     constructor
     · rintro ⟨w,pq,hw⟩
@@ -263,7 +260,7 @@ theoremₛ Rf_hull_d.filter_project_l {ω T α V d S P c R π : M.Domain} {Φ : 
   have hk := v_subset_mem_l I h.rank hc (fun q hq => ((project q).mp hq).1)
   have tr := h.map.exists_delta_l hZF hw h.transitive (v_transitive_l I h.rank) h.model h.target (n := 3)
     (fp_filter_project_m (.bound 1) (.bound 2) (.bound 3) .newest)
-    (by simp -implicitDefEqProofs) (fp_filter_project_delta_l ..)
+    (fp_filter_project_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (fp_filter_project_delta_l ..)
     ⟨Fin.cases C (Fin.cases U (fun _ => H)),fun _ => C⟩
     ⟨Fin.cases C' (Fin.cases U' (fun _ => H')),fun _ => C'⟩
     (Fin.cases cc (Fin.cases uu (fun _ => hh)))

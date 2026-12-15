@@ -42,8 +42,7 @@ theoremₛ middle_l {x y u v} (xu : Rd_entry_d x u b.p) (yv : Rd_entry_d y v b.p
     obtain_dep ⟨z, zd, wz⟩ := ((t.base_l Z b).inject_l Z).1.2.2 w wl
     exact ⟨z, zd, (l' x w u z xu wz).mp xw, (r' w y z v wz yv).mp wy⟩
   · rintro ⟨z, zd, uz, zv⟩
-    obtain_dep ⟨w, wl, xw, wy, _⟩ := t.reflect_l Z ab l r hl hr xu yv xu zd uz zv
-    exact ⟨w, wl, xw, wy⟩
+    balance via [t.reflect_l Z ab l r hl hr xu yv xu zd uz zv]
 
 /-- 最小性只需在一个止于原像点的良序初段上检验。若目标有更小的解，
 带初段限制的反射就会给出更小的原解。 -/

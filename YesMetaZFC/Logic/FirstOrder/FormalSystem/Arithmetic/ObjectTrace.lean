@@ -1,8 +1,8 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.FiniteSequenceGraph
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.IntrinsicQuantifier
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.IntrinsicFormulaTemplate
+import YesMetaZFC.Tactic.Metatheory
 
-section _merged_0_ObjectFiniteSet
 /-!
 # 对象有限集合的证明装配
 
@@ -43,52 +43,35 @@ noncomputable def term {bound free : SetContext} : List (SetTerm bound free) →
 
 @[simp] theoremₛ term_weakenFree {bound free} (elements : List (SetTerm bound free)) :
     (term elements).weakenFree SetSort.set =
-      term (elements.map (fun element => element.weakenFree SetSort.set)) := by
-  balance [term_renameMapped]
+      term (elements.map (fun element => element.weakenFree SetSort.set)) :=
+  term_renameMapped elements _ _
 
 @[simp] theoremₛ term_weakenBound {bound free} (elements) :
     (term elements).weakenBound SetSort.set =
-      term (elements.map (fun element => element.weakenBound SetSort.set)) := by
-  balance [term_renameMapped]
+      term (elements.map (fun element => element.weakenBound SetSort.set)) :=
+  term_renameMapped elements _ _
 
 theoremₛ cons_member_iff {T} (S : FiniteSequenceGraphSupport T)
     {free} {Γ}
     (head point : SetOpenTerm free) (tail : List (SetOpenTerm free)) :
     Derives T Γ ((point ∈ₘ term (head :: tail)) ↔ₘ
       ((point ≐ₘ head) ∨ₘ (point ∈ₘ term tail))) := by
-  have hUnion := binary_union_spec_membership_iff {head}ₘ (term tail) _ point
-    (FirstOrder.Derives.theory_weaken S.contains_binary_union
-      (binary_union_term_spec_derives (Γ := Γ) {head}ₘ (term tail)))
-  have hSingle := singleton_spec_membership_iff head {head}ₘ point
-    (FirstOrder.Derives.theory_weaken
-      (fun h => S.contains_ordered_pair (singleton_operator_theory_subset_ordered_pair_operator_theory h))
-      (singleton_term_spec_derives (Γ := Γ) head))
-  apply FirstOrder.Derives.iff_intro
-  · have h := FirstOrder.Derives.iff_elim_left (FirstOrder.Derives.context_weaken_cons hUnion)
-      (FirstOrder.Derives.assumption List.mem_cons_self)
-    apply FirstOrder.Derives.disj_elim h
-    · exact FirstOrder.Derives.disj_intro_left (FirstOrder.Derives.iff_elim_left
-        (FirstOrder.Derives.context_weaken_cons (FirstOrder.Derives.context_weaken_cons hSingle))
-        (FirstOrder.Derives.assumption List.mem_cons_self))
-    · exact FirstOrder.Derives.disj_intro_right (FirstOrder.Derives.assumption List.mem_cons_self)
-  · apply FirstOrder.Derives.iff_elim_right (FirstOrder.Derives.context_weaken_cons hUnion)
-    apply FirstOrder.Derives.disj_elim (FirstOrder.Derives.assumption List.mem_cons_self)
-    · exact FirstOrder.Derives.disj_intro_left (FirstOrder.Derives.iff_elim_right
-        (FirstOrder.Derives.context_weaken_cons (FirstOrder.Derives.context_weaken_cons hSingle))
-        (FirstOrder.Derives.assumption List.mem_cons_self))
-    · exact FirstOrder.Derives.disj_intro_right (FirstOrder.Derives.assumption List.mem_cons_self)
+  have hBin : Theory.Extends T binary_union_operator_theory := S.contains_binary_union
+  have hSingleExt : Theory.Extends T singleton_operator_theory := fun h =>
+    S.contains_ordered_pair (singleton_operator_theory_subset_ordered_pair_operator_theory h)
+  rw [term]
+  change Derives T Γ _
+  deriveₘ [binary_union_spec_membership_iff {head}ₘ (term tail) _ point
+      (binary_union_term_spec_derives (Γ := Γ) {head}ₘ (term tail)),
+    singleton_spec_membership_iff head {head}ₘ point (singleton_term_spec_derives (Γ := Γ) head)]
 
 theoremₛ member_intro {T : SetTheory} (S)
     {free : SetContext} {Γ : Context signature free}
     {elements : List (SetOpenTerm free)} {element : SetOpenTerm free}
     (h : element ∈ elements) : Derives T Γ (element ∈ₘ term elements) := by
-  induction elements with
-  | nil => cases h
-  | cons head tail ih =>
-      refine_balance [FirstOrder.Derives.iff_elim_right, cons_member_iff]
-      rcases List.mem_cons.mp h with rfl | h
-      · exact FirstOrder.Derives.disj_intro_left (Metatheory.Derives.equality_refl _)
-      · exact FirstOrder.Derives.disj_intro_right (ih h)
+  induction h with
+  | head tail => exact .iff_elim_right (cons_member_iff S _ _ tail) (.disj_intro_left (.eq_refl _))
+  | tail head _ ih => exact .iff_elim_right (cons_member_iff S head _ _) (.disj_intro_right ih)
 
 theoremₛ member_elim .. (S)
     {free} {Γ}
@@ -98,43 +81,44 @@ theoremₛ member_elim .. (S)
     Derives T Γ conclusion := by
   induction elements generalizing Γ with
   | nil =>
-      exact FirstOrder.Derives.falsum_elim (FirstOrder.Derives.neg_elim hMember
-        (FirstOrder.Derives.theory_weaken S.contains_empty_set
-          (empty_set_term_has_no_members (Γ := Γ) point)))
+      rw [term] at hMember
+      exact .falsum_elim (.neg_elim hMember
+        ((empty_set_term_has_no_members point).theory_weaken S.contains_empty_set))
   | cons head tail ih =>
-      apply FirstOrder.Derives.disj_elim
-        (FirstOrder.Derives.iff_elim_left (cons_member_iff S head point tail) hMember)
-      · balance [hCases, List.mem_cons_self]
-      · apply ih (FirstOrder.Derives.assumption List.mem_cons_self)
-        intro element hElement
-        exact FirstOrder.Derives.context_weaken
-          (by intro φ hφ; simp only [List.mem_cons] at hφ ⊢; exact hφ.elim Or.inl (Or.inr ∘ Or.inr))
-          (hCases element (List.mem_cons_of_mem head hElement))
+      refine .disj_elim (.iff_elim_left (cons_member_iff S head point tail) hMember)
+        (hCases head List.mem_cons_self) (ih (.assumption List.mem_cons_self) ?_)
+      intro x hx
+      deriveₘ only [hCases x (List.mem_cons_of_mem head hx)]
+
+/-- 将规范 fresh 槽中的列表成员消去并按元素实例运输到展开体。 -/
+private theoremₛ lifted_member_elim {T : SetTheory} (S : FiniteSequenceGraphSupport T)
+    {free : SetContext} {Γ : Context signature free}
+    (elements : List (SetOpenTerm free))
+    (body : SetFormula [SetSort.set] free)
+    (hBody : ∀ element, element ∈ elements → Derives T Γ (body.instantiateTop element)) :
+    Derives T
+      ((FreshVariable.newest (σ := signature) (free := free) SetSort.set ∈ₘ
+          (term elements).weakenFree SetSort.set) ::
+        FreshVariable.extendContext SetSort.set Γ)
+      (Formula.openBoundTop (σ := signature) SetSort.set body) := by
+  let point : SetOpenTerm (SetSort.set :: free) :=
+    FreshVariable.newest (σ := signature) (free := free) SetSort.set
+  rw [term_weakenFree, Formula.openBoundTop_eq_instantiateTop_weakenFree]
+  apply member_elim S _ point _ (.assumption List.mem_cons_self)
+  intro element hElement
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hElement
+  have h := fresh_context_weaken (hBody x hx)
+  rw [← Formula.instantiateTop_weakenFree] at h
+  exact .eq_subst (body := body.weakenFree SetSort.set)
+    (.eq_symm (.assumption List.mem_cons_self)) h.context_weaken_cons.context_weaken_cons
 
 /-- 有限集合上的全称引入，将任意对象成员反演为给定列表的一个元素。 -/
 theoremₛ forall_intro {T} (S)
     {free} {Γ}
     (elements) (body : SetFormula [SetSort.set] free)
     (hBody : ∀ element, element ∈ elements → Derives T Γ (body.instantiateTop element)) :
-    Derives T Γ (Formula.LevyBound.boundedForall set_levy_bound (term elements) body) := by
-  apply bounded_forall_intro
-  let point : SetOpenTerm (SetSort.set :: free) := FreshVariable.newest (σ := signature) (free := free) SetSort.set
-  let lifted := elements.map (fun element => element.weakenFree SetSort.set)
-  let Δ := (point ∈ₘ term lifted) :: FreshVariable.extendContext SetSort.set Γ
-  have hMember : Derives T Δ (point ∈ₘ term lifted) := FirstOrder.Derives.assumption List.mem_cons_self
-  have hResult : Derives T Δ (Formula.openBoundTop (σ := signature) SetSort.set body) := by
-    refine_balance [member_elim]
-    intro element hElement
-    obtain ⟨original, hOriginal, rfl⟩ := List.mem_map.mp hElement
-    have h := FirstOrder.Derives.context_weaken_cons (assumption := point ≐ₘ original.weakenFree SetSort.set)
-      (FirstOrder.Derives.context_weaken_cons (assumption := point ∈ₘ term lifted)
-        (fresh_context_weaken (hBody original hOriginal)))
-    rw [← Formula.instantiateTop_weakenFree] at h
-    have hTransport := FirstOrder.Derives.eq_subst
-      (body := body.weakenFree SetSort.set)
-      (FirstOrder.Derives.eq_symm (FirstOrder.Derives.assumption List.mem_cons_self)) h
-    simpa only [Δ, Formula.openBoundTop_eq_instantiateTop_weakenFree] using hTransport
-  simpa only [Δ, lifted, point, term_weakenFree] using hResult
+    Derives T Γ (Formula.LevyBound.boundedForall set_levy_bound (term elements) body) :=
+  bounded_forall_intro (term elements) body (lifted_member_elim S elements body hBody)
 
 theoremₛ mem_powerSet {T} (S)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
@@ -142,27 +126,17 @@ theoremₛ mem_powerSet {T} (S)
     (elements) (bound : SetOpenTerm free)
     (hMember : ∀ element, element ∈ elements → Derives T Γ (element ∈ₘ bound)) :
     Derives T Γ (term elements ∈ₘ 𝒫ₘ(bound)) := by
-  apply FirstOrder.Derives.iff_elim_right (FirstOrder.Derives.theory_weaken hPower
-    (mem_power_set_term_iff_subset bound (term elements)))
-  apply FirstOrder.Derives.iff_elim_right (FirstOrder.Derives.theory_weaken
-    (fun h => hPower (Or.inr (Or.inr h))) (subset_definition_instance_derives (term elements) bound))
-  have hAll : Derives T Γ (Formula.LevyBound.boundedForall set_levy_bound (term elements)
-      ((.bvar .here) ∈ₘ bound.weakenBound SetSort.set)) := by
-    apply forall_intro S elements
-    intro element hElement
-    simpa [Formula.instantiateTop, Formula.substitute, Substitution.instantiateTop,
-      Formula.substituteMapped, Arguments.substituteMapped, Term.substituteMapped,
-      VariableSubstitution.instantiateTop] using hMember element hElement
-  simpa [subset_condition, Formula.forallFreeTop, Formula.abstractFreeTop, Formula.substitute,
-    Substitution.abstractFreeTop, Formula.substituteMapped, Arguments.substituteMapped,
-    Term.substituteMapped, VariableSubstitution.abstractFreeTop,
-    Formula.LevyBound.boundedForall, set_levy_bound, Formula.LevyBound.membership,
-    Function.comp_def] using hAll
+  apply FirstOrder.Derives.iff_elim_right
+    ((mem_power_set_term_iff_subset (Γ := Γ) bound (term elements)).theory_weaken hPower)
+  apply subset_intro (fun h => hPower (Or.inr (Or.inr h)))
+  have h := lifted_member_elim S elements ((.bvar .here) ∈ₘ bound.weakenBound SetSort.set)
+    (fun x hx => (instantiate_top_membership bound x).symm ▸ hMember x hx)
+  change Derives T _ (FreshVariable.newest (σ := signature) (free := free) SetSort.set ∈ₘ
+    Term.openBoundTop (σ := signature) SetSort.set (bound.weakenBound SetSort.set)) at h
+  rwa [Term.openBoundTop_weakenBound] at h
 
 end YesMetaZFC.Automation.ObjectFiniteSet
-end _merged_0_ObjectFiniteSet
 
-section _merged_1_ObjectTrace
 /-!
 # 由固定局部规则定义的统一对象轨迹
 
@@ -194,25 +168,19 @@ noncomputable def condition (step : FormulaTemplate.Binary) {bound free : SetCon
 theoremₛ condition_delta0 (step : FormulaTemplate.Binary)
     (hStep : Formula.IsDelta0 set_levy_bound step.body)
     {bound free} (carrier root : SetTerm bound free) :
-    Formula.IsDelta0 set_levy_bound (condition step carrier root) := by
-  balance [Formula.IsDelta0.bounded_exists, Formula.IsDelta0.conj, Formula.IsDelta0.rel,
-    Formula.IsDelta0.bounded_forall, step.instantiate_delta0]
+    Formula.IsDelta0 set_levy_bound (condition step carrier root) :=
+  .bounded_exists (𝒫ₘ(carrier))
+    (.conj (.rel _ _) (.bounded_forall (.bvar .here) (step.instantiate_delta0 hStep _)))
 
 @[simp] theoremₛ closed_substituteMapped (step)
     {sb sf tb tf : SetContext} (trace : SetTerm sb sf)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (closed step trace).substituteMapped bs fs =
       closed step (trace.substituteMapped bs fs) := by
-  have hTrace := Term.substituteMapped_weakenBound SetSort.set bs fs trace
-  dsimp only [closed, Formula.LevyBound.boundedForall, Formula.substituteMapped]
-  apply congrArg (Formula.forallE (σ := signature) SetSort.set)
-  apply congr
-  · exact congrArg Formula.imp (congrArg
-      (fun t => (.bvar .here : SetTerm (SetSort.set :: tb) tf) ∈ₘ t) hTrace)
-  · exact (FormulaTemplate.apply_two_substituteMapped step (.bvar .here)
-      (trace.weakenBound SetSort.set) (VariableSubstitution.liftBound SetSort.set bs)
-      (VariableSubstitution.weakenBound SetSort.set fs)).trans
-        (congrArg (fun t => step (.bvar .here) t) hTrace)
+  simp only [closed, Formula.LevyBound.boundedForall, Formula.substituteMapped,
+    Formula.LevyBound.membership_substituteMapped, FormulaTemplate.apply_two_substituteMapped,
+    Term.substituteMapped_weakenBound]
+  rfl
 
 @[simp] theoremₛ witnessBody_instantiateTop (step)
     {free} (root trace : SetOpenTerm free) :
@@ -243,11 +211,11 @@ theoremₛ positive {T} (S : FiniteSequenceGraphSupport T)
   apply bounded_exists_intro _ _ (ObjectFiniteSet.term rows)
     (ObjectFiniteSet.mem_powerSet S hPower rows carrier hBound)
   rw [witnessBody_instantiateTop]
-  apply FirstOrder.Derives.conj_intro (ObjectFiniteSet.member_intro S hRoot)
+  refine .conj_intro (ObjectFiniteSet.member_intro S hRoot) ?_
   apply ObjectFiniteSet.forall_intro S rows
   intro row hRow
   rw [step_instantiateTop]
-  balance [hStep]
+  exact hStep row hRow
 
 theoremₛ closed_elim {T : SetTheory} (step)
     {free : SetContext} {Γ : Context signature free} (trace row)
@@ -270,17 +238,10 @@ theoremₛ closed_elim {T : SetTheory} (step)
     (bs fs) :
     (condition step carrier root).substituteMapped bs fs =
       condition step (carrier.substituteMapped bs fs) (root.substituteMapped bs fs) := by
-  have hCarrier := Term.substituteMapped_weakenBound SetSort.set bs fs (𝒫ₘ(carrier))
-  have hRoot := Term.substituteMapped_weakenBound SetSort.set bs fs root
-  dsimp only [condition, Formula.LevyBound.boundedExists, Formula.substituteMapped]
-  apply congrArg (Formula.existsE (σ := signature) SetSort.set)
-  apply congr
-  · exact congrArg Formula.conj (congrArg
-      (fun t => (.bvar .here : SetTerm (SetSort.set :: tb) tf) ∈ₘ t) hCarrier)
-  · exact (witnessBody_substituteMapped step (root.weakenBound SetSort.set) (.bvar .here)
-      (VariableSubstitution.liftBound SetSort.set bs)
-      (VariableSubstitution.weakenBound SetSort.set fs)).trans
-        (congrArg (fun t => witnessBody step t (.bvar .here)) hRoot)
+  simp only [condition, Formula.LevyBound.boundedExists, Formula.substituteMapped,
+    Formula.LevyBound.membership_substituteMapped, witnessBody_substituteMapped,
+    Term.substituteMapped_weakenBound]
+  rfl
 
 @[simp] theoremₛ witnessBody_openBoundTop (step)
     {free} (root) :
@@ -300,24 +261,14 @@ theoremₛ negative {T : SetTheory} (step) (carrier : SetTerm [] []) (root : Nat
     (hRefute : ∀ (Γ : Context signature [SetSort.set]) (trace : SetOpenTerm [SetSort.set]),
       Derives T Γ (closed step trace) → Derives T Γ (¬ₘ ((numₘ(root)) ∈ₘ trace))) :
     Derives T [] (¬ₘ condition step carrier (numₘ(root))) := by
-  apply FirstOrder.Derives.neg_intro
-  apply bounded_exists_elim (𝒫ₘ(carrier))
-    (witnessBody step ((numₘ(root) : SetTerm [] []).weakenBound SetSort.set) (.bvar .here)) Formula.falsum
-    (FirstOrder.Derives.assumption List.mem_cons_self)
   let body := witnessBody step ((numₘ(root) : SetTerm [] []).weakenBound SetSort.set) (.bvar .here)
-  let Δ : Context signature [SetSort.set] :=
-    Formula.openBoundTop (σ := signature) SetSort.set (bounded_exists_body (𝒫ₘ(carrier)) body) ::
-      FreshVariable.extendContext SetSort.set [condition step carrier (numₘ(root))]
-  have hOpened := FirstOrder.Derives.assumption (T := T) (Γ := Δ)
-    (formula := Formula.openBoundTop (σ := signature) SetSort.set
-      (bounded_exists_body (𝒫ₘ(carrier)) body)) List.mem_cons_self
-  rw [bounded_exists_body_openBoundTop] at hOpened
-  have hBody := FirstOrder.Derives.conj_elim_right hOpened
-  have hBody' := Eq.mp (congrArg (fun φ : SetOpenFormula [SetSort.set] => Derives T Δ φ)
-    (witnessBody_openBoundTop step (numₘ(root) : SetTerm [] []))) hBody
-  simp only [finite_numeral_term_weakenFree] at hBody'
-  exact FirstOrder.Derives.neg_elim (FirstOrder.Derives.conj_elim_left hBody')
-    (hRefute Δ _ (FirstOrder.Derives.conj_elim_right hBody'))
+  apply FirstOrder.Derives.neg_intro
+  apply bounded_exists_elim (𝒫ₘ(carrier)) body Formula.falsum (.assumption List.mem_cons_self)
+  -- 任取轨迹，闭合性排除根行，与见证中的根行成员证明矛盾。
+  dsimp only [body]
+  rw [bounded_exists_body_openBoundTop, witnessBody_openBoundTop, finite_numeral_term_weakenFree]
+  refine .neg_elim ?_ (hRefute _ (FreshVariable.newest (σ := signature) SetSort.set) ?_)
+  · exact .conj_elim_left (.conj_elim_right (.assumption List.mem_cons_self))
+  · exact .conj_elim_right (.conj_elim_right (.assumption List.mem_cons_self))
 
 end YesMetaZFC.Automation.ObjectTrace
-end _merged_1_ObjectTrace

@@ -18,6 +18,15 @@ set_predicate Nm_high_row_d / nm_high_row_m (ω e U V F κ μ i A) in M using Z,
 set_predicate Nm_range_order_d / nm_range_order_m (T H i A) in M :=
   ⟪∀ m D, esp_entry(m,i,T) → esp_entry(m,D,H) → D ⊆ A⟫
 
+private set_predicate Nm_branch_row_d / nm_branch_row_m (B H ω e U V F κ μ T i) in M using Z,I,Z.1 :=
+  ⟪i ∈ B → ∀ A, rd_entry0_sat_l(i, A, H) →
+    Nm_high_row_d(ω, e, U, V, F, κ, μ, i, A) ∧ Nm_range_order_d(T, H, i, A)⟫
+
+private theoremₛ nm_payload_nonempty_l {p κ L F} (h : It_payload_d p κ L F) (empty : ∀ x, ¬ M.mem x p) : False := by
+  obtain_dep ⟨_,hp,_⟩ := h
+  obtain_dep ⟨s,_,_,_,hs⟩ := hp
+  exact empty s ((hs s).mpr (Or.inl rfl))
+
 /-- 沿满射的节点图读回每一点，所以共用原返回图的两个规范腿字面相等。 -/
 private theoremₛ nm_leg_unique_l {X Y s f g h}
     (bij : M.IsSetBijectionFromTo I s X Y) (fg : M.IsSetRelation I f) (gg : M.IsSetRelation I g)
@@ -85,7 +94,7 @@ theoremₛ nm_branch_ranges_l
   have targetMeasure : Nm_measure_d K M₀ :=
     (nm_measure_map_l Z₀ hw pt ut mp mt top (k' := K) (u' := M₀) kκ uμ).mp measure
   obtain_dep ⟨F,ff,fd,fs,rows⟩ := cone.collapse_returns_l Z₀ hw tree.diagram branch.subset ret cf cd table
-  obtainₛ H₀, h₀ := ⟪ranₛ(τ)⟫ via top.1.1
+  letₛ H₀ := ⟪ranₛ(τ)⟫ via top.1.1 with h₀
   obtain_dep ⟨H,hH,steps⟩ := nm_range_table_l Z₀ (B := B) (T := T) (E := E) (C := C) (F := F) (U := U) (H₀ := H₀) hw
   have bo := (cone.domain o).mpr ⟨j,oj⟩
   have rootImage A (oa : Rd_entry_d o A H) : A = H₀ := by
@@ -108,15 +117,10 @@ theoremₛ nm_branch_ranges_l
       ⟨And.left,fun hy => ⟨hy,Or.inr (Or.inl outside)⟩⟩)
   let ρ : Env M 10 := ⟨fun i => [B,H,ω,e,U,V,F,κ,μ,T].get i,fun _ => ω⟩
   let φ : UnarySchema 10 := {
-    code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE
-      (.imp (rd_entry0_m (.bound 1) .newest (.bound 3))
-        (.conj (nm_high_row_m (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
-          (.bound 9) (.bound 10) (.bound 1) .newest) (nm_range_order_m (.bound 11) (.bound 3) (.bound 1) .newest)))) }
-  have sat i : φ.denote ρ i ↔ M.mem i B → ∀ A, Rd_entry_d i A H →
-      Nm_high_row_d Z₀ ω e U V F κ μ i A ∧ Nm_range_order_d T H i A := by
-    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,Formula.satisfies_forall_iff,
-      Formula.satisfies_conj_iff,rd_entry0_sat_l Z₀.1,nm_high_row_sat_l Z₀,nm_range_order_sat_l Z₀.1]
-    rfl
+    code := closedₛ nm_branch_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+      (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) .newest }
+  have sat i : φ.denote ρ i ↔ Nm_branch_row_d Z₀ B H ω e U V F κ μ T i :=
+    readₛ nm_branch_row_sat_l Z₀ ..
   intro i
   apply (sat i).mp (ZF.mem_ind_l M Z₀ J φ ρ ?_ i)
   intro i ih
@@ -212,9 +216,8 @@ theoremₛ nm_branch_ranges_l
       subst q
       have da : D = A := Z₀.1.eq_of_same_members D A (fun y => (readStep y).trans
         ⟨fun ⟨_,h⟩ => h.elim And.right (fun h => by
-          obtain_dep ⟨_,_,_,_,_,_,_,_,_,⟨_,hp,_⟩,_⟩ := h
-          obtain_dep ⟨s,_,_,_,hp⟩ := hp
-          exact (empty s ((hp s).mpr (Or.inl rfl))).elim),
+          obtain_dep ⟨_,_,_,_,_,_,_,_,_,hp,_⟩ := h
+          exact (nm_payload_nonempty_l hp empty).elim),
           fun hy => by
             obtain_dep ⟨x,xy⟩ := (hA y).mp hy
             exact ⟨top.1.1.output_mem_of_pairMember xy,Or.inl ⟨empty,hy⟩⟩⟩)
@@ -234,9 +237,9 @@ theoremₛ nm_branch_ranges_l
       have vr := (top.hierarchy_l Z₀ hw pt ut mp mt kκ yV).mpr vRank
       obtain_dep ⟨κ₁,L₁,f₁,κ₂,L₂,f₂,j₂,p₂,h,pay,kk,ll,ff₀,_,_,ky,⟨_,high⟩,eh,back,_,l₂,P₂,R₂',j₃,τ₂,
         model,trans,up,rt,comm,own,lowcut,cut',Nv,_,image,k₂,u₂,_,_,krt,urt,_,_⟩ :=
-        active.measured_collapse_l hZFC (tree.sources ξ c oc) (tree.sources m b pc) mx₁ my mn mx' my' mn'
-          cx cy cn ex et es (ZF.modelsKP (ZFC.models_zf_l (owner.native_l J Z₀ hw))) power mv vt eg' er
-          fg tg mp pt k₁ u₁ hm (top.1.1.input_mem_of_pairMember yV) vr mt rankU regU top kκ uμ regκ cut yV
+        fillₛ active.measured_collapse_l via [hZFC, tree.sources ξ c oc, tree.sources m b pc,
+          ZF.modelsKP (ZFC.models_zf_l (owner.native_l J Z₀ hw)), power, ex, et, es, eg', er, fg, tg,
+          hm, top.1.1.input_mem_of_pairMember yV, vr, kκ, uμ, regκ, cut]
       have hq := nm_leg_unique_l Z₀ (cn.bijection_l kp) eh.1.1.1.1 eq.1.1.1.1
         (fun _ _ => eh.1.1.input_mem_of_pairMember) (fun _ _ => eq.1.1.input_mem_of_pairMember) back sg'
       subst h
@@ -249,18 +252,14 @@ theoremₛ nm_branch_ranges_l
         intro y
         refine (readStep y).trans ⟨?_,?_⟩
         · rintro ⟨_,h⟩
-          have v := h.elim (fun ⟨empty,_⟩ => by
-            obtain_dep ⟨_,hp,_⟩ := pay
-            obtain_dep ⟨s,_,_,_,hs⟩ := hp
-            exact (empty s ((hs s).mpr (Or.inl rfl))).elim) (values y).mp
+          have v := h.elim (fun ⟨empty,_⟩ => (nm_payload_nonempty_l pay empty).elim) (values y).mp
           exact (image y).mpr ((seeded y).mpr v)
         · rintro ⟨x,xy⟩
           exact ⟨rt.1.1.output_mem_of_pairMember xy,
             Or.inr ((values y).mpr ((seeded y).mp ((image y).mp ⟨x,xy⟩)))⟩
       have incl y (hy : M.mem y A) : M.mem y D := by
         obtain_dep ⟨x,xy⟩ := (hA y).mp hy
-        obtain_dep ⟨z,_,zy⟩ := (comm.2 x y).mp xy
-        exact (out y).mpr ⟨z,zy⟩
+        balance via [(comm.2 x y).mp xy, out]
       exact ⟨⟨q,N₂,l₂,P₂,R₂',τ₂,k₂.val,u₂.val,iq,eq.1.1.2.1,model,trans,rt,out,krt,urt,Nv,cut'⟩,advance incl⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

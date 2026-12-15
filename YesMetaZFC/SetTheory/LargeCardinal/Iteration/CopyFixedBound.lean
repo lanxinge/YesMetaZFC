@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.FrameUnion
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyRoundSyntax
 import YesMetaZFC.Model.SetTheory.Relations.Parity
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 固定 nice 树的活动前缀与共同端点
 
@@ -49,6 +50,10 @@ theoremₛ Ic_common_d.mem_endpoint_l {X R Y S L l U V D t c d}
       ((my.2 x l).mpr ⟨yt l h.right_rank.1 x hx,h.right_rank.1,hx⟩)
     exact ((fixed a x).mp ax).2.symm ▸ ((mx.2 a L).mp ha).2.2
 
+private set_predicate Ic_prefix_step_d / ic_prefix_step_m (Q j) in M using I, hZF.1 :=
+  ⟪∀ i a, (i = j ∨ i ∈ j) → rd_entry0_sat_l(i, a, Q) →
+    (∃ X R, Smem_d(a, X, R) ∧ Formula.satisfies_isTransitive_iff(X)) ∨ rd_entry0_sat_l(j, a, Q)⟫
+
 /-- 当前活动点之前，每行已传递规范化，或仍是最后一个 padding 尾段的同一模型。 -/
 theoremₛ It_pnice_d.active_prefix_l {ω c T Q G E L n ρ}
     (nice : It_pnice_d hZF ω c ω T Q G E L) (hn : M.mem n ω) (active : Rd_entry_d n ρ L) :
@@ -59,24 +64,12 @@ theoremₛ It_pnice_d.active_prefix_l {ω c T Q G E L n ρ}
     obtain_dep ⟨p,κ,F,hp,pay⟩ := (nice.levels i μ).mp hi
     obtain_dep ⟨b,X,R,hb,model,trans,_,_⟩ := nice.exactness i p κ μ F hp pay
     exact nice.tree.diagram.model_function.2 i b a hb ha ▸ ⟨X,R,model,trans⟩
-  let η : Env M 1 := ⟨fun _ => Q,fun _ => Q⟩
-  let φ : UnarySchema 1 := { code := closedₛ set[2] ⟪∀ i a,
-    (i = ⌜(.newest : Term 2)⌝ₛ ∨ i ∈ ⌜(.newest : Term 2)⌝ₛ) →
-    ⌜rd_entry0_m⌝ₚ(i,a,⌜(.bound 1 : Term 2)⌝ₛ) →
-      (∃ X R, ⌜(smem_m (𝒞 := kpair_convention_l))⌝ₚ(a,X,R) ∧ ⌜Formula.isTransitive⌝ₚ(X)) ∨
-      ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 2)⌝ₛ,a,⌜(.bound 1 : Term 2)⌝ₛ)⟫ }
-  have sat j : φ.denote η j ↔ ∀ i a, (i = j ∨ M.mem i j) → Rd_entry_d i a Q →
-      normal a ∨ Rd_entry_d j a Q := by
-    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-      Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_mem_iff,
-      Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,smem_sat_l I,
-      Formula.satisfies_isTransitive_iff,rd_entry0_sat_l hZF.1]; rfl
-  have all : ∀ j, M.mem j ω → φ.denote η j := by
-    apply nice.tree.omega.induction (fun j => φ.denote η j) (ZF.separation_exists_d hZF φ η ω)
-    · intro e empty
-      apply (sat e).mpr
-      intro i a hi ha
-      exact hi.elim (fun eq => Or.inr (eq ▸ ha)) (fun hi => (empty i hi).elim)
+  have all : ∀ j, M.mem j ω → Ic_prefix_step_d hZF Q j := by
+    apply nice.tree.omega.induction
+    · letₛ S := ⟪j ∈ ω | ic_prefix_step_sat_l(Q, j)⟫ with hs
+      exact ⟨S, hs⟩
+    · intro e empty i a hi ha
+      exact hi.elim (fun eq => Or.inr (hZF.1.eq_of_same_members i e eq ▸ ha)) (fun hi => (empty i hi).elim)
     · intro j hj ih k succ
       obtain_dep ⟨k',step,hk'⟩ := nice.tree.omega.1.2 j hj
       have hk : M.mem k ω := step.eq hZF.1 succ ▸ hk'
@@ -90,28 +83,21 @@ theoremₛ It_pnice_d.active_prefix_l {ω c T Q G E L n ρ}
           · have eq' := nice.tree.diagram.model_function.2 j b a hb ha
             exact Or.inr (eq' ▸ eq ▸ hd)
           · exact (act ⟨μ,(nice.levels j μ).mpr ⟨p,κ,F,hp,pay⟩⟩).elim
-      apply (sat k).mpr
       intro i a hi ha
-      rcases hi with rfl | hi
-      · exact Or.inr ha
-      · have old : i = j ∨ M.mem i j := ((succ i).mp hi).elim Or.inr
-          (fun eq => Or.inl (hZF.1.eq_of_same_members i j eq))
-        exact ((sat j).mp ih i a old ha).elim Or.inl (keep a)
+      rcases hi with eq | hi
+      · exact Or.inr (hZF.1.eq_of_same_members i k eq ▸ ha)
+      · have old : (∀ v, M.mem v i ↔ M.mem v j) ∨ M.mem i j := ((succ i).mp hi).elim Or.inr
+          (fun eq => Or.inl eq)
+        exact (ih i a old ha).elim Or.inl (keep a)
   intro i a hi ha
-  exact ((sat n).mp (all n hn) i a hi ha).elim id (normalized n ρ a active)
-
-end YesMetaZFC.SetTheory.LargeCardinal
+  exact (all n hn i a (hi.elim (fun eq => Or.inl (fun _ => eq ▸ Iff.rfl)) Or.inr) ha).elim id
+    (normalized n ρ a active)
 
 /-! ## 固定 nice 树中本次支撑严格高于真实历史界
 
 界的非空来源是某两行的最大共同端点。历史给出的同两行共同层将它识别为
 已实施的原支撑；规范化端点与 nice 的支撑递增随后给出当前模型中的严格关系。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 真实活动行自动提供历史最大界及严格支撑比较，不把比较另作假设。 -/
 theoremₛ Ic_history_d.fixed_bound_l
@@ -146,7 +132,7 @@ theoremₛ Ic_history_d.fixed_bound_l
     obtain_dep ⟨X',S',old,xt⟩ := nice.active_prefix_l hZF hn active i d (Or.inr hi) qi
     obtain_dep ⟨eqX,eqS⟩ := smdl_unique_l I old.1 mx
     subst X' S'
-    have endpoint : μ = χ := by balance [common.common.mem_endpoint_l]
+    have endpoint : μ = χ := common.common.mem_endpoint_l hZF old model xt trans
     obtain_dep ⟨d',qd',_,row⟩ := hist.row_l hZF ai
     have eq := qf.2 i d' d qd' qi
     subst d'

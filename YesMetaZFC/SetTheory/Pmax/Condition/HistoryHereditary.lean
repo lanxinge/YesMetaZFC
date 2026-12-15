@@ -26,8 +26,7 @@ theoremₛ co_terminal_size_l {ω Ω γ T Q G H E z c₀ κ₀ J₀ S d Y R}
     · intro i
       refine ⟨fun hi => ?_,fun ⟨e,ie⟩ => (eb i e ie).2⟩
       obtain_dep ⟨_,_,_,_,_,_,row⟩ := stages i (inside i hi)
-      obtain_dep ⟨e,_,ie,_⟩ := row hi
-      exact ⟨e,ie⟩
+      balance via [row hi]
     · intro i e c X R ie ic pair
       obtain ⟨iΩ,ic⟩ := (models i c).mp ic
       obtain_dep ⟨d,V,W,id,_,src,row⟩ := stages i (inside i iΩ)
@@ -114,8 +113,7 @@ theoremₛ co_history_hchi_l {ω Ω γ T Q G H E z c₀ X₀ R₀ κ₀ J₀ S d
     intro i
     refine ⟨fun iΩ => ?_,fun ⟨e,ie⟩ => (eb i e ie).2⟩
     obtain_dep ⟨_,_,_,_,_,_,row⟩ := stages i ((hγ i).mpr (.inl iΩ))
-    obtain_dep ⟨e,_,ie,_⟩ := row iΩ
-    exact ⟨e,ie⟩
+    balance via [row iΩ]
   have EK := ZFC.h_function_l CM hw reg wχ layer ΩK (F := E) ⟨ef,enumDom,fun i iΩ => by
     obtain_dep ⟨c,X,W,ic,_,src,row⟩ := stages i ((hγ i).mpr (.inl iΩ))
     obtain_dep ⟨_,e,ie,fn,_⟩ := co_enum_read_l Z (row iΩ)
@@ -140,7 +138,7 @@ theoremₛ co_history_hchi_l {ω Ω γ T Q G H E z c₀ X₀ R₀ κ₀ J₀ S d
   have HK := ZFC.h_function_l CM hw reg wχ layer DK (F := H) ⟨steps.1,dom,fun i hi => by
     obtain_dep ⟨U,iu⟩ := (dom i).mp hi
     exact ⟨U,filterK i U iu,iu⟩⟩
-  exact_pack ⟨γK,TK,QK,GK,HK,EK,YK⟩
+  balance via []
 
 theoremₛ co_hchi_tuple_l {ω χ K : M.Domain} (hw reg)
     (wχ : M.mem ω χ) (layer) {n : Nat} {v : Fin (n + 1) → M.Domain} {r : M.Domain}
@@ -148,8 +146,7 @@ theoremₛ co_hchi_tuple_l {ω χ K : M.Domain} (hw reg)
   induction n generalizing r with
   | zero => exact code.symm ▸ slots 0
   | succ n ih =>
-    obtain_dep ⟨q,pair,tail⟩ := code
-    balance [ZFC.h_kpair_l, slots, ih]
+    balance [ZFC.h_kpair_l, slots, ih] via [code]
 
 /-- 每个递归记录的四张表是末记录各表的子集，故整个实际递归图同样属于 Hχ。 -/
 theoremₛ co_history_run_hchi_l {ω Ω z c κ J S γ F T Q G H E r χ K}

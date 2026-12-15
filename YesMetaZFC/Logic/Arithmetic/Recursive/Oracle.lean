@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Certificate
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 相对递归的有限计算证书 -/
 namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle

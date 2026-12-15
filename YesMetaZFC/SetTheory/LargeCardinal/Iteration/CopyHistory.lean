@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyQuality
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyAnchor
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.AttemptMember
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.StepSyntax
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 保留全部前驱和实际超幂的有限复制历史
 
@@ -145,12 +146,12 @@ theoremₛ Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L}
   subst o₀
   have one i (hi : M.mem i m) : i = o := ((hm i).mp hi).elim (fun h => (ho i h).elim) (hZF.1.eq_of_same_members i o)
   obtain_dep ⟨r, cell⟩ := ic_cell_exists_l (ZF.modelsKP hZF) X A π z Z α
-  obtainₛ C, cs := ⟪{r}⟫
-  obtainₛ H, hf, hs := ⟪m ↦ r⟫ using I via ((cs r).mpr rfl)
+  letₛ C := ⟪{r}⟫ with cs
+  letₛ H := ⟪m ↦ r ∈ C⟫ using I via ((cs r).mpr rfl) with hf, hs
   have top : Ic_at_d H o X A π z Z α := ⟨r, (hs o r).mpr ⟨hm.predecessor_mem, rfl⟩, cell⟩
-  have index {i Y B σ u U β} (hi : Ic_at_d H i Y B σ u U β) : i = o := by
-    obtain_dep ⟨t, ht, _⟩ := hi
-    balance [one, hf.input_mem_of_pairMember]
+  have index {i Y B σ u U β} (hi : Ic_at_d H i Y B σ u U β) : i = o :=
+    let ⟨_, hr, _⟩ := hi
+    one i (hf.input_mem_of_pairMember hr)
   have order i j : Rd_entry_d i j S ↔ Rd_entry_d i j T ∧ M.mem j m := by
     constructor
     · intro hij
@@ -191,7 +192,6 @@ theoremₛ Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L}
     exact (ho i (index aj ▸ succ.predecessor_mem)).elim
   · intro i j p succ hj _ _
     exact (ho i (one j hj ▸ succ.predecessor_mem)).elim
-
   · intro i j r _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ succ hr
     exact (ho j (one r hr ▸ succ.predecessor_mem)).elim
 

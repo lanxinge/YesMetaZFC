@@ -65,11 +65,9 @@ theoremₛ payload_bound (shape values) (i : Fin (shape.extra + 2)) :
   node_field_lt shape.tag (List.ofFn values) (values i) (List.mem_ofFn.mpr ⟨i, rfl⟩)
 
 theoremₛ branch_bound (shape root values i) : values i ≤ (branch shape root).head.eval values := by
-  have h : values i ≤ payloadValue shape values := by balance [Nat.le_of_lt, payload_bound]
-  cases root <;> simp only [Bool.false_eq_true, ite_false, ite_true, Expr.node_eval,
-    List.map_cons, List.map_nil, Expr.eval, payload_eval]
-  · balance [Nat.le_trans, ObjectCodeBounds.node_field_le, List.mem_cons_self]
-  · balance [Nat.le_trans, ObjectCodeBounds.node_field_le, List.mem_cons_self]
+  rw [branch_head]
+  cases root <;> exact Nat.le_trans (Nat.le_of_lt (payload_bound shape values i))
+    (ObjectCodeBounds.node_field_le _ _ _ List.mem_cons_self)
 
 theoremₛ branch_mem (shape) (h : shape ∈ shapes) (root) : branch shape root ∈ rules := by
   apply List.mem_flatMap.mpr
@@ -79,19 +77,13 @@ theoremₛ branch_mem (shape) (h : shape ∈ shapes) (root) : branch shape root 
 theoremₛ descending : Descending rules rank := by
   intro rule hRule values _ _ premise hPremise
   obtain_dep ⟨shape, _, hRule⟩ := List.mem_flatMap.mp hRule
-  rcases List.mem_cons.mp hRule with rfl | hRule
-  · change Fin (shape.extra + 2) → Nat at values
-    change premise ∈ shape.children.map (fun i => Expr.node (.literal 0) [.var i]) at hPremise
-    obtain ⟨index, _, rfl⟩ := List.mem_map.mp hPremise
-    simp only [Bool.false_eq_true, ite_false, Expr.node_eval, List.map_cons,
-      List.map_nil, Expr.eval, payload_eval, rank_node]
-    have h := payload_bound shape values index
-    omega
-  · have hRule := List.mem_singleton.mp hRule
-    subst rule
-    change Fin (shape.extra + 2) → Nat at values
-    have hPremise := List.mem_singleton.mp hPremise
-    subst premise
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hRule
+  rcases hRule with rfl | rfl
+  · obtain ⟨i, _, rfl⟩ := List.mem_map.mp hPremise
+    simp only [payload_eval, Bool.false_eq_true, ite_false, Expr.node_eval, List.map_cons,
+      List.map_nil, Expr.eval, rank_node]
+    exact Nat.mul_lt_mul_of_pos_left (payload_bound shape values i) (by decide)
+  · obtain rfl := List.mem_singleton.mp hPremise
     simp [Expr.eval]
 
 /-- 局部检查只在节点行调用；根行负责结论连接。 -/
@@ -139,34 +131,27 @@ theoremₛ node_intro (localCheck : Nat → Bool) (shape) (hShape : shape ∈ sh
     (hChildren : ∀ i, i ∈ shape.children → nodeChecked localCheck (values i) = true) :
     nodeChecked localCheck (payloadValue shape values) = true := by
   apply (ObjectCheckedTrace.check_eq_true_iff (rowCheck localCheck) rules rank descending _).mpr
-  refine_pack ⟨by simpa [rowCheck] using hLocal, branch shape false, by balance [branch_mem] ,
-    values, ?_, ?_, ?_, ?_⟩
+  refine_pack ⟨by simpa [rowCheck] using hLocal, branch shape false, branch_mem shape hShape false,
+    values, ?_, (branch_head shape false values).symm, nofun, ?_⟩
   · intro i
     simpa [Expr.eval] using branch_bound shape false values i
-  · simp [Expr.eval]
-  · intro guard h; cases h
-  · intro premise h
-    obtain ⟨i, hi, rfl⟩ := List.mem_map.mp h
-    simpa only [nodeChecked, Expr.node_eval, List.map_cons, List.map_nil, Expr.eval] using hChildren i hi
+  · intro p hp
+    obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hp
+    exact hChildren i hi
 
 theoremₛ root_intro (localCheck shape hShape values)
     (hClosed : values 0 = 0)
     (hNode : nodeChecked localCheck (payloadValue shape values) = true) :
     checked localCheck (payloadValue shape values) (values 1) = true := by
   apply (ObjectCheckedTrace.check_eq_true_iff (rowCheck localCheck) rules rank descending _).mpr
-  refine_pack ⟨by simp [rowCheck] , branch shape true, by balance [branch_mem] , values, ?_, ?_, ?_, ?_⟩
+  refine_pack ⟨by simp [rowCheck] , branch shape true, branch_mem shape hShape true, values,
+    ?_, (branch_head shape true values).symm, List.forall_mem_singleton.mpr ?_,
+    List.forall_mem_singleton.mpr ?_⟩
   · intro i
     simpa [Expr.eval] using branch_bound shape true values i
-  · simp [Expr.eval]
-  · intro guard h
-    have h := List.mem_singleton.mp h
-    subst guard
-    change values 0 < 1
-    omega
-  · intro premise h
-    have h := List.mem_singleton.mp h
-    subst premise
-    simpa only [nodeChecked, Expr.node_eval, List.map_cons, List.map_nil, Expr.eval, payload_eval] using hNode
+  · change values 0 < 1
+    simp [hClosed]
+  · simpa only [nodeChecked, Expr.node_eval, List.map_cons, List.map_nil, Expr.eval, payload_eval] using hNode
 
 theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)

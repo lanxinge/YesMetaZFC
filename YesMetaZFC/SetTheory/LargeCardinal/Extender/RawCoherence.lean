@@ -310,9 +310,7 @@ theoremₛ Fs_read_d.source_l (hE) {X} (hX : M.TransitiveSet X)
   · intro a b ha hb
     obtain_dep ⟨p, hp, pair⟩ := h.pair a.val b.val ha hb
     let q : N.Domain := ⟨p, hX V.val V.property p hp⟩
-    let ρ : Env N 3 := ⟨Fin.cases q (Fin.cases a (fun _ => b)), fun _ => ω⟩
-    exact ⟨q, hp, (pair0_sat_l en ρ .newest (.bound 1) (.bound 2)).mp
-      ((rt_model_delta_l hX nx (pair0_delta_l ..) ρ).mpr ((pair0_sat_l hE ..).mpr pair))⟩
+    exact ⟨q, hp, by transferₛ from pair via hX⟩
   · intro n A f hn sub fn
     exact h.functions n.val A.val f.val hn
       (fun x hx => sub ⟨x, hX A.val A.property x hx⟩ hx) ((rt_fn_l hX nx hE n A f).mp fn)
@@ -574,10 +572,7 @@ theoremₛ fs_read_relative_l (ω) (hω : M.IsOmega ω.val) :
     Fs_read_d ω.val X := by
   have pair a b (ha : M.mem a X) (hb : M.mem b X) : ∃ p, M.mem p X ∧ Pair_d M p a b := by
     obtainₛ p, code := ⟪{(⟨a, ha⟩ : (rt_model_l X nx).Domain), ⟨b, hb⟩}⟫
-    let ρ : Env (rt_model_l X nx) 3 := ⟨Fin.cases p (Fin.cases ⟨a, ha⟩ (fun _ => ⟨b, hb⟩)), fun _ => ω⟩
-    exact ⟨p.val, p.property, (pair0_sat_l hZF.1 _ .newest (.bound 1) (.bound 2)).mp
-      ((rt_model_delta_l hX nx (pair0_delta_l ..) ρ).mp
-        ((pair0_sat_l ground.1 ρ .newest (.bound 1) (.bound 2)).mpr code))⟩
+    exact ⟨p.val, p.property, by transferₛ from code via hX using [hZF.1]⟩
   have un a (ha : M.mem a X) : ∃ p, M.mem p X ∧ M.IsUnionOf p a := by
     obtainₛ p, code := ⟪⋃(⟨a, ha⟩ : (rt_model_l X nx).Domain)⟫
     exact ⟨p.val, p.property, (rt_union_l hX nx p ⟨a, ha⟩).mp code⟩
@@ -775,7 +770,7 @@ theoremₛ ep_set_source_pull_l {ω κ K V R μ K' W S c d π a b B Q J}
   obtain_dep ⟨p, restriction, hp⟩ := ep_set_restriction_l hZF source target mv mw hj ma.1 mb.1 hAB
     (ep_set_membership_l hZF source target mv mw hj ma mb hAB)
   obtain_dep ⟨H, hs⟩ := child.pull_l hZF ht hωA ma mb hp hωA (source.omega.isOrdinal (ZF.modelsKP hZF)) (fun _ h => h)
-  exact_pack ⟨A, P, H, p, ma, hs, hAB, restriction, hp⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

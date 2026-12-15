@@ -115,8 +115,7 @@ theoremₛ ja_order_value_exists_l (K : M.Models KPi) (s a : M.Domain) : ∃ U R
   let h := (KPi.models_iff_l.mp K).1
   obtain_dep ⟨p,hp⟩ := rc_value_exists_l K ja_order_op_s (ja_env_l s) (ja_order_op_total_l h _) (ja_order_op_unique_l h _) a
   have state : Ja_order_state_d s a p := (rc_value_sat_l h.1 ..).mpr hp
-  obtain_dep ⟨_,⟨U,R,_,_,tag⟩,_⟩ := ja_order_state_equation_l K state
-  exact ⟨U,R,p,state,tag⟩
+  balance via [ja_order_state_equation_l K state]
 
 theoremₛ ja_order_value_equation_l (K : M.Models KPi) {s C O a U R} (seed : KPair_d M s C O)
     (v : Ja_order_value_d s a U R) : ∃ B, Rp_union_d false B U ∧ Rp_union_d true B R ∧

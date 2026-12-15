@@ -94,30 +94,24 @@ private theoremₛ td_mark_input_l {ω A F L Y h} (hw)
     exact sub
   have push {p q k x : M.Domain} (sub : M.MemberSubset p q) (kx : Rd_entry_d k x p) : Rd_entry_d k x q :=
     kx.elim fun a h => ⟨a,h.1,sub a h.2⟩
-  obtainₛ f, ff, read := ⟪k ∈ ω ↦ x ∈ A | Td_mark_input_d(h, k, x)⟫ using I
-  case total =>
+  obtainₛ (point) f, ff, read := ⟪k ∈ ω ↦ x ∈ A | Td_mark_input_d(h, k, x)⟫ using I
+  case value =>
     intro n hn
     obtain_dep ⟨u,hu,nu⟩ := hh.2.2 n hn
     obtain_dep ⟨p,_,i,_,pu⟩ := (pair u).mp hu
     obtain_dep ⟨ni,fp⟩ := length nu pu
     obtain_dep ⟨x,_,nx⟩ := fp.2.2 n ni
-    exact ⟨x,⟨n,u,p,i,nu,pu,nx⟩⟩
-  case unique =>
-    intro k _ x y hx hy
-    obtain_dep ⟨n,u,p,i,nu,pu,kx⟩ := hx
+    refine ⟨x, (length nu pu).2.output_mem_of_pairMember nx, ⟨n,u,p,i,nu,pu,nx⟩, ?_⟩
+    intro y hy
     obtain_dep ⟨m,v,q,j,mv,qv,ky⟩ := hy
     rcases (hw.isOrdinal (ZF.modelsKP Z)).wellOrder.linear.compare n (hh.input_mem_of_pairMember nu)
       m (hh.input_mem_of_pairMember mv) with eq | nm | mn
     · obtain rfl := Z.1.eq_of_same_members n m eq
       obtain rfl := hh.1.2 n u v nu mv
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pu qv
-      exact (length nu pu).2.1.2 k x y kx ky
-    · exact (length mv qv).2.1.2 k x y (push (mono nm nu mv pu qv) kx) ky
-    · exact (length nu pu).2.1.2 k x y kx (push (mono mn mv nu qv pu) ky)
-  case bound =>
-    intro k x _ hx
-    obtain_dep ⟨_,_,_,_,nu,pu,kx⟩ := hx
-    exact (length nu pu).2.output_mem_of_pairMember kx
+      exact (length nu pu).2.1.2 n x y nx ky
+    · exact (length mv qv).2.1.2 n x y (push (mono nm nu mv pu qv) nx) ky
+    · exact (length nu pu).2.1.2 n x y nx (push (mono mn mv nu qv pu) ky)
   refine ⟨f,ff,fun n u p i nu pu => (ds_restrict_iff_l I (length nu pu).2 ff.1).mpr ?_⟩
   intro z hz
   obtain_dep ⟨k,x,kx⟩ := (length nu pu).2.1.1 z hz
@@ -202,32 +196,21 @@ theoremₛ Td_mark_tree_d.prefix_codes_l {g}
       (∀ n u, Rd_entry_d n u h ↔ Td_mark_splice_d Z f J n u) ∧
       Td_mark_trace_d Z (g 0) L h f B (U 0) (U 1) (U 2) (U 3) := by
   have hw := run.omega_l Z
-  have letter {v i k} (h : M.mem v N) (pair : KPair_d M v i k) : M.mem i (g 0) ∧ M.mem k (g 0) := by
-    obtain_dep ⟨i',hi,k',hk,pair'⟩ := (code.pair v).mp h
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair' pair
-    exact ⟨hi,hk⟩
-  obtainₛ h, fh, entry := ⟪n ∈ (g 0) ↦ u ∈ Y | Td_mark_splice_d(f, J, n, u)⟫ using I
-  case total =>
+  obtainₛ (point) h, fh, entry := ⟪n ∈ (g 0) ↦ u ∈ Y | Td_mark_splice_d(f, J, n, u)⟫ using I
+  case value =>
     intro n nw
-    obtain_dep ⟨v,vN,nv⟩ := code.function.2.2 n nw
-    obtain_dep ⟨i,iw,k,_,vk⟩ := (code.pair v).mp vN
-    obtain_dep ⟨p,_,rp,_⟩ := ds_prefix_l I Z hw ff iw
-    obtain_dep ⟨u,up⟩ := (I).total p i
-    exact ⟨u,⟨v,p,i,k,nv,vk,up,rp⟩⟩
-  case unique =>
-    intro n _ u u' hu hu'
-    obtain_dep ⟨v,p,i,k,nv,vk,up,rp⟩ := hu
-    obtain_dep ⟨w,q,j,l,nw,wl,uq,rq⟩ := hu'
-    obtain rfl := code.function.1.2 n v w nv nw
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M vk wl
+    obtain_dep ⟨v, vN, nv⟩ := code.function.2.2 n nw
+    obtain_dep ⟨i, iw, k, _, vk⟩ := (code.pair v).mp vN
+    obtain_dep ⟨p, fp, rp, _⟩ := ds_prefix_l I Z hw ff iw
+    obtain_dep ⟨u, up⟩ := (I).total p i
+    have mem := (table.space p).mpr ⟨i, iw, fp⟩
+    refine ⟨u, (t.alphabet u).mpr ⟨p, mem, i, iw, up⟩, ⟨v, p, i, k, nv, vk, up, rp⟩, ?_⟩
+    intro u' hu'
+    obtain_dep ⟨w, q, j, l, wn, wl, uq, rq⟩ := hu'
+    obtain rfl := code.function.1.2 n v w nv wn
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M vk wl
     obtain rfl := rp.eq Z.1 rq
-    balance [kpair_unique_l, Z.1]
-  case bound =>
-    intro n u _ hu
-    obtain_dep ⟨v,p,i,k,nv,vk,up,rp⟩ := hu
-    have iw := (letter (code.function.output_mem_of_pairMember nv) vk).1
-    exact (t.alphabet u).mpr ⟨p,(table.space p).mpr ⟨i,iw,
-      rp.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP Z) i iw)⟩,i,iw,up⟩
+    exact (I).unique up uq
   have read n u : Rd_entry_d n u h ↔ Td_mark_splice_d Z f J n u :=
     (entry n u).trans (
       ⟨And.right,fun v => ⟨by
@@ -245,7 +228,7 @@ theoremₛ Td_mark_tree_d.prefix_codes_l {g}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M vk vl
     obtain_dep ⟨j,b,m,c,X',R,w,z,d,A',S',e,ub,ib,ni,_⟩ := test
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M uj ub
-    exact_pack ⟨u,b',⟨i,k,b',vk,uj,b'l⟩,uj,ib,ni⟩
+    balance via []
   refine_pack ⟨h,fh,(t.branch_iff_l Z hw fh).mpr ⟨?_,?_⟩,read,branch,?_,?_⟩
   · intro n u nu
     obtain_dep ⟨v,p,i,k,nv,vk,up,rp⟩ := (read n u).mp nu
@@ -279,15 +262,14 @@ theoremₛ Td_mark_tree_d.prefix_codes_l {g}
       exact_pack ⟨k,u,p,i,ku,up,branch.forward_l union.tree.diagram.order kb ib (.inr ki)⟩
     · obtain_dep ⟨v,q,j,l,nv,vl,uq,_⟩ := (read n u).mp nu
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M up uq
-      obtain_dep ⟨_,_,_,_,ib,_⟩ := tests nv vl
-      balance [branch.down]
+      balance [branch.down] via [tests nv vl]
   · intro n u p i s nu up ps
     obtain_dep ⟨v,q,j,l,nv,vl,uq,rq⟩ := (read n u).mp nu
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M up uq
     obtain_dep ⟨_,_,_,_,ib,_⟩ := tests nv vl
     obtain_dep ⟨s',w,ps',tuple,inside,cut⟩ := record (branch.subset i ib) rq
     obtain rfl := table.function.1.2 p s s' ps ps'
-    exact_pack ⟨ib,rq,w,tuple,inside,cut⟩
+    balance via []
 
 set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 固定策略的原运行参数、响应表以及由该表分离出的实际标记历史树。 -/

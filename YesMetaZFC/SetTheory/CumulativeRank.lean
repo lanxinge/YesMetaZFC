@@ -26,11 +26,7 @@ theoremₛ ZF.v_cover_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α V, V_d I α 
   change ∃ α, V_bound_d I x α
   refine (hφ x).mp ((mem_ind_l M hZF I) φ ρ ?_ x)
   intro y ih
-  obtainₛ A, hA := ⟪∀ y ∈ y, ∃ α ∈ A, V_bound_d(y, α)⟫
-  case total =>
-    intro z hz
-    obtain ⟨α, hα⟩ := (hφ z).mp (ih z hz)
-    exact ⟨α, hα⟩
+  obtainₛ (via [hφ, ih]) A, hA := ⟪∀ y ∈ y, ∃ α ∈ A, V_bound_d(y, α)⟫
   obtainₛ B, hB := ⟪α ∈ A | Ord(α)⟫
   obtainₛ β, hβ := ⟪⋃B⟫
   have hβo := Structure.IsOrdinal.of_union (modelsKP hZF) hβ (fun α hα => ((hB α).mp hα).2)

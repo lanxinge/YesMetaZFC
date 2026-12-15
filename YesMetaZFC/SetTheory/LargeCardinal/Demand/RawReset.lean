@@ -445,8 +445,7 @@ theoremₛ td_raw_reset_l
   let ι' : Env (smdl_structure_l I (R := R₂) mt.2.1) 47 :=
     ⟨fun i => ⟨vι i,(iι i).1⟩,fun _ => ⟨vι 0,(iι 0).1⟩⟩
   have issued' : Formula.satisfies ι' td_issued0_m :=
-    (smap_source_l I hZF tree.omega mn mt embed td_issued0_m td_issued0_closed_l
-      ι ι' (fun i => (iι i).2)).mp issued
+    by transferₛ from issued via embed using [tree.omega, td_issued0_closed_l]
   let Pn := smdl_structure_l I (R := R₂) mt.2.1
   have align {i : Fin 47} {y : Pn.Domain}
       (h : Rd_entry_d (ι.bound i).val y.val j₂) : ι'.bound i = y :=

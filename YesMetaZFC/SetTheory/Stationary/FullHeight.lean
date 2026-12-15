@@ -124,11 +124,9 @@ theoremₛ ft_height_exact_l (above : M.mem ω m) (regular : M.IsRegularCardinal
     | intro β _ ih =>
       intro q copy
       refine Acc.intro q (fun p hp => ?_)
-      obtain_dep ⟨α, hα, copyα⟩ := (ft_ordinal_pred_l hZFC hω rank carrier order generic copy p).mp hp
-      balance [ih]
+      balance [ih] via [(ft_ordinal_pred_l hZFC hω rank carrier order generic copy p).mp hp]
   refine ⟨ordinal, pred, fun accessible => Acc.intro jm (fun p hp => ?_)⟩
-  obtain_dep ⟨β, hβ, copy⟩ := (pred p).mp hp
-  balance [transfer, accessible.inv]
+  balance [transfer, accessible.inv] via [(pred p).mp hp]
 
 /-- Woodin 高度的常值像恰以所有地面低序数的副本为前驱。 -/
 theoremₛ ft_woodin_height_l (woodin : Woodin_d I m) {jm}

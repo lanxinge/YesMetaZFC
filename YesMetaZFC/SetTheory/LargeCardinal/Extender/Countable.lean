@@ -45,8 +45,7 @@ theoremₛ ep_countable_l {ω κ L X R F J O Z A p T S q C W}
     M.CardinalLessOrEqual I C ω := by
   have small {B D} (sub : M.MemberSubset B D) (hd : M.CardinalLessOrEqual I D ω) : M.CardinalLessOrEqual I B ω := by
     obtainₛ f, hf := ⟪B ↪ D⟫ using I via sub
-    obtain_dep ⟨g, hg⟩ := hd
-    balance [ZF.exists_compositionInjection]
+    balance [ZF.exists_compositionInjection] via [hd]
   obtain_dep ⟨V, hv, cv⟩ := ZF.fseq_countable_space_l I hZF hω cl
   have cj : M.CardinalLessOrEqual I J ω := small (fun a ha => by
     obtain_dep ⟨n, hn, hf, _⟩ := (h.indices a).mp ha
@@ -55,13 +54,13 @@ theoremₛ ep_countable_l {ω κ L X R F J O Z A p T S q C W}
   have ch := ZF.countable_product_l I hZF hω cj cx hh
   obtain_dep ⟨D, hz⟩ := h.codes
   have models := h.components
-  obtainₛ V, vs, P, pf, ps := ⟪a ∈ J ↦ r | Ec_project_d(ω, κ, L, X, R, F, Z, a, r)⟫ using I
+  obtainₛ (via [ec_project_unique_l hZF ff]) V, vs, P, pf, ps :=
+    ⟪a ∈ J ↦ r | Ec_project_d(ω, κ, L, X, R, F, Z, a, r)⟫ using I
   case total =>
     intro a ha
     obtain_dep ⟨c, _, hc⟩ := hz.2.1 a ha
     obtain_dep ⟨n, D, U, G, r, C, V, hn, ha, hd, hu, hg, mp⟩ := models a c hc
     exact ⟨r, ⟨c, n, D, U, G, C, V, hc, hn, ha, hd, hu, hg, mp⟩⟩
-  case unique => exact fun a _ r s hr hs => ec_project_unique_l hZF ff hr hs
   have proj a r (hr : Rd_entry_d a r P) := ((ps a r).mp hr).2
   obtainₛ B, legal := ⟪v ∈ H |
     ∃ E, ∃ a f r B u, KPair_d(v, a, f) ∧ Rd_entry_d(a, r, P) ∧ Rd_entry_d(f, B, r) ∧ KPair_d(u, a, B) ∧ Rd_entry_d(u, E, q)⟫

@@ -42,11 +42,8 @@ theoremₛ co_condition_coords_image_l {ω Ω z p}
   have a : e P.a.val = P'.a.val := congrFun eq 2
   have src := image_smem_l e ei ef L K P.src
   obtain_dep ⟨c,r⟩ := smem_unique_l (kp_pair_l K) Z.1 (d ▸ src) P'.src
-  let σ : Env N 3 := ⟨fun i => [P.D,ω,P.k.val].get i,fun _ => ω⟩
-  have height : Cl_upper_height_d (e P.D) (e ω) (e P.k.val) :=
-    (cl_upper_height_sat_l K (image_env_l e σ) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e ei ef (co_height_delta_l ..) σ).mp
-        ((cl_upper_height_sat_l L σ (.bound 0) (.bound 1) (.bound 2)).mpr (cl_condition_height_l W P)))
+  have height : Cl_upper_height_d (e P.D) (e ω) (e P.k.val) := by
+    transferₛ from (cl_condition_height_l W P) via e using [co_height_delta_l]
   exact_pack ⟨d,c,r,cl_upper_height_unique_l Z (d ▸ height) (cl_condition_height_l Z P'),j,a⟩
 
 /-- 对同一对条件码，原严格加强双向保持。
@@ -70,10 +67,7 @@ theoremₛ co_strength_absolute_l {ω Ω z p q}
     obtain_dep ⟨dg,ln,st,lm⟩ := il_iteration_image_l W Z e ei ef hw hw' diag lin init P.src.1 P.kpD.1 steps limits
     obtain_dep ⟨r,rij,rj⟩ := leg
     have trace' : Co_ns_trace0_d (e U) (e Y) (e Q.J.val) := by
-      let ρ : Env N 3 := ⟨fun k => [U,Y,Q.J.val].get k,fun _ => Y⟩
-      exact (co_ns_trace0_sat_l (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mp
-        ((delta0_image_l e ei ef (co_ns_trace0_delta_l ..) ρ).mp
-          ((co_ns_trace0_sat_l ρ (.bound 0) (.bound 1) (.bound 2)).mpr trace))
+      transferₛ from trace via e
     have h : Co_strength_history_d Z (e ω) (e z) (e P.c) (e P.k.val) (e P.J.val) (e P.a.val)
         (e Q.D) (e Q.J.val) (e Q.a.val) :=
       ⟨e α,e T,e A,e G,e H,e i,e d,e Y,e S,e j,e U,image_successor_l (hEN := Z.1) e ei ef W.1 last,
@@ -97,9 +91,7 @@ theoremₛ co_strength_absolute_l {ω Ω z p q}
     let s : Fin 19 → Term 19 := fun i => .bound i
     have check : Co_strength_check0_d w := by
       have outer : Co_strength_check0_d (fun i => e (w i)) := (funext read).symm ▸ cert
-      exact (co_strength_check0_sat_l L η s).mp
-        ((delta0_image_l e ei ef (co_strength_check0_delta_l s) η).mpr
-          ((co_strength_check0_sat_l K (image_env_l e η) s).mpr outer))
+      transferₛ from outer via e reading co_strength_check0_sat_l
     have ez : w 6 = z := ei ((read 6).trans hz)
     have ek : w 7 = P.k.val := ei ((read 7).trans (hk.trans pk.symm))
     have eJ : w 8 = P.J.val := ei ((read 8).trans (hJ.trans pJ.symm))

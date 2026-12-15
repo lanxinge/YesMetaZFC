@@ -42,8 +42,7 @@ private theoremₛ Dj_less_table_d.read_l (tab : Dj_less_table_d κ α f g R)
     ∀ i, M.mem i κ → ∀ l, M.mem l κ → (Rd_entry_d i l R ↔ Dj_apply_d f g M.mem i l) := by
   intro i ik l lk
   refine (tab.2 i ik l lk).trans ⟨?_,?_⟩
-  · rintro ⟨x,_,y,_,rest⟩
-    exact ⟨x,y,rest⟩
+  · balance via []
   · rintro ⟨x,y,ix,ly,xy⟩
     exact ⟨x,(fn.bound_l ix).2,y,(gn.bound_l ly).2,ix,ly,xy⟩
 
@@ -96,8 +95,7 @@ theoremₛ Dj_compatible_d.compare_l .. (left : Dj_frame_d k κ E δ D r)
   have rel : M.IsSetRelationOn I S ν := by
     constructor
     · intro x xs
-      obtain_dep ⟨i,_,l,_,pair⟩ := hi.1 x xs
-      exact ⟨i,l,pair⟩
+      balance via [hi.1 x xs]
     · rintro i l ⟨x,pair,xs⟩
       obtain_dep ⟨u,hu,v,hv,tag⟩ := hi.1 x xs
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair tag

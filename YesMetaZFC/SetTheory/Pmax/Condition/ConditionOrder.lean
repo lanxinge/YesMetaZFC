@@ -115,9 +115,7 @@ theoremₛ co_strength_last_height_l {ω Ω z p q α T Q₀ G i d Y S j J'}
       (kpD : (smdl_structure_l I (R := R) s.1.2.1).Models KP)
       (o : (smdl_structure_l I (R := R) s.1.2.1).IsOrdinal k) : M.IsOrdinal k.val := by
     let E := smdl_structure_l I (R := R) s.1.2.1
-    let ρ : Env E 1 := ⟨fun _ => k,fun _ => k⟩
-    exact (KP.ord0_sat_l kp (image_env_l (M := E) (N := M) Subtype.val ρ) .newest).mp
-      ((smem_delta_image_l I s tr (KP.ord0_delta_l _) ρ).mp ((KP.ord0_sat_l kpD ρ .newest).mpr o))
+    transferₛ from o via s
   have ok := e.ordinal_l Z hw P.transitive tr P.src dst kj (ord P.src P.transitive P.k P.kpD P.height.1)
   have oq := ord Q.src Q.transitive Q.k Q.kpD Q.height.1
   have pProper : ¬ M.mem P.k.val P.J.val := fun h =>

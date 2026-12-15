@@ -38,9 +38,9 @@ theoremₛ ja_ordinal_subset_l (hM : M.Models KPi) {S a X}
     obtain_dep ⟨D,hD,read⟩ := rt_definable_l hKP closed bC BC tr nb ψ z
     have members v : M.mem v D ↔ M.mem v B ∧ M.IsOrdinal v := by
       refine (read v).trans ?_
-      have holds (hv : M.mem v B) : ψ.denote z ⟨v,hv⟩ ↔ M.IsOrdinal v :=
-        (rt_model_delta_l tr nb (KP.ord0_delta_l (.newest : Term 1)) (z.push ⟨v,hv⟩)).trans
-          (KP.ord0_sat_l hKP ..)
+      have holds (hv : M.mem v B) : ψ.denote z ⟨v,hv⟩ ↔ M.IsOrdinal v := by
+        change Formula.satisfies (z.push ⟨v,hv⟩) (KP.ord0_m .newest) ↔ _
+        transferₛ via tr
       exact ⟨fun ⟨hv,h⟩ => ⟨hv,(holds hv).mp h⟩,fun ⟨hv,h⟩ => ⟨hv,(holds hv).mpr h⟩⟩
     have oD : M.IsOrdinal D := KP.ordinal_of_transitive_l hKP
       (fun i hi j hj => (members j).mpr ⟨tr i ((members i).mp hi).1 j hj,((members i).mp hi).2.mem hj⟩)

@@ -56,8 +56,7 @@ theoremₛ cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
   let ZE := preserves_zf_l OQ z small
   let J₀ := kp_pair_l (ZF.modelsKP ZE)
   have old x (hx : E.mem x D) : ∃ v, M.mem v L ∧ k v = x := by
-    obtain_dep ⟨a,ha,_,eq,_⟩ := (read x).mp hx
-    exact ⟨a,ha,eq⟩
+    balance via [read]
   have cL := (nh.localFamily C).mpr ⟨nh.cone,fun _ h => h⟩
   have cne : C ≠ d := fun eq => nh.localEmpty p (eq ▸ nh.point)
   have below a (ha : M.mem a L) : Entry_d M a C V :=
@@ -173,8 +172,7 @@ theoremₛ cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
   have pF := p.ground_image_l Z ZF₀ i ii ifull hw ωF height
   have pV := pE.ground_image_l ZE ZV e ei ef ωE ωV funE
   have emptyE x (hx : E.mem x (k o)) : False := by
-    obtain_dep ⟨a,ha,_⟩ := (kf o x).mp hx
-    balance [empty]
+    balance [empty] via [(kf o x).mp hx]
   have rowE := (image_entry_iff_l k ki kf (KP.exists_pair (ZF.modelsKP Z)) ZE.1 o κ η).mp row
   obtain_dep ⟨n,hn⟩ := rp_name_exists_l ZE ωE funE pE
   obtain_dep ⟨m,hm⟩ := rp_name_exists_l ZF₀ ωF funF pF
@@ -183,9 +181,8 @@ theoremₛ cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
   have huF : Rp_name_d ZF₀ (i ω) (i η) (i B) (f u) := by
     let ψ := rp_name_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
     have a : Formula.satisfies ρ ψ := by balance [Iff.mpr, rp_name_sat_l]
-    have sat := (rp_name_sat_l ZF₀ (image_env_l f ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-      ((formula_image_l f fo fm ψ ρ).mp a)
-    change Rp_name_d ZF₀ (f (e (k ω))) (f (e (k η))) (f (e (k B))) (f u) at sat
+    have sat : Rp_name_d ZF₀ (f (e (k ω))) (f (e (k η))) (f (e (k B))) (f u) := by
+      transferₛ from a via f
     simpa only [base] using sat
   have eq := (huF.unique_l ZF₀ hm)
   refine_pack ⟨c,hc,k,ki,kf,kc,f ∘ e,fi.comp ei,full,base,n,m,hn,hm,?_⟩

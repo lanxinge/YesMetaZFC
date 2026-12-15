@@ -45,8 +45,7 @@ theoremₛ old_value_dense_l {a b T w f D X i} (h hb) (ha : Below_d M B R z a b)
   obtain_dep ⟨s, hs, hsN, _⟩ := zf_check_l M hZF hb i
   have hpb := below_trans_l O hb hp ha
   have hsT := check_mem_force_l O hZF hb hs hT hp.1 hpb.2.2 hi
-  obtain_dep ⟨q, x, hq, hx, hv⟩ := fn_name_index_l O hZF h ha.1 hb hw hp hsN hsT
-  exact_pack ⟨q, hq, x, hx, s, hs, hv⟩
+  balance via [fn_name_index_l O hZF h ha.1 hb hw hp hsN hsT]
 
 end YesMetaZFC.Model.Forcing.Internal
 

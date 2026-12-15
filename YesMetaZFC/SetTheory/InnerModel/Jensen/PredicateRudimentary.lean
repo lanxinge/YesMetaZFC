@@ -177,8 +177,7 @@ theoremₛ spred_micro_image_l (Z) ..
     Ra_micro_d A x y ↔ Ra_micro_d B u v := by
   let h := ZF.modelsKP Z
   have inj : M.IsSetInjectionFromTo I j X Y := by
-    obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
-    exact hj.1
+    balance via [ed]
   have forward {y v : M.Domain} (edge : M.PairMember I y v j) (step : Ra_micro_d A x y) : Ra_micro_d B u v := by
     obtain_dep ⟨S, V, hs, hv, hstep⟩ := step
     have hSX := rd_succ_closed_l h hX.1 (inj.1.input_mem_of_pairMember hxj) hs
@@ -189,10 +188,7 @@ theoremₛ spred_micro_image_l (Z) ..
     obtain_dep ⟨w, _, ew⟩ := inj.1.2.2 V hVX
     obtain_dep ⟨D, _, eD⟩ := inj.1.2.2 C (hX.2 S hSX C hc)
     let pair (a b : M.Domain) : Env M 2 := ⟨Fin.cases a (fun _ => b), fun _ => a⟩
-    have next := spred_delta_l I Z hw ed hx hy (KP.succ0_m .newest (.bound 1)) (KP.succ0_m_freeClosed _ _ rfl rfl)
-      (KP.succ0_delta_l ..) (pair S x) (pair s u) (Fin.cases es (fun _ => hxj))
-    have next' : M.SuccessorOf s u := (KP.succ0_sat_l h.1 (pair s u) .newest (.bound 1)).mp
-      (next.mp ((KP.succ0_sat_l h.1 (pair S x) .newest (.bound 1)).mpr hs))
+    have next' : M.SuccessorOf s u := by transferₛ from hs via ed using [h.1]
     have ts' : M.TransitiveSet s := by
       let ρ : Env M 1 := ⟨fun _ => S, fun _ => S⟩
       let η : Env M 1 := ⟨fun _ => s, fun _ => s⟩

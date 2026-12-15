@@ -96,12 +96,7 @@ theoremₛ il_ord_arrow_l {ω c X R a Y T j x y} (hw src) (dst : Smdl_d I a Y T)
   let K := smdl_structure_l I (R := T) dst.2.1
   let p : L.Domain := ⟨x,map.1.1.input_mem_of_pairMember xy⟩
   let q : K.Domain := ⟨y,map.1.1.output_mem_of_pairMember xy⟩
-  let ρ : Env L 1 := ⟨fun _ => p,fun _ => p⟩
-  let σ : Env K 1 := ⟨fun _ => q,fun _ => q⟩
-  let φ := KP.ord0_m (.newest : Term 1)
-  exact (KP.ord0_sat_l kp ρ .newest).symm.trans ((smap_source_l I Z hw src dst map
-    φ (KP.ord0_m_freeClosed _ rfl) ρ σ (fun _ => xy)).trans
-    (KP.ord0_sat_l (map.native_models_l Z hw src dst kp) σ .newest))
+  transferₛ via map
 
 /-- 指定换码后的实际箭头仍在目标的所有内部序数上严格共尾。 -/
 theoremₛ Il_succ_d.ordinal_cofinal_l {ω c X R κ J H a B T j y}

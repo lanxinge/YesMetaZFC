@@ -24,6 +24,13 @@ theoremₛ check_env_l (hZF : M.Models ZF) {n b} (hb : M.mem b B) (v : Fin n →
   | free _ => exact ht
   | bound i => exact (hs i).2.1
 
+private theoremₛ closed_env_name_l {B : M.Domain} {n} (v : Fin n → M.Domain)
+    (hv : ∀ i, Name_d M B (v i)) {t} (ht : Name_d M B t) (s : Term n) :
+    Name_d M B (s.eval (⟨v, fun _ => t⟩ : Env M n)) := by
+  cases s with
+  | free _ => exact ht
+  | bound i => exact hv i
+
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
@@ -31,12 +38,8 @@ theoremₛ forces_closed_regular_l {a n} (φ : Formula a n) (hφ : φ.FreeClosed
     (hρ : ∀ i, Name_d M B (ρ.bound i)) : Regular_d M B R z (Forces_d M B R z φ ρ) := by
   obtain ⟨t, ht⟩ := zf_name_exists_l (B := B) hZF
   let η : Env M n := ⟨ρ.bound, fun _ => t⟩
-  have hn (v : Term n) : Name_d M B (v.eval η) := by
-    cases v with
-    | free _ => exact ht
-    | bound i => exact hρ i
   have he p := forces_env_l (B := B) (R := R) (z := z) hZF.1 φ hφ ρ η (fun _ => rfl) p
-  have hr := forces_regular_l O hZF φ η hn
+  have hr := forces_regular_l O hZF φ η (closed_env_name_l ρ.bound hρ ht)
   exact ⟨fun p q hp hq h => (he q).mpr (hr.1 p q hp hq ((he p).mp h)),
     fun p hp hz h => (he p).mpr (hr.2 p hp hz (fun q hq =>
       (h q hq).elim fun r hh => ⟨r, hh.1, (he r).mp hh.2⟩))⟩
@@ -48,18 +51,14 @@ theoremₛ forces_closed_congr_l .. (φ hφ) (ρ η : Env M n)
   obtain ⟨t, ht⟩ := zf_name_exists_l (B := B) hZF
   let ρ' : Env M n := ⟨ρ.bound, fun _ => t⟩
   let η' : Env M n := ⟨η.bound, fun _ => t⟩
-  have names (v : Fin n → M.Domain) (hv : ∀ i, Name_d M B (v i)) (s : Term n) :
-      Name_d M B (s.eval (⟨v, fun _ => t⟩ : Env M n)) := by
-    cases s with
-    | free _ => exact ht
-    | bound i => exact hv i
   have eqn (s : Term n) : Eq_force_d M B R z p (s.eval ρ') (s.eval η') := by
     cases s with
     | free _ => balance [eq_force_refl_l]
     | bound i => exact he i
   exact (forces_env_l hZF.1 φ hφ ρ ρ' (fun _ => rfl) p).trans
-    ((forces_congr_below_l O hZF φ ρ' η' (names _ hρ) (names _ hη) hp eqn p
-      (below_refl_l O hp hz)).trans (forces_env_l hZF.1 φ hφ η' η (fun _ => rfl) p))
+    ((forces_congr_below_l O hZF φ ρ' η' (closed_env_name_l ρ.bound hρ ht)
+      (closed_env_name_l η.bound hη ht) hp eqn p (below_refl_l O hp hz)).trans
+      (forces_env_l hZF.1 φ hφ η' η (fun _ => rfl) p))
 
 theoremₛ check_forces_bases_l .. (φ hφ v ρ η) {b c p} (hb) (hc : M.mem c B)
     (hρ : ∀ i, Check_d M b (v i) (ρ.bound i)) (hη : ∀ i, Check_d M c (v i) (η.bound i))

@@ -129,8 +129,7 @@ theoremₛ cohen_forcing_l (M : SetTheory.Structure.{u}) (hZFC) (κ : M.Domain) 
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨B, R, h⟩ := cohen_spec_exists_l I hZF κ
-  obtain_dep ⟨ω, hω, O, hp, hc, h⟩ := cohen_spec_forcing_l M hZFC h
-  exact_pack ⟨ω, B, R, hω, O, hp, hc, h⟩
+  balance via [cohen_spec_forcing_l M hZFC h]
 
 /-- 可数地模型上，添加量 κ 是唯一额外数学参数；偏序、泛型和实数族自动生成。 -/
 theoremₛ cohen_extension_l (M : SetTheory.Structure.{u}) (hZFC κ)

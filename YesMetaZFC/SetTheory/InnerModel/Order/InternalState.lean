@@ -54,7 +54,6 @@ theoremₛ js_covered_iff_l (hM) (x : M.Domain) :
   · rintro ⟨a, U, R, ha, hu, hx⟩
     balance [l_transitive_l, (js_value_constructible_l hM ha hu).1]
   · rintro ⟨a, U, ha, hx⟩
-    obtain_dep ⟨b, R, hb, hr⟩ := jh_order_rep_l hM ha.1 ha.2
-    exact_pack ⟨b, U, R, hb, hr, hx⟩
+    balance via [jh_order_rep_l hM ha.1 ha.2]
 
 end YesMetaZFC.SetTheory.InnerModel

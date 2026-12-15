@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchOrdinalCofinality
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 坏枝原始商中的实际序数直极限 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -37,20 +38,17 @@ theoremₛ it_ordinal_limit_l {ω T Q G B} (hw : M.IsOmega ω)
   obtain_dep ⟨i,hi,_⟩ := br.cofinal n hn
   obtain_dep ⟨L,A,p,H,R,q,_,C,V,ls,s,_,limit,_⟩ := it_branch_data_l Z hw d br ⟨i,hi⟩
   let fn := fn0_function_l (ZF.modelsKP Z) limit.projection
-  obtainₛ O, spec := ⟪a ∈ C | ∃ i x, It_ov_d(B, Q, q, i, x, a)⟫
-  have read a : M.mem a O ↔ ∃ i x, It_ov_d B Q q i x a := by
-    exact (spec a).trans ⟨And.right,fun h => by
-      have aC : M.mem a C := by
-        obtain_dep ⟨i,x,_,_,_,u,_,v⟩ := h
-        exact fn.output_mem_of_pairMember v
-      exact ⟨aC,h⟩⟩
+  letₛ O := ⟪a ∈ C | ∃ i x, It_ov_d(B, Q, q, i, x, a)⟫ with spec
+  have read a : M.mem a O ↔ ∃ i x, It_ov_d B Q q i x a := (spec a).trans
+    ⟨And.right, fun ⟨i, x, hi, ord, hx, u, up, ua⟩ =>
+      ⟨fn.output_mem_of_pairMember ua, i, x, hi, ord, hx, u, up, ua⟩⟩
   have tag {i x} (hi : M.mem i B) (hx : Ep_at_d Q i x) : ∃ u, KPair_d M u i x ∧ M.mem u A := by
     obtain_dep ⟨u,hu⟩ := (I).total i x
     exact ⟨u,hu,(s.tags.nodes u).mpr ⟨i,x,hi,hu,hx⟩⟩
   have val i x (hi : M.mem i B) (ord : M.IsOrdinal x) (hx : Ep_at_d Q i x) : ∃ a, It_ov_d B Q q i x a := by
     obtain_dep ⟨u,hu,uA⟩ := tag hi hx
     obtain_dep ⟨a,_,ua⟩ := fn.2.2 u uA
-    exact_pack ⟨a,hi,ord,hx,u,hu,ua⟩
+    exact ⟨a,hi,ord,hx,u,hu,ua⟩
   have stage {i c} (hc : Rd_entry_d i c Q) {x} (hx : Ep_at_d Q i x) :
       ∀ X R, KPair_d M c X R → M.mem x X := by
     intro X R cp
@@ -94,7 +92,7 @@ theoremₛ it_ordinal_limit_l {ω T Q G B} (hw : M.IsOmega ω)
     obtain_dep ⟨b,_,vb⟩ := fn.2.2 v vA
     have uv := (s.arrows u v i j x y up vp).mpr ⟨fn.input_mem_of_pairMember ua,vA,g,hg,xy⟩
     have eq := limit.commute_l s.system uv ua vb
-    exact_pack ⟨hj,by balance [map.ordinal_l] ,hx',v,vp,eq.symm ▸ vb⟩
+    exact_pack ⟨hj,map.ordinal_l Z hw tr tr' m m' xy ord,hx',v,vp,eq.symm ▸ vb⟩
   have raise {i j x a} (hj : M.mem j B) (ij : Rd_entry_d i j L) (hx : It_ov_d B Q q i x a) :
       ∃ y, It_ov_d B Q q j y a := by
     obtain_dep ⟨g,hg⟩ := d.map_l Z ((ls i j).mp ij).2.2
@@ -154,7 +152,7 @@ theoremₛ It_ordinal_trace_d.bad_range_l {ω B Q G f q O V} (hw)
       ∀ a, M.mem a A → ∃ b, M.mem b A ∧ Rd_entry_d b a V := by
   obtain_dep ⟨_,ff⟩ := trace.1
   let F := fn0_function_l (ZF.modelsKP Z) ff
-  obtainₛ A, read := ⟪a ∈ O | It_ot_value_d(f, q, a)⟫
+  letₛ A := ⟪a ∈ O | It_ot_value_d(f, q, a)⟫ with read
   have project {n u} (nu : Rd_entry_d n u f) : ∃ i x a, It_ov_d B Q q i x a ∧ KPair_d M u i x ∧ Rd_entry_d u a q := by
     obtain_dep ⟨i,x,c,X,R,hi,p,ord,hc,cp,hx⟩ := trace.2.1 n u nu
     obtain_dep ⟨a,ha⟩ := lim.value i x hi ord ⟨c,X,R,hc,cp,hx⟩

@@ -66,7 +66,7 @@ theoremₛ composition_spec (hℳ) (output first second domain range product : C
     obtain_dep ⟨actualLeft, _, actualRight, _, hCode⟩ := (hProduct element).mp hElement
     obtain rfl := (PureRelationFunctions.left_value hCode left).mp hLeft
     obtain rfl := (PureRelationFunctions.right_value hCode right).mp hRight
-    exact_pack ⟨left, right, middle, hCode, hFirst, hSecond⟩
+    balance via []
 
 /-- 隶属关系保留原规格的源集平方母集。 -/
 theoremₛ membership_spec (hℳ) (output source product : Carrier ℳ)
@@ -85,7 +85,7 @@ theoremₛ membership_spec (hℳ) (output source product : Carrier ℳ)
   · rintro ⟨hElement, left, right, hCode, hMember⟩
     obtain_dep ⟨actualLeft, hLeft, actualRight, hRight, hActual⟩ := (hProduct element).mp hElement
     obtain ⟨rfl, rfl⟩ := PureKuratowski.code_injective hCode hActual
-    exact_pack ⟨left, right, hLeft, hRight, hActual, hMember⟩
+    balance via []
 
 /-- 原像集公理中任意目标集的母集限制由映射与子集条件推出。 -/
 theoremₛ image_spec (hℳ) (output function source target subset : Carrier ℳ)

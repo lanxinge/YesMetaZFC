@@ -1,4 +1,4 @@
-import YesMetaZFC.Tactic.ObtainDep
+import YesMetaZFC.Tactic.Core
 /-! # 截面两侧的强溢流与欠留
 
 上行只取「到指定上界之前再无见证」的极小点，下行只取指定下界以上的首个见证。
@@ -40,10 +40,8 @@ theoremₛ overspill_l (cross : ∀ ⦃a b⦄, I a → ¬ I b → r a b)
   obtain_dep ⟨a, ha, hm⟩ := min b hb ⟨b, stop b hb⟩
   have na : ¬ I a := by
     intro ia
-    obtain_dep ⟨x, ix, hax, hx⟩ := h a ia
-    balance [ha, cross]
-  obtain_dep ⟨x, nx, hxa⟩ := prev a na
-  balance [hm, stop]
+    balance [ha, cross] via [h a ia]
+  balance [hm, stop] via [prev a na]
 
 /-- 取 a 上方首个 P 点。若它在截面外，共初性便给出更小的 P 点。 -/
 theoremₛ underspill_l (cross) (proper : ∃ b, ¬ I b)

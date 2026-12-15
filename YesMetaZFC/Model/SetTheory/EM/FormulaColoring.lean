@@ -150,23 +150,9 @@ theoremₛ mc_family_exists_l {ω} (hω : M.IsOmega ω) (κ c X B u : M.Domain) 
       M.mem a C ∧ M.mem n ω ∧ M.mem p Q ∧ Mc_task_d I j a n p := by
     obtain_dep ⟨t, ht, p, hp, hj⟩ := (hJ j).mp hj
     obtain_dep ⟨a, ha, n, hn, ht⟩ := (hT t).mp ht
-    exact_pack ⟨a, n, p, ha, hn, hp, t, ht, hj⟩
+    balance via []
   let I₀ := I
-  obtainₛ A, hA, eA := ⟪j ∈ J ↦ n ∈ ω | Mc_arity_d(j, n)⟫ using I₀
-  case total =>
-    intro j hj
-    obtain_dep ⟨a, n, p, _, _, _, ht⟩ := task j hj
-    exact ⟨n, ⟨a, p, ht⟩⟩
-  case unique =>
-    intro j _ n m hn hm
-    obtain_dep ⟨a, p, hp⟩ := hn
-    obtain_dep ⟨b, q, hq⟩ := hm
-    exact (hp.unique_l I hq).2.1
-  case bound =>
-    intro j n hj hn
-    obtain_dep ⟨a, p, hp⟩ := hn
-    obtain_dep ⟨b, m, q, _, hm, _, hq⟩ := task j hj
-    exact (hp.unique_l I hq).2.1.symm ▸ hm
+  obtainₛ (point via [task, Mc_task_d.unique_l I]) A, hA, eA := ⟪j ∈ J ↦ n ∈ ω | Mc_arity_d(j, n)⟫ using I₀
   obtainₛ F, hF, eF := ⟪j ∈ J ↦ D ∈ P | Mc_color_d(ω, κ, c, X, B, u, S, j, D)⟫ using I₀
   case total => exact fun j _ => mc_color_exists_l I hZF ω κ c X B u S j
   case unique => exact fun j _ D E hd he => hd.unique_l I hZF.1 he

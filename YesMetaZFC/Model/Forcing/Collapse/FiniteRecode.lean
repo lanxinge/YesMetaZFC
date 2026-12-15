@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Stage.Transport
 import YesMetaZFC.Model.Forcing.Stage.Generic
 import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
 import YesMetaZFC.Model.Forcing.Ground.Collapse
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 有限坍缩的字母重编码
 
@@ -41,9 +42,9 @@ theoremₛ fseq_recode_generic_l {ω X Y A B R S f} {U} {g}
     · balance [Iff.mpr, sub, ((rb x y).mp xy).2.2]
   have pulled := reg_generic_l O L hM embedding ((generic_order_l orders U).mpr generic)
     (embedding.pull_inhabited_l O hM ((generic_order_l orders U).mpr generic))
-  obtainₛ j, inverse, back := ⟪invₛ(f)⟫ via hf
+  obtain_dep ⟨j, inverse, back⟩ := ZF.exists_inverseBijectionWithPairs hM I hf
   have fj := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he inverse.1.1
-  obtain_dep ⟨h, fh, values⟩ := ZF.exists_compositionFunction hN J fg fj
+  letₛ h := ⟪⌜e j⌝ₛ ∘ g⟫ using J via fg, fj with fh, values
   have edge {x y} (xy : Entry_d M x y j) : Entry_d N (e x) (e y) (e j) :=
     (image_entries_l e he inverse.1.1.1.1 (e x) (e y)).mpr ⟨x, y, xy, rfl, rfl⟩
   refine_pack ⟨Pull_generic_d M F U, h, pulled, fh, ?_, ?_⟩

@@ -63,17 +63,14 @@ theoremₛ constant_iff_l {a b u v} (au : Dj_cval_d κ δ G F a u)
 theoremₛ principal_map_l (const : ∀ x, M.mem x A → ∃ f, M.mem f G ∧ Rs_const_d κ x f) :
     ∃ m, Dj_principal_d κ δ A G T F m := by
   obtain_dep ⟨ξ, xd⟩ := s.ne
-  obtainₛ m, fn, spec := ⟪x ∈ A ↦ u ∈ T | Dj_cval_d(κ, δ, G, F, x, u)⟫ using I
-  case total =>
+  obtainₛ (point) m, fn, spec := ⟪x ∈ A ↦ u ∈ T | Dj_cval_d(κ, δ, G, F, x, u)⟫ using I
+  case value =>
     intro x xa
     obtain_dep ⟨f, fg, c⟩ := const x xa
     obtain_dep ⟨u, _, val⟩ := s.value_l Z ⟨f, ξ, fg, xd⟩
-    exact ⟨u, ⟨f, fg, c, ξ, xd, val⟩⟩
-  case unique => exact fun x _ u v a b => (s.constant_iff_l Z a b).mpr rfl
-  case bound =>
-    intro x u _ hu
-    obtain_dep ⟨f, fg, _, η, yd, val⟩ := hu
-    exact s.bound_l Z (x := ⟨f, η, fg, yd⟩) val
+    refine ⟨u, s.bound_l Z (x := ⟨f, ξ, fg, xd⟩) val, ⟨f, fg, c, ξ, xd, val⟩, ?_⟩
+    intro v b
+    exact (s.constant_iff_l Z ⟨f, fg, c, ξ, xd, val⟩ b).mpr rfl
   exact ⟨m, fn0_of_function_l k fn, spec⟩
 
 end Dj_real_d

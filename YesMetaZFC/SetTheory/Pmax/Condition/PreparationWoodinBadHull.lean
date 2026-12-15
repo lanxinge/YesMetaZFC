@@ -30,12 +30,9 @@ private theoremₛ co_woodin_ng_name_l {ω δ L X R A V N S F i δ' : M.Domain}
       ((name.2 s.val a.val).trans (and_congr_right fun _ =>
         and_congr (rt_name_iff_l Z tr nx ZX) Iff.rfl)))⟩
   let ρ : Env D 3 := ⟨Fin.cases B (Fin.cases H (fun _ => p)),fun _ => B⟩
-  let η : Env E 3 := ⟨Fin.cases C (Fin.cases K (fun _ => q)),fun _ => C⟩
   let φ : Formula 1 3 := ng_name_m (.bound 0) (.bound 1) (.bound 2)
   have sat : Formula.satisfies ρ φ := by balance [Iff.mpr, ng_name_sat_l, ZX.1]
-  exact (ng_name_sat_l E ZN.1 η (.bound 0) (.bound 1) (.bound 2)).mp
-    ((spred_source_l I Z hw strong.embedding nx ny φ (ng_name_m_freeClosed _ _ _ rfl rfl rfl)
-      ρ η (Fin.cases bc (Fin.cases hk (fun _ => pq)))).mp sat)
+  transferₛ from sat via strong.embedding
 
 /-- 坏壳目录的准确性与主条件的目录隶属力迫进入同一个传递目标。
     原首段条件和空顶条件逐点固定，坏壳和载体的名称仍是目标中的规范名称。 -/
@@ -163,19 +160,14 @@ theoremₛ co_lcoll_woodin_bad_catalog_l
     have pb : Entry_d D p b₀ R₀ :=
       (image_entry_iff_l (M := D) (N := M) Subtype.val (fun _ _ => Subtype.ext) full
         (KP.exists_pair (ZF.modelsKP ZX)) Z.1 p b₀ R₀).mpr pbM
-    exact (entry_sat_l E ZN.1 ε' (.bound 0) (.bound 1) (.bound 2)).mp
-      ((spred_source_l I Z hw strong.embedding nx ny φ (entry_m_freeClosed _ _ _ rfl rfl rfl)
-        ε ε' (Fin.cases ep (Fin.cases eb (fun _ => eU)))).mp
-          ((entry_sat_l D ZX.1 ε (.bound 0) (.bound 1) (.bound 2)).mpr pb))
+    transferₛ from pb via strong.embedding
   have targetNames (j : Fin 5) : Name_d E C₀ (ξ.bound j) := by
     let ε : Env D 2 := ⟨Fin.cases B₀ (fun _ => σ.bound j),fun _ => B₀⟩
     let ε' : Env E 2 := ⟨Fin.cases C₀ (fun _ => ξ.bound j),fun _ => C₀⟩
     let φ : Formula 1 2 := name_m (.bound 0) (.bound 1)
     have sat : Formula.satisfies ε φ := (name_sat_l D ZX.1 ε (.bound 0) (.bound 1)).mpr
       ((rt_name_iff_l Z (v_transitive_l I rank) nx ZX (B := B₀) (t := σ.bound j)).mp (names j))
-    exact (name_sat_l E ZN.1 ε' (.bound 0) (.bound 1)).mp
-      ((spred_source_l I Z hw strong.embedding nx ny φ (name_m_freeClosed _ _ rfl rfl)
-        ε ε' (Fin.cases eC (fun _ => (ef j).2))).mp sat)
+    transferₛ from sat via strong.embedding reading name_sat_l
   have tC : E.mem t C₀ := (map.member_l I Z hw src dst eb eC).mp bB
   have collapse := (co_woodin_lcoll_image_l CM hw wκ κδ δη rη sη rank strong early ny
     (C := C₀) (Q := U₀) eC eU).1
@@ -187,9 +179,7 @@ theoremₛ co_lcoll_woodin_bad_catalog_l
     let φ : Formula 1 3 := check_m (.bound 0) (.bound 1) (.bound 2)
     have sat : Formula.satisfies ε φ := (check_sat_l D ZX.1 ε (.bound 0) (.bound 1) (.bound 2)).mpr
       ((rt_check_iff_l Z (v_transitive_l I rank) nx ZX (b := b₀) (x := u) (t := σ.bound n)).mp h)
-    exact (check_sat_l E ZN.1 ε' (.bound 0) (.bound 1) (.bound 2)).mp
-      ((spred_source_l I Z hw strong.embedding nx ny φ (check_m_freeClosed _ _ _ rfl rfl rfl)
-        ε ε' (Fin.cases eb (Fin.cases e (fun _ => (ef n).2)))).mp sat)
+    transferₛ from sat via strong.embedding reading check_sat_l
   exact_pack ⟨C₀,U₀,t,q,h₀,HE,XE,w',k',ξ,eC,eU,rfl,rfl,eh,fun j => (ef j).2,eH,eX,points,carrier,shell,move,
     by balance [Iff.mp, forces_mem_l, ZN.1] ,tC,top,targetNames,collapse,
     rfl,rfl,checked 1 w' ew cw,checked 2 k' ek ck⟩

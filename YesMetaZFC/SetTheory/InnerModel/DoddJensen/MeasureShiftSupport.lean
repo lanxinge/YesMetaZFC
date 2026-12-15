@@ -38,27 +38,23 @@ include rn
 theoremₛ seed_indices_l {n t} (seq : Dj_seeds_d Z K δ δ n t) :
     ∃ r, Fn0_d n δ r ∧ Cp0_d n δ δ r N t := by
   have od := (h.stages _ _ _ _ _ _ top).1.ordinal
-  obtainₛ r, fr, read := ⟪a ∈ n ↦ i ∈ δ | ∃ x ∈ δ,
+  obtainₛ (point) r, fr, read := ⟪a ∈ n ↦ i ∈ δ | ∃ x ∈ δ,
     rd_entry0_sat_l(a,x,t) ∧ rd_entry0_sat_l(i,x,N)⟫ using I
-  case total =>
+  case value =>
     intro a an
-    obtain_dep ⟨x,xd,ax⟩ := seq.1.2.1 a an
-    obtain_dep ⟨i,id',ix⟩ := seq.2.2 a x ax
-    exact ⟨i,x,xd,ax,(rn.2 i x).mpr ⟨id',ix⟩⟩
-  case unique =>
-    rintro a _ i j ⟨x,_,ax,ix⟩ ⟨y,_,ay,jy⟩
+    obtain_dep ⟨x, xd, ax⟩ := seq.1.2.1 a an
+    obtain_dep ⟨i, hi, ix⟩ := seq.2.2 a x ax
+    refine ⟨i, hi, ⟨x, xd, ax, (rn.2 i x).mpr ⟨hi, ix⟩⟩, ?_⟩
+    rintro j ⟨y, _, ay, jy⟩
     obtain rfl := (fn0_function_l k seq.1).1.2 a x y ax ay
-    obtain ⟨id',ik⟩ := (rn.2 i x).mp ix
-    obtain ⟨jd,jk⟩ := (rn.2 j x).mp jy
-    rcases od.compare_eq_l Z.1 id' jd with eq | lt | gt
+    obtain ⟨jd, jk⟩ := (rn.2 j x).mp jy
+    rcases od.compare_eq_l Z.1 hi jd with eq | lt | gt
     · exact eq
-    · exact (KP.mem_irrefl_d k x (h.index_lt_l Z lt ik jk)).elim
-    · exact (KP.mem_irrefl_d k x (h.index_lt_l Z gt jk ik)).elim
-  case bound => exact fun _ _ _ ⟨x,_,_,ix⟩ => ((rn.2 _ x).mp ix).1
+    · exact (KP.mem_irrefl_d k x (h.index_lt_l Z lt ix jk)).elim
+    · exact (KP.mem_irrefl_d k x (h.index_lt_l Z gt jk ix)).elim
   refine ⟨r,fn0_of_function_l k fr,seq.1,fun a an => ?_⟩
   obtain_dep ⟨i,id',ai⟩ := fr.2.2 a an
-  obtain_dep ⟨_, x,xd,ax,ix⟩ := (read a i).mp ai
-  exact ⟨i,id',x,xd,ai,ix,ax⟩
+  balance via [(read a i).mp ai]
 
 include hw zero so oj
 
@@ -77,7 +73,7 @@ theoremₛ term_l (ran : M.IsRangeOf I B j) {x} (xy : M.mem x Y) :
   obtain_dep ⟨P',_,pp⟩ := m.2.2 P px
   have fd := (h.fn_image_l Z oj so top pp ad ff).mp fa
   obtain_dep ⟨_,_,ly⟩ := (h.stages _ _ _ _ _ _ top).1.level
-  exact ⟨p,n,nw,r,s,P',F',(ran _).mpr ⟨F,ff⟩,fr,rp,comp,h.tuple_space_l Z oj so top hw nw sp pp,
+  exact ⟨p,n,nw,r,s,P',F',(ran _).mpr ⟨F,ff⟩,fr,rp,comp,(by balance [h.tuple_space_l]),
     fd.mono_target_l (ja_value_trans_l (ZF.models_kpi_l Z) ly D dy),sx⟩
 
 end Dj_history_d

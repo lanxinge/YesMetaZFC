@@ -108,22 +108,15 @@ theoremₛ nm_seed_collapse_l ..
   have eval f b (fb : Rd_entry_d f b p) := ed_evaluation_l Z hw emb tx ty dd ha (sf f b fb)
   have atoms {f g b e y z} (fb : Rd_entry_d f b p) (ge : Rd_entry_d g e p) (fy : Ee_value_d j a f y)
       (gz : Ee_value_d j a g z) := nm_seed_atoms_l Z hw tx ty src dst theory map dd ha trace (sf f b fb) (sf g e ge) fy gz
-  obtainₛ k, fk, graph := ⟪b ∈ C ↦ y ∈ Y | ∃ f, Rd_entry_d(f, b, p) ∧ Ee_value_d(j, a, f, y)⟫ using I
-  case total =>
+  obtainₛ (point) k, fk, graph := ⟪b ∈ C ↦ y ∈ Y | ∃ f, Rd_entry_d(f, b, p) ∧ Ee_value_d(j, a, f, y)⟫ using I
+  case value =>
     intro b hb
     obtain_dep ⟨f,fb⟩ := (model.map.range b).mp hb
-    obtain_dep ⟨y,_,fy,_⟩ := eval f b fb
-    exact ⟨y,⟨f,fb,fy⟩⟩
-  case unique =>
-    intro b _ y z by₀ bz
-    obtain_dep ⟨f,fb,fy⟩ := by₀
+    obtain_dep ⟨y, hz, fy, _⟩ := eval f b fb
+    refine ⟨y, hz, ⟨f,fb,fy⟩, ?_⟩
+    intro z bz
     obtain_dep ⟨g,gb,gz⟩ := bz
     exact (atoms fb gb fy gz).1.mp ((rp_kernel_l I Z.1 base model.map fb gb).mp rfl)
-  case bound =>
-    intro b y _ h
-    obtain_dep ⟨f,fb,fy⟩ := h
-    obtain_dep ⟨z,hz,_,uniq⟩ := eval f b fb
-    exact uniq y fy ▸ hz
   have iso : Wc_iso_d C T Y k := by
     refine ⟨ty,fn0_of_function_l kp fk,?_,?_,?_⟩
     · intro y hy

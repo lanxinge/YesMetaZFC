@@ -97,16 +97,14 @@ theoremₛ Nr_grid_d.key_bound_l {A ω} {X Y} (g : Nr_grid_d ω X Y)
       · have eq : n = j+1 := by omega
         subst n
         intro p hp
-        obtain_dep ⟨t,ht,q,hq,c⟩ := (g.step j p).mp hp
-        balance [pair, wD, xD, Nat.le_refl]
+        balance [pair, wD, xD, Nat.le_refl] via [(g.step j p).mp hp]
   obtain_dep ⟨D,⟨C,low,cD,pairD⟩,dA,pairA⟩ := h
   have ⟨wC,xC⟩ := inside low
   have wD t (ht : M.mem t ω) := cD t (wC t ht)
   refine ⟨fun t ht => dA t (wD t ht),fun n hn => ?_⟩
   have xD p (hp : M.mem p (X n)) := cD p (xC n hn p hp)
   have yD p (hp : M.mem p (Y n)) : M.mem p D := by
-    obtain_dep ⟨x,hx,t,ht,c⟩ := (g.witness n p).mp hp
-    balance [pairD, xC, wC]
+    balance [pairD, xC, wC] via [(g.witness n p).mp hp]
   exact ⟨fun p hp => dA p (xD p hp),fun p hp => dA p (yD p hp),
     fun t p r ht hp c => pairA t (wD t ht) p (hp.elim (xD p) (yD p)) r c⟩
 

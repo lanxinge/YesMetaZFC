@@ -27,8 +27,7 @@ theoremₛ two_step_chain_bound_l (h : Two_step_d M B R z b A T W C S)
       (((⟨fun _ => w, fun _ => w⟩ : Env M 1).push A).push T) p) :
     ∃ y s, M.mem y C ∧ KPair_d M y p s ∧ ∀ i x, Entry_d M i x f → Entry_d M y x S := by
   have coords c (hc : M.mem c C) : ∃ q s, M.mem q B ∧ M.mem s W ∧ KPair_d M c q s := by
-    obtain_dep ⟨q, s, hqs, hs, hq, _⟩ := (h.conditions c).mp hc
-    exact ⟨q, s, hq.1, hs, hqs⟩
+    balance via [h.conditions]
   obtain_dep ⟨G, H, _, hH, hcoords⟩ := ZF.function_coords_l I hZF hf.1 coords
   have part {i s} (his : Entry_d M i s H) : ∃ x q, Entry_d M i x f ∧ KPair_d M x q s := by
     obtain_dep ⟨x, hx, hix⟩ := hf.1.2.2 i (hH.input_mem_of_pairMember his)

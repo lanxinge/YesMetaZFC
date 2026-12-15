@@ -69,7 +69,7 @@ theoremₛ dj_stable_columns_l {R} (cr : Dj_core_d k ω R) :
     (r.link_comp_l C hw (fix b bh ab) top.toDj_long_d bt ru) rt
   subst U
   obtain ⟨move,keep⟩ := (row b bh).critical_l C hw top bt
-  exact r.link_entry_l C hw top.toDj_long_d bt (keep i ib) move ru
+  balance [r.link_entry_l, top.toDj_long_d, keep]
 
 theoremₛ dj_stable_amen_l {U} (u : Oc_slice_d θ θ U) : Dj_amen_d k ω θ U := by
   rintro T ⟨ct,f,cf,inj⟩

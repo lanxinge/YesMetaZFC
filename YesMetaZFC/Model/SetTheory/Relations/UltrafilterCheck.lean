@@ -90,8 +90,7 @@ theoremₛ rt_trace0_iff_l {X D t R B A} (ft : Fn0_d D X t) :
   constructor
   · rintro ⟨sub,read⟩ s
     refine ⟨fun sa => ⟨sub s sa,?_⟩,?_⟩
-    · obtain_dep ⟨x,_,sx,xb⟩ := (read s (sub s sa)).mp sa
-      exact ⟨x,sx,xb⟩
+    · balance via [(read s (sub s sa)).mp sa]
     · rintro ⟨sd,x,sx,xb⟩
       exact (read s sd).mpr ⟨x,(ft.bound_l sx).2,sx,xb⟩
   · intro h
@@ -99,8 +98,7 @@ theoremₛ rt_trace0_iff_l {X D t R B A} (ft : Fn0_d D X t) :
     · intro sa
       obtain_dep ⟨_,x,sx,xb⟩ := (h s).mp sa
       exact ⟨x,(ft.bound_l sx).2,sx,xb⟩
-    · rintro ⟨x,_,sx,xb⟩
-      exact (h s).mpr ⟨sd,x,sx,xb⟩
+    · balance via [h]
 
 /-- 双向覆盖确保候选族恰为给定原对象族的实际坐标迹。 -/
 theoremₛ rt_traces0_iff_l {Y X D t R S} (ft) :

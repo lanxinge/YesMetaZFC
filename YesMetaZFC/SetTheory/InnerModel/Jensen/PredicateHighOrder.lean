@@ -28,8 +28,7 @@ theoremₛ Ra_indexed_d.bound_l (Z : M.Models ZF) {E}
     M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP Z)) X κ := by
   obtain_dep ⟨a, at', g, _, index⟩ := small
   obtain_dep ⟨_, f⟩ := index.bound_l (ZF.modelsKP Z)
-  obtain_dep ⟨_, h⟩ := (next.2 a index.ordinal).mp at'
-  balance [ZF.exists_compositionInjection]
+  balance [ZF.exists_compositionInjection] via [(next.2 a index.ordinal).mp at']
 
 section
 variable (W : M.Models ZF)

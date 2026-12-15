@@ -81,8 +81,7 @@ theoremₛ ja_bounded_choice_l (Z) {A a X D E R}
         (sat p).mpr ⟨i, hi, v, hv.1, hpair, hv⟩⟩⟩
   refine ⟨f, hf, ⟨?_, ?_, ?_⟩, read⟩
   · intro p hp
-    obtain_dep ⟨i, hi, v, hv, hpair, _⟩ := row p hp
-    exact ⟨i, hi, v, hv, hpair⟩
+    balance via [row p hp]
   · intro i hi
     obtain_dep ⟨v, hv⟩ := rw_fiber_min_exists_l k φ ρ wo (total i hi)
     exact ⟨v, hv.1, (read i v).mpr ⟨hi, hv⟩⟩

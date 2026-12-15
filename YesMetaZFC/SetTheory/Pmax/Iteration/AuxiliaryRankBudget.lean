@@ -23,8 +23,7 @@ theoremₛ il_archive_budget_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
   obtain_dep ⟨T,β,F,r⟩ := local_rank A
   obtain_dep ⟨ν,oν,βν⟩ := kp_ordinal_limit_above_l kp sep hw r.2.2.1
   obtain_dep ⟨μ,oμ,νμ⟩ := kp_ordinal_limit_above_l kp sep hw oν.1
-  obtain_dep ⟨θ,oθ,μθ⟩ := kp_ordinal_limit_above_l kp sep hw oμ.1
-  exact_pack ⟨ν,μ,θ,⟨T,β,F,r,βν⟩,oν,νμ,oμ,μθ,oθ⟩
+  balance via [kp_ordinal_limit_above_l kp sep hw oμ.1]
 
 /-- 检查像的成员没有新增值。用原实际下降图沿地面成员归纳，逐个把
     检查像装进对应的外层层级，因而任何满足预算公式的旧三元组都有效。 -/

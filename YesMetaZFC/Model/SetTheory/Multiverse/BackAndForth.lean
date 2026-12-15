@@ -132,7 +132,6 @@ theoremₛ gh_iso_l (K L) ..
       ∀ x y, M.mem x y ↔ N.mem (e x) (e y) := by
   obtain_dep ⟨a,ha⟩ := a
   obtain_dep ⟨b,hb⟩ := b
-  obtain_dep ⟨e,bij,mem,_⟩ := gh_pointed_iso_l K L hw hz S T sys a b ha hb [] theory
-  exact ⟨e,bij,mem⟩
+  balance via [gh_pointed_iso_l K L hw hz S T sys a b ha hb [] theory]
 
 end YesMetaZFC.SetTheory.Multiverse

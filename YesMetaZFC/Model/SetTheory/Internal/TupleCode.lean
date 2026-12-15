@@ -59,7 +59,7 @@ theoremₛ sx_node_exists_l {ω r c} (h : Sfm_node_d I ω r c) : ∃ d, Sx_node_
     obtain_dep ⟨p, o, _, hp, hc⟩ := h
     obtain_dep ⟨q, hq⟩ := J.total i j
     obtain_dep ⟨d, hd⟩ := J.total o q
-    exact_pack ⟨d, o, p, i, j, q, hc, hp, hq, hd⟩
+    balance via []
   rcases h with ⟨_, _, hs, _, _⟩ | ⟨_, _, hs, _, _⟩ | ⟨_, _, hs, _, _⟩ | ⟨_, _, hs, _, _⟩ <;> exact op hs
 
 set_predicate Sx_program_d / sx_program_m (F G) in M :=
@@ -73,8 +73,7 @@ theoremₛ Sx_program_d.program_l {ω n F G} (h : Sx_program_d I J F G) (hf : Sf
     obtain_dep ⟨d, hd⟩ := sx_node_exists_l I J (hf.2.2 r c hc)
     exact ⟨d, (h.2 r d).mpr ⟨c, hc, hd⟩⟩
   · rintro ⟨d, hd⟩
-    obtain_dep ⟨c, hc, _⟩ := (h.2 r d).mp hd
-    exact (hf.2.1.2.2 r).mpr ⟨c, hc⟩
+    balance via [(h.2 r d).mp hd, hf.2.1.2.2]
   · obtain_dep ⟨c, hc, hd⟩ := (h.2 r d).mp hd
     balance [hd.node_l, hf.2.2]
 
@@ -87,22 +86,17 @@ theoremₛ sx_program_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω)
     ∃ G, Sx_program_d I J F G := by
   obtainₛ P, hp := ⟪ω × ω⟫ using J
   obtainₛ Q, hq := ⟪ω × P⟫ using J
-  obtainₛ G, fn, graph := ⟪r ∈ n ↦ d ∈ Q | ∃ c, ⟨r, c⟩[𝒞] ∈ F ∧ Sx_node_d[I, J] (c, d)⟫ using J
-  case total =>
+  obtainₛ (point) G, fn, graph := ⟪r ∈ n ↦ d ∈ Q | ∃ c, ⟨r, c⟩[𝒞] ∈ F ∧ Sx_node_d[I, J] (c, d)⟫ using J
+  case value =>
     intro r hr
     obtain_dep ⟨c, hc⟩ := (hf.2.1.2.2 r).mp hr
     obtain_dep ⟨d, hd⟩ := sx_node_exists_l I J (hf.2.2 r c hc)
-    exact ⟨d, ⟨c, hc, hd⟩⟩
-  case unique =>
-    intro r _ d e hd he
-    obtain_dep ⟨c, hc, hd⟩ := hd
-    obtain_dep ⟨b, hb, he⟩ := he
-    have eq := hf.2.1.2.1.2 r b c hb hc; subst b
-    balance [hd.unique_l]
-  case bound =>
-    intro r d hr hd
-    obtain_dep ⟨c, hc, hd⟩ := hd
-    balance [sfm_node_mem_l, hω.transitive, ZF.modelsKP, hf.1, hd.node_l, hf.2.2]
+    refine ⟨d, ?_, ⟨c, hc, hd⟩, ?_⟩
+    · balance [sfm_node_mem_l, hω.transitive, ZF.modelsKP, hf.1, hd.node_l, hf.2.2]
+    · intro e he
+      obtain_dep ⟨b, hb, he⟩ := he
+      have eq := hf.2.1.2.1.2 r b c hb hc; subst b
+      balance [hd.unique_l]
   refine ⟨G, fn.1, fun r d => (graph r d).trans ⟨fun h => h.2, ?_⟩⟩
   rintro ⟨c, hc, hd⟩
   exact ⟨(hf.2.1.2.2 r).mpr ⟨c, hc⟩, ⟨c, hc, hd⟩⟩
@@ -386,12 +380,10 @@ theoremₛ st_pack_step_l {ω w b k l m G u} (hω : M.IsOmega ω) (hb : M.mem b 
       let η : Env (smdl_structure_l Q (R := R) model.1.2.1) 4 :=
         ⟨Fin.cases ⟨z, hz⟩ (Fin.cases ⟨x, hxY⟩ (Fin.cases ⟨q, hq⟩ (fun _ => ⟨ω, hωY⟩))), fun _ => ⟨q, hq⟩⟩
       have atom : Ssat_d Q Y R E G₁ m₁ v f₂ ↔ (K).Codes z q x :=
-        (compile Y R model.1.2.1 E hE f₂ hf₂ η (Fin.cases fz (Fin.cases fk (Fin.cases fq (fun _ => fw))))).trans
-          ((source_core_sat_l φ η).trans ((smem_delta_image_l Q model trans (fp_pair0_delta_l ..) η).trans
-            ((fp_pair0_sat_l (ZF.modelsKP hZF) (image_env_l
-              (M := smdl_structure_l Q (R := R) model.1.2.1) (N := M) Subtype.val η)
-              (.bound 3) (.bound 2) (.bound 1) .newest hω.1).trans
-              (fp_fixed_l hZF.1 hω).symm)))
+        by
+          refine (compile Y R model.1.2.1 E hE f₂ hf₂ η (Fin.cases fz (Fin.cases fk (Fin.cases fq (fun _ => fw))))).trans
+            (Iff.trans ?_ (fp_fixed_l hZF.1 hω).symm)
+          transferₛ via [(source_core_sat_l φ), model] using [hω.1] reading fp_pair0_sat_l
       exact (both₂ Y R E f₂ hf₂).trans (and_congr prev atom)
     have step : Ssat_d Q Y R E G₃ m₃ r₃ f₁ ↔ Fs_code_d K ω Y g l z := by
       refine (ex₃ Y R E f₁ hf₁).trans ⟨?_, ?_⟩
@@ -449,9 +441,9 @@ theoremₛ st_pack_zero_l {ω w b e} (hω : M.IsOmega ω) (hb : M.mem b ω)
       (N := M) Subtype.val η) φ ↔ ∀ x, ¬ M.mem x p := by
     simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_falsum_iff]
     rfl
-  exact ((compile Y R model.1.2.1 E hE f hf η (fun _ => hfb)).trans
-    ((source_core_sat_l φ η).trans ((smem_delta_image_l Q model trans delta η).trans atom))).trans
-      (trace.zero_code_l K hZF.1 he).symm
+  refine (compile Y R model.1.2.1 E hE f hf η (fun _ => hfb)).trans
+    (Iff.trans ?_ (atom.trans (trace.zero_code_l K hZF.1 he).symm))
+  transferₛ via [(source_core_sat_l φ), model]
 
 /-- 自动构造一个内部程序，读取前 n 个变量并在固定槽 b 检验其平坦前缀码。 -/
 theoremₛ st_pack_build_l {ω w b n} (hω hb)

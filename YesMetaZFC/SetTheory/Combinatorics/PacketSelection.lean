@@ -83,8 +83,7 @@ theoremₛ fe_diag_select_l (Z : M.Models ZFC) {ω P N C E κ a D} (hω)
     exact fun x hx => (hP A).mp (hC.output_mem_of_pairMember hiA) x (h x hx).1
   refine ⟨Q, fun x hx => ?_, fun x hx => ?_, fun b hb => ?_, fun e he => ?_⟩
   · obtain ⟨T, hT, hx⟩ := (hQ x).mp hx
-    obtain ⟨i, hiT⟩ := (hR T).mp hT
-    balance [nat]
+    balance [nat] via [(hR T).mp hT]
   · obtain ⟨T, hT, hx⟩ := (hQ x).mp hx
     obtain ⟨i, hiT⟩ := (hR T).mp hT
     exact ⟨T, (pick i T hiT).1, hx⟩

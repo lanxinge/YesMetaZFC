@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxEncode
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 当前内核项解码的反向规范性 -/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxDecode

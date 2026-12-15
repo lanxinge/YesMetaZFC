@@ -30,8 +30,7 @@ private theoremₛ sg_bind0_read_l {k} {U n l m F V p q}
   constructor
   · rintro ⟨_, fn, nq, ⟨z, _, ze, zp⟩, rows⟩
     refine ⟨l,nl,fn0_function_l k fn,nq,⟨z,ze,zp⟩,fun i hi => ?_⟩
-    obtain_dep ⟨j,jl,ij,a,_,b,_,h⟩ := rows i hi
-    exact ⟨j,jl,ij,a,b,h⟩
+    balance via [rows i hi]
   · rintro ⟨l', nl', fn, nq, ⟨z, ze, zp⟩, rows⟩
     have eq := Structure.SuccessorOf.eq k.1 nl' nl
     subst l'

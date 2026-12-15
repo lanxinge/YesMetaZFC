@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Sets
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 递归集的特征函数
 

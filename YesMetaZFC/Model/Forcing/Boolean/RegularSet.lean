@@ -56,10 +56,13 @@ theoremₛ bv_mem_graph_l (B R z b τ Q : M.Domain) : ∃ P F, M.IsPowerSetOf P 
     M.IsSetFunctionFromTo I F Q P ∧
     ∀ q V, Entry_d M q V F ↔ M.mem q Q ∧ Bv_mem_d B R z b τ q V := by
   obtainₛ P, power := ⟪𝒫(B)⟫
-  obtainₛ F, fn, values := ⟪q ∈ Q ↦ V ∈ P | Bv_mem_d(B, R, z, b, τ, q, V)⟫ using I
-  case total => exact fun q _ => bv_mem_exists_l hZF B R z b τ q
-  case unique => exact fun q _ V W hv hw => hZF.1.eq_of_same_members V W (fun p => (hv p).trans (hw p).symm)
-  case bound => exact fun q V _ hv => (power V).mpr (fun p hp => ((hv p).mp hp).1)
+  obtainₛ (point) F, fn, values := ⟪q ∈ Q ↦ V ∈ P | Bv_mem_d(B, R, z, b, τ, q, V)⟫ using I
+  case value =>
+    intro q _
+    obtain_dep ⟨V, hv⟩ := bv_mem_exists_l hZF B R z b τ q
+    refine ⟨V, (power V).mpr (fun p hp => ((hv p).mp hp).1), hv, ?_⟩
+    intro W hw
+    exact hZF.1.eq_of_same_members V W (fun p => (hv p).trans (hw p).symm)
   exact ⟨P,F,power,fn,values⟩
 
 end YesMetaZFC.Model.Forcing.Internal

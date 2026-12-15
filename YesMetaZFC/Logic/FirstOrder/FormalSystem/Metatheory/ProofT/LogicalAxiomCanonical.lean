@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.LogicalAxiomEncode
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxCanonical
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 实际逻辑公理解码器的编码规范性 -/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.LogicalAxiomEncode

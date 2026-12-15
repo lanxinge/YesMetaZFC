@@ -79,7 +79,7 @@ theoremₛ nm_fully_jonsson_l {ω κ U} (hω : M.IsOmega ω) (hωκ : M.mem ω �
     · exact fun hx => ⟨((capZ x).mp hx.1).1, hx.2⟩
   have closed := mh_trace_closed_l hZFC hω hχ hωχ hH model subN elemN
     (sub₀N F (subB₀ F hFB)) (fn0_of_function_l (ZF.modelsKP hZF) fn) capZ
-  exact ⟨Z, ⟨subZ, a, q, trace, ha, ordinals, sizeq⟩, closed⟩
+  balance via []
 
 /-- 原始可测性定义的直接实例；内部 ω 由其最小性唯一对齐。 -/
 theoremₛ measurable_fully_jonsson_l {𝒞 : OrderedPairConvention} {J : 𝒞.Interpretation M} {ω κ : M.Domain}
@@ -130,7 +130,7 @@ theoremₛ measurable_fully_jonsson_reflect_l {𝒞 : OrderedPairConvention} (J 
   subst ω'
   obtain_dep ⟨full, C, large, points, unbounded⟩ :=
     nm_fully_jonsson_reflect_l hZFC hω above card.1 hU nonprincipal complete normal
-  exact_pack ⟨full, U, C, hU, nonprincipal, complete, normal, large, points, unbounded⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_FullyJonsson

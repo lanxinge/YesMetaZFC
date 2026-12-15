@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.Metatheory
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.PureProvability
 
 /-! # 裸 ZFC 中的 Löb 定理
@@ -22,17 +23,11 @@ theoremₛ source_fixed_point_agreement_m (φ : Sentence ℒ) :
 theoremₛ loeb_fixed_point_m (φ) :
     Derives PureModel.theory [] (.iff (loebSentence_m φ)
       (.imp (provable_m (loebSentence_m φ)) φ)) := by
-  have hFixed := translate_derives_iff_imp_m (ReducedProvability.loeb_fixed_point_m (embed_m φ))
-  have hBox : Derives PureModel.theory []
-      (.iff (PureRosser.translate (ReducedProvability.provable
-        (ReducedProvability.loebSentence_m (embed_m φ)))) (provable_m (loebSentence_m φ))) :=
+  unfold loebSentence_m provable_m
+  change Derives PureModel.theory [] _
+  deriveₘ only [translate_derives_iff_imp_m (ReducedProvability.loeb_fixed_point_m (embed_m φ)),
     translate_derives_iff_m (ReducedProvability.derivability_m.iff_m
-      (embed_translate_m (source_fixed_point_agreement_m φ)))
-  apply Completeness.strong_completeness PureRosserSchedule.target
-  intro ℳ hℳ
-  exact (hFixed.semantically_entails ℳ hℳ).trans
-    (imp_congr (hBox.semantically_entails ℳ hℳ)
-      ((translate_embed_m φ).semantically_entails ℳ hℳ))
+      (embed_translate_m (source_fixed_point_agreement_m φ))), translate_embed_m φ]
 
 /-- 裸 ZFC 的内部 Löb 公式。 -/
 theoremₛ loeb_axiom_m (φ) :

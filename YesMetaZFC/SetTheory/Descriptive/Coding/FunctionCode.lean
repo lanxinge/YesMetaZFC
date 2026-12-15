@@ -23,8 +23,7 @@ theoremₛ nv_unique_l {ω T E w a v u} (he : M.IsSetFunctionFromTo I E T ω) (h
 theoremₛ nv_total_l {ω T E w a} (he)
     (hw : M.IsSetFunctionFromTo I w ω ω) (ha : M.mem a T) : ∃ v, M.mem v ω ∧ Nv_d I E w a v := by
   obtain_dep ⟨i, hi, hai⟩ := he.2.2 a ha
-  obtain_dep ⟨v, hv, hiv⟩ := hw.2.2 i hi
-  exact ⟨v, hv, i, hai, hiv⟩
+  balance via [hw.2.2 i hi]
 
 /-- 任意已编号的可数值图都能无选择地编码为实数。 -/
 theoremₛ nv_encode_l (hZF : M.Models ZF) {ω T E G z} (he : M.IsSetInjectionFromTo I E T ω)

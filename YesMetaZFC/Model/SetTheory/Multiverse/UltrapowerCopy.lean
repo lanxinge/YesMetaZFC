@@ -58,11 +58,7 @@ theoremₛ gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models
         eq ▸ mem.mpr (hca y hy),fun x hx => (full c x).mp hx |>.elim fun y ⟨hy,eq⟩ =>
           eq ▸ mem.mpr (hcb y hy)⟩
   have fn (C F : K.native_l.Domain) : Fn0_d D C F ↔ Fn0_d D.val C.val F.val := by
-    let ρ : Env K.native_l 3 := ⟨fun i => [D,C,F].get i,fun _ => F⟩
-    let ψ : Formula 1 3 := fn0_m (.bound 0) (.bound 1) (.bound 2)
-    exact (fn0_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((delta0_image_l e ei full (show ψ.IsDelta0 from fn0_delta_l ..) ρ).trans
-        (fn0_sat_l V.zf.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)))
+    transferₛ via e using [V.zf.1]
   have zV := V.zf
   obtainₛ G, hG := ⟪t ∈ K.carrier | Sfun_d(⌜K.carrier⌝ₛ, ⌜D.val⌝ₛ, t)⟫
   have rows t : V.model.mem t G ↔ Sfun_d K.carrier D.val t :=

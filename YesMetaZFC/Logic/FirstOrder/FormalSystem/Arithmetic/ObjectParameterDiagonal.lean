@@ -43,59 +43,6 @@ theoremₛ fixedPoint_shape_m (D P) :
     fixedPoint_m D P = condition_m D P (numₘ(code (templateBody_m D P))) :=
   templateBody_at_m D P _
 
-private theoremₛ condition_at_m (D P)
-    (input point : SetOpenTerm parameters) :
-    (relation D (parameters := parameters) (input.weakenBound SetSort.set) (.bvar .here) ∧ₘ
-      P.abstractFreeTop).instantiateTop point =
-      (relation D (parameters := parameters) input point ∧ₘ P.instantiateFreeTop point) := by
-  rw [Formula.instantiateTop_conj, ObjectRelationBinder.second_at, Formula.instantiateTop_abstractFreeTop]
-
-private theoremₛ condition_open_m (D P input) :
-    Formula.openBoundTop (σ := signature) SetSort.set
-      (relation D (parameters := parameters) (input.weakenBound SetSort.set) (.bvar .here) ∧ₘ P.abstractFreeTop) =
-      (relation D (parameters := parameters) (input.weakenFree SetSort.set) (.fvar .here) ∧ₘ P) := by
-  simp only [Formula.openBoundTop_eq_instantiateTop_weakenFree, Formula.weakenFree_conj,
-    FormulaTemplate.apply_two_weakenFree, Term.weakenFree_bvar,
-    ← Term.weakenFree_weakenBound SetSort.set SetSort.set input,
-    Formula.instantiateTop_conj]
-  rw [ObjectRelationBinder.second_at (relation D (parameters := parameters))
-    (input.weakenFree SetSort.set) (FreshVariable.newest (σ := signature) SetSort.set)]
-  congr 1
-  balance [Formula.instantiateTop_weakenFree_abstractFreeTop]
-
-private theoremₛ fixedPoint_numeral_m {T} (S : Support T) (P) :
-    Derives T [] (fixedPoint_m S.core.code_domain P ↔ₘ
-      P.instantiateFreeTop (numₘ(IntrinsicQuotation.value (fixedPoint_m S.core.code_domain P)))) := by
-  let body := templateBody_m S.core.code_domain P
-  change Derives T [] (fixedPoint_m S.core.code_domain P ↔ₘ
-    P.instantiateFreeTop (numₘ(value body (code body))))
-  apply Derives.iff_intro
-  · have h : Derives T [fixedPoint_m S.core.code_domain P]
-        (condition_m S.core.code_domain P (numₘ(code body))) := by
-      rw [← fixedPoint_shape_m]
-      exact Derives.assumption List.mem_cons_self
-    apply ObjectRelationBinder.eliminate _ h
-    rw [condition_open_m]
-    simp only [finite_numeral_term_weakenFree]
-    have h₁ : Derives T
-        ((relation S.core.code_domain (parameters := parameters) (numₘ(code body)) (.fvar .here) ∧ₘ P) ::
-          FreshVariable.extendContext SetSort.set [fixedPoint_m S.core.code_domain P])
-        (relation S.core.code_domain (parameters := parameters) (numₘ(code body)) (.fvar .here) ∧ₘ P) :=
-      Derives.assumption List.mem_cons_self
-    have h₂ := unique S body (.fvar .here) (Derives.conj_elim_left h₁)
-    have h₃ := Derives.eq_subst (body := P.abstractFreeTop.weakenFree SetSort.set) h₂
-    have hP : (P.abstractFreeTop.weakenFree SetSort.set).instantiateTop
-        (.fvar .here) = P := by balance [Formula.instantiateTop_weakenFree_abstractFreeTop]
-    rw [hP] at h₃
-    have h₄ := h₃ (Derives.conj_elim_right h₁)
-    rw [← Formula.instantiateTop_renameMapped_abstractFreeTop_weakenFree (σ := signature)
-      (introduced := SetSort.set) (numₘ(value body (code body)) : SetOpenTerm parameters) P]
-    simpa only [Formula.weakenFree_eq_renameMapped, finite_numeral_term_weakenFree] using h₄
-  · rw [fixedPoint_shape_m, condition_m]
-    apply Derives.exists_intro (numₘ(value body (code body)))
-    rw [condition_at_m]
-    balance [Derives.conj_intro, positive, Derives.assumption, List.mem_cons_self]
-
 theoremₛ quote_evaluate_m {T} (C : CertificateCore T) (φ : SetOpenFormula parameters) :
     Derives T ([] : Context signature parameters) (quote_m φ ≐ₘ numₘ(IntrinsicQuotation.value φ)) := by
   simpa only [quote_m, Formula.substituteFree, Formula.substitute, Substitution.free_map,
@@ -103,19 +50,14 @@ theoremₛ quote_evaluate_m {T} (C : CertificateCore T) (φ : SetOpenFormula par
     ObjectLeastWitness.closed (free := parameters) (Γ := []) (IntrinsicQuotation.quote_evaluate C φ)
 
 /-- 参数统一保留的实际固定点等价，不要求参数可由闭项命名。 -/
-theoremₛ fixed_point_m .. (S P) :
+theoremₛ fixed_point_m {T} (S : Support T) (P : ParameterFormula_m parameters) :
     Derives T [] (fixedPoint_m S.core.code_domain P ↔ₘ
       P.instantiateFreeTop (quote_m (fixedPoint_m S.core.code_domain P))) := by
-  have h := fixedPoint_numeral_m S P
-  have h₁ := quote_evaluate_m S.certificate (fixedPoint_m S.core.code_domain P)
-  apply Derives.iff_intro
-  · have h₂ := Derives.eq_subst (Γ := [fixedPoint_m S.core.code_domain P])
-      (body := P.abstractFreeTop) (Derives.eq_symm h₁).context_weaken_cons
-    simp only [Formula.instantiateTop_abstractFreeTop] at h₂
-    exact h₂ (Derives.iff_elim_left h.context_weaken_cons (Derives.assumption List.mem_cons_self))
-  · have h₂ := Derives.eq_subst (Γ := [P.instantiateFreeTop (quote_m (fixedPoint_m S.core.code_domain P))])
-      (body := P.abstractFreeTop) h₁.context_weaken_cons
-    simp only [Formula.instantiateTop_abstractFreeTop] at h₂
-    exact Derives.iff_elim_right h.context_weaken_cons (h₂ (Derives.assumption List.mem_cons_self))
+  let A := templateBody_m S.core.code_domain P
+  have h := exists_at_quote_m S A (Γ := []) P.abstractFreeTop
+    _ (quote_evaluate_m S.certificate (fixedPoint_m S.core.code_domain P))
+  rw [Formula.instantiateTop_abstractFreeTop] at h
+  change Derives T [] (condition_m S.core.code_domain P (numₘ(code A)) ↔ₘ _) at h
+  rwa [← fixedPoint_shape_m] at h
 
 end YesMetaZFC.Automation.ObjectParameterDiagonal

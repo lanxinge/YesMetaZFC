@@ -431,8 +431,7 @@ theoremₛ Td_archive_d.demand_first_l
   let ζ : Env (smdl_structure_l I (R := S) mp.2.1) 62 :=
     ⟨fun i => ⟨a i,(images i).1⟩,fun _ => ⟨a 0,(images 0).1⟩⟩
   have transferred : Formula.satisfies ζ td_round0_m :=
-    (smap_source_l I hZF hΩ ma mp embed td_round0_m td_round0_closed_l
-      old ζ (fun i => (images i).2)).mp oldRound
+    by transferₛ from oldRound via embed using [td_round0_closed_l]
   -- 旧轮沿父边的像与 subtype 沿池图的像由同一常值方块识别。
   have back i : Rd_entry_d (ρ.bound ([0,3,1,5,7].get i)).val
       (old.bound ([19,9,0,2,4].get i)).val v := (inverse _ _).mpr (links i)

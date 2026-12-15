@@ -43,36 +43,21 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
   have read a b : φ.denote ρ a b ↔ ∃ i p j q x,
       I.Codes a i p ∧ M.SuccessorOf j i ∧ M.PairMember I i x f ∧ I.Codes q p x ∧ I.Codes b j q :=
     readₛ fs_next_sat_l I ((ρ.push a).push b) (.bound 2) (.bound 1) .newest
-  obtainₛ F, hF, val := ⟪a ∈ S ↦ b ∈ S | read(a, b)⟫ using I
-  case total =>
+  obtainₛ (point) F, hF, val := ⟪a ∈ S ↦ b ∈ S | read(a, b)⟫ using I
+  case value =>
     intro a ha
     obtain_dep ⟨i, hi, p, hp, code⟩ := (hS a).mp ha
     obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
-    obtain_dep ⟨j, succ, _⟩ := hω.1.2 i hi
+    obtain_dep ⟨j, succ, hj⟩ := hω.1.2 i hi
     obtain_dep ⟨q, cq⟩ := I.total p x
     obtain_dep ⟨b, cb⟩ := I.total j q
-    exact ⟨b, ⟨i, p, j, q, x, code, succ, hix, cq, cb⟩⟩
-  case unique =>
-    intro a _ b c hb hc
-    obtain_dep ⟨i, p, j, q, x, ca, sj, fx, cq, cb⟩ := hb
-    obtain_dep ⟨i', p', j', q', x', ca', sj', fx', cq', cc⟩ := hc
-    obtain_dep ⟨ei, ep⟩ := I.injective ca' ca
-    subst i'; subst p'
-    have ej := Structure.SuccessorOf.eq hZF.1 sj' sj
-    have ex := hf.1.2 i x' x fx' fx
-    subst j'; subst x'
-    have eq := I.unique cq' cq
-    subst q'
-    balance [I.unique]
-  case bound =>
-    intro a b ha hb
-    obtain_dep ⟨i, hi, p, hp, ca⟩ := (hS a).mp ha
-    obtain_dep ⟨i', p', j, q, x, ca', sj, fx, cq, cb⟩ := hb
-    obtain_dep ⟨ei, ep⟩ := I.injective ca' ca
-    subst i'; subst p'
-    obtain_dep ⟨j', sj', hj'⟩ := hω.1.2 i hi
-    exact (hS b).mpr ⟨j, Structure.SuccessorOf.eq hZF.1 sj' sj ▸ hj', q,
-      by balance [closed, hf.output_mem_of_pairMember] , cb⟩
+    refine ⟨b, (hS b).mpr ⟨j, hj, q, closed p x q hp hx cq, cb⟩,
+      ⟨i, p, j, q, x, code, succ, hix, cq, cb⟩, ?_⟩
+    rintro c ⟨i', p', j', q', x', ca', sj', fx', cq', cc⟩
+    obtain ⟨rfl, rfl⟩ := I.injective ca' code
+    obtain rfl := Structure.SuccessorOf.eq hZF.1 sj' succ
+    obtain rfl := hf.1.2 _ x' x fx' hix
+    exact I.unique cb (I.unique cq' cq ▸ cc)
   obtain_dep ⟨z, ez, hzω⟩ := hω.1.1
   obtain_dep ⟨a, ca⟩ := I.total z z
   obtain_dep ⟨G, hG, zero, step⟩ := ZFC.iterate_l I hZF hω hF ((hS a).mpr ⟨z, hzω, z, hz z ez, ca⟩)
@@ -104,23 +89,18 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
   have project k p : χ.denote η k p ↔ ∃ s, M.PairMember I k s G ∧ I.Codes s k p := by
     simp only [χ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff]; rfl
-  obtainₛ H, hH, ph := ⟪k ∈ ω ↦ p ∈ X | project(k, p)⟫ using I
-  case total =>
+  obtainₛ (point) H, hH, ph := ⟪k ∈ ω ↦ p ∈ X | project(k, p)⟫ using I
+  case value =>
     intro k hk
     obtain_dep ⟨s, _, hs⟩ := hG.2.2 k hk
     obtain_dep ⟨p, cp⟩ := aligned k hk s hs
-    exact ⟨p, ⟨s, hs, cp⟩⟩
-  case unique =>
-    intro k _ p q hp hq
-    obtain_dep ⟨s, hs, cs⟩ := hp
-    obtain_dep ⟨t, ht, ct⟩ := hq
-    have eq := hG.1.2 k t s ht hs
-    exact (I.injective cs (eq ▸ ct)).2
-  case bound =>
-    intro k p _ hp
-    obtain_dep ⟨s, hs, cs⟩ := hp
-    obtain_dep ⟨i, _, q, hq, cq⟩ := (hS s).mp (hG.output_mem_of_pairMember hs)
-    exact (I.injective cq cs).2 ▸ hq
+    refine ⟨p, ?_, ⟨s, hs, cp⟩, ?_⟩
+    · obtain_dep ⟨i, _, q, hq, cq⟩ := (hS s).mp (hG.output_mem_of_pairMember hs)
+      exact (I.injective cq cp).2 ▸ hq
+    · intro q hq
+      obtain_dep ⟨t, ht, ct⟩ := hq
+      have eq := hG.1.2 k t s ht hs
+      exact (I.injective cp (eq ▸ ct)).2
   refine ⟨H, hH, ?_, ?_⟩
   · intro e he
     have eq := hZF.1.eq_of_same_members z e (fun x => iff_of_false (ez x) (he x))

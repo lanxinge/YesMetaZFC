@@ -36,7 +36,7 @@ set_predicate It_tag_native_d / it_tag_m (B Q A p R) in M satisfies it_tag_read_
 
 theoremₛ it_tag_sat_l (hE : Extensional M) {d} (η : Env M d) (B Q A p R : Term d) :
     Formula.satisfies η (it_tag_m B Q A p R) ↔ It_tag_d (B.eval η) (Q.eval η) (A.eval η) (p.eval η) (R.eval η) := by
-  simp (disch := assumption) only [it_tag_read_l, It_tag_native_d]
+  rw [it_tag_read_l hE, It_tag_native_d]
   exact ⟨fun ⟨a, b, c, d⟩ => ⟨a, b, c, d⟩, fun h => ⟨h.nodes, h.projection, h.index, h.relations⟩⟩
 
 set_predicate It_system_native_d / it_system_m (B L Q G A p H R) in M satisfies it_system_read_l :=
@@ -47,7 +47,7 @@ set_predicate It_system_native_d / it_system_m (B L Q G A p H R) in M satisfies 
 theoremₛ it_system_sat_l (hE) .. (η) (B L Q G A p H R : Term d) :
     Formula.satisfies η (it_system_m B L Q G A p H R) ↔
       It_system_d (B.eval η) (L.eval η) (Q.eval η) (G.eval η) (A.eval η) (p.eval η) (H.eval η) (R.eval η) := by
-  simp (disch := assumption) only [it_system_read_l, It_system_native_d]
+  rw [it_system_read_l hE, It_system_native_d]
   exact ⟨fun ⟨a, b, c⟩ => ⟨a, b, c⟩, fun h => ⟨h.tags, h.system, h.arrows⟩⟩
 
 theoremₛ It_system_d.same_l (k) {B L Q G A p H R A' p' H' R' : M.Domain}
@@ -66,7 +66,7 @@ theoremₛ It_system_d.same_l (k) {B L Q G A p H R A' p' H' R' : M.Domain}
     have ⟨hx, hy⟩ := h.system.bound x y xy
     obtain_dep ⟨i, u, _, tag, _⟩ := (h.tags.nodes x).mp hx
     obtain_dep ⟨j, v, _, tag', _⟩ := (h.tags.nodes y).mp hy
-    balance [Iff.mpr, h'.arrows, Iff.mp, h.arrows]
+    exact (h'.arrows x y i j u v tag tag').mpr ⟨hx, hy, ((h.arrows x y i j u v tag tag').mp xy).2.2⟩
   exact ⟨same h h', same h' h⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

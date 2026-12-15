@@ -61,8 +61,7 @@ theoremₛ di_copy_l (Z : M.Models ZF) {J L A p H R q C S A' p' H' R' q' C' S' f
   have route {x z} := hr.entry_l ff l'.projection (x := x) (z := z)
   have comm x y U V (xy : Rd_entry_d x y H) (xu : Rd_entry_d x U r) (yv : Rd_entry_d y V r) : U = V := by
     obtain_dep ⟨u, xf, uq⟩ := route.mp xu
-    obtain_dep ⟨v, yf, vq⟩ := route.mp yv
-    balance [l'.commute_l, move]
+    balance [l'.commute_l, move] via [route.mp yv]
   have fiber x y i U V (xi : Rd_entry_d x i p) (yi : Rd_entry_d y i p)
       (xu : Rd_entry_d x U r) (yv : Rd_entry_d y V r) :
       (x = y ↔ U = V) ∧ (Rd_entry_d x y R ↔ Rd_entry_d U V S') := by

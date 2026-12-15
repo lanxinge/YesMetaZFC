@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Ord.Code.Pair
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Ord.Code.Natural
+import YesMetaZFC.Tactic.Witness.Let
 
 section _merged_0_Fold
 /-! # 序数列的模型内部折叠递归
@@ -27,9 +28,8 @@ noncomputable def oc_step_s : BinarySchema 1 := { code := closedₛ oc_step_m (�
 noncomputable def oc_env_l (F : M.Domain) : Env M 1 := ⟨fun _ => F, fun _ => F⟩
 
 theoremₛ oc_step_op_l (hE : Extensional M) (ρ : Env M 1) :
-    (oc_step_s (𝒞 := 𝒞)).denote ρ = Oc_step_d I (ρ.bound 0) := by
-  funext H c
-  exact propext (by
+    (oc_step_s (𝒞 := 𝒞)).denote ρ = Oc_step_d I (ρ.bound 0) :=
+  funext fun H => funext fun c => propext (by
     simp only [schema_read, oc_step_s]
     exact oc_step_sat_l I hE ((ρ.push H).push c) (.bound 2) (.bound 1) .newest)
 
@@ -66,24 +66,26 @@ theoremₛ oc_step_total_l (hZF : M.Models ZF) .. (hf) :
     · obtain ⟨rfl, rfl⟩ := oc_read_unique_l I hZF.1 hf hh hba hyx
       balance [oc_pair_unique_l]
     · exact (hn ⟨b, a, hba⟩).elim
-  · obtainₛ e, he := ⟪∅[M]⟫
-    exact ⟨e, Or.inr ⟨hr, he⟩, fun c hc => hc.elim (fun ⟨b, a, h, _⟩ => (hr ⟨b, a, h⟩).elim)
+  · letₛ e := ⟪∅[M]⟫
+    exact ⟨e, Or.inr ⟨hr, he⟩, fun _ hc => hc.elim (fun ⟨_, _, h, _⟩ => (hr ⟨_, _, h⟩).elim)
       (fun h => hZF.1.eq_of_empty_l h.2 he)⟩
+
+private theoremₛ oc_fold_step_total_l (hZF : M.Models ZF) {F} (hf : M.IsSetFunction I F) :
+    M.IsClassFunctionOnTransfiniteSequences I ((oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F)) :=
+  (oc_step_op_l I hZF.1 (oc_env_l F)).symm ▸ oc_step_total_l I hZF hf
 
 theoremₛ oc_fold_exists_l (hZF) {F n} (hf) (hn : M.IsOrdinal n) :
     ∃ c, Oc_fold_d I F n c := by
-  have he : (oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F) = Oc_step_d I F := by balance [oc_step_op_l, hZF.1]
-  have ht : M.IsClassFunctionOnTransfiniteSequences I ((oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F)) :=
-    he.symm ▸ oc_step_total_l I hZF hf
-  simpa only [he, Oc_fold_d, Surface.sp_cons, Fin.cases_zero] using ZF.recursionValue_exists hZF I (oc_env_l F) (oc_step_s (𝒞 := 𝒞)) ht hn
+  have he : (oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F) = Oc_step_d I F := oc_step_op_l I hZF.1 (oc_env_l F)
+  simpa only [he, Oc_fold_d, Surface.sp_cons, Fin.cases_zero] using
+    ZF.recursionValue_exists hZF I (oc_env_l F) (oc_step_s (𝒞 := 𝒞)) (oc_fold_step_total_l I hZF hf) hn
 
 theoremₛ oc_fold_unique_l (hZF) {F n c d} (hf)
     (h : Oc_fold_d I F n c) (g : Oc_fold_d I F n d) : c = d := by
-  have he : (oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F) = Oc_step_d I F := by balance [oc_step_op_l, hZF.1]
-  have ht : M.IsClassFunctionOnTransfiniteSequences I ((oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F)) :=
-    he.symm ▸ oc_step_total_l I hZF hf
-  exact ZF.recursionValue_unique hZF I (oc_env_l F) (oc_step_s (𝒞 := 𝒞)) ht
-    (by simpa only [he, Oc_fold_d, Surface.sp_cons, Fin.cases_zero] using h) (by simpa only [he, Oc_fold_d, Surface.sp_cons, Fin.cases_zero] using g)
+  have he : (oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F) = Oc_step_d I F := oc_step_op_l I hZF.1 (oc_env_l F)
+  exact ZF.recursionValue_unique hZF I (oc_env_l F) (oc_step_s (𝒞 := 𝒞)) (oc_fold_step_total_l I hZF hf)
+    (by simpa only [he, Oc_fold_d, Surface.sp_cons, Fin.cases_zero] using h)
+    (by simpa only [he, Oc_fold_d, Surface.sp_cons, Fin.cases_zero] using g)
 
 theoremₛ oc_fold_ordinal_l (hZF) {F n c} (h) : M.IsOrdinal c := by
   obtain_dep ⟨_, _, h⟩ := h
@@ -137,14 +139,11 @@ theoremₛ oc_fold_injective_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) :
     ∀ n, M.mem n ω → ∀ F G c, Oc_prefix_d I n F → Oc_prefix_d I n G →
       Oc_fold_d I F n c → Oc_fold_d I G n c →
         ∀ i, M.mem i n → ∀ a, M.PairMember I i a F ↔ M.PairMember I i a G := by
-  apply hω.induction (fun n => ∀ F G c, Oc_prefix_d I n F → Oc_prefix_d I n G →
-    Oc_fold_d I F n c → Oc_fold_d I G n c →
-      ∀ i, M.mem i n → ∀ a, M.PairMember I i a F ↔ M.PairMember I i a G)
-  · obtainₛ D, hd := ⟪n ∈ ω |
+  apply hω.induction
+  · exact letₛ D := ⟪n ∈ ω |
       ∀ F G c, Oc_prefix_d(n, F) → Oc_prefix_d(n, G) → Oc_fold_d(F, n, c) →
-        Oc_fold_d(G, n, c) → ∀ i ∈ n, ∀ a, ⟨i, a⟩[_] ∈ F ↔ ⟨i, a⟩[_] ∈ G⟫ using I
-    exact ⟨D, hd⟩
-  · exact fun e he _ _ _ _ _ _ _ i hi _ => (he i hi).elim
+        Oc_fold_d(G, n, c) → ∀ i ∈ n, ∀ a, ⟨i, a⟩[_] ∈ F ↔ ⟨i, a⟩[_] ∈ G⟫ using I in ⟨D, hD⟩
+  · exact fun _ he _ _ _ _ _ _ _ i hi _ => (he i hi).elim
   · intro n _ ih s hs F G c hf hg hc hd
     obtain_dep ⟨a, ha, hfa⟩ := hf.2 n hs.predecessor_mem
     obtain_dep ⟨b, hb, hgb⟩ := hg.2 n hs.predecessor_mem
@@ -155,21 +154,18 @@ theoremₛ oc_fold_injective_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) :
     have same := ih F G u (hf.mono_l I sub) (hg.mono_l I sub) hu hv
     intro i hi z
     rcases (hs i).mp hi with hin | he
-    · balance [same]
-    · have eq := hZF.1.eq_of_same_members i n he; subst i
-      exact ⟨fun hz => (hf.1.2 n z a hz hfa).symm ▸ hgb,
-        fun hz => (hg.1.2 n z a hz hgb).symm ▸ hfa⟩
+    · exact same i hin z
+    · obtain_dep rfl := (hZF.1.eq_of_same_members i n he).symm
+      exact ⟨fun hz => (hf.1.2 n z a hz hfa).symm ▸ hgb, fun hz => (hg.1.2 n z a hz hgb).symm ▸ hfa⟩
 
 theoremₛ oc_fold_natural_l (hZF) .. (hω) :
     ∀ n, M.mem n ω → ∀ F c, Oc_prefix_d I n F →
       (∀ i, M.mem i n → ∀ a, M.PairMember I i a F → M.mem a ω) →
         Oc_fold_d I F n c → M.mem c ω := by
-  apply hω.induction (fun n => ∀ F c, Oc_prefix_d I n F →
-    (∀ i, M.mem i n → ∀ a, M.PairMember I i a F → M.mem a ω) → Oc_fold_d I F n c → M.mem c ω)
-  · obtainₛ D, hd := ⟪n ∈ ω |
+  apply hω.induction
+  · exact letₛ D := ⟪n ∈ ω |
       ∀ F c, Oc_prefix_d(n, F) → (∀ i ∈ n, ∀ a, ⟨i, a⟩[_] ∈ F →
-        a ∈ ω) → Oc_fold_d(F, n, c) → c ∈ ω⟫ using I
-    exact ⟨D, hd⟩
+        a ∈ ω) → Oc_fold_d(F, n, c) → c ∈ ω⟫ using I in ⟨D, hD⟩
   · intro e he F c _ _ hc
     exact hω.empty_mem_l hZF.1 (oc_fold_zero_l I he hc)
   · intro n _ ih s hs F c hf hv hc

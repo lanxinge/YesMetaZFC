@@ -109,7 +109,7 @@ theoremₛ gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure
     have read' : Formula.satisfies (image_env_l e ρ) ψ ↔ ∃ C, Fn0_d (e d) C (e t) :=
       (Formula.satisfies_exists_iff (image_env_l e ρ) _).trans
         (exists_congr fun x => fn0_sat_l MZ.1 ((image_env_l e ρ).push x) (.bound 1) .newest (.bound 2))
-    exact read.symm.trans ((formula_image_l e eo em ψ ρ).trans read')
+    transferₛ via [read, e, read']
   have graphs (t : K.native_l.Domain) :
       K.native_l.IsSetFunction I t ∧ K.native_l.IsDomainOf I d t ↔
         M.native_l.IsSetFunction J (e t) ∧ M.native_l.IsDomainOf J (e d) (e t) :=

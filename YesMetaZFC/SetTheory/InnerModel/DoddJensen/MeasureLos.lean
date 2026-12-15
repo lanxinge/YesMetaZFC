@@ -318,11 +318,9 @@ theoremₛ dj_los_delta_l (Z) {U a X D R c G p C T : M.Domain}
     refine dj_transfer_congr_l (dj_transfer_and_l Z h hU.base left right) fun ρ => ?_
     simp only [Formula.satisfies_iff_iff, Formula.satisfies_conj_iff, Formula.satisfies_imp_iff, iff_iff_implies_and_implies]
   | forallMem t hd ih =>
-    obtain ⟨ht, hc⟩ := (Formula.forallMem_freeClosed ..).mp hc
-    balance [dj_transfer_forall_l, ih]
+    balance [dj_transfer_forall_l, ih] via [(Formula.forallMem_freeClosed ..).mp hc]
   | existsMem t hd ih =>
-    obtain ⟨ht, hc⟩ := (Formula.existsMem_freeClosed ..).mp hc
-    balance [dj_transfer_exists_l, ih]
+    balance [dj_transfer_exists_l, ih] via [(Formula.existsMem_freeClosed ..).mp hc]
 
 /-- 有界 Łoś 与商核一起证明实际超幂的外延性。 -/
 theoremₛ dj_quotient_extensional_l (Z) {U a X D R c G p C T}

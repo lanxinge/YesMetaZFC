@@ -1,3 +1,5 @@
+import YesMetaZFC.Tactic.Flow
+import YesMetaZFC.Tactic.ObtainDep
 import Lean.Elab.Tactic.ElabTerm
 import Lean.Elab.App
 import Lean.Meta.AbstractMVars
@@ -8,6 +10,7 @@ import Lean.Meta.Tactic.TryThis
 只组合显式给出的项和局部证据，输出普通的定理应用。每个候选都可独立实例化。
 调用者指定数学依赖，本模块处理参数顺序、共享变量和由类型决定的对象。
 
+* `balance via [h]` 从给定读法取出局部证据，`balance [f] via [h]` 还可调用配平引理。
 * `balance [f, g]` 要求完全闭合。可以写 `f (x := a)` 固定对象。
 * `refine_balance [f, g]` 保留仍需给出的参数，可按原绑定名继续证明。
 * `balance? [f, g]` 给出可重放的直接证明建议。用 `trace.balance` 查看连接方案。
@@ -1493,3 +1496,36 @@ elab &"refine_balance" "[" ts:term,* "]" : tactic => run_balance .refine ts.getE
 elab &"balance?" "[" ts:term,* "]" : tactic => run_balance .suggest ts.getElems
 
 end YesMetaZFC.Tactic.Balance
+
+/-! # 用原库的配平和打包语法处理已选中的表达式 -/
+namespace YesMetaZFC.Tactic.Flow
+open Lean Meta Elab Tactic
+
+private def builders : Builders where
+  balance args := do return (← `(tactic| balance [$args,*])).raw
+  pack args := `(pack⟨$args,*⟩)
+
+def derive := searchWith builders
+
+def tryGoal (p : Pool) (ts : Array Term) (g : MVarId) : TacticM Bool := g.withContext do
+  let t ← instantiateMVars (← g.getType)
+  unless ← isProp t do return false
+  let (ans,r) ← derive p ts t
+  trace[balance.flow] "输入 {p.size}，前向 {r.fired}，候选 {r.visits}，连接 {r.joined}，派生 {r.emitted}，消去 {r.opened}，配平 {r.native}"
+  let some e := ans | return false
+  unless ← g.checkedAssign e do throwError "证据含有当前目标"
+  return true
+
+def close (ts via : Array Term) : TacticM Unit := withMainContext do
+  let p ← index via
+  unless ← tryGoal p ts (← getMainGoal) do
+    throwError "给出的读法与局部证据尚不足以配平目标。可用 trace.balance.flow 查看访问量"
+  replaceMainGoal []
+
+elab &"balance" &"via" "[" vs:term,* "]" : tactic =>
+  close #[] vs.getElems
+
+elab &"balance" "[" ts:term,* "]" &"via" "[" vs:term,* "]" : tactic =>
+  close ts.getElems vs.getElems
+
+end YesMetaZFC.Tactic.Flow

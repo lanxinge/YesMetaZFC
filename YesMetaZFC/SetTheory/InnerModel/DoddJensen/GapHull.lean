@@ -57,6 +57,6 @@ theoremₛ Dj_normal_d.small_gap_l {T} (hw : M.IsOmega ω) (wk : M.mem ω κ)
   obtain_dep ⟨s,ks,gen⟩ := ja_new_generated_l Z hw h.ordinal
     (fun x hx => .inl (h.ultra.base.bounds x hx)) oa lx step ky ry
     ((ra_bounded_iff_l sq).mpr rel) (fun rx => miss (low R rx rel))
-  exact ⟨a, X, Y, R, s, oa, lx, step, low, ry, rel, miss, st, ks, gen⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

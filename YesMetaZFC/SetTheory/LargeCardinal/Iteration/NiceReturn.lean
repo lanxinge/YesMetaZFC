@@ -34,7 +34,10 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Descent
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+variable {M : Structure.{u}}
+
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ It_local_d.pull_l {Ω ω ω' X R Y S c d σ κ κ' L L' F F'}
@@ -48,7 +51,7 @@ theoremₛ It_local_d.pull_l {Ω ω ω' X R Y S c d σ κ κ' L L' F F'}
   let η : Env (smdl_structure_l I (R := S) ⟨ω', ωY⟩) 4 :=
     ⟨Fin.cases ⟨F', FY⟩ (Fin.cases ⟨L', LY⟩ (Fin.cases ⟨κ', κY⟩ (fun _ => ⟨ω', ωY⟩))), fun _ => ⟨ω', ωY⟩⟩
   let φ : Formula 1 4 := ex_short_m (.bound 3) (.bound 2) (.bound 1) (.bound 0)
-  have tr := smap_source_l I hZF hΩ mx my hs φ (by simp -implicitDefEqProofs [φ])
+  have tr := smap_source_l I hZF hΩ mx my hs φ (ex_short_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
     ⟨ρ.bound, ρ.free⟩ ⟨η.bound, η.free⟩ (Fin.cases hf (Fin.cases hl (Fin.cases hk (fun _ => hw))))
   exact ⟨owned hw, owned hk, owned hl, owned hf, tr.mpr loc⟩
 
@@ -63,12 +66,41 @@ theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Sc_inaccessible_d.pull_l
   let ρ : Env (rt_model_l X ⟨⟨ω, hωX⟩⟩) 2 := ⟨Fin.cases ⟨κ, hκX⟩ (fun _ => ⟨ω, hωX⟩), fun _ => ⟨ω, hωX⟩⟩
   let η : Env (rt_model_l Y ⟨⟨ω, hωY⟩⟩) 2 := ⟨Fin.cases ⟨κ', hκY⟩ (fun _ => ⟨ω, hωY⟩), fun _ => ⟨ω, hωY⟩⟩
   let φ : Formula 1 2 := sc_inaccessible_m (.bound 1) .newest
-  have tr := smap_source_l I hZF hω mx.1 my.1 hs φ (by simp -implicitDefEqProofs [φ])
+  have tr := smap_source_l I hZF hω mx.1 my.1 hs φ (sc_inaccessible_m_freeClosed _ _ rfl rfl)
     ⟨ρ.bound, ρ.free⟩ ⟨η.bound, η.free⟩ (Fin.cases hk (fun _ => hw))
   exact ⟨hωX, hκX, (smem_formula_l I mx _ φ ρ).mpr (tr.mpr ((smem_formula_l I my _ φ η).mp h))⟩
 
+end
+
+section
+variable (hE : Extensional M)
+
+private set_predicate Ea_space_mem_d / ea_space_mem_m (n κ D f) in M using hE satisfies ea_space_mem_read_l :=
+  ⟪f ∈ D ↔ fn0_sat_l(n, κ, f)⟫
+
+private theoremₛ ea_space_mem_delta_l {d} (n κ D f : Term d) : (ea_space_mem_m n κ D f).IsDelta0 :=
+  .iff (.mem ..) (fn0_delta_l ..)
+
+private set_predicate Sm_partial_shape_d / sm_partial_shape_m (ω C f) in M using hE satisfies sm_partial_shape_read_l :=
+  ⟪∀ p ∈ f, ∃ i ∈ ω, ∃ x ∈ C, kpair0_sat_l(p, i, x)⟫
+
+private theoremₛ sm_partial_shape_delta_l {d} (ω C f : Term d) : (sm_partial_shape_m ω C f).IsDelta0 :=
+  .forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))
+
+private set_predicate Sm_partial_pre_d / sm_partial_pre_m (C i f x) in M using hE satisfies sm_partial_pre_read_l :=
+  ⟪x ∈ C ∧ rd_entry0_sat_l(i, x, f)⟫
+
+private theoremₛ sm_partial_pre_delta_l {d} (C i f x : Term d) : (sm_partial_pre_m C i f x).IsDelta0 :=
+  .conj (.mem ..) (rd_entry0_delta_l ..)
+
+end
+
+section
+variable (hZF : M.Models ZF)
+local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+
 theoremₛ Ea_agree_d.pull_l {ω B R b U S u π κ κ' X X' Y Y'}
-    (hω) (ambient : Fs_read_d ω B) (target : Fs_read_d ω U)
+    (hω : M.IsOmega ω) (ambient : Fs_read_d ω B) (target : Fs_read_d ω U)
     (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
     (hk : Rd_entry_d κ κ' π) (hx : Rd_entry_d X X' π) (hy : Rd_entry_d Y Y' π)
     (big : Ea_agree_d ω κ' X' Y') : Ea_agree_d ω κ X Y := by
@@ -80,13 +112,15 @@ theoremₛ Ea_agree_d.pull_l {ω B R b U S u π κ κ' X X' Y Y'}
   subst D₀
   obtain_dep ⟨D', hD', hDD⟩ := hj.1.1.2.2 D hD
   have nat := hj.natural_l hZF hω bt ut mb mu ambient.omega_mem n hn
+  let ρ : Env M 3 := ⟨Fin.cases D (Fin.cases κ (fun _ => n)), fun _ => n⟩
+  let η : Env M 3 := ⟨Fin.cases D' (Fin.cases κ' (fun _ => n)), fun _ => n⟩
   have tr := hj.forall_delta_l hZF hω bt ut mb mu
-    (.iff (.mem (.newest : Term 4) (.bound 1)) (fn0_m (.bound 3) (.bound 2) .newest))
-    (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]) (.iff (.mem ..) (fn0_delta_l ..))
-    ⟨Fin.cases D (Fin.cases κ (fun _ => n)), fun _ => n⟩
-    ⟨Fin.cases D' (Fin.cases κ' (fun _ => n)), fun _ => n⟩ (Fin.cases hDD (Fin.cases hk (fun _ => nat)))
-  simp only [Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, fn0_sat_l hZF.1] at tr
-  have values := tr.mp (fun f _ => hd f)
+    (ea_space_mem_m (.bound 3) (.bound 2) (.bound 1) .newest)
+    (ea_space_mem_m_freeClosed (.bound 3) (.bound 2) (.bound 1) .newest rfl rfl rfl rfl)
+    (ea_space_mem_delta_l ..) ρ η (Fin.cases hDD (Fin.cases hk (fun _ => nat)))
+  have values f (hf : M.mem f U) : M.mem f D' ↔ Fn0_d n κ' f :=
+    (ea_space_mem_read_l hZF.1 (η.push f) (.bound 3) (.bound 2) (.bound 1) .newest).mp
+      (tr.mp (fun g _ => (ea_space_mem_read_l hZF.1 (ρ.push g) (.bound 3) (.bound 2) (.bound 1) .newest).mpr (hd g)) f hf)
   have hd' : Ep_space_d κ' n D' := fun f => ⟨fun hf => (values f (ut D' hD' f hf)).mp hf,
     fun hf => (values f (target.functions n κ' f hn (ut κ' (hj.1.1.output_mem_of_pairMember hk)) hf)).mpr hf⟩
   have read (owned : M.mem A B) : M.mem A X ↔ M.mem A Y := by
@@ -96,31 +130,24 @@ theoremₛ Ea_agree_d.pull_l {ω B R b U S u π κ κ' X X' Y Y'}
   exact ⟨fun h => (read (bt X (hj.1.1.input_mem_of_pairMember hx) A h)).mp h,
     fun h => (read (bt Y (hj.1.1.input_mem_of_pairMember hy) A h)).mpr h⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 初等图回拉部分列
 
 支撑列在恒等步处没有值。回拉只反射已有条目，不能给空操作填造支撑。
 -/
-namespace YesMetaZFC.SetTheory.Internal
-open Definitional.Project InnerModel
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ Smap_d.partial_column_l {ω B R b U S u π C V f g}
+theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Smap_d.partial_column_l {ω B R b U S u π C V f g}
     (hω : M.IsOmega ω) (bt : M.TransitiveSet B) (ut : M.TransitiveSet U) (vt : M.TransitiveSet V)
     (mb : Smem_d I b B R) (mu : Smem_d I u U S) (hj : Smap_d I ω b u B U π)
     (hCV : Rd_entry_d C V π) (hw : Rd_entry_d ω ω π) (hfg : Rd_entry_d f g π)
     (hf : M.mem f C) (gf : M.IsSetFunction I g) (bound : ∀ i x, Rd_entry_d i x g → M.mem i ω) :
     M.IsSetFunction I f ∧ ∀ i x, Rd_entry_d i x f → M.mem i ω ∧ M.mem x C := by
-  let φ : Formula 1 3 := set[3] ⟪∀ p ∈ ⌜(Term.newest : Term 3)⌝ₛ,
-    ∃ i ∈ ⌜(Term.bound 2 : Term 3)⌝ₛ, ∃ x ∈ ⌜(Term.bound 1 : Term 3)⌝ₛ, ⌜kpair0_m⌝ₚ(p, i, x)⟫
-  have tr := smap_delta_l I hZF hω bt ut mb mu hj φ (by simp -implicitDefEqProofs [φ])
-    (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
-    ⟨Fin.cases f (Fin.cases C (fun _ => ω)), fun _ => ω⟩
-    ⟨Fin.cases g (Fin.cases V (fun _ => ω)), fun _ => ω⟩ (Fin.cases hfg (Fin.cases hCV (fun _ => hw)))
-  simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
+  let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases C (fun _ => ω)), fun _ => ω⟩
+  let η : Env M 3 := ⟨Fin.cases g (Fin.cases V (fun _ => ω)), fun _ => ω⟩
+  have tr := smap_delta_l I hZF hω bt ut mb mu hj
+    (sm_partial_shape_m (.bound 2) (.bound 1) .newest)
+    (sm_partial_shape_m_freeClosed (.bound 2) (.bound 1) .newest rfl rfl rfl)
+    (sm_partial_shape_delta_l ..) ρ η (Fin.cases hfg (Fin.cases hCV (fun _ => hw)))
+  rw [sm_partial_shape_read_l hZF.1, sm_partial_shape_read_l hZF.1] at tr
   have shape := tr.mpr (fun p hp => by
     obtain_dep ⟨i, x, pair⟩ := gf.1 p hp
     have hx := rd_entry_transitive_l vt ((hj.member_l I hZF hω mb mu hfg hCV).mp hf) ⟨p, pair, hp⟩
@@ -140,32 +167,29 @@ theoremₛ Smap_d.partial_column_l {ω B R b U S u π C V f g}
     ((hj.entry_l hZF hω bt ut mb mu hi' hy' hfg).mp hy)
   exact hj.1.2 x y y' (eq ▸ hx') hy'
 
-theoremₛ Smap_d.partial_entry_preimage_l {ω B R b U S u π C V f g i i' y}
+theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Smap_d.partial_entry_preimage_l {ω B R b U S u π C V f g i i' y}
     (hω bt ut vt mb mu hj hCV hf gf hfg) (hi : Rd_entry_d i i' π) (hy : Rd_entry_d i' y g) :
     ∃ x, M.mem x C ∧ Rd_entry_d i x f ∧ Rd_entry_d x y π := by
+  let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases i (fun _ => C)), fun _ => C⟩
+  let η : Env M 3 := ⟨Fin.cases g (Fin.cases i' (fun _ => V)), fun _ => V⟩
   have tr := hj.exists_delta_l hZF hω bt ut mb mu
-    (.conj (.mem (.newest : Term 4) (.bound 3)) (rd_entry0_m (.bound 2) .newest (.bound 1)))
-    (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]) (.conj (.mem ..) (rd_entry0_delta_l ..))
-    ⟨Fin.cases f (Fin.cases i (fun _ => C)), fun _ => C⟩
-    ⟨Fin.cases g (Fin.cases i' (fun _ => V)), fun _ => V⟩ (Fin.cases hfg (Fin.cases hi (fun _ => hCV)))
-  simp only [Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hZF.1] at tr
+    (sm_partial_pre_m (.bound 3) (.bound 2) (.bound 1) .newest)
+    (sm_partial_pre_m_freeClosed (.bound 3) (.bound 2) (.bound 1) .newest rfl rfl rfl rfl)
+    (sm_partial_pre_delta_l ..) ρ η (Fin.cases hfg (Fin.cases hi (fun _ => hCV)))
   have hyU := (rd_entry_transitive_l ut (hj.1.1.output_mem_of_pairMember hfg) hy).2
   have hyV := (rd_entry_transitive_l vt ((hj.member_l I hZF hω mb mu hfg hCV).mp hf) hy).2
-  obtain_dep ⟨x, hxB, hxC, hix⟩ := tr.mpr ⟨y, hyU, hyV, hy⟩
+  obtain_dep ⟨x, hxB, wit⟩ := tr.mpr ⟨y, hyU, (sm_partial_pre_read_l hZF.1 (η.push y) (.bound 3) (.bound 2) (.bound 1) .newest).mpr ⟨hyV, hy⟩⟩
+  obtain_dep ⟨hxC, hix⟩ := (sm_partial_pre_read_l hZF.1 (ρ.push x) (.bound 3) (.bound 2) (.bound 1) .newest).mp wit
   obtain_dep ⟨z, _, hxz⟩ := hj.1.1.2.2 x hxB
   exact ⟨x, hxC, hix, gf.2 i' z y ((hj.entry_l hZF hω bt ut mb mu hi hxz hfg).mp hix) hy ▸ hxz⟩
 
-end YesMetaZFC.SetTheory.Internal
+end
 
 /-! ## Skolem 回拉后指定超幂边的完整恢复
 
 相对证书提供原商、原常值函数、原坍塌和原复合方块。有限闭性恢复全部
 代表，随后由实际源的 Łoś 定理证明完整初等性，不假定满足关系绝对。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 private theoremₛ rt_it_comp_l (hKP : M.Models KP) {V} (hv : M.TransitiveSet V)
     (nv : Nonempty {x // M.mem x V})
@@ -207,20 +231,13 @@ theoremₛ it_ultra_read_l (hZFC : M.Models ZFC) {ω V X R K'}
   let hZF := ZFC.models_zf_l hZFC
   let J := rt_pair_l ambient.transitive nv hZF.1 ambient.pair
   have ext := rt_model_ext_l hZF.1 ambient.transitive nv
-  simp only [it_ultra_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    smem_sat_l J, ep_system_sat_l J ext, di_limit_sat_l ext, smdl_sat_l J, wc_graph_sat_l ext,
-    Formula.satisfies_isBijectionFromTo_iff J ext, smap_sat_l J ext, ep_constants_sat_l ext,
-    it_comp_sat_l ext, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at h
+  rw [it_ultra_fields_read_l J ext, It_ultra_native_d] at h
   obtain_dep ⟨x, r, y, s, O, P, Z, A, p, T, U, q, b, C, S, i, e,
     hx, hy, system, limit, model, collapse, bij, _, hi, constants, _, comp⟩ := h
   have hx := (rt_smem_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ambient.transitive nv ambient.pair ..).mp hx
   have hy := (rt_smem_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ambient.transitive nv ambient.pair ..).mp hy
   obtain_dep ⟨eqx, eqr⟩ := smdl_unique_l (kp_pair_l (ZF.modelsKP hZF)) hx.1 mx.1
-  have source' : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω (μ.eval η).val K' x.val r.val := by simpa only [eqx, eqr] using source
-  have family' : Em_source_d ω (μ.eval η).val (L.eval η).val x.val (F.eval η).val := by simpa only [eqx] using family
-  have coherent' : Ec_source_d (kp_pair_l (ZF.modelsKP hZF)) ω (μ.eval η).val (L.eval η).val x.val (F.eval η).val := by
-    simpa only [eqx] using coherent
-  exact it_ultra_of_certificate_l hZFC source' family' coherent' hx hy
+  exact it_ultra_of_certificate_l hZFC (eqx ▸ eqr ▸ source) (eqx ▸ family) (eqx ▸ coherent) hx hy
     (ambient.system_read_l hZF nv (w.eval η) (μ.eval η) (L.eval η) x r (F.eval η) O P Z A p T U hw system)
     (rt_di_limit_l (ZF.modelsKP hZF) ambient.transitive nv ambient.pair A p T U q C S limit)
     ((rt_smdl_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ambient.transitive nv ambient.pair ..).mp model)
@@ -231,17 +248,13 @@ theoremₛ it_ultra_read_l (hZFC : M.Models ZFC) {ω V X R K'}
     (rt_ep_constants_l (ZF.modelsKP hZF) ambient.transitive nv ambient.pair x q i constants)
     (rt_it_comp_l (ZF.modelsKP hZF) ambient.transitive nv ambient.pair i e (j.eval η) comp)
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 反射壳中原指定超幂边的回拉
 
 大树的真实超幂证书先由有限反射进入证书层，再沿外层初等图进入小层。
 读取原商及塌缩后，Łoś 定理恢复同一张小边的完整证书。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+section
+variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -259,22 +272,15 @@ theoremₛ it_ultra_pull_l {ω B R b U S u C V π X P K}
     It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω (ρ.bound 5).val (ρ.bound 4).val (ρ.bound 3).val (ρ.bound 2).val (ρ.bound 1).val (ρ.bound 0).val := by
   have tr := hj.reflected_l hZF source.omega bt ut mb mu ambient.transitive nc hCV
     (it_ultra_m (d := 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0))
-    (by simp -implicitDefEqProofs) reflect ρ η images
-  balance [it_ultra_read_l, (tr.mpr ((it_ultra_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1 η ..).mpr big))]
-
-end YesMetaZFC.SetTheory.LargeCardinal
+    (it_ultra_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl) reflect ρ η images
+  exact it_ultra_read_l hZFC ambient nc ρ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0)
+    hw source mx family coherent (tr.mpr ((it_ultra_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1 η ..).mpr big))
 
 /-! ## 保留原树序的可数模型列及全初等边列
 
 指定有限参数一并放入种子；原树序逐点固定。证书层同时反射原超幂公式，
 供同一小树的操作列继续读取指定商和塌缩。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local_alias "hZF" => ZFC.models_zf_l hZFC
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ it_diagram_hull_l {ω T Q G} (hω : M.IsOmega ω)
     (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (sources : ∀ i c, Rd_entry_d i c Q → It_source_d hZF ω c)
@@ -290,7 +296,7 @@ theoremₛ it_diagram_hull_l {ω T Q G} (hω : M.IsOmega ω)
   obtain_dep ⟨B, R, b, K, U, S, u, J, C, V, π, sb, su, mb, mu, hj, count, hC, fs, vt, hCV, reflect, params⟩ :=
     ep_reflect_hull_l hZFC hω w
       (it_ultra_m (d := 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0))
-      (by simp -implicitDefEqProofs)
+      (it_ultra_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl)
   obtain_dep ⟨T₀, hT, hTT⟩ := params 0
   obtain_dep ⟨Q₀, hQ, hQQ⟩ := params 1
   obtain_dep ⟨G₀, hG, hGG⟩ := params 2
@@ -300,17 +306,15 @@ theoremₛ it_diagram_hull_l {ω T Q G} (hω : M.IsOmega ω)
   exact_pack ⟨B, R, b, K, U, S, u, J, C, V, π, Q₀, G₀, sb, su, mb, mu, hj, count, hC, fs, vt, hCV,
     hT, hQ, hG, hTT, hQQ, hGG, small, ready, reflect, fun i => params i.succ.succ.succ⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 原 nice 树沿反射壳整体回拉
 
 全初等边列先已恢复；所属判断和最大强度分别由模型限制与有界证书反射。
 每条指定超幂使用原公式的有限反射，商、塌缩和边图均保持原值。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+section
+variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -378,7 +382,7 @@ theoremₛ it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L'
     obtain_dep ⟨a', ha', haa⟩ := image qf hQQ ha
     obtain_dep ⟨Y, W, _, my, _⟩ := actual i a' ha'
     obtain_dep ⟨X, P, H, _, mx, sx, _⟩ := model ha' haa my
-    balance [it_source_mem_l]
+    exact it_source_mem_l hZF mx sx
   refine ⟨{
       omega := hw
       diagram := diagram
@@ -500,17 +504,16 @@ theoremₛ it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L'
     obtain_dep ⟨φ', hj', hφ⟩ := imageL hj'
     exact (hj.member_l I hZF hw mb mu hρ hφ).mpr (big.increasing i j ρ' φ' hi' hj' hij)
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 复制树结点给出像尝试树中的实际节点
 
 模型及枚举使用同一外层嵌入的实际像。末端沿坐标逆图接回原复制嵌入，
 有限行的值保留原自然数编号；联合尝试绝对性把这些实际节点放入像树。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ic_history_d.attempt_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z₀ α₀ a₀ S₀ B R i X A π z Z α}
@@ -587,18 +590,11 @@ theoremₛ Ic_history_d.attempt_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀
     image, pair, (image.nodes s).mpr ⟨i, P, pair, node⟩, node, fun k p hp n y =>
       (values k p hp n y).trans (and_congr_right fun hn => same k n y (hω.transitive (ZF.modelsKP hZF) i hi n hn))⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 联合尝试沿复制树边严格延伸
 
 先从像中的有限行逐坐标回收到原行，再用实际复制方块把旧行值送到新行。
 原树的复合律保证所有前驱行同时延伸；长度的严格增加给出真正的尝试树边。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ic_history_d.attempt_extend_l {ω T Q G E L H Q' G' U Q₀ G₀ U₀ Q₁ G₁ U₁ k l X A π z Z α Y B σ v V β S W o q q' D D' F P P' s t g}
     (hist : Ic_history_d hZF ω T Q G E L ω H T Q' G')
@@ -670,17 +666,15 @@ theoremₛ Ic_history_d.attempt_extend_l {ω T Q G E L H Q' G' U Q₀ G₀ U₀ 
   exact ⟨u, su, (space.edges u t).mpr ⟨huD, (space.nodes t).mpr ⟨l, P', pair', next⟩,
     k, P₁, l, P', pair₁, pair', lt, kl, extend⟩⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 移位秩值的原图定义
 
 秩值是在复制根图的像中，对末结点嵌入唯一确定的联合节点求值。
 所有见证均取自已构造的复制历史，定义不另加可延伸性或下降假设。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+section
+variable (I : kpair_convention_l.Interpretation M)
 
 set_predicate Jr_value_d / jr_value_m (H G' T G U o F i δ) in M using I :=
   ⟪∃ X A π z Z α g F' P s, Ic_at_d(H, i, X, A, π, z, Z, α) ∧
@@ -701,19 +695,17 @@ theoremₛ Ic_history_d.embedding_l {ω T Q G E L H Q' G' i X A π z Z α k Y B 
   obtain_dep ⟨_, _, R, _, _, K, _, _, mz, _, source, _⟩ := row
   obtain_dep ⟨_, _, S, _, _, K', _, _, mv, _, target, _⟩ := row'
   exact_pack ⟨R, S, K, K', mz, mv, source.source, target.source,
-    by balance [hist.diagram.elementary, mz.1, mv.1]⟩
+    hist.diagram.elementary i k g z Z R v V S edge hz hv mz.1 mv.1⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 从实际复制树构造整列移位下降高度
 
 每个高度是根秩图的像在唯一联合节点处的值。替代收集全部内部自然数
 上的值；任意严格树边都由联合尝试延伸和同一秩图的不等式给出严格下降。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z₀ α₀ a₀ S₀ B R η F}
@@ -754,7 +746,7 @@ theoremₛ Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z�
     have eq := j.1.1.1.2 B B₁ B' bb₁ bb
     subst B₁
     obtain ⟨δ, value⟩ := (dom s).mp hs
-    exact_pack ⟨δ, X, A, π, z, Z, α, g, F', P, s, here, hg, ff, by balance [node.lift_l] , pair, value⟩
+    exact_pack ⟨δ, X, A, π, z, Z, α, g, F', P, s, here, hg, ff, node.lift_l hZF di ei values, pair, value⟩
   have unique i δ ε (h : Jr_value_d I H G' T G U o F i δ) (k : Jr_value_d I H G' T G U o F i ε) : δ = ε := by
     obtain_dep ⟨X, A, π, z, Z, α, g, F', P, s, here, hg, ff, lift, pair, value⟩ := h
     obtain_dep ⟨X₁, A₁, π₁, z₁, Z₁, α₁, g₁, F₁, P₁, s₁, here₁, hg₁, ff₁, lift₁, pair₁, value₁⟩ := k
@@ -770,8 +762,10 @@ theoremₛ Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z�
     have es := kpair_unique_l M hZF.1 pair₁ pair
     subst s₁
     obtain_dep ⟨_, _, _, _, _, _, fn, _⟩ := image here hg ff
-    balance [fn.2]
-  obtainₛ V, vs, D, df, ds := ⟪i ∈ ω ↦ δ | Jr_value_d(H, G', T, G, U, o, F, i, δ)⟫ using I
+    exact fn.2 s δ ε value value₁
+  letₛ V := ⟪i ∈ ω ↦ δ | Jr_value_d(H, G', T, G, U, o, F, i, δ)⟫ using I with hV
+  letₛ D := ⟪i ∈ ω ↦ δ ∈ V | Jr_value_d(H, G', T, G, U, o, F, i, δ)⟫ using I with df, ds
+  case bound => exact fun i δ hi hd => (hV δ).mpr ⟨i, hi, hd⟩
   have spec i δ : Rd_entry_d i δ D ↔ Jr_value_d I H G' T G U o F i δ := (ds i δ).trans
     ⟨fun h => h.2, fun h => ⟨by
       obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, ⟨r, hr, _⟩, _⟩ := h
@@ -818,19 +812,17 @@ theoremₛ Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z�
     obtain_dep ⟨_, R₁, _, _, rr, _, _, _, _, decrease⟩ := image right hh fh
     have eq := jh.1.1.1.2 R R₁ Rl rr rl
     subst R₁
-    exact ⟨γ, dg, by balance [decrease]⟩
+    exact ⟨γ, dg, decrease t u ε γ tu value' ug⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 移位高度给出完整 nice 树的实际秩段
 
 每个移位高度严格超过原目标秩段高度的像，故新秩段包含所属扩展器和
 支撑。相对层级唯一性使结构码列可由替代收集；根高度保留背景正则性。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+section
+variable (I : kpair_convention_l.Interpretation M)
 
 section
 variable (hKP : M.Models KP)
@@ -895,7 +887,9 @@ theoremₛ Ic_history_d.rank_cut_l {ω c T Q G E L H Q' G' U o X₀ A₀ π₀ z
     have eq := rv₁.unique_l hZF full.source.transitive hV₁ hV rv
     subst V₁
     exact (smem_unique_l J hZF.1 ma mb).1
-  obtainₛ V, vs, N, nf, ns := ⟪i ∈ ω ↦ a | Jr_cut_d(ω, H, D, i, a)⟫ using J
+  letₛ V := ⟪i ∈ ω ↦ a | Jr_cut_d(ω, H, D, i, a)⟫ using J with hV
+  letₛ N := ⟪i ∈ ω ↦ a ∈ V | Jr_cut_d(ω, H, D, i, a)⟫ using J with nf, ns
+  case bound => exact fun i a hi ha => (hV a).mpr ⟨i, hi, ha⟩
   have cut i a (ha : Rd_entry_d i a N) := ((ns i a).mp ha).2
   refine_pack ⟨E', L', D, N, copied, ⟨df, dom, nf.1, nf.2.1, ?_, ?_, ?_, ?_⟩, ?_, ?_, drop⟩
   · intro i z hz
@@ -954,17 +948,15 @@ theoremₛ Ic_history_d.rank_cut_l {ω c T Q G E L H Q' G' U o X₀ A₀ π₀ z
     · exact hp
     · exact (empty u ((pair u).mpr (Or.inl rfl))).elim
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 返回失败自动产生正规根上的下降 nice 复制树
 
 公共可数载体、联合尝试秩、容纳全部参数的正规根、完整复制历史及下降
 秩段列均在本定理中构造。入口使用原可数树、其实际复制性质及到给定秩层的初等嵌入。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+section
+variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -1022,20 +1014,12 @@ theoremₛ it_copyable_failure_l {ω c X R T Q G E o θ A a S π}
   obtain ⟨rfl, _⟩ := smdl_unique_l I model.1 my.1
   exact (full.read_l hZF).2.1
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 可复制的可数原关系树返回原秩层
 
 实际复制性质来自 nice 树构造或 demanding 全运行。返回失败给出正则根上的真实下降复制树。
 包含整棵树和截断列的可数反射壳
 恢复同一含恒等步的 nice 树、同一秩段及下降值；原正则根给出初始行，双重基础反证排除失败。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local_alias "hZF" => ZFC.models_zf_l hZFC
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 给定可数根到真实秩层的初等图，可复制原关系树有共尾良基枝及同一根图的返回因子。 -/
 theoremₛ it_copyable_return_l {ω c X R T Q G E o θ A a S π}
@@ -1085,9 +1069,9 @@ theoremₛ it_copyable_return_l {ω c X R T Q G E o θ A a S π}
   have ωβ := vr.ordinal_height_l hZF sz.transitive hV₀ (hw.isOrdinal (ZF.modelsKP hZF)) hωV
   obtain_dep ⟨X₁, P₁, p, ι, _, _, _, initial⟩ := pn_initial_pull_l hZFC sb su mb mu hs countB haa mv₀ ωβ βreg actual
   -- 原下降值沿同一张图回拉，直接与已完成的模型／原高度双重基础反证矛盾。
-  refine_balance [it_pnice_no_drop_l]
-  intro i j k f α β _ pred edge hα hβ
-  exact it_drop_pull_l hZF hw sb.transitive su.transitive mb mu hs sb.omega_mem hGG hAA drop
-    k j f α β edge pred.1 ((smallcuts.height_domain k).mpr ⟨α, hα⟩) ((smallcuts.height_domain j).mpr ⟨β, hβ⟩) hα hβ
+  exact it_pnice_no_drop_l hZFC small smallcuts ho ha₀ initial fun i j k f α β _ pred edge hα hβ =>
+    it_drop_pull_l hZF hw sb.transitive su.transitive mb mu hs sb.omega_mem hGG hAA drop
+      k j f α β edge pred.1 ((smallcuts.height_domain k).mpr ⟨α, hα⟩) ((smallcuts.height_domain j).mpr ⟨β, hβ⟩) hα hβ
 
+end
 end YesMetaZFC.SetTheory.LargeCardinal

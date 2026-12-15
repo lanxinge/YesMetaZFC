@@ -26,9 +26,7 @@ theoremₛ sm_power_condition_bound_l (hZ : M.Models ZF) {D S P}
     M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP hZ)) B P := by
   let K := kp_pair_l (ZF.modelsKP hZ)
   obtain_dep ⟨a,ad⟩ := ne
-  obtainₛ f, fn, edge := ⟪b ∈ B ↦ p ∈ S | KPair_d(p, a, b)⟫ using K
-  case total => exact fun b _ => (K).total a b
-  case unique => exact fun b _ p q hp hq => kpair_unique_l M hZ.1 hp hq
+  obtainₛ (via [K.total a, kpair_unique_l M hZ.1]) f, fn, edge := ⟪b ∈ B ↦ p ∈ S | KPair_d(p, a, b)⟫ using K
   case bound => exact fun b p hb h => (prod p).mpr ⟨a,ad,b,hb,h⟩
   have ff : M.IsSetInjectionFromTo K f B S := by
     refine ⟨fn, ?_⟩
@@ -36,8 +34,7 @@ theoremₛ sm_power_condition_bound_l (hZ : M.Models ZF) {D S P}
     obtain ⟨_, hp⟩ := (edge b p).mp e₁
     obtain ⟨_, hq⟩ := (edge c p).mp e₂
     exact (kpair_injective_l M hp hq).2
-  obtain_dep ⟨g,gg⟩ := ZF.exists_singletonInjectionToPowerSet hZ K power
-  balance [ZF.exists_compositionInjection]
+  balance [ZF.exists_compositionInjection] via [ZF.exists_singletonInjectionToPowerSet hZ K power]
 
 /-- 用实际泛型集合求值地面的全部子集名字。在扩张中，旧 D 的幂集由原
     幂集 P(D×B) 的检查值满射覆盖。 -/

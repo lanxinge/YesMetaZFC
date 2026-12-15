@@ -19,20 +19,19 @@ theoremₛ ag_demand_relation_l (hZF : M.Models ZF) (Q T b P D : M.Domain) :
     ∃ Γ, ∀ q p d, Ag_drel_d Γ q p d ↔
       M.mem q Q ∧ M.mem p P ∧ M.mem d D ∧ Ag_demand_d Q T b q p d := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ A, prod := ⟪P × D⟫ using I
-  obtainₛ B, pairs := ⟪Q × A⟫ using I
-  obtainₛ Γ, read := ⟪a ∈ B |
-    ∃ q p d z, KPair_d(a, q, z) ∧ KPair_d(z, p, d) ∧ ag_demand_sat_l(Q, T, b, q, p, d)⟫
+  letₛ A := ⟪P × D⟫ using I with prod
+  letₛ B := ⟪Q × A⟫ using I with pairs
+  letₛ Γ := ⟪a ∈ B |
+    ∃ q p d z, KPair_d(a, q, z) ∧ KPair_d(z, p, d) ∧ ag_demand_sat_l(Q, T, b, q, p, d)⟫ with read
   refine ⟨Γ,fun q p d => ⟨?_,?_⟩⟩
   · rintro ⟨z,zp,a,aq,ha⟩
-    obtain_dep ⟨hB,ht⟩ := (read a).mp ha
+    obtain_dep ⟨hB,r,s,t,w,ar,ws,hit⟩ := (read a).mp ha
     obtain_dep ⟨q',hq,z',hz,az⟩ := (pairs a).mp hB
-    obtain_dep ⟨r,s,t,w,ar,ws,hit⟩ := ht
-    obtain ⟨rfl,rfl⟩ := I.injective aq az
-    obtain ⟨rfl,rfl⟩ := I.injective aq ar
-    obtain ⟨rfl,rfl⟩ := I.injective zp ws
+    obtain_dep ⟨rfl,rfl⟩ := I.injective aq az
+    obtain_dep ⟨rfl,rfl⟩ := I.injective aq ar
+    obtain_dep ⟨rfl,rfl⟩ := I.injective zp ws
     obtain_dep ⟨p',hp,d',hd,zd⟩ := (prod z).mp hz
-    obtain ⟨rfl,rfl⟩ := I.injective zp zd
+    obtain_dep ⟨rfl,rfl⟩ := I.injective zp zd
     exact ⟨hq,hp,hd,hit⟩
   · rintro ⟨hq,hp,hd,hit⟩
     obtain_dep ⟨z,zp⟩ := I.total p d
@@ -48,8 +47,8 @@ theoremₛ ag_drel_image_l (hM : M.Models KP) {N : Structure.{v}} (hN : Extensio
   refine ⟨fun ⟨z,zp,qz⟩ => ⟨j z,image_kpair_l j full zp,(entry q z Γ).mp qz⟩,?_⟩
   rintro ⟨z,zp,qz⟩
   obtain_dep ⟨a,ap⟩ := (kp_pair_l hM).total p d
-  have eq := kpair_unique_l N hN zp (image_kpair_l j full ap)
-  exact ⟨a,ap,(entry q a Γ).mpr (eq ▸ qz)⟩
+  obtain_dep rfl := kpair_unique_l N hN zp (image_kpair_l j full ap)
+  exact ⟨a,ap,(entry q a Γ).mpr qz⟩
 
 /-- 对实际小泛型集合中的全部条件，统一读取旧真值表。 -/
 set_predicate Ag_safe_d / ag_safe_m (H Γ d p) in M :=
@@ -83,9 +82,9 @@ set_predicate Ag_guard_native_d / ag_guard_m (b τ g U H Γ a v) in M satisfies 
 
 theoremₛ ag_guard_sat_l (hE : Extensional M) {n} (ρ : Env M n) (b τ g U H Γ a v : Term n) :
     Formula.satisfies ρ (ag_guard_m b τ g U H Γ a v) ↔
-      Ag_guard_d (b.eval ρ) (τ.eval ρ) (g.eval ρ) (U.eval ρ) (H.eval ρ) (Γ.eval ρ) (a.eval ρ) (v.eval ρ) := by
-  simp (disch := assumption) only [ag_guard_read_l, Ag_guard_native_d]
-  exact ⟨fun ⟨a,b,c⟩ => ⟨a,b,c⟩,fun h => ⟨h.names,h.decreasing,h.dense⟩⟩
+      Ag_guard_d (b.eval ρ) (τ.eval ρ) (g.eval ρ) (U.eval ρ) (H.eval ρ) (Γ.eval ρ) (a.eval ρ) (v.eval ρ) :=
+  (ag_guard_read_l hE ρ b τ g U H Γ a v).trans
+    ⟨fun ⟨a,b,c⟩ => ⟨a,b,c⟩,fun h => ⟨h.names,h.decreasing,h.dense⟩⟩
 
 theoremₛ Ag_guard_d.restrict_l {b τ g U H Γ a v a' v'}
     (guard : Ag_guard_d b τ g U H Γ a v) (as : M.MemberSubset a' a) (vs : M.MemberSubset v' v) :

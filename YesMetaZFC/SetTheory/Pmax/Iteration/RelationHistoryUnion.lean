@@ -99,16 +99,14 @@ theoremₛ il_frames_union_l {ω α T C} (order) (h : Il_frames_d I ω α T C) :
   have collect (a : Fin 6) : ∃ U, ∀ x, M.mem x U ↔ Il_column_member_d a C x := by
     obtainₛ U, us := ⟪x ∈ B | Il_column_member_d[a] (C, x)⟫
     refine ⟨U,fun x => (us x).trans (⟨And.right,fun q => ⟨?_,q⟩⟩)⟩
-    obtain_dep ⟨v,r,hr,code,hx⟩ := q
-    balance [bt, Rt_tuple_d.members_l]
+    balance [bt, Rt_tuple_d.members_l] via [q]
   obtain_dep ⟨U,us⟩ := Classical.axiomOfChoice collect
   have inside {r : M.Domain} {v : Fin 8 → M.Domain} (hr : M.mem r C) (code : Rt_tuple_d v r) (a : Fin 6) :
       M.MemberSubset (v (ι a)) (U a) := fun x hx => (us a x).mpr ⟨v,r,hr,code,hx⟩
   have entry a i x : Rd_entry_d i x (U a) ↔ ∃ r, ∃ v : Fin 8 → M.Domain,
       M.mem r C ∧ Rt_tuple_d v r ∧ Rd_entry_d i x (v (ι a)) := by
     refine ⟨fun ⟨p,pair,hp⟩ => ?_,fun ⟨r,v,hr,code,p,pair,hp⟩ => ⟨p,pair,by balance [inside]⟩⟩
-    obtain_dep ⟨v,r,hr,code,hp⟩ := (us a p).mp hp
-    exact_pack ⟨r,v,hr,code,p,pair,hp⟩
+    balance via [(us a p).mp hp]
   have funAt {r : M.Domain} {v : Fin 8 → M.Domain} (hr : M.mem r C) (code : Rt_tuple_d v r) (a : Fin 6) :
       M.IsSetFunction I (v (ι a)) :=
     let s := h.frame r v hr code

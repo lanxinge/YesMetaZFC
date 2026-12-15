@@ -215,8 +215,7 @@ theoremₛ co_lcoll_pool_val_l {B P Q V b μ : M.Domain}
   refine (qval_mem_l O Z g vμ).trans ?_
   constructor
   · rintro ⟨t,p,ent,_,value⟩
-    obtain_dep ⟨tV,nt,_⟩ := (nμ.2 t p).mp ent
-    exact ⟨t,tV,nt,value⟩
+    balance via [nμ.2]
   · rintro ⟨t,tV,nt,value⟩
     exact ⟨t,b,(nμ.2 t b).mpr ⟨tV,nt,bB⟩,bg,value⟩
 
@@ -244,8 +243,7 @@ theoremₛ co_lcoll_pool_graph_l {ω κ δ γ B R P Q V b μ}
   · rintro ⟨t,tV,nt,value⟩
     exact ⟨e t,(read (e t) x).mpr ⟨t,tV,nt,rfl,value⟩⟩
   · rintro ⟨s,ent⟩
-    obtain_dep ⟨t,tV,nt,_,value⟩ := (read s x).mp ent
-    exact ⟨t,tV,nt,value⟩
+    balance via [(read s x).mp ent]
 
 /-- 从实际平稳交得到地面壳、坏壳的完整原名字池及可吸收其他见证的主条件。 -/
 theoremₛ co_lcoll_master_bad_pool_l {ω κ δ γ B R P Q V b μ q K}
@@ -296,8 +294,7 @@ theoremₛ co_lcoll_master_bad_pool_l {ω κ δ γ B R P Q V b μ q K}
   obtainₛ X₀, read₀ := ⟪z ∈ X | z ∈ V⟫
   have cnt₀ : M.CardinalLessOrEqual I X₀ ω := by
     obtainₛ _, a := ⟪X₀ ↪ X⟫ using I via (fun x hx => ((read₀ x).mp hx).1)
-    obtain_dep ⟨_,b⟩ := cnt
-    balance [ZF.exists_compositionInjection Z]
+    balance [ZF.exists_compositionInjection Z] via [cnt]
   have trace' ξ (hξ : E.mem ξ (e κ)) : E.mem ξ (e X) ↔ E.mem ξ (e α) := by
     obtain ⟨a,ak,rfl⟩ := (ef κ ξ).mp hξ
     exact em.trans ((trace a ak).trans em.symm)

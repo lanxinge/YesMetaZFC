@@ -80,7 +80,6 @@ theoremₛ rt_tuple0_sat_l (hE : Extensional M) {d n} (ρ v p) :
       kpair0_sat_l hE,ih,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
     refine ⟨fun ⟨w,_,q,_,pair,t⟩ => ⟨q,pair,t⟩,?_⟩
     rintro ⟨q,pair,t⟩
-    obtain_dep ⟨w,wp,qw⟩ := (kpair_union_l M pair q).mpr (.inr rfl)
-    exact_pack ⟨w,wp,q,qw,pair,t⟩
+    balance via [(kpair_union_l M pair q).mpr (.inr rfl)]
 
 end YesMetaZFC.SetTheory.Internal

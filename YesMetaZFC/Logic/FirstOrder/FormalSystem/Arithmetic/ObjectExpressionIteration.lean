@@ -1,5 +1,6 @@
 import YesMetaZFC.Tactic.TableMem
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectNumeralSyntax
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornLocal
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectCodeProjection
 
 /-! # 固定码表达式的迭代图
 
@@ -42,17 +43,14 @@ private theoremₛ accept_m (seed step) (hStep : 1 ∈ step.variables) (number :
   induction number with
   | zero =>
     exact Acceptance.of_rule (seedRule_m seed) (by table_mem) Fin.elim0
-      (fun i => Fin.elim0 i) (by intro g hg; cases hg) (by intro p hp; cases hp)
+      (fun i => Fin.elim0 i) nofun nofun
   | succ number ih =>
-    apply Acceptance.of_rule (stepRule_m step) (by table_mem)
+    have hv : ∀ i : Fin 2, i ∈ (stepRule_m step).head.variables := by
+      simp [Fin.forall_fin_two, stepRule_m, Expr.node, Expr.list, Expr.variables, hStep]
+    exact Acceptance.of_rule (stepRule_m step) (by table_mem)
       (fun i : Fin 2 => [number, value_m seed step number][i])
-    · intro i
-      apply (stepRule_m step).head.variable_le
-      change Fin 2 at i
-      have hi : i = 0 ∨ i = 1 := by omega
-      rcases hi with rfl | rfl <;> simp [stepRule_m, Expr.node, Expr.list, Expr.variables, hStep]
-    · intro g hg; cases hg
-    · intro p hp; obtain rfl := List.mem_singleton.mp hp; exact ih
+      (fun i => (stepRule_m step).head.variable_le _ (hv i))
+      nofun (List.forall_mem_singleton.mpr ih)
 
 private noncomputable def Meaning_m (seed : Nat) (step : Expr 2) (row : Nat) :=
   value_m seed step (field row 0) = field row 1
@@ -68,9 +66,7 @@ private theoremₛ sound_m (seed step) (rule : Rule)
     simp [Meaning_m, Expr.eval] at h ⊢
     rw [value_m, h]
     congr 1
-    funext i
-    have hi : i = 0 ∨ i = 1 := by omega
-    rcases hi with rfl | rfl <;> rfl
+    exact funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩)
 
 noncomputable def checked_m (seed : Nat) (step : Expr 2) (number output : Nat) :=
   check (rules_m seed step) rank_m (nodeValue 0 [number, output])
@@ -102,9 +98,8 @@ theoremₛ positive_m {T} (C : CertificateCore T) (S : FiniteSequenceGraphSuppor
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (seed step hStep number) :
     Derives T [] (condition_m seed step (numₘ(number)) (numₘ(value_m seed step number) : Code)) := by
-  obtain_dep ⟨rows, hRoot, hRows⟩ := accept_m seed step hStep number
-  exact ObjectHorn.transport _ (FirstOrder.Derives.eq_symm (node_evaluate C 0 [number, value_m seed step number]))
-    (ObjectHorn.positive C S hPower hInfinity _ _ rows hRoot hRows)
+  exact ObjectHorn.node_positive C S hPower hInfinity 0 [number, value_m seed step number]
+    (accept_m seed step hStep number)
 
 theoremₛ negative_m {T} (C) (A : ArithmeticSupport T)
     (seed step hStep number output)
@@ -112,7 +107,7 @@ theoremₛ negative_m {T} (C) (A : ArithmeticSupport T)
     Derives T [] (¬ₘ condition_m seed step (numₘ(number)) (numₘ(output) : Code)) := by
   have hc : checked_m seed step number output = false :=
     Bool.eq_false_iff.mpr (fun ht => h ((checked_iff_m seed step hStep number output).mp ht))
-  exact ObjectHorn.transport_negative _ (FirstOrder.Derives.eq_symm (node_evaluate C 0 [number, output]))
-    (ObjectHorn.negative C A (check_rejection _ _ (descending_m seed step) _ hc))
+  exact ObjectHorn.node_negative C A 0 [number, output]
+    (check_rejection _ _ (descending_m seed step) _ hc)
 
 end YesMetaZFC.Automation.ObjectExpressionIteration

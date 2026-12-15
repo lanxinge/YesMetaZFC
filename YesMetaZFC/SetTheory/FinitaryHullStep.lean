@@ -52,8 +52,7 @@ theoremₛ ZF.fc_step_partial_bound_l (hZF) {ω κ X T D K A B} (hω : M.IsOmega
       obtain ⟨p, hp⟩ := (hY x).mp hx
       obtain ⟨hpW, hx⟩ := (hG.2 p x).mp hp
       obtain_dep ⟨t, ht, s, hs, hc⟩ := (hW p).mp ((hE p).mp hpW).1
-      obtain_dep ⟨n, hn, hs⟩ := (hL s).mp hs
-      exact_pack ⟨n, s, t, p, hn, hs, ht, hc, hx⟩
+      balance via [(hL s).mp hs]
   exact ZF.infinite_union_two_l I hZF hω hκ ha hy (fun x => (hB x).trans (or_congr Iff.rfl (values x)))
 
 theoremₛ ZF.fc_step_bound_l (hZF) {ω κ X S T D K A B} (hω hκ)

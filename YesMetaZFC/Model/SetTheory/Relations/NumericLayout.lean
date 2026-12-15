@@ -43,8 +43,7 @@ theoremₛ nr_layout_exists_l (ext : Extensional M) {ω} (hw : M.IsOmega ω) (or
   have numbers (k : Nat) : ∃ x, M.mem x ω ∧ Num_d k x := by
     induction k with
     | zero =>
-      obtain_dep ⟨z,hz,zw⟩ := hw.1.1
-      exact ⟨z,zw,hz⟩
+      balance via [hw.1.1]
     | succ k ih =>
       obtain_dep ⟨x,xw,hx⟩ := ih
       obtain_dep ⟨y,sy,yw⟩ := hw.1.2 x xw

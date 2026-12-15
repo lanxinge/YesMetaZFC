@@ -41,16 +41,10 @@ private theoremₛ il_height_address_match_l {ω P J A k t} {J'}
   obtain ⟨a,_,rfl⟩ := (full ω a).mp aw
   obtain ⟨b,_,rfl⟩ := (full ω b).mp bw
   obtain ⟨i,_,rfl⟩ := (full ω i).mp iw
-  let ρ : Env N 5 := ⟨fun j => [P,J,a,b,i].get j,fun _ => P⟩
   let σ (p : N.Domain) : Env N 5 := ⟨fun j => [A,k,t,p,i].get j,fun _ => A⟩
-  have ab : Ab_address0_d P J a b i ↔ Ab_address0_d (e P) (e J) (e a) (e b) (e i) :=
-    (ab_address0_sat_l (hE := W.1) ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
-      ((delta0_image_l e inj full (ab_address0_delta_l ..) ρ).trans
-        (ab_address0_sat_l (hE := Z.1) (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)))
+  have ab : Ab_address0_d P J a b i ↔ Ab_address0_d (e P) (e J) (e a) (e b) (e i) := by transferₛ via e
   have coord p : Nr_tag_coord_d A k t p i ↔ Nr_tag_coord_d (e A) (e k) (e t) (e p) (e i) :=
-    (nr_tag_coord_sat_l (hE := W.1) (σ p) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
-      ((delta0_image_l e inj full (nr_tag_coord_delta_l ..) (σ p)).trans
-        (nr_tag_coord_sat_l (hE := Z.1) (image_env_l e (σ p)) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)))
+    by transferₛ via e reading nr_tag_coord_sat_l
   rw [addr' (e a) (e b) (e i),← ab,addr a b i]
   constructor
   · rintro ⟨p,pP,tag,h⟩
@@ -90,11 +84,7 @@ theoremₛ il_height_rank_l
   refine il_height_rank_of_checked_l W hw zw onew ne dc words ew ref ωA iw rank prodA grid depth rows keys
     fixed b distinct tagω spec ?_
   intro w hist agree
-  let ρ : Env N 22 := ⟨w,fun _ => ω⟩
-  let v : Fin 22 → Term 22 := Term.bound
-  have outer : Il_height_cols_d K' (e ∘ w) :=
-    (il_height_cols_sat_l K' (image_env_l e ρ) v).mp
-      ((delta0_image_l e inj full (il_height_cols_delta_l v) ρ).mp ((il_height_cols_sat_l K ρ v).mpr hist))
+  have outer : Il_height_cols_d K' (e ∘ w) := by transferₛ from hist via e
   have match' q (hq : q ∈ il_height_slots_m (e ω) (e L₀) (e C) (e α) (e z) (e κ) (e J₁) (e i) (e c)) :
       (e ∘ w) q.1 = q.2 := by
     change q ∈ (il_height_slots_m ω L₀ C α z κ J₁ i c).map (fun p => (p.1,e p.2)) at hq

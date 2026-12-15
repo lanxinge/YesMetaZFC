@@ -93,11 +93,9 @@ theoremₛ co_name_stage_index_l {ω Ω X H A A' f g}
     have v := (index.read k i j).mpr ⟨iw,jw,code⟩
     exact_pack ⟨i,j,ki,v.1,kj,v.2⟩
   have ef : f' = f := ff.ext_l Z.1 index.fst fun k kw => by
-    obtain_dep ⟨i,_,ki,ki',_⟩ := same k kw
-    exact ⟨i,ki,ki'⟩
+    balance via [same k kw]
   have eg : g' = g := fg.ext_l Z.1 index.snd fun k kw => by
-    obtain_dep ⟨_,j,_,_,kj,kj'⟩ := same k kw
-    exact ⟨j,kj,kj'⟩
+    balance via [same k kw]
   exact ⟨pw,ef ▸ pf,eg ▸ pg⟩
 
 /-- 决定的读取只使用同一 HC 内的坍塌证书。 -/
@@ -290,11 +288,11 @@ private theoremₛ co_name_chain_schema_read_l {ω z f g o A C κ D c S}
   change co_name_chain_schema_l.denote ρ α ↔ _
   have succ (β : L.Domain) : Formula.satisfies ((ρ.push α).push β) (KP.succ0_m .newest (.bound 1)) ↔
       M.SuccessorOf β.val α.val :=
-    (smem_delta_image_l I sm tr (KP.succ0_delta_l ..) _).trans (KP.succ0_sat_l Z.1 ..)
+    by transferₛ via sm using [Z.1]
   have edge (β p : L.Domain) :
       Formula.satisfies (((ρ.push α).push β).push p) (rd_entry0_m (.bound 1) .newest (.bound 3)) ↔
         Rd_entry_d β.val p.val C :=
-    (smem_delta_image_l I sm tr (rd_entry0_delta_l ..) _).trans (rd_entry0_sat_l Z.1 ..)
+    by transferₛ via sm using [Z.1]
   have test (β p : L.Domain) :
       Formula.satisfies (((ρ.push α).push β).push p) co_name_chain_bit_m ↔
         Kh_counted_in_d D ω α.val ∧ Kh_counted_in_d D ω p.val ∧
@@ -384,8 +382,7 @@ private theoremₛ co_name_bits_formula_read_l {ω z f g o A C κ E D c S}
     simp only [body,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,Formula.satisfies_conj_iff]
     refine iff_congr (mem i b) (and_congr (mem i k) (eval.trans ?_))
     refine (co_name_chain_schema_read_l Z sm tr wH zH fH gH oH aD cD kD i).trans ⟨?_,?_⟩
-    · rintro ⟨β,bk,s,p,bp,v⟩
-      exact_pack ⟨β.val,bk,s,p.val,bp,v⟩
+    · balance via []
     · rintro ⟨β,bk,s,p,bp,v⟩
       exact_pack ⟨⟨β,tr κ kD β bk⟩,bk,s,⟨p,(rd_entry_transitive_l tr cD bp).2⟩,bp,v⟩
   change Formula.satisfies (ρ.push b) (.forallE body) ↔ _

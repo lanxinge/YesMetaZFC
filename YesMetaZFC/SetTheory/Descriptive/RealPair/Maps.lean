@@ -24,7 +24,7 @@ theoremₛ ac_exists_l (hZF : M.Models ZF) {ω J D p} (hJ : Npair_d I ω J) (hp 
   obtain_dep ⟨y, w, hy, hw, hyw⟩ := rp_decode_l I hZF hJ hu
   obtain_dep ⟨v, hv, hxy⟩ := rp_exists_l I hZF hJ hx hy
   obtain_dep ⟨q, hq, hvw⟩ := rp_exists_l I hZF hJ hv hw
-  exact_pack ⟨q, hq, x, y, w, u, v, hx, hy, hw, hu, hv, hyw, hxu, hxy, hvw⟩
+  balance via []
 
 theoremₛ ac_unique_l (hE : Extensional M) {ω J D p q r} (hJ)
     (h : Ac_d I ω J D p q) (k : Ac_d I ω J D p r) : q = r := by
@@ -98,9 +98,8 @@ theoremₛ ai_unique_l (hE : Extensional M) {ω J D p q r} (hJ h) (k : Ac_d I ω
 theoremₛ ai_graph_l (hZF) {ω A B J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ) : ∃ f, Cont_d I A B f ∧
       ∀ q p, M.PairMember I q p f ↔ M.mem q B ∧ Ac_d I ω J ω p q := by
-  obtainₛ f, hf, ep := ⟪q ∈ B ↦ p ∈ B | Ac_d(ω, J, ω, p, q)⟫ using I
+  obtainₛ (via [ai_unique_l I hZF.1 hJ]) f, hf, ep := ⟪q ∈ B ↦ p ∈ B | Ac_d(ω, J, ω, p, q)⟫ using I
   case total => exact fun q hq => (ai_exists_l I hZF hJ ((hB.2 q).mp hq)).imp fun p h => h.2
-  case unique => exact fun _ _ _ _ h k => ai_unique_l I hZF.1 hJ h k
   case bound =>
     intro q p hq h
     obtain_dep ⟨r, hr, hk⟩ := ai_exists_l I hZF hJ ((hB.2 q).mp hq)
@@ -119,9 +118,8 @@ theoremₛ ai_graph_l (hZF) {ω A B J} (hB : Baire_d I ω B)
 
 theoremₛ dg_graph_l (hZF) .. (hB hA hJ) : ∃ f, Cont_d I A B f ∧
       ∀ x y, M.PairMember I x y f ↔ M.mem x B ∧ Rp_d I J x x y := by
-  obtainₛ f, hf, ep := ⟪x ∈ B ↦ y ∈ B | Rp_d(J, x, x, y)⟫ using I
+  obtainₛ (via [rp_unique_l I hZF.1]) f, hf, ep := ⟪x ∈ B ↦ y ∈ B | Rp_d(J, x, x, y)⟫ using I
   case total => exact fun x hx => (rp_exists_l I hZF hJ ((hB.2 x).mp hx) ((hB.2 x).mp hx)).imp fun y h => h.2
-  case unique => exact fun _ _ _ _ h k => rp_unique_l I hZF.1 h k
   case bound => exact fun x y hx h => (hB.2 y).mpr (rp_type_l I hZF hJ ((hB.2 x).mp hx) ((hB.2 x).mp hx) h)
   refine ⟨f, ⟨hf, fun x y s hxy hs hsy => ?_⟩, ep⟩
   obtain_dep ⟨n, hn, hs⟩ := (hA s).mp hs
@@ -137,16 +135,13 @@ theoremₛ dg_graph_l (hZF) .. (hB hA hJ) : ∃ f, Cont_d I A B f ∧
 
 theoremₛ fst_graph_l (hZF) .. (hB hA hJ) : ∃ f, Cont_d I A B f ∧
       ∀ p x, M.PairMember I p x f ↔ M.mem p B ∧ M.mem x B ∧ ∃ y, M.mem y B ∧ Rp_d I J x y p := by
-  obtainₛ f, hf, ep := ⟪p ∈ B ↦ x ∈ B | x ∈ B ∧ ∃ y ∈ B, Rp_d(J, x, y, p)⟫ using I
-  case total =>
-    intro p hpB
-    obtain_dep ⟨x, y, hx, hy, pair⟩ := rp_decode_l I hZF hJ ((hB.2 p).mp hpB)
-    exact ⟨x, ⟨(hB.2 x).mpr hx, y, (hB.2 y).mpr hy, pair⟩⟩
+  obtainₛ (via [hB.2, rp_decode_l I hZF hJ]) f, hf, ep := ⟪p ∈ B ↦ x ∈ B | x ∈ B ∧ ∃ y ∈ B, Rp_d(J, x, y, p)⟫ using I
   case unique =>
     intro p _ x u hx hu
-    obtain_dep ⟨hx, y, hy, hp'⟩ := hx
-    obtain_dep ⟨hu, v, hv, hq'⟩ := hu
-    exact (rp_injective_l I hZF.1 hJ ((hB.2 x).mp hx) ((hB.2 y).mp hy) ((hB.2 u).mp hu) ((hB.2 v).mp hv) hp' hq').1
+    obtain_dep ⟨hx, y, hy, hp⟩ := hx
+    obtain_dep ⟨hu, v, hv, hq⟩ := hu
+    exact (rp_injective_l I hZF.1 hJ ((hB.2 x).mp hx) ((hB.2 y).mp hy)
+      ((hB.2 u).mp hu) ((hB.2 v).mp hv) hp hq).1
   refine ⟨f, ⟨hf, fun p x s hpx hs hsx => ?_⟩, ep⟩
   obtain_dep ⟨_, hx, y, hy, pair⟩ := (ep p x).mp hpx
   obtain_dep ⟨n, hn, hs⟩ := (hA s).mp hs

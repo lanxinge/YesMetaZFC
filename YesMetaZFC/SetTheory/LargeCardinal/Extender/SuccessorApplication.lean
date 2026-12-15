@@ -229,7 +229,6 @@ theoremₛ Ex_short_d.successors_l (hZFC : M.Models ZFC) {ω κ L F K K' X R Y R
   have hm := hμ.elim (hN L hLN μ) (fun eq => eq.symm ▸ hLN)
   have hm' := hμ.elim (hN' L hLN' μ) (fun eq => eq.symm ▸ hLN')
   obtain_dep ⟨K, hk⟩ := ready.rebase_l hm hωμ (sc_ordinal_small_l hZF ready.omega hN code ready.theory hm ho)
-  obtain_dep ⟨K', hk'⟩ := ready'.rebase_l hm' hωμ (sc_ordinal_small_l hZF ready'.omega hN' code' ready'.theory hm' ho)
-  exact ⟨K, K', hk, hk'⟩
+  balance via [ready'.rebase_l hm' hωμ (sc_ordinal_small_l hZF ready'.omega hN' code' ready'.theory hm' ho)]
 
 end YesMetaZFC.SetTheory.LargeCardinal

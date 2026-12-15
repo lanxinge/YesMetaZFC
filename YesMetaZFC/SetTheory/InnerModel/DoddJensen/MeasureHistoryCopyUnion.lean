@@ -35,8 +35,7 @@ theoremₛ dj_copy_record_union_l (Z : M.Models ZF)
     constructor
     · rintro ⟨p,ip,pJ⟩
       obtain_dep ⟨F,fC,pF⟩ := (hJ p).mp pJ
-      obtain_dep ⟨γ,hg,hF⟩ := (record F).mp fC
-      exact ⟨γ,F,hg,hF,p,ip,pF⟩
+      balance via [record]
     · rintro ⟨γ,F,hg,hF,p,ip,pF⟩
       exact ⟨p,ip,(hJ p).mpr ⟨F,(record F).mpr ⟨γ,hg,hF⟩,pF⟩⟩
   have grow {γ δ F H i f} (hg : M.mem γ β) (gd : M.mem γ δ) (od : M.IsOrdinal δ)

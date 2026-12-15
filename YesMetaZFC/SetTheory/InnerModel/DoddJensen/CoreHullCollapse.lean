@@ -104,7 +104,7 @@ theoremₛ dj_hull_recovery_l : ∀ x, M.mem x B → Dj_core_d k ω x := by
     (Fin.cases (h.omega_l Z hw) (Fin.cases rt (fun _ => aj)))
   have outer : Dj_basis_d l o t A := (dj_basis_sat_l l τ .newest (.bound 1) (.bound 2)).mp
     (eq'.mp ((dj_basis_sat_l p σ .newest (.bound 1) (.bound 2)).mpr basis))
-  exact ex.core_l C hw h lim (outer.absolute_l Z hw) aj
+  balance [ex.core_l, outer.absolute_l]
 
 theoremₛ dj_hull_size_l {x a} {y b : D.Domain}
     (xy : Rd_entry_d x y.val j) (ab : Rd_entry_d a b.val j)

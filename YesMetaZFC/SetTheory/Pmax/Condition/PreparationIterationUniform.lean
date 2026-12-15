@@ -49,10 +49,7 @@ theoremₛ co_ordinal_uniform_h_l (CM : M.Models ZFC) {ω χ H c S}
   let ρ : Env L 0 := ⟨Fin.elim0,f⟩
   refine (Formula.satisfies_forall_iff ρ _).mpr fun κ => (Formula.satisfies_imp_iff (ρ.push κ) ..).mpr fun ord => ?_
   have oκ := (Formula.satisfies_isOrdinal_iff (ρ.push κ) .newest).mp ord
-  let ζ := image_env_l (M := L) (N := M) Subtype.val (ρ.push κ)
-  have oκ₀ : M.IsOrdinal κ.val := (KP.ord0_sat_l (ZF.modelsKP Z) ζ .newest).mp
-    ((smem_delta_image_l I src tr (KP.ord0_delta_l .newest) (ρ.push κ)).mp
-      ((KP.ord0_sat_l kp (ρ.push κ) .newest).mpr oκ))
+  have oκ₀ : M.IsOrdinal κ.val := by transferₛ from oκ via src
   have kχ := Prep.h_ordinal_lt_of_mem_l CM reg.isCardinal hered oκ₀ κ.property
   have un : Sc_uniform_schema_d L κ := by balance [mh_h_uniform_schema_l]
   let e (i : Fin n) : Term (n+1) := .bound i.castSucc

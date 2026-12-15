@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Jump
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 图灵理想中的算术闭包
 

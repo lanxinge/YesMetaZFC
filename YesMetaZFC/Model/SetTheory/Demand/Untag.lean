@@ -65,9 +65,7 @@ theoremₛ tag_map_l {e U C}
     (row : ∀ z, M.mem z C ↔ ∃ x, M.mem x U ∧ KPair_d M z e x) :
     ∃ f, M.IsSetBijectionFromTo I f U C ∧
       ∀ x z, Rd_entry_d x z f ↔ M.mem x U ∧ KPair_d M z e x := by
-  obtainₛ f, fn, edges := ⟪x ∈ U ↦ z ∈ C | KPair_d(z, e, x)⟫ using I
-  case total => exact fun x _ => (I).total e x
-  case unique => exact fun x _ z t hz ht => (I).unique hz ht
+  obtainₛ (via [I.total e, I.unique]) f, fn, edges := ⟪x ∈ U ↦ z ∈ C | KPair_d(z, e, x)⟫ using I
   case bound => exact fun x z hx hz => (row z).mpr ⟨x,hx,hz⟩
   exact ⟨f,⟨⟨fn,fun x y z xz yz => ((I).injective ((edges x z).mp xz).2 ((edges y z).mp yz).2).2⟩,
     fun z hz => ((row z).mp hz).imp fun x hx => ⟨hx.1,(edges x z).mpr hx⟩⟩,edges⟩
@@ -77,21 +75,15 @@ theoremₛ tag_graph_l {e U C n a}
     (row) (fa : Fn0_d n U a) :
     ∃ c, Fn0_d n C c ∧ Tag_graph_d e a c := by
   have af := fn0_function_l (ZF.modelsKP hZF) fa
-  obtainₛ c, fc, read := ⟪i ∈ n ↦ z ∈ C | ∃ x, Rd_entry_d(i, x, a) ∧ KPair_d(z, e, x)⟫ using I
-  case total =>
+  obtainₛ (point) c, fc, read := ⟪i ∈ n ↦ z ∈ C | ∃ x, Rd_entry_d(i, x, a) ∧ KPair_d(z, e, x)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨x,_,ix⟩ := fa.2.1 i hi
     obtain_dep ⟨z,pair⟩ := (I).total e x
-    exact ⟨z,⟨x,ix,pair⟩⟩
-  case unique =>
-    intro i _ z t hz ht
-    obtain_dep ⟨x,ix,pair⟩ := hz
+    refine ⟨z, (row z).mpr ⟨x,(fa.bound_l ix).2,pair⟩, ⟨x,ix,pair⟩, ?_⟩
+    intro t ht
     obtain_dep ⟨y,iy,pair'⟩ := ht
     exact (I).unique pair (af.1.2 i y x iy ix ▸ pair')
-  case bound =>
-    intro i z _ hz
-    obtain_dep ⟨x,ix,pair⟩ := hz
-    exact (row z).mpr ⟨x,(fa.bound_l ix).2,pair⟩
   exact ⟨c,by balance [fn0_of_function_l] ,fc.1.1,fun i z => (read i z).trans
     ⟨fun h => h.2,fun h => h.elim fun x hx => ⟨(fa.bound_l hx.1).1,⟨x,hx⟩⟩⟩⟩
 

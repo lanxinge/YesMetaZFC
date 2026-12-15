@@ -66,16 +66,14 @@ theoremₛ fs_pull_tuple_l (ok : M.IsOrdinal κ) (sh : Ot_shift_d I κ i j f)
       rcases (ok.compare_eq_l Z.1 yk sh.2.1).imp_right (fun h => h.resolve_left ny) with eq | jy
       · exact ⟨i,eq.symm ▸ sh.move_l I⟩
       · exact sh.onto_l I yk jy
-    obtain_dep ⟨x,xy⟩ := hit
-    exact ⟨x,y,yk,ay,xy⟩
+    balance via [hit]
   case unique =>
     rintro a _ x z ⟨y,_,ay,xy⟩ ⟨u,_,au,zu⟩
     exact (sh.inject_l I Z ok).2 x z u ((fn0_function_l k fs).1.2 _ _ _ ay au ▸ xy) zu
   case bound => exact fun _ _ _ ⟨_,_,_,xy⟩ => fn.input_mem_of_pairMember xy
   refine ⟨r,fn0_of_function_l k fr,fs,fun a an => ?_⟩
   obtain_dep ⟨x,xk,ax⟩ := fr.2.2 a an
-  obtain_dep ⟨_, y, yk, ay, xy⟩ := (read a x).mp ax
-  exact ⟨x,xk,y,yk,ax,xy,ay⟩
+  balance via [(read a x).mp ax]
 
 theoremₛ fs_term_action_l (ok) (sh) (map : Fn0_d X X g) (fk : Fn0_d κ κ K)
     (code : ∀ x p, Rd_entry_d x p S ↔ Fs_term_d Z ω κ X K B x p)
@@ -103,7 +101,7 @@ theoremₛ fs_term_action_l (ok) (sh) (map : Fn0_d X X g) (fk : Fn0_d κ κ K)
       fs_range_l Z fr ran ff ct out⟩
   · intro x p xp fixed
     obtain_dep ⟨n,nw,r,s,P,F,fb,fr,ran,cs,_,fn,sx⟩ := (code x p).mp xp
-    refine eval nw fb fn fr (t := r) ?_ cs cs sx sx
+    refine_balance [eval (t := r)]
     refine ⟨fr, fun i hi => ?_⟩
     obtain_dep ⟨z,zk,iz⟩ := fr.2.1 i hi
     exact ⟨z,zk,z,zk,iz,fixed z ((ran z).mpr ⟨i,iz⟩),iz⟩

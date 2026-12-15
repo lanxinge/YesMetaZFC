@@ -57,14 +57,9 @@ theoremₛ af_tree_image_l {N : Structure.{v}} (ext) (ext' : Extensional N)
   have mem {a b} : N.mem (k a) (k b) ↔ M.mem a b := Model.Forcing.Internal.image_member_l k ki full
   have avoid s : Af_avoid_d B s ↔ Af_avoid_d (k B) (k s) := by
     let ρ : Env M 2 := ⟨Fin.cases B (fun _ => s),fun _ => s⟩
-    exact (af_avoid_sat_l ρ (.bound 0) (.bound 1)).symm.trans
-      ((delta0_image_l k ki full (af_avoid_delta_l (.bound 0) (.bound 1)) ρ).trans
-        (af_avoid_sat_l (image_env_l k ρ) (.bound 0) (.bound 1)))
+    transferₛ via k
   have step s t : Tb_step_d ω X s t ↔ Tb_step_d (k ω) (k X) (k s) (k t) := by
-    let ρ : Env M 4 := ⟨fun i => [ω,X,s,t].get i,fun _ => s⟩
-    exact (tb_step_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-      ((delta0_image_l k ki full (tb_step_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3)) ρ).trans
-        (tb_step_sat_l ext' (image_env_l k ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)))
+    transferₛ via k reading tb_step_sat_l
   constructor
   · intro s
     constructor

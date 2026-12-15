@@ -38,6 +38,6 @@ theoremₛ td_defined_read_l {ω κ l n B U D P δ η Y c R r t v} {q}
   have eq := drop'.unique_l Q hZF.1 drop
   subst v'
   obtain_dep ⟨ν, A, b, H, w, succ, hA, lower, minus, realized⟩ := language.defined_l hZF hω hY model prefixType defined
-  exact_pack ⟨s, ν, A, b, H, w, cut, prefixType, succ, hA, lower, minus, realized⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

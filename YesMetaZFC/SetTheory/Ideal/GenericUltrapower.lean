@@ -24,15 +24,6 @@ open YesMetaZFC.SetTheory.Internal (Rp_rel_d Rp_model_d)
 universe u
 variable {M : Structure.{u}}
 
-private theoremₛ eval_bound_eight_push {M : Structure.{u}} {d : Nat} (ρ : Env M (d + 8)) (x : M.Domain) :
-    (Term.bound 8 : Term (d + 9)).eval (ρ.push x) = (Term.bound 7 : Term (d + 8)).eval ρ := rfl
-
-private theoremₛ eval_bound_nine_push {M : Structure.{u}} {d : Nat} (ρ : Env M (d + 9)) (x) :
-    (Term.bound 9 : Term (d + 10)).eval (ρ.push x) = (Term.bound 8 : Term (d + 9)).eval ρ := rfl
-
-private theoremₛ eval_bound_ten_push {M : Structure.{u}} {d : Nat} (ρ : Env M (d + 10)) (x) :
-    (Term.bound 10 : Term (d + 11)).eval (ρ.push x) = (Term.bound 9 : Term (d + 10)).eval ρ := rfl
-
 /-- 在真理想 `J` 的商偏序扩张中，泛型滤子的标准像构成关于旧幂集 `e(P_D)` 的相对超滤。 -/
 theoremₛ id_generic_rel_ultra_l {M : Structure.{u}} (hZF : M.Models ZF)
     {D J Q R_Q : M.Domain} (hId : Id_ideal_d D J) (hQ : Id_pos_carrier_d D J Q)
@@ -60,8 +51,8 @@ theoremₛ id_generic_rel_ultra_l {M : Structure.{u}} (hZF : M.Models ZF)
   · exact (he P_D (e D)).mpr ⟨D, (hPD D).mpr fun _ h => h, rfl⟩
   · intro A hA
     obtain ⟨A₀, hA₀, rfl⟩ := (he P_D A).mp hA
-    obtainₛ C₀, hC₀ := ⟪z ∈ D | z ∉ A₀⟫
-    refine ⟨e C₀, (he P_D (e C₀)).mpr ⟨C₀, (hPD C₀).mpr fun x hx => ((hC₀ x).mp hx).1, rfl⟩,
+    letₛ C₀ := ⟪z ∈ D | z ∉ A₀⟫
+    refine_pack ⟨e C₀, (he P_D (e C₀)).mpr ⟨C₀, (hPD C₀).mpr fun x hx => ((hC₀ x).mp hx).1, rfl⟩,
       fun y => ⟨fun hy => ?_, fun ⟨hyD, hny⟩ => ?_⟩⟩
     · obtain ⟨x, hxC, rfl⟩ := (he C₀ y).mp hy
       have ⟨hxD, hnxA⟩ := (hC₀ x).mp hxC
@@ -71,8 +62,8 @@ theoremₛ id_generic_rel_ultra_l {M : Structure.{u}} (hZF : M.Models ZF)
   · intro A C hA hC
     obtain ⟨A₀, hA₀, rfl⟩ := (he P_D A).mp hA
     obtain ⟨C₀, hC₀, rfl⟩ := (he P_D C).mp hC
-    obtainₛ I₀, hI₀ := ⟪z ∈ A₀ | z ∈ C₀⟫
-    refine ⟨e I₀, (he P_D (e I₀)).mpr ⟨I₀, (hPD I₀).mpr fun x hx =>
+    letₛ I₀ := ⟪z ∈ A₀ | z ∈ C₀⟫
+    refine_pack ⟨e I₀, (he P_D (e I₀)).mpr ⟨I₀, (hPD I₀).mpr fun x hx =>
         (hPD A₀).mp hA₀ x ((hI₀ x).mp hx).1, rfl⟩,
       fun y => ⟨fun hy => ?_, fun ⟨hyA, hyC⟩ => ?_⟩⟩
     · obtain ⟨x, hxI, rfl⟩ := (he I₀ y).mp hy
@@ -89,7 +80,7 @@ theoremₛ id_generic_rel_ultra_l {M : Structure.{u}} (hZF : M.Models ZF)
     obtain ⟨p, hpU, rfl⟩ := (hH A).mp hA
     obtain ⟨q, hqU, rfl⟩ := (hH B).mp hB
     obtain_dep ⟨r, hrU, hrp, hrq⟩ := hU.directed p q hpU hqU
-    refine ⟨e r, (hH (e r)).mpr ⟨r, hrU, rfl⟩, fun y hy => ?_, fun y hy => ?_⟩
+    refine_pack ⟨e r, (hH (e r)).mpr ⟨r, hrU, rfl⟩, fun y hy => ?_, fun y hy => ?_⟩
     · obtain ⟨x, hxr, rfl⟩ := (he r y).mp hy
       exact hmem.mp (((hR r p).mp hrp).2.2 x hxr)
     · obtain ⟨x, hxr, rfl⟩ := (he r y).mp hy
@@ -128,105 +119,59 @@ theoremₛ id_generic_rel_ultra_l {M : Structure.{u}} (hZF : M.Models ZF)
     · exact Or.inl ((hH (e A₀)).mpr ⟨A₀, hUA, rfl⟩)
     · exact Or.inr ((hH (e C₀)).mpr ⟨C₀, Classical.byContradiction fun hn => hUA (hdec.mpr hn), rfl⟩)
 
-private set_predicate desc_witness_native_d / desc_witness_m (R_X f₁ f₂ x) in M satisfies desc_witness_native_sat_l :=
-  ⟪∃ x4 x5, rd_entry0_sat_l(x, x4, f₁) ∧ rd_entry0_sat_l(x, x5, f₂) ∧ rd_entry0_sat_l(x5, x4, R_X)⟫
+private set_predicate Desc_witness_priv_d / desc_witness_priv_m (R_X f₁ f₂ x) in M :=
+  ⟪∃ u v, rd_entry0_sat_l(x, u, f₁) ∧ rd_entry0_sat_l(x, v, f₂) ∧ rd_entry0_sat_l(v, u, R_X)⟫
+
+noncomputable def desc_witness_m {d : Nat} (R_X f₁ f₂ x : Term d) : Formula 1 d :=
+  desc_witness_priv_m R_X f₁ f₂ x
+
+@[simp] theorem desc_witness_m_freeClosed {d : Nat} (R_X f₁ f₂ x : Term d)
+    (hR : R_X.freeSupport = []) (hf₁ : f₁.freeSupport = [])
+    (hf₂ : f₂.freeSupport = []) (hx : x.freeSupport = []) :
+    Definitional.Formula.FreeClosed (desc_witness_m R_X f₁ f₂ x) :=
+  desc_witness_priv_m_freeClosed R_X f₁ f₂ x hR hf₁ hf₂ hx
 
 theoremₛ desc_witness_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
     (R_X f₁ f₂ x : Term d) :
     Formula.satisfies ρ (desc_witness_m R_X f₁ f₂ x) ↔
       ∃ u v, Rd_entry_d (x.eval ρ) u (f₁.eval ρ) ∧
-        Rd_entry_d (x.eval ρ) v (f₂.eval ρ) ∧ Rd_entry_d v u (R_X.eval ρ) := by
-  simp only [desc_witness_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+        Rd_entry_d (x.eval ρ) v (f₂.eval ρ) ∧ Rd_entry_d v u (R_X.eval ρ) :=
+  desc_witness_priv_sat_l hE ρ R_X f₁ f₂ x
 
-private set_predicate bad_col_native_d / bad_col_m (Q R z b τ ω F_DX r) in M satisfies bad_col_native_sat_l :=
-  ⟪∃ x8 ∈ ω,  ∃ x9 ∈ F_DX,  ∃ x10 ∈ F_DX, ¬ Formula.satisfies_extensionalEq_iff_eq(x9, x10) ∧
-    value_sat_l(Q, R, z, b, τ, r, x8, x9) ∧ value_sat_l(Q, R, z, b, τ, r, x8, x10)⟫
+private set_predicate Bad_col_d / bad_col_m (Q R b τ ω F_DX r) in M :=
+  ⟪∃ n ∈ ω, ∃ f₁ ∈ F_DX, ∃ f₂ ∈ F_DX, ¬ Formula.satisfies_extensionalEq_iff_eq(f₁, f₂) ∧
+    value_sat_l(Q, R, Q, b, τ, r, n, f₁) ∧ value_sat_l(Q, R, Q, b, τ, r, n, f₂)⟫
 
-private theoremₛ bad_col_sat_l {M} (hE) {d} (ρ)
-    (Q R z b τ ω F_DX r : Term d) :
-    Formula.satisfies ρ (bad_col_m Q R z b τ ω F_DX r) ↔
-      ∃ n, M.mem n (ω.eval ρ) ∧ ∃ f₁, M.mem f₁ (F_DX.eval ρ) ∧ ∃ f₂, M.mem f₂ (F_DX.eval ρ) ∧
-        f₁ ≠ f₂ ∧ Value_d M (Q.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (τ.eval ρ) (r.eval ρ) n f₁ ∧
-        Value_d M (Q.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (τ.eval ρ) (r.eval ρ) n f₂ := by
-  simp only [bad_col_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE, value_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+private set_predicate Bad_miss_d / bad_miss_m (Q R b τ ω F_DX r) in M :=
+  ⟪∃ n ∈ ω, ∀ q, below_sat_l(Q, R, Q, q, r) → ∀ f ∈ F_DX, ¬ value_sat_l(Q, R, Q, b, τ, q, n, f)⟫
 
-private set_predicate bad_miss_native_d / bad_miss_m (Q R z b τ ω F_DX r) in M satisfies bad_miss_native_sat_l :=
-  ⟪∃ x8 ∈ ω,  ∀ x9, below_sat_l(Q, R, z, x9, r) → ∀ x10 ∈ F_DX, ¬ value_sat_l(Q, R, z, b, τ, x9, x8, x10)⟫
+private set_predicate Bad_desc_d / bad_desc_m (Q R b τ ω F_DX J R_X r) in M :=
+  ⟪∃ n ∈ ω, ∃ m ∈ ω, Formula.satisfies_isSuccessor_iff(m, n) ∧ ∃ f₁ ∈ F_DX, ∃ f₂ ∈ F_DX,
+    value_sat_l(Q, R, Q, b, τ, r, n, f₁) ∧ value_sat_l(Q, R, Q, b, τ, r, m, f₂) ∧
+    ∃ Z ∈ J, ∀ x ∈ r, desc_witness_sat_l(R_X, f₁, f₂, x) → x ∈ Z⟫
 
-private theoremₛ bad_miss_sat_l {M} (hE) {d} (ρ Q R z b τ ω F_DX r) :
-    Formula.satisfies ρ (bad_miss_m Q R z b τ ω F_DX r) ↔
-      ∃ n, M.mem n (ω.eval ρ) ∧ ∀ q, Below_d M (Q.eval ρ) (R.eval ρ) (z.eval ρ) q (r.eval ρ) →
-        ∀ f, M.mem f (F_DX.eval ρ) →
-          ¬ Value_d M (Q.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (τ.eval ρ) q n f := by
-  simp only [bad_miss_m, Formula.satisfies_existsMem_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, below_sat_l M hE, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_neg_iff, value_sat_l M hE, Definitional.Term.eval_weaken,
-    Definitional.Term.eval_newest]
+private set_predicate Id_bad_d / id_bad_m (Q R b τ ω F_DX J R_X r) in M :=
+  ⟪Bad_col_d(Q, R, b, τ, ω, F_DX, r) ∨ Bad_miss_d(Q, R, b, τ, ω, F_DX, r) ∨
+    Bad_desc_d(Q, R, b, τ, ω, F_DX, J, R_X, r)⟫
 
-private set_predicate bad_desc_native_d / bad_desc_m (Q R z b τ ω F_DX J R_X r) in M satisfies bad_desc_native_sat_l :=
-  ⟪∃ x10 ∈ ω,  ∃ x11 ∈ ω, Formula.satisfies_isSuccessor_iff(x11, x10) ∧ ∃ x12 ∈ F_DX, 
-    ∃ x13 ∈ F_DX, value_sat_l(Q, R, z, b, τ, r, x10, x12) ∧ value_sat_l(Q, R, z, b, τ, r, x11, x13) ∧
-    ∃ x14 ∈ J,  ∀ x15 ∈ r, desc_witness_sat_l(R_X, x12, x13, x15) → x15 ∈ x14⟫
+private set_predicate Id_good_d / id_good_m (Q R b τ ω F_DX R_X S n q) in M :=
+  ⟪q ∈ Q ∧ q ⊆ S ∧ ∃ f₁ ∈ F_DX, value_sat_l(Q, R, Q, b, τ, q, n, f₁) ∧
+    ∀ m ∈ ω, Formula.satisfies_isSuccessor_iff(m, n) →
+    ∃ f₂ ∈ F_DX, value_sat_l(Q, R, Q, b, τ, q, m, f₂) ∧ ∀ x ∈ q, desc_witness_sat_l(R_X, f₁, f₂, x)⟫
 
-private theoremₛ bad_desc_sat_l {M} (hE) {d} (ρ)
-    (Q R z b τ ω F_DX J R_X r : Term d) :
-    Formula.satisfies ρ (bad_desc_m Q R z b τ ω F_DX J R_X r) ↔
-      ∃ n, M.mem n (ω.eval ρ) ∧ ∃ m, M.mem m (ω.eval ρ) ∧ M.SuccessorOf m n ∧
-        ∃ f₁, M.mem f₁ (F_DX.eval ρ) ∧ ∃ f₂, M.mem f₂ (F_DX.eval ρ) ∧
-          Value_d M (Q.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (τ.eval ρ) (r.eval ρ) n f₁ ∧
-          Value_d M (Q.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (τ.eval ρ) (r.eval ρ) m f₂ ∧
-          ∃ Z, M.mem Z (J.eval ρ) ∧ ∀ x, M.mem x (r.eval ρ) →
-            (∃ u v, Rd_entry_d x u f₁ ∧ Rd_entry_d x v f₂ ∧ Rd_entry_d v u (R_X.eval ρ)) →
-            M.mem x Z := by
-  simp only [bad_desc_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isSuccessor_iff, value_sat_l M hE, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_imp_iff, desc_witness_sat_l hE, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+private set_predicate Rp_rel_dom_d / rp_rel_dom_m (H R f g) in M :=
+  ⟪∃ A ∈ H, ∀ y ∈ A, ∃ u v, rd_entry0_sat_l(y, u, f) ∧ rd_entry0_sat_l(y, v, g) ∧ rd_entry0_sat_l(u, v, R)⟫
 
-private set_predicate Bad_d / bad_m (Q R z b τ ω F_DX J R_X r) in M :=
-  ⟪bad_col_sat_l(Q, R, z, b, τ, ω, F_DX, r) ∨ bad_miss_sat_l(Q, R, z, b, τ, ω, F_DX, r) ∨
-    bad_desc_sat_l(Q, R, z, b, τ, ω, F_DX, J, R_X, r)⟫
+private set_predicate Ult_wf_priv_d / ult_wf_priv_m (F_Dθ H R_θ) in M :=
+  ⟪∀ Y, Y ⊆ F_Dθ → (∃ a, a ∈ Y) → ∃ a ∈ Y, ∀ b ∈ Y, ¬ Rp_rel_dom_d(H, R_θ, b, a)⟫
 
-private set_predicate good_native_d / good_m (Q R z b τ ω F_DX R_X S n q) in M satisfies good_native_sat_l :=
-  ⟪q ∈ Q ∧ q ⊆ S ∧ ∃ x11 ∈ F_DX, value_sat_l(Q, R, z, b, τ, q, n, x11) ∧
-    ∀ x12 ∈ ω, Formula.satisfies_isSuccessor_iff(x12, n) →
-    ∃ x13 ∈ F_DX, value_sat_l(Q, R, z, b, τ, q, x12, x13) ∧ ∀ x14 ∈ q, desc_witness_sat_l(R_X, x11, x13, x14)⟫
+noncomputable def ult_wf_m {d : Nat} (F_Dθ H R_θ : Term d) : Formula 1 d :=
+  ult_wf_priv_m F_Dθ H R_θ
 
-private theoremₛ good_sat_l {M} (hE) {d} (ρ)
-    (Q R z b τ ω F_DX R_X S n q : Term d) :
-    Formula.satisfies ρ (good_m Q R z b τ ω F_DX R_X S n q) ↔
-      M.mem (q.eval ρ) (Q.eval ρ) ∧ M.MemberSubset (q.eval ρ) (S.eval ρ) ∧
-      ∃ f₁, M.mem f₁ (F_DX.eval ρ) ∧
-        Value_d M (Q.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (τ.eval ρ) (q.eval ρ) (n.eval ρ) f₁ ∧
-        ∀ m, M.mem m (ω.eval ρ) → M.SuccessorOf m (n.eval ρ) →
-          ∃ f₂, M.mem f₂ (F_DX.eval ρ) ∧
-            Value_d M (Q.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (τ.eval ρ) (q.eval ρ) m f₂ ∧
-            ∀ x, M.mem x (q.eval ρ) →
-              ∃ u v, Rd_entry_d x u f₁ ∧ Rd_entry_d x v f₂ ∧ Rd_entry_d v u (R_X.eval ρ) := by
-  simp only [good_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_existsMem_iff, value_sat_l M hE,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_isSuccessor_iff,
-    desc_witness_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
-/-- 超幂关系 `Rp_rel_d` 在有界代表空间 `F_Dθ` 上的良基性一阶公式（参数 `F_Dθ, H, R_θ`）。 -/
-private set_predicate rp_rel_dom_native_d / rp_rel_dom_m (H R f g) in M satisfies rp_rel_dom_native_sat_l :=
-  ⟪∃ x4 ∈ H,  ∀ x5 ∈ x4,  ∃ x6 x7, rd_entry0_sat_l(x5, x6, f) ∧ rd_entry0_sat_l(x5, x7, g) ∧ rd_entry0_sat_l(x6, x7, R)⟫
-
-private theoremₛ rp_rel_dom_sat_l {M} (hE) {d} (ρ)
-    (H R f g : Term d) :
-    Formula.satisfies ρ (rp_rel_dom_m H R f g) ↔
-      ∃ A, M.mem A (H.eval ρ) ∧ ∀ y, M.mem y A →
-        ∃ u v, Rd_entry_d y u (f.eval ρ) ∧ Rd_entry_d y v (g.eval ρ) ∧ Rd_entry_d u v (R.eval ρ) := by
-  simp only [rp_rel_dom_m, Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-
-set_predicate ult_wf_native_d / ult_wf_m (F_Dθ H R_θ) in M satisfies ult_wf_native_sat_l :=
-  ⟪∀ x3, x3 ⊆ F_Dθ → (∃ x4, x4 ∈ x3) → ∃ x5 ∈ x3,  ∀ x6 ∈ x3, ¬ rp_rel_dom_sat_l(H, R_θ, x6, x5)⟫
+theorem ult_wf_m_freeClosed {d : Nat} (F_Dθ H R_θ : Term d)
+    (hF : F_Dθ.freeSupport = []) (hH : H.freeSupport = []) (hR : R_θ.freeSupport = []) :
+    Definitional.Formula.FreeClosed (ult_wf_m F_Dθ H R_θ) :=
+  ult_wf_priv_m_freeClosed F_Dθ H R_θ hF hH hR
 
 theoremₛ ult_wf_sat_l {M} (hE) {d} (ρ)
     (F_Dθ H R_θ : Term d) :
@@ -234,39 +179,12 @@ theoremₛ ult_wf_sat_l {M} (hE) {d} (ρ)
       ∀ Y, M.MemberSubset Y (F_Dθ.eval ρ) → (∃ a, M.mem a Y) →
         ∃ a, M.mem a Y ∧ ∀ b, M.mem b Y →
           ¬ ∃ A, M.mem A (H.eval ρ) ∧ ∀ y, M.mem y A →
-            ∃ u v, Rd_entry_d y u b ∧ Rd_entry_d y v a ∧ Rd_entry_d u v (R_θ.eval ρ) := by
-  simp only [ult_wf_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_exists_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff,
-    rp_rel_dom_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
-private set_predicate branch_val_native_d / branch_val_m (Q R b τ B_seq F_DX x₀ n u) in M satisfies branch_val_native_sat_l :=
-  ⟪∃ x9, rd_entry0_sat_l(n, x9, B_seq) ∧ ∃ x10 ∈ F_DX, value_sat_l(Q, R, Q, b, τ, x9, n, x10) ∧
-    rd_entry0_sat_l(x₀, u, x10)⟫
-
-private theoremₛ branch_val_sat_l {M} (hE) {d} (ρ)
-    (Q R b τ B_seq F_DX x₀ n u : Term d) :
-    Formula.satisfies ρ (branch_val_m Q R b τ B_seq F_DX x₀ n u) ↔
-      ∃ A, Rd_entry_d (n.eval ρ) A (B_seq.eval ρ) ∧
-        ∃ f, M.mem f (F_DX.eval ρ) ∧
-          Value_d M (Q.eval ρ) (R.eval ρ) (Q.eval ρ) (b.eval ρ) (τ.eval ρ) A (n.eval ρ) f ∧
-          Rd_entry_d (x₀.eval ρ) (u.eval ρ) f := by
-  simp only [branch_val_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_existsMem_iff, rd_entry0_sat_l hE, value_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+            ∃ u v, Rd_entry_d y u b ∧ Rd_entry_d y v a ∧ Rd_entry_d u v (R_θ.eval ρ) :=
+  ult_wf_priv_sat_l hE ρ F_Dθ H R_θ
 
 /-- 内部良基关系 `Wf_rel_d` 的一阶公式表示（参数 `X, R`）。 -/
-set_predicate wf_rel_native_d / wf_rel_m (X R) in M satisfies wf_rel_native_sat_l :=
-  ⟪∀ x2, x2 ⊆ X → (∃ x3, x3 ∈ x2) → ∃ x4 ∈ x2,  ∀ x5 ∈ x2, ¬ rd_entry0_sat_l(x5, x4, R)⟫
-
-theoremₛ wf_rel_sat_l {M} (hE) {d} (ρ) (X R : Term d) :
-    Formula.satisfies ρ (wf_rel_m X R) ↔ Wf_rel_d (X.eval ρ) (R.eval ρ) := by
-  simp only [wf_rel_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_exists_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff,
-    rd_entry0_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
+set_predicate existing YesMetaZFC.SetTheory.Wf_rel_d / wf_rel_m (X R) in M satisfies wf_rel_sat_l :=
+  ⟪∀ Y, Y ⊆ X → (∃ a, a ∈ Y) → ∃ a' ∈ Y, ∀ b ∈ Y, ¬ rd_entry0_sat_l(b, a', R)⟫
 
 /-- 从实际名称的旧值判定构造逐层稠密族，并由 precipitous 分支在一个点上读出下降链。 -/
 theoremₛ id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
@@ -288,74 +206,58 @@ theoremₛ id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
       ∃ q, U q ∧ ∀ x, M.mem x q → ∃ u v, Rd_entry_d x u f ∧ Rd_entry_d x v g ∧ Rd_entry_d v u R_X) :
     False := by
   classical
-  let Bad (r : M.Domain) : Prop :=
-    (∃ n, M.mem n ω ∧ ∃ f₁, M.mem f₁ F_DX ∧ ∃ f₂, M.mem f₂ F_DX ∧ f₁ ≠ f₂ ∧
-      Value_d M Q R_Q Q b τ_a r n f₁ ∧ Value_d M Q R_Q Q b τ_a r n f₂) ∨
-    (∃ n, M.mem n ω ∧ ∀ q, Below_d M Q R_Q Q q r → ∀ f, M.mem f F_DX →
-      ¬ Value_d M Q R_Q Q b τ_a q n f) ∨
-    (∃ n, M.mem n ω ∧ ∃ m, M.mem m ω ∧ M.SuccessorOf m n ∧
-      ∃ f₁, M.mem f₁ F_DX ∧ ∃ f₂, M.mem f₂ F_DX ∧
-        Value_d M Q R_Q Q b τ_a r n f₁ ∧ Value_d M Q R_Q Q b τ_a r m f₂ ∧
-        ∃ Z, M.mem Z J ∧ ∀ x, M.mem x r →
-          (∃ u v, Rd_entry_d x u f₁ ∧ Rd_entry_d x v f₂ ∧ Rd_entry_d v u R_X) → M.mem x Z)
-  let ρBad : Env M 8 := (((((((⟨Fin.elim0, fun _ => Q⟩ : Env M 0).push Q).push R_Q).push
-    b).push τ_a).push ω).push F_DX).push J |>.push R_X
-  let φBad : UnarySchema 8 := {
-    code := closedₛ bad_m (.bound 8) (.bound 7) (.bound 8) (.bound 6) (.bound 5) (.bound 4)
-      (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hBadDef : Defined_d M Bad := ⟨8, φBad, ρBad, fun r => by
-    simp only [schema_eval, φBad, ρBad, bad_m, Formula.satisfies_disj_iff,
-      bad_col_sat_l kp.1, bad_miss_sat_l kp.1, bad_desc_sat_l kp.1,
-      Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
-      Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
-      Term.eval_bound_six_push, Term.eval_bound_seven_push, eval_bound_eight_push]
-    rfl⟩
-  have hnBad : ¬ ∃ r, U r ∧ Bad r := by
-    rintro ⟨r,hr,hCol | hMiss | hDesc⟩
-    · obtain_dep ⟨n,hn,f,ff,g,gg,ne,vf,vg⟩ := hCol
-      exact ne (single n hn f g ff gg ⟨r,hr,vf⟩ ⟨r,hr,vg⟩)
-    · obtain_dep ⟨n,hn,miss⟩ := hMiss
-      obtain_dep ⟨f,ff,p,hp,vf⟩ := total n hn
-      obtain_dep ⟨q,hq,qr,qp⟩ := hU.directed r p hr hp
+  let I := kp_pair_l kp
+  letₛ D_dec := ⟪p ∈ Q |
+    Id_bad_d(Q, R_Q, b, τ_a, ω, F_DX, J, R_X, p) ∨
+    ∀ q, below_sat_l(Q, R_Q, Q, q, p) → ¬ Id_bad_d(Q, R_Q, b, τ_a, ω, F_DX, J, R_X, q)⟫ via sep
+  have hnBad : ¬ ∃ r, U r ∧ Id_bad_d Q R_Q b τ_a ω F_DX J R_X r := by
+    rintro ⟨r, hr, hCol | hMiss | hDesc⟩
+    · obtain_dep ⟨n, hn, f, ff, g, gg, ne, vf, vg⟩ := hCol
+      exact ne (single n hn f g ff gg ⟨r, hr, vf⟩ ⟨r, hr, vg⟩)
+    · obtain_dep ⟨n, hn, miss⟩ := hMiss
+      obtain_dep ⟨f, ff, p, hp, vf⟩ := total n hn
+      obtain_dep ⟨q, hq, qr, qp⟩ := hU.directed r p hr hp
       have qP := hU.proper q hq
-      exact miss q ⟨qP.1,qP.2,qr⟩ f ff
-        (value_lower_l O b τ_a n f p q (hU.proper p hp).1 ⟨qP.1,qP.2,qp⟩ vf)
-    · obtain_dep ⟨n,hn,m,hm,s,f,ff,g,gg,vf,vg,Z,zJ,sub⟩ := hDesc
-      obtain_dep ⟨q,hq,h⟩ := descending n m f g hn hm s ff gg ⟨r,hr,vf⟩ ⟨r,hr,vg⟩
-      obtain_dep ⟨t,ht,tr,tq⟩ := hU.directed r q hr hq
+      exact miss q ⟨qP.1, qP.2, qr⟩ f ff
+        (value_lower_l O b τ_a n f p q (hU.proper p hp).1 ⟨qP.1, qP.2, qp⟩ vf)
+    · obtain_dep ⟨n, hn, m, hm, s, f, ff, g, gg, vf, vg, Z, zJ, sub⟩ := hDesc
+      obtain_dep ⟨q, hq, h⟩ := descending n m f g hn hm s ff gg ⟨r, hr, vf⟩ ⟨r, hr, vg⟩
+      obtain_dep ⟨t, ht, tr, tq⟩ := hU.directed r q hr hq
       have tZ : M.MemberSubset t Z := fun x hx => sub x (((hR t r).mp tr).2.2 x hx)
         (h x (((hR t q).mp tq).2.2 x hx))
       exact ((hQ t).mp (hU.proper t ht).1).2 (hId.1.2.2.1 Z t zJ tZ)
-  obtain_dep ⟨S, hUS, hNeg⟩ := (generic_decide_sep_l O kp.1 sep hU hBadDef).elim (fun h => False.elim (hnBad h)) id
+  obtain_dep ⟨p₀, hp₀⟩ := hU.inhabited
+  obtain_dep ⟨S, hUS, hSD⟩ := hU.meets p₀ hp₀ D_dec (fun q hq => by
+    by_cases h : ∃ r, Below_d M Q R_Q Q r q ∧ Id_bad_d Q R_Q b τ_a ω F_DX J R_X r
+    · obtain_dep ⟨r, hr, hrBad⟩ := h
+      exact ⟨r, hr, (hD_dec r).mpr ⟨hr.1, .inl hrBad⟩⟩
+    · exact ⟨q, below_refl_l O hq.1 hq.2.1, (hD_dec q).mpr ⟨hq.1, .inr fun r hr hrBad => h ⟨r, hr, hrBad⟩⟩⟩)
+  have hNeg : ∀ q, Below_d M Q R_Q Q q S → ¬ Id_bad_d Q R_Q b τ_a ω F_DX J R_X q :=
+    (((hD_dec S).mp hSD).2).elim (fun h => False.elim (hnBad ⟨S, hUS, h⟩)) id
   have hSQ := (hU.proper S hUS).1
-  let Good (n q : M.Domain) : Prop :=
-    M.mem q Q ∧ M.MemberSubset q S ∧
-    ∃ f₁, M.mem f₁ F_DX ∧ Value_d M Q R_Q Q b τ_a q n f₁ ∧
-      ∀ m, M.mem m ω → M.SuccessorOf m n → ∃ f₂, M.mem f₂ F_DX ∧
-        Value_d M Q R_Q Q b τ_a q m f₂ ∧
-        ∀ x, M.mem x q → ∃ u v, Rd_entry_d x u f₁ ∧ Rd_entry_d x v f₂ ∧ Rd_entry_d v u R_X
-  have hGoodDef : ∀ n, M.mem n ω → ∃ E_n, ∀ q, M.mem q E_n ↔ Good n q := fun n _ => by
-    obtainₛ E_n, hEn := ⟪q ∈ Q | good_sat_l(Q, R_Q, Q, b, τ_a, ω, F_DX, R_X, S, n, q)⟫ via sep
-    exact ⟨E_n, fun q => (hEn q).trans
-      ⟨fun h => h.2, fun h => ⟨h.1, h⟩⟩⟩
-  have hDenseGood : ∀ n, M.mem n ω → ∀ E_n, (∀ q, M.mem q E_n ↔ Good n q) →
+  have val_eq {A k f f'} (hABel : Below_d M Q R_Q Q A S) (hk : M.mem k ω)
+      (hf : M.mem f F_DX) (hf' : M.mem f' F_DX)
+      (hv : Value_d M Q R_Q Q b τ_a A k f) (hv' : Value_d M Q R_Q Q b τ_a A k f') : f = f' :=
+    Classical.byContradiction fun hne => hNeg A hABel (.inl ⟨k, hk, f, hf, f', hf', hne, hv, hv'⟩)
+  have hDenseGood : ∀ n, M.mem n ω → ∀ E_n,
+      (∀ q, M.mem q E_n ↔ Id_good_d Q R_Q b τ_a ω F_DX R_X S n q) →
       Dense_d M Q R_Q Q (fun q => M.mem q E_n) S := fun n hn E_n specE r hrS => by
     have ⟨r₁, hr₁r, f₁, hf₁, hv₁⟩ : ∃ q, Below_d M Q R_Q Q q r ∧ ∃ f, M.mem f F_DX ∧
         Value_d M Q R_Q Q b τ_a q n f := Classical.byContradiction fun h =>
-      hNeg r hrS (Or.inr (Or.inl ⟨n, hn, fun q hq f hf hv => h ⟨q, hq, f, hf, hv⟩⟩))
+      hNeg r hrS (.inr (.inl ⟨n, hn, fun q hq f hf hv => h ⟨q, hq, f, hf, hv⟩⟩))
     have hr₁S : Below_d M Q R_Q Q r₁ S := by balance [below_trans_l]
     obtain_dep ⟨m, hmn, hmω⟩ := hω.1.2 n hn
     have ⟨r₂, hr₂r₁, f₂, hf₂, hv₂⟩ : ∃ q, Below_d M Q R_Q Q q r₁ ∧ ∃ f, M.mem f F_DX ∧
         Value_d M Q R_Q Q b τ_a q m f := Classical.byContradiction fun h =>
-      hNeg r₁ hr₁S (Or.inr (Or.inl ⟨m, hmω, fun q hq f hf hv => h ⟨q, hq, f, hf, hv⟩⟩))
+      hNeg r₁ hr₁S (.inr (.inl ⟨m, hmω, fun q hq f hf hv => h ⟨q, hq, f, hf, hv⟩⟩))
     have hr₂S : Below_d M Q R_Q Q r₂ S := by balance [below_trans_l]
     have hv₁' : Value_d M Q R_Q Q b τ_a r₂ n f₁ := by balance [value_lower_l, hr₁r.1]
-    obtainₛ Z_good, specZ := ⟪x ∈ r₂ |
-      ∃ u v, Rd_entry_d(x, u, f₁) ∧ Rd_entry_d(x, v, f₂) ∧ Rd_entry_d(v, u, R_X)⟫ via sep
+    letₛ Z_good := ⟪x ∈ r₂ |
+      ∃ u v, Rd_entry_d(x, u, f₁) ∧ Rd_entry_d(x, v, f₂) ∧ Rd_entry_d(v, u, R_X)⟫ via sep with specZ
     have hZsub : M.MemberSubset Z_good r₂ := fun x hx => ((specZ x).mp hx).1
     have hZD : M.MemberSubset Z_good D := fun x hx => ((hQ r₂).mp hr₂S.1).1 x (hZsub x hx)
     have hZNotJ : ¬ M.mem Z_good J := fun hZJ =>
-      hNeg r₂ hr₂S (Or.inr (Or.inr ⟨n, hn, m, hmω, hmn, f₁, hf₁, f₂, hf₂, hv₁', hv₂, Z_good, hZJ,
+      hNeg r₂ hr₂S (.inr (.inr ⟨n, hn, m, hmω, hmn, f₁, hf₁, f₂, hf₂, hv₁', hv₂, Z_good, hZJ,
         fun x hxr hxw => (specZ x).mpr ⟨hxr, hxw⟩⟩))
     have hZQ : M.mem Z_good Q := (hQ Z_good).mpr ⟨hZD, hZNotJ⟩
     have hZneQ : Z_good ≠ Q := fun he => KP.mem_irrefl_d kp Q (he ▸ hZQ)
@@ -364,114 +266,77 @@ theoremₛ id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have hZbelow_r : Below_d M Q R_Q Q Z_good r := by balance [below_trans_l, hrS.1]
     have hZsubS : M.MemberSubset Z_good S := fun x hx =>
       ((hR Z_good S).mp (below_trans_l O hSQ hZbelow_r hrS).2.2).2.2 x hx
-    refine ⟨Z_good, hZbelow_r, (specE Z_good).mpr ⟨hZQ, hZsubS, f₁, hf₁,
-      by balance [value_lower_l, hr₂S.1] , fun m' _ hm'n => ?_⟩⟩
+    refine_pack ⟨Z_good, hZbelow_r, (specE Z_good).mpr ⟨hZQ, hZsubS, f₁, hf₁,
+      by balance [value_lower_l, hr₂S.1], fun m' _ hm'n => ?_⟩⟩
     have heqm : m' = m := kp.1.eq_of_same_members m' m fun z => (hm'n z).trans (hmn z).symm
     subst m'
-    refine ⟨f₂, hf₂, by balance [value_lower_l, hr₂S.1] ,
+    refine_pack ⟨f₂, hf₂, by balance [value_lower_l, hr₂S.1],
       fun x hx => ((specZ x).mp hx).2⟩
   obtain_dep ⟨P_Q, hPQ⟩ := power Q
-  let φEseq : BinarySchema 8 := {
-    code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
-      (good_m (.bound 10) (.bound 9) (.bound 10) (.bound 8) (.bound 7)
-        (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest)) }
-  let ρEseq : Env M 8 := (((((((⟨Fin.elim0, fun _ => Q⟩ : Env M 0).push Q).push R_Q).push
-    b).push τ_a).push ω).push F_DX).push R_X |>.push S
-  have hφEseq n E_n : φEseq.denote ρEseq n E_n ↔ ∀ q, M.mem q E_n ↔ Good n q := by
-    simp only [schema_eval, φEseq, ρEseq, Formula.satisfies_forall_iff,
-      Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, good_sat_l kp.1,
-      Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
-      Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push,
-      Term.eval_bound_five_push, Term.eval_bound_six_push, Term.eval_bound_seven_push,
-      eval_bound_eight_push, eval_bound_nine_push, eval_bound_ten_push]
-    rfl
-  obtain_dep ⟨E_seq, hE_seq, readEseq⟩ := exists_setFunctionFromTo_sep_l kp sep φEseq ρEseq
-    (X := ω) (Y := P_Q)
-    (fun n hn => by
-      obtain_dep ⟨E_n, hEn⟩ := hGoodDef n hn
-      exact ⟨E_n, (hφEseq n E_n).mpr hEn⟩)
-    (fun n _ E₁ E₂ h₁ h₂ => kp.1.eq_of_same_members E₁ E₂ fun q =>
-      ((hφEseq n E₁).mp h₁ q).trans ((hφEseq n E₂).mp h₂ q).symm)
-    (fun n E_n _ h => (hPQ E_n).mpr fun q hq => ((hφEseq n E_n).mp h q).mp hq |>.1)
-  obtain_dep ⟨F,hSeqF,refines⟩ := id_part_seq_of_dense_l kp sep power enum hω hPQ hQ hSQ hE_seq (by
+  letₛ (point) E_seq := ⟪n ∈ ω ↦ E_n ∈ P_Q | ∀ q, q ∈ E_n ↔ Id_good_d(Q, R_Q, b, τ_a, ω, F_DX, R_X, S, n, q)⟫ using I with hE_seq, readEseq
+  case value =>
+    intro n _
+    letₛ E_n := ⟪q ∈ Q | Id_good_d(Q, R_Q, b, τ_a, ω, F_DX, R_X, S, n, q)⟫ via sep
+    have specE q : M.mem q E_n ↔ Id_good_d Q R_Q b τ_a ω F_DX R_X S n q :=
+      (hE_n q).trans ⟨fun h => h.2, fun h => ⟨h.1, h⟩⟩
+    exact ⟨E_n, (hPQ E_n).mpr fun q hq => (specE q).mp hq |>.1, specE,
+      fun E' hE' => kp.1.eq_of_same_members E_n E' fun q => (specE q).trans (hE' q).symm⟩
+  obtain_dep ⟨F, hSeqF, refines⟩ := id_part_seq_of_dense_l kp sep power enum hω hPQ hQ hSQ hE_seq (by
       intro n E hn ne B bQ bS
-      have hE := (hφEseq n E).mp ((readEseq n E).mp ne).2
-      have bS' := (id_below_iff_l kp hR hSQ).mpr ⟨bQ,bS⟩
-      obtain_dep ⟨a,ab,ae⟩ := hDenseGood n hn E hE B bS'
-      exact ⟨a,ae,((id_below_iff_l kp hR bQ).mp ab).2⟩)
-  have hGoodW n Wn A (hn : M.mem n ω) (hnWn : Rd_entry_d n Wn F) (ha : M.mem A Wn) : Good n A := by
-    obtain_dep ⟨E,_,ne⟩ := hE_seq.2.2 n hn
-    exact ((hφEseq n E).mp ((readEseq n E).mp ne).2 A).mp (refines n Wn E hn hnWn ne A ha)
+      have hE := (readEseq n E).mp ne |>.2
+      have bS' := (id_below_iff_l kp hR hSQ).mpr ⟨bQ, bS⟩
+      obtain_dep ⟨a, ab, ae⟩ := hDenseGood n hn E hE B bS'
+      exact ⟨a, ae, ((id_below_iff_l kp hR bQ).mp ab).2⟩)
+  have hGoodW n Wn A (hn : M.mem n ω) (hnWn : Rd_entry_d n Wn F) (ha : M.mem A Wn) :
+      Id_good_d Q R_Q b τ_a ω F_DX R_X S n A := by
+    obtain_dep ⟨E, _, ne⟩ := hE_seq.2.2 n hn
+    exact ((readEseq n E).mp ne |>.2 A).mp (refines n Wn E hn hnWn ne A ha)
   obtain_dep ⟨B_seq, hB_seq⟩ := hPrec S F hSeqF
   obtain ⟨x₀, hx₀B⟩ := hB_seq.2.2.2.2.2
-  let ρD₀ : Env M 7 := ((((((⟨Fin.elim0, fun _ => Q⟩ : Env M 0).push Q).push R_Q).push b).push
-    τ_a).push B_seq).push F_DX |>.push x₀
-  let φD₀ : BinarySchema 7 := {
-    code := closedₛ branch_val_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3)
-      (.bound 2) (.bound 1) .newest }
-  have hφD₀ n u : φD₀.denote ρD₀ n u ↔
-      ∃ A, Rd_entry_d n A B_seq ∧ ∃ f, M.mem f F_DX ∧
-        Value_d M Q R_Q Q b τ_a A n f ∧ Rd_entry_d x₀ u f := by
-    simp only [schema_eval, φD₀, ρD₀, branch_val_sat_l kp.1,
-      Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
-      Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
-      Term.eval_bound_six_push, Term.eval_bound_seven_push, eval_bound_eight_push]
-    rfl
   have hBGood : ∀ n A, M.mem n ω → Rd_entry_d n A B_seq →
-      Good n A ∧ M.mem A Q ∧ M.MemberSubset A S ∧ M.mem x₀ A := fun n A hn hnA => by
+      Id_good_d Q R_Q b τ_a ω F_DX R_X S n A ∧ M.mem A Q ∧ M.MemberSubset A S ∧ M.mem x₀ A := fun n A hn hnA => by
     obtain_dep ⟨Wn, hnWn⟩ := hSeqF.2.2.1 n hn
     have hAWn : M.mem A Wn := by balance [hB_seq.2.2.2.1]
     have hg := hGoodW n Wn A hn hnWn hAWn
-    refine ⟨hg, hg.1, hg.2.1, hx₀B n A hn hnA⟩
-  obtain_dep ⟨d₀, hd₀, readD₀⟩ := exists_setFunctionFromTo_sep_l kp sep φD₀ ρD₀
-    (X := ω) (Y := X)
-    (fun n hn => by
-      obtain_dep ⟨A, hnA⟩ := hB_seq.2.1 n hn
-      obtain_dep ⟨hgA, _, _, hx₀A⟩ := hBGood n A hn hnA
-      obtain_dep ⟨f₁, hf₁, hv₁, _⟩ := hgA.2.2
-      have hf1fn := hFDX f₁ hf₁
-      have hx₀D : M.mem x₀ D := ((hQ A).mp hgA.1).1 x₀ hx₀A
-      obtain_dep ⟨u, _, hx₀u⟩ := hf1fn.2.1 x₀ hx₀D
-      exact ⟨u, (hφD₀ n u).mpr ⟨A, hnA, f₁, hf₁, hv₁, hx₀u⟩⟩)
-    (fun n hn u₁ u₂ h₁ h₂ => by
-      obtain_dep ⟨A₁, hnA₁, f₁, hf₁, hv₁, hxf₁⟩ := (hφD₀ n u₁).mp h₁
-      obtain_dep ⟨A₂, hnA₂, f₂, hf₂, hv₂, hxf₂⟩ := (hφD₀ n u₂).mp h₂
-      have hA12 : A₁ = A₂ := by balance [hB_seq.2.2.1]
-      subst A₂
-      obtain_dep ⟨_, hAQ, hAS, hx₀A⟩ := hBGood n A₁ hn hnA₁
-      have hAneQ : A₁ ≠ Q := fun he => KP.mem_irrefl_d kp Q (he ▸ hAQ)
-      have hABel : Below_d M Q R_Q Q A₁ S := ⟨hAQ, hAneQ, (hR A₁ S).mpr ⟨hAQ, hSQ, hAS⟩⟩
-      have hf12 : f₁ = f₂ := Classical.byContradiction fun hne =>
-        hNeg A₁ hABel (Or.inl ⟨n, hn, f₁, hf₁, f₂, hf₂, hne, hv₁, hv₂⟩)
-      subst f₂
-      have hf1fn := hFDX f₁ hf₁
-      have hx₀D : M.mem x₀ D := ((hQ A₁).mp hAQ).1 x₀ hx₀A
-      balance [hf1fn.2.2, (hf1fn.bound_l hxf₁).2, (hf1fn.bound_l hxf₂).2])
-    (fun n u hn h => by
-      obtain_dep ⟨A, hnA, f, hf, _, hxf⟩ := (hφD₀ n u).mp h
-      exact ((hFDX f hf).bound_l hxf).2)
+    exact_pack ⟨hg, hg.1, hg.2.1, hx₀B n A hn hnA⟩
+  letₛ (point) d₀ := ⟪n ∈ ω ↦ u ∈ X |
+    ∃ A, Rd_entry_d(n, A, B_seq) ∧ ∃ f ∈ F_DX, Value_d(Q, R_Q, Q, b, τ_a, A, n, f) ∧ Rd_entry_d(x₀, u, f)⟫ using I with hd₀, readD₀
+  case value =>
+    intro n hn
+    obtain_dep ⟨A, hnA⟩ := hB_seq.2.1 n hn
+    obtain_dep ⟨hgA, hAQ, hAS, hx₀A⟩ := hBGood n A hn hnA
+    obtain_dep ⟨f₁, hf₁, hv₁, _⟩ := hgA.2.2
+    have hf1fn := hFDX f₁ hf₁
+    have hx₀D : M.mem x₀ D := ((hQ A).mp hAQ).1 x₀ hx₀A
+    obtain_dep ⟨u, huX, hx₀u⟩ := hf1fn.2.1 x₀ hx₀D
+    refine_pack ⟨u, huX, ⟨A, hnA, f₁, hf₁, hv₁, hx₀u⟩, ?_⟩
+    rintro u₂ ⟨A₂, hnA₂, f₂, hf₂, hv₂, hxf₂⟩
+    have hA12 : A = A₂ := by balance [hB_seq.2.2.1]
+    subst A₂
+    have hABel : Below_d M Q R_Q Q A S := ⟨hAQ, fun he => KP.mem_irrefl_d kp Q (he ▸ hAQ), (hR A S).mpr ⟨hAQ, hSQ, hAS⟩⟩
+    have hf12 : f₁ = f₂ := val_eq hABel hn hf₁ hf₂ hv₁ hv₂
+    subst f₂
+    balance [hf1fn.2.2, (hf1fn.bound_l hx₀u).2, (hf1fn.bound_l hxf₂).2]
   have hd0fn : Fn0_d ω X d₀ := fn0_of_function_l kp hd₀
   have hdescD₀ : Wf_desc_d R_X d₀ := fun n m un um hmn hnun hmum => by
     obtain ⟨hnω, _⟩ := hd0fn.bound_l hnun
     obtain ⟨hmω, _⟩ := hd0fn.bound_l hmum
-    obtain_dep ⟨An, hnAn, fn, hfn, hvn, hxfn⟩ := (hφD₀ n un).mp ((readD₀ n un).mp hnun).2
-    obtain_dep ⟨Am, hmAm, fm, hfm, hvm, hxfm⟩ := (hφD₀ m um).mp ((readD₀ m um).mp hmum).2
+    obtain_dep ⟨An, hnAn, fn, hfn, hvn, hxfn⟩ := ((readD₀ n un).mp hnun).2
+    obtain_dep ⟨Am, hmAm, fm, hfm, hvm, hxfm⟩ := ((readD₀ m um).mp hmum).2
     obtain_dep ⟨hgAn, hAnQ, _, _⟩ := hBGood n An hnω hnAn
     obtain_dep ⟨hgAm, hAmQ, hAmS, hx₀Am⟩ := hBGood m Am hmω hmAm
     have hAmSubAn : M.MemberSubset Am An := by balance [hB_seq.2.2.2.2.1]
     have hAmneQ : Am ≠ Q := fun he => KP.mem_irrefl_d kp Q (he ▸ hAmQ)
-    have hAmBelAn : Below_d M Q R_Q Q Am An := ⟨hAmQ, hAmneQ, (hR Am An).mpr ⟨hAmQ, hAnQ, hAmSubAn⟩⟩
     have hAmBelS : Below_d M Q R_Q Q Am S := ⟨hAmQ, hAmneQ, (hR Am S).mpr ⟨hAmQ, hSQ, hAmS⟩⟩
     obtain_dep ⟨f₁, hf₁, hv₁, hstep⟩ := hgAn.2.2
-    have hfn1 : fn = f₁ := Classical.byContradiction fun hne => by
-      have hAnBelS : Below_d M Q R_Q Q An S :=
-        ⟨hAnQ, fun he => KP.mem_irrefl_d kp Q (he ▸ hAnQ), (hR An S).mpr ⟨hAnQ, hSQ, hgAn.2.1⟩⟩
-      exact hNeg An hAnBelS (Or.inl ⟨n, hnω, fn, hfn, f₁, hf₁, hne, hvn, hv₁⟩)
+    have hAnBelS : Below_d M Q R_Q Q An S :=
+      ⟨hAnQ, fun he => KP.mem_irrefl_d kp Q (he ▸ hAnQ), (hR An S).mpr ⟨hAnQ, hSQ, hgAn.2.1⟩⟩
+    have hfn1 : fn = f₁ := val_eq hAnBelS hnω hfn hf₁ hvn hv₁
     subst f₁
     obtain_dep ⟨f₂, hf₂, hv₂, hstep2⟩ := hstep m hmω hmn
+    have hAmBelAn : Below_d M Q R_Q Q Am An := ⟨hAmQ, hAmneQ, (hR Am An).mpr ⟨hAmQ, hAnQ, hAmSubAn⟩⟩
     have hv₂' : Value_d M Q R_Q Q b τ_a Am m f₂ := by balance [value_lower_l]
-    have hfm2 : fm = f₂ := Classical.byContradiction fun hne =>
-      hNeg Am hAmBelS (Or.inl ⟨m, hmω, fm, hfm, f₂, hf₂, hne, hvm, hv₂'⟩)
+    have hfm2 : fm = f₂ := val_eq hAmBelS hmω hfm hf₂ hvm hv₂'
     subst f₂
     obtain_dep ⟨u, v, hxu, hxv, hvu⟩ := hstep2 x₀ (hAmSubAn x₀ hx₀Am)
     have hx₀D : M.mem x₀ D := ((hQ Am).mp hAmQ).1 x₀ hx₀Am
@@ -600,102 +465,93 @@ theoremₛ id_precipitous_ultrapower_wf_l {M} (hZFC)
   have hEZF := preserves_zf_l O hZF hU
   have hEKP := ZF.modelsKP hEZF
   let I_E := kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
-  obtainₛ P_rel, _rel, hPRel := ⟪f, g ∈ (e F_DX) | Rp_rel_d(⌜e X⌝ₛ, H, ⌜e R_X⌝ₛ, f, g)⟫ using I_E
+  letₛ P_rel := ⟪f, g ∈ (e F_DX) | Rp_rel_d(⌜e X⌝ₛ, H, ⌜e R_X⌝ₛ, f, g)⟫ using I_E with hP_rel, hPRel
   have hPwf := id_precipitous_rel_wf_l hZFC hω hId hPrec O hQ hR hU hb e hi he hv hw hFDX hH hPRel
   have hpf : Fn0_d (e F_DX) C p := fn0_of_function_l hEKP hMdl.map.projection
   have hpr : ∀ B, E.mem B C → ∃ x, Rd_entry_d x B p := fun B hBC => by
-    obtain_dep ⟨x, hxp⟩ := (hMdl.map.range B).mp hBC
-    exact ⟨x, hxp⟩
+    balance via [hMdl.map.range]
   refine (wf_quotient_l hEZF hpf hpr fun x y B D hxp hyp => ?_).mpr hPwf
   have hxf : E.mem x (e F_DX) := ((hMdl.map.classes x B).mp hxp).1
   have hyf : E.mem y (e F_DX) := ((hMdl.map.classes y D).mp hyp).1
   exact (hMdl.relation x y B D hxp hyp).trans
     ⟨fun h => (hPRel x y).mpr ⟨hxf, hyf, h⟩, fun h => ((hPRel x y).mp h).2.2⟩
 
+private set_predicate Pos_order_rel_priv_d / pos_order_rel_priv_m (Q R_Q) in M :=
+  ⟪∀ p q, entry_sat_l(p, q, R_Q) ↔ p ∈ Q ∧ q ∈ Q ∧ p ⊆ q⟫
+
 /-- 在满足商序性质的条件中，`pos_order_rel_m` 编码 `hR`。 -/
-set_predicate pos_order_rel_native_d / pos_order_rel_m (Q R_Q) in M satisfies pos_order_rel_native_sat_l :=
-  ⟪∀ x2 x3, entry_sat_l(x2, x3, R_Q) ↔ x2 ∈ Q ∧ x3 ∈ Q ∧ x2 ⊆ x3⟫
+noncomputable def pos_order_rel_m {d : Nat} (Q R_Q : Term d) : Formula 1 d :=
+  pos_order_rel_priv_m Q R_Q
+
+theorem pos_order_rel_m_freeClosed {d : Nat} (Q R_Q : Term d)
+    (hQ : Q.freeSupport = []) (hR : R_Q.freeSupport = []) :
+    Definitional.Formula.FreeClosed (pos_order_rel_m Q R_Q) :=
+  pos_order_rel_priv_m_freeClosed Q R_Q hQ hR
 
 theoremₛ pos_order_rel_sat_l {M} (hE) {d} (ρ)
     (Q R_Q : Term d) :
     Formula.satisfies ρ (pos_order_rel_m Q R_Q) ↔
       ∀ p q, Entry_d M p q (R_Q.eval ρ) ↔
-        M.mem p (Q.eval ρ) ∧ M.mem q (Q.eval ρ) ∧ M.MemberSubset p q := by
-  simp only [pos_order_rel_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    entry_sat_l M hE, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_subset_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
+        M.mem p (Q.eval ρ) ∧ M.mem q (Q.eval ρ) ∧ M.MemberSubset p q :=
+  pos_order_rel_priv_sat_l hE ρ Q R_Q
+
+private set_predicate Ord_mem_rel_priv_d / ord_mem_rel_priv_m (θ R_θ) in M :=
+  ⟪∀ u v, rd_entry0_sat_l(u, v, R_θ) ↔ u ∈ θ ∧ v ∈ θ ∧ u ∈ v⟫
 
 /-- 序数隶属关系表 `R_θ` 的一阶编码。 -/
-set_predicate ord_mem_rel_native_d / ord_mem_rel_m (θ R_θ) in M satisfies ord_mem_rel_native_sat_l :=
-  ⟪∀ x2 x3, rd_entry0_sat_l(x2, x3, R_θ) ↔ x2 ∈ θ ∧ x3 ∈ θ ∧ x2 ∈ x3⟫
+noncomputable def ord_mem_rel_m {d : Nat} (θ R_θ : Term d) : Formula 1 d :=
+  ord_mem_rel_priv_m θ R_θ
+
+theorem ord_mem_rel_m_freeClosed {d : Nat} (θ R_θ : Term d)
+    (hθ : θ.freeSupport = []) (hR : R_θ.freeSupport = []) :
+    Definitional.Formula.FreeClosed (ord_mem_rel_m θ R_θ) :=
+  ord_mem_rel_priv_m_freeClosed θ R_θ hθ hR
 
 theoremₛ ord_mem_rel_sat_l {M} (hE) {d} (ρ)
     (θ R_θ : Term d) :
     Formula.satisfies ρ (ord_mem_rel_m θ R_θ) ↔
       ∀ u v, Rd_entry_d u v (R_θ.eval ρ) ↔
-        M.mem u (θ.eval ρ) ∧ M.mem v (θ.eval ρ) ∧ M.mem u v := by
-  simp only [ord_mem_rel_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    rd_entry0_sat_l hE, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+        M.mem u (θ.eval ρ) ∧ M.mem v (θ.eval ρ) ∧ M.mem u v :=
+  ord_mem_rel_priv_sat_l hE ρ θ R_θ
+
+private set_predicate Fn_space_priv_d / fn_space_priv_m (D X F_DX) in M :=
+  ⟪∀ f, f ∈ F_DX ↔ fn0_sat_l(D, X, f)⟫
 
 /-- 函数空间 `F_DX` 的一阶编码。 -/
-set_predicate fn_space_native_d / fn_space_m (D X F_DX) in M satisfies fn_space_native_sat_l :=
-  ⟪∀ x3, x3 ∈ F_DX ↔ fn0_sat_l(D, X, x3)⟫
+noncomputable def fn_space_m {d : Nat} (D X F_DX : Term d) : Formula 1 d :=
+  fn_space_priv_m D X F_DX
+
+theorem fn_space_m_freeClosed {d : Nat} (D X F_DX : Term d)
+    (hD : D.freeSupport = []) (hX : X.freeSupport = []) (hF : F_DX.freeSupport = []) :
+    Definitional.Formula.FreeClosed (fn_space_m D X F_DX) :=
+  fn_space_priv_m_freeClosed D X F_DX hD hX hF
 
 theoremₛ fn_space_sat_l {M} (hE) {d} (ρ)
     (D X F_DX : Term d) :
     Formula.satisfies ρ (fn_space_m D X F_DX) ↔
-      ∀ f, M.mem f (F_DX.eval ρ) ↔ Fn0_d (D.eval ρ) (X.eval ρ) f := by
-  simp only [fn_space_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, fn0_sat_l hE, Definitional.Term.eval_weaken,
-    Definitional.Term.eval_newest]
+      ∀ f, M.mem f (F_DX.eval ρ) ↔ Fn0_d (D.eval ρ) (X.eval ρ) f :=
+  fn_space_priv_sat_l hE ρ D X F_DX
+
+private set_predicate Dom_g_priv_d / dom_g_priv_m (ω F Dom_G) in M :=
+  ⟪∀ p, p ∈ Dom_G ↔ ∃ n ∈ ω, ∃ Wn, rd_entry0_sat_l(n, Wn, F) ∧ ∃ A ∈ Wn, KPair_d(p, n, A)⟫
 
 /-- 无分支分割秩定义域 `Dom_G` 的一阶编码。 -/
-set_predicate dom_g_native_d / dom_g_m (ω F Dom_G) in M satisfies dom_g_native_sat_l :=
-  ⟪∀ x3, x3 ∈ Dom_G ↔ ∃ x4 ∈ ω,  ∃ x5, rd_entry0_sat_l(x4, x5, F) ∧ ∃ x6 ∈ x5, KPair_d(x3, x4, x6)⟫
+noncomputable def dom_g_m {d : Nat} (ω F Dom_G : Term d) : Formula 1 d :=
+  dom_g_priv_m ω F Dom_G
+
+theorem dom_g_m_freeClosed {d : Nat} (ω F Dom_G : Term d)
+    (hω : ω.freeSupport = []) (hF : F.freeSupport = []) (hDom : Dom_G.freeSupport = []) :
+    Definitional.Formula.FreeClosed (dom_g_m ω F Dom_G) :=
+  dom_g_priv_m_freeClosed ω F Dom_G hω hF hDom
 
 theoremₛ dom_g_sat_l {M} (hE) {d} (ρ)
     (ω F Dom_G : Term d) :
     Formula.satisfies ρ (dom_g_m ω F Dom_G) ↔
       ∀ p, M.mem p (Dom_G.eval ρ) ↔ ∃ n A Wn,
-        M.mem n (ω.eval ρ) ∧ Rd_entry_d n Wn (F.eval ρ) ∧ M.mem A Wn ∧ KPair_d M p n A := by
-  simp only [dom_g_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, rd_entry0_sat_l hE, kpair_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  exact forall_congr' fun p => iff_congr Iff.rfl ⟨fun ⟨n, hn, Wn, hW, A, hAW, hkp⟩ =>
-    ⟨n, A, Wn, hn, hW, hAW, hkp⟩, fun ⟨n, A, Wn, hn, hW, hAW, hkp⟩ =>
-    ⟨n, hn, Wn, hW, A, hAW, hkp⟩⟩
-
-private set_predicate fn_lt_on_native_d / fn_lt_on_m (B g₁ g₂) in M satisfies fn_lt_on_native_sat_l :=
-  ⟪∀ x3 ∈ B,  ∀ x4 x5, rd_entry0_sat_l(x3, x4, g₁) → rd_entry0_sat_l(x3, x5, g₂) → x5 ∈ x4⟫
-
-private theoremₛ fn_lt_on_sat_l {M} (hE) {d} (ρ)
-    (B g₁ g₂ : Term d) :
-    Formula.satisfies ρ (fn_lt_on_m B g₁ g₂) ↔
-      ∀ x, M.mem x (B.eval ρ) → ∀ y₁ y₂, Rd_entry_d x y₁ (g₁.eval ρ) →
-        Rd_entry_d x y₂ (g₂.eval ρ) → M.mem y₂ y₁ := by
-  simp only [fn_lt_on_m, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, rd_entry0_sat_l hE, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-
-private set_predicate rank_branch_native_d / rank_branch_m (G n m Wn Wm) in M satisfies rank_branch_native_sat_l :=
-  ⟪∀ x5 ∈ Wn,  ∀ x6 ∈ Wm, x6 ⊆ x5 → ∀ x7 x8, KPair_d(x7, n, x5) → KPair_d(x8, m, x6) →
-    ∀ x9 x10, rd_entry0_sat_l(x7, x9, G) → rd_entry0_sat_l(x8, x10, G) → fn_lt_on_sat_l(x6, x9, x10)⟫
-
-private theoremₛ rank_branch_sat_l {M} (hE) {d} (ρ)
-    (G n m Wn Wm : Term d) :
-    Formula.satisfies ρ (rank_branch_m G n m Wn Wm) ↔
-      ∀ A, M.mem A (Wn.eval ρ) → ∀ B, M.mem B (Wm.eval ρ) → M.MemberSubset B A →
-        ∀ p q, KPair_d M p (n.eval ρ) A → KPair_d M q (m.eval ρ) B →
-          ∀ g₁ g₂, Rd_entry_d p g₁ (G.eval ρ) → Rd_entry_d q g₂ (G.eval ρ) →
-            ∀ x, M.mem x B → ∀ y₁ y₂, Rd_entry_d x y₁ g₁ → Rd_entry_d x y₂ g₂ → M.mem y₂ y₁ := by
-  simp only [rank_branch_m, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_forall_iff, kpair_sat_l M hE,
-    rd_entry0_sat_l hE, fn_lt_on_sat_l hE, Definitional.Term.eval_weaken,
-    Definitional.Term.eval_newest]
-  rfl
+        M.mem n (ω.eval ρ) ∧ Rd_entry_d n Wn (F.eval ρ) ∧ M.mem A Wn ∧ KPair_d M p n A :=
+  (dom_g_priv_sat_l hE ρ ω F Dom_G).trans (forall_congr' fun _ => iff_congr Iff.rfl
+    ⟨fun ⟨n, hn, Wn, hW, A, hAW, hkp⟩ => ⟨n, A, Wn, hn, hW, hAW, hkp⟩,
+     fun ⟨n, A, Wn, hn, hW, hAW, hkp⟩ => ⟨n, hn, Wn, hW, A, hAW, hkp⟩⟩)
 
 /-- 无分支秩函数 `G` 的逐步严格下降性质（对齐 `id_no_branch_rank_l` 结论）。 -/
 noncomputable def Rank_step_d {M : Structure.{u}} (ω F G : M.Domain) : Prop :=
@@ -706,33 +562,12 @@ noncomputable def Rank_step_d {M : Structure.{u}} (ω F G : M.Domain) : Prop :=
     Rd_entry_d p g₁ G → Rd_entry_d q g₂ G →
     ∀ x, M.mem x B → ∀ y₁ y₂, Rd_entry_d x y₁ g₁ → Rd_entry_d x y₂ g₂ → M.mem y₂ y₁
 
-set_predicate rank_step_native_d / rank_step_m (ω F G) in M satisfies rank_step_native_sat_l :=
-  ⟪∀ x3 ∈ ω,  ∀ x4, Formula.satisfies_isSuccessor_iff(x4, x3) → ∀ x5 x6, rd_entry0_sat_l(x3, x5, F) ∧
-    rd_entry0_sat_l(x4, x6, F) → rank_branch_sat_l(G, x3, x4, x5, x6)⟫
-
-theoremₛ rank_step_sat_l {M} (hE) {d} (ρ ω F G) :
-    Formula.satisfies ρ (rank_step_m ω F G) ↔ Rank_step_d (ω.eval ρ) (F.eval ρ) (G.eval ρ) := by
-  simp only [rank_step_m, Rank_step_d, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_isSuccessor_iff,
-    Formula.satisfies_conj_iff, rd_entry0_sat_l hE, rank_branch_sat_l hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  exact ⟨fun h n m Wn Wm A B p q g₁ g₂ hn hmn hnW hmW hAW hBW hBA hkp hkq hpg hqg =>
-      h n hn m hmn Wn Wm ⟨hnW, hmW⟩ A hAW B hBW hBA p q hkp hkq g₁ g₂ hpg hqg,
-    fun h n hn m hmn Wn Wm ⟨hnW, hmW⟩ A hAW B hBW hBA p q hkp hkq g₁ g₂ hpg hqg =>
-      h n m Wn Wm A B p q g₁ g₂ hn hmn hnW hmW hAW hBW hBA hkp hkq hpg hqg⟩
-
-private set_predicate ye_mem_native_d / ye_mem_m (ω F H_G G g) in M satisfies ye_mem_native_sat_l :=
-  ⟪∃ x5 ∈ ω,  ∃ x6,  ∃ x7 ∈ x6,  ∃ x8, rd_entry0_sat_l(x5, x6, F) ∧ x7 ∈ H_G ∧ KPair_d(x8, x5, x7) ∧ rd_entry0_sat_l(x8, g, G)⟫
-
-private theoremₛ ye_mem_sat_l {M} (hE) {d} (ρ)
-    (ω F H_G G g : Term d) :
-    Formula.satisfies ρ (ye_mem_m ω F H_G G g) ↔
-      ∃ n, M.mem n (ω.eval ρ) ∧ ∃ W A, M.mem A W ∧ ∃ p,
-        Rd_entry_d n W (F.eval ρ) ∧ M.mem A (H_G.eval ρ) ∧
-        KPair_d M p n A ∧ Rd_entry_d p (g.eval ρ) (G.eval ρ) := by
-  simp only [ye_mem_m, Formula.satisfies_existsMem_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, rd_entry0_sat_l hE, Formula.satisfies_mem_iff,
-    kpair_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+set_predicate existing Rank_step_d / rank_step_m (ω F G) in M satisfies rank_step_sat_l :=
+  ⟪∀ n m Wn Wm A B p q g₁ g₂, n ∈ ω → Formula.satisfies_isSuccessor_iff(m, n) →
+    rd_entry0_sat_l(n, Wn, F) → rd_entry0_sat_l(m, Wm, F) →
+    A ∈ Wn → B ∈ Wm → B ⊆ A → KPair_d(p, n, A) → KPair_d(q, m, B) →
+    rd_entry0_sat_l(p, g₁, G) → rd_entry0_sat_l(q, g₂, G) →
+    ∀ x ∈ B, ∀ y₁ y₂, rd_entry0_sat_l(x, y₁, g₁) → rd_entry0_sat_l(x, y₂, g₂) → y₂ ∈ y₁⟫
 
 /-- 在初等子模型 `A` 中反射原强迫关系 `Forces_d`。 -/
 theoremₛ forces_submodel_iff_l {M : Structure.{u}} (hZF)
@@ -764,6 +599,38 @@ theoremₛ part_step_subset_l {M}
     ((hQ r).mp hrQ) hAWn hA'Wn ((hR r A).mp hrA).2.2 (fun x hx => hBA' x (hrBsub x hx))
   exact hAA' ▸ hBA'
 
+private theorem ult_env_names_l {M : Structure.{u}} (hZF : M.Models ZF) {Q D F R c_F c_R τ_G : M.Domain}
+    (hDQ : M.mem D Q) (hcF : Check_d M D F c_F) (hcR : Check_d M D R c_R)
+    (hτG : Gname_d (M := M) Q D τ_G) :
+    ∀ t : Term 3, Name_d M Q (t.eval ((((⟨Fin.elim0, fun _ => c_F⟩ : Env M 0).push c_F).push τ_G).push c_R)) := by
+  intro t
+  cases t with
+  | free _ => balance [check_name_l, check_range_l]
+  | bound i =>
+    match i with
+    | ⟨0, _⟩ => balance [check_name_l, check_range_l]
+    | ⟨1, _⟩ => exact hτG.1
+    | ⟨2, _⟩ => balance [check_name_l, check_range_l]
+
+private theorem forces_ult_submodel_l {M : Structure.{u}} (hZF : M.Models ZF)
+    (A : Logic.FirstOrder.Substructure_m (model_l M)) (hA : A.Elementary_m)
+    (hEN : Extensional (reduct A.structure_m))
+    {Q R_Q c_F c_R τ_G r : (reduct A.structure_m).Domain} {φ : Formula 1 3}
+    (hFor : Forces_d M Q.val R_Q.val Q.val φ
+      ((((⟨Fin.elim0, fun _ => c_F.val⟩ : Env M 0).push c_F.val).push τ_G.val).push c_R.val) r.val)
+    (hφ : φ.FreeClosed) :
+    Forces_d (reduct A.structure_m) Q R_Q Q φ
+      ((((⟨Fin.elim0, fun _ => c_F⟩ : Env _ 0).push c_F).push τ_G).push c_R) r := by
+  refine (forces_submodel_iff_l hZF A hA hEN _ hφ).mpr ?_
+  refine (forces_env_l hZF.1 φ hφ _ _ ?_ _).mpr hFor
+  intro i
+  match i with
+  | ⟨0, _⟩ | ⟨1, _⟩ | ⟨2, _⟩ => rfl
+
+section
+local_alias "K" => ZF.modelsKP hZF
+local_alias "I" => kp_pair_l K
+
 /-- 任意真理想 J 满足 Precipitous 当且仅当对地模型每个序数 θ，D 强迫超幂隶属关系内部良基。 -/
 theoremₛ id_precipitous_iff_ultrapower_wf_l {M} (hZFC)
     {ω D J Q R_Q} (hω hId O hQ hR) :
@@ -775,10 +642,8 @@ theoremₛ id_precipitous_iff_ultrapower_wf_l {M} (hZFC)
         Forces_d M Q R_Q Q (ult_wf_m (.bound 2) (.bound 1) (.bound 0))
           (((⟨Fin.elim0, fun _ => c_F⟩ : Env M 0).push c_F).push τ_G |>.push c_R) D := by
   have hZF := ZFC.models_zf_l hZFC
-  have hKP := ZF.modelsKP hZF
-  let I := kp_pair_l hKP
   have hDQ : M.mem D Q := (hQ D).mpr ⟨fun _ h => h, hId.2⟩
-  have hDneQ : D ≠ Q := fun he => KP.mem_irrefl_d hKP Q (he ▸ hDQ)
+  have hDneQ : D ≠ Q := fun he => KP.mem_irrefl_d K Q (he ▸ hDQ)
   let φUlt : Formula 1 3 := ult_wf_m (.bound 2) (.bound 1) (.bound 0)
   have hφUltClosed : φUlt.FreeClosed := ult_wf_m_freeClosed _ _ _ rfl rfl rfl
   constructor
@@ -787,14 +652,7 @@ theoremₛ id_precipitous_iff_ultrapower_wf_l {M} (hZFC)
     apply Classical.byContradiction
     intro hnFor
     let ρUlt : Env M 3 := (((⟨Fin.elim0, fun _ => c_F⟩ : Env M 0).push c_F).push τ_G).push c_R
-    have hρUlt : ∀ t : Term 3, Name_d M Q (t.eval ρUlt) := fun t => by
-      cases t with
-      | free _ => balance [check_name_l, check_range_l]
-      | bound i =>
-        match i with
-        | ⟨0, _⟩ => balance [check_name_l, check_range_l]
-        | ⟨1, _⟩ => exact hτG.1
-        | ⟨2, _⟩ => balance [check_name_l, check_range_l]
+    have hρUlt := ult_env_names_l hZF hDQ hcF hcR hτG
     obtain_dep ⟨r, hrBel, hNegFor⟩ :=
       regular_neg_witness_l (forces_regular_l O hZF φUlt ρUlt hρUlt) hDQ hDneQ hnFor
     have hrNeg : Forces_d M Q R_Q Q (.neg φUlt) ρUlt r := by balance [Iff.mpr, forces_neg_l, hZF.1]
@@ -805,97 +663,35 @@ theoremₛ id_precipitous_iff_ultrapower_wf_l {M} (hZFC)
     let N := FirstOrderSemantics.reduct A.structure_m
     have hNZFC : N.Models ZFC := (FirstOrderSemantics.submodel_models_l A hA hZF.1 ZFC).mpr hZFC
     have hNZF : N.Models ZF := ZFC.models_zf_l hNZFC
-    have hNKP := ZF.modelsKP hNZF
     have tr {d} (φ : Formula 1 d) (hφ : φ.FreeClosed) (δ : Env N d) :=
       FirstOrderSemantics.submodel_formula_l A hA hZF.1 hEN φ hφ δ
     let g (i : Fin 12) : N.Domain := ⟨σ.bound i, ha i⟩
     let ω' := g 11; let D' := g 10; let J' := g 9; let Q' := g 8; let R_Q' := g 7
     let θ' := g 6; let R_θ' := g 5; let F_Dθ' := g 4
     let c_F' := g 3; let c_R' := g 2; let τ_G' := g 1; let r' := g 0
-    have hω' : N.IsOmega ω' := by
-      let δ : Env N 1 := (⟨Fin.elim0, fun _ => ω'⟩ : Env N 0).push ω'
-      exact (Formula.satisfies_isOmega_iff δ .newest).mp
-        ((tr _ (Formula.isOmega_freeClosed _ rfl) δ).mpr
-          ((Formula.satisfies_isOmega_iff (submodel_env_l A δ) .newest).mpr hω))
-    have hId' : Id_ideal_d D' J' := by
-      let δ : Env N 2 := ((⟨Fin.elim0, fun _ => D'⟩ : Env N 0).push D').push J'
-      exact (id_ideal_sat_l δ (.bound 1) .newest).mp
-        ((tr _ (id_ideal_m_freeClosed _ _ rfl rfl) δ).mpr
-          ((id_ideal_sat_l (submodel_env_l A δ) (.bound 1) .newest).mpr hId))
-    have hPrec' : Id_precipitous_d ω' D' J' := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => ω'⟩ : Env N 0).push ω').push D').push J'
-      exact (id_precipitous_sat_l hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (id_precipitous_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((id_precipitous_sat_l hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hPrec))
-    have hO' : Cond_order_d N Q' R_Q' Q' := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => Q'⟩ : Env N 0).push Q').push R_Q').push Q'
-      exact (cond_order_sat_l hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (cond_order_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((cond_order_sat_l hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr O))
-    have hQ' : Id_pos_carrier_d D' J' Q' := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => D'⟩ : Env N 0).push D').push J').push Q'
-      exact (id_pos_carrier_sat_l δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (id_pos_carrier_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((id_pos_carrier_sat_l (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hQ))
+    have hω' : N.IsOmega ω' := by transferₛ from hω via tr reading Formula.satisfies_isOmega_iff
+    have hId' : Id_ideal_d D' J' := by transferₛ from hId via tr
+    have hPrec' : Id_precipitous_d ω' D' J' := by transferₛ from hPrec via tr using [hEN, hZF.1]
+    have hO' : Cond_order_d N Q' R_Q' Q' := by transferₛ from O via tr using [hEN, hZF.1]
+    have hQ' : Id_pos_carrier_d D' J' Q' := by transferₛ from hQ via tr
     have hR' : ∀ p q, Entry_d N p q R_Q' ↔ N.mem p Q' ∧ N.mem q Q' ∧ N.MemberSubset p q := by
-      let δ : Env N 2 := ((⟨Fin.elim0, fun _ => Q'⟩ : Env N 0).push Q').push R_Q'
-      exact (pos_order_rel_sat_l hEN δ (.bound 1) .newest).mp
-        ((tr _ (pos_order_rel_m_freeClosed _ _ rfl rfl) δ).mpr
-          ((pos_order_rel_sat_l hZF.1 (submodel_env_l A δ) (.bound 1) .newest).mpr hR))
-    have hw' : Wf_rel_d θ' R_θ' := by
-      have hw : Wf_rel_d θ R_θ := fun Y hY hne => by
-        obtain_dep ⟨m, hmY, hmin⟩ := KP.mem_minimal_exists_d hKP hne
-        exact ⟨m, hmY, fun y hy hrel => hmin y hy ((hRθ y m).mp hrel).2.2⟩
-      let δ : Env N 2 := ((⟨Fin.elim0, fun _ => θ'⟩ : Env N 0).push θ').push R_θ'
-      exact (wf_rel_sat_l hEN δ (.bound 1) .newest).mp
-        ((tr _ (wf_rel_m_freeClosed _ _ rfl rfl) δ).mpr
-          ((wf_rel_sat_l hZF.1 (submodel_env_l A δ) (.bound 1) .newest).mpr hw))
+      transferₛ from hR via tr using [hEN, hZF.1] reading pos_order_rel_sat_l
+    have hw : Wf_rel_d θ R_θ := fun Y hY hne => by
+      obtain_dep ⟨m, hmY, hmin⟩ := KP.mem_minimal_exists_d K hne
+      exact ⟨m, hmY, fun y hy hrel => hmin y hy ((hRθ y m).mp hrel).2.2⟩
+    have hw' : Wf_rel_d θ' R_θ' := by transferₛ from hw via tr using [hEN, hZF.1]
     have hFDθ' : ∀ f, N.mem f F_Dθ' ↔ Fn0_d D' θ' f := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => D'⟩ : Env N 0).push D').push θ').push F_Dθ'
-      exact (fn_space_sat_l hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (fn_space_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((fn_space_sat_l hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hFDθ))
-    have hcF' : Check_d N D' F_Dθ' c_F' := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => D'⟩ : Env N 0).push D').push F_Dθ').push c_F'
-      exact (check_sat_l N hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (check_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((check_sat_l M hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hcF))
-    have hcR' : Check_d N D' R_θ' c_R' := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => D'⟩ : Env N 0).push D').push R_θ').push c_R'
-      exact (check_sat_l N hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (check_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((check_sat_l M hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hcR))
-    have hτG' : Gname_d (M := N) Q' D' τ_G' := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => Q'⟩ : Env N 0).push Q').push D').push τ_G'
-      exact (gname_sat_l hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (gname_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((gname_sat_l hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hτG))
-    have hrBel' : Below_d N Q' R_Q' Q' r' D' := by
-      let δ : Env N 5 := ((((⟨Fin.elim0, fun _ => Q'⟩ : Env N 0).push Q').push R_Q').push Q').push r' |>.push D'
-      exact (below_sat_l N hEN δ (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) δ).mpr
-          ((below_sat_l M hZF.1 (submodel_env_l A δ) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).mpr hrBel))
-    let ρUlt' : Env N 3 := (((⟨Fin.elim0, fun _ => c_F'⟩ : Env N 0).push c_F').push τ_G').push c_R'
-    have hρUlt' : ∀ t : Term 3, Name_d N Q' (t.eval ρUlt') := fun t => by
-      have hD'Q' : N.mem D' Q' := (hQ' D').mpr ⟨fun _ h => h, hId'.2⟩
-      cases t with
-      | free _ => balance [check_name_l, check_range_l]
-      | bound i =>
-        match i with
-        | ⟨0, _⟩ => balance [check_name_l, check_range_l]
-        | ⟨1, _⟩ => exact hτG'.1
-        | ⟨2, _⟩ => balance [check_name_l, check_range_l]
-    have hrNeg' : Forces_d N Q' R_Q' Q' (.neg φUlt) ρUlt' r' := by
-      refine (forces_submodel_iff_l hZF A hA hEN ρUlt'
-        (show Definitional.Formula.FreeClosed (.neg φUlt) from hφUltClosed)).mpr ?_
-      refine (forces_env_l hZF.1 (.neg φUlt)
-        (show Definitional.Formula.FreeClosed (.neg φUlt) from hφUltClosed)
-        (submodel_env_l A ρUlt') ρUlt ?_ r).mpr hrNeg
-      intro i
-      match i with
-      | ⟨0, _⟩ | ⟨1, _⟩ | ⟨2, _⟩ => rfl
-    obtain_dep ⟨U, hU, hr'U⟩ := internal_generic_l hO' enumN henumN hrBel'.1 hrBel'.2.1
+      transferₛ from hFDθ via tr using [hEN, hZF.1] reading fn_space_sat_l
+    have hcF' : Check_d N D' F_Dθ' c_F' := by transferₛ from hcF via tr using [hEN, hZF.1]
+    have hcR' : Check_d N D' R_θ' c_R' := by transferₛ from hcR via tr using [hEN, hZF.1]
+    have hτG' : Gname_d (M := N) Q' D' τ_G' := by transferₛ from hτG via tr using [hEN, hZF.1]
+    have hrBel' : Below_d N Q' R_Q' Q' r' D' := by transferₛ from hrBel via tr using [hEN, hZF.1]
     have hD'Q' : N.mem D' Q' := (hQ' D').mpr ⟨fun _ h => h, hId'.2⟩
+    let ρUlt' : Env N 3 := (((⟨Fin.elim0, fun _ => c_F'⟩ : Env N 0).push c_F').push τ_G').push c_R'
+    have hρUlt' := ult_env_names_l hNZF hD'Q' hcF' hcR' hτG'
+    have hrNeg' : Forces_d N Q' R_Q' Q' (.neg φUlt) ρUlt' r' :=
+      forces_ult_submodel_l hZF A hA hEN hrNeg (show Definitional.Formula.FreeClosed (.neg φUlt) from hφUltClosed)
+    obtain_dep ⟨U, hU, hr'U⟩ := internal_generic_l hO' enumN henumN hrBel'.1 hrBel'.2.1
     have hUD' : U D' := hU.upward r' D' hr'U hD'Q' ((hR' r' D').mpr ⟨hrBel'.1, hD'Q',
       ((hR' r' D').mp hrBel'.2.2).2.2⟩)
     let E := extension_l N hNZF Q' R_Q' Q' U
@@ -913,7 +709,7 @@ theoremₛ id_precipitous_iff_ultrapower_wf_l {M} (hZFC)
       qval_unique_l ⟨hρUlt' (.bound 0), rfl⟩ (hv R_θ' c_R' hcR')
     have hH : ∀ y, E.mem y H ↔ ∃ q, U q ∧ e q = y :=
       gname_value_l hNZF hO' hU hτG' ⟨hτG'.1, rfl⟩ e hv
-    obtainₛ P_rel, _rel, hPRel := ⟪f, g ∈ (e F_Dθ') | Rp_rel_d(⌜e θ'⌝ₛ, H, ⌜e R_θ'⌝ₛ, f, g)⟫ using I_E
+    letₛ P_rel := ⟪f, g ∈ (e F_Dθ') | Rp_rel_d(⌜e θ'⌝ₛ, H, ⌜e R_θ'⌝ₛ, f, g)⟫ using I_E with hP_rel, hPRel
     have hPwf := id_precipitous_rel_wf_l hNZFC hω' hId' hPrec' hO' hQ' hR' hU hUD' e hi he hv hw' hFDθ' hH hPRel
     apply hnSat
     rw [ult_wf_sat_l hEZF.1]
@@ -944,12 +740,11 @@ theoremₛ id_precipitous_iff_ultrapower_wf_l {M} (hZFC)
         Classical.byContradiction fun hB => h ⟨S, F, hSeq, hB⟩
     obtain_dep ⟨θ, F_Dθ, Dom_G, G, hθ, hFDθ, hGfn, hDomG, hGstep⟩ :=
       id_no_branch_rank_l (ZFC.models_zfdc_l hZFC) hω hSeq hNo
-    obtainₛ R_θ, _rel, hRθ := ⟪u, v ∈ θ | u ∈ v⟫ using I
+    letₛ R_θ := ⟪u, v ∈ θ | u ∈ v⟫ using I with hR_θ, hRθ
     obtain_dep ⟨c_F, hcF, _, _⟩ := zf_check_l M hZF hDQ F_Dθ
     obtain_dep ⟨c_R, hcR, _, _⟩ := zf_check_l M hZF hDQ R_θ
     obtain ⟨τ_G, hτG⟩ := gname_exists_l hZF hDQ
     have hForD := hall θ R_θ F_Dθ c_F c_R τ_G hθ hRθ hFDθ hcF hcR hτG
-    let ρUlt : Env M 3 := (((⟨Fin.elim0, fun _ => c_F⟩ : Env M 0).push c_F).push τ_G).push c_R
     let σ : Env M 15 := (⟨Fin.elim0, fun _ => ω⟩ : Env M 0).push ω |>.push D |>.push J |>.push
       Q |>.push R_Q |>.push S |>.push F |>.push θ |>.push R_θ |>.push F_Dθ |>.push
       Dom_G |>.push G |>.push c_F |>.push c_R |>.push τ_G
@@ -966,93 +761,30 @@ theoremₛ id_precipitous_iff_ultrapower_wf_l {M} (hZFC)
     let ω' := g 14; let D' := g 13; let J' := g 12; let Q' := g 11; let R_Q' := g 10
     let S' := g 9; let F' := g 8; let θ' := g 7; let R_θ' := g 6; let F_Dθ' := g 5
     let Dom_G' := g 4; let G' := g 3; let c_F' := g 2; let c_R' := g 1; let τ_G' := g 0
-    have hω' : N.IsOmega ω' := by
-      let δ : Env N 1 := (⟨Fin.elim0, fun _ => ω'⟩ : Env N 0).push ω'
-      exact (Formula.satisfies_isOmega_iff δ .newest).mp
-        ((tr _ (Formula.isOmega_freeClosed _ rfl) δ).mpr
-          ((Formula.satisfies_isOmega_iff (submodel_env_l A δ) .newest).mpr hω))
-    have hId' : Id_ideal_d D' J' := by
-      let δ : Env N 2 := ((⟨Fin.elim0, fun _ => D'⟩ : Env N 0).push D').push J'
-      exact (id_ideal_sat_l δ (.bound 1) .newest).mp
-        ((tr _ (id_ideal_m_freeClosed _ _ rfl rfl) δ).mpr
-          ((id_ideal_sat_l (submodel_env_l A δ) (.bound 1) .newest).mpr hId))
-    have hO' : Cond_order_d N Q' R_Q' Q' := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => Q'⟩ : Env N 0).push Q').push R_Q').push Q'
-      exact (cond_order_sat_l hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (cond_order_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((cond_order_sat_l hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr O))
-    have hQ' : Id_pos_carrier_d D' J' Q' := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => D'⟩ : Env N 0).push D').push J').push Q'
-      exact (id_pos_carrier_sat_l δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (id_pos_carrier_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((id_pos_carrier_sat_l (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hQ))
+    have hω' : N.IsOmega ω' := by transferₛ from hω via tr reading Formula.satisfies_isOmega_iff
+    have hId' : Id_ideal_d D' J' := by transferₛ from hId via tr
+    have hO' : Cond_order_d N Q' R_Q' Q' := by transferₛ from O via tr using [hEN, hZF.1]
+    have hQ' : Id_pos_carrier_d D' J' Q' := by transferₛ from hQ via tr
     have hR' : ∀ p q, Entry_d N p q R_Q' ↔ N.mem p Q' ∧ N.mem q Q' ∧ N.MemberSubset p q := by
-      let δ : Env N 2 := ((⟨Fin.elim0, fun _ => Q'⟩ : Env N 0).push Q').push R_Q'
-      exact (pos_order_rel_sat_l hEN δ (.bound 1) .newest).mp
-        ((tr _ (pos_order_rel_m_freeClosed _ _ rfl rfl) δ).mpr
-          ((pos_order_rel_sat_l hZF.1 (submodel_env_l A δ) (.bound 1) .newest).mpr hR))
-    have hSeq' : Id_part_seq_d ω' D' J' S' F' := by
-      let δ : Env N 5 := ((((⟨Fin.elim0, fun _ => ω'⟩ : Env N 0).push ω').push D').push J').push S' |>.push F'
-      exact (id_part_seq_sat_l hEN δ (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (id_part_seq_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) δ).mpr
-          ((id_part_seq_sat_l hZF.1 (submodel_env_l A δ) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).mpr hSeq))
+      transferₛ from hR via tr using [hEN, hZF.1] reading pos_order_rel_sat_l
+    have hSeq' : Id_part_seq_d ω' D' J' S' F' := by transferₛ from hSeq via tr using [hEN, hZF.1]
     have hRθ' : ∀ u v, Rd_entry_d u v R_θ' ↔ N.mem u θ' ∧ N.mem v θ' ∧ N.mem u v := by
-      let δ : Env N 2 := ((⟨Fin.elim0, fun _ => θ'⟩ : Env N 0).push θ').push R_θ'
-      exact (ord_mem_rel_sat_l hEN δ (.bound 1) .newest).mp
-        ((tr _ (ord_mem_rel_m_freeClosed _ _ rfl rfl) δ).mpr
-          ((ord_mem_rel_sat_l hZF.1 (submodel_env_l A δ) (.bound 1) .newest).mpr hRθ))
+      transferₛ from hRθ via tr using [hEN, hZF.1] reading ord_mem_rel_sat_l
     have hFDθ' : ∀ f, N.mem f F_Dθ' ↔ Fn0_d D' θ' f := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => D'⟩ : Env N 0).push D').push θ').push F_Dθ'
-      exact (fn_space_sat_l hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (fn_space_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((fn_space_sat_l hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hFDθ))
-    have hGfn' : Fn0_d Dom_G' F_Dθ' G' := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => Dom_G'⟩ : Env N 0).push Dom_G').push F_Dθ').push G'
-      exact (fn0_sat_l hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (fn0_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((fn0_sat_l hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hGfn))
+      transferₛ from hFDθ via tr using [hEN, hZF.1] reading fn_space_sat_l
+    have hGfn' : Fn0_d Dom_G' F_Dθ' G' := by transferₛ from hGfn via tr using [hEN, hZF.1]
     have hDomG' : ∀ p, N.mem p Dom_G' ↔ ∃ n A Wn,
         N.mem n ω' ∧ Rd_entry_d n Wn F' ∧ N.mem A Wn ∧ KPair_d N p n A := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => ω'⟩ : Env N 0).push ω').push F').push Dom_G'
-      exact (dom_g_sat_l hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (dom_g_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((dom_g_sat_l hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hDomG))
-    have hGstep' : Rank_step_d ω' F' G' := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => ω'⟩ : Env N 0).push ω').push F').push G'
-      exact (rank_step_sat_l hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (rank_step_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((rank_step_sat_l hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hGstep))
-    have hcF' : Check_d N D' F_Dθ' c_F' := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => D'⟩ : Env N 0).push D').push F_Dθ').push c_F'
-      exact (check_sat_l N hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (check_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((check_sat_l M hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hcF))
-    have hcR' : Check_d N D' R_θ' c_R' := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => D'⟩ : Env N 0).push D').push R_θ').push c_R'
-      exact (check_sat_l N hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (check_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((check_sat_l M hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hcR))
-    have hτG' : Gname_d (M := N) Q' D' τ_G' := by
-      let δ : Env N 3 := (((⟨Fin.elim0, fun _ => Q'⟩ : Env N 0).push Q').push D').push τ_G'
-      exact (gname_sat_l hEN δ (.bound 2) (.bound 1) .newest).mp
-        ((tr _ (gname_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-          ((gname_sat_l hZF.1 (submodel_env_l A δ) (.bound 2) (.bound 1) .newest).mpr hτG))
-    let ρUlt' : Env N 3 := (((⟨Fin.elim0, fun _ => c_F'⟩ : Env N 0).push c_F').push τ_G').push c_R'
+      transferₛ from hDomG via tr using [hEN, hZF.1] reading dom_g_sat_l
+    have hGstep' : Rank_step_d ω' F' G' := by transferₛ from hGstep via tr using [hEN, hZF.1]
+    have hcF' : Check_d N D' F_Dθ' c_F' := by transferₛ from hcF via tr using [hEN, hZF.1]
+    have hcR' : Check_d N D' R_θ' c_R' := by transferₛ from hcR via tr using [hEN, hZF.1]
+    have hτG' : Gname_d (M := N) Q' D' τ_G' := by transferₛ from hτG via tr using [hEN, hZF.1]
     have hD'Q' : N.mem D' Q' := (hQ' D').mpr ⟨fun _ h => h, hId'.2⟩
-    have hρUlt' : ∀ t : Term 3, Name_d N Q' (t.eval ρUlt') := fun t => by
-      cases t with
-      | free _ => balance [check_name_l, check_range_l]
-      | bound i =>
-        match i with
-        | ⟨0, _⟩ => balance [check_name_l, check_range_l]
-        | ⟨1, _⟩ => exact hτG'.1
-        | ⟨2, _⟩ => balance [check_name_l, check_range_l]
-    have hForD' : Forces_d N Q' R_Q' Q' φUlt ρUlt' D' := by
-      refine (forces_submodel_iff_l hZF A hA hEN ρUlt' hφUltClosed).mpr ?_
-      refine (forces_env_l hZF.1 φUlt hφUltClosed (submodel_env_l A ρUlt') ρUlt ?_ D).mpr hForD
-      intro i
-      match i with
-      | ⟨0, _⟩ | ⟨1, _⟩ | ⟨2, _⟩ => rfl
+    let ρUlt' : Env N 3 := (((⟨Fin.elim0, fun _ => c_F'⟩ : Env N 0).push c_F').push τ_G').push c_R'
+    have hρUlt' := ult_env_names_l hNZF hD'Q' hcF' hcR' hτG'
+    have hForD' : Forces_d N Q' R_Q' Q' φUlt ρUlt' D' :=
+      forces_ult_submodel_l hZF A hA hEN hForD hφUltClosed
     have hS'Q' : N.mem S' Q' := (hQ' S').mpr hSeq'.1
     have hS'neQ' : S' ≠ Q' := fun he => KP.mem_irrefl_d hNKP Q' (he ▸ hS'Q')
     obtain_dep ⟨U, hU, hUS'⟩ := internal_generic_l hO' enumN henumN hS'Q' hS'neQ'
@@ -1075,9 +807,9 @@ theoremₛ id_precipitous_iff_ultrapower_wf_l {M} (hZFC)
       gname_value_l hNZF hO' hU hτG' ⟨hτG'.1, rfl⟩ e hv
     rw [ult_wf_sat_l hEZF.1] at hSatUlt
     simp only [hFeq, hReq] at hSatUlt
-    obtainₛ Y_E, specYE := ⟪g ∈ (e F_Dθ') |
+    letₛ Y_E := ⟪g ∈ (e F_Dθ') |
       ∃ n ∈ ⌜e ω'⌝ₛ, ∃ W A, A ∈ W ∧ ∃ p, Rd_entry_d(n, W, ⌜e F'⌝ₛ) ∧
-        A ∈ H ∧ KPair_d(p, n, A) ∧ Rd_entry_d(p, g, ⌜e G'⌝ₛ)⟫
+        A ∈ H ∧ KPair_d(p, n, A) ∧ Rd_entry_d(p, g, ⌜e G'⌝ₛ)⟫ with specYE
     have hYE_mk : ∀ n Wn A p g₀, N.mem n ω' → Rd_entry_d n Wn F' → N.mem A Wn → U A →
         KPair_d N p n A → Rd_entry_d p g₀ G' → E.mem (e g₀) Y_E := fun n Wn A p g₀ hn hnW hAW hUA hkp hpg => by
       have hg₀F := (hGfn'.bound_l hpg).2
@@ -1136,5 +868,7 @@ theoremₛ id_precipitous_iff_ultrapower_wf_l {M} (hZFC)
       by balance [Iff.mp _ hxy₂, image_entry_iff_l, KP.exists_pair, hEZF.1] ,
       by balance [Iff.mp _ hxy₁, image_entry_iff_l, KP.exists_pair, hEZF.1] ,
       by balance [Iff.mp _ hry₂₁, image_entry_iff_l, KP.exists_pair, hEZF.1]⟩
+
+end
 
 end YesMetaZFC.SetTheory.Ideal

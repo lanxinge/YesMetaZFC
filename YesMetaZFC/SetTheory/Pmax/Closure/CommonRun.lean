@@ -246,8 +246,7 @@ theoremₛ cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P
     have eq := (fn0_function_l K hf).1.2 i t s it is
     exact (kpair_injective_l M sp (eq ▸ tq)).2)
   have state {i p} (ip : Rd_entry_d i p f) : ∃ s, Rd_entry_d i s h ∧ KPair_d M s i p := by
-    obtain_dep ⟨s,_,is,sp⟩ := (atStage i p).mp ((read i p).mp ip).2
-    exact ⟨s,is,sp⟩
+    balance via [(atStage i p).mp ((read i p).mp ip).2]
   refine ⟨f,ff,fun w ew => ?_,fun i j p q succ ip jq => ?_⟩
   · have eq := K.1.eq_of_same_members w z (fun x => iff_of_false (ew x) (empty x))
     exact eq.symm ▸ (read z p₀).mpr ⟨zw,(atStage z p₀).mpr ⟨s₀,(hf.bound_l zero).2,zero,tag₀⟩⟩

@@ -38,8 +38,7 @@ theoremₛ proper_cf_omega_l {ω b α} (hω : M.IsOmega ω) (hPr : Proper_d I ω
     have hl : M.IsLimitOrdinal α := by
       refine ⟨hα, ?_, ?_⟩
       · obtain_dep ⟨y, hy⟩ := hY.1.2.1
-        obtain_dep ⟨x, hx, _⟩ := (he α y).mp hy
-        exact ⟨x, hx⟩
+        balance via [he]
       · intro x hx
         obtain_dep ⟨y, hy, hxy⟩ := hY.1.2.2 (e x) (mem.mpr hx)
         obtain ⟨z, hz, rfl⟩ := (he α y).mp hy
@@ -95,8 +94,7 @@ theoremₛ proper_injection_reflect_l {ω b X t w f p} (hω : M.IsOmega ω) (hPr
   obtain_dep ⟨q, hqp, A, s, _, ha, hs, h⟩ := proper_name_cover_l O hZFC hω hPr hb hp ht hw hf
   have hXA := check_cover_reflect_l O hZF hb ht hs (below_trans_l O hb hqp hp) h
   obtainₛ g, hg := ⟪X ↪ A⟫ using I via hXA
-  obtain_dep ⟨j, hj⟩ := ha
-  balance [ZF.exists_compositionInjection hZF]
+  balance [ZF.exists_compositionInjection hZF] via [ha]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Injection

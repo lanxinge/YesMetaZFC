@@ -83,9 +83,8 @@ local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.m
 theoremₛ name_rank_graph_l (S : M.Domain) : ∃ A F,
     M.IsSetFunctionFromTo I F S A ∧ ∀ s α, Entry_d M s α F ↔ M.mem s S ∧ Rk_d I s α := by
   let I₀ := I
-  obtainₛ A, hA, F, hF, hf := ⟪s ∈ S ↦ α | Rk_d(s, α)⟫ using I₀
-  case total => exact fun s _ => ZF.rk_exists_l I hZF s
-  case unique => exact fun s _ α β hα hβ => rk_unique_l I hZF.1 hα hβ
+  obtainₛ (via [ZF.rk_exists_l I hZF, rk_unique_l I hZF.1]) A, hA, F, hF, hf :=
+    ⟪s ∈ S ↦ α | Rk_d(s, α)⟫ using I₀
   exact ⟨A, F, hF, hf⟩
 
 /-- 条目左坐标沿三条成员边下降，故普通集合秩严格减小。 -/
@@ -94,8 +93,7 @@ theoremₛ name_rank_drop_l {s b t α β} (hs : Rk_d I s α) (ht : Rk_d I t β)
   obtain_dep ⟨p, hp, hpt⟩ := h
   obtain_dep ⟨a, hap, hsa⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
   obtain ⟨γ, hγ⟩ := ZF.rk_exists_l I hZF p
-  obtain ⟨δ, hδ⟩ := ZF.rk_exists_l I hZF a
-  balance [ht.ordinal.transitive, ZF.rk_member_l, hγ.ordinal.transitive]
+  balance [ht.ordinal.transitive, ZF.rk_member_l, hγ.ordinal.transitive] via [ZF.rk_exists_l I hZF a]
 
 variable {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hU : Generic_d M B R z U)

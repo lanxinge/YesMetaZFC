@@ -27,8 +27,7 @@ theoremₛ ext_empty_l : ∃ e : (ext_structure_l N U).Domain,
     induction x using (ext_wf_l N U).induction with
     | h x ih =>
       by_cases hx : ∃ z, (ext_structure_l N U).mem z x
-      · obtain ⟨z, hz⟩ := hx
-        balance [ih]
+      · balance [ih] via [hx]
       · exact ⟨x, fun z hz => hx ⟨z, hz⟩⟩
   obtain ⟨x⟩ := (ext_structure_l N U).nonempty
   exact h x

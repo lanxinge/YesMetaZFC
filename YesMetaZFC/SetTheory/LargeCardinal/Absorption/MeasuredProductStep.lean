@@ -48,7 +48,7 @@ theoremₛ nm_product_step_l {Ω κ U V c X R H : M.Domain} (hw : M.IsOmega Ω)
   have rX := (rr_rank_mem_l I (ZF.modelsKP Z) source trans χ.property W.property).mpr rx
   have rY := ((rr_rank_truth_l I).mp rX).map_l I Z hw source.1 target.1 map
     (w := Fin.cases W.val (fun _ : Fin 1 => χ.val))
-    (by simp -implicitDefEqProofs) (Fin.cases eW (fun _ => eχ))
+    (v_sigma_m_freeClosed (.bound 1 : Term 2) .newest rfl rfl) (Fin.cases eW (fun _ => eχ))
   have ry := (rr_rank_mem_l I (ZF.modelsKP Z) target trans' hχ hW).mp ((rr_rank_truth_l I).mpr rY)
   have points x (hx : M.mem x W.val) :=
     fixed x (trans W.val W.property x hx) (v_transitive_l I rank W.val WV x hx)

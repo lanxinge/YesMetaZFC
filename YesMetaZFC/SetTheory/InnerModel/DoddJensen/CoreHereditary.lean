@@ -20,11 +20,8 @@ theoremₛ im_rd_closed_l {N} (k : M.Models KP) (l : N.Models KP)
   obtain_dep ⟨z, zh, rfl⟩ := (im.full H b).mp hb
   obtain_dep ⟨w, wh, rfl⟩ := (im.full H c).mp hc
   obtain_dep ⟨v, vh, hv⟩ := cl.exists_l l f xh zh wh
-  let ρ : Env N 4 := ⟨fun i => [x, z, w, v].get i, fun _ => v⟩
-  have abs := delta0_image_l e im.inj im.full
-    (rd_graph_delta_l f (.bound 0) (.bound 1) (.bound 2) (.bound 3)) ρ
-  have out : Rd_fun_d f (e x) (e z) (e w) (e v) := (rd_graph_sat_l k _ _ _ _ _ _).mp
-    (abs.mp ((rd_graph_sat_l l ρ _ _ _ _ _).mpr hv))
+  have out : Rd_fun_d f (e x) (e z) (e w) (e v) := by
+    transferₛ from hv via e using [im.inj, im.full] reading rd_graph_sat_l
   exact rd_fun_unique_l k.1 out val ▸ im.mem_l.mpr vh
 
 theoremₛ h_rd_closed_l (C : M.Models ZFC) {τ H} (hw : M.IsOmega ω)

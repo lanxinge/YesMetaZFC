@@ -79,8 +79,7 @@ theoremₛ ra_r1_exists_l (Z) {ω A α c C ρ p Q} (hw oa hC sub hρ) (hQ : Ra_m
     balance [ra_r1_query_mem_l, oc_pair_natural_l, sc_num_natural_l]
   obtain_dep ⟨e, _, ew⟩ := hw.1.1
   have eb := ((height e).mp (ja_pr1_omega_l Z hw oa hC hρ e ew)).1
-  obtain_dep ⟨d, R, hs⟩ := spred_exists_l I Z ⟨e, eb⟩ inc
-  exact ⟨β, B, d, R, ⟨ob, le, mul⟩, bc, hB, height, hQ, hs⟩
+  balance via [spred_exists_l I Z ⟨e, eb⟩ inc]
 
 /-- 归约结构中的实际对角边等价于原层中的 Σ₁ 查询。即使查询为假，其记录仍在载体内。 -/
 theoremₛ Ra_r1_d.query_l (Z) {ω A α c C ρ p β B Q d R q t j s b a n F r i z x}
@@ -103,7 +102,6 @@ theoremₛ Ra_p1_d.reduct_l (Z) {ω A α c C ρ p} (hw oa hC sub)
     (h : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) :
     ∃ β B Q d S, Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S ∧ ¬ M.mem Q C := by
   obtain_dep ⟨Q, hQ, no⟩ := h.master_l Z hw oa hC sub
-  obtain_dep ⟨β, B, d, S, hR⟩ := ra_r1_exists_l Z hw oa hC sub h.1 hQ
-  exact ⟨β, B, Q, d, S, hR, no⟩
+  balance via [ra_r1_exists_l Z hw oa hC sub h.1 hQ]
 
 end YesMetaZFC.SetTheory.InnerModel

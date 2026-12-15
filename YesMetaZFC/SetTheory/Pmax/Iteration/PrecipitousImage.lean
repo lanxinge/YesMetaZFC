@@ -66,25 +66,18 @@ private theoremₛ il_kpair_pull_l {p} {x y} (h : KPair_d K (e p) x y) :
   obtain ⟨q,_,rfl⟩ := (full p t).mp ((st t).mpr (.inr rfl))
   obtain ⟨a,_,rfl⟩ := (full q x).mp ((xy x).mpr (.inl rfl))
   obtain ⟨b,_,rfl⟩ := (full q y).mp ((xy y).mpr (.inr rfl))
-  let ρ : Env L 3 := ⟨Fin.cases p (Fin.cases a (fun _ => b)),fun _ => p⟩
-  exact ⟨a,b,(kpair0_sat_l src ρ (.bound 0) (.bound 1) (.bound 2)).mp
-    ((delta0_image_l e ei full (kpair0_delta_l ..) ρ).mpr
-      ((kpair0_sat_l ext (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr h)),rfl,rfl⟩
+  exact ⟨a, b, by transferₛ from h via e, rfl, rfl⟩
 
 omit pair in
 private theoremₛ il_entry_pull_l {D} {x y} (h : Entry_d K x y (e D)) :
     ∃ a b, Entry_d L a b D ∧ e a = x ∧ e b = y := by
   obtain_dep ⟨p,pr,pD⟩ := h
   obtain ⟨q,qD,rfl⟩ := (full D p).mp pD
-  obtain_dep ⟨a,b,qr,ea,eb⟩ := il_kpair_pull_l src ext e ei full pr
-  exact ⟨a,b,⟨q,qr,qD⟩,ea,eb⟩
+  balance via [il_kpair_pull_l src ext e ei full pr]
 
 omit pair in
 private theoremₛ il_successor_image_l {a b} : L.SuccessorOf a b ↔ K.SuccessorOf (e a) (e b) := by
-  let ρ : Env L 2 := ⟨Fin.cases a (fun _ => b),fun _ => a⟩
-  exact (KP.succ0_sat_l src ρ (.bound 0) (.bound 1)).symm.trans
-    ((delta0_image_l e ei full (KP.succ0_delta_l ..) ρ).trans
-      (KP.succ0_sat_l ext (image_env_l e ρ) (.bound 0) (.bound 1)))
+  transferₛ via e
 
 private theoremₛ il_omega_graph_image_l (w F : L.Domain) :
     Il_omega_graph_d (e w) (e F) ↔ Il_omega_graph_d w F := by

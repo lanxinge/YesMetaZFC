@@ -216,8 +216,7 @@ theoremₛ co_ulam_schedule_core_l {ω Ω J L P}
     have pa := (c₂.value_l c₁.1 ef pu).mpr ia
     exact ⟨i,α,pi,ia,(c₃.value_l c₂.1 gf pa).mp ps⟩
   refine ⟨F,c₃.1,fun p S ps => ?_,?_⟩
-  · obtain_dep ⟨_,α,_,_,aS⟩ := source ps
-    balance [positive]
+  · balance [positive] via [source ps]
   · intro p q S T ps qt ne
     obtain_dep ⟨i,α,pi,ia,aS⟩ := source ps
     obtain_dep ⟨j,β,qj,jb,bT⟩ := source qt
@@ -268,7 +267,7 @@ theoremₛ co_ulam_schedule_circle_l .. (Z K e ei full) (hw nw hΩ) (circle : Co
   obtain_dep ⟨L,F,prod,fn,pos,disjoint⟩ := co_ulam_schedule_relative_l Z K
     (Co_zf_core_d.separates_l circle.core) e ei full hw nw hΩ pow ideal bounded normal
     (co_branch_uniform_l K lim circle.branch) circle.choice
-  exact_pack ⟨L,P,F,prod,pow,fn,pos,disjoint⟩
+  balance via []
 
 variable (CM : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l CM

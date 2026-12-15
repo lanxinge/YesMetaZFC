@@ -160,8 +160,7 @@ theoremₛ bp_elementary_rebase_l
         ∀ {a l F r m p}, Sformula_d I ω a l F r → M.mem n ω → M.mem m ω → Fn0_d m B p →
           (Mc_truth_d I ω c C B u n a p s ↔ Mc_truth_d I ω d X B u n a p t) := by
     have rt (x : M.Domain) (hx : M.mem x K) : M.mem x C := by
-      obtain_dep ⟨y,_,xy⟩ := cover x hx
-      exact kf.1.input_mem_of_pairMember xy
+      balance [kf.1.input_mem_of_pairMember] via [cover x hx]
     have sf := fn0_function_l kp (hs.retarget_l fun _ x hx => rt x (hs.bound_l hx).2)
     obtainₛ t, tf, ts := ⟪k ∘ s⟫ via sf, kf.1
     have map i x y (ix : Rd_entry_d i x s) (iy : Rd_entry_d i y t) : Rd_entry_d x y k := by

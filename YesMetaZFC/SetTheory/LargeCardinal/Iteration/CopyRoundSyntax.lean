@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyHistory
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyAnchor
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 实际共同层在当前原模型中的有限高度界
 
@@ -38,7 +39,9 @@ end
 theoremₛ ic_height_sat_l (hKP : M.Models KP) {d} (η : Env M d) (H Q N R σ n i l : Term d) :
     Formula.satisfies η (ic_height_m H Q N R σ n i l) ↔
       Ic_height_d (kp_pair_l hKP) (H.eval η) (Q.eval η) (N.eval η) (R.eval η)
-        (σ.eval η) (n.eval η) (i.eval η) (l.eval η) := by balance [ic_height_read_l]
+        (σ.eval η) (n.eval η) (i.eval η) (l.eval η) := by
+  rw [ic_height_read_l hKP]
+  rfl
 
 /-- 实际有限端点的最大元，空集时使用原模型的空序数。 -/
 structure Ic_bound_d (I : kpair_convention_l.Interpretation M) (H Q N R σ n b : M.Domain) : Prop where
@@ -47,6 +50,7 @@ structure Ic_bound_d (I : kpair_convention_l.Interpretation M) (H Q N R σ n b :
     ∃ i, M.mem i n ∧ Ic_height_d I H Q N R σ n i b
   upper : ∀ i l, M.mem i n → Ic_height_d I H Q N R σ n i l → Rd_entry_d l b R ∨ l = b
 
+section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -81,9 +85,14 @@ theoremₛ Ic_history_d.height_set_l {ω T Q G E L m H S Q' G' n N R σ}
     (hist hω) (hn : M.mem n ω) (qf) :
     ∃ D, Finite_d I ω D ∧ ∀ l, M.mem l D ↔
       ∃ i, M.mem i n ∧ Ic_height_d I H Q N R σ n i l := by
-  obtainₛ A, domain := ⟪i ∈ n | ∃ l, ic_height_sat_l(H, Q, N, R, σ, n, i, l)⟫
-  obtainₛ D, hd, F, fn, edge := ⟪i ∈ A ↦ l | ic_height_sat_l(H, Q, N, R, σ, n, i, l)⟫ using I
-  case unique => exact fun _ _ _ _ h k => hist.height_unique_l hZF hω qf h k
+  letₛ A := ⟪i ∈ n | ∃ l, ic_height_sat_l(H, Q, N, R, σ, n, i, l)⟫ with domain
+  have total i (hi : M.mem i A) : ∃ l, Ic_height_d I H Q N R σ n i l := ((domain i).mp hi).2
+  have unique i (_ : M.mem i A) l l' (ha : Ic_height_d I H Q N R σ n i l)
+      (hb : Ic_height_d I H Q N R σ n i l') : l = l' :=
+    hist.height_unique_l hZF hω qf ha hb
+  letₛ (via [total, unique]) D := ⟪i ∈ A ↦ l | ic_height_sat_l(H, Q, N, R, σ, n, i, l)⟫ using I with hd
+  letₛ (via [total, unique, fun i hi l hl => (hd l).mpr ⟨i, hi, hl⟩]) F :=
+    ⟪i ∈ A ↦ l ∈ D | ic_height_sat_l(H, Q, N, R, σ, n, i, l)⟫ using I with fn, edge
   have fin : Finite_d I ω n := ⟨n, hn, ZF.exists_inclusionInjection hZF I (fun _ h => h)⟩
   have sub := ZF.finite_subset_l I hZF fin (fun i hi => ((domain i).mp hi).1)
   refine ⟨D, ZF.finite_image_l I hZF hω sub fn ?_, fun l => ?_⟩
@@ -120,28 +129,21 @@ theoremₛ Ic_history_d.height_bound_l {ω T Q G E L m H S Q' G' n N R B σ u U 
     let θ : Env (smdl_structure_l I (R := RB) mb.1.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨e, heB⟩⟩
     have valid : Formula.satisfies θ φ := ⟨⟨e, heB⟩, fun x hx => he x.val ((mb.2 x.val e).mp hx).2.2⟩
     obtain ⟨o, ho⟩ := (smap_source_l I hZF hω mn mb.1 map φ
-      (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]) η θ (fun i => Fin.elim0 i)).mpr valid
+      ⟨rfl, rfl⟩ η θ (fun i => Fin.elim0 i)).mpr valid
     have ord : Formula.satisfies (⟨fun _ => o, fun _ => o⟩ : Env N₀ 1) (KP.ord0_m .newest) := by
       refine ⟨fun x hx => (ho x hx).elim, ?_, ?_⟩
       · exact fun x hx => (ho x hx).elim
       · exact fun x hx => (ho x hx).elim
     exact ⟨o.val, (rr_truth_native_l I mn.2.1 (KP.ord0_m .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => o)).mpr ord,
+      (KP.ord0_m_freeClosed _ rfl) (fun _ : Fin 1 => o)).mpr ord,
       Or.inl (fun x hx => ho ⟨x, hx⟩),
       fun i l hi hl => (ne ⟨l, (height l).mpr ⟨i, hi, hl⟩⟩).elim⟩
-
-end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! ## 原生高度界下的全部旧前驱更新
 
 实际有限历史先构造 Ic_bound。支撑高于此界的下一共同层同时更新所有旧行，
 原生共同层、全局缺失和工作侧方块均由同一个复合图保持。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 在施加下一扩展器之前，原生历史界已经保证全部工作支撑严格增长。
 只需新支撑的实际像是序数；不依赖尚未构造的新后继或相邻共同层。 -/
@@ -171,7 +173,7 @@ theoremₛ Ic_history_d.support_lt_l
   have eq := (smdl_unique_l I mn₀ mn).2
   subst R₀
   have height : Ic_height_d I H Q N R σ n i l :=
-    ⟨by balance [same.right_ord_l] ,
+    ⟨same.right_ord_l hZF hω mn mb map,
       X,A,π,z,Z,α,B,u,U,β,c₁,c,R₁,μ,φ,V₁,V₂,D,t,old,top,qi,qc,mi,mn,same⟩
   obtain_dep ⟨χ',_,hχ⟩ := map.1.1.2.2 χ (bound.ordinal.1 0)
   have high : M.mem χ' ψ :=
@@ -218,14 +220,15 @@ theoremₛ Ic_history_d.past_extend_l
       have eq := (smdl_unique_l I my mn).2
       subst R₂
       have height : Ic_height_d I H Q N R σ n i l :=
-        ⟨by balance [previous.right_ord_l] , X, P, π, z, Z, α, B, u, U, β,
+        ⟨previous.right_ord_l hZF hω mn mb map, X, P, π, z, Z, α, B, u, U, β,
           c₁, c, R₁, ρ, φ, A₀, V₀, F₀, t₀, ai, top, qi, qc, mx, mn, previous⟩
       have lt : Rd_entry_d l μ R := by
         rcases bound.upper i l hin height with lower | eq
         · have upper : N₀.IsLimitOrdinal ⟨μ, adjacent.common.left_rank.1⟩ :=
             (Formula.satisfies_isLimitOrdinal_iff ..).mp
               ((rr_truth_native_l I mn.2.1 (Formula.isLimitOrdinal .newest)
-                (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ⟨μ, adjacent.common.left_rank.1⟩)).mp adjacent.common.limit)
+                (Formula.isLimitOrdinal_freeClosed .newest rfl)
+                (fun _ : Fin 1 => ⟨μ, adjacent.common.left_rank.1⟩)).mp adjacent.common.limit)
           exact upper.1.transitive ⟨b, bound.ordinal.1 0⟩ above
             ⟨l, height.1.1 0⟩ lower
         · exact eq ▸ above
@@ -242,14 +245,9 @@ theoremₛ Ic_history_d.past_extend_l
       Or.inl rfl, hm.predecessor_mem, active, fun _ _ => rfl, qc, qd, mn, mc, adjacent⟩,
       μ, ν, ψ, A, V, F, t, c, R, qc, mn, adjacent, Or.inr rfl⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 实际复制历史界的对象语言 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
-
 section
 variable (hKP : M.Models KP)
 
@@ -265,10 +263,8 @@ end
 theoremₛ ic_bound_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (H Q N R σ n b : Term d) :
     Formula.satisfies ρ (ic_bound_m H Q N R σ n b) ↔
       Ic_bound_d (kp_pair_l hKP) (H.eval ρ) (Q.eval ρ) (N.eval ρ) (R.eval ρ) (σ.eval ρ) (n.eval ρ) (b.eval ρ) := by
-  simp (disch := first | assumption | exact hKP.1) only [ic_bound_read_l, Ic_bound_native_d]
+  rw [ic_bound_read_l hKP]
   exact ⟨fun ⟨a,b,c⟩ => ⟨a,b,c⟩,fun h => ⟨h.ordinal,h.origin,h.upper⟩⟩
-
-end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! ## 已选原回合对实际复制历史的保持
 
@@ -276,16 +272,11 @@ end YesMetaZFC.SetTheory.LargeCardinal
 回合性质断言每份已有复制历史都沿这一次原回合延长；两种工厂证明该性质，
 内部运行据此复制同一原对局，不预设分支选择或下一工作后继。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 -- n,m,T,Q,G,E,N,R,χ。
-section
-variable (hZF : M.Models ZF)
-
 set_predicate Ic_frame_d / ic_frame_m (ω v:9 H S Q G) in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) :=
   ⟪v[0] ∈ ω ∧ (∃ Λ, esp_function(Λ) ∧
     (∀ i ρ, esp_entry(i, ρ, Λ) ↔ ∃ p κ F,
@@ -293,8 +284,6 @@ set_predicate Ic_frame_d / ic_frame_m (ω v:9 H S Q G) in M using hZF, hZF.1, (Z
     ic_history_sat_l(ω, v[2] , v[3] , v[4] , v[5] , Λ, v[1] , H, S, Q, G) ∧
     (∃ A π z Z α, Ic_at_d(H, v[0] , v[6] , A, π, z, Z, α) ∧
     ic_bound_sat_l(H, v[3] , v[6] , v[7] , π, v[0] , v[8])))⟫
-
-end
 
 noncomputable def Ic_round_d (ω : M.Domain) (v w : Fin 9 → M.Domain) : Prop :=
   ∀ H S Q G, Ic_frame_d hZF ω v H S Q G →
@@ -309,23 +298,18 @@ theoremₛ Ic_round_d.trans_l {ω} {v w z}
   exact_pack ⟨H₂,S₂,Q₂,G₂,last,fun x hx => hh' x (hh x hx),
     fun x hx => hq' x (hq x hx),fun x hx => hg' x (hg x hx)⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 已选回合保持复制历史的对象语言
 
 量词只遍历模型中的实际集合图。内部运行记录这一可分离性质，
 随后以类依赖选择沿同一原运行构造相容的工作历史。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
-
 @[simp] theoremₛ ic_frame_closed_l {d} (ω : Term d) (v : Fin 9 → Term d) (H S Q G : Term d)
     (hω : ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
     (hH : H.freeSupport = []) (hS : S.freeSupport = []) (hQ : Q.freeSupport = []) (hG : G.freeSupport = []) :
-    (ic_frame_m ω v H S Q G).FreeClosed := by
-  simp -implicitDefEqProofs [ic_frame_m,Definitional.Formula.FreeClosed,hω,hv,hH,hS,hQ,hG]
+    (ic_frame_m ω v H S Q G).FreeClosed :=
+  ic_frame_m_freeClosed ω v H S Q G hω hv hH hS hQ hG
 
 section
 variable (hZF : M.Models ZF)
@@ -338,13 +322,13 @@ end
 
 @[simp] theoremₛ ic_round_closed_l .. (ω) (v w : Fin 9 → Term d)
     (hω hv) (hw : ∀ i, (w i).freeSupport = []) :
-    (ic_round_m ω v w).FreeClosed := by
-  simp -implicitDefEqProofs [ic_round_m,Definitional.Formula.FreeClosed,hω,hv,hw]
+    (ic_round_m ω v w).FreeClosed :=
+  ic_round_m_freeClosed ω v w hω hv hw
 
 theoremₛ ic_round_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (ω v w) :
     Formula.satisfies ρ (ic_round_m ω v w) ↔
       Ic_round_d hZF (ω.eval ρ) (fun i => (v i).eval ρ) (fun i => (w i).eval ρ) := by
-  simp (disch := assumption) only [ic_round_read_l, Ic_round_native_d]
+  rw [ic_round_read_l hZF]
   constructor
   · intro h H S Q G frame
     obtain_dep ⟨z,next,rows,codes,maps⟩ := h (fun i => [H,S,Q,G].get i) frame

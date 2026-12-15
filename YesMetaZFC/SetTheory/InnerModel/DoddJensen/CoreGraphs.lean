@@ -50,8 +50,7 @@ theoremₛ Dj_core_d.graph_l (ca cb)
     exact val
   refine ⟨f, cf, ⟨?_, fun x xa => ?_, ?_⟩, sound⟩
   · intro p pf
-    obtain_dep ⟨x, xa, y, yb, pair, _⟩ := (read p).mp pf
-    exact ⟨x, xa, y, yb, pair⟩
+    balance via [read]
   · obtain_dep ⟨y, yb, val⟩ := total x xa
     obtain_dep ⟨p, pair⟩ := I.total x y
     exact ⟨y, yb, p, pair, (read p).mpr ⟨x, xa, y, yb, pair, val⟩⟩
@@ -79,7 +78,6 @@ theoremₛ Dj_core_d.comp_l (ca cb) (ct : Dj_core_d k ω T)
     exact (fn0_function_l k fg).1.2 v x y ((fn0_function_l k ff).1.2 i u v iu iv ▸ ux) vy)
   refine ⟨h, ch, fn, fun i hi => ?_⟩
   obtain_dep ⟨w, wt, iw⟩ := fn.2.1 i hi
-  obtain_dep ⟨v, vb, iv, vw⟩ := (read i w).mp (sel i w iw)
-  exact ⟨v, vb, w, wt, iv, vw, iw⟩
+  balance via [(read i w).mp (sel i w iw)]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -16,10 +16,7 @@ include inj full
 
 theoremₛ image_sop_l (hM : M.Models KP) (hN : N.Models KP) (k : Nat) (c i j : M.Domain) :
     Sop_d (kp_pair_l hM) k c i j ↔ Sop_d (kp_pair_l hN) k (e c) (e i) (e j) := by
-  let ρ : Env M 3 := ⟨fun a => [c,i,j].get a,fun _ => c⟩
-  exact (sop0_sat_l hM k ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-    ((delta0_image_l e inj full (sop0_delta_l k ..) ρ).trans
-      (sop0_sat_l hN k (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)))
+  transferₛ via e
 
 theoremₛ image_sfm_node_l (hM hN) (ω r c : M.Domain) :
     Sfm_node_d (kp_pair_l hM) ω r c ↔ Sfm_node_d (kp_pair_l hN) (e ω) (e r) (e c) := by
@@ -64,10 +61,7 @@ theoremₛ image_sfm_kp_l (K) (L : N.Models KP) {ω n F}
     balance [Iff.mp, image_sfm_node_l, (h.2.2 a b ab)]
   · intro h
     have fn' := sfm_letter_function_l L hw' h product' letters'
-    let ρ : Env M 3 := ⟨fun k => [n,Q,F].get k,fun _ => F⟩
-    have fn0 : Fn0_d n Q F := (fn0_sat_l K.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e inj full (fn0_delta_l ..) ρ).mpr
-        ((fn0_sat_l L.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr (fn0_of_function_l L fn')))
+    have fn0 : Fn0_d n Q F := by transferₛ from (fn0_of_function_l L fn') via e
     have fn := fn0_function_l K fn0
     have hn := (image_member_l e inj full).mp h.1
     exact ⟨hn,⟨hw.members_areOrdinals K n hn,fn.1,fn.2.1⟩,fun i c ic =>
@@ -124,17 +118,11 @@ include inj full
 
 theoremₛ image_fb_program_l (hM : M.Models KP) (hN : N.Models KP) (ω b n L F : M.Domain) :
     Fb_program_d hM ω b n L F ↔ Fb_program_d hN (e ω) (e b) (e n) (e L) (e F) := by
-  let ρ : Env M 5 := ⟨fun k => [ω,b,n,L,F].get k,fun _ => F⟩
-  exact (fb_program_sat_l hM ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
-    ((delta0_image_l e inj full (fb_program_delta_l ..) ρ).trans
-      (fb_program_sat_l hN (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)))
+  transferₛ via e
 
 private theoremₛ image_fv_eval_l (hM hN) (b A R E n L F C H : M.Domain) :
     Fv_eval_d hM b A R E n L F C H ↔ Fv_eval_d hN (e b) (e A) (e R) (e E) (e n) (e L) (e F) (e C) (e H) := by
-  let ρ : Env M 9 := ⟨fun k => [b,A,R,E,n,L,F,C,H].get k,fun _ => F⟩
-  exact (fv_eval_sat_l hM ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)).symm.trans
-    ((delta0_image_l e inj full (fv_eval_delta_l ..) ρ).trans
-      (fv_eval_sat_l hN (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)))
+  transferₛ via e
 
 variable (hM : M.Models ZF) (hN : N.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hM)

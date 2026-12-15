@@ -8,7 +8,8 @@ namespace YesMetaZFC.SetTheory.Ideal
 open Definitional.Project InnerModel Internal Model.SmallGraph Model.Forcing Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+local_alias "K" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l K
 
 /-- 包含传递地面与接受集的背景模型能求出全部地面名字的实际值。
     名字域由地面相对化公式分离，递归图逐点读回外部弱扩张。 -/
@@ -77,7 +78,7 @@ theoremₛ il_weak_extension_code_l {c N R H} (ground : Smem_d I c N R)
         have e := (edges.read a.val t.val).mpr ⟨ha,ht,b.val,hb,(pair a b t).mp ab⟩
         exact ⟨v,((ev.graph_l.2 _ _ ty).2.2 v).mpr ⟨a.val,ha,e,av⟩,by balance [ih, entry_descent_l]⟩
   have empty : ∃ t, Name_d L Q t := by
-    obtainₛ t, ht := ⟪∅[L]⟫
+    letₛ t := ⟪∅[L]⟫
     exact ⟨t,name_empty_l L (KP.exists_pair kN) Q t ht⟩
   have read := ext_iff_l L wL (ground_setlike_l L) Q empty G
   have hall (x : E.Domain) : ∃ y, M.mem y D ∧ ground_map_l M wf y = x.val := by
@@ -101,10 +102,10 @@ theoremₛ il_weak_extension_code_l {c N R H} (ground : Smem_d I c N R)
   obtain ⟨x⟩ := E.nonempty
   obtain_dep ⟨c₀,R₀,model,rel⟩ := smdl_membership_l I Z (X := D) ⟨j x,(spec x).1⟩
   have size ν (on : M.IsOrdinal ν) (h : M.CardinalLessOrEqual I N ν) : M.CardinalLessOrEqual I D ν := by
-    obtainₛ i, inj := ⟪S ↪ N⟫ using I via inside
+    letₛ i := ⟪S ↪ N⟫ using I via inside with inj
     obtain_dep ⟨g,gg⟩ := h
     exact ZF.ordinal_image_bound_l I Z on (ZF.exists_compositionInjection Z I inj gg)
-      (fn0_function_l (ZF.modelsKP Z) ev.function) ev.onto
+      (fn0_function_l K ev.function) ev.onto
   refine_pack ⟨D,c₀,R₀,j,ev.transitive,inject,?_,onto,val,⟨model,rel⟩,size⟩
   intro x y
   constructor

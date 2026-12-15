@@ -12,6 +12,7 @@ import YesMetaZFC.Model.Forcing.Ground.NaturalRead
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Order.QueryContext
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
+import YesMetaZFC.Tactic.Transfer
 
 /-! # 有限反射测试壳到真实 L(ℝ) 的出口
 
@@ -39,8 +40,10 @@ theoremₛ ab_test_upload_l {ω T α V d S P c R π B : M.Domain} {n m}
   let ψ := Relative.dr_m φ (.newest : Term (n+1)) (fun i => .bound i.succ)
   let η : Env M (n+1) := ⟨Fin.cases B x,fun _ => B⟩
   have moved := (h.formula_l hZF space.1 ψ (Relative.dr_closed_l φ hc _ _ rfl (fun _ => rfl))
-    (by simp [ab_test_queries_l,ψ]) ρ η images).mp truth
-  have dr : Relative.Dr_truth_d B φ x := by balance [Iff.mp, Relative.dr_sat_l, ZF.modelsKP]
+    (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons.mpr (Or.inl rfl)))))
+    ρ η images).mp truth
+  have dr : Relative.Dr_truth_d B φ x :=
+    (Relative.dr_sat_l (ZF.modelsKP hZF) φ hc η .newest (fun i => .bound i.succ)).mp moved
   obtain_dep ⟨S₀,tc,_⟩ := dr.2
   have seed : Relative.Lr_seed_d hZF ω B S₀ := ⟨space,tc⟩
   obtain_dep ⟨b,bB,y,values,sr⟩ := (Relative.dr_model_l (ZF.models_kpi_l hZF) tc φ hc x).mp dr
@@ -55,7 +58,7 @@ theoremₛ ab_test_upload_l {ω T α V d S P c R π B : M.Domain} {n m}
       exact ⟨⟨z.val,Relative.la_transitive_l S₀ (ZF.models_kpi_l hZF) tc.1 a.property hz⟩,hz,Subtype.ext rfl⟩
     · rintro ⟨b,hb,rfl⟩
       exact hb
-  exact ⟨f b,bB,(fun i => f (y i)),values,by balance [Sr_truth_d.image_l]⟩
+  exact ⟨f b,bB,(fun i => f (y i)),values,sr.image_l f fi ff hc⟩
 
 /-- 同一吸收运行的原行断言，经有限反射进入真实背景 L(ℝ)，实数参数逐点不变。 -/
 theoremₛ Ab_run_d.test_truth_l {ω T α V d S P c R π : M.Domain} {n m}
@@ -95,11 +98,10 @@ theoremₛ Ab_run_d.test_truth_l {ω T α V d S P c R π : M.Domain} {n m}
     have real := ((reals (y k).val).mp ((smem_member_l I test.model.1 test.model.2 (y k) B).mp (params k))).2
     change Rd_entry_d (y k).val (x k) π
     rw [← values k]
-    balance [test.real_fixed_l, (y k).property]
-  balance [ab_test_upload_l]
+    exact test.real_fixed_l hZF hw hω (y k).property real
+  exact ab_test_upload_l hZF hc test space x ρ images sat
 
 end Upload
-end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! ## 保留原前缀的单向真值正确性
 
@@ -107,10 +109,8 @@ end YesMetaZFC.SetTheory.LargeCardinal
 原 G 的投影方程保持该前缀中的接受关系；原名字及其解释直接进入
 同一运行的 8.6 与共同层出口，最后得到真实背景 L(ℝ) 中的同一断言。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+section
+variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -159,11 +159,11 @@ theoremₛ ab_prefix_correct_l {c X R cY Y S θ j G : M.Domain} (source : Smem_d
   have eu : U' = U := Subtype.ext eU
   have en : n' = n := Subtype.ext (em.trans mn)
   obtain_dep ⟨_,_,_,prefixStage⟩ := (ab_kernel_read_l I data.model data.transitive hN ω' A' Q' U' n' C' T').mp data.kernel
-  have stage' : Fp_prefix_d native ω A n C' T' := by simpa only [ew,ea,eq,eu,en] using! prefixStage
+  have stage' : Fp_prefix_d native ω A n C' T' := by
+    rw [ew, ea, en] at prefixStage
+    exact prefixStage
   have eC : C' = C := native.1.eq_of_same_members C' C (fun p => (stage'.conditions p).trans (stage.conditions p).symm)
-  have project : Fp_filter_project_d C.val U.val G (v 11) := by
-    have val : v 8 = C.val := congrArg Subtype.val eC
-    simpa only [val] using! projection
+  have project : Fp_filter_project_d C.val U.val G (v 11) := (congrArg Subtype.val eC : v 8 = C.val) ▸ projection
   obtain_dep ⟨sub,g⟩ := (source.generic_code_l I hZF.1 xt (ZF.modelsKP native) Q U Q G).mp generic
   have hn : N.mem n ω := by
     obtain_dep ⟨n₀,s₀,hn₀⟩ := hw.1.2 i hi
@@ -207,28 +207,20 @@ theoremₛ ab_lemma85_l .. (source)
   intro r name Z value k ground n φ hc x y real read truth
   let N := smdl_structure_l I (R := R) source.1.2.1
   have native := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
-  obtainₛ W, range := ⟪ranₛ(A)⟫ via sequence.function, sequence.domain
+  letₛ W := ⟪ranₛ(A)⟫ via sequence.function, sequence.domain with range
   have fa : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) A ω W :=
     ⟨sequence.function,sequence.domain,fun i hi => ((sequence.domain i).mp hi).elim fun δ edge =>
       ⟨δ,(range δ).mpr ⟨i,edge⟩,edge⟩⟩
   have g := ((source.generic_code_l I hZF.1 xt (ZF.modelsKP native) Q U Q G).mp generic).2
   obtain_dep ⟨i,m,C,T,hi,succ,_,stage,finite⟩ := name.truth_prefix_l native Subtype.val hw fa product g
     value k ground real read truth
-  balance [ab_prefix_correct_l]
-
-end YesMetaZFC.SetTheory.LargeCardinal
+  exact ab_prefix_correct_l hZFC source hΩ certificate xt count target rank embed hw sequence product generic hi succ stage φ hc x finite
 
 /-! ## 正负根力迫沿原 8.5 上传同一个查询点
 
 原名字的商值仍由第一坐标 x 完整读取。二值码及规范自然数图从同一泛型
 扩张实际恢复为背景图，再对这四个实数参数调用原 8.5。解码仍指向原 x。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local_alias "hZF" => ZFC.models_zf_l hZFC
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_d I c X R)
     {ω A Q U : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -266,7 +258,7 @@ theoremₛ ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_
   subst j₀
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nfull := smem_full_l I source xt
-  have ba : Bc_binary_d ω a := by balance [Iff.mpr, bc_binary_image_l, native.1, hE.1]
+  have ba : Bc_binary_d ω a := (bc_binary_image_l j ji jfull native.1 hE.1).mpr binaryA
   have baM : Bc_binary_d ω.val a.val := (bc_binary_image_l Subtype.val ni nfull native.1 hZF.1).mp ba
   have readA := function_read_ground_l (ZF.modelsKP native) hZF.1 hE.1 Subtype.val ni nfull j ji jfull
     (fn0_function_l (ZF.modelsKP native) ba.1).1.1
@@ -289,20 +281,12 @@ theoremₛ ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_
     sequence product generic r name Z rZ j ground (Relative.jp_signed_m φ sign) (Relative.jp_signed_closed_l hc sign) v w reals reads truth
   exact_pack ⟨B,space,z₀,c₀,s₀,code,natural,baM,bits,decode,b₀,eb,v₀,images,uploaded⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 分支坍塌源的原乘积资料及同一固定参数上传
 
 Woodin 序列、全乘积和规范实数并名字由返回初等图反射。
 该图逐点固定内部自然数，因此旧实数参数的关系原像就是原图。
 原秩层作为 8.5 的实际返回目标，给出真实 L(ℝ) 中关于同一 a、x 的见证。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local_alias "hZF" => ZFC.models_zf_l hZFC
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ gh_query_upload_l {φ} (hc : φ.FreeClosed) {sign}
     {c X R θ N d H B π j cB RB P' V' G x}
@@ -343,26 +327,19 @@ theoremₛ gh_query_upload_l {φ} (hc : φ.FreeClosed) {sign}
   have fixedω := h.embedding.omega_l I hZF hw h.transitive trans h.model source hwB
   have fixed n (hn : M.mem n ω.val) := h.embedding.natural_l hZF hw h.transitive trans h.model source hwB n hn
   have gΩ : g Ω = ω := Subtype.ext (h.embedding.1.1.1.2 _ _ _ (values Ω) fixedω)
-  let ψ : Formula 1 5 := .conj (wd_sequence_m (.bound 0) (.bound 1))
-    (.conj (fp_product_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)) (rp_name_m (.bound 0) (.bound 1) (.bound 2) (.bound 4)))
-  let ρ : Env C 5 := ⟨fun i => [Ω,A',P₁,V₁,σ'].get i,fun _ => σ'⟩
-  have old : Formula.satisfies (image_env_l g ρ) ψ := by
-    simp only [ψ,Formula.satisfies_conj_iff,wd_sequence_sat_l (kp_pair_l (ZF.modelsKP native)) native.1,
-      fp_product_sat_l native,rp_name_sat_l native]
-    change Wd_sequence_d (kp_pair_l (ZF.modelsKP native)) (g Ω) (g A') ∧
-      Fp_product_d native (g Ω) (g A') (g P₁) (g V₁) ∧ Rp_name_d native (g Ω) (g A') (g P₁) (g σ')
-    simpa only [gΩ,gA,gP,gV,gσ] using And.intro sequence (And.intro product name)
-  have pulled := (elem ψ (by simp -implicitDefEqProofs [ψ,Definitional.Formula.FreeClosed]) ρ).mpr old
-  have data : Wd_sequence_d (kp_pair_l (ZF.modelsKP small)) Ω A' ∧ Fp_product_d small Ω A' P₁ V₁ ∧ Rp_name_d small Ω A' P₁ σ' := by
-    exact ⟨(wd_sequence_sat_l (kp_pair_l (ZF.modelsKP small)) small.1 ρ (.bound 0) (.bound 1)).mp pulled.1,
-      (fp_product_sat_l small ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp pulled.2.1,
-      (rp_name_sat_l small ρ (.bound 0) (.bound 1) (.bound 2) (.bound 4)).mp pulled.2.2⟩
+  have seq' : Wd_sequence_d (kp_pair_l (ZF.modelsKP small)) Ω A' := by
+    transferₛ from sequence via elem using [gΩ, gA] reading wd_sequence_sat_l
+  have prod' : Fp_product_d small Ω A' P₁ V₁ := by
+    transferₛ from product via elem using [gΩ, gA, gP, gV] reading fp_product_sat_l
+  have name' : Rp_name_d small Ω A' P₁ σ' := by
+    transferₛ from name via elem using [gΩ, gA, gP, gσ] reading rp_name_sat_l
   have same : a'.val = a₀.val := h.embedding.relation_preimage_l hZF hw h.transitive trans h.model source fixedω fixed
     ((h.inverse_entries a₀.val a'.val).mpr imagea) ⟨(fn0_function_l (ZF.modelsKP hZF) fa).1.1,fun _ _ edge => fa.bound_l edge⟩
   obtain_dep ⟨Z,space,z,c₀,s₀,code,natural,binarya,binary,decode,b₀,eb,v,images,truth⟩ :=
     ab_signed_query_l hZFC h.model hw h.theory h.transitive h.countable source rank h.embedding hΩ
-    data.1 data.2.1 h.generic fx hc sign a' σ' τ' b' p' data.2.2 hb hp force named
+    seq' prod' h.generic fx hc sign a' σ' τ' b' p' name' hb hp force named
   exact_pack ⟨Z,space,z,c₀,s₀,code,natural,same ▸ binarya,binary,decode,b₀,eb,v,
     fun i => (images i).trans (congrArg (fun a : M.Domain => ([c₀,s₀,a,code] : List M.Domain).get i) same),truth⟩
 
+end
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -17,8 +17,7 @@ local_alias "K" => ZF.models_kpi_l Z
 private theoremₛ Dj_rank_inside_d.sub_l (inside : Dj_rank_inside_d κ R)
     (outside : Dj_rank_outside_d κ S R) : M.MemberSubset R S := by
   intro x xr
-  obtain_dep ⟨T, tr, i, ik, f, fr, xt, box⟩ := inside x xr
-  exact outside T tr i ik f fr box x xt
+  balance [outside] via [inside x xr]
 
 theoremₛ Dj_base_d.rank_l (p : Dj_base_d k κ X U δ Y V j) (ly : Ra_level_d V Y) (co : Ra_cofinal_d Y j)
     (rx : M.mem R X) (sy : M.mem S Y)

@@ -37,8 +37,7 @@ theoremₛ Dj_frame_d.combine_l {p q ξ η} (s : Dj_frame_d k κ X δ Y j)
     (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
     (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
     (ρ κ p q) (ρ δ P Q) (Fin.cases s.move (Fin.cases pp (fun _ => qq)))
-  obtain_dep ⟨z, zd, zx, zy⟩ := (read δ P Q).mp (test.mp ((read κ p q).mpr hit)) ξ xd η yd
-  exact ⟨z, p, q, zd, ⟨fp, P, pp, zx⟩, fq, Q, qq, zy⟩
+  balance via [(read δ P Q).mp (test.mp ((read κ p q).mpr hit)) ξ xd η yd]
 
 namespace Dj_base_d
 variable (s : Dj_base_d k κ X A δ Y B j)
@@ -116,8 +115,7 @@ theoremₛ comp_l (xp : Dj_proj_d κ j ξ η p) (yq : Dj_proj_d κ j η ζ q) :
   have cr : Cp0_d κ κ κ p q r := by
     refine ⟨fr, fun i hi => ?_⟩
     obtain_dep ⟨w, wk, iw⟩ := fr.2.1 i hi
-    obtain_dep ⟨v, vk, iv, vw⟩ := (read i w).mp (sel i w iw)
-    exact ⟨v, vk, w, wk, iv, vw, iw⟩
+    balance via [(read i w).mp (sel i w iw)]
   obtain_dep ⟨R, _, rr⟩ := fn.2.2 r rx
   let τ (a b c d : M.Domain) : Env M 4 := ⟨Fin.cases a (Fin.cases b (Fin.cases c (fun _ => d))), fun _ => a⟩
   let ψ := cp0_m (.bound 0 : Term 4) (.bound 0) (.bound 0) (.bound 1) (.bound 2) (.bound 3)

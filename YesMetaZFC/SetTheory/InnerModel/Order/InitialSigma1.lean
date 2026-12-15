@@ -65,8 +65,7 @@ theoremₛ jh_initial_in_l (hM) {a C x} (ha)
 
 theoremₛ js_initial_exists_l (hM) {x : M.Domain} (hx : L_d x) : ∃ I, L_d I ∧ Js_initial_d x I := by
   obtain_dep ⟨a, C, ha, hx⟩ := hx
-  obtain_dep ⟨I, hi, hI⟩ := jh_initial_in_l hM ha.1 ha.2 hx
-  exact ⟨I, ⟨a, C, ha, hi⟩, hI⟩
+  balance via [jh_initial_in_l hM ha.1 ha.2 hx]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_0_Initial

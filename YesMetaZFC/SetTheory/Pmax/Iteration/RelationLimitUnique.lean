@@ -31,8 +31,7 @@ theoremₛ il_limit_transitive_unique_l
     exact_pack ⟨c,X,R,ic,old i hi c ic,m⟩
   have legs i (hi : M.mem i β) : ∃ f g, It_map_d G i β f ∧ It_map_d G' i β g := by
     obtain_dep ⟨f,fi⟩ := a.map_l Z (lin i β h hi)
-    obtain_dep ⟨g,gi⟩ := b.map_l Z (lin' i β h' hi)
-    exact ⟨f,g,fi,gi⟩
+    balance via [b.map_l Z (lin' i β h' hi)]
   let Pair (x y : M.Domain) := ∃ i f g s, M.mem i β ∧ It_map_d G i β f ∧ It_map_d G' i β g ∧
     Rd_entry_d s x f ∧ Rd_entry_d s y g
   have lr x (hx : M.mem x X) : ∃ y, M.mem y Y ∧ Pair x y := by

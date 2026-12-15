@@ -35,10 +35,10 @@ theoremₛ nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i}
       Smem_d I e Y' S' ∧ M.TransitiveSet Y' ∧ Smap_d I ω d e Y Y' k ∧
       Rd_entry_d κ D i ∧ Rd_entry_d U u i ∧ Nm_normal_step_d Z ω Y S Y' e k D u a ∧
       ∀ x y b b', Rd_entry_d x b h → Rd_entry_d y b' h' → (Rd_entry_d x y k ↔ Rd_entry_d b b' F) := by
-  let kp := ZF.modelsKP Z
+  have kp := ZF.modelsKP Z
   obtain_dep ⟨L,B,p,F,V,g,W,R,o,n,j,Aₛ,frame,elem,fa,iter,inc,_,empty,_,ho,hn,ij,atom,range,zero⟩ := chart
   have ⟨S₀,G,A₀,Q,E₀,E,q,C,T,f,g₀,space,funs,terms,edge,diag,eqv,quot,tw,bf,_,_,sys,_,limit,mem,order,row,move,cone,_⟩ := frame
-  obtainₛ m, ms := ⟪succₛ(n)⟫
+  letₛ m := ⟪succₛ(n)⟫ with ms
   obtain_dep ⟨v,hv,nv⟩ := lim.2.2 n hn
   have hm : M.mem m ℓ := ordinal_down_l kp (KP.successor_isOrdinal kp (lim.1.mem hn) ms) lim.1
     (fun x hx => ((ms x).mp hx).elim (fun h => (lim.1.mem hv).transitive n nv x h)
@@ -46,8 +46,7 @@ theoremₛ nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i}
   have tags a (ha : M.mem a ℓ) : ∃ d A R, Di_stage_d I B p V a d A R := by
     obtain_dep ⟨t,ht,_⟩ := nm_ground_term_l Z (ℓ := a) hw funs xκ
     obtain_dep ⟨x,_,tx⟩ := quot.projection.function.2.1 t ((terms t).mpr (nm_term_mono_l Z ht (lim.1.transitive a ha)))
-    obtain_dep ⟨b,ba,_⟩ := (row a x).mpr ⟨ha,t,ht,tx⟩
-    balance [di_stage_exists_l]
+    balance [di_stage_exists_l] via [(row a x).mpr ⟨ha,t,ht,tx⟩]
   obtain_dep ⟨d₀,A,R₀,s₀⟩ := tags n hn
   obtain_dep ⟨d₁,A',R₁,s₁⟩ := tags m hm
   obtain_dep ⟨d',Y₀,S',e,Y',T',h,h',k,J,a,m₀,D,u,ej,kD,uU,native,m',t₀,t',bh,bh',eh,eh',ek,normal,arr,coord,root⟩ :=
@@ -66,12 +65,11 @@ theoremₛ nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i}
         ((and_iff_right (ij.1.output_mem_of_pairMember xv)).trans
           (and_iff_right (ij.1.output_mem_of_pairMember yw)))).symm)) range
   obtain_dep ⟨b₂,eb₂,bs⟩ := smap_comp_l I Z eb el
-  have eq₀ : b₂ = j := (fn0_of_function_l kp eb₂.1.1).ext_l Z.1 (fn0_of_function_l kp ij.1)
+  obtain_dep rfl := ((fn0_of_function_l kp eb₂.1.1).ext_l Z.1 (fn0_of_function_l kp ij.1)
     (fun x hx => by
       obtain_dep ⟨v,_,xv⟩ := eb₂.1.1.2.2 x hx
       obtain_dep ⟨_,z,xz,zv⟩ := (bs x v).mp xv
-      exact ⟨v,xv,comm x z v xz ((ls z v).mp zv).2⟩)
-  subst b₂
+      exact ⟨v,xv,comm x z v xz ((ls z v).mp zv).2⟩)).symm
   obtain_dep ⟨h₂,eh₂,hs⟩ := smap_comp_l I Z eh el
   have hRange v : (∃ x, Rd_entry_d x v h₂) ↔ ∃ z, Rd_entry_d z n p ∧ Rd_entry_d z v g := by
     constructor
@@ -82,17 +80,15 @@ theoremₛ nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i}
       have bA := (s₀.2.1 b).mpr ⟨(sys.index.bound_l bn).1,bn⟩
       obtain_dep ⟨x,hx,xb⟩ := bh.2 b bA
       exact ⟨x,(hs x v).mpr ⟨hx,b,xb,(ls b v).mpr ⟨bA,bv⟩⟩⟩
-  obtainₛ H, rr := ⟪ranₛ(j)⟫
-  have ⟨eY,ehj⟩ := nm_range_return_unique_l Z hw mx m₀ mW ty t₀ eb₂ eh₂ rr
+  letₛ H := ⟪ranₛ(j)⟫ with rr
+  obtain_dep ⟨rfl,rfl⟩ := nm_range_return_unique_l Z hw mx m₀ mW ty t₀ eb₂ eh₂ rr
     (fun x => (rr x).trans ((range x).trans (hRange x).symm))
-  subst Y₀ h₂
-  obtain_dep ⟨ec,es⟩ := smem_unique_l I Z.1 m₀ mx
-  subst d' S'
+  obtain_dep ⟨rfl,rfl⟩ := (smem_unique_l I Z.1 m₀ mx).imp Eq.symm Eq.symm
   obtain_dep ⟨P,ep,ps⟩ := smap_comp_l I Z first eb₂
   obtain_dep ⟨P',ep',ps'⟩ := smap_comp_l I Z ej eb₂
+  have p₀ v : (∃ x, Rd_entry_d x v P) ↔ ∃ x y, Rd_entry_d x y i ∧ Rd_entry_d y v j :=
+    exists_congr fun x => (ps x v).trans ⟨And.right,fun h => ⟨first.1.1.input_mem_of_pairMember h.choose_spec.1,h⟩⟩
   have same v : (∃ x, Rd_entry_d x v P) ↔ ∃ x, Rd_entry_d x v P' := by
-    have p₀ : (∃ x, Rd_entry_d x v P) ↔ ∃ x y, Rd_entry_d x y i ∧ Rd_entry_d y v j :=
-      exists_congr fun x => (ps x v).trans ⟨And.right,fun h => ⟨first.1.1.input_mem_of_pairMember h.choose_spec.1,h⟩⟩
     have p₁ : (∃ x, Rd_entry_d x v P') ↔ ∃ x y b, Rd_entry_d x y J ∧ Rd_entry_d y b h ∧ Rd_entry_d b v g := by
       constructor
       · rintro ⟨x,xv⟩
@@ -103,21 +99,19 @@ theoremₛ nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i}
         have bA := eh.1.1.output_mem_of_pairMember yb
         exact ⟨x,(ps' x v).mpr ⟨ej.1.1.input_mem_of_pairMember xy,y,xy,
           (hs y v).mpr ⟨eh.1.1.input_mem_of_pairMember yb,b,yb,(ls b v).mpr ⟨bA,bv⟩⟩⟩⟩
-    exact p₀.trans ((zero v).trans ((root o v ho empty).symm.trans p₁.symm))
-  obtainₛ Q, qr := ⟪ranₛ(P)⟫ via ep.1.1
+    exact (p₀ v).trans ((zero v).trans ((root o v ho empty).symm.trans p₁.symm))
+  letₛ Q := ⟪ranₛ(P)⟫ via ep.1.1 with qr
   have eP := (nm_range_return_unique_l Z hw src src mW tx tx ep ep' qr
     (fun x => (qr x).trans (same x))).2
-  have eJ : J = i := (fn0_of_function_l kp ej.1.1).ext_l Z.1 (fn0_of_function_l kp first.1.1)
+  obtain_dep rfl := (fn0_of_function_l kp ej.1.1).ext_l Z.1 (fn0_of_function_l kp first.1.1)
     (fun x hx => by
       obtain_dep ⟨y,hy,xy⟩ := ej.1.1.2.2 x hx
       obtain_dep ⟨z,_,yz⟩ := ij.1.2.2 y hy
       have px := (ps' x z).mpr ⟨hx,y,xy,yz⟩
       obtain_dep ⟨_,w,xw,wz⟩ := (ps x z).mp (eP.symm ▸ px)
       exact ⟨y,xy,ij.2 y w z yz wz ▸ xw⟩)
-  subst J
   have rootRow z : (∃ x, Rd_entry_d x z P) ↔ ∃ a, Rd_entry_d a o p ∧ Rd_entry_d a z g :=
-    (exists_congr fun x => (ps x z).trans ⟨And.right,fun h =>
-      ⟨first.1.1.input_mem_of_pairMember h.choose_spec.1,h⟩⟩).trans (zero z)
+    (p₀ z).trans (zero z)
   exact_pack ⟨L,B,p,F,V,g,W,R,Aₛ,dW,P,n,m,d₀,A,R₀,d₁,A',R₁,h,h',e,Y',T',k,D.val,u.val,a,
     ⟨frame,mW,elem,fa,iter,inc,ep,o,empty,ho,rootRow⟩,ms,hm,s₀,s₁,bh,bh',m',t',ek,kD,uU,normal,arr⟩
 
@@ -149,9 +143,8 @@ theoremₛ nm_tail_next_l {ω κ ℓ U Y d₀ R₀ c X R d Y₁ S π j k μ k₁
   obtain_dep ⟨L,B,p,F,V,g,W,K,Aₛ,dW,J,n,m,c₀,A,T₀,c₁,A',T₁,h,h',e,Y₂,T,j₂,D,u,a,frame,
     succ,hm,s₀,s₁,bh,bh',m₂,t₂,ej₂,kD,uU,normal,arr⟩ :=
     nm_first_next_l Z hw lim xκ src₀ t₀ dst ty first chart
-  have ek := first.1.1.1.2 κ D k₁ kD κk
-  have eu := first.1.1.1.2 U u μ₁ uU Uu
-  subst D u
+  obtain_dep rfl := first.1.1.1.2 κ D k₁ kD κk
+  obtain_dep rfl := first.1.1.1.2 U u μ₁ uU Uu
   have ord := first.ordinal_l Z hw t₀ ty src₀ dst κk oκ
   obtain_dep ⟨b,X₂,R₂,i,π₂,G,c₂,q,C,Q,s,ms,tS,ei,er,square,owned,rp,wf,wc,bj,read,_⟩ :=
     nm_tail_copy_l Z hw tx ty t₂ src dst m₂ ret ej₂ kk uu ord th cl normal

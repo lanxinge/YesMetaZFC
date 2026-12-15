@@ -200,8 +200,7 @@ theoremₛ fp_program_rank_l {ω ν X n F} (hω)
   have hr := hω.transitive (ZF.modelsKP hZF) n hF.1 r ((hF.2.1.2.2 r).mpr ⟨c, hc⟩)
   have op {k i j} (hs : Sop_d K k c i j) : M.mem c X := by
     have ij := sfm_node_naturals_l K hZF hω hr (hF.2.2 r c hc) hs
-    obtain_dep ⟨a, o, ho, ca, cc⟩ := hs
-    balance [pair, natural, num_mem_l, hZF.1, ij.1, ij.2]
+    balance [pair, natural, num_mem_l, hZF.1, ij.1, ij.2] via [hs]
   apply pair code (natural r hr)
   rcases hF.2.2 r c hc with ⟨_, _, h, _, _⟩ | ⟨_, _, h, _, _⟩ | ⟨_, _, h, _, _⟩ | ⟨_, _, h, _, _⟩ <;> exact op h
 

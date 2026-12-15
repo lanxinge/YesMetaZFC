@@ -1,6 +1,5 @@
 import YesMetaZFC.SetTheory.Card.Cofinality.OrderType
 import YesMetaZFC.SetTheory.Card.Properties.Basic
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 强极限基数以下的实际幂集大小界 -/
 namespace YesMetaZFC.SetTheory.ZF

@@ -81,8 +81,7 @@ theoremₛ rw_join_sat_l (hKP ρ) (X p : M.Domain) :
 theoremₛ rw_join_exists_l (hKP X) : ∃ p, Rw_join_d X p := by
   obtain ⟨U, hu⟩ := rp_union_exists_l hKP false X
   obtain ⟨R, hr⟩ := rp_union_exists_l hKP true X
-  obtain ⟨p, hp⟩ := (kp_pair_l hKP).total U R
-  exact_pack ⟨p, U, R, hu, hr, hp⟩
+  balance via [(kp_pair_l hKP).total U R]
 theoremₛ rw_join_unique_l (hE) {X p q} (h : Rw_join_d (M := M) X p) (g : Rw_join_d X q) : p = q := by
   obtain_dep ⟨U, R, hu, hr, hp⟩ := h
   obtain_dep ⟨V, S, hv, hs, hq⟩ := g
@@ -100,8 +99,7 @@ theoremₛ rw_join_entry_l {X R} (h : Rp_union_d true X R) (x y : M.Domain) :
     Rd_entry_d x y R ↔ ∃ A S, Rd_entry_d A S X ∧ Rd_entry_d x y S := by
   constructor
   · rintro ⟨p, hp, hpR⟩
-    obtain_dep ⟨A, S, ha, hpS⟩ := (rp_union_entry_l h p).mp hpR
-    exact_pack ⟨A, S, ha, p, hp, hpS⟩
+    balance via [(rp_union_entry_l h p).mp hpR]
   · rintro ⟨A, S, ha, p, hp, hpS⟩
     exact ⟨p, hp, (rp_union_entry_l h p).mpr ⟨A, S, ha, hpS⟩⟩
 

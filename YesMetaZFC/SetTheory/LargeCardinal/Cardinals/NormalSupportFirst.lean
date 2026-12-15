@@ -99,8 +99,7 @@ theoremₛ nm_frame_limit_node_l {ω κ ℓ U X L B p F V g Y K α d A R}
   have idx v (hv : M.mem v A) := ((stage.2.1 v).mp hv).2
   have move {a b x y} (ab : Rd_entry_d a b F₀) (ax : Rd_entry_d a x e₀) (by₀ : Rd_entry_d b y e₀) : x = y := by
     obtain_dep ⟨_,hx,fax⟩ := (graph a x).mp ax
-    obtain_dep ⟨_,hy,fby⟩ := (graph b y).mp by₀
-    balance [sys.unique, idx, sys.comp, ((fs a b).mp ab).2.2]
+    balance [sys.unique, idx, sys.comp, ((fs a b).mp ab).2.2] via [(graph b y).mp by₀]
   refine_pack ⟨L₀,B₀,p₀,F₀,V₀,e₀,cut,⟨fn0_of_function_l kp fe,?_,?_,?_,stage.1.2.2.2,stage.1.2.2.1⟩,tags,ps,fs,vs,graph⟩
   · intro v
     refine ⟨fun hv => ?_,fun ⟨b,bv⟩ => ((graph b v).mp bv).2.1⟩

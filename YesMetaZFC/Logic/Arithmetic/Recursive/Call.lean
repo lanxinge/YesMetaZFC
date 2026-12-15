@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Table
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 带可变参数递归调用的计算证书 -/
 namespace YesMetaZFC.Logic.Arithmetic.Recursive

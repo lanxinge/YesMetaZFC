@@ -71,21 +71,17 @@ theoremₛ wr_regular_l (hZFC : M.Models ZFC) {ω A R η F} (hω : M.IsOmega ω)
     intro a ha
     obtain ⟨β, hβ⟩ := (rank.2.1 a).mp ha
     obtain_dep ⟨ν, hν, _⟩ := ZF.aleph_existsUnique hZF I ζ (rank.2.2 a β hβ).1
-    obtain ⟨κ, hκ⟩ := ZF.exists_hartogsNumber hZF I ν
-    exact ⟨κ, ⟨β, ν, hβ, hν, hκ⟩⟩
+    balance via [ZF.exists_hartogsNumber hZF I ν]
   case unique =>
-    intro a _ κ μ hk hm
-    obtain_dep ⟨β, ν, hβ, hν, hk⟩ := hk
-    obtain_dep ⟨γ, ξ, hγ, hξ, hm⟩ := hm
+    rintro a _ κ μ ⟨β, ν, hβ, hν, hk⟩ ⟨γ, ξ, hγ, hξ, hm⟩
     have eq := rank.1.2 a γ β hγ hβ
     subst γ
     obtain_dep ⟨_, _, least⟩ := ZF.aleph_existsUnique hZF I ζ (rank.2.2 a β hβ).1
     have eq := (least ξ hξ).trans (least ν hν).symm
     subst ξ
-    apply hZF.1.eq_of_same_members κ μ
-    intro x
-    exact ⟨fun hx => (hm.2 x (hk.1.mem hx)).mpr ((hk.2 x (hk.1.mem hx)).mp hx),
-      fun hx => (hk.2 x (hm.1.mem hx)).mpr ((hm.2 x (hm.1.mem hx)).mp hx)⟩
+    exact hZF.1.eq_of_same_members κ μ fun x =>
+      ⟨fun hx => (hm.2 x (hk.1.mem hx)).mpr ((hk.2 x (hk.1.mem hx)).mp hx),
+       fun hx => (hk.2 x (hm.1.mem hx)).mpr ((hm.2 x (hm.1.mem hx)).mp hx)⟩
   have read a κ (hκ : Rd_entry_d a κ H) := ((hs a κ).mp hκ).2
   have inf β ν (hβ : M.IsOrdinal β) (hν : M.IsAlephNumber I ζ β ν) : M.IsInfiniteCardinal I ω ν := by
     have hn := ZF.aleph_isInfiniteCardinal hZF I card hβ hν

@@ -44,7 +44,7 @@ theoremₛ mh_identity_mem_l {ω χ c d H R X S κ}
   let φ : UnarySchema 1 := { code := closedₛ mh_identity_m (.bound 1) .newest }
   have sat (g : L.Domain) : φ.denote ρ g ↔ Fn0_d κ κ g.val ∧ ∀ ξ, M.mem ξ κ → Rd_entry_d ξ ξ g.val := by
     apply (UnarySchema.read_open _ _ ρ g).trans
-    exact (smem_delta_image_l I model ht (mh_identity_delta_l ..) (ρ.push g)).trans (mh_identity_sat_l hZF.1 ..)
+    transferₛ via model
   obtain_dep ⟨g, hg⟩ := selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
     ⟨⟨f, hfH⟩, (sat ⟨f, hfH⟩).mpr ⟨fn, id⟩⟩
   exact ⟨g.val, g.property, (sat ⟨g.val, sub.subset g.val g.property⟩).mp hg⟩
@@ -69,12 +69,14 @@ theoremₛ Mh_eval_d.small_l {κ H X α Y μ j} (hα : M.mem α κ) (hμ : M.IsO
   obtainₛ J, members := ⟪f ∈ X | Fn0_d(κ, H, f)⟫
   obtainₛ e, he := ⟪J ↪ X⟫ using I via (fun f hf => ((members f).mp hf).1)
   have smallJ := ZF.exists_compositionInjection hZF I he small
-  obtainₛ g, hg, graph := ⟪f ∈ J ↦ y ∈ Y | Rd_entry_d(α, y, f)⟫ using I
-  case total => exact fun f hf => (((members f).mp hf).2.2.1 α hα).imp fun y hy => hy.2
-  case unique =>
-    exact fun f hf y z hy hz =>
-      (fn0_function_l (ZF.modelsKP hZF) ((members f).mp hf).2).1.2 α y z hy hz
-  case bound => exact fun f y hf hy => (eval y).mpr ⟨f, ((members f).mp hf).1, ((members f).mp hf).2, hy⟩
+  obtainₛ (point) g, hg, graph := ⟪f ∈ J ↦ y ∈ Y | Rd_entry_d(α, y, f)⟫ using I
+  case value =>
+    intro f hf
+    obtain_dep ⟨u, fn⟩ := (members f).mp hf
+    obtain_dep ⟨y, _, hy₀⟩ := fn.2.1 α hα
+    refine ⟨y, (eval y).mpr ⟨f, u, fn, hy₀⟩, hy₀, ?_⟩
+    intro z hz
+    exact (fn0_function_l (ZF.modelsKP hZF) fn).1.2 α y z hy₀ hz
   apply ZF.ordinal_image_bound_l I hZF hμ smallJ hg
   intro y hy
   obtain_dep ⟨f, hfx, hf, edge⟩ := (eval y).mp hy

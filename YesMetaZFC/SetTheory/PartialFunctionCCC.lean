@@ -61,8 +61,7 @@ theoremₛ fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
     have he p (hp : M.mem p A) : ∀ x, ¬ M.mem x p := by
       obtain_dep ⟨f, hf⟩ := (hA.1 p hp).2
       intro x hx
-      obtain_dep ⟨y, hy, _⟩ := hf.1.2.2 x hx
-      balance [hn]
+      balance [hn] via [hf.1.2.2 x hx]
     exact subsingleton_countable_l I hZFC hω (fun p q hp hq =>
       hZF.1.eq_of_same_members p q (fun x => iff_of_false (he p hp x) (he q hq x)))
   · intro n hn ih s hs A ⟨hA, hanti⟩
@@ -122,8 +121,7 @@ theoremₛ fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
                   (had q hq) (had q' hq') hqr hqt hrt)
               subst q'
               balance [heq]
-          obtain_dep ⟨f, hf⟩ := ih E hEb
-          balance [ZF.exists_compositionInjection]
+          balance [ZF.exists_compositionInjection] via [ih E hEb]
         · intro q hq
           have hit : ∃ c v x w, M.mem c p ∧ M.mem v Y ∧ I.Codes c x w ∧ M.PairMember I x v q := by
             by_cases hqp : q = p

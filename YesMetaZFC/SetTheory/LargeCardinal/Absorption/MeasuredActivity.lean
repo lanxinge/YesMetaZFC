@@ -46,7 +46,7 @@ theoremₛ It_active_d.measured_collapse_l
     active.collapse_l Z sx sy mx my mn mx' my' mn' cx cy cn fx fy fn hx power
   have hw := sx.omega
   have ei := ultra.elementary_l Z my'.1 mn'.1
-  obtainₛ t, bt, inv := ⟪invₛ(ν)⟫ via (cn.bijection_l kp)
+  obtain_dep ⟨t,bt,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I (cn.bijection_l kp)
   have et := smap_of_iso_l I Z hw mn'.1 mn bt (fun x y x₀ y₀ xx yy =>
     (fn.relation_l I Z hw mn mn'.1 ((inv x x₀).mp xx) ((inv y y₀).mp yy)).symm)
   obtain_dep ⟨h,eh,comp⟩ := it_comp_elementary_l Z et raw
@@ -91,8 +91,7 @@ theoremₛ It_active_d.measured_collapse_l
   obtain_dep ⟨_,high⟩ := full.source.pull_l Z pt wP mp mt map
     (pt Y' owned κ' source.cardinal_mem) ord.1 source.below
   obtain_dep ⟨l',P',S₁,I₁,τ₁,m₁,tr,up,rt,cm,own,ic,hc,image,k₁,u₁,ki,ui,krt,urt,vr,_,nm⟩ :=
-    ultra.measured_return_l hZFC source my' mn' family coherent atoms normal ord.1 ord.2 high mp k u
-      measure owned rank mt ut map kk uu reg mv vt eh square cut
+    fillₛ ultra.measured_return_l via [hZFC, source, high, measure, owned, rank, ord.1, ord.2, kk, uu, reg, eh, square, cut]
   have ei₁ := up.elementary_l Z mp.1 m₁.1
   obtain_dep ⟨Q,YQ,QV⟩ := (cm.2 Y' V).mp parentImage
   have qr := (ei₁.hierarchy_l Z hw pt tr mp m₁ ki YQ).mp rank

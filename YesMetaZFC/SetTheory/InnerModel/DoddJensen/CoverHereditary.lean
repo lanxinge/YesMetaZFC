@@ -54,7 +54,7 @@ theoremₛ fixed_transitive_l ..
   have ae := h.height.transitive κ h.above _ ak
   obtain ⟨ta, fa, _⟩ := h.collapse_l Z hw ut card ae sa (agree _ cs (.inl sa)) (agree _ cr (.inr rq)) iso
   obtain_dep ⟨_, _, _, inj⟩ := sm
-  exact ⟨ta, h.fixed_collapse_l Z hw ss rr ta fa (ZF.exists_compositionInjection Z I inj am) iso⟩
+  exact ⟨ta, by balance [h.fixed_collapse_l, ZF.exists_compositionInjection]⟩
 
 /-- 首个遗漏位置 v 以前，不但有序数的幂集，K 中 H(v) 的每个元素都在壳内。 -/
 theoremₛ hereditary_l {v x}

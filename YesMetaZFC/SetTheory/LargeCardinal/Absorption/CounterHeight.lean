@@ -2,7 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Absorption.HeightPreserve
 import YesMetaZFC.SetTheory.LargeCardinal.Determinacy.TwinTreeOutward
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.CounterLimit
-import YesMetaZFC.Tactic.ObtainDep
+import YesMetaZFC.Tactic.Transfer
 
 /-! # 同一次高度吸收中的原参数决定性
 
@@ -77,7 +77,7 @@ theoremₛ ag_height_det_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     ag_height_preserve_l hZFC hw certificate source trans count rank target embed hwN woodin rankδ small
       fa product name generic hβ countβ
   let N' := smdl_structure_l I (R := r.W) r.target.1.2.1
-  have eqω : (e ω).val = ω.val := fixed ω (((source.2 ω.val B₀.val).mp (low ω (by simp))).2.2)
+  have eqω : (e ω).val = ω.val := fixed ω (((source.2 ω.val B₀.val).mp (low ω (List.mem_cons.mpr (Or.inl rfl)))).2.2)
   have hw' : M.IsOmega (e ω).val := eqω.symm ▸ hw
   -- 实数的定义域和各实际值都是自然数，原根腿遂固定整张图。
   have naturals := r.map.natural_l hZF hw trans r.transitive source r.target ω.property
@@ -91,15 +91,9 @@ theoremₛ ag_height_det_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have eqt := r.map.1.1.1.2 _ _ _ kt (values κ₀)
   have image' : Rd_entry_d (e κ₀).val K η := eqt ▸ tk
   have binary' : Bc_binary_d (e ω) (e a₀) := by
-    let ρ : Env N 2 := ⟨fun i => [ω,a₀].get i,fun _ => ω⟩
-    exact (bc_binary_sat_l r.native.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mp
-      ((elem (bc_binary_m (.bound 0) (.bound 1)) (by simp -implicitDefEqProofs) ρ).mp
-        ((bc_binary_sat_l native.1 ρ (.bound 0) (.bound 1)).mpr binary))
+    transferₛ from binary via elem using [native.1, r.native.1] reading bc_binary_sat_l
   have empty' : ∀ a, ¬ N'.mem a (e o) := by
-    let ρ : Env N 1 := ⟨fun _ => o,fun _ => o⟩
-    exact (Formula.satisfies_isEmpty_iff (image_env_l e ρ) .newest).mp
-      ((elem (Formula.isEmpty .newest) (by simp -implicitDefEqProofs) ρ).mp
-        ((Formula.satisfies_isEmpty_iff ρ .newest).mpr empty))
+    transferₛ from empty via elem reading Formula.satisfies_isEmpty_iff
   have first' := (em_entry_l native.1 r.native.1 e elem o κ₀ A₀).mp alphabet
   have sequence' := sequence.image_l (kp_pair_l (ZF.modelsKP native))
     (kp_pair_l (ZF.modelsKP r.native)) native.1 r.native.1 e elem
@@ -108,11 +102,9 @@ theoremₛ ag_height_det_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     ((r.target.generic_code_l I hZF.1 r.transitive (ZF.modelsKP r.native) (e P) (e V) (e P) H₀).mp generic').2
   let E := extension_l N' r.native (e P) (e V) (e P) H'
   have hE : E.Models ZF := preserves_zf_l (product'.order_l r.native) r.native g
-  obtain_dep ⟨Z,value,_⟩ := name'.value_l r.native (by
-    let ρ : Env N 1 := ⟨fun _ => ω,fun _ => ω⟩
-    exact (Formula.satisfies_isOmega_iff (image_env_l e ρ) .newest).mp
-      ((elem (Formula.isOmega .newest) (by simp -implicitDefEqProofs) ρ).mp
-        ((Formula.satisfies_isOmega_iff ρ .newest).mpr hwN))) fa' product' g
+  have hw'' : N'.IsOmega (e ω) := by
+    transferₛ from hwN via elem reading Formula.satisfies_isOmega_iff
+  obtain_dep ⟨Z,value,_⟩ := name'.value_l r.native hw'' fa' product' g
   obtain_dep ⟨q,hq⟩ := g.inhabited
   obtain_dep ⟨k,checks,_,_⟩ := check_map_l (product'.order_l r.native) r.native g hq
   have ground a := (gval_check_map_l (product'.order_l r.native) r.native g hq k checks a (k a)).mpr rfl
@@ -123,20 +115,12 @@ theoremₛ ag_height_det_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   exact_pack ⟨r.d,r.N,r.W,r.j,η,r.target,theory,r.transitive,countN,height,r.map,factor,commute,
     e,elem,values,eqω,eqa,product',name',fa',generic',same,g,k,ground,Z,S,value,tc,determined⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 从原反例构造超过测试壳高度的固定参数决定模型
 
 两层 hull、原吸收极限及高度吸收依次使用同一原参数。测试壳高度由
 背景有界分离实际构造，其可数性继承自壳。高度吸收保留原极限泛型，
 所以最终派生实数仍恰为该反例的实数族；固定参数决定性由实际返回图取得。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local_alias "hZF" => ZFC.models_zf_l hZFC
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ wd_counterexample_height_l (proper : Wd_proper_d I) (bad : ¬ M.SatisfiesSentence Axioms.lr_ad) :
     ∃ Ω, ∃ hw : M.IsOmega Ω,
@@ -186,15 +170,13 @@ theoremₛ wd_counterexample_height_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
   let I' := kp_pair_l (ZF.modelsKP hN')
   -- 只有原来的高度吸收需要备用 Woodin，故在使用处运输其秩与序数界。
   have wd' : Woodin_d I' (e δ) := by
-    let ρ : Env N 1 := ⟨fun _ => δ,fun _ => δ⟩
-    exact (woodin_sat_l I' hN'.1 (image_env_l e ρ) .newest).mp
-      ((elem (woodin_m (𝒞 := kpair_convention_l) .newest) (by simp -implicitDefEqProofs) ρ).mp
-        ((woodin_sat_l (kp_pair_l (ZF.modelsKP hN)) hN.1 ρ .newest).mpr woodin))
+    transferₛ from woodin via elem
+      using [hN.1, hN'.1, woodin_closed_l (𝒞 := kpair_convention_l) (.newest : Term 1) rfl]
+      reading woodin_sat_l
   have rank' : V_d I' (e δ) (e Z₀) := by
-    let ρ : Env N 2 := ⟨Fin.cases δ (fun _ => Z₀),fun _ => δ⟩
-    exact (v_sat_l I' hN'.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mp
-      ((elem (v_m kpair_convention_l (.bound 0) (.bound 1)) (by simp -implicitDefEqProofs) ρ).mp
-        ((v_sat_l (kp_pair_l (ZF.modelsKP hN)) hN.1 ρ (.bound 0) (.bound 1)).mpr rankδ))
+    transferₛ from rankδ via elem
+      using [hN.1, hN'.1, v_m_freeClosed kpair_convention_l (.bound 0 : Term 2) (.bound 1) rfl rfl]
+      reading v_sat_l
   have small' := (em_member_l e elem μ δ).mp small
   -- 二、壳的实际序数高度是可数集合；同一次高度吸收继续使用原极限 H₀。
   obtain_dep ⟨β,height,countβ⟩ := oh_countable_l hZF test.transitive test.count

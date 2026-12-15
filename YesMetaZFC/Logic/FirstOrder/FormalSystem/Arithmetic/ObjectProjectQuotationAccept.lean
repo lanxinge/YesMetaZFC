@@ -11,43 +11,27 @@ noncomputable def row (input : Tree) (output : Nat) : Nat := nodeValue 0 [treeVa
 
 theoremₛ constant_accept (tag : Nat) (hRule : constantRule tag ∈ rules) :
     Acceptance rules (row (.node tag []) (treeValue (.node tag []))) := by
-  exact accept_rule (constantRule tag) hRule Fin.elim0
-    (by intro premise h; cases h)
+  exact accept_rule (constantRule tag) hRule Fin.elim0 nofun
 
 theoremₛ atom_accept (tag) (children : List Tree) (hRule : atomRule tag ∈ rules) :
     Acceptance rules (row (.node tag children) (treeValue (atom tag children))) := by
-  have h := accept_rule (atomRule tag) hRule (fun _ => listValue (children.map treeValue))
-    (by intro premise h; cases h)
+  have h := accept_rule (atomRule tag) hRule (fun _ => listValue (children.map treeValue)) nofun
   simpa only [row, atomRule, node, rawNode, Expr.node_eval, Expr.eval, List.map_cons,
     List.map_nil, treeValue_node, atom_value, nodeValue] using h
 
 theoremₛ unary_accept (tag) (input output : Tree) (hRule : unaryRule tag ∈ rules)
     (hBody : Acceptance rules (row input (treeValue output))) :
     Acceptance rules (row (.node tag [input]) (treeValue (.node tag [output]))) := by
-  have h := accept_rule (unaryRule tag) hRule
-    (fun i : Fin 2 => if i.val = 0 then treeValue input else treeValue output)
-    (by
-      intro premise h
-      have h := List.mem_singleton.mp h
-      subst premise
-      exact hBody)
-  exact h
+  exact accept_rule (unaryRule tag) hRule (fun i : Fin 2 => [treeValue input, treeValue output][i])
+    (List.forall_mem_singleton.mpr hBody)
 
 theoremₛ binary_accept (tag) (left right a b : Tree) (hRule : binaryRule tag ∈ rules)
     (hLeft : Acceptance rules (row left (treeValue a)))
     (hRight : Acceptance rules (row right (treeValue b))) :
     Acceptance rules (row (.node tag [left, right]) (treeValue (.node tag [a, b]))) := by
-  have h := accept_rule (binaryRule tag) hRule
+  exact accept_rule (binaryRule tag) hRule
     (fun i : Fin 4 => [treeValue left, treeValue right, treeValue a, treeValue b][i])
-    (by
-      intro premise h
-      dsimp only [binaryRule] at h
-      rcases List.mem_cons.mp h with rfl | h
-      · exact hLeft
-      · have h := List.mem_singleton.mp h
-        subst premise
-        exact hRight)
-  exact h
+    (List.forall_mem_cons.mpr ⟨hLeft, List.forall_mem_singleton.mpr hRight⟩)
 
 /-- 对转换成功的输入和输出同步归纳。每个分支只携带对应规则及子树上的归纳假设。 -/
 theoremₛ run_induct (P : Tree → Tree → Prop)

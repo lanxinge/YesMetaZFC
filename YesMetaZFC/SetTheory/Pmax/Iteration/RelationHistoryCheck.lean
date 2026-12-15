@@ -26,12 +26,12 @@ theoremₛ il_limit_cover0_iff_l {i y G} :
     Il_limit_cover0_d i y G ↔ ∃ k, M.mem k i ∧ ∃ f x, It_map_d G k i f ∧ Rd_entry_d x y f := by
   constructor
   · rintro ⟨k,ki,e,eG,p,_,r,_,kr,q,_,f,_,rfe,a,af,s,_,x,_,axy⟩
-    exact_pack ⟨k,ki,f,x,⟨r,kr,e,rfe,eG⟩,⟨a,axy,af⟩⟩
+    balance via []
   · rintro ⟨k,ki,f,x,⟨r,kr,e,rfe,eG⟩,⟨a,axy,af⟩⟩
     obtain_dep ⟨p,pe,rp⟩ := (kpair_union_l M rfe r).mpr (.inl rfl)
     obtain_dep ⟨q,qe,fq⟩ := (kpair_union_l M rfe f).mpr (.inr rfl)
     obtain_dep ⟨s,sa,xs⟩ := (kpair_union_l M axy x).mpr (.inl rfl)
-    exact_pack ⟨k,ki,e,eG,p,pe,r,rp,kr,q,qe,f,fq,rfe,a,af,s,sa,x,xs,axy⟩
+    balance via []
 
 variable (hE : Extensional M) (kp : M.Models KP) in
 set_predicate Il_input_limits0_d / il_input_limits0_m (α Q G) in M using hE, kp :=
@@ -112,8 +112,7 @@ theoremₛ Il_history0_d.read_l {S ω L C P α T Q G z κ J H D W A U B c X R}
   obtain_dep ⟨tr,qS,gS,hS,pairs,unique,diagram,succ,lim⟩ := h
   have fn : M.IsSetFunction I H := by
     refine ⟨fun p pH => ?_,?_⟩
-    · obtain_dep ⟨x,_,y,_,xy⟩ := pairs p pH
-      exact ⟨x,y,xy⟩
+    · balance via [pairs p pH]
     · intro x y v xy xv
       have l := rd_entry_transitive_l tr hS xy
       have r := rd_entry_transitive_l tr hS xv

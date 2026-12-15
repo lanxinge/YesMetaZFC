@@ -101,8 +101,7 @@ theoremₛ dj_target_unions_l (oi) (fam : ∀ s, M.mem s A → Dj_mouse_code_d k
   refine ⟨B, W, fun x => (un x).trans ⟨?_, ?_⟩, fun x => (uw x).trans ⟨?_, ?_⟩⟩
   · rintro ⟨Y, yp, xy⟩
     obtain_dep ⟨s, sa, sy⟩ := (hp Y).mp yp
-    obtain_dep ⟨V, t⟩ := (left s Y).mp sy
-    exact ⟨s, Y, V, sa, t, xy⟩
+    balance via [left]
   · rintro ⟨s, Y, V, sa, t, xy⟩
     exact ⟨Y, (hp Y).mpr ⟨s, sa, (left s Y).mpr ⟨V, t⟩⟩, xy⟩
   · rintro ⟨V, vq, xv⟩

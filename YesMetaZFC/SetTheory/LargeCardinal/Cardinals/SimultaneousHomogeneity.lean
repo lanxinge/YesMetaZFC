@@ -26,18 +26,16 @@ theoremₛ mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F}
   have aSingle := (fn0_function_l (ZF.modelsKP hZF) arity).1.2
   have fSingle := (fn0_function_l (ZF.modelsKP hZF) colors).1.2
   have qSingle := (fn0_function_l (ZF.modelsKP hZF) hQ).1.2
-  obtainₛ L, hL, read := ⟪i ∈ J ↦ H ∈ U |
+  obtainₛ (point) L, hL, read := ⟪i ∈ J ↦ H ∈ U |
     ∃ n C R, Rd_entry_d(i, n, A) ∧ Rd_entry_d(n, C, Q) ∧ Rd_entry_d(i, R, F) ∧ Rd_entry_d(R, H, C)⟫ using I
-  case total =>
+  case value =>
     intro i hi
     obtain_dep ⟨n, hn, hin⟩ := arity.2.1 i hi
     obtain_dep ⟨C, _, hnC⟩ := hQ.2.1 n hn
     obtain_dep ⟨R, hR, hiR⟩ := colors.2.1 i hi
     obtain_dep ⟨H, _, hRH⟩ := (tables n C hnC).1.2.1 R hR
-    exact ⟨H, ⟨n, C, R, hin, hnC, hiR, hRH⟩⟩
-  case unique =>
-    intro i _ H K hh hk
-    obtain_dep ⟨n, C, R, hin, hnC, hiR, hRH⟩ := hh
+    refine ⟨H, ((tables n C hnC).1.bound_l hRH).2, ⟨n, C, R, hin, hnC, hiR, hRH⟩, ?_⟩
+    intro K hk
     obtain_dep ⟨m, D, T, him, hmD, hiT, hTK⟩ := hk
     have eq := aSingle i n m hin him
     subst m
@@ -46,10 +44,6 @@ theoremₛ mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F}
     have eq := fSingle i R T hiR hiT
     subst T
     exact (fn0_function_l (ZF.modelsKP hZF) (tables n C hnC).1).1.2 R H K hRH hTK
-  case bound =>
-    intro i H _ hh
-    obtain_dep ⟨n, C, R, _, hnC, _, hRH⟩ := hh
-    exact ((tables n C hnC).1.bound_l hRH).2
   have selected i n R H (hin : Rd_entry_d i n A) (hiR : Rd_entry_d i R F)
       (hiH : Rd_entry_d i H L) : Mh_hom_d I n H R := by
     obtain_dep ⟨m, C, T, him, hmC, hiT, hTH⟩ := ((read i H).mp hiH).2

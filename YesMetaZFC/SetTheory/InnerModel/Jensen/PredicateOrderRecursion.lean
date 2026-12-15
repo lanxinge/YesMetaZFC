@@ -114,13 +114,11 @@ theoremₛ Ra_order_value_d.image_l {N : Structure.{v}} (e : M.Domain → N.Doma
 
 theoremₛ ra_order_rec_pair_l (K : M.Models KPi) .. (hp) :
     ∃ U R, KPair_d M p U R := by
-  obtain_dep ⟨_, ⟨U, R, _, _, h⟩, _⟩ := ra_order_rec_equation_l K hp
-  exact ⟨U, R, h⟩
+  balance via [ra_order_rec_equation_l K hp]
 
 theoremₛ ra_order_value_exists_l (K : M.Models KPi) (A a) : ∃ U R, Ra_order_value_d A a U R := by
   obtain_dep ⟨p, hp⟩ := ra_order_rec_exists_l K A a
-  obtain_dep ⟨U, R, h⟩ := ra_order_rec_pair_l K hp
-  exact ⟨U, R, p, hp, h⟩
+  balance via [ra_order_rec_pair_l K hp]
 
 theoremₛ ra_order_value_unique_l (K : M.Models KPi) {A a U R V S}
     (h) (g : Ra_order_value_d A a V S) : U = V ∧ R = S := by

@@ -79,8 +79,7 @@ theoremₛ nmap_mem_l (hE : Extensional M) (hI : Mem_ind_d M) {K x t} (h : Nmap_
   obtain_dep ⟨H, hH, ht⟩ := h
   constructor
   · intro hv
-    obtain_dep ⟨s, b, a, c, hs, ha, hc, hv⟩ := ((hH.2 x t ht).2 v).mp hv
-    exact_pack ⟨s, b, a, c, hs, ⟨H, hH, ha⟩, hc, hv⟩
+    balance via [((hH.2 x t ht).2 v).mp hv]
   · rintro ⟨s, b, a, c, hs, ha, hc, hv⟩
     obtain_dep ⟨a', ha'⟩ := (hH.2 x t ht).1 s b hs
     have he := nmap_unique_l M hE hI K s a a' ha ⟨H, hH, ha'⟩
@@ -202,12 +201,7 @@ private theoremₛ nmap_collect_l (hZF K x)
     ∃ C, (∀ H, M.mem H C → Nmap_graph_d M K H) ∧
       ∀ s b, Entry_d M s b x → ∃ H t, M.mem H C ∧ Entry_d M s t H := by
   obtain_dep ⟨D, hD⟩ := entry_domain_l M hZF x
-  obtainₛ C₀, hc := ⟪∀ s ∈ D, ∃ H ∈ C₀, Nmap_graph_d(K, H) ∧ ∃ t, Entry_d(s, t, H)⟫
-  case total =>
-    intro s hs
-    obtain_dep ⟨b, hs⟩ := (hD s).mp hs
-    obtain_dep ⟨t, H, hH, ht⟩ := h s b hs
-    exact ⟨H, ⟨hH, t, ht⟩⟩
+  obtainₛ (via [hD, h]) C₀, hc := ⟪∀ s ∈ D, ∃ H ∈ C₀, Nmap_graph_d(K, H) ∧ ∃ t, Entry_d(s, t, H)⟫
   obtainₛ C, hC := ⟪H ∈ C₀ | Nmap_graph_d(K, H)⟫
   refine ⟨C, fun H hH => ((hC H).mp hH).2, fun s b hs => ?_⟩
   obtain_dep ⟨H, hH, hφH⟩ := hc s ((hD s).mpr ⟨b, hs⟩)

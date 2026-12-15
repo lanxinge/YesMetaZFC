@@ -44,7 +44,7 @@ theoremₛ il_height_rank_of_checked_l {ω z one A E S k I₀ J₀ θ h L P B t}
       (bits a b (gg.bound_l ja).2 (gg.bound_l ib).2).mpr (desc i j a b ij ib ja))
   obtain_dep ⟨U,δ,F,hF,small⟩ := ab_rank_exists_l Z hw dc words grid.square_l codeJ
     (fun u hu => ((spec u).mp hu).1) no
-  exact_pack ⟨J,U,δ,F,codeJ,addr,hF,small⟩
+  balance via []
 
 section Source
 variable (ZC : M.Models ZFC)

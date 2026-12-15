@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.FrameUnion
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Branch
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 共尾有限框架的当前节点枝
 
@@ -18,8 +19,8 @@ set_predicate Tg_even_d / tg_even0_m[a] (f T x) bound in M satisfies tg_even0_re
 
 end
 
-theoremₛ tg_even0_closed_l {n} (a : Fin (n+1)) : (tg_even0_m a).FreeClosed := by
-  simp -implicitDefEqProofs []
+theoremₛ tg_even0_closed_l {n} (a : Fin (n+1)) : (tg_even0_m a).FreeClosed :=
+  tg_even0_m_freeClosed a
 
 theoremₛ tg_even0_sat_l (hE : Extensional M) .. (a) (η : Env M 3) :
     Formula.satisfies η (tg_even0_m a) ↔ Tg_even_d a (η.bound 0) (η.bound 1) (η.bound 2) :=
@@ -32,7 +33,7 @@ theoremₛ It_frames_d.even_branch_l (hZF : M.Models ZF) {n} {idx : Fin 14 → F
     (heads : ∀ i s (v : Fin (n+1) → M.Domain), Rd_entry_d i s f → Rt_tuple_d v s →
       M.SuccessorOf (v (idx 6)) (v (idx 7))) :
     ∃ B, It_branch_d ω (U 0) B ∧ ∀ x, M.mem x B ↔ Tg_even_d (idx 7) f (U 0) x := by
-  obtainₛ B, bs := ⟪x ∈ ω | Tg_even_d[n, (idx 7)] (f, ⌜U 0⌝ₛ, x)⟫
+  letₛ B := ⟪x ∈ ω | Tg_even_d[n, (idx 7)] (f, ⌜U 0⌝ₛ, x)⟫ with bs
   have bound {x} (hx : Tg_even_d (idx 7) f (U 0) x) : M.mem x ω := by
     obtain_dep ⟨v,_,_,_,_,edge⟩ := hx
     exact (tree.diagram.order.bound x (v (idx 7)) edge).1
@@ -55,7 +56,7 @@ theoremₛ It_frames_d.even_branch_l (hZF : M.Models ZF) {n} {idx : Fin 14 → F
       (tree.diagram.order.trans x _ _ xv vh) (tree.diagram.order.trans y _ _ yw wh)
   · intro x y xy hy
     obtain_dep ⟨v,i,s,hs,ps,yv⟩ := (iff y).mp hy
-    exact (iff x).mpr ⟨v,i,s,hs,ps,by balance [tree.diagram.order.trans]⟩
+    exact (iff x).mpr ⟨v,i,s,hs,ps,tree.diagram.order.trans x y (v (idx 7)) xy yv⟩
   · intro i hi
     obtain_dep ⟨s,_,hs⟩ := h.function.2.1 i hi
     obtain_dep ⟨v,code,frame⟩ := h.rows i s hs

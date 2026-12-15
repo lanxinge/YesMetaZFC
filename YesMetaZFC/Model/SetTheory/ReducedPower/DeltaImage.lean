@@ -109,7 +109,7 @@ theoremₛ rs_delta_image_l {ω a X R D U c G p C T d Y S j}
   let θ : Env (smdl_structure_l I (R := S) target.1.2.1) n :=
     ⟨fun i => ⟨ρ.bound i, (values i).elim fun _ h => hj.1.1.output_mem_of_pairMember h.2⟩, fun _ => ⟨y, hy⟩⟩
   have read : Formula.satisfies θ φ ↔ Formula.satisfies ρ φ :=
-    (smem_delta_image_l I target hY hd θ).trans (Formula.closed_env_l φ hφ rfl)
+    by transferₛ via target
   have los := rs_formula_image_l hZF hω hX hm theory uniform hD hU hG model target.1 hj φ hφ f hf θ values
   refine read.symm.trans (los.trans ?_)
   apply exists_congr

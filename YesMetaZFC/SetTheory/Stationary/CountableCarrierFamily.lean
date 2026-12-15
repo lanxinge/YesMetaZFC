@@ -32,25 +32,20 @@ theoremₛ ct_family_exists_l (hZF : M.Models ZF) {ω η L ρ K}
   let ρ₀ : Env M 2 := ⟨fun i => [ω,η].get i,fun _ => ω⟩
   have read i Q : φ.denote ρ₀ i Q ↔ ∃ δ V, M.PairMember I i δ η ∧ V_d I δ V ∧ Ct_carrier_d I ω V Q :=
     readₛ ct_family_entry_sat_l I hZF.1 ..
-  obtainₛ F, table, graph := ⟪i ∈ ω ↦ Q ∈ B | read(i, Q)⟫ using I
-  case total =>
+  obtainₛ (point) F, table, graph := ⟪i ∈ ω ↦ Q ∈ B | read(i, Q)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨δ,_,edge⟩ := fn.2.2 i hi
     obtain ⟨V,low⟩ := ZF.v_exists_l I hZF ((v_ordinal_l I rank).mem (bound i δ edge))
     obtain ⟨Q,carrier⟩ := ct_carrier_exists_l I hZF ω V
-    exact ⟨Q,⟨δ,V,edge,low,carrier⟩⟩
-  case unique =>
-    intro i _ Q Q' hQ hQ'
-    obtain_dep ⟨δ,V,edge,low,carrier⟩ := hQ
-    obtain_dep ⟨δ',V',edge',low',carrier'⟩ := hQ'
-    obtain rfl := fn.1.2 i δ' δ edge' edge
-    obtain rfl := ZF.v_unique_l I hZF low' low
-    exact hZF.1.eq_of_same_members Q Q' (fun a => (carrier a).trans (carrier' a).symm)
-  case bound =>
-    intro i Q _ hQ
-    obtain_dep ⟨δ,V,edge,low,carrier⟩ := hQ
-    have hVK := ZF.v_mem_l I hZF low rank (bound i δ edge)
-    exact (power Q).mpr (fun a ha => v_transitive_l I rank V hVK a ((carrier a).mp ha).1.1)
+    refine ⟨Q, ?_, ⟨δ,V,edge,low,carrier⟩, ?_⟩
+    · have hVK := ZF.v_mem_l I hZF low rank (bound i δ edge)
+      exact (power Q).mpr (fun a ha => v_transitive_l I rank V hVK a ((carrier a).mp ha).1.1)
+    · intro Q' hQ'
+      obtain_dep ⟨δ',V',edge',low',carrier'⟩ := hQ'
+      obtain rfl := fn.1.2 i δ' δ edge' edge
+      obtain rfl := ZF.v_unique_l I hZF low' low
+      exact hZF.1.eq_of_same_members Q Q' (fun a => (carrier a).trans (carrier' a).symm)
   refine ⟨B,F,power,table,fun i Q => (graph i Q).trans ?_⟩
   exact ⟨And.right,fun h => ⟨h.elim (fun _ h => h.elim fun _ h => fn.input_mem_of_pairMember h.1),h⟩⟩
 

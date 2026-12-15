@@ -88,7 +88,6 @@ theoremₛ sfm_decompile_l (wf : WellFounded M.mem) {ω F n r} (hw : M.IsOmega �
         rintro ⟨x,truth⟩
         obtain_dep ⟨g,upd,_⟩ := senv_update_exists_l I Z fn (vw i) x.property
         exact ⟨x.val,g,x.property,upd,(pull x g upd).mpr truth⟩
-  obtain_dep ⟨φ,hφ,decode⟩ := all r hr
-  exact ⟨φ,inj,vw,hφ,decode⟩
+  balance via [all r hr]
 
 end YesMetaZFC.SetTheory.Internal

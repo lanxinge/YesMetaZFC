@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchPrefixJoin
 import YesMetaZFC.SetTheory.CollectionChoice
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 把同枝有限检验转成阶段编号与代表编号 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -13,6 +14,9 @@ set_predicate It_prefix_decode_d / it_prefix_decode_m (F p u) in M using Z.1 :=
 
 private set_predicate It_prefix_coded_row_d / it_prefix_coded_row_m (E L n p) in M using Z, Z.1 :=
   ⟪∃ u, rd_entry0_sat_l(n,u,L) ∧ it_prefix_decode_sat_l(E,p,u)⟫
+
+private set_predicate It_prefix_decoded_row_d / it_prefix_decoded_row_m (E H n u) in M using Z, Z.1 :=
+  ⟪∃ p, rd_entry0_sat_l(n,p,H) ∧ it_prefix_decode_sat_l(E,p,u)⟫
 
 /-- 根据同一实际对象单射读取各行和各边。字母的第一坐标是阶段，第二坐标是代表编号。 -/
 structure It_prefix_codes_d (ω o Q G B A₀ S₀ x E D H : M.Domain) : Prop where
@@ -37,11 +41,8 @@ theoremₛ It_prefix_codes_d.tests_l (CM : M.Models ZFC) {ω o Q G B A₀ S₀ x
     ∃ C L, It_prefix_tests_d Z ω o Q G B A₀ S₀ x C L := by
   let ρ : Env M 2 := ⟨Fin.cases E (fun _ => H),fun _ => H⟩
   -- 读编号列的实际图时，公式交换编号和代表的角色。
-  let ψ : BinarySchema 2 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
-    (it_prefix_decode_m (.bound 3) .newest (.bound 1))) }
-  have sat n u : ψ.denote ρ n u ↔ ∃ p, Rd_entry_d n p H ∧ It_prefix_decode_d E p u := by
-    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l Z.1,it_prefix_decode_sat_l Z]; rfl
+  let ψ : BinarySchema 2 := { code := closedₛ it_prefix_decoded_row_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  have sat n u : ψ.denote ρ n u ↔ It_prefix_decoded_row_d E H n u := readₛ it_prefix_decoded_row_sat_l Z ..
   obtain_dep ⟨C,L,fn,read⟩ := ZFC.collect_choice_l I CM ψ ρ ω (by
     intro n nw
     obtain_dep ⟨p,_,np⟩ := test.function.2.2 n nw
@@ -55,7 +56,7 @@ theoremₛ It_prefix_codes_d.tests_l (CM : M.Models ZFC) {ω o Q G B A₀ S₀ x
   · intro n m u v nm nu mv
     obtain_dep ⟨p,np,pu⟩ := (sat n u).mp (read n u nu)
     obtain_dep ⟨q,mq,qv⟩ := (sat m v).mp (read m v mv)
-    balance [test.link]
+    exact test.link n m p q u v nm np mq pu qv
 
 /-- 统一对象编号在选择实数、树和枝以前固定。有限检验与编号列双向等价。 -/
 theoremₛ it_prefix_codes_iff_l (CM) {ω T o Q G B A₀ S₀ x E V}
@@ -65,7 +66,7 @@ theoremₛ it_prefix_codes_iff_l (CM) {ω T o Q G B A₀ S₀ x E V}
     ∃ D H, It_prefix_codes_d Z ω o Q G B A₀ S₀ x E D H := by
   constructor
   · rintro ⟨C,L,tests⟩
-    obtainₛ D, pair := ⟪ω × ω⟫ using I
+    letₛ D := ⟪ω × ω⟫ using I with pair
     let ρ : Env M 2 := ⟨Fin.cases E (fun _ => L),fun _ => L⟩
     let φ : BinarySchema 2 := { code := closedₛ it_prefix_coded_row_m (.bound 2) (.bound 3) (.bound 1) .newest }
     have sat n p : φ.denote ρ n p ↔ It_prefix_coded_row_d E L n p := readₛ it_prefix_coded_row_sat_l Z ..
@@ -87,6 +88,6 @@ theoremₛ it_prefix_codes_iff_l (CM) {ω T o Q G B A₀ S₀ x E V}
       exact tests.link n m u v nm (it_prefix_decode_unique_l Z inj pa pu ▸ na)
         (it_prefix_decode_unique_l Z inj qb qv ▸ mb)
   · rintro ⟨D,H,test⟩
-    balance [test.tests_l]
+    exact test.tests_l Z CM inj
 
 end YesMetaZFC.SetTheory.LargeCardinal

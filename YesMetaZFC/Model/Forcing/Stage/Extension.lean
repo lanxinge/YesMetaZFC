@@ -53,8 +53,7 @@ theoremₛ stage_extension_l :
       Qval_d M P R z G s a ∧ Nmap_d M F s t ∧ Qval_d M Q S w V t b := by
     obtain_dep ⟨s, _, hs⟩ := value_name_l a
     obtain_dep ⟨t, ht, htN, _⟩ := stage_nmap_l hZF h s
-    obtain_dep ⟨b, hb⟩ := name_value_l (R := S) (z := w) (U := V) htN
-    exact_pack ⟨b, s, t, hs, ht, hb⟩
+    balance via [name_value_l (R := S) (z := w) (U := V) htN]
   obtain_dep ⟨e, he⟩ := Classical.axiomOfChoice hall
   have hv a s t (hs : Qval_d M P R z G s a) (ht : Nmap_d M F s t) : Qval_d M Q S w V t (e a) := by
     obtain_dep ⟨u, v, hu, huv, hv⟩ := he a

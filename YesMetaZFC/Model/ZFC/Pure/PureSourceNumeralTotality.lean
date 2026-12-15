@@ -67,8 +67,7 @@ theoremₛ exists_unique (h𝒩)
 theoremₛ total (h𝒩)
     .. (hInput) :
     ∃ output, mem 𝒩 output (w 𝒩) ∧ Graph 𝒩 input output := by
-  obtain_dep ⟨output, hOutput, hGraph, _⟩ := exists_unique h𝒩 hInput
-  exact ⟨output, hOutput, hGraph⟩
+  balance via [exists_unique h𝒩 hInput]
 
 theoremₛ functional (h𝒩)
     {input first second : 𝒩.Carrier .set}

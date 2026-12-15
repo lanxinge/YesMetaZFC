@@ -36,7 +36,7 @@ theoremₛ bl_selector_avoid_l (Z : M.Models ZF) {ω P C D O} (hω : M.IsOmega �
   have nat {i x} (h : Bl_choice_d I C O i x) : M.mem x ω := by
     obtain ⟨⟨B, hb, h⟩, _⟩ := h
     exact (hC.2.1 i B hb).1 x h
-  obtainₛ f, hf, h' := ⟪i ∈ D ↦ x ∈ ω | Bl_min_choice_d(C, O, i, x)⟫ using I
+  obtainₛ (via [nat]) f, hf, h' := ⟪i ∈ D ↦ x ∈ ω | Bl_min_choice_d(C, O, i, x)⟫ using I
   case total =>
     intro i hi
     let ψ : UnarySchema 3 := {code := closedₛ (bl_choice_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -50,7 +50,6 @@ theoremₛ bl_selector_avoid_l (Z : M.Models ZF) {ω P C D O} (hω : M.IsOmega �
     obtain ⟨hy, hym⟩ := hy
     exact (o.compare_eq_l Z.1 (nat hx) (nat hy)).elim id
       (fun h => (h.elim (fun h => hym x h hx) (fun h => hxm y h hy)).elim)
-  case bound => exact fun i x _ h => nat h.1
   exact ⟨f, ⟨hf, fun i x e => (((h' i x).mp e).2).1.1⟩,
     fun i x e => (((h' i x).mp e).2).1.2⟩
 

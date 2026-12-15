@@ -3,7 +3,6 @@ import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectSyntaxTransform
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornLocal
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxTransformInstances
 
-section _merged_0_ObjectSyntaxTransformSpec
 /-! # 共用变换图的全自然数规格
 
 固定对象公式的布尔检查与实际 quotation 解码、递归变换精确一致。
@@ -31,8 +30,7 @@ theoremₛ checked_iff (mode depth parameter input output : Nat) :
 theoremₛ checked_false_iff (mode depth parameter input output) :
     checked mode depth parameter input output = false ↔
       (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) ≠ some output := by
-  rw [Bool.eq_false_iff]
-  balance [not_congr, checked_iff]
+  exact Bool.eq_false_iff.trans (not_congr (checked_iff _ _ _ _ _))
 
 /-- 同一输入至多接受一个输出。 -/
 theoremₛ checked_functional (mode depth parameter input left right : Nat)
@@ -40,46 +38,33 @@ theoremₛ checked_functional (mode depth parameter input left right : Nat)
     (hRight : checked mode depth parameter input right = true) : left = right :=
   Option.some.inj (((checked_iff _ _ _ _ _).mp hLeft).symm.trans ((checked_iff _ _ _ _ _).mp hRight))
 
-end YesMetaZFC.Automation.ObjectSyntaxTransform
-end _merged_0_ObjectSyntaxTransformSpec
+/-! ## 语法变换的四个实例 -/
 
-section _merged_1_ObjectSyntaxTransformConcrete
-/-! # 局部内核变换的具体对象接口
-
-所有候选输出都是任意自然数。四个实例共用同一公式，参数分别固定模式及替换项或表码。
--/
-namespace YesMetaZFC.Automation.ObjectSyntaxTransform
-open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
-open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT IntrinsicQuotation QuineEncoding ObjectHorn
+open QuineEncoding
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
-set_option autoImplicit false
 
 theoremₛ checked_weakenFree {free} (input : SetOpenFormula free) (output : Nat) :
     checked 0 0 0 (treeValue (SyntaxEncode.formula input)) output = true ↔
       treeValue (SyntaxEncode.formula (input.weakenFree SetSort.set)) = output := by
-  rw [checked_iff]
-  simp only [decode_treeValue, Option.bind_some, SyntaxTransform.weakenFree_encode, Option.some.injEq]
+  simp only [checked_iff, decode_treeValue, Option.bind_some, SyntaxTransform.weakenFree_encode, Option.some.injEq]
 
 theoremₛ checked_abstractTop {free : SetContext} (input : SetOpenFormula (SetSort.set :: free)) (output) :
     checked 1 0 0 (treeValue (SyntaxEncode.formula input)) output = true ↔
       treeValue (SyntaxEncode.formula input.abstractFreeTop) = output := by
-  rw [checked_iff]
-  simp only [decode_treeValue, Option.bind_some, SyntaxTransform.abstractTop_encode, Option.some.injEq]
+  simp only [checked_iff, decode_treeValue, Option.bind_some, SyntaxTransform.abstractTop_encode, Option.some.injEq]
 
 theoremₛ checked_instantiateTop {free} (input : SetFormula [SetSort.set] free)
     (point : SetOpenTerm free) (output) :
     checked 2 0 (treeValue (SyntaxEncode.term point)) (treeValue (SyntaxEncode.formula input)) output = true ↔
       treeValue (SyntaxEncode.formula (input.instantiateTop point)) = output := by
-  rw [checked_iff]
-  simp only [decode_treeValue, Option.bind_some, SyntaxTransform.instantiateTop_encode, Option.some.injEq]
+  simp only [checked_iff, decode_treeValue, Option.bind_some, SyntaxTransform.instantiateTop_encode, Option.some.injEq]
 
 theoremₛ checked_substituteFree {source free : SetContext} (input : SetOpenFormula source)
     (subst : VariableSubstitution signature source [] free) (output) :
     checked 3 0 (listValue ((SyntaxEncode.argumentsList (SyntaxEncode.substitutionArguments source subst)).map treeValue))
       (treeValue (SyntaxEncode.formula input)) output = true ↔
       treeValue (SyntaxEncode.formula (input.substituteFree subst)) = output := by
-  rw [checked_iff]
-  simp only [decode_treeValue, Option.bind_some, SyntaxTransform.substituteFree_encode, Option.some.injEq]
+  simp only [checked_iff, decode_treeValue, Option.bind_some, SyntaxTransform.substituteFree_encode, Option.some.injEq]
 
 /-- 独立计算成功后生成普通对象推导。 -/
 theoremₛ positive_of_run {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
@@ -103,4 +88,3 @@ noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteS
   ObjectHorn.localTest C S hPower hInfinity rules rank descending
 
 end YesMetaZFC.Automation.ObjectSyntaxTransform
-end _merged_1_ObjectSyntaxTransformConcrete

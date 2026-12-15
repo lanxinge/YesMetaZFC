@@ -93,59 +93,57 @@ private theoremₛ accept_rule (rule hRule values)
     Acceptance rules (rule.head.eval values) := by
   apply Acceptance.of_rule rule hRule values
     (fun i => rule.head.variable_le values (head_variables rule hRule i))
-  · intro guard hGuard
-    simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
-    rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    all_goals cases hGuard
+  · have h : rule.guards.isEmpty := List.all_eq_true.mp
+      (show rules.all (fun r => r.guards.isEmpty) = true from rfl) rule hRule
+    rw [List.isEmpty_iff.mp h]
+    exact nofun
   · exact hPremises
+
+/-- 投影作用在所有自然数上。先分离零码，再按配数的满射性取出字段。 -/
+theorem unpair_m (n : Nat) : ∃ a b, n = godel_pair_value a b :=
+  ⟨_, _, (godel_unpair_value_spec n).symm⟩
 
 private theoremₛ tag_accept (input : Nat) : Acceptance rules (nodeValue 0 [input, tag input]) := by
   cases input with
-  | zero => exact accept_rule tagZero (by table_mem) Fin.elim0 (by intro p h; cases h)
+  | zero => exact accept_rule tagZero (by table_mem) Fin.elim0 nofun
   | succ n =>
-    have h := accept_rule tagPositive (by table_mem)
-      (fun i : Fin 2 => [(godel_unpair_value n).1, (godel_unpair_value n).2][i]) (by intro p h; cases h)
-    change Acceptance rules (nodeValue 0 [godel_pair_value (godel_unpair_value n).1 (godel_unpair_value n).2 + 1, (godel_unpair_value n).1]) at h
-    simpa [tag, godel_unpair_value_spec] using h
+    obtain ⟨t, p, rfl⟩ := unpair_m n
+    simp only [tag, Nat.add_sub_cancel, godel_unpair_value_pair]
+    exact accept_rule tagPositive (by table_mem) (fun i : Fin 2 => [t, p][i]) nofun
 
-private theoremₛ get_accept (input index) : Acceptance rules (nodeValue 1 [input, index, ObjectCodeProjection.get input index]) := by
-  induction index generalizing input with
+private theoremₛ get_accept (input index) :
+    Acceptance rules (nodeValue 1 [input, index, ObjectCodeProjection.get input index]) := by
+  cases input with
   | zero =>
-    cases input with
-    | zero => exact accept_rule getZero (by table_mem) (fun _ => 0) (by intro p h; cases h)
-    | succ n =>
-      have h := accept_rule getHead (by table_mem)
-        (fun i : Fin 3 => [(godel_unpair_value n).1, (godel_unpair_value (godel_unpair_value n).2).1, (godel_unpair_value (godel_unpair_value n).2).2][i])
-        (by intro p h; cases h)
-      simpa [getHead, node, raw, Expr.eval, godel_unpair_value_spec, ObjectCodeProjection.get, ObjectCodeProjection.head, payload] using h
-  | succ index ih =>
-    cases input with
+    rw [get_zero_input]
+    exact accept_rule getZero (by table_mem) (fun _ => index) nofun
+  | succ n =>
+    obtain ⟨t, p, rfl⟩ := unpair_m n
+    obtain ⟨x, xs, rfl⟩ := unpair_m p
+    cases index with
     | zero =>
-      rw [get_zero_input]
-      exact accept_rule getZero (by table_mem) (fun _ => index + 1) (by intro p h; cases h)
-    | succ n =>
-      let rest := (godel_unpair_value (godel_unpair_value n).2).2
-      have h := accept_rule getTail (by table_mem)
-        (fun i : Fin 5 => [(godel_unpair_value n).1, (godel_unpair_value (godel_unpair_value n).2).1, rest, index, ObjectCodeProjection.get rest index][i])
-        (by intro p h; obtain rfl := List.mem_singleton.mp h; exact ih rest)
-      change Acceptance rules (nodeValue 1 [godel_pair_value (godel_unpair_value n).1
-        (godel_pair_value (godel_unpair_value (godel_unpair_value n).2).1 rest) + 1,
-        index + 1, ObjectCodeProjection.get rest index]) at h
-      simpa [godel_unpair_value_spec, ObjectCodeProjection.get, ObjectCodeProjection.tail, payload, rest] using h
+      simp only [ObjectCodeProjection.get, ObjectCodeProjection.head, payload,
+        Nat.add_sub_cancel, godel_unpair_value_pair]
+      exact accept_rule getHead (by table_mem) (fun i : Fin 3 => [t, x, xs][i]) nofun
+    | succ i =>
+      simp only [ObjectCodeProjection.get, ObjectCodeProjection.tail, payload,
+        Nat.add_sub_cancel, godel_unpair_value_pair]
+      exact accept_rule getTail (by table_mem)
+        (fun j : Fin 5 => [t, x, xs, i, ObjectCodeProjection.get xs i][j])
+        (List.forall_mem_singleton.mpr (get_accept xs i))
+termination_by index
 
 private theoremₛ field_accept (input index) : Acceptance rules (nodeValue 2 [input, index, field input index]) := by
   cases input with
   | zero =>
-    have h : field 0 index = 0 := get_zero_input index
-    rw [h]
-    exact accept_rule fieldZero (by table_mem) (fun _ => index) (by intro p h; cases h)
+    rw [show field 0 index = 0 from get_zero_input index]
+    exact accept_rule fieldZero (by table_mem) (fun _ => index) nofun
   | succ n =>
-    have h := accept_rule fieldPositive (by table_mem)
-      (fun i : Fin 4 => [(godel_unpair_value n).1, (godel_unpair_value n).2, index, ObjectCodeProjection.get (godel_unpair_value n).2 index][i])
-      (by intro p h; obtain rfl := List.mem_singleton.mp h; exact get_accept _ _)
-    change Acceptance rules (nodeValue 2 [godel_pair_value (godel_unpair_value n).1 (godel_unpair_value n).2 + 1,
-      index, ObjectCodeProjection.get (godel_unpair_value n).2 index]) at h
-    simpa [godel_unpair_value_spec, field, payload] using h
+    obtain ⟨t, p, rfl⟩ := unpair_m n
+    simp only [field, payload, Nat.add_sub_cancel, godel_unpair_value_pair]
+    exact accept_rule fieldPositive (by table_mem)
+      (fun i : Fin 4 => [t, p, index, ObjectCodeProjection.get p index][i])
+      (List.forall_mem_singleton.mpr (get_accept p index))
 
 theoremₛ checked_tag_iff (input output : Nat) :
     check rules rank (nodeValue 0 [input, output]) = true ↔ tag input = output := by

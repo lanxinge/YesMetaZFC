@@ -36,7 +36,7 @@ theoremₛ core_l {p} (py : M.mem p Y) :
     · exact (miss (ja_value_unique_l K ly (eq ▸ lt) ▸ (cut.trace.1 x xv).1)).elim
     · exact lt'
     · exact (KP.mem_irrefl_d k b (core.level.2.2 b gt)).elim
-  exact ⟨H, T, W, j, d, u, core, db, lt, trace, fixed, up, gen⟩
+  balance via []
 
 /-- 给定任意集合，先在它上面选择一个新的测度一集，再取这个参数的核。
 参数被逐点固定，故得到包含原集合且由 κ 及单一参数生成的真初段。 -/

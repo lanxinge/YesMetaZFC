@@ -55,8 +55,7 @@ theoremₛ finite_union_bound_l (hZF) {ω δ σ D} (hω)
   classical
   by_cases he : ∃ i, M.mem i D
   · have hDδ : M.MemberSubset D δ := fun i hi => by
-      obtain_dep ⟨α, hα, hiα⟩ := (hσ i).mp (hd i hi)
-      balance [hδ.transitive]
+      balance [hδ.transitive] via [(hσ i).mp (hd i hi)]
     obtain_dep ⟨m, hm, hmax⟩ := finite_max_l I hZF hω hδ hD hDδ he
     obtain_dep ⟨α, hα, hmα⟩ := (hσ m).mp (hd m hm)
     exact ⟨α, hα, fun i hi => (hmax i hi).elim

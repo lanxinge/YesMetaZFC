@@ -24,7 +24,6 @@ theoremₛ h_name_bound_l {B A t} (hA : M.mem A H) (hB : M.mem B H) (ht : Name_b
   obtainₛ P, hP := ⟪A × B⟫ using I
   apply ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (ZFC.h_product_l hZFC hω hχ hωχ hH hA hB hP) t
   intro p hp
-  obtain_dep ⟨a, b, hp, ha, hb⟩ := ht p hp
-  exact (hP p).mpr ⟨a, ha, b, hb, hp⟩
+  balance via [ht p hp, hP]
 
 end YesMetaZFC.Model.Forcing.Internal

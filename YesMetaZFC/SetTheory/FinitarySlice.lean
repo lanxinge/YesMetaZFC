@@ -25,29 +25,23 @@ theoremₛ ZF.fc_slice_l (hZF : M.Models ZF) {ω X S T D G i} (hω : M.IsOmega �
     M.IsSetFunctionFromTo I K D X ∧
     (∀ k x, M.PairMember I k x K ↔ M.mem k D ∧ Fc_slice_d I ω G i k x) ∧
     ∀ N, M.mem i N → Fc_closed_d I ω T G N → Fc_closed_d I ω T K N := by
-  obtainₛ K, hK, edge := ⟪k ∈ D ↦ x ∈ X | Fc_slice_d(ω, G, i, k, x)⟫ using I
-  case total =>
+  obtainₛ (point) K, hK, edge := ⟪k ∈ D ↦ x ∈ X | Fc_slice_d(ω, G, i, k, x)⟫ using I
+  case value =>
     intro k hk
     obtain_dep ⟨l, hl, f, hf, hlf⟩ := (hD k).mp hk
     obtain_dep ⟨n, hn, hf⟩ := (hS f).mp hf
     obtain_dep ⟨m, F, hm, hF, hEnd⟩ := ZF.fseq_end_exists_l I hZF hω hn hf hi
     obtain ⟨k', hk'⟩ := I.total l F
     obtain_dep ⟨x, _, hx⟩ := hG.2.2 k' ((hD k').mpr ⟨l, hl, F, (hS F).mpr ⟨m, hm, hF⟩, hk'⟩)
-    exact ⟨x, ⟨l, f, F, k', hlf, hEnd, hk', hx⟩⟩
-  case unique =>
-    intro k _ x y hx hy
-    obtain_dep ⟨l, f, F, k', hk, hF, hk', hx⟩ := hx
+    refine ⟨x, hG.output_mem_of_pairMember hx, ⟨l, f, F, k', hlf, hEnd, hk', hx⟩, ?_⟩
+    intro y hy
     obtain_dep ⟨l', f', F', k'', hk'', hF', hpair, hy⟩ := hy
-    obtain ⟨rfl, rfl⟩ := I.injective hk hk''
-    have hFF := fseq_end_rebuild_l I hZF.1 hF hF'
+    obtain ⟨rfl, rfl⟩ := I.injective hlf hk''
+    have hFF := fseq_end_rebuild_l I hZF.1 hEnd hF'
     subst F'
     have hkk := I.unique hk' hpair
     subst k''
     balance [hG.1.2]
-  case bound =>
-    intro k x _ hx
-    obtain_dep ⟨_, _, _, k', _, _, _, hx⟩ := hx
-    exact hG.output_mem_of_pairMember hx
   refine ⟨K, hK, edge, fun N hiN hN x hx => ?_⟩
   obtain_dep ⟨n, f, l, k, hn, hf, hl, hk, hx⟩ := hx
   obtain_dep ⟨l', f', F, k', hk', hEnd, hpair, hx⟩ := ((edge k x).mp hx).2

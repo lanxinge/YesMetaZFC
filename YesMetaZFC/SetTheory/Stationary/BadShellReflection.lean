@@ -98,6 +98,6 @@ theoremₛ bh_woodin_reflect_l {ω δ V D a} (hω hd rank ha)
       exact predense)
   obtain_dep ⟨n,_,hn⟩ := hω.1.1
   obtain_dep ⟨E,C,T,F,inter,bad,space,club,avoid,extension⟩ := reflect n D ((read n D).mpr ⟨hn,rfl⟩)
-  exact_pack ⟨κ,K,U,E,C,T,F,hκ,measurable,rankK,ak,power,inter,bad,space,club,avoid,extension⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Stationary

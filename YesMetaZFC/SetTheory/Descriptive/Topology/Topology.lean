@@ -236,9 +236,8 @@ theoremₛ ds_no_isolated_l (hZF) {ω X B S U f a b}
 /-- 有限列到柱集的索引也是内部函数图，可直接作为可数基的编码使用。 -/
 theoremₛ ds_basis_l (hZF) {B S P} (hP : M.IsPowerSetOf P B) :
     ∃ F, M.IsSetFunctionFromTo I F S P ∧ ∀ s U, M.PairMember I s U F ↔ M.mem s S ∧ Cyl_d B s U := by
-  obtainₛ F, hF, hf := ⟪s ∈ S ↦ U ∈ P | Cyl_d(B, s, U)⟫
-  case total => exact fun s _ => cyl_exists_l (ZF.modelsKP hZF) B s
-  case unique => exact fun _ _ _ _ h k => cyl_unique_l hZF.1 h k
+  obtainₛ (via [cyl_exists_l (ZF.modelsKP hZF) B, cyl_unique_l hZF.1]) F, hF, hf :=
+    ⟪s ∈ S ↦ U ∈ P | Cyl_d(B, s, U)⟫
   case bound => exact fun _ U _ h => (hP U).mpr (cyl_subset_l h)
   exact ⟨F, hF, hf⟩
 

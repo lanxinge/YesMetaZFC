@@ -38,8 +38,7 @@ theoremₛ sc_cover_sat_l {X} (hX : M.TransitiveSet X)
   have matrix (η : Env (rt_model_l X hn) 2) : Formula.satisfies η
       (.conj (Formula.isTransitive .newest) (Formula.subset Term.newest.weaken .newest)) ↔
       M.TransitiveSet (η.bound 0).val ∧ M.MemberSubset (η.bound 1).val (η.bound 0).val :=
-    (rt_model_delta_l hX hn (.conj (.forallMem _ (.forallMem _ (.mem ..))) (.atom ..)) η).trans
-      ((Formula.satisfies_conj_iff ..).trans (and_congr (Formula.satisfies_isTransitive_iff ..) (Formula.satisfies_subset_iff ..)))
+    by transferₛ via hX
   simp only [sc_cover_m, Formula.satisfies_forall_iff, Formula.satisfies_exists_iff, matrix]
   exact ⟨fun h A hA => (h ⟨A, hA⟩).elim fun T ht => ⟨T.val, T.property, ht⟩,
     fun h A => (h A.val A.property).elim fun T ht => ⟨⟨T, ht.1⟩, ht.2⟩⟩
@@ -172,10 +171,10 @@ theoremₛ sb_bad_sat_l (hZF : M.Models ZF) {ω c X R} (hω : M.IsOmega ω)
     Formula.satisfies ρ sb_bad_m ↔ Sb_bad_d ω X (ρ.bound 1).val (ρ.bound 0).val := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let N := smdl_structure_l I (R := R) hm.1.2.1
-  have edge (η : Env N 5) := (smem_delta_image_l I hm hX
-    (sb_edge_delta_l (Term.newest : Term 3).weaken.weaken (Term.newest : Term 4).weaken .newest
-      (Term.bound 1 : Term 2).weaken.weaken.weaken (Term.bound 0 : Term 2).weaken.weaken.weaken) η).trans
-    (sb_edge_sat_l hZF.1 ..)
+  have edge (η : Env N 5) :
+      Formula.satisfies η (sb_edge_m (.bound 2) (.bound 1) .newest (.bound 4) (.bound 3)) ↔
+      Omega0_d (η.bound 2).val ∧ Sb_edge_d (η.bound 1).val (η.bound 0).val (η.bound 4).val (η.bound 3).val := by
+    transferₛ via hm
   have chain (η : Env N 6) := (smem_delta_image_l I hm hX
     (sb_chain_delta_l (Term.newest : Term 3).weaken.weaken.weaken (Term.newest : Term 4).weaken.weaken
       (Term.newest : Term 5).weaken .newest) η).trans (sb_chain_sat_l hZF.1 ..)
@@ -244,25 +243,19 @@ theoremₛ sb_bad_branch_l .. (hω : M.IsOmega ω) (hX : M.TransitiveSet X)
   intro absent
   have tag x (hx : M.mem x A) : ∃ u, M.mem u X ∧ Rd_triple_d u A R x := by
     obtain_dep ⟨v, hv, hc⟩ := algebra.kpair_l hR (hX A hA x hx)
-    obtain_dep ⟨u, hu, he⟩ := algebra.kpair_l hA hv
-    exact ⟨u, hu, v, hc, he⟩
-  obtainₛ g, hg, gs := ⟪i ∈ ω ↦ u ∈ X | ∃ x, Rd_entry_d(i, x, f) ∧ Rd_triple_d(u, A, R, x)⟫ using I
-  case total =>
+    balance via [algebra.kpair_l hA hv]
+  obtainₛ (point) g, hg, gs := ⟪i ∈ ω ↦ u ∈ X | ∃ x, Rd_entry_d(i, x, f) ∧ Rd_triple_d(u, A, R, x)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨x, hx, hix⟩ := hf.2.1 i hi
     obtain_dep ⟨u, _, hu⟩ := tag x hx
-    exact ⟨u, ⟨x, hix, hu⟩⟩
-  case unique =>
-    intro i _ u v hu hv
-    obtain_dep ⟨x, hix, hx⟩ := hu
-    obtain_dep ⟨y, hiy, hy⟩ := hv
-    have eq := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 i y x hiy hix
-    exact pn_triple_unique_l hZF.1 hx (eq ▸ hy)
-  case bound =>
-    intro i u _ hu
-    obtain_dep ⟨x, hix, hx⟩ := hu
-    obtain_dep ⟨v, hv, ht⟩ := tag x (hf.bound_l hix).2
-    exact pn_triple_unique_l hZF.1 ht hx ▸ hv
+    refine ⟨u, ?_, ⟨x, hix, hu⟩, ?_⟩
+    · obtain_dep ⟨v, hv, ht⟩ := tag x (hf.bound_l hix).2
+      exact pn_triple_unique_l hZF.1 ht hu ▸ hv
+    · intro v hv
+      obtain_dep ⟨y, hiy, hy⟩ := hv
+      have eq := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 i y x hiy hix
+      exact pn_triple_unique_l hZF.1 hu (eq ▸ hy)
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i m u v hmi hiu hmv
   obtain_dep ⟨x, hix, htx⟩ := ((gs i u).mp hiu).2
@@ -496,8 +489,7 @@ theoremₛ sc_omega_closed_mem_l {ω c X R} (hω hX) (model : Smem_d Kp c X R) (
   obtain_dep ⟨z, numbers, id⟩ := sc_omega_identity_l hKP hω hX model hw
   constructor
   · intro closed f ff
-    obtain_dep ⟨F, fn, graph⟩ := closed.at_l Kp hKP hω (rf_ext_mem_l Kp hKP.1 hX model) numbers f ff
-    balance [sc_omega_read_l, hKP.1]
+    balance [sc_omega_read_l, hKP.1] via [closed.at_l Kp hKP hω (rf_ext_mem_l Kp hKP.1 hX model) numbers f ff]
   · intro closed
     refine ⟨ω, z, numbers, fun f ff => ?_⟩
     have own := closed f ff

@@ -168,7 +168,7 @@ theoremₛ od_eval_range_l (hZF) {x} : Od_in_d I x ↔ ∃ q, Od_eval_d I q x :=
     obtain_dep ⟨hθ, hz, hp⟩ := od_code_types_l I hZF h
     obtain_dep ⟨t, ht⟩ := oc_pair_exists_l I hZF hθ hz
     obtain_dep ⟨q, hq⟩ := oc_pair_exists_l I hZF (oc_pair_types_l I hZF ht).2.2 hp
-    exact_pack ⟨q, θ, z, p, t, ht, hq, h⟩
+    balance via []
   · exact fun ⟨_, θ, z, p, _, _, _, h⟩ => ⟨θ, z, p, h⟩
 
 /-- 每个 OD 对象都由这一条固定原公式和一个序数参数唯一指定。 -/

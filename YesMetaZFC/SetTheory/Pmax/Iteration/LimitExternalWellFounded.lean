@@ -50,8 +50,8 @@ theoremₛ il_limit_descent_pull_l {ω α T Q G δ μ b Y S f} (hw : M.IsOmega �
   obtain_dep ⟨c,X,R,kc,src⟩ := diag.model_l Z kα
   obtain ⟨p,kp₀⟩ := diag.map_l Z (linear k δ δα kδ)
   have mp := diag.elementary k δ p c X R b Y S kp₀ kc db src dst
-  obtainₛ g, gg, exactVals := ⟪i ∈ ω ↦ x ∈ X | ∃ y, Rd_entry_d(i, y, f) ∧ Rd_entry_d(x, y, p)⟫ using I
-  case total =>
+  obtainₛ (point) g, gg, exactVals := ⟪i ∈ ω ↦ x ∈ X | ∃ y, Rd_entry_d(i, y, f) ∧ Rd_entry_d(x, y, p)⟫ using I
+  case value =>
     intro i iw
     obtain_dep ⟨j,jδ,ij⟩ := fn.2.2 i iw
     have jα := diag.order.ordinal.transitive δ δα j jδ
@@ -66,14 +66,11 @@ theoremₛ il_limit_descent_pull_l {ω α T Q G δ μ b Y S f} (hw : M.IsOmega �
       obtain_dep ⟨y',_,x'y'⟩ := mp.1.1.2.2 x' (move.1.1.output_mem_of_pairMember xx)
       have e := old.1.1.1.2 x y' y (diag.comp j k δ l p p₀ jl kp₀ jp x x' y' xx x'y') xy
       exact e ▸ x'y'
-    exact ⟨x',⟨y,iy,x'y⟩⟩
-  case unique =>
-    intro i _ x x' hx hx'
-    obtain_dep ⟨y,iy,xy⟩ := hx
+    refine ⟨x', mp.1.1.input_mem_of_pairMember x'y, ⟨y,iy,x'y⟩, ?_⟩
+    intro x'' hx'
     obtain_dep ⟨y',iy',xy'⟩ := hx'
     have e := (fn0_function_l kp down.1).1.2 i y y' iy iy'
-    exact mp.1.2 x x' y xy (e.symm ▸ xy')
-  case bound => exact fun i x _ h => h.elim fun _ read => mp.1.1.input_mem_of_pairMember read.2
+    exact mp.1.2 x' x'' y x'y (e.symm ▸ xy')
   refine_pack ⟨k,c,X,R,p,g,kδ,kc,src,kp₀,⟨fn0_of_function_l kp gg,?_⟩,exactVals⟩
   intro i iw j jw ij x _ y _ ix jy
   obtain_dep ⟨_,a,ia,xa⟩ := (exactVals i x).mp ix

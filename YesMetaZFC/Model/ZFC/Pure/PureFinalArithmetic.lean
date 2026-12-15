@@ -79,8 +79,7 @@ theoremₛ addition_upper_instance (hℳ) (a b c : Carrier ℳ) :
       (templateEnv (.cons c (.cons b (.cons a .nil))) : Env (E hℳ).model [] [s,s,s]) := by
   apply (addition_upper_correct (E hℳ).model a b c).mpr
   simp only [mem_final, omega_final, succ_final, add_final]
-  rintro ⟨_, hLeft, hRight, hPoint⟩
-  balance [PureArithmeticBounds.addition_upper_bound]
+  balance [PureArithmeticBounds.addition_upper_bound] via []
 
 theoremₛ addition_upper_axiom (hℳ) :
     natural_addition_upper_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
@@ -94,8 +93,7 @@ theoremₛ positive_addition_instance (hℳ a b c) :
       (templateEnv (.cons c (.cons b (.cons a .nil))) : Env (E hℳ).model [] [s,s,s]) := by
   apply (positive_addition_correct (E hℳ).model a b c).mpr
   simp only [mem_final, omega_final, succ_final, zero_final, add_final]
-  rintro ⟨_, hLeft, hRight, hPositive, hPoint⟩
-  balance [PureArithmeticBounds.positive_left_addition]
+  balance [PureArithmeticBounds.positive_left_addition] via []
 
 theoremₛ positive_addition_axiom (hℳ) :
     natural_positive_left_addition_strict_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
@@ -109,8 +107,7 @@ theoremₛ transitivity_instance (hℳ a b c) :
       (templateEnv (.cons c (.cons b (.cons a .nil))) : Env (E hℳ).model [] [s,s,s]) := by
   apply (transitivity_correct (E hℳ).model a b c).mpr
   simp only [mem_final, omega_final, succ_final]
-  rintro ⟨_, hUpper, hPoint, hMiddle⟩
-  balance [PureArithmeticBounds.le_lt_transitivity]
+  balance [PureArithmeticBounds.le_lt_transitivity] via []
 
 theoremₛ transitivity_axiom (hℳ) :
     natural_le_lt_transitivity_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
@@ -139,8 +136,7 @@ theoremₛ exponent_instance (hℳ a b) :
       (templateEnv (.cons b (.cons a .nil)) : Env (E hℳ).model [] [s,s]) := by
   apply (exponent_correct (E hℳ).model a b).mpr
   simp only [mem_final, omega_final, succ_final, zero_final, pow_final]
-  rintro ⟨hBase, hIndex, hLarge⟩
-  balance [PureArithmeticBounds.exponent_index]
+  balance [PureArithmeticBounds.exponent_index] via []
 
 theoremₛ exponent_axiom (hℳ) :
     natural_exponentiation_index_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
@@ -153,8 +149,7 @@ theoremₛ exponent_product_instance (hℳ) (a b c d : Carrier ℳ) :
       (templateEnv (.cons d (.cons c (.cons b (.cons a .nil)))) : Env (E hℳ).model [] [s,s,s,s]) := by
   apply (exponent_product_correct (E hℳ).model a b c d).mpr
   simp only [mem_final, omega_final, succ_final, zero_final, mul_final, pow_final]
-  rintro ⟨hBase, hIndex, hLarge, hBase2, hIndex2, hLarge2⟩
-  balance [PureArithmeticBounds.exponent_product_indices]
+  balance [PureArithmeticBounds.exponent_product_indices] via []
 
 theoremₛ exponent_product_axiom (hℳ) :
     natural_exponent_product_index_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by

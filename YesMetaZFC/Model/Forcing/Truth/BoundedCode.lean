@@ -112,17 +112,15 @@ theoremₛ fb_env_term_l {n} (ρ : Env M n) (B R z S F p : M.Domain) :
 theoremₛ fb_env_quant_l .. (ρ) (B R z S F p t : M.Domain) :
     ((fb_env_l ρ B R z S F p).push t).reindex fb_quant_l = fb_env_l (ρ.push t) B R z S F p := by
   rw [Env.mk.injEq]
-  refine ⟨funext ?_,rfl⟩
-  exact Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <|
-    Fin.cases rfl <| Fin.cases rfl (fun _ => rfl)
+  exact ⟨funext (Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <|
+    Fin.cases rfl <| Fin.cases rfl (fun _ => rfl)), rfl⟩
 
 theoremₛ fb_code_neg_l (e : Extensional M) {B R z S F p} {n} (C ρ) :
     Fb_code_d M B R z S F (fb_neg_m C) ρ p ↔ Neg_d M B R z (Fb_code_d M B R z S F C ρ) p := by
   simp only [Fb_code_d,fb_neg_m,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,
     Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq e,rd_entry0_sat_l e,
-    Formula.satisfies_rename,fb_env_l,fenv_l,Env.reindex_push_unaryUnderOne,Definitional.Term.eval_newest,
-    Term.eval_bound_one_push,Term.eval_bound_two_push,Term.eval_bound_three_push]
-  exact forall_congr' fun q => ⟨fun h b => h b.1 b.2.1 b.2.2,fun h b nz qp => h ⟨b,nz,qp⟩⟩
+    Formula.satisfies_rename,fb_env_l,fenv_l,Env.reindex_push_unaryUnderOne,Definitional.Term.eval_newest]
+  exact forall_congr' fun q => ⟨fun h ⟨b,nz,qp⟩ => h b nz qp,fun h b nz qp => h ⟨b,nz,qp⟩⟩
 
 theoremₛ fb_code_all_l {B R z S F p} {n} (C : Formula 1 (n+7)) (ρ) :
     Fb_code_d M B R z S F (fb_all_m C) ρ p ↔ ∀ t, M.mem t S → Fb_code_d M B R z S F C (ρ.push t) p := by
@@ -167,9 +165,8 @@ theoremₛ fb_at_sat_l {n m} (C : Formula 1 n) (ρ : Env M m)
       fb_env_l ⟨fun i => (e i).eval ρ,ρ.free⟩ (B.eval ρ) (R.eval ρ) (z.eval ρ) (S.eval ρ) (F.eval ρ)
         (p.eval ρ) := by
     rw [Env.mk.injEq]
-    refine ⟨funext ?_,rfl⟩
-    exact Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <|
-      Fin.cases rfl (fun _ => rfl)
+    exact ⟨funext (Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <|
+      Fin.cases rfl (fun _ => rfl)), rfl⟩
   rw [he]
 
 end YesMetaZFC.Model.Forcing.Internal

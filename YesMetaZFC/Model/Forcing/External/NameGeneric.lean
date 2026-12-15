@@ -36,8 +36,7 @@ theoremₛ name_family_generic_l (F : Nat → BV_graph.{u, v} B)
   obtain_dep ⟨U, hU, hp, h⟩ := generic_ultrafilter_countable_l 𝔹.toBA_alg
     (fun n q => Q n q ∧ D n q) hE p
   refine ⟨U, hU, hp, fun n => ?_, fun i j => ?_⟩
-  · obtain_dep ⟨q, hu, _, hd⟩ := h n
-    exact ⟨q, hu, hd⟩
+  · balance via [h n]
   · refine_balance [name_generic_of_meets_l]
     intro a b
     obtain ⟨k, rfl⟩ := he i a

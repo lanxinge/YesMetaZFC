@@ -80,8 +80,7 @@ private theoremₛ fc_prefix_l (im : M.MemberSubset i μ) (seq : M.IsSequenceOfL
   · intro x
     refine (hu x).trans ⟨?_, ?_⟩
     · rintro ⟨B, bl, xb⟩
-      obtain_dep ⟨j, jb⟩ := (hl B).mp bl
-      exact ⟨j, B, jb, xb⟩
+      balance via [hl]
     · rintro ⟨j, B, jb, xb⟩
       exact ⟨B, (hl B).mpr ⟨j, jb⟩, xb⟩
 
@@ -200,8 +199,7 @@ theoremₛ ZFC.fc_high_hull_l (wm : M.mem ω μ) (tr ax am fn tm) :
     · exact ⟨B, bl, fun _ h => h, inc gt je ib⟩
   · intro B bl
     obtain_dep ⟨i, ib⟩ := (ran B).mp bl
-    obtain_dep ⟨_, _, raise⟩ := read rs ib
-    exact raise.2.2.2.1
+    balance via [read rs ib]
   · intro a ah high D dh da dw
     obtainₛ E, he := ⟪D ∪ {a}⟫
     have eh : M.MemberSubset E H := fun x xe => ((he x).mp xe).elim (dh x) (fun eq => eq.symm ▸ ah)

@@ -53,8 +53,7 @@ theoremₛ ft_predecessor_pool_l (r : Ft_rep_m I G) : ∃ B H,
     rw [unionB x]
     constructor
     · rintro ⟨y, hy, hxy⟩
-      obtain_dep ⟨a, edge⟩ := (range y).mp hy
-      exact ⟨a, y, edge, hxy⟩
+      balance via [range]
     · rintro ⟨a, y, edge, hxy⟩
       exact ⟨y, (range y).mpr ⟨a, edge⟩, hxy⟩
   refine ⟨B, H, read, fun s member => ?_⟩

@@ -35,15 +35,13 @@ theoremₛ Cba_d.order_iso_l {B R z C S w F} (source : Cba_d I B R z)
       have eq := (meet e a c d x v ed ax cv hc).unique_l I target.order hm
       exact eq ▸ (order c z v w cv zero).mpr (all c hc)
     · intro all c hc
-      obtain_dep ⟨v,_,cv⟩ := fn.2.2 c hc.1
-      balance [Iff.mp, order, all, meet]
+      balance [Iff.mp, order, all, meet] via [fn.2.2 c hc.1]
   · intro A a x sub sup ax
     refine ⟨fun b y hb by' => (order b a y x by' ax).mpr (sup.2.1 b hb),fun d hd upper => ?_⟩
     obtain_dep ⟨e,he,ed⟩ := bij.2 d hd
     apply (order a e x d ax ed).mpr
     apply sup.2.2 e he
     intro b hb
-    obtain_dep ⟨y,_,by'⟩ := fn.2.2 b (sub b hb)
-    balance [Iff.mp, order, upper]
+    balance [Iff.mp, order, upper] via [fn.2.2 b (sub b hb)]
 
 end YesMetaZFC.SetTheory.BooleanZF

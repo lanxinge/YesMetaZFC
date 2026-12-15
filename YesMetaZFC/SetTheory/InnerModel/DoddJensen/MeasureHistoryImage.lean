@@ -74,11 +74,7 @@ theoremₛ dj_at_pull_l {Q K V} {i a X U c R}
 
 private theoremₛ dj_stage_model_image_l {X U c A R}
     (h : Dj_stage_model_d (kp_pair_l k) X U c A R) : Dj_stage_model_d (kp_pair_l l) (e X) (e U) (e c) (e A) (e R) := by
-  let ρ : Env M 3 := ⟨fun j => [U, X, A].get j, fun _ => X⟩
-  have cut : Ra_cut_d (e U) (e X) (e A) :=
-    (ra_cut_sat_l (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e ei full (ra_cut_delta_l (.bound 0) (.bound 1) (.bound 2)) ρ).mp
-        ((ra_cut_sat_l ρ (.bound 0) (.bound 1) (.bound 2)).mpr h.1))
+  have cut : Ra_cut_d (e U) (e X) (e A) := by transferₛ from h.1 via e
   exact ⟨cut, image_spred_l e ei full k l h.2⟩
 
 theoremₛ Dj_history_d.image_l {D X U α L Q G K V} (h : Dj_history_d k D X U α L Q G K V) :

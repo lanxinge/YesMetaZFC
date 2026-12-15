@@ -75,9 +75,7 @@ theoremₛ co_ordinal_function_space_l {ω Ω z q} (Q : Co_pmax_condition_d Z ω
   obtain_dep ⟨P,_,pow,_⟩ := Q.circle.double_power
   obtain_dep ⟨F,read⟩ := cl_ordinal_function_space_l K ((oc_grid_read_l K.1 (KP.exists_pair K)).mp grid) inj pow
   have readFn (f : L.Domain) : Fn0_d Q.k Q.k f ↔ Fn0_d Q.k.val Q.k.val f.val := by
-    let ρ : Env L 2 := ⟨Fin.cases Q.k (fun _ => f),fun _ => f⟩
-    exact (fn0_sat_l K.1 ρ (.bound 0) (.bound 0) (.bound 1)).symm.trans
-      ((smem_delta_image_l I Q.src Q.transitive (fn0_delta_l ..) ρ).trans (fn0_sat_l Z.1 ..))
+    transferₛ via Q.src
   refine ⟨F.val,F.property,fun f => ⟨?_,?_⟩⟩
   · intro hf
     let a : L.Domain := ⟨f,Q.transitive F.val F.property f hf⟩

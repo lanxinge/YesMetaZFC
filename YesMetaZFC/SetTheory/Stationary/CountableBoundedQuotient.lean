@@ -166,8 +166,7 @@ theoremₛ cr_bounded_quotient_l (zE) {e : M.Domain → E.Domain}
   have rep x : E.mem x (v A) ↔ ∃ r : Ft_rep_m I F, Fn0_d r.condition B r.graph ∧ e r.graph = x := by
     constructor
     · intro hx
-      obtain_dep ⟨r,_,fn,eq⟩ := fe_allowed_rep_l Z zE.1 e ei ef hit allowE hx
-      exact ⟨r,fn,eq⟩
+      balance via [fe_allowed_rep_l Z zE.1 e ei ef hit allowE hx]
     · rintro ⟨r,fn,rfl⟩
       exact (fe_allowed_read_l Z.1 zE.1 e ei ef hit allowE r.graph).mpr ⟨repJ r fn,r.condition,r.generic,fn⟩
   let lift := cr_bounded_rep_l hZFC (Q := Q) (G := G)

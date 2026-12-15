@@ -54,9 +54,9 @@ theoremₛ sc_countable_params_l {ω A U} {n} (hw : M.IsOmega ω)
     let η : Env (smdl_structure_l I (R := R) model.2.1) n :=
       ⟨fun i => ⟨v i,vU i⟩,fun _ => ⟨s,sU⟩⟩
     have small : Formula.satisfies ρ φ ↔ Formula.satisfies (⟨w,fun _ => ω⟩ : Env M n) φ :=
-      (smem_delta_image_l I src trB delta ρ).trans (Formula.closed_env_l φ closed rfl)
+      by transferₛ via src
     have large : Formula.satisfies η φ ↔ Formula.satisfies (⟨v,fun _ => ω⟩ : Env M n) φ :=
-      (smem_delta_image_l I mem trU delta η).trans (Formula.closed_env_l φ closed rfl)
-    exact small.symm.trans ((smap_source_l I Z hw src.1 model map φ closed ρ η (fun i => (entry i).2)).trans large)
+      by transferₛ via mem
+    transferₛ via map using [src.1]
 
 end YesMetaZFC.SetTheory.Internal

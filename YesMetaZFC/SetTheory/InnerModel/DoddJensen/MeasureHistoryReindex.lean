@@ -60,28 +60,23 @@ theoremₛ Dj_history_d.reindex_l (Z) {D X V α L Q G K U δ β e}
       ((and_iff_right (he.input_mem_of_pairMember jy)).trans (or_congr eq (r.order i j x y ix jy))))).trans
       ((dj_linear_order_read_l k h.relation.order h.linear).trans ((and_iff_right (he.output_mem_of_pairMember ix)).trans
         (and_iff_right (he.output_mem_of_pairMember jy)))).symm
-  obtainₛ F, ff, readF := ⟪u ∈ l ↦ v ∈ L | Dj_tag_shift_d(e, u, v)⟫ using I
-  case total =>
+  obtainₛ (point) F, ff, readF := ⟪u ∈ l ↦ v ∈ L | Dj_tag_shift_d(e, u, v)⟫ using I
+  case value =>
     intro u ul
     obtain_dep ⟨i,j,ij⟩ := ol.relation u ul
     obtain ⟨hi,hj⟩ := ol.bound i j ⟨u,ij,ul⟩
     obtain_dep ⟨x,_,ix⟩ := he.2.2 i hi
     obtain_dep ⟨y,_,jy⟩ := he.2.2 j hj
     obtain_dep ⟨v,xy⟩ := I.total x y
-    exact ⟨v,⟨i,j,x,y,ij,ix,jy,xy⟩⟩
-  case unique =>
-    intro u _ v w uv uw
-    obtain_dep ⟨i,j,x,y,ij,ix,jy,xy⟩ := uv
-    obtain_dep ⟨i',j',x',y',ij',ix',jy',xy'⟩ := uw
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ij ij'
-    have ex := he.1.2 i x x' ix ix'
-    have ey := he.1.2 j y y' jy jy'
-    exact kpair_unique_l M Z.1 (ex ▸ ey ▸ xy) xy'
-  case bound =>
-    intro u v ul uv
-    obtain_dep ⟨i,j,x,y,ij,ix,jy,xy⟩ := uv
-    obtain_dep ⟨w,wxy,wL⟩ := (order ix jy).mp ⟨u,ij,ul⟩
-    exact kpair_unique_l M Z.1 wxy xy ▸ wL
+    refine ⟨v, ?_, ⟨i,j,x,y,ij,ix,jy,xy⟩, ?_⟩
+    · obtain_dep ⟨w,wxy,wL⟩ := (order ix jy).mp ⟨u,ij,ul⟩
+      exact kpair_unique_l M Z.1 wxy xy ▸ wL
+    · intro w uw
+      obtain_dep ⟨i',j',x',y',ij',ix',jy',xy'⟩ := uw
+      obtain ⟨rfl,rfl⟩ := kpair_injective_l M ij ij'
+      have ex := he.1.2 i x x' ix ix'
+      have ey := he.1.2 j y y' jy jy'
+      exact kpair_unique_l M Z.1 (ex ▸ ey ▸ xy) xy'
   obtain_dep ⟨q,fq,dq,mq⟩ := dj_table_pull_l Z he h.relation.model_function h.relation.model_domain
   obtain_dep ⟨b,fb,db,mb⟩ := dj_table_pull_l Z he h.index_function h.index_domain
   obtain_dep ⟨u,fu,du,mu⟩ := dj_table_pull_l Z he hist.measure_function hist.measure_domain
@@ -139,6 +134,6 @@ theoremₛ Dj_history_d.reindex_l (Z) {D X V α L Q G K U δ β e}
       obtain_dep ⟨x,ix⟩ := point db ia
       obtain_dep ⟨y,jy⟩ := point db ja
       balance [h.critical, Iff.mp, maps, mb]
-  exact ⟨l,q,g,b,u,d,fu,du,mq,mb,mu,maps⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -45,15 +45,11 @@ theoremₛ rr_native_rank_value_l {N R Γ C W H t A B}
   let b : C₀.Domain := ⟨b₀, hb₀⟩
   let f : C₀.Domain := ⟨f₀, hf₀⟩
   let η : Env C₀ 2 := ⟨Fin.cases v (fun _ => a), fun _ => a⟩
-  let ρ : Env (rt_model_l U nu) 2 := ⟨Fin.cases ⟨V, hV⟩ (fun _ => ⟨α, hα⟩), fun _ => ⟨α, hα⟩⟩
   let φ : Formula 1 5 := vc_matrix_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   have read (x : N₀.Domain) (hx : N₀.mem x U) (z : C₀.Domain) (hxz : M.PairMember I x.val z.val t) :
-      Formula.satisfies (((η.push b).push f).push z) φ :=
-    (rr_native_delta_l I nx ny U trans nu carrier ft pred φ (by simp -implicitDefEqProofs [φ])
-      (vc_matrix_delta_l ..) (((ρ.push ⟨D, hD⟩).push ⟨F, hF⟩).push ⟨x, hx⟩)
-      (((η.push b).push f).push z) (Fin.cases hxz (Fin.cases hFf (Fin.cases hDb (Fin.cases hVB (fun _ => hαA)))))).mp
-        ((rt_model_delta_l trans nu (vc_matrix_delta_l ..)
-          (((ρ.push ⟨D, hD⟩).push ⟨F, hF⟩).push ⟨x, hx⟩)).mp (cert ⟨x, hx⟩))
+      Formula.satisfies (((η.push b).push f).push z) φ := by
+    transferₛ from (cert ⟨x, hx⟩) via [trans,
+      (rr_native_delta_l I nx ny U trans nu carrier ft pred φ (by simp -implicitDefEqProofs [φ]))]
   have bH := (image b.val).mpr ⟨D.val, domain D hD, hDb⟩
   have vH := (image v.val).mpr ⟨V.val, domain V hV, hVB⟩
   refine ⟨a.property, v.property, ?_⟩

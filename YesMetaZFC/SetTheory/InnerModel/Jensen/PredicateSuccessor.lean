@@ -235,8 +235,7 @@ private theoremₛ pr_successor_sat_l (Z) {ω c C A R} (hw)
     have eq : C = Y := by
       apply h.1.eq_of_same_members; intro t
       refine ⟨fun ht => ?_, ja_step_le_l K (hc x.val x.property) x.property closed hy t⟩
-      obtain_dep ⟨k, F, P, _, _, _, hr, hsteps⟩ := paths ⟨t, ht⟩
-      balance [ra_generated_sound_l, ja_value_trans_l]
+      balance [ra_generated_sound_l, ja_value_trans_l] via [paths ⟨t, ht⟩]
     exact ⟨x.val, ⟨a, oa, hx⟩, eq.symm ▸ hy⟩
   · rintro ⟨x, ⟨a, oa, hx⟩, hy⟩
     exact ⟨⟨x, (ja_step_spec_l K hy).2.2⟩, ⟨a, oa, hx⟩, fun t =>

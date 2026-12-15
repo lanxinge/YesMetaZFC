@@ -210,8 +210,7 @@ theoremₛ Qread_d.projection_l {N : Structure.{v}} {j : M.Domain → N.Domain} 
     have eq := inj eq
     subst y
     refine ⟨yz,accept.mpr (fun c hc chit => ?_)⟩
-    obtain_dep ⟨v,_,cv⟩ := hom.function.2.2 c hc
-    balance [Iff.mp, badj_cmp_l, all]
+    balance [Iff.mp, badj_cmp_l, all] via [hom.function.2.2 c hc]
   · rintro ⟨nz,hitA⟩
     exact (read (j x)).mpr ⟨x,xa.1,nz,rfl,fun c v hc chit cv =>
       (badj_cmp_l hZF source target hom xa cv).mpr (accept.mp hitA c hc chit)⟩

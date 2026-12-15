@@ -90,8 +90,7 @@ theoremₛ ropen_hit_sup_l (algebra : BooleanZF.Order_d I K S)
   constructor
   · rintro ⟨p,hp,pV⟩
     obtain_dep ⟨q,hq,qU⟩ := generic.meets p hp U ((values p).mp pV).2.2
-    obtain_dep ⟨A,ha,qa⟩ := (union q).mp qU
-    exact ⟨A,ha,q,hq,qa⟩
+    balance via [union]
   · rintro ⟨A,ha,p,hp,pa⟩
     exact ⟨p,hp,((order A V).mp (sup.2.1 A ha)).2.2 p pa⟩
 

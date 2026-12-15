@@ -148,8 +148,7 @@ private theoremₛ cs_real_image_l (zF : F.Models ZF) {N : Structure}
     {y : N.Domain} {x : F.Domain} (fy : Fn0_d (k ω) (k ω) y) (fx : Fn0_d (i ω) (i ω) x)
     (read : Fn_read_d i k y x) : j y = x := by
   have rel : ∀ p, N.mem p y → ∃ a b, KPair_d N p a b := fun p hp => by
-    obtain_dep ⟨a,_,b,_,ab⟩ := fy.1 p hp
-    exact ⟨a,b,ab⟩
+    balance via [fy.1 p hp]
   have rj : F.IsSetRelation (kp_pair_l (ZF.modelsKP zF)) (j y) := fun p hp => by
     obtain ⟨q,hq,rfl⟩ := (jf y p).mp hp
     obtain_dep ⟨a,b,ab⟩ := rel q hq

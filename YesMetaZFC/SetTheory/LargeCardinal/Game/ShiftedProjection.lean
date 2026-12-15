@@ -53,8 +53,7 @@ theoremₛ Tg_node_sequence_d.union_l {ω N D F}
     (gs i (v ([2,3,4].get a))).mpr ⟨r,hr,v,code,rfl⟩
   have data i (hi : M.mem i ω) : ∃ r, ∃ v : Fin 5 → M.Domain, Rd_entry_d i r F ∧ Rt_tuple_d v r := by
     obtain_dep ⟨r,_,hr⟩ := h.function.2.1 i hi
-    obtain_dep ⟨v,code⟩ := h.codes i r hr
-    exact ⟨r,v,hr,code⟩
+    balance via [h.codes i r hr]
   have finite i n g (hn : Rd_entry_d i n L) (hg : Rd_entry_d i g G) : Tg_graph_d I n g := by
     obtain_dep ⟨r,v,hr,code⟩ := data i (lf.bound_l hn).1
     have en := (fn0_function_l (ZF.modelsKP hZF) lf).1.2 i (v 0) n (lv hr code) hn
@@ -293,8 +292,7 @@ theoremₛ Tg_cofinal_branch_d.projection_l
     (gt : Tg_graph_d I ω t) (gu : Tg_graph_d I ω u)
     (join : Tg_join_d I ω x t u q) :
     Tg_projection_d hZF ω A F S x := by
-  obtain_dep ⟨typed, branch⟩ := h.branch_l hZF hw space tree
-  exact_pack ⟨q, t, u, typed, branch, gt, gu, join⟩
+  balance via [h.branch_l hZF hw space tree]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -356,7 +354,7 @@ theoremₛ Tg_projection_win_d.of_gm_strategy_l
     Tg_projection_win_d hZF false ω A Y T S := by
   obtain ⟨τ, win⟩ := Gm_strategy_d.to_cg_win_l hZF hw space functions turns payoff
     strategy (fun f input follows hnot => hnot (good f input follows)) ha
-  exact_pack ⟨F, J, B, W, τ, space, functions, turns, payoff, win⟩
+  balance via []
 
 /-! 调用方只需提供已有的有限序列空间和逐局投影见证时，
 函数空间、偶数时序及补收益集均由分离自动生成。 -/
@@ -503,22 +501,14 @@ noncomputable def Tv_drop_d (Y Z d : M.Domain) : Prop := M.IsSetFunctionFromTo I
 theoremₛ tv_drop_l (hZF : M.Models ZF) {A B Γ P Y Z}
     (prod : M.IsCartesianProduct I P B Γ) (letters : M.IsCartesianProduct I Y A P)
     (pair : M.IsCartesianProduct I Z A Γ) : ∃ d, Tv_drop_d I Y Z d := by
-  obtainₛ d, fn, graph := ⟪p ∈ Y ↦ q ∈ Z | Tv_drop_value_d(p, q)⟫ using I
-  case total =>
+  obtainₛ (point) d, fn, graph := ⟪p ∈ Y ↦ q ∈ Z | Tv_drop_value_d(p, q)⟫ using I
+  case value =>
     intro p hp
-    obtain_dep ⟨a, _, v, hv, ap⟩ := (letters p).mp hp
-    obtain_dep ⟨b, _, c, _, bc⟩ := (prod v).mp hv
+    obtain_dep ⟨a, ha, v, hv, ap⟩ := (letters p).mp hp
+    obtain_dep ⟨b, _, c, hc, bc⟩ := (prod v).mp hv
     obtain_dep ⟨q, ac⟩ := I.total a c
-    exact ⟨q, ⟨a, b, c, v, ap, bc, ac⟩⟩
-  case unique => exact fun _ _ _ _ h k => h.unique_l I k
-  case bound =>
-    intro p q hp h
-    obtain_dep ⟨a, b, c, v, ap, bc, ac⟩ := h
-    obtain_dep ⟨a', ha, v', hv, ap'⟩ := (letters p).mp hp
-    obtain ⟨rfl, rfl⟩ := I.injective ap ap'
-    obtain_dep ⟨b', _, c', hc, bc'⟩ := (prod v).mp hv
-    obtain ⟨rfl, rfl⟩ := I.injective bc bc'
-    exact (pair q).mpr ⟨a, ha, c, hc, ac⟩
+    have h : Tv_drop_value_d I p q := ⟨a, b, c, v, ap, bc, ac⟩
+    exact ⟨q, (pair q).mpr ⟨a, ha, c, hc, ac⟩, h, fun _ k => h.unique_l I k⟩
   exact ⟨d, fn, graph⟩
 
 /-- 二坐标树体的第一投影，分支和第一坐标均为所在模型的实际函数图。 -/
@@ -541,8 +531,7 @@ theoremₛ tp_right_l (hZF) {D A Γ Y q} (pair : M.IsCartesianProduct I Y A Γ)
   case total =>
     intro i hi
     obtain_dep ⟨v, hv, iv⟩ := fq.2.2 i hi
-    obtain_dep ⟨x, _, z, _, c⟩ := (pair v).mp hv
-    exact ⟨z, ⟨v, x, iv, c⟩⟩
+    balance via [pair]
   case unique =>
     intro i _ z z' iz iz'
     obtain_dep ⟨v, x, iv, c⟩ := iz
@@ -606,7 +595,7 @@ theoremₛ tv_projection_l {ω A Γ P Y Z F G T S d x} (hw : M.IsOmega ω)
       have ic' := (right.2 i c').mpr ⟨v, a', iv, ac⟩
       have eq := left.1.1.2 i a' a ia' ia; subst a'
       have eq := right.1.1.2 i c' c ic' ic; subst c'
-      exact_pack ⟨a, b, c, u, au, bc, ac⟩
+      balance via []
     have rq : Fseq_recode_d J d r q := by
       refine ⟨fq.1.1, fun i v => ⟨?_, ?_⟩⟩
       · intro iv
@@ -729,7 +718,7 @@ theoremₛ Tg_gp_d.wf_projection_l
           Tg_projection_d hZF ω Y' F' S' f := by
   rcases h with ⟨ρ, γ, hρ, hργ, hγ, shifted⟩
   rcases shifted with ⟨T, Q, G, E, tree, bound, branches⟩
-  exact_pack ⟨ρ, γ, T, Q, G, E, hρ, hργ, hγ, tree, bound, branches⟩
+  balance via []
 
 /-! 当上游给出同一 `Tg_gp_d` 见证上的一条良基枝时，直接读取该枝的
 普通投影。这个接口把 5.23 的剩余义务精确隔离为枝存在性，不重复展开

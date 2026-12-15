@@ -32,8 +32,7 @@ theorem fn0_function_l (hKP : M.Models KP) {A B F : M.Domain} (h : Fn0_d A B F) 
     M.IsSetFunctionFromTo (kp_pair_l hKP) F A B := by
   refine ⟨⟨?_, ?_⟩, ?_, h.2.1⟩
   · intro p hp
-    obtain_dep ⟨a, _, b, _, hab⟩ := h.1 p hp
-    exact ⟨a, b, hab⟩
+    balance via [h.1 p hp]
   · intro a b c hb hc
     balance [h.2.2, (h.bound_l hb).1, (h.bound_l hb).2, (h.bound_l hc).2]
   · exact fun a => ⟨fun ha => (h.2.1 a ha).elim fun b hb => ⟨b, hb.2⟩,

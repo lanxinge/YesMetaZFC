@@ -109,8 +109,7 @@ theoremₛ Smem_d.hereditary_real_names_l {ω κ H c X R}
   refine ⟨g,fun x real => ?_⟩
   have sub : W.MemberSubset x (k D.val) := by
     intro v hv
-    obtain_dep ⟨a,ha,d,hd,pair⟩ := real.1 v hv
-    exact (sqW v).mpr ⟨a,ha,d,hd,pair⟩
+    balance via [real.1 v hv, sqW]
   obtain_dep ⟨τ,hτ,value⟩ := pool.represent_l Z O' hbP check gen (jc D.val t check) sub
   have bounded := (pool τ).mp hτ
   let τ₀ : N.Domain := ⟨τ,by balance [contains, ck_bound_small_l]⟩

@@ -40,23 +40,18 @@ theoremₛ co_shell_club_pull_l (CM : M.Models ZFC) {ω H K D}
     exact ⟨X,(spec X).mpr ⟨xK,ZF.countable_union_two_l I Z hw ⟨f,inj⟩ bω hX,B,bD,meet⟩,
       fun x h => (hX x).mpr (.inl h)⟩
   · intro f X ff inc un
-    obtainₛ g, fg, edges := ⟪a ∈ ω ↦ Y ∈ D | ∃ s, Rd_entry_d(a, s, f) ∧ Co_shell_intersect_d(s, H, Y)⟫ using I
-    case total =>
+    obtainₛ (point) g, fg, edges := ⟪a ∈ ω ↦ Y ∈ D | ∃ s, Rd_entry_d(a, s, f) ∧ Co_shell_intersect_d(s, H, Y)⟫ using I
+    case value =>
       intro n hn
       obtain_dep ⟨s,sC,ns⟩ := ff.2.2 n hn
       obtain_dep ⟨Y,_,hY⟩ := ((spec s).mp sC).2.2
-      exact ⟨Y,⟨s,ns,hY⟩⟩
-    case unique =>
-      intro n _ A B a b
-      obtain_dep ⟨s,ns,sa⟩ := a
-      obtain_dep ⟨t,nt,tb⟩ := b
-      have eq := ff.1.2 n s t ns nt
-      exact Z.1.eq_of_same_members _ _ fun x => (sa x).trans ((eq ▸ tb : Co_shell_intersect_d s H B) x).symm
-    case bound =>
-      intro n Y hn a
-      obtain_dep ⟨s,ns,ys⟩ := a
-      obtain_dep ⟨B,bD,bs⟩ := ((spec s).mp (ff.output_mem_of_pairMember ns)).2.2
-      exact (Z.1.eq_of_same_members B Y (fun x => (bs x).trans (ys x).symm)) ▸ bD
+      refine ⟨Y, ?_, ⟨s,ns,hY⟩, ?_⟩
+      · obtain_dep ⟨B,bD,bs⟩ := ((spec s).mp (ff.output_mem_of_pairMember ns)).2.2
+        exact (Z.1.eq_of_same_members B Y (fun x => (bs x).trans (hY x).symm)) ▸ bD
+      · intro B b
+        obtain_dep ⟨t,nt,tb⟩ := b
+        have eq := ff.1.2 n s t ns nt
+        exact Z.1.eq_of_same_members _ _ fun x => (hY x).trans ((eq ▸ tb : Co_shell_intersect_d s H B) x).symm
     have readG {n Y} (h : Rd_entry_d n Y g) := ((edges n Y).mp h).2
     have gi : Cc_increasing_d I g := fun n m Y W nm ny mw x xy => by
       obtain_dep ⟨s,ns,ys⟩ := readG ny

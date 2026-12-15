@@ -231,8 +231,7 @@ theoremₛ ep_set_component_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K'
         fun s hs t hst => (point s t (((hp B).mp hBP).2 s hs) hst).mp (all s hs)⟩
     · rintro ⟨B, hBX, hBU, hBD, all⟩
       refine ⟨B, (us B).mpr ⟨(hp B).mpr ⟨by balance [cover] , hBD⟩, hBU⟩, fun s hs => ?_⟩
-      obtain_dep ⟨t, _, hst⟩ := fH.2.1 s (hBD s hs)
-      balance [Iff.mpr, point, hBD, all]
+      balance [Iff.mpr, point, hBD, all] via [fH.2.1 s (hBD s hs)]
   have old := rs_los_l hZF small.omega small.transitive h₀ small.theory (small.uniform_l hZF hnω space)
     (small.space_mem_l hZF hnω space) hp hu hG cmp hEω hQω code.2.1 hb bound code.2.2 g u
     ((hEω g).mpr fg₀) ((hQω u).mpr fu) (fun m hm => evaluation m (bω m hm))

@@ -80,8 +80,7 @@ theoremₛ ct_rank_pair_cover_l (p s : (ft_structure_l Z order generic).Domain) 
       obtain_dep ⟨jW,iW,hp⟩ := ft_representative_member_l Z order generic r (fn r ((ab A).mpr (.inl rfl)) a)
       obtain_dep ⟨jW',iW',hs⟩ := ft_representative_member_l Z order generic t (fn t ((ab B).mpr (.inr rfl)) b)
       have ne (a : M.Domain) (ha : G a) : ∃ z, M.mem z a := by
-        obtain_dep ⟨_,_,_,_,stat⟩ := ((carrier a).mp (generic.proper a ha).1).1
-        exact stat.2.2.1
+        balance via [((carrier a).mp (generic.proper a ha).1).1]
       exact_pack ⟨θ,W,jW,δθ,reg,rW,iW,hp,((ft_image_eq_l Z order generic ne iW' iW).mpr rfl) ▸ hs⟩
 
 variable (e : M.Domain → (extension_l M (ZFC.models_zf_l zC) P R P G).Domain) (ei : Function.Injective e)
@@ -109,8 +108,7 @@ theoremₛ ct_rank_collapse_l .. (above regular rW) (image) :
     obtain_dep ⟨jW',ijW',mem⟩ := ft_representative_member_l Z order generic r
       (fn0_function_l (ZF.modelsKP Z) hr.2)
     have ne (a : M.Domain) (ha : G a) : ∃ x, M.mem x a := by
-      obtain_dep ⟨_,_,_,_,stat⟩ := ((carrier a).mp (generic.proper a ha).1).1
-      exact stat.2.2.1
+      balance via [((carrier a).mp (generic.proper a ha).1).1]
     exact_pack ⟨_,((ft_image_eq_l Z order generic ne ijW' image).mpr rfl) ▸ mem,r,hr,rfl,xB⟩
   have tr := ct_image_transitive_l zC hw rank carrier order generic (v_transitive_l I rW) image
   have ext : Wc_ext_d C L := by
@@ -130,8 +128,7 @@ theoremₛ ct_rank_collapse_l .. (above regular rW) (image) :
   obtain_dep ⟨U,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP ZE) (ZF.separates_l ZE) (ct_quotient_wf_l zC hw woodin rank carrier order generic e ei ef ground quot) ext
   refine_pack ⟨A,q,C,L,U,f,quot,iso,(fun p hp => ?_),back⟩
   obtain_dep ⟨B,hB,pB⟩ := fwd p hp
-  obtain_dep ⟨x,hx,Bx⟩ := iso.function.2.1 B hB
-  exact ⟨x,hx,B,pB,Bx⟩
+  balance via [iso.function.2.1 B hB]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_SingleTowerCollapse

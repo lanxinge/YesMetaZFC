@@ -53,7 +53,7 @@ theoremₛ thin_l :
   · exact (out (agree x cx (.inl (fun i ix => g.limit.1.transitive b.val bk i (xb i ix))))).elim
   rcases other with ⟨⟨x, cx, loc, out⟩, _⟩ | ⟨_, _, _, _, _, _, _, _, thin⟩
   · exact (out (agree x cx loc)).elim
-  exact ⟨thin.1, thin.2.1, thin.2.2.1, thin.2.2.2.1⟩
+  balance via [thin]
 
 end Dj_reduction_d
 

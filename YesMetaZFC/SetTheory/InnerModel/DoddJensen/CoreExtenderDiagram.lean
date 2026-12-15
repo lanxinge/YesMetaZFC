@@ -99,8 +99,7 @@ theoremₛ collapse_l (ca : Dj_core_d k ω A) (ta : M.TransitiveSet A) (ka : M.m
   obtainₛ B, prod := ⟪G ×ₖ δ⟫
   obtainₛ R, _rel, read := ⟪x,y ∈ B | Dj_ext_edge_d(κ,j,x,y)⟫ using I
   obtain_dep ⟨T,F,col⟩ := wc_map_exists_l Z (wf ca ta ka pool.read prod read)
-  obtain_dep ⟨m,p⟩ := s.piece_l C hw ca ta ka pool.read (T := T) (F := F) ⟨B,R,prod,read,col⟩
-  exact ⟨T,m,p⟩
+  balance via [s.piece_l C hw ca ta ka pool.read (T := T) (F := F) ⟨B,R,prod,read,col⟩]
 
 theoremₛ diagram_l : Dj_diagram_d k ω (Dj_long_piece_d k ω κ j δ) := by
   refine ⟨fun _ _ _ p => p.1,fun _ _ _ => s.bounded_l C hw,?_,

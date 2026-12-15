@@ -88,24 +88,19 @@ theoremₛ cg_scan_table_l {ω e A X F L J σ g} (hw) (he : ∀ x, ¬ M.mem x e)
   have sat p t : φ.denote ρ p t ↔ ∃ h x, (I).Codes p h x ∧ Cg_scan_step_d hZF ω X F J σ g K h x t := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, cg_scan_step_sat_l hZF, Definitional.Term.eval_weaken]; rfl
-  obtainₛ T, fn, graph := ⟪p ∈ D ↦ t ∈ F | sat(p, t)⟫ using I
-  case total =>
+  obtainₛ (point) T, fn, graph := ⟪p ∈ D ↦ t ∈ F | sat(p, t)⟫ using I
+  case value =>
     intro p hp
     obtain_dep ⟨h, hh, x, hx, pair⟩ := (prod p).mp hp
     obtain_dep ⟨t, step⟩ := cg_scan_step_exists_l hZF hw space fk fg fs hh (sub x hx)
-    exact ⟨t, ⟨h, x, pair, step⟩⟩
-  case unique =>
-    intro p _ t u ht hu
-    obtain_dep ⟨h, x, pair, step⟩ := ht
-    obtain_dep ⟨h', x', pair', step'⟩ := hu
-    obtain ⟨rfl, rfl⟩ := (I).injective pair pair'
-    exact step.unique_l hZF (fn0_function_l (ZF.modelsKP hZF) fk).1
-      (fn0_function_l (ZF.modelsKP hZF) fg).1 (fn0_function_l (ZF.modelsKP hZF) fs).1 step'
-  case bound =>
-    intro p t _ ht
-    obtain_dep ⟨_, _, _, step⟩ := ht
-    obtain_dep ⟨i, a, h₁, w, h₂, n, y, _, _, _, _, _, _, _, _, _, mem, _⟩ := step
-    exact mem
+    refine ⟨t, ?_, ⟨h, x, pair, step⟩, ?_⟩
+    · obtain_dep ⟨i, a, h₁, w, h₂, n, y, _, _, _, _, _, _, _, _, _, mem, _⟩ := step
+      exact mem
+    · intro u hu
+      obtain_dep ⟨h', x', pair', step'⟩ := hu
+      obtain ⟨rfl, rfl⟩ := (I).injective pair pair'
+      exact step.unique_l hZF (fn0_function_l (ZF.modelsKP hZF) fk).1
+        (fn0_function_l (ZF.modelsKP hZF) fg).1 (fn0_function_l (ZF.modelsKP hZF) fs).1 step'
   refine_pack ⟨K, D, T, space, fg, fs, sub, fk, prod, by balance [fn0_of_function_l] , least, fun h x p t pair pt => ?_⟩
   obtain_dep ⟨h', x', pair', step⟩ := ((graph p t).mp pt).2
   obtain ⟨rfl, rfl⟩ := (I).injective pair pair'
@@ -165,21 +160,17 @@ theoremₛ cg_scan_answer_unique_l {ω A F T e a s x y} (hw)
 theoremₛ Cg_scanner_d.strategy_l {ω A X F L J σ g K D T e a S}
     (c hw he ha) (space : Fseq_space_d I ω A S) : ∃ τ, Fn0_d S A τ ∧
       ∀ s y, Rd_entry_d s y τ ↔ M.mem s S ∧ Cg_scan_answer_d hZF ω A F T e a s y := by
-  obtainₛ τ, fn, graph := ⟪s ∈ S ↦ y ∈ A | Cg_scan_answer_d(ω, A, F, T, e, a, s, y)⟫ using I
-  case total =>
+  obtainₛ (point) τ, fn, graph := ⟪s ∈ S ↦ y ∈ A | Cg_scan_answer_d(ω, A, F, T, e, a, s, y)⟫ using I
+  case value =>
     intro s hs
     obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
     obtain_dep ⟨y, hy⟩ := c.answer_l hZF hw he ha hn fs
-    exact ⟨y, hy⟩
-  case unique =>
-    intro s hs x y hx hy
-    obtain_dep ⟨_, _, fs⟩ := (space s).mp hs
-    exact cg_scan_answer_unique_l hZF hw (fn0_function_l (ZF.modelsKP hZF) c.response).1 fs.1
-      hx hy
-  case bound =>
-    intro s y _ hy
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, output⟩ := hy
-    exact output.elim (fun h => h.2.symm ▸ h.1) (fun h => h.2.symm ▸ ha)
+    refine ⟨y, ?_, hy, ?_⟩
+    · obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, output⟩ := hy
+      exact output.elim (fun h => h.2.symm ▸ h.1) (fun h => h.2.symm ▸ ha)
+    · intro y' hy'
+      exact cg_scan_answer_unique_l hZF hw (fn0_function_l (ZF.modelsKP hZF) c.response).1 fs.1
+        hy hy'
   exact ⟨τ, by balance [fn0_of_function_l] , graph⟩
 
 /-- 完整对局与其有限前缀生成同一当前状态，策略值就是原三步响应的末项。 -/

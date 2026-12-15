@@ -246,7 +246,7 @@ noncomputable def Tg_basis_d (γ B C₀ w X R C p : M.Domain) : Prop :=
 theoremₛ Tg_basis_d.anchor_l {γ B C₀ w X R C p}
     (h : Tg_basis_d I γ B C₀ w X R C p) : Tg_anchor_d I γ B X R p := by
   obtain_dep ⟨_,a,V,z,t,height,layer,rank,_,_,fixed⟩ := h
-  exact_pack ⟨a,V,z,t,height,layer,rank,fixed⟩
+  balance via []
 
 variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)

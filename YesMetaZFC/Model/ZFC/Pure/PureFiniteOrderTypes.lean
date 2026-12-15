@@ -83,10 +83,8 @@ theoremₛ iso_type (hℳ) ..
   · intro output
     constructor
     · intro hOutput
-      obtain_dep ⟨input,_,hPair⟩ := hIso.1.2 output hOutput
-      exact ⟨input,hPair⟩
-    · rintro ⟨input,hPair⟩
-      balance [hIso.1.1.1.output_mem_of_pairMember]
+      balance via [hIso.1.2 output hOutput]
+    · balance [hIso.1.1.1.output_mem_of_pairMember] via []
 
 theoremₛ collapse_iso (hℳ) {relation carrier ordinal function : Carrier ℳ}
     (hOrder : (Project.FirstOrderSemantics.reduct ℳ).IsSetCodedWellOrder (PureKuratowskiProject.interpretation hℳ) relation carrier)

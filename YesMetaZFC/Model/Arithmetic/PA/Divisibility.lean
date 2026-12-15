@@ -1,6 +1,5 @@
 import YesMetaZFC.Model.Arithmetic.Divisibility
 import YesMetaZFC.Model.Arithmetic.PA.OrderedOperations
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # PA 中内部有限截段的共同倍数
 

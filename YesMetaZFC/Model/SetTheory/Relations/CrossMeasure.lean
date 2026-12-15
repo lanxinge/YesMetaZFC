@@ -138,6 +138,6 @@ theoremₛ rr_cross_measure_l {ω c X R c' Y S q N T Γ H k}
         ((cut x (ft.output_mem_of_pairMember hsx)).trans (and_iff_right (dom s x hsx))).symm
   obtain_dep ⟨V, spec⟩ := rt_measure_exists_l I hZF N T D t₀ u.val
   have ultra := rt_ultra_l I hZF nx hN d u ft₀ dom₀ onto₀ power source measure spec
-  exact_pack ⟨D, t₀, t, b, P, V, dc, ft₀, id, rt, ft, hdb, hbH, dom, onto, source, target, ultra, spec⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

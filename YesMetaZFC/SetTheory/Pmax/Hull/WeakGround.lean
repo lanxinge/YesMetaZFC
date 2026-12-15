@@ -125,14 +125,8 @@ theoremₛ mh_h_ordinal_bijection_l {ω θ K c R} (hw)
     exact (hP p).mpr ⟨i,bf.1.1.input_mem_of_pairMember e,a,bf.1.1.output_mem_of_pairMember e,ia⟩)
   let a : L.Domain := ⟨ν,νK⟩
   let g : L.Domain := ⟨f,fK⟩
-  let ρ : Env L 3 := ⟨Fin.cases A (Fin.cases a (fun _ => g)),fun _ => A⟩
-  let η := image_env_l (M := L) (N := M) Subtype.val ρ
   have tr := ZF.h_transitive_l I Z hK
-  exact ⟨a,g,(KP.ord0_sat_l kL ρ (.bound 1)).mp
-    ((smem_delta_image_l I d tr (KP.ord0_delta_l _) ρ).mpr ((KP.ord0_sat_l kp η (.bound 1)).mpr card.1)),
-    (sh_bijection_sat_l kL ρ (.bound 2) (.bound 1) (.bound 0)).mp
-      ((smem_delta_image_l I d tr (sh_bijection_delta_l ..) ρ).mpr
-        ((sh_bijection_sat_l kp η (.bound 2) (.bound 1) (.bound 0)).mpr bf))⟩
+  exact ⟨a, g, by transferₛ from card.1 via d, by transferₛ from bf via d reading sh_bijection_sat_l⟩
 
 /-- 整个极限遗传片段的序数枚举句，包括任意迫后对象。 -/
 theoremₛ mh_h_enum_l {ω θ K c R} (hw lim wθ hK) (src : Smem_d I c K R)

@@ -61,11 +61,7 @@ private theoremₛ Dj_total_d.complete_l (h) :
   have st := h.2.2 a X oa lx (hit 0) (hit 1)
   obtain_dep ⟨B, bx, bu, read⟩ := st.complete_l Z (hit 1) (fun _ v => v) mk (hit 2) ff
   refine ⟨⟨B, a, X, oa, lx, bx⟩, bu, fun x => (read x.val).trans (and_congr_right fun _ => ?_)⟩
-  let η : Env N 4 := ⟨fun i => [μ,u,f,x].get i, fun _ => x⟩
-  let ψ := ed_all_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
-  have abs := delta0_image_l (M := N) (N := M) Subtype.val ei (ja_full_l Z F) (φ := ψ) (ed_all_delta_l ..) η
-  exact (ed_all_sat_l Z.1 (image_env_l (N := M) Subtype.val η) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-    (abs.symm.trans (ed_all_sat_l l.1 η (.bound 0) (.bound 1) (.bound 2) (.bound 3)))
+  transferₛ via (Subtype.val : N.Domain → M.Domain) using [ei, (ja_full_l Z F), Z.1, l.1] reading ed_all_sat_l
 
 theoremₛ Dj_total_d.measurable_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (h) :
     Measurable_d (kp_pair_l (ZF.modelsKP (ja_model_zf_l Z F))) ⟨κ, h.1⟩ := by

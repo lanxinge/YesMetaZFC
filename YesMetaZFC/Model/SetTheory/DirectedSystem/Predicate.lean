@@ -45,8 +45,7 @@ theoremₛ di_mem_exists_l (k : M.Models KP) (C S : M.Domain) : ∃ E, Di_mem_d 
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, rd_entry0_sat_l k.1, Formula.extensionalNe,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq k.1]; rfl)⟩
   intro p hp
-  obtain_dep ⟨x, _, y, _, pair, _⟩ := (e p).mp hp
-  exact ⟨x, y, pair⟩
+  balance via [e]
 
 theoremₛ Di_mem_d.unique_l (k) {C S E F : M.Domain}
     (e : Di_mem_d C S E) (f : Di_mem_d C S F) : E = F := by

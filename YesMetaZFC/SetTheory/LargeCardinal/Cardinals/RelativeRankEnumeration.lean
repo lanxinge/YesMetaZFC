@@ -47,7 +47,7 @@ theoremₛ ea_rank_cover_l {ω L K X R K' Y S V}
     ((sy.cardinal_small_l (ZF.modelsKP hZF)).mono_l μν) hT (fun p hp => by
       obtain_dep ⟨a, ha, b, hb, pair⟩ := bound p hp
       exact ⟨a, μν a ha, b, μν b hb, pair⟩) iso
-  exact_pack ⟨μ, W, f, hμ, hW, hWY, hf, hfY, ht, hxW, bf⟩
+  balance via []
 
 /-- 只需一个源的实际小秩层枚举，两侧逐层有限幂一致性便识别整个支撑秩段。 -/
 theoremₛ ea_rank_agree_l {ω L K X R K' Y S V W}
@@ -59,8 +59,7 @@ theoremₛ ea_rank_agree_l {ω L K X R K' Y S V W}
   obtain_dep ⟨d, hd⟩ := target.code
   have inside : M.MemberSubset V Y := by
     intro x hx
-    obtain_dep ⟨_, B, _, _, _, hB, _, _, _, hxB, _⟩ := cover x hx
-    balance [target.transitive]
+    balance [target.transitive] via [cover x hx]
   refine_balance [vr_cross_l, source.transitive, target.transitive]
   intro A hA t ht sub
   obtain_dep ⟨μ, B, f, hμ, hB, hBY, hf, hfY, trans, hAB, bf⟩ := cover A hA
@@ -218,7 +217,6 @@ theoremₛ ea_rank_size_l {ω L K X R Y W}
     have hfW := rank'.relation_mem_l hY hWY limit
       (rank.ordinal_subset_l hZF target.transitive hWX μ hμ) hUW hf (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1).1
     exact_pack ⟨U, μ, f, hV, hv, hμ, target.transitive W hWX f hfW, bij⟩
-  obtain_dep ⟨e, he, bij⟩ := er_enumeration_l hZF target power limit hWX rank lower
-  exact ⟨⟨W, e, hWX, rank, he, bij⟩, lower⟩
+  balance via [er_enumeration_l hZF target power limit hWX rank lower]
 
 end YesMetaZFC.SetTheory.LargeCardinal

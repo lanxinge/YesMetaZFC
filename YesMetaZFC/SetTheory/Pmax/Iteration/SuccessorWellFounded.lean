@@ -60,8 +60,7 @@ theoremₛ Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β 
       induction x using wf.induction with
       | h x ih =>
         by_cases h : ∃ z, N.mem z Y ∧ N.mem z x
-        · obtain_dep ⟨z,hz,zx⟩ := h
-          balance [ih]
+        · balance [ih] via [h]
         · exact ⟨x,hx,fun z hz zx => h ⟨z,hz,zx⟩⟩
     obtain_dep ⟨x,hx⟩ := hY
     obtain_dep ⟨a,ha,m⟩ := minimal x hx
@@ -108,8 +107,7 @@ theoremₛ Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β 
       obtain_dep ⟨e,ez⟩ := cover z
       balance [ih e, descend]
   refine ⟨fun y => ?_⟩
-  obtain_dep ⟨f,fy⟩ := cover y
-  balance [transfer, r_wf.apply]
+  balance [transfer, r_wf.apply] via [cover y]
 
 /-- 原后继指定的换码把每个常值窗口的外部良基性送到输入史的实际目标。 -/
 theoremₛ il_succ_window_wf_l {ω c X R κ J H a B T j}
@@ -138,8 +136,7 @@ theoremₛ il_succ_window_wf_l {ω c X R κ J H a B T j}
       obtain_dep ⟨u,uz⟩ := lift z
       exact ih u ((rec.relation_l I Z hw m dst uz xy).mpr zy) z uz
   refine ⟨fun y => ?_⟩
-  obtain_dep ⟨x,xy⟩ := lift y
-  balance [acc, old.apply]
+  balance [acc, old.apply] via [lift y]
 
 /-- 若源行中每个对象有传递容器，则实际后继的整个成员关系外部良基。 -/
 theoremₛ il_succ_external_wf_l {ω c X R κ J H a B T j}
@@ -167,12 +164,7 @@ theoremₛ il_succ_external_wf_l {ω c X R κ J H a B T j}
   obtain_dep ⟨B,yB,tr⟩ := trans y
   obtain_dep ⟨b,hb,Bb⟩ := map.1.1.2.2 B.val B.property
   let v : (K₀).Domain := ⟨b,hb⟩
-  let ρ : Env L₀ 1 := ⟨fun _ => B,fun _ => B⟩
-  let σ : Env K₀ 1 := ⟨fun _ => v,fun _ => v⟩
-  have tr' : (K₀).TransitiveSet v := (Formula.satisfies_isTransitive_iff σ .newest).mp
-    ((smap_source_l I Z hw src dst map (Formula.isTransitive (.newest : Term 1))
-      (Formula.isTransitive_freeClosed .newest rfl) ρ σ (fun _ => Bb)).mp
-      ((Formula.satisfies_isTransitive_iff ρ .newest).mpr tr))
+  have tr' : (K₀).TransitiveSet v := by transferₛ from tr via map
   have a'b := (map.relation_l I Z hw src dst aa Bb).mp yB
   exact acc tr' (il_succ_window_wf_l Z src dst h hw k hj kp th sep power wf wω ideal prec en Bb)
     x (tr' ⟨a',map.1.1.output_mem_of_pairMember aa⟩ a'b x xa)

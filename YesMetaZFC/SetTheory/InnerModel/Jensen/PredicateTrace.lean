@@ -131,7 +131,7 @@ theoremₛ ja_empty_l (K) {A a Y}
       have e := jh_value_unique_l K hv ((sat c).mp (ih c hc) Z hz); subst V
       obtain ⟨Q, hq⟩ := ja_step_exists_l K A Z
       have e := jh_step_unique_l K hw (ja_step_empty_l K ha hq); subst W
-      exact ⟨c, hc, Z, hz, Q, hq, ht⟩
+      balance via []
   exact e.symm ▸ hu
 
 theoremₛ ja_value_ordinals_l (K) {A a Y}

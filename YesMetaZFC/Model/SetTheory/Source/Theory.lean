@@ -64,7 +64,7 @@ theoremₛ sc_algebra_sat_l (hKP : M.Models KP) {X} (hX : M.TransitiveSet X)
   have pair (η : Env (rt_model_l X hx) 3) :
       Formula.satisfies η (pair0_m .newest (Term.newest : Term 1).weaken.weaken (Term.newest : Term 2).weaken) ↔
         Pair_d M (η.bound 0).val (η.bound 2).val (η.bound 1).val :=
-    (rt_model_delta_l hX hx (pair0_delta_l ..) η).trans (pair0_sat_l hKP.1 ..)
+    by transferₛ via hX using [hKP.1] reading pair0_sat_l
   have un (η : Env (rt_model_l X hx) 2) :
       Formula.satisfies η (rd_graph_m .union (Term.newest : Term 1).weaken (Term.newest : Term 1).weaken
         (Term.newest : Term 1).weaken .newest) ↔
@@ -81,13 +81,12 @@ theoremₛ sc_algebra_sat_l (hKP : M.Models KP) {X} (hX : M.TransitiveSet X)
   have total (η : Env (rt_model_l X hx) 3) :
       Formula.satisfies η (sc_total0_m (Term.newest : Term 1).weaken.weaken (Term.newest : Term 2).weaken .newest) ↔
         ∀ a, M.mem a (η.bound 2).val → ∃ b, M.mem b (η.bound 1).val ∧ Rd_entry_d a b (η.bound 0).val :=
-    (rt_model_delta_l hX hx (sc_total0_delta_l ..) η).trans (sc_total0_sat_l hKP.1 ..)
+    by transferₛ via hX using [hKP.1] reading sc_total0_sat_l
   have graph (η : Env (rt_model_l X hx) 4) :
       Formula.satisfies η (.conj (fn0_m (Term.newest : Term 1).weaken.weaken.weaken
         (Term.newest : Term 2).weaken.weaken .newest) (Formula.subset .newest (Term.newest : Term 3).weaken)) ↔
         Fn0_d (η.bound 3).val (η.bound 2).val (η.bound 0).val ∧ M.MemberSubset (η.bound 0).val (η.bound 1).val := by
-    exact (rt_model_delta_l hX hx (.conj (fn0_delta_l ..) (.atom ..)) η).trans
-      ((Formula.satisfies_conj_iff ..).trans (and_congr (fn0_sat_l hKP.1 ..) (Formula.satisfies_subset_iff ..)))
+    transferₛ via hX
   have fibers (η : Env (rt_model_l X hx) 3) :
       Formula.satisfies η (rd_graph_m .fibers (Term.newest : Term 1).weaken.weaken (Term.newest : Term 2).weaken
         (Term.newest : Term 1).weaken.weaken .newest) ↔
@@ -309,8 +308,7 @@ theoremₛ sc_separation_raw_l (hZF : M.Models ZF) {ω c d X R Y S q}
   obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
   have valid f (hf : M.mem f E) : Ssat_d I X R E G m k f := by
     obtain_dep ⟨D, hD, hsD⟩ := ((hE f).mp hf).2.2 s hs
-    obtain_dep ⟨A, hA, sep⟩ := source.separation E F n r i f D hE hF hr hi hf hD
-    exact (code X R E f D hE hf hsD).mpr ⟨A, hA, sep⟩
+    balance via [source.separation E F n r i f D hE hF hr hi hf hD, code]
   obtain_dep ⟨g', update, hgf⟩ := senv_update_exists_l I hZF ((hK g).mp hg) hs hD
   obtain_dep ⟨A, hAY, hA⟩ := (code Y S K g' D hK ((hK g').mpr hgf)
     ((update.2 s D).mpr (Or.inl ⟨rfl, rfl⟩))).mp
@@ -334,15 +332,13 @@ theoremₛ Sc_theory_d.pull_l (hZF) ..
   have algebra (nx : ∃ x, M.mem x X) (ρ : Env (smdl_structure_l I (R := R) nx) 0) : Formula.satisfies ρ sc_algebra_m := by
     obtain_dep ⟨y, hy⟩ := hn.2.1
     let η : Env (smdl_structure_l I (R := S) hn.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨y, hy⟩⟩
-    exact (smap_source_l I hZF hω hm hn hq sc_algebra_m sc_algebra_closed_l ρ η (fun i => Fin.elim0 i)).mpr
-      (target.algebra hn.2.1 η)
+    transferₛ from (target.algebra hn.2.1 η) via hq
   refine ⟨fun E F n r i f D hE hF hr hi hf hD => ?_, algebra⟩
   obtain_dep ⟨b, s, t, hb, hs, ht, hsi, hti, _, _, hst, hsb, htb⟩ := sbound_fresh_l I hZF hω hF hi hi
   obtain_dep ⟨m, G, k, build, code⟩ := sfm_sep_raw_l I hZF hω hF hr hi hs ht hsi hti hst hb htb
   obtainₛ K, hK := ⟪ω ⟶ Y⟫ using I
   have valid g (hg : M.mem g K) : Ssat_d I Y S K G m k g := by
-    obtain_dep ⟨A, hA, hsA⟩ := ((hK g).mp hg).2.2 s hs
-    balance [Iff.mpr, code, target.separation]
+    balance [Iff.mpr, code, target.separation] via [((hK g).mp hg).2.2 s hs]
   obtain_dep ⟨f', update, hff⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hs hD
   obtain_dep ⟨A, hAX, hA⟩ := (code X R E f' D hE ((hE f').mpr hff)
     ((update.2 s D).mpr (Or.inl ⟨rfl, rfl⟩))).mp

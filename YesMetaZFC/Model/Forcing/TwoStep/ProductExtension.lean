@@ -44,8 +44,7 @@ theoremₛ Prod_d.step_map_l {Q T P U C R b A ν W D E}
     intro v hv
     obtain_dep ⟨q,_,p,_,pair⟩ := (product.pair v).mp hv
     obtain_dep ⟨s,check,_,_⟩ := zf_check_l M hZF hb p
-    obtain_dep ⟨t,out⟩ := (I).total q s
-    exact ⟨t,⟨q,p,s,pair,check,out⟩⟩
+    balance via [(I).total q s]
   case unique =>
     intro v _ t t' ht ht'
     obtain_dep ⟨q,p,s,pair,check,out⟩ := ht

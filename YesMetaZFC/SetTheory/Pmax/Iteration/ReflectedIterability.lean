@@ -59,11 +59,9 @@ theoremₛ il_uniform_mem_iff_l {ω N R c κ} (src : Smem_d I c N R) (tr : M.Tra
   rw [sc_uniform_mem_l I Z.1 tr src kN]
   constructor
   · intro h E F n r i j f A space code rn iw jw ij fe aN sub total
-    obtain_dep ⟨B,bN,C,cN,fn,val⟩ := h E F n r i j f A space code rn iw jw ij fe aN sub total
-    exact_pack ⟨B,C,bN,cN,fn,val⟩
+    balance via [h E F n r i j f A space code rn iw jw ij fe aN sub total]
   · intro h E F n r i j f A space code rn iw jw ij fe aN sub total
-    obtain_dep ⟨B,C,bN,cN,fn,val⟩ := h E F n r i j f A space code rn iw jw ij fe aN sub total
-    exact_pack ⟨B,bN,C,cN,fn,val⟩
+    balance via [h E F n r i j f A space code rn iw jw ij fe aN sub total]
 
 set_predicate_rule il_root_ideal := il_root_ideal_sat_l
 

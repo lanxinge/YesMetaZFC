@@ -59,7 +59,6 @@ theoremₛ Dj_up_d.rows_l (base : Base_d κ V) (up : Dj_up_d k ω κ X V Y j) :
     · rintro ⟨b, ⟨f, fb, val⟩, by'⟩
       exact ⟨f, val, (rep f y).mpr ⟨b, fb, by'⟩⟩
     · rintro ⟨f, val, fy⟩
-      obtain_dep ⟨b, fb, by'⟩ := (rep f y).mp fy
-      exact ⟨b, ⟨f, fb, val⟩, by'⟩
+      balance via [rep]
 
 end YesMetaZFC.SetTheory.InnerModel

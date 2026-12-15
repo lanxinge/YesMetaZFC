@@ -116,8 +116,7 @@ theoremₛ po_node_leaf_false_l (hKP) {A B c d a x y z : M.Domain} {k}
     ⟨l, p, _, q, _, r, _, u, _, v, _, w, _, _, hq, _⟩
   · balance [pc_leaf_node_false_l]
   · obtain_dep ⟨t', _, v, _, ht, _, he⟩ := hc
-    obtain_dep ⟨s', _, hs, hf⟩ := hd
-    balance [Nat.not_lt_zero, tag_l]
+    balance [Nat.not_lt_zero, tag_l] via [hd]
   · balance [pc_leaf_node_false_l]
 
 theoremₛ po_node_iff_l (hM) {A B c d a b e x y z : M.Domain} {k l}

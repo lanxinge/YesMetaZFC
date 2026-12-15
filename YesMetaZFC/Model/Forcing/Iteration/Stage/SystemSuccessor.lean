@@ -59,6 +59,6 @@ theoremₛ row_system_cohen_l (hZF) {α δ F H e B R κ}
   obtain_dep ⟨μ, D, V, G, F', H', hμ, hSystem, hNext, hReg, hId, hF, hH, hS⟩ :=
     row_system_successor_l hZF h hδ hB hR hNames.1.1 hNames.1.2.1 hNames.1.2.2
       (hNames.2.2.2.1 e hs.base (nz hs.base)) (hNames.2.2.2.2 e hs.base (nz hs.base))
-  exact_pack ⟨μ, D, V, G, F', H', hμ, hSystem, ⟨A, T, t, hNames, hNext⟩, hReg, hId, hF, hH, hS⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

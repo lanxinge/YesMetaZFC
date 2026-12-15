@@ -77,12 +77,10 @@ theoremₛ ep_set_support_l
     pull E x y hEx ((factor.2 E y).mpr ⟨H,hEH,hHy⟩)
   have copied a a' f f' x y (haa : Rd_entry_d a a' σ) (hff : Rd_entry_d f f' π)
       (value : Ep_value_d q g a f x) (value' : Ep_value_d q₁ g₁ a' f' y) : Rd_entry_d x y k := by
-    obtain_dep ⟨E,rep,hEx⟩ := value
-    balance [pull, raw_copy]
+    balance [pull, raw_copy] via [value]
   have commute x x' y y' (hxx : Rd_entry_d x x' π) (hxy : Rd_entry_d x y j₀) (hxy' : Rd_entry_d x' y' j₁) :
       Rd_entry_d y y' k := by
-    obtain_dep ⟨E,hxE,hEy⟩ := (square.2 x y).mp hxy
-    balance [pull, raw_square]
+    balance [pull, raw_square] via [(square.2 x y).mp hxy]
   have seed := (ep_seed_collapse_l hZF source ord.1.transitive ord.2.transitive family coherent
     (loc.atoms_l hZF (owner.read_source_l hZF) owner.code) normal system limit wc (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1)).2
   have seed' := (ep_seed_collapse_l hZF ambient ord'.1.transitive ord'.2.transitive family' coherent'

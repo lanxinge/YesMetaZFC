@@ -85,11 +85,7 @@ theoremₛ mh_candidate_root_image_l (Z₀ : M.Models ZF) {ω B b R N d S j χ X
       Sc_theory_d (kp_pair_l (ZF.modelsKP Z₀)) ω Y U ∧ Sc_uniform_d (kp_pair_l (ZF.modelsKP Z₀)) ω Y U κ' := by
   let I₀ := kp_pair_l (ZF.modelsKP Z₀)
   have kY := (map.member_l I₀ Z₀ hw src dst κj Xj).mp kX
-  let φ : Formula 1 1 := Formula.isTransitive .newest
-  have tr := smap_delta_l I₀ Z₀ hw bt nt src dst map φ (Formula.isTransitive_freeClosed _ rfl) (Formula.isTransitive_delta0 _)
-    ⟨fun _ => X,fun _ => X⟩ ⟨fun _ => Y,fun _ => Y⟩ (fun _ => Xj)
-  have trY : M.TransitiveSet Y := (Formula.satisfies_isTransitive_iff _ .newest).mp
-    (tr.mp ((Formula.satisfies_isTransitive_iff _ .newest).mpr trX))
+  have trY : M.TransitiveSet Y := by transferₛ from trX via map
   obtain_dep ⟨e,U,model,mem⟩ := smdl_membership_l I₀ Z₀ ⟨κ',kY⟩
   let target : Smem_d I₀ e Y U := ⟨model,mem⟩
   obtain_dep ⟨f,sub,read⟩ := map.transitive_restrict_l Z₀ wf hw bt nt src dst Xj trX trY root target

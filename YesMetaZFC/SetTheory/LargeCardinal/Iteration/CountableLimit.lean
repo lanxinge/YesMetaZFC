@@ -21,10 +21,18 @@ theoremₛ It_cone_d.countable_enum_l {M : Structure} (hZF0 : M.Models ZF)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF0)) ω B Q G d N W P) :
     M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP hZF0)) N ω := by
   obtain_dep ⟨D, f, product, fn, onto, _⟩ := cone.enumeration_l hZF0 diagram inside en
-  obtainₛ id, hid := ⟪idₛ(ω)⟫ using (kp_pair_l (ZF.modelsKP hZF0))
+  letₛ id := ⟪idₛ(ω)⟫ using (kp_pair_l (ZF.modelsKP hZF0)) with hid
   have count := ZF.countable_product_l (kp_pair_l (ZF.modelsKP hZF0)) hZF0 hω
     countB ⟨id, hid.1⟩ product
-  balance [ZF.ordinal_image_bound_l, ZF.modelsKP, hω.isOrdinal]
+  exact ZF.ordinal_image_bound_l (kp_pair_l (ZF.modelsKP hZF0)) hZF0 (hω.isOrdinal (ZF.modelsKP hZF0)) count fn onto
+
+section
+variable (hE : Extensional M)
+
+private set_predicate It_cone_hit_d / it_cone_hit_m (P i y) in M using hE satisfies it_cone_hit_read_l :=
+  ⟪∃ f x, rd_entry0_sat_l(i, f, P) ∧ rd_entry0_sat_l(x, y, f)⟫
+
+end
 
 /-- 可数指标上的可数模型锥由各腿的实际像覆盖，故其极限仍可数。 -/
 theoremₛ It_cone_d.countable_l {ω α T Q G B d N W P}
@@ -32,14 +40,13 @@ theoremₛ It_cone_d.countable_l {ω α T Q G B d N W P}
     (inside) (countB : M.CardinalLessOrEqual I B ω)
     (count : ∀ i c X R, M.mem i B → Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P) : M.CardinalLessOrEqual I N ω := by
-  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ f x,
-    ⌜rd_entry0_m⌝ₚ(⌜(Term.bound 1 : Term 3)⌝ₛ, f, ⌜(Term.bound 2 : Term 3)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(x, ⌜(Term.newest : Term 3)⌝ₛ, f)⟫ }
+  let φ : BinarySchema 1 := {
+    code := closedₛ[it_cone_hit_m_freeClosed (.bound 2) (.bound 1) .newest rfl rfl rfl]
+      it_cone_hit_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => P, fun _ => P⟩
-  have sat i y : φ.denote ρ i y ↔ ∃ f x, Rd_entry_d i f P ∧ Rd_entry_d x y f := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1, Definitional.Term.eval_weaken]; rfl
-  refine_balance [ZFC.countable_cover_l]
+  have sat i y : φ.denote ρ i y ↔ ∃ f x, Rd_entry_d i f P ∧ Rd_entry_d x y f :=
+    readₛ it_cone_hit_read_l hZF.1 ..
+  refine ZFC.countable_cover_l I hZFC hω φ ρ countB ?_ ?_
   · intro i hi D spec
     obtain_dep ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF (inside i hi)
     obtain_dep ⟨f, hf⟩ := (cone.domain i).mp hi
@@ -52,8 +59,8 @@ theoremₛ It_cone_d.countable_l {ω α T Q G B d N W P}
       obtain_dep ⟨f', x, hf', hxy⟩ := (sat i y).mp ((spec y).mp hy).2
       have hxy := cone.function.2 i f' f hf' hf ▸ hxy
       exact ⟨x, ff.input_mem_of_pairMember hxy, hxy⟩)
-    obtain_dep ⟨k, hk⟩ := count i c X R hi hc mx.1
-    balance [ZF.exists_compositionInjection hZF]
+    obtain_dep ⟨h, hh⟩ := count i c X R hi hc mx.1
+    exact ZF.exists_compositionInjection hZF I hg hh
   · intro y hy
     obtain_dep ⟨i, f, x, hf, hxy⟩ := cone.cover y hy
     exact ⟨i, (cone.domain i).mpr ⟨f, hf⟩, (sat i y).mpr ⟨f, x, hf, hxy⟩⟩
@@ -66,9 +73,8 @@ theoremₛ It_cone_d.countable_member_l {ω α T Q G B d N W P U}
     (hω diagram inside countB count cone) (transitive : M.TransitiveSet N)
     (hU : M.mem U N) : M.CardinalLessOrEqual I U ω := by
   obtain_dep ⟨g, hg⟩ := cone.countable_l hZFC hω diagram inside countB count
-  obtainₛ f, hf := ⟪U ↪ N⟫ using I via (fun x hx => transitive U hU x hx)
-  obtainₛ k, hk := ⟪g ∘ f⟫ via hf, hg
-  exact ⟨k, hk⟩
+  letₛ f := ⟪U ↪ N⟫ using I via (fun x hx => transitive U hU x hx) with hf
+  exact ZF.exists_compositionInjection hZF I hf hg
 
 /-! 内部可数且非空的集合自动拥有 ω 到它的满射。
 

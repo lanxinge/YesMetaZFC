@@ -35,8 +35,7 @@ private theoremₛ sb_at_image_l {ω n F r} (hF : Sfm_d I ω n F) {a b} (j : Nat
       obtain_dep ⟨A₀, _, rfl⟩ := (full q A).mp hA
       obtain_dep ⟨B₀, _, rfl⟩ := (full q B).mp hB
       obtain_dep ⟨x, _, hx⟩ := (full A₀ a).mp ha
-      obtain_dep ⟨y, _, hy⟩ := (full B₀ b).mp hb
-      exact ⟨x, y, hx, hy⟩
+      balance via [full]
     obtain_dep ⟨_, p₀, _, rfl⟩ := component hc
     obtain_dep ⟨x, y, rfl, rfl⟩ := component hp
     exact ⟨x, y, ⟨c₀, rd, op.mpr ⟨e p₀, o, ho, hp, hc⟩⟩, rfl, rfl⟩

@@ -1,6 +1,5 @@
 import YesMetaZFC.SetTheory.Card.Aleph.Existence
 import YesMetaZFC.SetTheory.Ord.OrderType
-import YesMetaZFC.Tactic.ObtainDep
 /-!
 # Hartogs 序数
 本文件在模型内部收集给定集合各子集上的集合编码良序，并以其序型后继之并构造
@@ -140,8 +139,7 @@ theorem exists_hartogsNumber
       ⟨successor, hSuccessor⟩
     refine ⟨successor, (Definitional.Project.Formula.denote_hartogsSuccessorValue_iff
         𝕀 hZF.1 sourceEnv code successor).mpr ?_⟩
-    exact_pack ⟨carrier, relation, ordinal,
-      hCodePair, hCarrierSubset, hOrder, hType, hSuccessor⟩
+    balance via []
   have hSuccessorUnique :
       ∀ code, ℳ.mem code wellOrderCodes →
         ∀ first second, (Definitional.Project.BinarySchema.hartogsSuccessorValue 𝒞).denote

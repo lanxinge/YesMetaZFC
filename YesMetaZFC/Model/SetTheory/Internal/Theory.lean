@@ -510,8 +510,7 @@ theoremₛ scode_exists_of_l (kp sep)
   obtain_dep ⟨Q,hQ⟩ := prod ω P
   obtain_dep ⟨D,hD⟩ := prod ω Q
   obtain_dep ⟨U,hU⟩ := power D
-  obtain_dep ⟨A,hA⟩ := prod U ω
-  balance [scode_collect_l]
+  balance [scode_collect_l] via [prod U ω]
 
 theoremₛ scode_exists_l (hZF) .. (hω) : ∃ C, Scode_d I ω C := by
   balance [scode_exists_of_l, ZF.modelsKP, ZF.separates_l, ZF.exists_powerSet, ZF.exists_cartesianProduct]

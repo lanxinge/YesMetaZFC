@@ -281,11 +281,10 @@ theoremₛ co_seed_collapse_l {ω κ D c R P U J q t o F π B S j d}
   obtain_dep ⟨k,mk,comp⟩ := it_comp_elementary_l Z map he
   obtain_dep ⟨_,κ',κk,lt,fixed,read⟩ := co_seed_coordinates_l Z hw tr src κD oκ trY dst model.code map bij he comp coord
   have countY : M.CardinalLessOrEqual I Y ω := by
-    obtain_dep ⟨i,injt⟩ := count
-    balance [ZF.exists_compositionInjection, inv.1]
+    balance [ZF.exists_compositionInjection, inv.1] via [count]
   have step : Il_succ_d I ω c D R κ J U a Y T k :=
     ⟨q,κ,t,P,U,o,F,π,B,S,j,h,raw,archive,dst.1,bij,he,comp⟩
-  exact_pack ⟨Y,a,T,k,κ',trY,dst,countY,mk,step,κk,lt,fixed,read⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_SeedCollapse

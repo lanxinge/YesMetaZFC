@@ -107,7 +107,7 @@ theoremₛ il_iteration_image_l {ω α T Q G z κ J H c X R}
     obtain_dep ⟨r,g,rg,rfl,eg⟩ := (image_entries_l e ef diag.map_function.1 p f).mp pf
     obtain_dep ⟨a,b,rp⟩ := diag.order.relation r ((diag.map_domain r).mpr ⟨g,rg⟩)
     obtain_dep ⟨ha,hb⟩ := kpair_injective_l N (image_kpair_l e ef rp) ip
-    exact_pack ⟨a,b,g,⟨r,rp,rg⟩,ha,hb,eg⟩
+    balance via []
   have oldLeg {i j : M.Domain} {f : N.Domain} (h : It_map_d (e G) (e i) (e j) f) :
       ∃ g, It_map_d G i j g ∧ e g = f := by
     obtain_dep ⟨a,b,g,ab,hi,hj,hf⟩ := leg h
@@ -150,10 +150,7 @@ theoremₛ il_iteration_image_l {ω α T Q G z κ J H c X R}
   · intro i k hi ik
     obtain ⟨i,iα,rfl⟩ := (ef α i).mp hi
     obtain ⟨k,_,rfl⟩ := (ef i k).mp ik.predecessor_mem
-    let τ : Env M 2 := ⟨Fin.cases i (fun _ => k),fun _ => i⟩
-    have succ : M.SuccessorOf i k := (KP.succ0_sat_l Z.1 τ (.bound 0) (.bound 1)).mp
-      ((delta0_image_l e ei ef (KP.succ0_delta_l ..) τ).mpr
-        ((KP.succ0_sat_l W.1 (image_env_l e τ) (.bound 0) (.bound 1)).mpr ik))
+    have succ : M.SuccessorOf i k := by transferₛ from ik via e
     obtain_dep ⟨u,iu,verify⟩ := steps.2 i k iα succ
     refine ⟨e u,(entry i u H).mp iu,fun g μ K' a A S b B V f zg κg Jg ka ma ib mb kf => ?_⟩
     obtain_dep ⟨a₀,A₀,S₀,ka₀,ma₀,ea,eA,eS⟩ :
@@ -191,8 +188,7 @@ theoremₛ il_bad_window_image_l {ω α z κ J i η c X R}
     ⟨e p,image_kpair_l e ef pr,(entry p j G).mp pj⟩,(entry i b Q).mp last,
     by balance [image_smdl_l] ,(entry η y j).mp ηy,down'⟩
   intro x hx
-  obtain_dep ⟨a,ha,_⟩ := (ef z x).mp hx
-  balance [empty]
+  balance [empty] via [(ef z x).mp hx]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryGroundImage

@@ -200,13 +200,10 @@ theoremₛ co_woodin_lcoll_image_l {ω κ δ η L X T A V N S F i δ' B R}
   have source : Lcoll_d (kp_pair_l (ZF.modelsKP ZX)) w₀ k₀ a₀ B₀ R₀ := by
     balance [Iff.mpr _ col, co_rt_lcoll_l]
   let ρ : Env D 5 := ⟨Fin.cases w₀ (Fin.cases k₀ (Fin.cases a₀ (Fin.cases B₀ (fun _ => R₀)))),fun _ => w₀⟩
-  let σ : Env E 5 := ⟨Fin.cases w (Fin.cases k (Fin.cases a (Fin.cases C (fun _ => Q)))),fun _ => w⟩
   let φ : Formula 1 5 := lcoll_on_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
   have sat : Formula.satisfies ρ φ := by balance [Iff.mpr _ source, lcoll_on_sat_l, ZX.1]
-  have target : Lcoll_d (kp_pair_l (ZF.modelsKP ZN)) w k a C Q :=
-    (lcoll_on_sat_l ZN.1 _ σ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
-      ((spred_source_l J hZ hw strong.embedding nx ny φ (lcoll_on_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl)
-        ρ σ (Fin.cases ew (Fin.cases ek (Fin.cases strong.critical.image (Fin.cases eC (fun _ => eQ)))))).mp sat)
+  have target : Lcoll_d (kp_pair_l (ZF.modelsKP ZN)) w k a C Q := by
+    transferₛ from sat via strong.embedding using [strong.critical.image] reading lcoll_on_sat_l
   have same := (co_rt_lcoll_l hZ strong.transitive ny ZN (w := w) (k := k) (a := a) (B := C) (R := Q)
     (fun p sub size => strong.countable_l hw sub size)).mp target
   exact_pack ⟨same,ZN,w,k,a,rfl,rfl,rfl,target⟩

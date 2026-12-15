@@ -219,8 +219,7 @@ theoremₛ ja_value_trans_l (K) {A a Y} (hy) : M.TransitiveSet Y := by
 theoremₛ ja_zero_l (K) {A a Y}
     (ha : ∀ b, ¬ M.mem b a) (hy) : ∀ t, ¬ M.mem t Y := by
   intro t ht
-  obtain_dep ⟨b, hb, _⟩ := (ja_value_equation_l K hy t).mp ht
-  balance [ha]
+  balance [ha] via [(ja_value_equation_l K hy t).mp ht]
 
 theoremₛ ja_successor_l (K) {A a s X Y} (ha : M.IsOrdinal a)
     (hs : M.SuccessorOf s a) (hx : Ja_value_d A a X) (hy : Ja_value_d A s Y) : Ja_step_d A X Y := by

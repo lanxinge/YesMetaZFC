@@ -156,8 +156,7 @@ theoremₛ wd_sequence_exists_l (hZFC : M.Models ZFC) {ω α} (hw : M.IsOmega ω
     exact ⟨δ,(range δ).mpr ⟨i,edge⟩,edge⟩⟩
   have ordinal δ (hδ : M.mem δ W) : M.IsOrdinal δ := by
     obtain_dep ⟨i,edge⟩ := (range δ).mp hδ
-    obtain_dep ⟨_,_,_,_,_,strong,_,_⟩ := values i δ edge
-    exact strong.1.1
+    balance via [values i δ edge]
   let relation : BinarySchema 0 := { code := .mem 1 0 }
   have transitive := ZF.rel_chain_l I hZF relation ρ hw bounded
     (fun x y z _ _ hz xy yz => (ordinal z hz).transitive y yz x xy)
@@ -377,9 +376,7 @@ theoremₛ wd_prepare_rank_l {Ω a A o K μ θ Y d S c X R π} (hw : M.IsOmega �
   let b : N.Domain := ⟨a,eqa ▸ map.1.1.input_mem_of_pairMember aa⟩
   have binaryN : Bc_binary_d w b := by
     let ρ : Env N 2 := ⟨fun i => [w,b].get i,fun _ => w⟩
-    exact (bc_binary_sat_l native.1 ρ (.bound 0) (.bound 1)).mp
-      ((smem_delta_image_l I source trans (bc_binary_delta_l ..) ρ).mpr
-        ((bc_binary_sat_l hZF.1 (image_env_l (M := N) (N := M) Subtype.val ρ) (.bound 0) (.bound 1)).mpr binary))
+    transferₛ from binary via source
   obtain ⟨A₁,aA⟩ := base 1
   obtain ⟨o₁,oo⟩ := base 2
   obtain ⟨κ₁,kK⟩ := base 3

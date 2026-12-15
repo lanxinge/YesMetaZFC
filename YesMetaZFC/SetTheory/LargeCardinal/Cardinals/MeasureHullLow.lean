@@ -65,7 +65,7 @@ theoremₛ mh_cut_mem_l {ω χ c d H R X S κ A f a}
   let φ : UnarySchema 4 := { code := closedₛ mh_cut_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have read (b : L.Domain) : φ.denote ρ b ↔ Mh_cut_d κ A f a b.val := by
     apply (UnarySchema.read_open _ _ ρ b).trans
-    exact (smem_delta_image_l I model ht (mh_cut_delta_l ..) (ρ.push b)).trans (mh_cut_sat_l hZF.1 ..)
+    transferₛ via model
   obtain_dep ⟨b, hb⟩ := selem_witness_l I hZF hω sub elem φ ρ η
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) ⟨⟨g, hgH⟩, (read ⟨g, hgH⟩).mpr hg⟩
   exact ⟨b.val, b.property, (read ⟨b.val, sub.subset b.val b.property⟩).mp hb⟩
@@ -92,7 +92,7 @@ theoremₛ mh_eval_low_l {ω χ c d H R X S κ U A α Y J C}
     let φ : UnarySchema 1 := { code := .mem 0 1 }
     have read (a : L.Domain) : φ.denote ρ a ↔ M.mem a.val A := by
       apply (UnarySchema.denote_iff φ ρ a).trans
-      exact (smem_delta_image_l I model ht (.mem ..) (ρ.push a)).trans (Formula.satisfies_mem_iff ..)
+      transferₛ via model
     obtain_dep ⟨a, ha⟩ := selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
       ⟨⟨y, (hf.bound_l hfy).2⟩, (read ⟨y, (hf.bound_l hfy).2⟩).mpr hyA⟩
     obtain_dep ⟨g, hgX, hg⟩ := mh_cut_mem_l hZFC hω hχ hωχ hH model sub elem hκ hA hfx a.property hf

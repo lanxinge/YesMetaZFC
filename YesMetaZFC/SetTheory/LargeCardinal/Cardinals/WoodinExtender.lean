@@ -84,24 +84,20 @@ theoremₛ rp_wf_l (hZF : M.Models ZF) {ω D X U V R c G q C S}
   have down n (hn : M.mem n ω) : Ew_down_d R a n v := by
     obtain_dep ⟨B, _, hnB⟩ := hH.2.2 n hn
     exact (((spec n B).mp hnB).2 v |>.mp (meet n B hn hnB)).2
-  obtainₛ b, hb, hb' := ⟪n ∈ ω ↦ x ∈ X | ∃ f, Rd_entry_d(n, f, a) ∧ Rd_entry_d(v, x, f)⟫ using I
-  case total =>
+  obtainₛ (point) b, hb, hb' := ⟪n ∈ ω ↦ x ∈ X | ∃ f, Rd_entry_d(n, f, a) ∧ Rd_entry_d(v, x, f)⟫ using I
+  case value =>
     intro n hn
     obtain_dep ⟨f, hfG, hnf⟩ := ha.2.1 n hn
     obtain_dep ⟨x, _, hvx⟩ := (h.map.functions f hfG).2.1 v hvD
-    exact ⟨x, ⟨f, hnf, hvx⟩⟩
-  case unique =>
-    intro n _ x y hx hy
-    obtain_dep ⟨f, hnf, hvx⟩ := hx
+    refine ⟨x, (h.map.functions f (ha.bound_l hnf).2 |>.bound_l hvx).2, ⟨f, hnf, hvx⟩, ?_⟩
+    intro y hy
     obtain_dep ⟨g, hng, hvy⟩ := hy
     have e := (fn0_function_l (ZF.modelsKP hZF) ha).1.2 n g f hng hnf
     exact (fn0_function_l (ZF.modelsKP hZF) (h.map.functions f (ha.bound_l hnf).2)).1.2 v x y hvx (e ▸ hvy)
-  case bound => exact fun n x _ hx => hx.elim fun f hh => (h.map.functions f (ha.bound_l hh.1).2 |>.bound_l hh.2).2
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro n m x y hnm hnx hmy
   obtain_dep ⟨f, hnf, hvx⟩ := ((hb' n x).mp hnx).2
-  obtain_dep ⟨g, hmg, hvy⟩ := ((hb' m y).mp hmy).2
-  balance [Iff.mp, ew_down_value_l, hZF.1, h.map.functions, down, (ha.bound_l hnf).1]
+  balance [Iff.mp, ew_down_value_l, hZF.1, h.map.functions, down, (ha.bound_l hnf).1] via [((hb' m y).mp hmy).2]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

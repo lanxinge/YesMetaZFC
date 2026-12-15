@@ -56,8 +56,7 @@ theoremₛ Dj_failure_d.range_l (hw : M.IsOmega ω) (h : Dj_failure_d k ω μ τ
       (ran y).trans (exists_congr fun x => part.2 x y)
     have rb : M.MemberSubset R b := by
       intro y hy
-      obtain_dep ⟨x, xa, xy⟩ := (read y).mp hy
-      balance [Iff.mp, m.mem_l]
+      balance [Iff.mp, m.mem_l] via [(read y).mp hy]
     have funR : M.IsSetFunctionFromTo I f a R :=
       ⟨fn.1, fn.2.1, fun x hx => ((fn.2.1 x).mp hx).imp fun y h => ⟨(ran y).mpr ⟨x, h⟩, h⟩⟩
     obtainₛ _, inc := ⟪a ↪ B⟫ using I via (m.trans a ab)

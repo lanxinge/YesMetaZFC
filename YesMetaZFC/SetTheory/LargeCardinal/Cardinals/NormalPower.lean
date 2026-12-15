@@ -153,10 +153,13 @@ theoremₛ nm_power_one_l {κ U o n D P Q W} (hκ)
       exact ((read i x).mp ix).2.symm ▸ hκ.mem (hH a ha)
     · intro i hi j hj ij
       exact (empty o (by simpa only [single i hi,single j hj] using ij)).elim
-  obtainₛ t, ft, table := ⟪s ∈ D ↦ a ∈ κ | Rd_entry_d(o, a, s)⟫ using I
-  case total => exact fun s hs => ((fn0_function_l kp ((hd s).mp hs)).2.2 o one.predecessor_mem).imp fun a h => h.2
-  case unique => exact fun s hs a b ha hb => (fn0_function_l kp ((hd s).mp hs)).1.2 o a b ha hb
-  case bound => exact fun s a hs ha => (fn0_function_l kp ((hd s).mp hs)).output_mem_of_pairMember ha
+  obtainₛ (point) t, ft, table := ⟪s ∈ D ↦ a ∈ κ | Rd_entry_d(o, a, s)⟫ using I
+  case value =>
+    intro s hs
+    obtain_dep ⟨a, ha⟩ := ((fn0_function_l kp ((hd s).mp hs)).2.2 o one.predecessor_mem).imp fun a h => h.2
+    refine ⟨a, (fn0_function_l kp ((hd s).mp hs)).output_mem_of_pairMember ha, ha, ?_⟩
+    intro b hb
+    exact (fn0_function_l kp ((hd s).mp hs)).1.2 o a b ha hb
   refine ⟨t,⟨⟨ft,?_⟩,?_⟩,table,fn0_of_function_l kp ft,?_⟩
   · intro s r a sa ra
     obtain_dep ⟨hs,so⟩ := (table s a).mp sa

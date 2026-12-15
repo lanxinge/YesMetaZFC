@@ -19,6 +19,16 @@ noncomputable def Collapses_d (B R z a ω κ : M.Domain) : Prop := ∃ b T w,
   M.mem b B ∧ Entry_d M a b R ∧ Check_d M b ω T ∧ Check_d M b κ w ∧
     Forces_d M B R z (.existsE coll_surj_s.code.erase) ⟨Fin.cases T (fun _ => w),fun _ => w⟩ a
 
+private theoremₛ coll_surj_force_iff_l (hE : Extensional M) {B R z T w f a} :
+    Forces_d M B R z coll_surj_s.code.erase
+        ((⟨Fin.cases T (fun _ => w), fun _ => w⟩ : Env M 2).push f) a ↔
+      Forces_d M B R z fn_body_m (fn_env_l T w f) a ∧
+        Forces_d M B R z onto_body_m (fn_env_l T w f) a := by
+  have same : ∀ i, ((⟨Fin.cases T (fun _ => w), fun _ => w⟩ : Env M 2).push f).bound i =
+      (fn_env_l T w f).bound i := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
+  exact (forces_env_l hE coll_surj_s.code.erase coll_surj_s.code.closed _ (fn_env_l T w f) same a).trans
+    (forces_conj_l fn_body_m onto_body_m (fn_env_l T w f) a)
+
 theoremₛ Collapses_d.name_l (hZFC : M.Models ZFC) {B R z a ω κ} (O : Cond_order_d M B R z)
     (ha : M.mem a B) (hz : a ≠ z) (collapse : Collapses_d B R z a ω κ) : ∃ b T w f,
       M.mem b B ∧ Below_d M B R z a b ∧ Check_d M b ω T ∧ Check_d M b κ w ∧ Onto_name_d B R z a T w f := by
@@ -28,11 +38,7 @@ theoremₛ Collapses_d.name_l (hZFC : M.Models ZFC) {B R z a ω κ} (O : Cond_or
   have nw := check_name_l M (check_range_l M hZF) hb hw
   let ρ : Env M 2 := ⟨Fin.cases T (fun _ => w),fun _ => w⟩
   obtain_dep ⟨f,nf,_,maximum⟩ := maximum_l O hZFC coll_surj_s ρ (Fin.cases nT (fun _ => nw))
-  have same : ∀ i, (ρ.push f).bound i = (fn_env_l T w f).bound i :=
-    Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
-  have force := (forces_env_l hZF.1 coll_surj_s.code.erase coll_surj_s.code.closed (ρ.push f) (fn_env_l T w f) same a).mp
-    ((maximum a ha hz).mp existsF)
-  obtain_dep ⟨function,onto⟩ := (forces_conj_l fn_body_m onto_body_m (fn_env_l T w f) a).mp force
+  obtain_dep ⟨function,onto⟩ := (coll_surj_force_iff_l hZF.1).mp ((maximum a ha hz).mp existsF)
   exact_pack ⟨b,T,w,f,hb,⟨ha,hz,ab⟩,hT,hw,⟨nT,nw,nf,function⟩,onto⟩
 
 theoremₛ Onto_name_d.collapse_l (hZF : M.Models ZF) {B R z a b T w f ω κ} (O)
@@ -43,11 +49,7 @@ theoremₛ Onto_name_d.collapse_l (hZF : M.Models ZF) {B R z a b T w f ω κ} (O
     intro v; cases v with
     | free _ => exact name.1.2.1
     | bound i => exact Fin.cases name.1.2.2.1 (Fin.cases name.1.1 (fun _ => name.1.2.1)) i
-  have same : ∀ i, (ρ.push f).bound i = (fn_env_l T w f).bound i :=
-    Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
-  have force : Forces_d M B R z coll_surj_s.code.erase (ρ.push f) a :=
-    (forces_env_l hZF.1 coll_surj_s.code.erase coll_surj_s.code.closed (ρ.push f) (fn_env_l T w f) same a).mpr
-      ((forces_conj_l fn_body_m onto_body_m (fn_env_l T w f) a).mpr ⟨name.1.2.2.2,name.2⟩)
+  have force := (coll_surj_force_iff_l hZF.1).mpr ⟨name.1.2.2.2,name.2⟩
   exact_pack ⟨b,T,w,hb,ha.2.2,hT,hw,forces_exists_intro_l O hZF.1 name.1.2.2.1
     (forces_regular_l O hZF coll_surj_s.code.erase (ρ.push f) names).1 ha.1 force⟩
 
@@ -84,6 +86,22 @@ theoremₛ psurj_sat_l {n} (ρ : Env M n) (B R z X Y : Term n) :
     Formula.satisfies_exists_iff,below_sat_l M hZF.1,Definitional.Term.eval_weaken]
   exact ⟨fun h => ⟨h.1,h.2.1,h.2.2.1,h.2.2.2⟩,fun h => ⟨h.function,h.order,h.input,h.output⟩⟩
 
+section
+variable {M : Structure.{u}} (k : Bool) (hE : Extensional M)
+
+private set_predicate Psurj_hit_d / psurj_hit_m (x p) in M using k, hE :=
+  ⟪∃ y, if k then entry_sat_l(y, x, p) else entry_sat_l(x, y, p)⟫
+
+end
+
+section
+variable (N : Structure.{u}) (hN : N.Models ZF)
+
+private set_predicate Psurj_raw_d / psurj_raw_m (B R z X Y a T w) bound in N using hN, hN.1 :=
+  ⟪psurj_sat_l(B, R, z, X, Y) ∧ check_sat_l(a, X, T) ∧ check_sat_l(a, Y, w)⟫
+
+end
+
 theoremₛ Psurj_d.value_l {B R z X Y} (h : Psurj_d hZF B R z X Y) (O : Cond_order_d M B R z)
     {G} (generic : Generic_d M B R z G) {b} (hb : G b)
     (j : M.Domain → (extension_l M hZF B R z G).Domain) (inj : Function.Injective j)
@@ -92,21 +110,20 @@ theoremₛ Psurj_d.value_l {B R z X Y} (h : Psurj_d hZF B R z X Y) (O : Cond_ord
     let E := extension_l M hZF B R z G
     let J := kpair_interpretation_l E (extension_ext_l O hZF generic) (internal_pair_l O hZF generic)
     ∃ f, E.IsSetFunctionFromTo J f (j X) (j Y) ∧ E.IsSetSurjectiveOnto J f (j X) (j Y) := by
-  have input x (hx : M.mem x X) : ∃ p, G p ∧ ∃ y, Entry_d M x y p := by
-    let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m (.bound 2) .newest (.bound 1)) }
-    let ρ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
-    have sat p : φ.denote ρ p ↔ ∃ y, Entry_d M x y p := by
-      simp only [schema_eval,φ,Formula.satisfies_exists_iff,entry_sat_l M hZF.1]; rfl
-    exact generic_pick_l hZF generic ⟨1,φ,ρ,sat⟩ hb (fun p hp => h.input x hx p hp.1 hp.2.1)
+  have pick (k : Bool) (a : M.Domain)
+      (dense : ∀ p, M.mem p B → p ≠ z → ∃ q, Below_d M B R z q p ∧ Psurj_hit_d k a q) :
+      ∃ p, G p ∧ Psurj_hit_d k a p := by
+    let φ : UnarySchema 1 := { code := closedₛ psurj_hit_m k (.bound 1) .newest }
+    let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
+    have sat p : φ.denote ρ p ↔ Psurj_hit_d k a p := readₛ psurj_hit_sat_l k hZF.1 ..
+    exact generic_pick_l hZF generic ⟨1,φ,ρ,sat⟩ hb (fun p hp => dense p hp.1 hp.2.1)
+  have input x (hx : M.mem x X) : ∃ p, G p ∧ ∃ y, Entry_d M x y p :=
+    pick false x (h.input x hx)
   obtain_dep ⟨f,fn,graph⟩ := generic_function_l (hEN := extension_ext_l O hZF generic) (hPN := internal_pair_l O hZF generic)
     O hZF generic hb (fun {p} hp => h.function p (generic.proper p hp).1) h.order input j inj full checks
   refine ⟨f,fn,fun y hy => ?_⟩
   obtain ⟨a,ha,rfl⟩ := (full Y y).mp hy
-  let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m .newest (.bound 2) (.bound 1)) }
-  let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-  have sat p : φ.denote ρ p ↔ ∃ x, Entry_d M x a p := by
-    simp only [schema_eval,φ,Formula.satisfies_exists_iff,entry_sat_l M hZF.1]; rfl
-  obtain_dep ⟨p,hp,x,xa⟩ := generic_pick_l hZF generic ⟨1,φ,ρ,sat⟩ hb (fun p hp => h.output a ha p hp.1 hp.2.1)
+  obtain_dep ⟨p,hp,x,xa⟩ := pick true a (h.output a ha)
   exact ⟨j x,(image_member_l j inj full).mpr ((h.function p (generic.proper p hp).1).2 x a xa).1,
     (graph (j x) (j a)).mpr ⟨p,hp,x,a,xa,rfl,rfl⟩⟩
 
@@ -115,19 +132,12 @@ theoremₛ Psurj_d.collapse_l {B R z X Y a} (h O) (ha : M.mem a B) (nz : a ≠ z
   obtain_dep ⟨w,hw,nw,_⟩ := zf_check_l M hZF ha Y
   let φ : Formula 1 2 := .existsE coll_surj_s.code.erase
   have hφ : φ.FreeClosed := coll_surj_s.code.closed
-  let α : Formula 1 8 := .conj (psurj_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
-    (.conj (check_m (.bound 5) (.bound 3) (.bound 6)) (check_m (.bound 5) (.bound 4) (.bound 7)))
-  have hα : α.FreeClosed := by simp -implicitDefEqProofs [α,Definitional.Formula.FreeClosed]
-  have raw (N : Structure.{u}) (hN : N.Models ZF) (η : Env N 8) : Formula.satisfies η α ↔
-      Psurj_d hN (η.bound 0) (η.bound 1) (η.bound 2) (η.bound 3) (η.bound 4) ∧
-      Check_d N (η.bound 5) (η.bound 3) (η.bound 6) ∧ Check_d N (η.bound 5) (η.bound 4) (η.bound 7) := by
-    simp only [α,Formula.satisfies_conj_iff,psurj_sat_l hN,check_sat_l N hN.1]; rfl
   let ρ : Env M 8 := ⟨fun i => [B,R,z,X,Y,a,T,w].get i,fun _ => w⟩
   let e : Fin 2 → Term 8 := Fin.cases (.bound 6) (fun _ => .bound 7)
   have names : ∀ i, Name_d M B ((e i).eval ρ) := Fin.cases nT (fun _ => nw)
-  have force := forces_of_generics_l φ hφ α hα e (.bound 0) (.bound 1) (.bound 2) (.bound 5)
+  have force := forces_of_generics_l φ hφ psurj_raw_m psurj_raw_m_freeClosed e (.bound 0) (.bound 1) (.bound 2) (.bound 5)
     (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl (fun N hN η L _ _ _ hraw G generic accepted ξ values => by
-      obtain_dep ⟨h,checkT,checkW⟩ := (raw N hN η).mp hraw
+      obtain_dep ⟨h,checkT,checkW⟩ := (psurj_raw_sat_l N hN η).mp hraw
       obtain_dep ⟨j,checks,full,inj⟩ := check_map_l L hN generic accepted
       obtain_dep ⟨f,fn,onto⟩ := h.value_l hN L generic accepted j inj full checks
       have eqT := qval_unique_l (checks _ _ checkT) (values 0)
@@ -137,7 +147,7 @@ theoremₛ Psurj_d.collapse_l {B R z X Y a} (h O) (ha : M.mem a B) (nz : a ≠ z
       · exact (Formula.satisfies_isFunctionFromTo_iff _ (extension_ext_l L hN generic) (ξ.push f) .newest (.bound 1) (.bound 2)).mpr
           (eqT ▸ eqW ▸ fn)
       · exact (Formula.satisfies_isSurjectiveOnto_iff _ (ξ.push f) .newest (.bound 1) (.bound 2)).mpr (eqT ▸ eqW ▸ onto))
-    hZF ρ O names ha nz ((raw M hZF ρ).mpr ⟨h,hT,hw⟩)
+    hZF ρ O names ha nz ((psurj_raw_sat_l M hZF ρ).mpr ⟨h,hT,hw⟩)
   let σ : Env M 2 := ⟨Fin.cases T (fun _ => w),fun _ => w⟩
   have force' := (forces_env_l (B := B) (R := R) (z := z) hZF.1 φ hφ
     ⟨fun i => (e i).eval ρ,ρ.free⟩ σ (Fin.cases rfl (fun _ => rfl)) a).mp force

@@ -63,8 +63,7 @@ theoremₛ cl_branch_recursive_l {n} {Ω}
   have incl {s : M.Domain} (hs : M.mem s B) : M.MemberSubset s F := fun p hp => (union p).mpr ⟨s,hs,hp⟩
   have own {t a : M.Domain} (ta : Rd_entry_d t a F) : ∃ s, M.mem s B ∧ Rd_entry_d t a s := by
     obtain_dep ⟨p,tag,pF⟩ := ta
-    obtain_dep ⟨s,sB,ps⟩ := (union p).mp pF
-    exact ⟨s,sB,p,tag,ps⟩
+    balance via [union]
   have lifts {s t a : M.Domain} (hs : M.mem s B) (ta : Rd_entry_d t a s) : Rd_entry_d t a F := by
     obtain_dep ⟨p,hp,ps⟩ := ta
     exact ⟨p,hp,incl hs p ps⟩
@@ -205,15 +204,13 @@ theoremₛ cl_branch_collect_choice_l .. {Ω X}
     obtain_dep ⟨y,iy⟩ := (run.1.2.2 i).mp hi
     exact ⟨y,(range y).mpr ⟨i,iy⟩,(edge x y).mpr ⟨i,xi,iy⟩⟩
   refine ⟨Y,F,⟨⟨fun p pF => ?_,fun x y z xy xz => ?_⟩,fun x => ?_,choose⟩,fun x y xy => ?_⟩
-  · obtain_dep ⟨x,_,y,_,tag,_,_,_⟩ := ((cut p).mp pF).2
-    exact ⟨x,y,tag⟩
+  · balance via [((cut p).mp pF).2]
   · obtain_dep ⟨i,xi,iy⟩ := (edge x y).mp xy
     obtain_dep ⟨j,xj,jz⟩ := (edge x z).mp xz
     exact run.1.2.1.2 i y z iy (ig.1.1.2 x i j xi xj ▸ jz)
   · exact ⟨fun hx => (choose x hx).imp fun _ hy => hy.2,fun ⟨y,xy⟩ => by
       obtain_dep ⟨i,xi,_⟩ := (edge x y).mp xy
       exact ig.1.input_mem_of_pairMember xi⟩
-  · obtain_dep ⟨i,xi,iy⟩ := (edge x y).mp xy
-    balance [valid]
+  · balance [valid] via [(edge x y).mp xy]
 
 end YesMetaZFC.SetTheory.Pmax

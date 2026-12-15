@@ -123,8 +123,8 @@ theoremₛ indiscernible_l : Mc_indiscernible_d I ω c X B u H := by
       subst j
       exact ((fn0_function_l k fv).1.2 i z x jz ix).trans
         (eq.trans ((fn0_function_l k fw).1.2 i y q iy jq))
-    exact same j jn jb z q jz jq
-  · exact raise' fv fw iv iw same ix iy lt
+    balance [same]
+  · balance [raise']
   · exact (raise' fw fv iw iv (fun j jn jb z q jz jq => (same j jn jb q z jq jz).symm) iy ix gt).symm
 
 end Mc_shift_d

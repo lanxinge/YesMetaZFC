@@ -14,9 +14,7 @@ theoremₛ cl_height0_delta_l {n} (D ω k : Term n) : (cl_upper_height_m D ω k)
 theoremₛ cl_height0_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Domain → M.Domain)
     (ei : Function.Injective e) (ef : ∀ a y, M.mem y (e a) ↔ ∃ x, W.mem x a ∧ e x = y)
     {D ω κ} : Cl_upper_height_d D ω κ ↔ Cl_upper_height_d (e D) (e ω) (e κ) := by
-  let ρ : Env W 3 := ⟨Fin.cases D (Fin.cases ω (fun _ => κ)),fun _ => D⟩
-  exact (cl_upper_height_sat_l k ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-    ((delta0_image_l e ei ef (cl_height0_delta_l ..) ρ).trans (cl_upper_height_sat_l K (image_env_l e ρ) ..))
+  transferₛ via e using [cl_height0_delta_l]
 
 variable (K : M.Models KP) in
 set_predicate Cl_record0_d / cl_record0_m (ω z δ a p v:19) in M using K,K.1 :=
@@ -36,13 +34,12 @@ theoremₛ cl_record0_delta_l {n} (ω z δ a p : Term n) (v : Fin 19 → Term n)
 theoremₛ cl_record0_iff_l (K) {ω z δ a p : M.Domain} {v : Fin 19 → M.Domain} :
     Cl_record0_d ω z δ a p v ↔ Cl_limit_record_d ω z δ a p v := by
   constructor
-  · rintro ⟨h,zv,dv,av,edge,_,_,D,_,_,_,S,_,tag,model,height⟩
-    exact_pack ⟨h,zv,dv,av,edge,D,S,tag,model,height⟩
+  · balance via []
   · rintro ⟨h,zv,dv,av,edge,D,S,tag,model,height⟩
     have pair := ((co_member0_iff_l K).mp model).2.1.1
     obtain_dep ⟨A,ha,da⟩ := (kpair_union_l M pair D).mpr (.inl rfl)
     obtain_dep ⟨B,hb,sb⟩ := (kpair_union_l M pair S).mpr (.inr rfl)
-    exact_pack ⟨h,zv,dv,av,edge,A,ha,D,da,B,hb,S,sb,tag,model,height⟩
+    balance via []
 
 /-- 根模型两坐标受其原配对码界定，整个原档案可沿成员满嵌入双向运输。 -/
 theoremₛ cl_limit_record_image_l (K k e ei)
@@ -63,11 +60,7 @@ theoremₛ cl_tuple_image_l (ext : Extensional M) (wk : Extensional W)
     (e ei full)
     {n : Nat} {v : Fin (n+1) → W.Domain} {p : W.Domain} :
     Rt_tuple_d v p ↔ Rt_tuple_d (fun i => e (v i)) (e p) := by
-  let ρ : Env W (n+1) := ⟨v,fun _ => p⟩
-  let t : Fin (n+1) → Term (n+1+1) := fun i => .bound i.succ
-  exact (rt_tuple0_sat_l wk (ρ.push p) t .newest).symm.trans
-    ((delta0_image_l e ei full (rt_tuple0_delta_l t .newest) (ρ.push p)).trans
-      (rt_tuple0_sat_l ext (image_env_l e (ρ.push p)) t .newest))
+  transferₛ via e
 
 /-- 只要原配对本身已在工作模型，其两个坐标也有实际原像。 -/
 theoremₛ cl_pair_coordinates_l (e full)
@@ -97,11 +90,7 @@ theoremₛ cl_chain_archive_image_l (K k e ei full)
     Cl_chain_archive_d ω z c κ J a q v ↔
       Cl_chain_archive_d (e ω) (e z) (e c) (e κ) (e J) (e a) (e q) (fun i => e (v i)) := by
   let ρ : Env W 19 := ⟨v,fun _ => q⟩
-  let t : Fin 19 → Term 19 := .bound
-  have check : Co_strength_check0_d v ↔ Co_strength_check0_d (fun i => e (v i)) :=
-    (co_strength_check0_sat_l k ρ t).symm.trans
-      ((delta0_image_l e ei full (co_strength_check0_delta_l t) ρ).trans
-        (co_strength_check0_sat_l K (image_env_l e ρ) t))
+  have check : Co_strength_check0_d v ↔ Co_strength_check0_d (fun i => e (v i)) := by transferₛ via e
   have shape D : Cl_archive_shape_d D ω z c κ J a v ↔
       Cl_archive_shape_d (e D) (e ω) (e z) (e c) (e κ) (e J) (e a) (fun i => e (v i)) := by
     let η : Env W 26 := (((((((ρ.push a).push J).push κ).push c).push z).push ω).push D)
@@ -110,10 +99,7 @@ theoremₛ cl_chain_archive_image_l (K k e ei full)
         (.bound 6) s).IsDelta0 :=
       .conj (.atom ..) (.conj (.atom ..) (.conj (.atom ..) (.conj (.atom ..) (.conj (.atom ..)
         (.conj (cl_height0_delta_l ..) (rd_entry0_delta_l ..))))))
-    exact (cl_archive_shape_sat_l k η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) s).symm.trans ((delta0_image_l e ei full delta η).trans
-        (cl_archive_shape_sat_l K (image_env_l e η) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-          (.bound 5) (.bound 6) s))
+    transferₛ via e reading cl_archive_shape_sat_l
   have tuple D : Rt_tuple_d (fun i : Fin 3 => [D,v 18,v 17].get i) q ↔
       Rt_tuple_d (fun i : Fin 3 => [e D,e (v 18),e (v 17)].get i) (e q) := by
     have eq : (fun i : Fin 3 => e ([D,v 18,v 17].get i)) =

@@ -177,8 +177,7 @@ theoremₛ functional (hℳ left right) :
   refine_balance [PureRelationFunctions.totalized_functional]
   intro first second hFirst hSecond
   obtain_dep ⟨⟨_,hRight⟩,_,firstSequence,hF⟩ := (body_correct hℳ left right first).mp hFirst
-  obtain_dep ⟨_,_,secondSequence,hS⟩ := (body_correct hℳ left right second).mp hSecond
-  balance [iteration_unique]
+  balance [iteration_unique] via [(body_correct hℳ left right second).mp hSecond]
 
 theoremₛ agrees (hℳ) ..
     (hLeft hRight output) :

@@ -40,15 +40,13 @@ theoremₛ pf_read_defined_l {n} (ω Q T z) {φ} (fc ρ) :
     Defined_d M (Pf_read_d Z s ω Q T z φ ρ) := by
   let η : Env M (n+4) := (((image_env_l Subtype.val ρ).push ω.val).push Q.val).push T.val |>.push z.val
   let a : Fin (n+5) → Term (n+7) := Fin.cases .newest (fun i => .bound ⟨i.val+3,by omega⟩)
-  let ψ : UnarySchema (n+6) := {
-    code := closedₛ[rr_truth_closed_l _ fc _ _ a rfl rfl (Fin.cases rfl fun _ => rfl)] rr_truth_m (𝒞 := kpair_convention_l) φ (.bound 1) (.bound 2) a }
-  refine ⟨n+6,ψ,(η.push R).push X,fun p => ?_⟩
-  apply (UnarySchema.read_open _ _ ((η.push R).push X) p).trans
-  refine (rr_truth_sat_l I (((η.push R).push X).push p) φ fc (.bound 1) (.bound 2) a).trans ?_
+  refine ⟨n+6, { code := closedₛ[rr_truth_closed_l _ fc _ _ a rfl rfl (Fin.cases rfl fun _ => rfl)]
+    (rr_truth_m (𝒞 := kpair_convention_l) φ (.bound 1) (.bound 2) a) }, (η.push R).push X, fun p => ?_⟩
   have eq : (fun i => (a i).eval (((η.push R).push X).push p)) = (η.push p).bound :=
     funext (Fin.cases rfl fun _ => rfl)
-  change Rr_truth_d I X R φ _ ↔ Rr_truth_d I X R φ _
-  rw [eq]
+  change _ ↔ Rr_truth_d I X R φ (η.push p).bound
+  rw [← eq]
+  exact readₛ (rr_truth_sat_l I (((η.push R).push X).push p) φ fc (.bound 1) (.bound 2) a)
 
 theoremₛ pf_pure_sat_l {n} (φ : Formula 1 n) (ρ) :
     Formula.satisfies ρ (pf_pure_m φ) ↔ Formula.satisfies (⟨ρ.bound,ρ.free⟩ : Env N n) φ :=
@@ -109,8 +107,9 @@ theoremₛ pf_eval_congr_l {P S} {a}
 theoremₛ pf_defined_guard_l (Z : M.Models ZF) .. (h : Defined_d M P)
     (e) : Defined_d M (fun p => M.mem p Q ∧ S p) := by
   obtain_dep ⟨D,ds⟩ := defined_set_l M Z h Q
-  let φ : UnarySchema 1 := {code := .mem 0 1}
-  exact ⟨1,φ,⟨fun _ => D,fun _ => D⟩,fun p => (ds p).trans (and_congr_right (e p))⟩
+  refine ⟨1, { code := closedₛ (.mem (.bound 0) (.bound 1)) }, ⟨fun _ => D, fun _ => D⟩, fun p => ?_⟩
+  exact Iff.trans (readₛ (Formula.satisfies_mem_iff _ (.bound 0) (.bound 1)))
+    ((ds p).trans (and_congr_right (e p)))
 
 /-- 量词可以遍历局部名字。决定集与反例集只需在实际偏序上有地面分离公式。 -/
 theoremₛ pf_eval_all_l (O : Cond_order_d M Q T z) (Z g)
@@ -129,16 +128,9 @@ theoremₛ pf_eval_all_l (O : Cond_order_d M Q T z) (Z g)
       intro no
       obtain_dep ⟨p,gp,hn⟩ := (generic_decide_l O Z g defAll).elim
         (fun ⟨p,gp,hp⟩ => False.elim (no ⟨p,gp,hp.2⟩)) id
-      obtain_dep ⟨q,gq,_,x,counter⟩ := generic_pick_l Z g defCounter gp (by
-        intro q hq
-        apply Classical.byContradiction
-        intro nd
-        apply hn q hq
-        refine ⟨hq.1,fun x => (h x).1.2 q hq.1 hq.2.1 ?_⟩
-        intro r hr
-        apply Classical.byContradiction
-        intro nx
-        exact nd ⟨r,hr,hr.1,x,fun s hs ps => nx ⟨s,hs,ps⟩⟩)
+      obtain_dep ⟨q,gq,_,x,counter⟩ := generic_pick_l Z g defCounter gp fun q hq =>
+        Classical.byContradiction fun nd => hn q hq ⟨hq.1, fun x => (h x).1.2 q hq.1 hq.2.1 fun r hr =>
+          Classical.byContradiction fun nx => nd ⟨r,hr,hr.1,x,fun s hs ps => nx ⟨s,hs,ps⟩⟩⟩
       obtain_dep ⟨r,gr,px⟩ := (h x).2.mpr (a x)
       obtain_dep ⟨s,gs,sq,sr⟩ := g.directed q r gq gr
       have hs := g.proper s gs
@@ -162,12 +154,8 @@ variable {Q T z : (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) s.1.2.1
 theoremₛ pf_local_below_l (xt : M.TransitiveSet X) (ZN : (N).Models KP) (p q : (Sp).Domain) :
     Below_d N Q T z q p ↔ Below_d M Q.val T.val z.val q.val p.val := by
   have ei : Function.Injective (Subtype.val : (N).Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
-  have ef (a : (N).Domain) y : M.mem y a.val ↔ ∃ b : (N).Domain, (N).mem b a ∧ b.val = y := by
-    constructor
-    · intro h
-      exact ⟨⟨y,xt a.val a.property y h⟩,h,rfl⟩
-    · rintro ⟨a,ha,rfl⟩
-      exact ha
+  have ef (a : (N).Domain) y : M.mem y a.val ↔ ∃ b : (N).Domain, (N).mem b a ∧ b.val = y :=
+    ⟨fun h => ⟨⟨y,xt a.val a.property y h⟩,h,rfl⟩, fun ⟨_,ha,eq⟩ => eq ▸ ha⟩
   exact and_congr Iff.rfl (and_congr (not_congr ei.eq_iff.symm)
     (image_entry_iff_l Subtype.val ei ef (KP.exists_pair ZN) Z.1 q p T))
 
@@ -261,19 +249,17 @@ private theoremₛ pf_eval_quantifier_l {n} {φ : Formula 1 (n+6)} (fc : φ.Free
   have spec p (hp : M.mem p Q.val) : Pf_read_d Z s ω Q T z (pf_all_m φ) ρ p ↔ ∀ t : K, Pf_read_d Z s ω Q T z φ (ρ.push t.val) p := by
     let p' : (Sp).Domain := ⟨p,xt Q.val Q.property p hp⟩
     refine ((pf_read_l Z s ω Q T z p' (pf_all_closed_l _ fc) ρ).trans
-      (pf_all_sat_l Z s xt ω Q T z p' φ ρ)).trans ⟨?_,?_⟩
-    · exact fun h t => (pf_read_l Z s ω Q T z p' fc (ρ.push t.val)).mpr (h t.val t.property)
-    · exact fun h t ht => (pf_read_l Z s ω Q T z p' fc (ρ.push t)).mp (h ⟨t,ht⟩)
+      (pf_all_sat_l Z s xt ω Q T z p' φ ρ)).trans
+      ⟨fun h t => (pf_read_l Z s ω Q T z p' fc (ρ.push t.val)).mpr (h t.val t.property),
+       fun h t ht => (pf_read_l Z s ω Q T z p' fc (ρ.push t)).mp (h ⟨t,ht⟩)⟩
   have counter p (hp : M.mem p Q.val) :
       Pf_read_d Z s ω Q T z (pf_some_m (pf_neg_m φ)) ρ p ↔ ∃ t : K, Neg_d M Q.val T.val z.val (Pf_read_d Z s ω Q T z φ (ρ.push t.val)) p := by
     let p' : (Sp).Domain := ⟨p,xt Q.val Q.property p hp⟩
     have cn := pf_neg_closed_l _ fc
     refine ((pf_read_l Z s ω Q T z p' (pf_some_closed_l _ cn) ρ).trans
-      (pf_some_sat_l Z s xt ω Q T z p' (pf_neg_m φ) ρ)).trans ⟨?_,?_⟩
-    · rintro ⟨t,nt,ht⟩
-      exact ⟨⟨t,nt⟩,(pf_neg_read_l Z s xt ZN φ fc (ρ.push t) p hp).mp ((pf_read_l Z s ω Q T z p' cn (ρ.push t)).mpr ht)⟩
-    · rintro ⟨t,ht⟩
-      exact ⟨t.val,t.property,by balance [Iff.mp, pf_read_l, t.val, Iff.mpr, pf_neg_read_l]⟩
+      (pf_some_sat_l Z s xt ω Q T z p' (pf_neg_m φ) ρ)).trans
+      ⟨fun ⟨t,nt,ht⟩ => ⟨⟨t,nt⟩,(pf_neg_read_l Z s xt ZN φ fc (ρ.push t) p hp).mp ((pf_read_l Z s ω Q T z p' cn (ρ.push t)).mpr ht)⟩,
+       fun ⟨t,ht⟩ => ⟨t.val,t.property,by balance [Iff.mp, pf_read_l, t.val, Iff.mpr, pf_neg_read_l]⟩⟩
   have defAll := pf_defined_guard_l Z (pf_read_defined_l Z s ω Q T z (pf_all_closed_l _ fc) ρ) spec
   have defCounter := pf_defined_guard_l Z (pf_read_defined_l Z s ω Q T z (pf_some_closed_l _ (pf_neg_closed_l _ fc)) ρ) counter
   have e (t : K) : Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z φ (ρ.push t.val)) (∀ x, Qval_d N Q T z (G ∘ Subtype.val) t.val x → a x) := by
@@ -282,30 +268,33 @@ private theoremₛ pf_eval_quantifier_l {n} {φ : Formula 1 (n+6)} (fc : φ.Free
   have vals := pf_eval_congr_l g (fun p hp => (spec p hp).symm) (pf_eval_all_l O Z g defAll defCounter e)
   exact eval_congr_l vals ⟨fun h x => (value_name_l x).elim fun t ht => h ⟨t,ht.1⟩ x ht.2,fun h _ x _ => h x⟩
 
+include xt ZN g in
+private theoremₛ pf_eval_pure_l {n} (C : Formula 1 (n+5)) (hc : C.FreeClosed) (ρ)
+    {P : (Sp).Domain → Prop} {A : Prop}
+    (val : Eval_d N Q T z (G ∘ Subtype.val) P A)
+    (bridge : ∀ (p : (Sp).Domain), M.mem p.val Q.val →
+      (Code_d N Q T z C ((⟨ρ.bound, ρ.free⟩ : Env N n).push ω) p ↔ P p)) :
+    Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (pf_pure_m C) ρ) A :=
+  pf_publish_l Z s xt ZN g (fun p hp =>
+    ((pf_read_l Z s ω Q T z p (pf_pure_closed_l _ hc) ρ).trans
+      ((pf_pure_sat_l Z s C _).trans (bridge p hp))).symm) val
+
 include xt ZN ON g gN in
 private theoremₛ pf_eval_mem0_l .. (t v : Term n) (ct : t.freeSupport = []) (cv : v.freeSupport = [])
     (ρ) (η : Env E n) (hρ : Env_val_d ZN ⟨ρ.bound,ρ.free⟩ η) :
     Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (pf_pure_m (mem_code_m t.weaken v.weaken)) ρ) ((E).mem (t.eval η) (v.eval η)) := by
-  have hc := pf_pure_closed_l _ (mem_code_m_freeClosed t.weaken v.weaken (by simpa using ct) (by simpa using cv))
   let ρ₀ : Env N n := ⟨ρ.bound,ρ.free⟩
-  refine pf_publish_l Z s xt ZN g (P := fun p => Mem_force_d N Q T z p (t.eval ρ₀) (v.eval ρ₀)) ?_
-    ⟨regular_mem_l ON _ _,qval_mem_forcing_l ON ZN gN (hρ t) (hρ v)⟩
-  intro p hp
-  refine ((pf_read_l Z s ω Q T z p hc ρ).trans ((pf_pure_sat_l Z s _ _).trans ?_)).symm
-  change Code_d N Q T z (mem_code_m t.weaken v.weaken) (ρ₀.push ω) p ↔ _
+  refine pf_eval_pure_l Z s xt ZN g _ (mem_code_m_freeClosed _ _ (by simpa using ct) (by simpa using cv)) ρ
+    ⟨regular_mem_l ON _ _, qval_mem_forcing_l ON ZN gN (hρ t) (hρ v)⟩ fun p _ => ?_
   refine (code_mem_l N ZN.1 Q T z t.weaken v.weaken (ρ₀.push ω) p).trans ?_
   cases t <;> cases v <;> exact Iff.rfl
 
 include xt ZN ON g gN in
 private theoremₛ pf_eval_equal_l .. (t v ct cv ρ η hρ) :
     Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (pf_pure_m (eq_code_m t.weaken v.weaken)) ρ) (t.eval η = v.eval η) := by
-  have hc := pf_pure_closed_l _ (eq_code_m_freeClosed t.weaken v.weaken (by simpa using ct) (by simpa using cv))
   let ρ₀ : Env N n := ⟨ρ.bound,ρ.free⟩
-  refine pf_publish_l Z s xt ZN g (P := fun p => Eq_force_d N Q T z p (t.eval ρ₀) (v.eval ρ₀)) ?_
-    ⟨by balance [regular_eq_l, qval_name_l, hρ] ,qval_eq_l ON ZN gN (hρ t) (hρ v)⟩
-  intro p hp
-  refine ((pf_read_l Z s ω Q T z p hc ρ).trans ((pf_pure_sat_l Z s _ _).trans ?_)).symm
-  change Code_d N Q T z (eq_code_m t.weaken v.weaken) (ρ₀.push ω) p ↔ _
+  refine pf_eval_pure_l Z s xt ZN g _ (eq_code_m_freeClosed _ _ (by simpa using ct) (by simpa using cv)) ρ
+    ⟨(by balance [regular_eq_l, qval_name_l, hρ]), qval_eq_l ON ZN gN (hρ t) (hρ v)⟩ fun p _ => ?_
   refine (code_eq_l N ZN.1 Q T z t.weaken v.weaken (ρ₀.push ω) p).trans ?_
   cases t <;> cases v <;> exact Iff.rfl
 
@@ -328,6 +317,15 @@ private theoremₛ pf_eval_tag_l (U : (E).Domain → Prop)
   have next := pf_eval_congr_l g (fun p hp => (pf_neg_read_l Z s xt ZN C fc ρ p hp).symm) first
   balance [eval_congr_l, pf_eval_neg_l, pf_neg_closed_l, Classical.not_not]
 
+include xt in
+private theoremₛ pf_read_const_l {n} (ρ : Env Sp n) {C : Formula 1 (n+5)}
+    (fc : C.FreeClosed) {A : Prop}
+    (h : ∀ p : (Sp).Domain, Formula.satisfies (pf_env_l ρ ω Q T z p) C ↔ A)
+    (p : M.Domain) (hp : M.mem p Q.val) :
+    A ↔ Pf_read_d Z s ω Q T z C ρ p :=
+  let q : (Sp).Domain := ⟨p, xt Q.val Q.property p hp⟩
+  ((pf_read_l Z s ω Q T z q fc ρ).trans (h q)).symm
+
 include xt ZN O ON g gN in
 /-- 决定集及量词反例集均在原地面中分离，实际滤子不必是带谓词结构的额外泛型。 -/
 theoremₛ pf_formula_eval_l (U down truth)
@@ -336,29 +334,25 @@ theoremₛ pf_formula_eval_l (U down truth)
     Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (pf_force_m φ) ρ) (Pf_sat_d η φ) := by
   induction φ <;> simp only [Definitional.Formula.FreeClosed] at fc
   case falsum =>
-    refine pf_eval_congr_l g (P := fun _ => False) ?_ ⟨⟨fun _ _ _ _ h => h,fun p hp hz d => ?_⟩,?_⟩
-    · intro p hp
-      let q : (Sp).Domain := ⟨p,xt Q.val Q.property p hp⟩
-      exact (pf_read_l Z s ω Q T z q (φ := .falsum) (by simp [Definitional.Formula.FreeClosed]) ρ).symm
-    · exact (d p (below_refl_l O hp hz)).elim fun _ h => h.2
-    · exact ⟨fun ⟨_,_,h⟩ => h,False.elim⟩
+    exact pf_eval_congr_l g (pf_read_const_l Z s xt ρ (C := .falsum) trivial
+      (fun _ => Formula.satisfies_falsum_iff _)) ⟨⟨fun _ _ _ _ h => h, fun p hp hz d =>
+        (d p (below_refl_l O hp hz)).elim fun _ h => h.2⟩, ⟨fun ⟨_,_,h⟩ => h, False.elim⟩⟩
   case truth =>
-    refine pf_eval_congr_l g (P := fun _ => True) ?_ ⟨⟨fun _ _ _ _ h => h,fun _ _ _ _ => trivial⟩,?_⟩
-    · intro p hp
-      let q : (Sp).Domain := ⟨p,xt Q.val Q.property p hp⟩
-      exact (pf_read_l Z s ω Q T z q (φ := .truth) (by simp [Definitional.Formula.FreeClosed]) ρ).symm
-    · exact ⟨fun _ => trivial,fun _ => g.inhabited.elim fun p gp => ⟨p,gp,trivial⟩⟩
+    refine pf_eval_congr_l g (pf_read_const_l Z s xt ρ (C := .truth) trivial
+      (fun _ => Formula.satisfies_truth_iff _)) ⟨⟨fun _ _ _ _ h => h, fun _ _ _ _ => trivial⟩,
+        ⟨fun _ => trivial, fun _ => g.inhabited.elim fun p gp => ⟨p, gp, trivial⟩⟩⟩
   case mem t v =>
     change Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z (pf_mem_m t v) ρ) _
     have A := pf_eval_mem0_l Z s (ω := ω) xt ZN ON g gN t v fc.1 fc.2 ρ ⟨η.bound,η.free⟩ hρ
     have B := pf_eval_equal_l Z s (ω := ω) xt ZN ON g gN t v fc.1 fc.2 ρ ⟨η.bound,η.free⟩ hρ
     have C := pf_eval_tag_l Z s xt ZN O g U down truth t fc.1 ρ ⟨η.bound,η.free⟩ hρ
-    have m := pf_pure_closed_l _ (mem_code_m_freeClosed t.weaken v.weaken (by simpa using fc.1) (by simpa using fc.2))
-    have e := pf_pure_closed_l _ (eq_code_m_freeClosed t.weaken v.weaken (by simpa using fc.1) (by simpa using fc.2))
+    have ht : t.weaken.freeSupport = [] := by simpa using fc.1
+    have hv : v.weaken.freeSupport = [] := by simpa using fc.2
+    have m := pf_pure_closed_l _ (mem_code_m_freeClosed t.weaken v.weaken ht hv)
+    have e := pf_pure_closed_l _ (eq_code_m_freeClosed t.weaken v.weaken ht hv)
     have p := pf_neg_closed_l _ (pf_neg_closed_l _ (pf_tag_closed_l t fc.1))
-    have B' := pf_eval_and_l Z s xt g e p ρ B C
     exact pf_eval_or_l Z s xt ZN O g (ψ := .conj (pf_pure_m (eq_code_m t.weaken v.weaken))
-      (pf_neg_m (pf_neg_m (pf_tag_m t)))) m ⟨e,p⟩ ρ A B'
+      (pf_neg_m (pf_neg_m (pf_tag_m t)))) m ⟨e,p⟩ ρ A (pf_eval_and_l Z s xt g e p ρ B C)
   case atom a _ ts =>
     cases a
     exact pf_eval_equal_l Z s xt ZN ON g gN (ts 0) (ts 1) (fc 0) (fc 1) ρ ⟨η.bound,η.free⟩ hρ

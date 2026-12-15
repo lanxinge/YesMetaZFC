@@ -66,8 +66,7 @@ theoremₛ two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_orde
     have haQ := (coord hx hxp hs).2
     have hd : Stage_dense_d E Q D F a := by
       rintro v ⟨hv, hva⟩
-      obtain_dep ⟨w, hw, hwF⟩ := hDense v ⟨hv, pos hv, P.2 v a q hv haQ hq hva haq⟩
-      exact ⟨w, hw.1, hw.2.2, hwF⟩
+      balance via [hDense v ⟨hv, pos hv, P.2 v a q hv haQ hq hva haq⟩]
     obtain_dep ⟨f, hfN, hf⟩ := value_name_l F
     let ρ := stage_env_l M A T f s
     let η := stage_env_l E Q D F a
@@ -155,7 +154,7 @@ theoremₛ two_step_recover_l (h : Two_step_d M B R z b A T W C S) (L : Cond_ord
     have haQ := (qval_mem_forcing_l O hZF hG ha hA).mp ⟨p, hpG, hm⟩
     have haa := (rel_force_truth_l O hZF hG ha ha hT).mp
       ⟨p, hpG, ((two_step_le_l h hxC hxC hxp hxp).mp (L.refl x hxC)).2⟩
-    exact_pack ⟨hxC, p, s, a, hxp, hpG, ha, haQ, x, p, s, a, hx, hxp, ha, haa⟩
+    balance via []
   · rintro ⟨hxC, p, s, a, hxp, hpG, hs, _, y, q, t, c, hy, hyq, ht, hca⟩
     obtain_dep ⟨r, hrG, hrp, hts⟩ := rel_force_below_l O hZF hG hpG ht hs hT hca
     obtain_dep ⟨hrB, v, d, f, hv, hvd, hdr⟩ := hrG

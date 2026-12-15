@@ -138,138 +138,27 @@ theoremₛ proof_sequence_code_prefix_unique
         Γ ⊢ₘ[T]
           (sequence ·ₘ numₘ(index)) ≐ₘ
             nat_sequence_graph_term (rows[index]'hIndex)) := by
-  induction rows using list_snoc_induction generalizing Γ length with
-  | hNil =>
-      by_cases hLength : length = 0
-      · subst length
-        constructor
-        · balance [Metatheory.Derives.equality_refl]
-        · intro index hIndex
-          simp at hIndex
-      · obtain ⟨prefixLength, rfl⟩ :=
-          Nat.exists_eq_succ_of_ne_zero hLength
-        have hFinalZero : Γ ⊢ₘ[T]
-            numₘ(0) ≐ₘ (trace ·ₘ numₘ(prefixLength + 1)) := by
-          simpa [proof_sequence_code_value,
-            proof_sequence_code_from, nat_sequence_code_value] using! hFinal
-        have hFalse : Γ ⊢ₘ[T] Formula.falsum := by
-          apply proof_sequence_step_code_elim C sequence trace code
-            0 prefixLength bound hCodeEquality
-            (hStep prefixLength (Nat.lt_succ_self _))
-            (hTraceBound prefixLength (Nat.le_succ _)) hFinalZero
-          intro accumulator hAccumulator item hItem hMatch hInner
-          exact Nat.noConfusion hMatch
-        constructor
-        · balance [FirstOrder.Derives.falsum_elim]
-        · intro index hIndex
-          balance [FirstOrder.Derives.falsum_elim]
-  | hSnoc xs row ih =>
-      by_cases hLength : length = 0
-      · subst length
-        have hFinalZero : Γ ⊢ₘ[T]
-            numₘ(proof_sequence_code_value (xs ++ [row])) ≐ₘ numₘ(0) :=
-          Metatheory.Derives.equality_trans hFinal hZero
-        have hPositive : 0 < proof_sequence_code_value (xs ++ [row]) := by
-          rw [proof_sequence_code_value_append_singleton]
-          exact Nat.succ_pos _
-        have hFalse : Γ ⊢ₘ[T] Formula.falsum := by balance [falsum_of_numeral_equality, Nat.ne_of_gt]
-        constructor
-        · balance [FirstOrder.Derives.falsum_elim]
-        · intro index hIndex
-          balance [FirstOrder.Derives.falsum_elim]
-      · obtain ⟨prefixLength, rfl⟩ :=
-          Nat.exists_eq_succ_of_ne_zero hLength
-        let lastConclusion : SetOpenFormula free :=
-          (numₘ(proof_sequence_code_value xs) ≐ₘ
-              (trace ·ₘ numₘ(prefixLength))) ∧ₘ
-            ((sequence ·ₘ numₘ(prefixLength)) ≐ₘ
-              nat_sequence_graph_term row)
-        have hLast : Γ ⊢ₘ[T] lastConclusion := by
-          apply proof_sequence_step_code_elim C sequence trace code
-            (proof_sequence_code_value (xs ++ [row]))
-            prefixLength bound hCodeEquality
-            (hStep prefixLength (Nat.lt_succ_self _))
-            (hTraceBound prefixLength (Nat.le_succ _)) hFinal
-          intro accumulator hAccumulator item hItem hMatch hInner
-          have hPairMatch :
-              godel_pair_value
-                  (proof_sequence_code_value xs)
-                  (nat_sequence_code_value row) =
-                godel_pair_value accumulator item := by
-            apply Nat.succ.inj
-            simpa [nat_sequence_code_step] using hMatch
-          rcases godel_pair_value_eq_iff.mp hPairMatch with
-            ⟨rfl, rfl⟩
-          let Ξ : Context signature (SetSort.set :: free) :=
-            proof_sequence_row_context Γ
-              sequence trace code (numₘ(prefixLength))
-          let Ε : Context signature (SetSort.set :: free) :=
-            ((trace.weakenFree SetSort.set ·ₘ numₘ(prefixLength)) ≐ₘ
-              numₘ(proof_sequence_code_value xs)) :: Ξ
-          let Ζ : Context signature (SetSort.set :: free) :=
-            (proof_sequence_row_code_term ≐ₘ
-              numₘ(nat_sequence_code_value row)) :: Ε
-          change Ζ ⊢ₘ[T] lastConclusion.weakenFree SetSort.set
-          have hTraceEquality : Ζ ⊢ₘ[T]
-              (trace.weakenFree SetSort.set ·ₘ numₘ(prefixLength)) ≐ₘ
-                numₘ(proof_sequence_code_value xs) :=
-            FirstOrder.Derives.assumption (by simp [Ζ, Ε])
-          have hRowCodeEquality : Ζ ⊢ₘ[T]
-              proof_sequence_row_code_term ≐ₘ
-                numₘ(nat_sequence_code_value row) :=
-            FirstOrder.Derives.assumption (by simp [Ζ])
-          have hRow : Ζ ⊢ₘ[T]
-              (sequence.weakenFree SetSort.set ·ₘ numₘ(prefixLength)) ≐ₘ
-                nat_sequence_graph_term row :=
-            nat_sequence_code_condition_unique_of_code_equality C S
-              (sequence.weakenFree SetSort.set ·ₘ numₘ(prefixLength))
-              proof_sequence_row_code_term row hInner hRowCodeEquality
-          have hPrefixFinal : Ζ ⊢ₘ[T]
-              numₘ(proof_sequence_code_value xs) ≐ₘ
-                (trace.weakenFree SetSort.set ·ₘ numₘ(prefixLength)) :=
-            Metatheory.Derives.equality_symm hTraceEquality
-          simpa [lastConclusion, nat_sequence_graph_term,
-            standard_sequence_from_weakenFree,
-            finite_numeral_term_weakenFree, Function.comp_def] using
-            FirstOrder.Derives.conj_intro hPrefixFinal hRow
-        have hPrefixFinal : Γ ⊢ₘ[T]
-            numₘ(proof_sequence_code_value xs) ≐ₘ
-              (trace ·ₘ numₘ(prefixLength)) := by
-          simpa [lastConclusion] using
-            FirstOrder.Derives.conj_elim_left hLast
-        have hLastRow : Γ ⊢ₘ[T]
-            (sequence ·ₘ numₘ(prefixLength)) ≐ₘ
-              nat_sequence_graph_term row := by
-          simpa [lastConclusion] using
-            FirstOrder.Derives.conj_elim_right hLast
-        have hIH := ih (Γ := Γ) prefixLength hZero
-          (fun index hIndex => hStep index (by omega))
-          (fun index hIndex => hTraceBound index (by omega))
-          hCodeEquality hPrefixFinal
-        constructor
-        · have hSuccessorLength :=
-            successor_term_congr_of_equality
-              (numₘ(prefixLength)) (numₘ(xs.length)) hIH.1
-          simpa [List.length_append,
-            finite_numeral_term, successor_term] using hSuccessorLength
-        · intro index hIndex
-          by_cases hPrefixIndex : index < xs.length
-          · simpa [List.getElem_append, hPrefixIndex] using
-              hIH.2 index hPrefixIndex
-          · have hIndexEq : index = xs.length := by
-              have hIndex' : index < xs.length + 1 := by
-                simpa [List.length_append] using hIndex
-              omega
-            subst index
-            have hApplication : Γ ⊢ₘ[T]
-                (sequence ·ₘ numₘ(prefixLength)) ≐ₘ
-                  (sequence ·ₘ numₘ(xs.length)) :=
-              function_application_term_congr_argument_of_equality
-                sequence (numₘ(prefixLength)) (numₘ(xs.length)) hIH.1
-            simpa [List.getElem_append] using
-              Metatheory.Derives.equality_trans
-                (Metatheory.Derives.equality_symm hApplication)
-                hLastRow
+  refine sequence_code_prefix_l C sequence trace nat_sequence_code_value nat_sequence_graph_term
+    rows length hZero ?_ ?_ hFinal
+  · intro i hi last
+    apply proof_sequence_step_code_elim C sequence trace code 0 i bound
+      hCodeEquality (hStep i hi) (hTraceBound i (Nat.le_of_lt hi)) last
+    intro _ _ _ _ impossible _
+    exact Nat.noConfusion impossible
+  · intro i hi n row last
+    apply proof_sequence_step_code_elim C sequence trace code
+      (nat_sequence_code_step n (nat_sequence_code_value row)) i bound
+      hCodeEquality (hStep i hi) (hTraceBound i (Nat.le_of_lt hi)) last
+    intro m _ a _ eq inner
+    obtain ⟨rfl, rfl⟩ := godel_pair_value_eq_iff.mp (Nat.succ.inj eq)
+    -- 外码确定行码后，直接在行见证的上下文中反演这一个自然数序列。
+    have line := nat_sequence_code_condition_unique_of_code_equality C S
+      (sequence.weakenFree SetSort.set ·ₘ numₘ(i)) proof_sequence_row_code_term row inner
+      (FirstOrder.Derives.assumption List.mem_cons_self)
+    simpa [nat_sequence_graph_term, standard_sequence_from_weakenFree,
+      finite_numeral_term_weakenFree, Function.comp_def] using
+      FirstOrder.Derives.conj_intro (FirstOrder.Derives.eq_symm
+        (FirstOrder.Derives.assumption (List.mem_cons_of_mem _ List.mem_cons_self))) line
 
 /-! ## 回放数据到规范二维序列 -/
 
@@ -305,101 +194,31 @@ theoremₛ proof_sequence_code_condition_unique_of_code_equality
     (hCodeEquality : Γ ⊢ₘ[T]
       code ≐ₘ numₘ(proof_sequence_code_value rows)) :
     Γ ⊢ₘ[T] sequence ≐ₘ proof_sequence_graph_term rows := by
-  let bound : Nat := proof_sequence_code_value rows
-  have hParts := proof_sequence_code_condition_parts sequence code hCondition
-  have hFormulaCodeNonempty : Γ ⊢ₘ[T]
-      syntax_formula_code_set_term ≠ₘ ∅ₘ :=
-    intrinsic_proof_row_formula_code_nonempty S (Γ := Γ)
-  have hOrdinary : Γ ⊢ₘ[T]
-      sequence ∈ₘ seq_spaceₘ(syntax_formula_code_set_term) :=
-    hParts.sequence_space
-  have hMemberCondition :=
-    sequence_space_member_implies_member_condition
-      S.toFiniteSequenceSpaceSupport syntax_formula_code_set_term sequence
-      hFormulaCodeNonempty hOrdinary
-  have hFiniteCondition :=
-    finite_sequence_member_condition_implies_finite_sequence
-      S.toFiniteSequenceSpaceSupport syntax_formula_code_set_term sequence
-      hMemberCondition
-  have hFunction : Γ ⊢ₘ[T] is_function_formula sequence := by
-    simpa [finite_sequence_condition] using
-      FirstOrder.Derives.conj_elim_left hFiniteCondition
-  have hCodeEqualityBound : Γ ⊢ₘ[T]
-      code ≐ₘ numₘ(bound) := by
-    simpa [bound] using hCodeEquality
-  have hSuccessorCodeEquality : Γ ⊢ₘ[T]
-      Sₘ(code) ≐ₘ Sₘ(numₘ(bound)) :=
-    successor_term_congr_of_equality code (numₘ(bound))
-      hCodeEqualityBound
-  have hDomainSuccessor : Γ ⊢ₘ[T]
-      domₘ(sequence) ∈ₘ Sₘ(numₘ(bound)) :=
-    FirstOrder.Derives.iff_elim_left
-      (membership_right_iff_of_equality
-        (domₘ(sequence)) (Sₘ(code)) (Sₘ(numₘ(bound)))
-        hSuccessorCodeEquality)
-      hParts.domain_code_bound
-  have hDomainMember : Γ ⊢ₘ[T]
-      domₘ(sequence) ∈ₘ numₘ(bound + 1) := by
-    simpa [finite_numeral_term, successor_term] using hDomainSuccessor
-  refine_balance [C.member_elim]
-  intro length hLength
-  let domainEquation : SetOpenFormula free :=
-    domₘ(sequence) ≐ₘ numₘ(length)
-  let Δ : Context signature free := domainEquation :: Γ
-  change Δ ⊢ₘ[T] sequence ≐ₘ proof_sequence_graph_term rows
-  have hDomain : Δ ⊢ₘ[T] domₘ(sequence) ≐ₘ numₘ(length) := by
-    simpa [Δ, domainEquation] using
-      (FirstOrder.Derives.assumption
-        (T := T) (Γ := Δ) (formula := domainEquation) (by simp [Δ]))
-  have hTrace : Δ ⊢ₘ[T]
-      proof_sequence_code_trace_condition sequence code :=
-    FirstOrder.Derives.context_weaken_cons hParts.trace_condition
-  exact proof_sequence_code_trace_elim sequence code hTrace
-    (conclusion := sequence ≐ₘ proof_sequence_graph_term rows) (by
-      intro P
-      let Ξ : Context signature (SetSort.set :: free) :=
-        proof_sequence_trace_context Δ sequence code
-      change Ξ ⊢ₘ[T]
-        (sequence ≐ₘ proof_sequence_graph_term rows).weakenFree SetSort.set
-      have lift_to_trace {formula : SetOpenFormula free} (h : Δ ⊢ₘ[T] formula) :
-          Ξ ⊢ₘ[T] formula.weakenFree SetSort.set := by
-        simpa [Ξ, proof_sequence_trace_context] using
-          FirstOrder.Derives.context_weaken_cons (fresh_context_weaken h)
-      have hFunctionXi : Ξ ⊢ₘ[T] is_function_formula (sequence.weakenFree SetSort.set) :=
-        lift_to_trace (FirstOrder.Derives.context_weaken_cons hFunction)
-      have hDomainXi : Ξ ⊢ₘ[T] domₘ(sequence.weakenFree SetSort.set) ≐ₘ numₘ(length) := by
-        simpa using lift_to_trace hDomain
-      have hCodeEqualityXi : Ξ ⊢ₘ[T] code.weakenFree SetSort.set ≐ₘ numₘ(bound) := by
-        simpa using lift_to_trace (FirstOrder.Derives.context_weaken_cons hCodeEqualityBound)
-      have hStepReplay : ∀ index, index < length →
-          Ξ ⊢ₘ[T]
-            proof_sequence_code_row_condition
-              (sequence.weakenFree SetSort.set)
-              proof_sequence_trace_term
-              (code.weakenFree SetSort.set)
-              (numₘ(index)) := by
-        intro index hIndex
-        have hIndexDomain : Ξ ⊢ₘ[T]
-            numₘ(index) ∈ₘ domₘ(sequence.weakenFree SetSort.set) :=
-          row_index_mem_of_domain
-            S.toFiniteSequenceSpaceSupport.toArithmeticSupport
-            (sequence.weakenFree SetSort.set)
-            length index hDomainXi hIndex
-        balance [proof_sequence_code_row_condition_at, SetSort.set, P.pointwise]
-      have hTraceData := sequence_trace_numeral_data S.toFiniteSequenceSpaceSupport.toArithmeticSupport
-        (sequence.weakenFree SetSort.set) proof_sequence_trace_term
-        (code.weakenFree SetSort.set) length bound hDomainXi hCodeEqualityXi
-        P.domain_eq P.code_bound P.final_code
-      have hReplay := proof_sequence_code_replay_of_data C
-        S.toFiniteSequenceSpaceSupport
-        (sequence.weakenFree SetSort.set)
-        proof_sequence_trace_term
-        (code.weakenFree SetSort.set)
-        rows length bound hFunctionXi hDomainXi P.zero_value
-        hStepReplay hTraceData.1 hCodeEqualityXi hTraceData.2
-      simpa [proof_sequence_graph_term, nat_sequence_graph_term,
-        standard_sequence_from_weakenFree, finite_numeral_term_weakenFree,
-        Function.comp_def] using! hReplay)
+  let bound := proof_sequence_code_value rows
+  have parts := proof_sequence_code_condition_parts sequence code hCondition
+  have A := S.toFiniteSequenceSpaceSupport
+  refine sequence_length_cases_l C A syntax_formula_code_set_term sequence code bound
+    (intrinsic_proof_row_formula_code_nonempty S) parts.sequence_space parts.domain_code_bound
+    hCodeEquality parts.trace_condition ?_
+  intro n Δ witness fn dom eq
+  apply proof_sequence_code_trace_elim sequence code witness
+  intro P
+  let Ξ := proof_sequence_trace_context Δ sequence code
+  let s := sequence.weakenFree SetSort.set
+  let c := code.weakenFree SetSort.set
+  have lift {φ : SetOpenFormula free} (h : Δ ⊢ₘ[T] φ) : Ξ ⊢ₘ[T] φ.weakenFree SetSort.set :=
+    (fresh_context_weaken h).context_weaken_cons
+  have hd : Ξ ⊢ₘ[T] domₘ(s) ≐ₘ numₘ(n) := by simpa [s] using lift dom
+  have hc : Ξ ⊢ₘ[T] c ≐ₘ numₘ(bound) := by simpa [c] using lift eq
+  have step i (hi : i < n) :=
+    proof_sequence_code_row_condition_at s proof_sequence_trace_term c (numₘ(i)) P.pointwise
+      (row_index_mem_of_domain A.toArithmeticSupport s n i hd hi)
+  have data := sequence_trace_numeral_data A.toArithmeticSupport s proof_sequence_trace_term c n bound
+    hd hc P.domain_eq P.code_bound P.final_code
+  have result := proof_sequence_code_replay_of_data C A s proof_sequence_trace_term c
+    rows n bound (lift fn) hd P.zero_value step data.1 hc data.2
+  simpa [s, proof_sequence_graph_term, nat_sequence_graph_term, standard_sequence_from_weakenFree,
+    finite_numeral_term_weakenFree, Function.comp_def] using! result
 
 end ProofT
 end FormalSystem

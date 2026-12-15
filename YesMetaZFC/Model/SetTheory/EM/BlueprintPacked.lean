@@ -128,9 +128,7 @@ private theoremₛ bp_seq_image_l {L : Structure.{u}} {M : Structure.{v}} (zL : 
     {n : Nat} {r : Fin n → L.Domain} {p : L.Domain} (hp : Wt_seq_d (kp_pair_l (ZF.modelsKP zL)) r p) :
     Wt_seq_d (kp_pair_l (ZF.modelsKP z)) (e ∘ r) (e p) := by
   have number {i : Nat} {a : L.Domain} (ha : Num_d i a) : Num_d i (e a) := by
-    let ρ : Env L 1 := ⟨fun _ => a,fun _ => a⟩
-    exact (num0_sat_l z.1 i (image_env_l e ρ) .newest).mp
-      ((delta0_image_l e ei ef (num0_delta_l i .newest) ρ).mp ((num0_sat_l zL.1 i ρ .newest).mpr ha))
+    transferₛ from ha via e
   refine ⟨fun q hq => ?_,fun i a => ⟨?_,?_⟩⟩
   · obtain ⟨q₀,hq₀,rfl⟩ := (ef p q).mp hq
     obtain_dep ⟨i,a,pair⟩ := hp.pairs q₀ hq₀

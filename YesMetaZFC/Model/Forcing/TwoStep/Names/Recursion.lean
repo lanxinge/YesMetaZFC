@@ -78,8 +78,7 @@ theoremₛ curry_mem_l (hE : Extensional M) (hI : Mem_ind_d M) {B C x t} (h : Cu
   obtain_dep ⟨H, hH, ht⟩ := h
   constructor
   · intro hv
-    obtain_dep ⟨a, c, u, p, s, k, hac, hc, hcp, hau, hk, hv⟩ := ((hH.2 x t ht).2 v).mp hv
-    exact_pack ⟨a, c, u, p, s, k, hac, hc, hcp, ⟨H, hH, hau⟩, hk, hv⟩
+    balance via [((hH.2 x t ht).2 v).mp hv]
   · rintro ⟨a, c, u, p, s, k, hac, hc, hcp, hau, hk, hv⟩
     obtain_dep ⟨u', hau'⟩ := (hH.2 x t ht).1 a c hac
     have he := curry_unique_l M hE hI B C a u u' hau ⟨H, hH, hau'⟩
@@ -154,7 +153,7 @@ theoremₛ curry_entry_l (hE : Extensional M) (hI : Mem_ind_d M)
   · rintro ⟨v, hv, hvt⟩
     obtain_dep ⟨a, c, u, p', s, k', hac, hc, hcp, hau, hk, hv'⟩ := (curry_mem_l M hE hI h v).mp hvt
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
-    exact_pack ⟨a, c, u, s, hac, hc, hcp, hau, hk⟩
+    balance via []
   · rintro ⟨a, c, u, s, hac, hc, hcp, hau, hk⟩
     obtain_dep ⟨v, hv⟩ := (kpair_interpretation_l M hE hP).total k p
     exact ⟨v, hv, (curry_mem_l M hE hI h v).mpr ⟨a, c, u, p, s, k, hac, hc, hcp, hau, hk, hv⟩⟩

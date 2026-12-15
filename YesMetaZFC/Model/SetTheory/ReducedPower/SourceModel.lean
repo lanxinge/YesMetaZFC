@@ -145,8 +145,7 @@ theoremₛ rp_map_sat_l (hE) {d} (ρ : Env M d) (D Q U G p C : Term d) :
 theoremₛ rp_map_exists_l (hZF) {D Q U G}
     (hG) : ∃ p C, Rp_map_d I D Q U G p C := by
   obtainₛ P, hP := ⟪𝒫(G)⟫
-  obtainₛ p, hp, spec := ⟪f ∈ G ↦ B ∈ P | Rp_class_d(Q, U, G, f, B)⟫ using I
-  case total => exact fun f _ => rp_class_exists_l hZF Q U G f
+  obtainₛ (via [rp_class_exists_l hZF Q U G]) p, hp, spec := ⟪f ∈ G ↦ B ∈ P | Rp_class_d(Q, U, G, f, B)⟫ using I
   case unique => exact fun f _ B C hB hC => hZF.1.eq_of_same_members B C (fun g => (hB g).trans (hC g).symm)
   case bound => exact fun f B _ hB => (hP B).mpr fun g hg => ((hB g).mp hg).1
   obtainₛ C, hC := ⟪ranₛ(p)⟫
@@ -157,8 +156,7 @@ theoremₛ rp_kernel_l (hE) {D Q U G p C f g B E}
     (hU) (hp : Rp_map_d I D Q U G p C)
     (hf : M.PairMember I f B p) (hg : M.PairMember I g E p) : B = E ↔ Rp_eq_d Q U f g := by
   obtain_dep ⟨hfG, hB⟩ := (hp.classes f B).mp hf
-  obtain_dep ⟨hgG, hE'⟩ := (hp.classes g E).mp hg
-  balance [rp_class_eq_l, hp.functions]
+  balance [rp_class_eq_l, hp.functions] via [(hp.classes g E).mp hg]
 
 theoremₛ Rp_map_d.representative_l {D X U G p C f B} (hU)
     (h : Rp_map_d I D X U G p C) (hf : M.PairMember I f B p) : M.mem f B := by
@@ -245,7 +243,7 @@ theoremₛ rp_family_model_l (hZF) {D Q U B f} (hU)
   obtain_dep ⟨G, hG⟩ := rp_family_exists_l (ZF.modelsKP hZF) D Q B
   obtain_dep ⟨c, p, C, T, h⟩ := rp_model_exists_l I hZF hU (fun g hg => ((hG g).mp hg).2)
     ⟨f, (hG f).mpr ⟨hfB, hf⟩⟩ R
-  exact_pack ⟨G, c, p, C, T, hG, h⟩
+  balance via []
 
 /-- 同一实际代表族决定唯一的类、投影和结构码。 -/
 theoremₛ Rp_model_d.unique_l (hE) {D Q U R G c p C T d q N S}
@@ -261,8 +259,7 @@ theoremₛ Rp_model_d.unique_l (hE) {D Q U R G c p C T d q N S}
     have read {a b V W} (m : Rp_model_d I D Q U R a G p C V) (n : Rp_model_d I D Q U R b G p C W)
         (edge : M.PairMember I B E V) : M.PairMember I B E W := by
       obtain_dep ⟨f, hf⟩ := (m.map.range B).mp (m.code.2.2.2 B E edge).1
-      obtain_dep ⟨g, hg⟩ := (m.map.range E).mp (m.code.2.2.2 B E edge).2
-      balance [Iff.mpr, n.relation, Iff.mp, m.relation]
+      balance [Iff.mpr, n.relation, Iff.mp, m.relation] via [(m.map.range E).mp (m.code.2.2.2 B E edge).2]
     exact ⟨read g h, read h g⟩
   subst S
   exact I.unique h.code.1 g.code.1
@@ -512,9 +509,7 @@ local_alias "J" => rt_pair_l hZ nz (And.left hKP) pair
 
 theoremₛ rt_rp_eq_l (Q U f g : (N).Domain) :
     Rp_eq_d Q U f g ↔ Rp_eq_d Q.val U.val f.val g.val := by
-  let ρ : Env N 4 := ⟨Fin.cases g (Fin.cases f (Fin.cases U (fun _ => Q))), fun _ => Q⟩
-  exact (rp_eq_sat_l (rt_model_ext_l hKP.1 hZ nz) ρ (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
-    ((rt_model_delta_l hZ nz (rp_eq_delta_l ..) ρ).trans (rp_eq_sat_l hKP.1 ..))
+  transferₛ via hZ
 
 theoremₛ rt_rp_class_l (Q U G f B : (N).Domain) :
     Rp_class_d Q U G f B ↔ Rp_class_d Q.val U.val G.val f.val B.val := by
@@ -815,6 +810,6 @@ theoremₛ rs_bounded_model_l {ω c X S D Q U R} (hω hX hm theory) (power : Sc_
   have hfG : M.mem f G := (functions f).mpr ⟨hf, fn.retarget_l (fun a b hab => ((value a b).mp hab).2 ▸ hx)⟩
   obtain_dep ⟨d, p, C, T, hd, hp, hC, hT, model⟩ := rs_model_source_l hZF hω hX hm theory hQ hU hG hR base
     (fun f hf => ((functions f).mp hf).2) ⟨f, hfG⟩
-  exact_pack ⟨G, d, p, C, T, hG, hd, hp, hC, hT, functions, model⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

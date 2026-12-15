@@ -79,8 +79,7 @@ theoremₛ rel_ultra_pull_onto_l (hE : Extensional M) {D E P Q U V t}
   · intro A AU
     obtain_dep ⟨B,BV,ab⟩ := toV AU
     obtain ⟨s,sb⟩ := h.proper B BV
-    obtain_dep ⟨_,x,xa,_⟩ := (ab s).mp sb
-    exact ⟨x,xa⟩
+    balance via [ab]
   · intro A C AP CP diff
     obtain_dep ⟨B,BQ,ab⟩ := pulls A AP
     obtain_dep ⟨F,FQ,cf⟩ := pulls C CP

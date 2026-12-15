@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.AxiomEncode
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaTerm
-import YesMetaZFC.Tactic.ObtainDep
 /-!
 # 模式正文的完整递归识别
 

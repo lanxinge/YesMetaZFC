@@ -19,8 +19,7 @@ theoremₛ Dj_history_d.measured_l {k : M.Models KP} {D X U α L Q G K V i c Y R
   obtain_dep ⟨a, ia⟩ := (h.index_domain i).mp hi
   obtain_dep ⟨W, iw⟩ := (h.measure_domain i).mp hi
   have s : Dj_at_d Q K V i a Y W c R := ⟨ia, iw, ic, (smdl0_iff_l k).mpr sm⟩
-  obtain_dep ⟨st, B, m⟩ := h.stages i a Y W c R s
-  exact ⟨a, W, B, s, st, m⟩
+  balance via [h.stages i a Y W c R s]
 
 theoremₛ Dj_history_d.arrow_function_l {k}
     {D X U α L Q G K V i j a A N c R b B W d S f}
@@ -62,7 +61,7 @@ theoremₛ Dj_history_d.limit_access_l (Z) {D X U α L Q G K V j b Y W d S}
   obtain_dep ⟨_, B, dst⟩ := h.stages j b Y W d S sj
   have old := h.prefix_l lim.1 (h.diagram.order.ordinal.transitive j hj) pref
   obtain ⟨rfl, access⟩ := next.access_l Z old dst
-  exact ⟨l, q, g, a, u, P, pref, access, dst.2, legs⟩
+  balance via [dst]
 
 private theoremₛ pr_map_comp_l (k : M.Models KP) {c X R d Y S e V T f g h : M.Domain}
     {sx : Smdl_d (kp_pair_l k) c X R} {sy : Smdl_d (kp_pair_l k) d Y S} {sv : Smdl_d (kp_pair_l k) e V T}
@@ -160,8 +159,7 @@ theoremₛ Dj_history_d.elementary_l (Z) ..
     Dj_lim_diagram_d (kp_pair_l (ZF.modelsKP Z)) α L Q G K := by
   refine ⟨h.diagram, (fun i j hi hj => h.linear i hi j hj), h.index_function, h.index_domain, ?_, ?_, h.critical⟩
   · intro i c Y R ic sm
-    obtain_dep ⟨a, W, B, s, st, model⟩ := h.measured_l ic sm
-    exact ⟨a, W, B, s.1, st, model⟩
+    balance via [h.measured_l ic sm]
   · intro i j f c X A R d Y B S ij ic jd sx sy
     have hj := (h.diagram.order.bound i j (h.diagram.map_bound_l ij)).2
     exact ⟨(h.diagram.relation i j f c X R d Y S ij ic jd sx.1 sy.1).1, fun p cp dp =>

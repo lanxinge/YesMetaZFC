@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Algebra
 import YesMetaZFC.Tactic.Witness.Standard
+import YesMetaZFC.Tactic.Witness.Let
 /-!
 # 序数加法与乘法的非交换性实例
 本文件形式化文献中的两个标准实例：
@@ -26,74 +27,24 @@ theoremₛ isOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
 /-- 序数二非空。 -/
 theoremₛ nonempty .. (hTwo) :
     ∃ value, ℳ.mem value two := by
-  rcases hTwo with ⟨one, _, hSuccessor⟩
-  refine ⟨one, ?_⟩
-  exact (hSuccessor one).mpr (.inr (fun _ => Iff.rfl))
+  obtain_dep ⟨one, _, hSuccessor⟩ := hTwo
+  exact ⟨one, hSuccessor.predecessor_mem⟩
 end IsOrdinalTwo
 end Structure
 namespace KP
 /-- KP 中存在序数二。 -/
 theoremₛ exists_ordinalTwo {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) :
     ∃ two, ℳ.IsOrdinalTwo two := by
-  rcases exists_ordinalOne hKP with ⟨one, hOne⟩
-  obtainₛ two, hSuccessor := ⟪succₛ(one)⟫
+  obtain_dep ⟨one, hOne⟩ := exists_ordinalOne hKP
+  letₛ two := ⟪succₛ(one)⟫ with hSuccessor
   exact ⟨two, one, hOne, hSuccessor⟩
 end KP
-namespace Definitional
-namespace Project
-namespace UnarySchema
-/-- 在当前自然数处，`one + n` 的每个值都是 `n` 的后继。 -/
-private noncomputable def ordinalAdditionOneSuccessor (𝒞 : OrderedPairConvention) : UnarySchema 1 where
-  code := closedₛ .forallE <| .imp (Formula.isOrdinalAddition 𝒞
-      Term.newest (.bound 2) (.bound 1)) (Formula.isSuccessor Term.newest (.bound 1))
-/--
-在当前自然数处，`two * n` 的值仍属于 `ω`，并且不小于 `n`。
--/
-private noncomputable def ordinalMultiplicationTwoBounded (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  code := closedₛ .forallE <| .imp (Formula.isOrdinalMultiplication 𝒞
-      Term.newest (.bound 2) (.bound 1)) <|
-    .conj (.mem Term.newest (.bound 3)) <|
-      .disj (Formula.extensionalEq (.bound 1) Term.newest) (.mem (.bound 1) Term.newest)
-end UnarySchema
-namespace Formula
-private theoremₛ satisfies_ordinalAdditionOneSuccessor_iff
-    {ℳ : Structure.{u}}
-    {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (α : ℳ.Domain) :
-    (UnarySchema.ordinalAdditionOneSuccessor 𝒞).denote env α ↔
-      ∀ sum,
-        ℳ.IsOrdinalAddition 𝕀
-            sum (env.bound 0) α →
-          ℳ.SuccessorOf sum α := by
-  simp only [schema_read, UnarySchema.ordinalAdditionOneSuccessor,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_isOrdinalAddition_iff 𝕀 hExt,
-    Formula.satisfies_isSuccessor_iff,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Definitional.Term.eval_newest]
-  rfl
-private theoremₛ satisfies_ordinalMultiplicationTwoBounded_iff
-    .. (𝕀 hExt) (env : Env ℳ 2) (α) :
-    (UnarySchema.ordinalMultiplicationTwoBounded 𝒞).denote env α ↔
-      ∀ product,
-        ℳ.IsOrdinalMultiplication 𝕀
-            product (env.bound 0) α →
-          ℳ.mem product (env.bound 1) ∧ (ℳ.SameMembers α product ∨
-              ℳ.mem α product) := by
-  simp only [schema_read, UnarySchema.ordinalMultiplicationTwoBounded,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_mem_iff,
-    Formula.satisfies_isOrdinalMultiplication_iff 𝕀 hExt,
-    Formula.satisfies_extensionalEq_iff,
-    Structure.SameMembers,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Definitional.Term.eval_newest]
-  rfl
-end Formula
-end Project
-end Definitional
 namespace ZF
+/-- 序数不可能同时互属（避免 `α ∈ β ∈ α` 矛盾）。 -/
+private theorem ordinal_not_mem_cycle {ℳ : Structure.{u}} {α β : ℳ.Domain}
+    (hα : ℳ.IsOrdinal α) (hαβ : ℳ.mem α β) (hβα : ℳ.mem β α) : False :=
+  have hSelf := hα.transitive β hβα α hαβ
+  hα.wellOrder.linear.irrefl α hSelf hSelf
 /-- 加一等价于取集合后继。 -/
 theoremₛ ordinalAddition_one_iff
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -101,18 +52,14 @@ theoremₛ ordinalAddition_one_iff
     {sum left one : ℳ.Domain} (hOne : ℳ.IsOrdinalOne one) :
     ℳ.IsOrdinalAddition 𝕀 sum left one ↔
       ℳ.SuccessorOf sum left := by
-  rcases hOne with ⟨zero, hZero, hSuccessor⟩
-  rw [ordinalAddition_successor_iff
-    hZF 𝕀 (Structure.IsOrdinal.of_no_members hZero) hSuccessor]
+  obtain_dep ⟨zero, hZero, hSuccessor⟩ := hOne
+  rw [ordinalAddition_successor_iff hZF 𝕀 (Structure.IsOrdinal.of_no_members hZero) hSuccessor]
   constructor
   · rintro ⟨previous, hPrevious, hSum⟩
-    have hPreviousEq := (ordinalAddition_zero_iff
-        hZF 𝕀 hZero).mp hPrevious
+    have hPreviousEq := (ordinalAddition_zero_iff hZF 𝕀 hZero).mp hPrevious
     simpa [hPreviousEq] using hSum
   · intro hSum
-    exact ⟨left, (ordinalAddition_zero_iff
-        hZF 𝕀 hZero).mpr rfl,
-      hSum⟩
+    exact ⟨left, (ordinalAddition_zero_iff hZF 𝕀 hZero).mpr rfl, hSum⟩
 /-- 加二等价于连续取两次集合后继。 -/
 theoremₛ ordinalAddition_two_iff
     .. (hZF)
@@ -122,17 +69,9 @@ theoremₛ ordinalAddition_two_iff
       ∃ middle,
         ℳ.SuccessorOf middle left ∧
           ℳ.SuccessorOf sum middle := by
-  rcases hTwo with ⟨one, hOne, hTwoSuccessor⟩
-  rw [ordinalAddition_successor_iff
-    hZF 𝕀 (KP.ordinalOne_isOrdinal (ZF.modelsKP hZF) hOne)
-    hTwoSuccessor]
-  constructor
-  · rintro ⟨middle, hMiddle, hSum⟩
-    exact ⟨middle, by balance [Iff.mp, ordinalAddition_one_iff] ,
-      hSum⟩
-  · rintro ⟨middle, hMiddle, hSum⟩
-    exact ⟨middle, by balance [Iff.mpr, ordinalAddition_one_iff] ,
-      hSum⟩
+  obtain_dep ⟨one, hOne, hTwoSuccessor⟩ := hTwo
+  rw [ordinalAddition_successor_iff hZF 𝕀 (KP.ordinalOne_isOrdinal (ZF.modelsKP hZF) hOne) hTwoSuccessor]
+  simp only [ordinalAddition_one_iff hZF 𝕀 hOne]
 /-- 对每个 `n ∈ ω`，`one + n` 都是 `n` 的后继。 -/
 theoremₛ ordinalAddition_one_isSuccessor_on_omega
     .. (hZF)
@@ -145,30 +84,22 @@ theoremₛ ordinalAddition_one_isSuccessor_on_omega
   apply hω.induction (fun α => ∀ sum,
         ℳ.IsOrdinalAddition 𝕀 sum one α →
           ℳ.SuccessorOf sum α)
-  · obtainₛ D, hD := ⟪x ∈ ω |
-      ∀ s, Definitional.Project.Formula.satisfies_isOrdinalAddition_iff(s, one, x) →
-        Definitional.Project.Formula.satisfies_isSuccessor_iff(s, x)⟫ using 𝕀
+  · letₛ D := ⟪x ∈ ω |
+      ∀ s, ordAdd(s, one, x) →
+        Definitional.Project.Formula.satisfies_isSuccessor_iff(s, x)⟫ using 𝕀 with hD
     exact ⟨D, hD⟩
   · intro empty hEmpty sum hSum
-    have hSumEq := (ordinalAddition_zero_iff
-        hZF 𝕀 hEmpty).mp hSum
-    rcases hOne with ⟨oneZero, hOneZero, hOneSuccessor⟩
+    have hSumEq := (ordinalAddition_zero_iff hZF 𝕀 hEmpty).mp hSum
+    obtain_dep ⟨oneZero, hOneZero, hOneSuccessor⟩ := hOne
     have hZeroEq : oneZero = empty := by balance [hZF.1.eq_of_empty_l]
     simpa [hSumEq, hZeroEq] using hOneSuccessor
   · intro predecessor hPredecessorOmega hPredecessorProperty
       successor hSuccessor sum hSum
-    have hPredecessorOrdinal :=
-      hω.members_areOrdinals (ZF.modelsKP hZF)
-        predecessor hPredecessorOmega
-    rcases (ordinalAddition_successor_iff
-        hZF 𝕀
-        hPredecessorOrdinal hSuccessor).mp hSum with
-      ⟨previous, hPrevious, hSumSuccessor⟩
-    have hPreviousSuccessor :=
-      hPredecessorProperty previous hPrevious
-    have hPreviousEq :=
-      Structure.SuccessorOf.eq hZF.1
-        hPreviousSuccessor hSuccessor
+    have hPredecessorOrdinal := hω.members_areOrdinals (ZF.modelsKP hZF) predecessor hPredecessorOmega
+    obtain_dep ⟨previous, hPrevious, hSumSuccessor⟩ :=
+      (ordinalAddition_successor_iff hZF 𝕀 hPredecessorOrdinal hSuccessor).mp hSum
+    have hPreviousSuccessor := hPredecessorProperty previous hPrevious
+    have hPreviousEq := Structure.SuccessorOf.eq hZF.1 hPreviousSuccessor hSuccessor
     simpa [hPreviousEq] using hSumSuccessor
 /-- `one + ω = ω`。 -/
 theoremₛ ordinalAddition_one_omega
@@ -176,51 +107,37 @@ theoremₛ ordinalAddition_one_omega
     {𝒞} (𝕀)
     {ω one sum} (hω hOne) (hSum : ℳ.IsOrdinalAddition 𝕀 sum one ω) :
     sum = ω := by
-  have hFinite :=
-    ordinalAddition_one_isSuccessor_on_omega
-      hZF 𝕀 hω hOne
-  rcases (ordinalAddition_limit_iff
-      hZF 𝕀 (hω.isLimitOrdinal (ZF.modelsKP hZF))).mp
-      hSum with
-    ⟨range, hRange, hUnion⟩
+  have hFinite := ordinalAddition_one_isSuccessor_on_omega hZF 𝕀 hω hOne
+  obtain_dep ⟨range, hRange, hUnion⟩ :=
+    (ordinalAddition_limit_iff hZF 𝕀 (hω.isLimitOrdinal (ZF.modelsKP hZF))).mp hSum
   apply hZF.1.eq_of_same_members
   intro value
   constructor
   · intro hValue
-    rcases (hUnion value).mp hValue with
-      ⟨rangeValue, hRangeValue, hValueRange⟩
-    rcases (hRange rangeValue).mp hRangeValue with
-      ⟨index, hIndex, hIndexValue⟩
-    have hRangeSuccessor :=
-      hFinite index hIndex rangeValue hIndexValue
-    rcases hω.1.2 index hIndex with
-      ⟨successor, hSuccessor, hSuccessorOmega⟩
+    obtain_dep ⟨rangeValue, hRangeValue, hValueRange⟩ := (hUnion value).mp hValue
+    obtain_dep ⟨index, hIndex, hIndexValue⟩ := (hRange rangeValue).mp hRangeValue
+    have hRangeSuccessor := hFinite index hIndex rangeValue hIndexValue
+    obtain_dep ⟨successor, hSuccessor, hSuccessorOmega⟩ := hω.1.2 index hIndex
     have hRangeEq : rangeValue = successor := by balance [Structure.SuccessorOf.eq, hZF.1]
     subst rangeValue
-    exact (hω.transitive (ZF.modelsKP hZF))
-      successor hSuccessorOmega value hValueRange
+    exact (hω.transitive (ZF.modelsKP hZF)) successor hSuccessorOmega value hValueRange
   · intro hValue
-    rcases ordinalAddition_existsUnique hZF 𝕀
-        one (hω.members_areOrdinals (ZF.modelsKP hZF) value hValue) with
-      ⟨successor, hSuccessorValue, _⟩
-    have hSuccessor :=
-      hFinite value hValue successor hSuccessorValue
+    obtain_dep ⟨successor, hSuccessorValue, _⟩ :=
+      ordinalAddition_existsUnique hZF 𝕀 one (hω.members_areOrdinals (ZF.modelsKP hZF) value hValue)
+    have hSuccessor := hFinite value hValue successor hSuccessorValue
     exact (hUnion value).mpr
-      ⟨successor, (hRange successor).mpr
-          ⟨value, hValue, hSuccessorValue⟩, (hSuccessor value).mpr (Or.inr fun _ => Iff.rfl)⟩
+      ⟨successor, (hRange successor).mpr ⟨value, hValue, hSuccessorValue⟩, hSuccessor.predecessor_mem⟩
 /-- `ω + one` 是 `ω` 的后继，因此不等于 `ω`。 -/
 theoremₛ ordinalAddition_omega_one_ne_omega
     .. (hZF)
     {𝒞} (𝕀)
     {ω one sum} (hω hOne) (hSum : ℳ.IsOrdinalAddition 𝕀 sum ω one) :
     sum ≠ ω := by
-  have hSuccessor := (ordinalAddition_one_iff
-      hZF 𝕀 hOne).mp hSum
+  have hSuccessor := (ordinalAddition_one_iff hZF 𝕀 hOne).mp hSum
   intro hEq
   subst sum
-  have hSelf : ℳ.mem ω ω := (hSuccessor ω).mpr (Or.inr fun _ => Iff.rfl)
-  exact (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.irrefl
-    ω hSelf hSelf
+  have hSelf := hSuccessor.predecessor_mem
+  exact (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.irrefl ω hSelf hSelf
 /-- 加法在 `one` 与 `ω` 上不交换。 -/
 theoremₛ ordinalAddition_not_commutative_at_omega
     .. (hZF)
@@ -229,10 +146,8 @@ theoremₛ ordinalAddition_not_commutative_at_omega
       ℳ.IsOrdinalAddition 𝕀 onePlusOmega one ω) (hωPlusOne :
       ℳ.IsOrdinalAddition 𝕀 omegaPlusOne ω one) :
     onePlusOmega = ω ∧ omegaPlusOne ≠ ω :=
-  ⟨ordinalAddition_one_omega
-      hZF 𝕀 hω hOne hOnePlusOmega,
-    ordinalAddition_omega_one_ne_omega
-      hZF 𝕀 hω hOne hωPlusOne⟩
+  ⟨ordinalAddition_one_omega hZF 𝕀 hω hOne hOnePlusOmega,
+    ordinalAddition_omega_one_ne_omega hZF 𝕀 hω hOne hωPlusOne⟩
 /--
 `two * n` 的有限阶段值仍在 `ω` 中，并且不小于输入 `n`。
 -/
@@ -246,99 +161,59 @@ theoremₛ ordinalMultiplication_two_bounded_on_omega
             product two α →
           ℳ.mem product ω ∧ (ℳ.SameMembers α product ∨
               ℳ.mem α product) := by
-  let env : Env ℳ 2 := {
-    bound := fun index =>
-      Fin.cases two (fun _ => ω) index
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  have hTwoOrdinal :=
-    hTwo.isOrdinal (ZF.modelsKP hZF)
+  have hTwoOrdinal := hTwo.isOrdinal (ZF.modelsKP hZF)
+  have succ_mem_omega {a b : ℳ.Domain} (ha : ℳ.mem a ω) (hb : ℳ.SuccessorOf b a) :
+      ℳ.mem b ω := by
+    obtain_dep ⟨selected, hSelectedSuccessor, hSelectedOmega⟩ := hω.1.2 a ha
+    have hSelectedEq := Structure.SuccessorOf.eq hZF.1 hSelectedSuccessor hb
+    simpa [hSelectedEq] using hSelectedOmega
   apply hω.induction (fun α => ∀ product,
         ℳ.IsOrdinalMultiplication 𝕀
             product two α →
           ℳ.mem product ω ∧ (ℳ.SameMembers α product ∨
               ℳ.mem α product))
-  · rcases separation_exists_d hZF (Definitional.Project.UnarySchema.ordinalMultiplicationTwoBounded 𝒞)
-        env ω with ⟨closed, hClosed⟩
-    refine ⟨closed, fun α => ?_⟩
-    rw [hClosed α]
-    exact and_congr_right fun _ =>
-      Definitional.Project.Formula.satisfies_ordinalMultiplicationTwoBounded_iff
-        𝕀 hZF.1 env α
+  · letₛ closed := ⟪x ∈ ω |
+      ∀ product, ordMul(product, two, x) →
+        product ∈ ω ∧ (x = product ∨ x ∈ product)⟫ using 𝕀 with hClosed
+    refine ⟨closed, fun α => (hClosed α).trans <| and_congr_right fun _ =>
+      forall₂_congr fun product _ => and_congr_right fun _ =>
+        or_congr_left ⟨fun h _ => h ▸ Iff.rfl, hZF.1.eq_of_same_members α product⟩⟩
   · intro empty hEmpty product hProduct
-    have hProductEmpty := (ordinalMultiplication_zero_iff
-        hZF 𝕀 hTwoOrdinal hEmpty).mp hProduct
+    have hProductEmpty := (ordinalMultiplication_zero_iff hZF 𝕀 hTwoOrdinal hEmpty).mp hProduct
     refine ⟨hω.empty_mem_l hZF.1 hProductEmpty, Or.inl ?_⟩
     intro value
     balance [iff_of_false, hEmpty, hProductEmpty]
-  · intro predecessor hPredecessor hPrevious
-      successor hSuccessor product hProduct
-    have hPredecessorOrdinal :=
-      hω.members_areOrdinals (ZF.modelsKP hZF)
-        predecessor hPredecessor
-    have hSuccessorOrdinal :=
-      KP.successor_isOrdinal (ZF.modelsKP hZF)
-        hPredecessorOrdinal hSuccessor
-    rcases (ordinalMultiplication_successor_iff
-        hZF 𝕀 hTwoOrdinal
-        hPredecessorOrdinal hSuccessor).mp hProduct with
-      ⟨previous, hPreviousValue, hProductAddition⟩
-    have hPreviousData :=
-      hPrevious previous hPreviousValue
-    rcases (ordinalAddition_two_iff
-        hZF 𝕀 hTwo).mp hProductAddition with
-      ⟨middle, hMiddleSuccessor, hProductSuccessor⟩
-    have hMiddleOmega : ℳ.mem middle ω := by
-      rcases hω.1.2 previous hPreviousData.1 with
-        ⟨selected, hSelectedSuccessor, hSelectedOmega⟩
-      have hSelectedEq :=
-        Structure.SuccessorOf.eq hZF.1
-          hSelectedSuccessor hMiddleSuccessor
-      simpa [hSelectedEq] using hSelectedOmega
-    have hProductOmega : ℳ.mem product ω := by
-      rcases hω.1.2 middle hMiddleOmega with
-        ⟨selected, hSelectedSuccessor, hSelectedOmega⟩
-      have hSelectedEq :=
-        Structure.SuccessorOf.eq hZF.1
-          hSelectedSuccessor hProductSuccessor
-      simpa [hSelectedEq] using hSelectedOmega
+  · intro predecessor hPredecessor hPrevious successor hSuccessor product hProduct
+    have hPredecessorOrdinal := hω.members_areOrdinals (ZF.modelsKP hZF) predecessor hPredecessor
+    have hSuccessorOrdinal := KP.successor_isOrdinal (ZF.modelsKP hZF) hPredecessorOrdinal hSuccessor
+    obtain_dep ⟨previous, hPreviousValue, hProductAddition⟩ :=
+      (ordinalMultiplication_successor_iff hZF 𝕀 hTwoOrdinal hPredecessorOrdinal hSuccessor).mp hProduct
+    have hPreviousData := hPrevious previous hPreviousValue
+    obtain_dep ⟨middle, hMiddleSuccessor, hProductSuccessor⟩ :=
+      (ordinalAddition_two_iff hZF 𝕀 hTwo).mp hProductAddition
+    have hMiddleOmega := succ_mem_omega hPreviousData.1 hMiddleSuccessor
+    have hProductOmega := succ_mem_omega hMiddleOmega hProductSuccessor
     refine ⟨hProductOmega, Or.inr ?_⟩
-    have hProductOrdinal :=
-      ordinalMultiplication_isOrdinal hZF 𝕀
-        hTwoOrdinal hSuccessorOrdinal hProduct
-    have hMiddleMemProduct : ℳ.mem middle product := (hProductSuccessor middle).mpr (Or.inr fun _ => Iff.rfl)
-    have hPreviousMemMiddle : ℳ.mem previous middle := (hMiddleSuccessor previous).mpr (Or.inr fun _ => Iff.rfl)
+    have hProductOrdinal := ordinalMultiplication_isOrdinal hZF 𝕀 hTwoOrdinal hSuccessorOrdinal hProduct
+    have hMiddleMemProduct := hProductSuccessor.predecessor_mem
+    have hPreviousMemMiddle := hMiddleSuccessor.predecessor_mem
     have hPreviousMemProduct : ℳ.mem previous product := by balance [hProductOrdinal.transitive]
-    rcases hPreviousData.2 with
-      hSame | hPredecessorPrevious
-    · have hPredecessorEq :=
-        hZF.1.eq_of_same_members predecessor previous hSame
+    rcases hPreviousData.2 with hSame | hPredecessorPrevious
+    · have hPredecessorEq := hZF.1.eq_of_same_members predecessor previous hSame
       subst previous
-      have hSuccessorEq :=
-        Structure.SuccessorOf.eq hZF.1
-          hSuccessor hMiddleSuccessor
+      have hSuccessorEq := Structure.SuccessorOf.eq hZF.1 hSuccessor hMiddleSuccessor
       simpa [hSuccessorEq] using hMiddleMemProduct
-    · have hPreviousOrdinal :=
-        hω.members_areOrdinals (ZF.modelsKP hZF)
-          previous hPreviousData.1
-      rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF)
-          hSuccessorOrdinal hPreviousOrdinal with
+    · have hPreviousOrdinal := hω.members_areOrdinals (ZF.modelsKP hZF) previous hPreviousData.1
+      rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hSuccessorOrdinal hPreviousOrdinal with
         hEq | hSuccessorPrevious | hPreviousSuccessor
       · simpa [hEq] using hPreviousMemProduct
       · balance [hProductOrdinal.transitive]
-      · rcases (hSuccessor previous).mp hPreviousSuccessor with
-          hPreviousPredecessor | hSame
-        · have hSelf : ℳ.mem previous previous := by balance [hPreviousOrdinal.transitive]
-          exact False.elim <|
-            hPreviousOrdinal.wellOrder.linear.irrefl
-              previous hSelf hSelf
-        · have hEq :=
-            hZF.1.eq_of_same_members previous predecessor hSame
+      · rcases (hSuccessor previous).mp hPreviousSuccessor with hPreviousPredecessor | hSame
+        · exact False.elim <| ordinal_not_mem_cycle hPreviousOrdinal hPreviousPredecessor hPredecessorPrevious
+        · have hEq := hZF.1.eq_of_same_members previous predecessor hSame
           subst previous
           exact False.elim <|
-            hPredecessorOrdinal.wellOrder.linear.irrefl
-              predecessor hPredecessorPrevious
-              hPredecessorPrevious
+            hPredecessorOrdinal.wellOrder.linear.irrefl predecessor hPredecessorPrevious hPredecessorPrevious
 /-- `two * ω = ω`。 -/
 theoremₛ ordinalMultiplication_two_omega
     .. (hZF)
@@ -346,48 +221,33 @@ theoremₛ ordinalMultiplication_two_omega
     {ω two product} (hω hTwo) (hProduct :
       ℳ.IsOrdinalMultiplication 𝕀 product two ω) :
     product = ω := by
-  have hTwoOrdinal :=
-    hTwo.isOrdinal (ZF.modelsKP hZF)
-  have hFinite :=
-    ordinalMultiplication_two_bounded_on_omega
-      hZF 𝕀 hω hTwo
-  rcases (ordinalMultiplication_limit_iff
-      hZF 𝕀 hTwoOrdinal (hω.isLimitOrdinal (ZF.modelsKP hZF))).mp hProduct with
-    ⟨range, hRange, hUnion⟩
+  have hTwoOrdinal := hTwo.isOrdinal (ZF.modelsKP hZF)
+  have hFinite := ordinalMultiplication_two_bounded_on_omega hZF 𝕀 hω hTwo
+  obtain_dep ⟨range, hRange, hUnion⟩ :=
+    (ordinalMultiplication_limit_iff hZF 𝕀 hTwoOrdinal (hω.isLimitOrdinal (ZF.modelsKP hZF))).mp hProduct
   apply hZF.1.eq_of_same_members
   intro value
   constructor
   · intro hValue
-    rcases (hUnion value).mp hValue with
-      ⟨rangeValue, hRangeValue, hValueRange⟩
-    rcases (hRange rangeValue).mp hRangeValue with
-      ⟨index, hIndex, hIndexValue⟩
+    obtain_dep ⟨rangeValue, hRangeValue, hValueRange⟩ := (hUnion value).mp hValue
+    obtain_dep ⟨index, hIndex, hIndexValue⟩ := (hRange rangeValue).mp hRangeValue
     have hRangeOmega := (hFinite index hIndex rangeValue hIndexValue).1
-    exact (hω.transitive (ZF.modelsKP hZF))
-      rangeValue hRangeOmega value hValueRange
+    exact (hω.transitive (ZF.modelsKP hZF)) rangeValue hRangeOmega value hValueRange
   · intro hValue
-    rcases hω.1.2 value hValue with
-      ⟨successor, hSuccessor, hSuccessorOmega⟩
+    obtain_dep ⟨successor, hSuccessor, hSuccessorOmega⟩ := hω.1.2 value hValue
     have hSuccessorOrdinal :=
-      KP.successor_isOrdinal (ZF.modelsKP hZF) (hω.members_areOrdinals (ZF.modelsKP hZF) value hValue)
-        hSuccessor
-    rcases ordinalMultiplication_existsUnique hZF
-        𝕀 two hSuccessorOrdinal with
-      ⟨successorValue, hSuccessorValue, _⟩
-    have hSuccessorData :=
-      hFinite successor hSuccessorOmega
-        successorValue hSuccessorValue
-    have hValueSuccessor : ℳ.mem value successor := (hSuccessor value).mpr (Or.inr fun _ => Iff.rfl)
+      KP.successor_isOrdinal (ZF.modelsKP hZF) (hω.members_areOrdinals (ZF.modelsKP hZF) value hValue) hSuccessor
+    obtain_dep ⟨successorValue, hSuccessorValue, _⟩ :=
+      ordinalMultiplication_existsUnique hZF 𝕀 two hSuccessorOrdinal
+    have hSuccessorData := hFinite successor hSuccessorOmega successorValue hSuccessorValue
+    have hValueSuccessor := hSuccessor.predecessor_mem
     have hValueSuccessorValue : ℳ.mem value successorValue := by
       rcases hSuccessorData.2 with hSame | hMember
       · balance [Iff.mp, hSame]
-      · exact (ordinalMultiplication_isOrdinal
-            hZF 𝕀 hTwoOrdinal
-            hSuccessorOrdinal hSuccessorValue).transitive
-            successor hMember value hValueSuccessor
+      · exact (ordinalMultiplication_isOrdinal hZF 𝕀 hTwoOrdinal hSuccessorOrdinal hSuccessorValue).transitive
+          successor hMember value hValueSuccessor
     exact (hUnion value).mpr
-      ⟨successorValue, (hRange successorValue).mpr
-          ⟨successor, hSuccessorOmega, hSuccessorValue⟩,
+      ⟨successorValue, (hRange successorValue).mpr ⟨successor, hSuccessorOmega, hSuccessorValue⟩,
         hValueSuccessorValue⟩
 /-- `ω + ω` 严格大于 `ω`。 -/
 theoremₛ ordinalAddition_omega_self_ne_omega
@@ -396,18 +256,11 @@ theoremₛ ordinalAddition_omega_self_ne_omega
     {ω sum} (hω) (hSum :
       ℳ.IsOrdinalAddition 𝕀 sum ω ω) :
     sum ≠ ω := by
-  rcases hω.1.1 with
-    ⟨zero, hZero, hZeroOmega⟩
+  obtain_dep ⟨zero, hZero, hZeroOmega⟩ := hω.1.1
   have hωOrdinal := hω.isOrdinal (ZF.modelsKP hZF)
-  have hωPlusZero :
-      ℳ.IsOrdinalAddition 𝕀 ω ω zero := (ordinalAddition_zero_iff
-      hZF 𝕀 hZero).mpr rfl
-  have hωMemSum :=
-    ordinalAddition_isIncreasingOnOrdinals
-      hZF 𝕀 hωOrdinal
-      zero ω (Structure.IsOrdinal.of_no_members hZero)
-      hωOrdinal hZeroOmega
-      ω sum hωPlusZero hSum
+  have hωPlusZero : ℳ.IsOrdinalAddition 𝕀 ω ω zero := (ordinalAddition_zero_iff hZF 𝕀 hZero).mpr rfl
+  have hωMemSum := ordinalAddition_isIncreasingOnOrdinals hZF 𝕀 hωOrdinal
+    zero ω (Structure.IsOrdinal.of_no_members hZero) hωOrdinal hZeroOmega ω sum hωPlusZero hSum
   intro hEq
   subst sum
   balance [hωOrdinal.wellOrder.linear.irrefl]
@@ -418,25 +271,19 @@ theoremₛ ordinalMultiplication_omega_two_eq_addition
     {ω two product sum} (hω hTwo) (hProduct :
       ℳ.IsOrdinalMultiplication 𝕀 product ω two) (hSum) :
     product = sum := by
-  rcases hTwo with ⟨one, hOne, hTwoSuccessor⟩
+  obtain_dep ⟨one, hOne, hTwoSuccessor⟩ := hTwo
   have hωOrdinal := hω.isOrdinal (ZF.modelsKP hZF)
-  rcases (ordinalMultiplication_successor_iff
-      hZF 𝕀 hωOrdinal (KP.ordinalOne_isOrdinal (ZF.modelsKP hZF) hOne)
-      hTwoSuccessor).mp hProduct with
-    ⟨omegaTimesOne, hωTimesOne, hProductAddition⟩
-  rcases hOne with ⟨zero, hZero, hOneSuccessor⟩
-  rcases (ordinalMultiplication_successor_iff
-      hZF 𝕀 hωOrdinal (Structure.IsOrdinal.of_no_members hZero)
-      hOneSuccessor).mp hωTimesOne with
-    ⟨omegaTimesZero, hωTimesZero, hωTimesOneAddition⟩
-  have hωTimesZeroEmpty := (ordinalMultiplication_zero_iff
-      hZF 𝕀 hωOrdinal hZero).mp
-      hωTimesZero
-  have hωTimesOneEq :
-      omegaTimesOne = ω := by balance [ordinalAddition_empty_left]
+  obtain_dep ⟨omegaTimesOne, hωTimesOne, hProductAddition⟩ :=
+    (ordinalMultiplication_successor_iff hZF 𝕀 hωOrdinal (KP.ordinalOne_isOrdinal (ZF.modelsKP hZF) hOne)
+      hTwoSuccessor).mp hProduct
+  obtain_dep ⟨zero, hZero, hOneSuccessor⟩ := hOne
+  obtain_dep ⟨omegaTimesZero, hωTimesZero, hωTimesOneAddition⟩ :=
+    (ordinalMultiplication_successor_iff hZF 𝕀 hωOrdinal (Structure.IsOrdinal.of_no_members hZero)
+      hOneSuccessor).mp hωTimesOne
+  have hωTimesZeroEmpty := (ordinalMultiplication_zero_iff hZF 𝕀 hωOrdinal hZero).mp hωTimesZero
+  have hωTimesOneEq : omegaTimesOne = ω := by balance [ordinalAddition_empty_left]
   subst omegaTimesOne
-  rcases ordinalAddition_existsUnique hZF 𝕀
-      ω hωOrdinal with ⟨_, _, hUnique⟩
+  obtain_dep ⟨_, _, hUnique⟩ := ordinalAddition_existsUnique hZF 𝕀 ω hωOrdinal
   balance [Eq.trans, hUnique, (hUnique sum hSum).symm]
 /-- 乘法在 `two` 与 `ω` 上不交换。 -/
 theoremₛ ordinalMultiplication_not_commutative_at_omega
@@ -452,13 +299,9 @@ theoremₛ ordinalMultiplication_not_commutative_at_omega
     twoTimesOmega = ω ∧
       omegaTimesTwo = omegaPlusOmega ∧
         omegaPlusOmega ≠ ω :=
-  ⟨ordinalMultiplication_two_omega
-      hZF 𝕀 hω hTwo hTwoTimesOmega,
-    ordinalMultiplication_omega_two_eq_addition
-      hZF 𝕀 hω hTwo
-      hωTimesTwo hωPlusOmega,
-    ordinalAddition_omega_self_ne_omega
-      hZF 𝕀 hω hωPlusOmega⟩
+  ⟨ordinalMultiplication_two_omega hZF 𝕀 hω hTwo hTwoTimesOmega,
+    ordinalMultiplication_omega_two_eq_addition hZF 𝕀 hω hTwo hωTimesTwo hωPlusOmega,
+    ordinalAddition_omega_self_ne_omega hZF 𝕀 hω hωPlusOmega⟩
 /-- ZF 模型中实际存在一个见证加法不交换的 `one` 与 `ω` 实例。 -/
 theoremₛ exists_ordinalAddition_noncommutative
     .. (hZF) (𝕀) :
@@ -471,21 +314,14 @@ theoremₛ exists_ordinalAddition_noncommutative
             omegaPlusOne ω one ∧
           onePlusOmega = ω ∧
             omegaPlusOne ≠ ω := by
-  obtainₛ ω, hω := ⟪ωₛ[ℳ]⟫
-  rcases KP.exists_ordinalOne (ZF.modelsKP hZF) with
-    ⟨one, hOne⟩
-  rcases ordinalAddition_existsUnique hZF 𝕀
-      one (hω.isOrdinal (ZF.modelsKP hZF)) with
-    ⟨onePlusOmega, hOnePlusOmega, _⟩
-  rcases ordinalAddition_existsUnique hZF 𝕀
-      ω (KP.ordinalOne_isOrdinal (ZF.modelsKP hZF) hOne) with
-    ⟨omegaPlusOne, hωPlusOne, _⟩
-  have hNoncommutative :=
-    ordinalAddition_not_commutative_at_omega
-      hZF 𝕀 hω hOne
-      hOnePlusOmega hωPlusOne
-  exact_pack ⟨ω, one, onePlusOmega, omegaPlusOne,
-    hω, hOne, hOnePlusOmega, hωPlusOne,
+  letₛ ω := ⟪ωₛ[ℳ]⟫ with hω
+  obtain_dep ⟨one, hOne⟩ := KP.exists_ordinalOne (ZF.modelsKP hZF)
+  obtain_dep ⟨onePlusOmega, hOnePlusOmega, _⟩ :=
+    ordinalAddition_existsUnique hZF 𝕀 one (hω.isOrdinal (ZF.modelsKP hZF))
+  obtain_dep ⟨omegaPlusOne, hωPlusOne, _⟩ :=
+    ordinalAddition_existsUnique hZF 𝕀 ω (KP.ordinalOne_isOrdinal (ZF.modelsKP hZF) hOne)
+  have hNoncommutative := ordinalAddition_not_commutative_at_omega hZF 𝕀 hω hOne hOnePlusOmega hωPlusOne
+  exact_pack ⟨ω, one, onePlusOmega, omegaPlusOne, hω, hOne, hOnePlusOmega, hωPlusOne,
     hNoncommutative.1, hNoncommutative.2⟩
 /-- ZF 模型中实际存在一个见证乘法不交换的 `two` 与 `ω` 实例。 -/
 theoremₛ exists_ordinalMultiplication_noncommutative
@@ -502,30 +338,18 @@ theoremₛ exists_ordinalMultiplication_noncommutative
           twoTimesOmega = ω ∧
             omegaTimesTwo = omegaPlusOmega ∧
               omegaPlusOmega ≠ ω := by
-  obtainₛ ω, hω := ⟪ωₛ[ℳ]⟫
-  rcases KP.exists_ordinalTwo (ZF.modelsKP hZF) with
-    ⟨two, hTwo⟩
+  letₛ ω := ⟪ωₛ[ℳ]⟫ with hω
+  obtain_dep ⟨two, hTwo⟩ := KP.exists_ordinalTwo (ZF.modelsKP hZF)
   have hωOrdinal := hω.isOrdinal (ZF.modelsKP hZF)
-  have hTwoOrdinal :=
-    hTwo.isOrdinal (ZF.modelsKP hZF)
-  rcases ordinalMultiplication_existsUnique hZF
-      𝕀 two hωOrdinal with
-    ⟨twoTimesOmega, hTwoTimesOmega, _⟩
-  rcases ordinalMultiplication_existsUnique hZF
-      𝕀 ω hTwoOrdinal with
-    ⟨omegaTimesTwo, hωTimesTwo, _⟩
-  rcases ordinalAddition_existsUnique hZF
-      𝕀 ω hωOrdinal with
-    ⟨omegaPlusOmega, hωPlusOmega, _⟩
+  have hTwoOrdinal := hTwo.isOrdinal (ZF.modelsKP hZF)
+  obtain_dep ⟨twoTimesOmega, hTwoTimesOmega, _⟩ := ordinalMultiplication_existsUnique hZF 𝕀 two hωOrdinal
+  obtain_dep ⟨omegaTimesTwo, hωTimesTwo, _⟩ := ordinalMultiplication_existsUnique hZF 𝕀 ω hTwoOrdinal
+  obtain_dep ⟨omegaPlusOmega, hωPlusOmega, _⟩ := ordinalAddition_existsUnique hZF 𝕀 ω hωOrdinal
   have hNoncommutative :=
-    ordinalMultiplication_not_commutative_at_omega
-      hZF 𝕀 hω hTwo
-      hTwoTimesOmega hωTimesTwo hωPlusOmega
-  exact_pack ⟨ω, two, twoTimesOmega, omegaTimesTwo,
-    omegaPlusOmega, hω, hTwo,
+    ordinalMultiplication_not_commutative_at_omega hZF 𝕀 hω hTwo hTwoTimesOmega hωTimesTwo hωPlusOmega
+  exact_pack ⟨ω, two, twoTimesOmega, omegaTimesTwo, omegaPlusOmega, hω, hTwo,
     hTwoTimesOmega, hωTimesTwo, hωPlusOmega,
-    hNoncommutative.1, hNoncommutative.2.1,
-    hNoncommutative.2.2⟩
+    hNoncommutative.1, hNoncommutative.2.1, hNoncommutative.2.2⟩
 end ZF
 end SetTheory
 end YesMetaZFC

@@ -151,8 +151,7 @@ theoremₛ ep_copy_l
     constructor
     · rintro ⟨B', hBB, hBE⟩
       obtain_dep ⟨_, _, hc⟩ := (ss B B').mp hBB
-      obtain_dep ⟨_, v, hv, hvE⟩ := (ts B' E).mp hBE
-      exact_pack ⟨a, B, a', B', v, hu, haa, hc, hv, hvE⟩
+      balance via [(ts B' E).mp hBE]
     · rintro ⟨a₀, B₀, a₁, B', v, hu₀, ha₁, hc, hv, hvE⟩
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hu hu₀
       have eq := hσ.1.1.1.2 a a₁ a' ha₁ haa
@@ -166,20 +165,13 @@ theoremₛ ep_copy_l
     obtain_dep ⟨A₀, R₀, k, ma₀, hk, spec⟩ := into a o hao
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I ma₀ ma
     exact_pack ⟨a, B, o, A₀, k, hup, hBA, hk, fun E => (spec u B E hup).trans ⟨And.right, fun h => ⟨hBA, h⟩⟩⟩
-  obtainₛ f, hf, spec := ⟪u ∈ D ↦ E ∈ C' | ec_node_sat_l(π, σ, q', u, E)⟫ using I
-  case total =>
+  obtainₛ (point) f, hf, spec := ⟪u ∈ D ↦ E ∈ C' | ec_node_sat_l(π, σ, q', u, E)⟫ using I
+  case value =>
     intro u hu
     obtain_dep ⟨_, B, _, _, _, _, hb, hk, spec⟩ := atMap u hu
-    obtain_dep ⟨E, _, hBE⟩ := hk.1.1.2.2 B hb
-    exact ⟨E, ((spec E).mp hBE)⟩
-  case unique =>
-    intro u hu E H he hh
-    obtain_dep ⟨_, B, _, _, _, _, _, hk, spec⟩ := atMap u hu
-    exact hk.1.1.1.2 B E H ((spec E).mpr he) ((spec H).mpr hh)
-  case bound =>
-    intro u E hu he
-    obtain_dep ⟨_, _, _, _, _, _, _, hk, spec⟩ := atMap u hu
-    exact hk.1.1.output_mem_of_pairMember ((spec E).mpr he)
+    obtain_dep ⟨E, hE, hBE⟩ := hk.1.1.2.2 B hb
+    refine ⟨E, hE, (spec E).mp hBE, ?_⟩
+    exact fun H hh => hk.1.1.1.2 B E H hBE ((spec H).mpr hh)
   -- 同时搬运坐标和代表，使节点图与原过渡严格交换。
   have comm u v E H (huv : Rd_entry_d u v T) (huE : Rd_entry_d u E f) (hvH : Rd_entry_d v H f) : E = H := by
     obtain_dep ⟨a, B, a', B', u', hu, haa, classB, hu', hu'E⟩ := ((spec u E).mp huE).2

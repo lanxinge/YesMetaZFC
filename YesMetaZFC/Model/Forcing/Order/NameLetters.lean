@@ -54,7 +54,7 @@ theoremₛ jt_letters_l (ω A B : M.Domain) : ∃ Z W Y a b c d l r, Jt_letters_
   obtain_dep ⟨c,d,fc,fd,read₁⟩ := cl_pair_maps_l hZF pair₁
   obtain_dep ⟨l,r,fl,fr,read₂⟩ := cl_pair_maps_l hZF pair₂
   obtain_dep ⟨a,b,fa,fb,read₃⟩ := cl_pair_maps_l hZF pair₃
-  exact_pack ⟨Z,W,Y,a,b,c,d,l,r,pair₁,pair₂,pair₃,fa,fb,fc,fd,fl,fr,read₁,read₂,read₃⟩
+  balance via []
 
 theoremₛ Jt_cols_d.functions_l {ω A B Z W Y a b c d l r n q t z s p v w}
     (letters : Jt_letters_d hZF ω A B Z W Y a b c d l r) (fq : M.IsSetFunctionFromTo I q n Y)
@@ -92,8 +92,7 @@ theoremₛ Jt_letters_d.columns_l ..
   obtain_dep ⟨s,_,ts⟩ := ZF.fseq_compose_l I hZF letters.c_fn ft
   obtain_dep ⟨p,_,tp⟩ := ZF.fseq_compose_l I hZF letters.d_fn ft
   obtain_dep ⟨v,_,zv⟩ := ZF.fseq_compose_l I hZF letters.l_fn fz
-  obtain_dep ⟨w,_,zw⟩ := ZF.fseq_compose_l I hZF letters.r_fn fz
-  exact_pack ⟨t,z,s,p,v,w,qt,qz,ts,tp,zv,zw⟩
+  balance via [ZF.fseq_compose_l I hZF letters.r_fn fz]
 
 theoremₛ Jt_letters_d.word_l {ω A B Z W Y a b c d l r n s p v w}
     (letters)
@@ -103,7 +102,7 @@ theoremₛ Jt_letters_d.word_l {ω A B Z W Y a b c d l r n s p v w}
   obtain_dep ⟨z,fz,zv,zw⟩ := cl_pair_word_l hZF letters.pair₂ letters.l_fn letters.r_fn letters.read₂ fv fw
   obtain_dep ⟨q,fq,qt,qz⟩ := cl_pair_word_l hZF letters.pair₃ letters.a_fn letters.b_fn letters.read₃
     (fn0_of_function_l (ZF.modelsKP hZF) ft) (fn0_of_function_l (ZF.modelsKP hZF) fz)
-  exact_pack ⟨q,t,z,fq,qt,qz,ts,tp,zv,zw⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -208,8 +207,7 @@ theoremₛ Jt_tree_d.projections_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z 
   obtain_dep ⟨de,fe,ce⟩ := ZF.fseq_compose_l I hZF tree.sh_enum fS
   obtain_dep ⟨aG,fG,cG⟩ := ZF.fseq_compose_l I hZF tree.letters.d_fn tree.letters.a_fn
   obtain_dep ⟨aP,fP,cP⟩ := ZF.fseq_compose_l I hZF tree.gn_pair fG
-  obtain_dep ⟨df,ff,cf⟩ := ZF.fseq_compose_l I hZF tree.gn_cond fP
-  exact_pack ⟨de,df,fe,ff,aS,aG,aP,cS,ce,cG,cP,cf⟩
+  balance via [ZF.fseq_compose_l I hZF tree.gn_cond fP]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -252,7 +250,7 @@ theoremₛ nr_letters_l (ω A : M.Domain) : ∃ Z W H a b c d l r Y dx dh,
   obtain_dep ⟨Z,W,H,a,b,c,d,l,r,aux⟩ := jt_letters_l hZF ω A ω
   obtainₛ Y, product := ⟪ω × H⟫ using I
   obtain_dep ⟨dx,dh,fx,fh,read⟩ := cl_pair_maps_l hZF product
-  exact_pack ⟨Z,W,H,a,b,c,d,l,r,Y,dx,dh,aux,product,fx,fh,read⟩
+  balance via []
 
 theoremₛ Nr_cols_d.functions_l {ω A Z W H a b c d l r Y dx dh n q x h t z s u v w}
     (letters : Nr_letters_d hZF ω A Z W H a b c d l r Y dx dh) (fq : M.IsSetFunctionFromTo I q n Y)
@@ -261,8 +259,7 @@ theoremₛ Nr_cols_d.functions_l {ω A Z W H a b c d l r Y dx dh n q x h t z s u
       M.IsSetFunctionFromTo I u n ω ∧ M.IsSetFunctionFromTo I v n ω ∧ M.IsSetFunctionFromTo I w n ω := by
   have fx := cols.query.function_l I hZF letters.query fq
   have fh := cols.witness.function_l I hZF letters.witness fq
-  obtain_dep ⟨_,_,fs,fu,fv,fw⟩ := cols.auxiliary.functions_l hZF letters.auxiliary fh
-  exact_pack ⟨fx,fh,fs,fu,fv,fw⟩
+  balance via [cols.auxiliary.functions_l hZF letters.auxiliary fh]
 
 theoremₛ Nr_letters_d.columns_l ..
     (letters fq) :
@@ -270,7 +267,7 @@ theoremₛ Nr_letters_d.columns_l ..
   obtain_dep ⟨x,_,qx⟩ := ZF.fseq_compose_l I hZF letters.query fq
   obtain_dep ⟨h,fh,qh⟩ := ZF.fseq_compose_l I hZF letters.witness fq
   obtain_dep ⟨t,z,s,u,v,w,aux⟩ := letters.auxiliary.columns_l hZF fh
-  exact_pack ⟨x,h,t,z,s,u,v,w,qx,qh,aux⟩
+  balance via []
 
 theoremₛ Nr_cols_d.mono_l {a b c d l r dx dh q x h t z s u v w q' x' h' t' z' s' u' v' w'}
     (cols)
@@ -295,6 +292,6 @@ theoremₛ Nr_letters_d.word_l {ω A Z W H a b c d l r Y dx dh n x s u v w}
   obtain_dep ⟨h,t,z,fh,cols⟩ := letters.auxiliary.word_l hZF fs fu fv fw
   obtain_dep ⟨q,fq,qx,qh⟩ := cl_pair_word_l hZF letters.product letters.query letters.witness letters.read
     fx (fn0_of_function_l (ZF.modelsKP hZF) fh)
-  exact_pack ⟨q,h,t,z,fq,qx,qh,cols⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

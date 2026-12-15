@@ -150,16 +150,7 @@ theoremₛ Er_coord_d.copy_l
   let d₁ : (smdl_structure_l I (R := T') my.2.1).Domain := ⟨d', hd'⟩
   let e₁ : (smdl_structure_l I (R := T') my.2.1).Domain := ⟨e', he'⟩
   let P : (smdl_structure_l I (R := T') my.2.1).Domain := ⟨p', hp'⟩
-  let ρ : Env (smdl_structure_l I (R := T) mx.2.1) 7 :=
-    ⟨Fin.cases p (Fin.cases e (Fin.cases d (Fin.cases v (Fin.cases u (Fin.cases ℓ (fun _ => ξ)))))), fun _ => p⟩
-  let η : Env (smdl_structure_l I (R := T') my.2.1) 7 :=
-    ⟨Fin.cases P (Fin.cases e₁ (Fin.cases d₁ (Fin.cases V (Fin.cases U (Fin.cases ℓ' (fun _ => ξ')))))), fun _ => P⟩
-  have moved := smap_source_l I hZF hω mx my map
-    (er_native_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) ρ η
-    (Fin.cases hpp (Fin.cases hee (Fin.cases hdd (Fin.cases hvv (Fin.cases huu (Fin.cases hℓ (fun _ => hξ)))))))
-  have next : Er_native_d ξ' ℓ' U V d₁ e₁ P :=
-    (er_native_sat_l ey ..).mp (moved.mp ((er_native_sat_l ex ..).mpr native))
+  have next : Er_native_d ξ' ℓ' U V d₁ e₁ P := by transferₛ from native via map reading er_native_sat_l
   have cu' := cu.image_l hZF hω mx my map ext numbers numbers' fa fa' aa huu
   have cv' := cv.image_l hZF hω mx my map ext numbers numbers' fb fb' bb hvv
   obtain_dep ⟨m, n, r, fm, fn, fr, factor, ds, es, fp, ps⟩ := next
@@ -179,15 +170,9 @@ theoremₛ Er_coord_d.copy_l
     let b₀ : (smdl_structure_l I (R := T) mx.2.1).Domain := ⟨y, map.1.1.input_mem_of_pairMember hyy⟩
     let a₁ : (smdl_structure_l I (R := T') my.2.1).Domain := ⟨x', map.1.1.output_mem_of_pairMember hxx⟩
     let b₁ : (smdl_structure_l I (R := T') my.2.1).Domain := ⟨y', map.1.1.output_mem_of_pairMember hyy⟩
-    let ρ₀ : Env (smdl_structure_l I (R := T) mx.2.1) 3 :=
-      ⟨Fin.cases p (Fin.cases b₀ (fun _ => a₀)), fun _ => p⟩
-    let ρ₁ : Env (smdl_structure_l I (R := T') my.2.1) 3 :=
-      ⟨Fin.cases P (Fin.cases b₁ (fun _ => a₁)), fun _ => P⟩
-    have values := smap_source_l I hZF hω mx my map (rd_entry0_m (.bound 2) (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) ρ₀ ρ₁
-      (Fin.cases hpp (Fin.cases hyy (fun _ => hxx)))
-    exact (graph a₀ b₀).trans ((rd_entry0_sat_l ex ..).symm.trans
-      (values.trans ((rd_entry0_sat_l ey ..).trans (graph' a₁ b₁).symm)))
+    apply (graph a₀ b₀).trans
+    refine Iff.trans ?_ (graph' a₁ b₁).symm
+    transferₛ via map
 
 /-- 复制的支撑及投影接入目标实际过渡；任意代表仍使用同一个规范坐标图。 -/
 theoremₛ Er_graph_d.copy_coordinates_l
@@ -228,8 +213,7 @@ theoremₛ Er_graph_d.copy_coordinates_l
   obtain_dep ⟨_, _, _, inj⟩ := (target.indices b').mp hb'
   have ext' : Rf_ext_d I N' T' := map.extensional_l hZF hω mx my ext
   obtain ⟨rfl, rfl, rfl⟩ := copied.unique_l hZF numbers' (ext'.native_l I _) ξ' ℓ' inside' inj next
-  exact_pack ⟨q, o₀, C₀, W₀, o₁, C₁, W₁, D₁, E₁, t₁, edge', first, last, m₀, m₁, embed, spec,
-    next, any, cd, ce, ct⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

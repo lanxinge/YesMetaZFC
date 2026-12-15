@@ -2,7 +2,6 @@ import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProofNode
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ProofTreeReplay
 
-section _merged_0_ObjectProofNodeSound
 /-! # 局部对象模式到实际 Hilbert 核检查的可靠连接 -/
 namespace YesMetaZFC.Automation.ObjectProofNode
 open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
@@ -10,32 +9,35 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT IntrinsicQuotation Object
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
+local notation "fcode(" φ ")" => treeValue (SyntaxEncode.formula φ)
+
 noncomputable abbrev ctx (free : Nat) : SetContext := List.replicate free .set
 
 theoremₛ formula_iff (free input : Nat) :
     check ObjectFormulaSyntax.rules ObjectFormulaSyntax.rank (nodeValue 4 [0, free, input]) = true ↔
-    ∃ formula : SetOpenFormula (ctx free), treeValue (SyntaxEncode.formula formula) = input := by
+    ∃ formula : SetOpenFormula (ctx free), fcode(formula) = input := by
   simpa only [ObjectFormulaSyntax.checked, ctx, List.length_replicate, List.length_nil] using ObjectFormulaSyntax.checked_iff [] (ctx free) input
 
 theoremₛ arguments_iff (free sorts input : Nat) :
     check ObjectFormulaSyntax.rules ObjectFormulaSyntax.rank (nodeValue 1 [0, free, sorts, input]) = true ↔
     ∃ args : Arguments signature [] (ctx free) (ctx sorts), listValue ((SyntaxEncode.argumentsList args).map treeValue) = input := by
-  simpa only [ctx, List.length_replicate, List.length_nil] using ObjectFormulaSyntax.checked_arguments_iff [] (ctx free) (ctx sorts) input
+  simpa only [ctx, List.length_replicate, List.length_nil] using
+    ObjectFormulaSyntax.checked_arguments_iff [] (ctx free) (ctx sorts) input
 
 theoremₛ header_of_value (free : SetContext) (input) (formula : SetOpenFormula free)
-    (hLength : field input 0 = free.length) (hFormula : treeValue (SyntaxEncode.formula formula) = field input 1) :
+    (hLength : field input 0 = free.length) (hFormula : fcode(formula) = field input 1) :
     ProofTreeCode.readHeader free input = some formula := by
   simp [ProofTreeCode.readHeader, hLength, ← hFormula]
 
 @[simp] theoremₛ header_node (free) (tag : Nat) (formula) (extra : List Nat) :
-    ProofTreeCode.readHeader free (nodeValue tag (free.length :: treeValue (SyntaxEncode.formula formula) :: extra)) = some formula := by
+    ProofTreeCode.readHeader free (nodeValue tag (free.length :: fcode(formula) :: extra)) = some formula := by
   simp [ProofTreeCode.readHeader]
 
 theoremₛ checked_sound {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
     (codec : AxiomCodec decoder) (axiomChecked : Nat → Bool)
     (hAxiom : ∀ packet output, axiomChecked (nodeValue 0 [packet, output]) = true →
       ∃ certificate, NatPacket.encode (codec.encode certificate) = packet ∧
-        treeValue (SyntaxEncode.formula (axioms.sentence certificate)) = output)
+        fcode(axioms.sentence certificate) = output)
     (root : Nat) (h : checked axiomChecked root = true) : ProofTreeCode.localCheck decoder root = true := by
   obtain_dep ⟨shape, hShape, values, _, rfl, hQueries⟩ := (checked_iff axiomChecked root).mp h
   simp only [shapes, List.mem_cons, List.not_mem_nil, or_false] at hShape
@@ -52,6 +54,11 @@ theoremₛ checked_sound {T : SetTheory} {axioms : AxiomPresentation T} {decoder
     rw [← hCertificate, ← hFormula]
     simpa only [ProofTreeCode.encode, ctx, List.length_replicate, SyntaxCodeRenaming.fromSentence]
       using ProofTreeCode.localCheck_encode codec (ProofCertificate.theory_axiom (free := ctx (values 0)) certificate)
+  -- 四种使用子证明的规则均先读取根的自由上下文，再核对子节点头部。
+  all_goals
+    unfold ProofTreeCode.localCheck ProofTreeCode.localRun
+    rw [field_node, get_zero]
+    dsimp only
   · obtain_dep ⟨hConclusion, hPremise, hPLength, hPValue, hQLength, hQValue⟩ := hQueries
     obtain_dep ⟨conclusion, hConclusion⟩ := (formula_iff _ _).mp hConclusion
     obtain_dep ⟨premise, hPremise⟩ := (formula_iff _ _).mp hPremise
@@ -61,9 +68,6 @@ theoremₛ checked_sound {T : SetTheory} {axioms : AxiomPresentation T} {decoder
     rw [← hConclusion]
     have hRoot := header_node (ctx (values 0)) 2 conclusion [values 2, values 3]
     simp only [List.length_replicate] at hRoot
-    unfold ProofTreeCode.localCheck ProofTreeCode.localRun
-    rw [field_node, get_zero]
-    dsimp only
     rw [hRoot]
     simp [hP, hQ]
   · obtain_dep ⟨hPremise, hLength, hValue, hTransform⟩ := hQueries
@@ -73,9 +77,6 @@ theoremₛ checked_sound {T : SetTheory} {axioms : AxiomPresentation T} {decoder
     rw [← hOutput]
     have hRoot := header_node (ctx (values 0)) 3 (premise.forallFreeTop .set) [values 2]
     simp only [List.length_replicate, Formula.forallFreeTop, SyntaxEncode.formula, treeValue_node, List.map_cons, List.map_nil] at hRoot
-    unfold ProofTreeCode.localCheck ProofTreeCode.localRun
-    rw [field_node, get_zero]
-    dsimp only
     rw [hRoot]
     simp [← List.replicate_succ, hP, Formula.forallFreeTop]
   · obtain_dep ⟨hConclusion, hLength, hValue, hTransform⟩ := hQueries
@@ -86,9 +87,6 @@ theoremₛ checked_sound {T : SetTheory} {axioms : AxiomPresentation T} {decoder
     rw [← hConclusion]
     have hRoot := header_node (ctx (values 0)) 4 conclusion [values 2]
     simp only [List.length_replicate] at hRoot
-    unfold ProofTreeCode.localCheck ProofTreeCode.localRun
-    rw [field_node, get_zero]
-    dsimp only
     rw [hRoot]
     simp [hP]
   · obtain_dep ⟨hPremise, hArgs, hLength, hValue, hTransform⟩ := hQueries
@@ -101,22 +99,11 @@ theoremₛ checked_sound {T : SetTheory} {axioms : AxiomPresentation T} {decoder
     have hRoot := header_node (ctx (values 0)) 5 (premise.substituteFree (SyntaxDecode.substitution args))
       [values 2, listValue ((SyntaxEncode.argumentsList args).map treeValue), values 4]
     simp only [List.length_replicate] at hRoot
-    unfold ProofTreeCode.localCheck ProofTreeCode.localRun
-    rw [field_node, get_zero]
-    dsimp only
     rw [hRoot]
     rw [field_node, get_succ, get_succ, get_zero]
     simp [hP]
 
-end YesMetaZFC.Automation.ObjectProofNode
-end _merged_0_ObjectProofNodeSound
-
-section _merged_1_ObjectProofNodeAccept
-/-! # 任意实际 Hilbert 节点的局部对象接受完备性 -/
-namespace YesMetaZFC.Automation.ObjectProofNode
-open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
-open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT IntrinsicQuotation ObjectHorn ObjectCodeProjection
-set_option autoImplicit false
+/-! ## 任意实际 Hilbert 节点的局部对象接受完备性 -/
 
 private theoremₛ accept (axiomChecked : Nat → Bool) (shape : Shape) (hShape : shape ∈ shapes)
     (values : Fin shape.arity → Nat) (hBound : ∀ i, values i ≤ shape.head.eval values)
@@ -139,7 +126,7 @@ private theoremₛ header_bound (shape) (missing child : Fin shape.arity)
 
 private theoremₛ formula_accept {free} (input : SetOpenFormula free) :
     check ObjectFormulaSyntax.rules ObjectFormulaSyntax.rank
-      (nodeValue 4 [0, free.length, treeValue (SyntaxEncode.formula input)]) = true :=
+      (nodeValue 4 [0, free.length, fcode(input)]) = true :=
   ObjectFormulaSyntax.checked_encode input
 
 private theoremₛ arguments_accept {free sorts : SetContext} (input : Arguments signature [] free sorts) :
@@ -154,91 +141,78 @@ attribute [local simp] Fin.val_ofNat node Expr.eval queryChecked ObjectProjectio
 theoremₛ checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
     (codec : AxiomCodec decoder) (axiomChecked)
     (hAxiom : ∀ certificate, axiomChecked (nodeValue 0 [NatPacket.encode (codec.encode certificate),
-      treeValue (SyntaxEncode.formula (axioms.sentence certificate))]) = true)
+      fcode(axioms.sentence certificate)]) = true)
     {free : SetContext} {formula : SetOpenFormula free} (proof : ProofCertificate axioms free formula) :
     checked axiomChecked (ProofTreeCode.encode codec proof) = true := by
   cases proof with
   | logical_axiom certificate =>
     have h := accept axiomChecked logicalShape (by table_mem)
-      (fun i : Fin 3 => [free.length, treeValue (SyntaxEncode.formula formula), treeValue (LogicalAxiomEncode.encode certificate)][i])
-      (all_bound logicalShape (by decide) _) (by
-        intro query hQuery
-        obtain rfl := List.mem_singleton.mp hQuery
-        balance [ObjectLogicalAxiom.checked_encode])
+      (fun i : Fin 3 => [free.length, fcode(formula), treeValue (LogicalAxiomEncode.encode certificate)][i])
+      (all_bound logicalShape (by decide) _)
+      (List.forall_mem_singleton.mpr (ObjectLogicalAxiom.checked_encode certificate))
     simpa [logicalShape, ProofTreeCode.encode] using h
   | theory_axiom certificate =>
     have h := accept axiomChecked theoryShape (by table_mem)
-      (fun i : Fin 3 => [free.length, treeValue (SyntaxEncode.formula (axioms.sentence certificate)), NatPacket.encode (codec.encode certificate)][i])
+      (fun i : Fin 3 => [free.length, fcode(axioms.sentence certificate), NatPacket.encode (codec.encode certificate)][i])
       (all_bound theoryShape (by decide) _) (by
-        intro query hQuery
-        dsimp only [theoryShape] at query hQuery ⊢
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hQuery
-        rcases hQuery with rfl | rfl
-        · simpa [SyntaxCodeRenaming.fromSentence] using formula_accept (Formula.fromSentence (free := free) (axioms.sentence certificate))
-        · balance [hAxiom])
+        simp [theoryShape, hAxiom]
+        simpa [SyntaxCodeRenaming.fromSentence] using
+          formula_accept (Formula.fromSentence (free := free) (axioms.sentence certificate)))
     simpa [theoryShape, ProofTreeCode.encode] using h
   | @modus_ponens _ premiseFormula _ premise implication =>
     have h := accept axiomChecked mpShape (by table_mem)
-      (fun i : Fin 5 => [free.length, treeValue (SyntaxEncode.formula formula), ProofTreeCode.encode codec premise,
-        ProofTreeCode.encode codec implication, treeValue (SyntaxEncode.formula premiseFormula)][i])
-      (header_bound mpShape 4 2 (by decide) (by decide) _ (by exact (ProofTreeCode.encode_formula codec premise).symm)) (by
-        intro query hQuery
-        dsimp only [mpShape] at query hQuery ⊢
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hQuery
-        rcases hQuery with rfl | rfl | rfl | rfl | rfl | rfl
-        · balance [formula_accept]
-        · balance [formula_accept]
-        · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 0 free.length).mpr (ProofTreeCode.encode_free codec premise)
-        · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 1 _).mpr (ProofTreeCode.encode_formula codec premise)
-        · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec implication) 0 free.length).mpr (ProofTreeCode.encode_free codec implication)
-        · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec implication) 1 _).mpr (ProofTreeCode.encode_formula codec implication))
+      (fun i : Fin 5 => [free.length, fcode(formula), ProofTreeCode.encode codec premise,
+        ProofTreeCode.encode codec implication, fcode(premiseFormula)][i])
+      (header_bound mpShape 4 2 (by decide) (by decide) _
+        (ProofTreeCode.encode_formula codec premise).symm) (by
+        simp only [mpShape, List.forall_mem_cons, List.not_mem_nil, forall_false, implies_true, and_true,
+          queryChecked, node, ObjectProofNode.formula, projection, Expr.node_eval, Expr.eval,
+          List.map_cons, List.map_nil, ObjectProjection.checked_field_iff]
+        exact ⟨formula_accept formula, formula_accept premiseFormula,
+          ProofTreeCode.encode_free codec premise, ProofTreeCode.encode_formula codec premise,
+          ProofTreeCode.encode_free codec implication, ProofTreeCode.encode_formula codec implication⟩)
     exact h
   | @forall_generalization _ sort premiseFormula premise =>
     cases sort
     have h := accept axiomChecked forallShape (by table_mem)
-      (fun i : Fin 4 => [free.length, treeValue (SyntaxEncode.formula premiseFormula.abstractFreeTop),
-        ProofTreeCode.encode codec premise, treeValue (SyntaxEncode.formula premiseFormula)][i])
-      (header_bound forallShape 3 2 (by decide) (by decide) _ (by exact (ProofTreeCode.encode_formula codec premise).symm)) (by
-        intro query hQuery
-        dsimp only [forallShape] at query hQuery ⊢
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hQuery
-        rcases hQuery with rfl | rfl | rfl | rfl
-        · exact formula_accept premiseFormula
-        · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 0 _).mpr (ProofTreeCode.encode_free codec premise)
-        · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 1 _).mpr (ProofTreeCode.encode_formula codec premise)
-        · exact (ObjectSyntaxTransform.checked_abstractTop premiseFormula _).mpr rfl)
+      (fun i : Fin 4 => [free.length, fcode(premiseFormula.abstractFreeTop),
+        ProofTreeCode.encode codec premise, fcode(premiseFormula)][i])
+      (header_bound forallShape 3 2 (by decide) (by decide) _
+        (ProofTreeCode.encode_formula codec premise).symm) (by
+        simp only [forallShape, List.forall_mem_cons, List.not_mem_nil, forall_false, implies_true, and_true,
+          queryChecked, node, ObjectProofNode.formula, projection, transform, Expr.node_eval, Expr.eval,
+          List.map_cons, List.map_nil, ObjectProjection.checked_field_iff]
+        exact ⟨formula_accept premiseFormula, ProofTreeCode.encode_free codec premise,
+          ProofTreeCode.encode_formula codec premise,
+          (ObjectSyntaxTransform.checked_abstractTop premiseFormula _).mpr rfl⟩)
     exact h
   | @free_strengthening _ sort _ premise =>
     cases sort
     have h := accept axiomChecked strengtheningShape (by table_mem)
-      (fun i : Fin 4 => [free.length, treeValue (SyntaxEncode.formula formula), ProofTreeCode.encode codec premise,
-        treeValue (SyntaxEncode.formula (formula.weakenFree SetSort.set))][i])
-      (header_bound strengtheningShape 3 2 (by decide) (by decide) _ (by exact (ProofTreeCode.encode_formula codec premise).symm)) (by
-        intro query hQuery
-        dsimp only [strengtheningShape] at query hQuery ⊢
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hQuery
-        rcases hQuery with rfl | rfl | rfl | rfl
-        · balance [formula_accept]
-        · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 0 _).mpr (ProofTreeCode.encode_free codec premise)
-        · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 1 _).mpr (ProofTreeCode.encode_formula codec premise)
-        · exact (ObjectSyntaxTransform.checked_weakenFree formula _).mpr rfl)
+      (fun i : Fin 4 => [free.length, fcode(formula), ProofTreeCode.encode codec premise,
+        fcode(formula.weakenFree SetSort.set)][i])
+      (header_bound strengtheningShape 3 2 (by decide) (by decide) _
+        (ProofTreeCode.encode_formula codec premise).symm) (by
+        simp only [strengtheningShape, List.forall_mem_cons, List.not_mem_nil, forall_false, implies_true, and_true,
+          queryChecked, node, ObjectProofNode.formula, projection, transform, Expr.node_eval, Expr.eval,
+          List.map_cons, List.map_nil, ObjectProjection.checked_field_iff]
+        exact ⟨formula_accept formula, ProofTreeCode.encode_free codec premise,
+          ProofTreeCode.encode_formula codec premise,
+          (ObjectSyntaxTransform.checked_weakenFree formula _).mpr rfl⟩)
     exact h
   | @free_substitution source _ subst premiseFormula premise =>
     have h := accept axiomChecked substitutionShape (by table_mem)
-      (fun i : Fin 6 => [free.length, treeValue (SyntaxEncode.formula (premiseFormula.substituteFree subst)), source.length,
+      (fun i : Fin 6 => [free.length, fcode(premiseFormula.substituteFree subst), source.length,
         listValue ((SyntaxEncode.argumentsList (SyntaxEncode.substitutionArguments source subst)).map treeValue),
-        ProofTreeCode.encode codec premise, treeValue (SyntaxEncode.formula premiseFormula)][i])
-      (header_bound substitutionShape 5 4 (by decide) (by decide) _ (by exact (ProofTreeCode.encode_formula codec premise).symm)) (by
-        intro query hQuery
-        dsimp only [substitutionShape] at query hQuery ⊢
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hQuery
-        rcases hQuery with rfl | rfl | rfl | rfl | rfl
-        · balance [formula_accept]
-        · exact arguments_accept _
-        · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 0 _).mpr (ProofTreeCode.encode_free codec premise)
-        · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 1 _).mpr (ProofTreeCode.encode_formula codec premise)
-        · exact (ObjectSyntaxTransform.checked_substituteFree premiseFormula subst _).mpr rfl)
+        ProofTreeCode.encode codec premise, fcode(premiseFormula)][i])
+      (header_bound substitutionShape 5 4 (by decide) (by decide) _
+        (ProofTreeCode.encode_formula codec premise).symm) (by
+        simp only [substitutionShape, List.forall_mem_cons, List.not_mem_nil, forall_false, implies_true, and_true,
+          queryChecked, node, ObjectProofNode.formula, projection, transform, Expr.node_eval, Expr.eval,
+          List.map_cons, List.map_nil, ObjectProjection.checked_field_iff]
+        exact ⟨formula_accept premiseFormula, arguments_accept (SyntaxEncode.substitutionArguments source subst),
+          ProofTreeCode.encode_free codec premise, ProofTreeCode.encode_formula codec premise,
+          (ObjectSyntaxTransform.checked_substituteFree premiseFormula subst _).mpr rfl⟩)
     exact h
 
 end YesMetaZFC.Automation.ObjectProofNode
-end _merged_1_ObjectProofNodeAccept

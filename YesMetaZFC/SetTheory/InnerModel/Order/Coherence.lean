@@ -51,8 +51,7 @@ theoremₛ js_state_equation_l (hM) .. (hp) :
 noncomputable def Js_value_d (a U R : M.Domain) : Prop := ∃ p, Js_state_d a p ∧ KPair_d M p U R
 
 theoremₛ js_state_pair_l (hM) .. (hp) : ∃ U R, KPair_d M p U R := by
-  obtain_dep ⟨_, ⟨U, R, _, _, hp⟩, _⟩ := js_state_equation_l hM hp
-  exact ⟨U, R, hp⟩
+  balance via [js_state_equation_l hM hp]
 
 theoremₛ js_value_exists_l (hM a) : ∃ U R, Js_value_d a U R := by
   obtain_dep ⟨p, hp⟩ := js_state_exists_l hM a

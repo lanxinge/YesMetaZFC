@@ -58,8 +58,7 @@ theoremₛ il_anchor_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
       obtain_dep ⟨p,c⟩ := pair i y
       obtain_dep ⟨j,_,pj⟩ := g.2.1 p ((square p).mpr ⟨i,ew i iE,y,dw y yD,c⟩)
       exact ⟨j,by balance [check]⟩
-    · rintro ⟨j,_,ji,jy⟩
-      balance [preserve]
+    · balance [preserve] via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_RelationHistoryAnchorWitness

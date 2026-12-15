@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 相对原始递归计算的有限 oracle 读取
 

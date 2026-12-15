@@ -85,8 +85,7 @@ theoremₛ tn_assign_exists_l (hZF) {n s δ U Z N b e}
   have hf := fn0_function_l (ZF.modelsKP hZF) he
   have total i (hi : M.mem i b) : ∃ x, M.mem x Z ∧ (∃ a, Rd_entry_d i a e ∧ Tn_value_d n s δ a x) := by
     obtain_dep ⟨a, ha, hia⟩ := hf.2.2 i hi
-    obtain_dep ⟨x, hx, value⟩ := tn_value_exists_l (ZF.modelsKP hZF) hs hδ hU ((names a).mp ha)
-    exact ⟨x, hx, ⟨a, hia, value⟩⟩
+    balance via [tn_value_exists_l (ZF.modelsKP hZF) hs hδ hU ((names a).mp ha)]
   have unique i x y (hx : ∃ a, Rd_entry_d i a e ∧ Tn_value_d n s δ a x) (hy : ∃ a, Rd_entry_d i a e ∧ Tn_value_d n s δ a y) : x = y := by
     obtain_dep ⟨a, ha, hx⟩ := hx
     obtain_dep ⟨a', ha', hy⟩ := hy
@@ -97,8 +96,7 @@ theoremₛ tn_assign_exists_l (hZF) {n s δ U Z N b e}
   case bound => exact fun i x hi hx => by obtain_dep ⟨y, hy, hy'⟩ := total i hi; exact unique i x y hx hy' ▸ hy
   refine ⟨r, ⟨hr.1.1, fun i x => (spec i x).trans (
     ⟨And.right, fun hh => ⟨?_, hh⟩⟩)⟩, by balance [fn0_of_function_l]⟩
-  obtain_dep ⟨a, ha, _⟩ := hh
-  exact hf.input_mem_of_pairMember ha
+  balance [hf.input_mem_of_pairMember] via [hh]
 
 end YesMetaZFC.SetTheory.Internal
 

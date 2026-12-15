@@ -54,9 +54,8 @@ theoremₛ rw_lex_eq_l {U R p q a b c x y z} (hp : Rd_triple_d p a b c) (hq : Rd
   · rintro ⟨a', ha, b', hb, c', hc, x', hx, y', hy, z', hz, hp', hq', h⟩
     obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hp' hp
     obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hq' hq
-    exact_pack ⟨ha, hb, hc, hx, hy, hz, h⟩
-  · rintro ⟨ha, hb, hc, hx, hy, hz, h⟩
-    exact_pack ⟨a, ha, b, hb, c, hc, x, hx, y, hy, z, hz, hp, hq, h⟩
+    balance via []
+  · balance via []
 
 theoremₛ rw_lex_irrefl_l (hKP : M.Models KP) {U R p}
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) : ¬ Rw_lex_d U R p p := by

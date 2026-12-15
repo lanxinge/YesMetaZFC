@@ -117,10 +117,7 @@ theoremₛ cr_sharp_tower_l (zE : E.Models ZF) {e : M.Domain → E.Domain} {q j 
   let H' : B.Domain := ⟨H,Hb⟩
   let g' : B.Domain := ⟨g,gb⟩
   have fn (x : B.Domain) (hx : B.mem x r') : Fn0_d (M := B) w' w' x := by
-    let ρ : Env B 3 := ⟨fun i => [w',w',x].get i,fun _ => w'⟩
-    exact (fn0_sat_l zb.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((rt_model_delta_l trb nb (fn0_delta_l (.bound 0 : Term 3) (.bound 1) (.bound 2)) ρ).mpr
-        ((fn0_sat_l NZ.1 _ (.bound 0) (.bound 1) (.bound 2)).mpr (reals x.val hx)))
+    transferₛ from (reals x.val hx) via trb
   have ne' : ∃ x, B.mem x r' := ne.elim fun x hx => ⟨⟨x,trb r rb x hx⟩,hx⟩
   obtain_dep ⟨d',cert,eq⟩ := cr_sharp_reflect_l zb NZ v vi vf (ω := w') (A := r') (δ := δ') (H := H') (g := g')
     (rt_omega_l trb nb NZ.1 w' hw) hw above (rt_ordinal_l trb nb δ' inc.1.1.1) fn ne'

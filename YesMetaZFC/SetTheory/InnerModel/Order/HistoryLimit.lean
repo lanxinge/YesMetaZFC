@@ -164,8 +164,7 @@ theoremₛ js_limit_in_l (hM : M.Models KPi) {C a B R p} (hC : Rd_closed_d C)
     exact ⟨fun ⟨_, b, _, h⟩ => ⟨b, (entry b q).mpr ⟨js_seen_lt_l hM ha.1 level h, h.state_l⟩⟩,
       fun ⟨b, h⟩ => let s := seen b ((entry b q).mp h).1 q ((entry b q).mp h).2; ⟨s.2.2.1, b, s.2.1, s⟩⟩
   have step x (hx : M.mem x X) q (h : Rw_state_d x q) : Si_cert_d B rw_state_s ρ x q := by
-    obtain_dep ⟨_, b, _, hs⟩ := (xm x).mp hx
-    balance [js_seen_step_in_l]
+    balance [js_seen_step_in_l] via [(xm x).mp hx]
   obtain_dep ⟨Y, hYC, hy⟩ := si_bounded_image_l hKP hC hc hBC bt hXC xsub rw_state_s ρ
   have ysub q hq := ((hy q).mp hq).1
   have image q : M.mem q Y ↔ ∃ x, M.mem x X ∧ Rw_state_d x q := by

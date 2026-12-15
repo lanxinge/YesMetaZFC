@@ -102,11 +102,9 @@ theoremₛ Td_seed_section_d.prefix_l
   obtain_dep ⟨_,fib,drop⟩ := (late.members b).mp bs
   refine (sec.members a).mpr ⟨fa,?_,?_⟩
   · intro i il B _ x xY iB ix
-    obtain_dep ⟨bd,ih⟩ := rows i B iB
-    balance [fib, lt, push]
+    balance [fib, lt, push] via [rows i B iB]
   · intro i il j jl ij B _ x xY y yY jB ix jy
-    obtain_dep ⟨bd,jh⟩ := rows j B jB
-    balance [drop, lt, push]
+    balance [drop, lt, push] via [rows j B jB]
 
 /-- 实际整枝逐层落在标记所选的纤维。 -/
 noncomputable def Td_fiber_thread_d (ω L Y G h f : M.Domain) : Prop :=
@@ -124,24 +122,17 @@ theoremₛ Td_fiber_table_d.thread_l {ω o L J Y H γ T F U₀ C G h B}
     (complete : Td_thread_complete_d Z ω o L Y H h F U₀) :
     ∃ f, M.IsSetFunctionFromTo I f ω Y ∧ Td_fiber_thread_d ω L Y G h f := by
   let kp := ZF.modelsKP Z
-  obtainₛ A, fa, read := ⟪n ∈ ω ↦ R ∈ C | Td_fiber_read_d(L, h, G, n, R)⟫ using I
-  case total =>
+  obtainₛ (point) A, fa, read := ⟪n ∈ ω ↦ R ∈ C | Td_fiber_read_d(L, h, G, n, R)⟫ using I
+  case value =>
     intro n nw
     obtain_dep ⟨a,aT,r⟩ := (tree_branch_l I Z hw space fh).mp path n nw
     have fn := r.isSetFunctionFromTo fh (hw.transitive kp n nw)
-    obtain_dep ⟨R,_,ar⟩ := tab.function.2.2 a aT
-    exact ⟨R,⟨a,fn0_of_function_l kp fn,(ds_restrict_iff_l I fn fh.1).mp r,ar⟩⟩
-  case unique =>
-    intro n _ R S r s
-    obtain_dep ⟨a,fa,ah,aR⟩ := r
-    obtain_dep ⟨b,fb,bh,bS⟩ := s
-    have a₀ := (ds_restrict_iff_l I (fn0_function_l kp fa) fh.1).mpr ah
+    obtain_dep ⟨R, hR, ar⟩ := tab.function.2.2 a aT
+    refine ⟨R, hR, ⟨a, fn0_of_function_l kp fn, (ds_restrict_iff_l I fn fh.1).mp r, ar⟩, ?_⟩
+    intro S s
+    obtain_dep ⟨b, fb, bh, bS⟩ := s
     have b₀ := (ds_restrict_iff_l I (fn0_function_l kp fb) fh.1).mpr bh
-    exact tab.function.1.2 a R S aR ((a₀.eq Z.1 b₀).symm ▸ bS)
-  case bound =>
-    intro n R _ hr
-    obtain_dep ⟨a,_,_,ar⟩ := hr
-    exact tab.function.output_mem_of_pairMember ar
+    exact tab.function.1.2 a R S ar ((r.eq Z.1 b₀).symm ▸ bS)
   have large : Td_thread_large_d o L h F U₀ A := by
     intro n R nr
     obtain_dep ⟨s,fs,sh,sr⟩ := ((read n R).mp nr).2

@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Effective.NumericSyntax
 import YesMetaZFC.Logic.Arithmetic.Effective.Proof
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 自由变元与束缚变元的数值变换 -/
 namespace YesMetaZFC.Logic.Arithmetic.Effective

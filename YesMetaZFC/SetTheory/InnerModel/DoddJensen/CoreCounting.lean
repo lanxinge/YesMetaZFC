@@ -55,8 +55,7 @@ theoremₛ dj_count_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
     exact ⟨i, (idx i).mpr ⟨r, rk, v, vd, ri⟩,
       (sat i x).mpr ⟨Y, ⟨r, α, t, A, T, ⟨v, av, ri⟩, cut, tc, lev, bound⟩, xy⟩⟩
   obtain_dep ⟨_, pw⟩ := ZFC.cover_bound_l I C φ η jk sq fibers cover
-  obtain_dep ⟨_, wk⟩ := ZF.infinite_product_l I Z hw ik (self κ) (self κ) sq
-  balance [ZF.exists_compositionInjection Z]
+  balance [ZF.exists_compositionInjection Z] via [ZF.infinite_product_l I Z hw ik (self κ) (self κ) sq]
 
 /-- 计数失败时保留实际的 club 滤子、J[F] 及其测度基数。 -/
 theoremₛ dj_hereditary_alternative_l (hw inf hk smallTC) :

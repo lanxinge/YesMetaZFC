@@ -22,21 +22,15 @@ theoremₛ rs_cons_map_l (z : M.Models ZF) {ω B o n t}
     ∃ f, Rs_cons_map_d (kp_pair_l (ZF.modelsKP z)) ω B o t f := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
-  obtainₛ f, fn, read := ⟪x ∈ B ↦ b ∈ B | ∃ q, Cons_d(o, x, t, q) ∧ Rs_pack_d(ω, q, b)⟫ using I
-  case total =>
+  obtainₛ (point) f, fn, read := ⟪x ∈ B ↦ b ∈ B | ∃ q, Cons_d(o, x, t, q) ∧ Rs_pack_d(ω, q, b)⟫ using I
+  case value =>
     intro x hx
     obtain_dep ⟨k,q,kw,_,fq,cons⟩ := cons_exists_l I z space.1 empty hx nw tail
     obtain_dep ⟨b,_,pack,_⟩ := rs_pack_exists_l z space kw fq
-    exact ⟨b,⟨q,cons,pack⟩⟩
-  case unique =>
-    intro x _ b c hb hc
-    obtain_dep ⟨q,cq,pb⟩ := hb
+    refine ⟨b, (space.2 b).mpr (fn0_function_l kp pack.1.1), ⟨q,cons,pack⟩, ?_⟩
+    intro c hc
     obtain_dep ⟨s,cs,pc⟩ := hc
-    exact rs_pack_unique_l z (cons_unique_l I z.1 cq cs ▸ pb) pc
-  case bound =>
-    intro x b _ hb
-    obtain_dep ⟨_,_,pack⟩ := hb
-    exact (space.2 b).mpr (fn0_function_l kp pack.1.1)
+    exact rs_pack_unique_l z (cons_unique_l I z.1 cons cs ▸ pack) pc
   refine ⟨f,fn,read,?_⟩
   intro x y b c fb fc d dw xy
   obtain_dep ⟨hx,q,cq,pq⟩ := (read x b).mp fb

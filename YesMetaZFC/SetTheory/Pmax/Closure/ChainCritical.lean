@@ -116,7 +116,7 @@ theoremₛ cl_critical_initial_chain_l {α F X κ U}
     exact_pack ⟨θ,p,g,(heights θ).mpr ⟨i,D,iD,ht⟩,cut.mono_l Z (sub jE),C,large jE cE cClub,lt⟩
   obtain_dep ⟨R,G,c,P,C,T,h,b,D,Θ,J,rel,pool,mp,hb,hc,below,sup,oΘ,iso⟩ :=
     cl_critical_initial_l Z cover ultra inSource normal tail oκ kX ⟨z.val,eq ▸ (mem z k).mp zk⟩ each cofinal
-  exact_pack ⟨W,R,G,c,P,C,T,h,b,D,Θ,J,heights,rel,pool,mp,hb,hc,below,sup,oΘ,iso⟩
+  balance via []
 
 /-- 指定一行的正集后直接构造共同正规超滤子，并得到该原商的整个临界初段。 -/
 theoremₛ cl_critical_initial_seed_chain_l {ω α F H X κ p}

@@ -38,8 +38,7 @@ theoremₛ Spred_s1_emb_d.parameter_l {ω X A Y B j p q} (hw : M.IsOmega ω)
     Finite_d I ω p ∧ ∀ i, M.mem i p → M.IsOrdinal i := by
   obtain_dep ⟨_, _, _, _, sx, sy, h⟩ := emb
   obtain_dep ⟨_, _, _, iso, inv⟩ := (h.s0_l I).range_collapse_l Z sx sy
-  obtain ⟨fp, op, _⟩ := iso.ordinal_parameter_l Z hw hx ((inv p q).mpr pq) fin ord
-  exact ⟨fp, op⟩
+  balance via [iso.ordinal_parameter_l Z hw hx ((inv p q).mpr pq) fin ord]
 
 theoremₛ Dj_shift_d.elementary_l {γ a X U b Y V f}
     (x : Dj_stage_d a X U) (y : Dj_stage_d b Y V)

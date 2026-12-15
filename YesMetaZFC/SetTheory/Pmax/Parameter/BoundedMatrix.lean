@@ -103,10 +103,6 @@ theoremₛ co_matrix_image_l {N} (ext) (ext' : Extensional N)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     {J A} {n} (φ v) :
     Co_matrix_truth_d J A φ v ↔ Co_matrix_truth_d (e J) (e A) φ (e ∘ v) := by
-  let ρ : Env M (n+2) := ⟨Fin.cases J (Fin.cases A v),fun _ => A⟩
-  let τ (i : Fin n) : Term (n+2) := .bound i.succ.succ
-  exact (co_matrix_sat_l ext φ ρ (.bound 0) (.bound 1) τ).symm.trans
-    ((delta0_image_l e ei ef (co_matrix_delta_l φ (.bound 0) (.bound 1) τ) ρ).trans
-      (co_matrix_sat_l ext' φ (image_env_l e ρ) (.bound 0) (.bound 1) τ))
+  transferₛ via e using [co_matrix_delta_l] reading co_matrix_sat_l
 
 end YesMetaZFC.SetTheory.Pmax

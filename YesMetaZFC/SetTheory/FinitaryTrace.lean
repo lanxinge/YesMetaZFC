@@ -38,7 +38,7 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
   · intro Y hY hy
     obtain_dep ⟨N, hn, hc⟩ := hull Y hY hy
     obtainₛ Z, hZ := ⟪z ∈ N | z ∈ X⟫
-    have hYZ x (hx : M.mem x Y) : M.mem x Z := (hZ x).mpr ⟨hn.2.1 x hx, hY x hx⟩
+    have hYZ x (hx : M.mem x Y) : M.mem x Z := by balance via [hZ, hn.2.1, hY]
     have hn' : Fc_seed_d I ω H T K A Z N := ⟨hn.1, (fun x hx => ((hZ x).mp hx).1), hn.2.2.1, hn.2.2.2.1,
       fun B hAB hZB hB => hn.2.2.2.2 B hAB (fun x hx => hZB x (hYZ x hx)) hB⟩
     exact ⟨Z, (hC Z).mpr ⟨(e₁ Z).mpr ⟨fun x hx => ((hZ x).mp hx).2,
@@ -47,12 +47,8 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
     have hf₁ := hf.mono_target_l I (fun B hB => ((hC B).mp hB).1)
     have hYC₁ := hC₁.closed f Y hf₁ hm hu
     -- 为每项取唯一最小闭包，得到真实函数图；不使用任意外部见证序列。
-    obtainₛ g, hg, eg := ⟪i ∈ ω ↦ N ∈ C₀ | ∃ B, ⟨i, B⟩[_] ∈ f ∧ Fc_trace_d(ω, H, T, K, A, X, B, N)⟫ using I
-    case total =>
-      intro i hi
-      obtain_dep ⟨B, hBC, hiB⟩ := hf.2.2 i hi
-      obtain_dep ⟨N, hn⟩ := ((hC B).mp hBC).2
-      exact ⟨N, ⟨B, hiB, hn⟩⟩
+    obtainₛ (via [hf.2.2, hC, e₀]) g, hg, eg :=
+      ⟪i ∈ ω ↦ N ∈ C₀ | ∃ B, ⟨i, B⟩[_] ∈ f ∧ Fc_trace_d(ω, H, T, K, A, X, B, N)⟫ using I
     case unique =>
       intro i _ N L hn hl
       obtain_dep ⟨B, hiB, hn⟩ := hn
@@ -60,12 +56,8 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
       have he := hf.1.2 i B E hiB hiE
       subst E
       exact fc_seed_unique_l I hZF.1 hn.1 hl.1
-    case bound =>
-      intro i N _ hn
-      obtain_dep ⟨B, _, hn⟩ := hn
-      exact (e₀ N).mpr ⟨hn.1.2.2.1, hn.2.1⟩
     have state i N (hi : M.PairMember I i N g) : ∃ B, M.PairMember I i B f ∧ Fc_trace_d I ω H T K A X B N :=
-      ((eg i N).mp hi).2
+      by balance via [eg]
     have inc : Cc_increasing_d I g := by
       intro i j N L hij hi hj
       obtain_dep ⟨B, hiB, hn⟩ := state i N hi
@@ -90,7 +82,7 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
       · rintro ⟨hx, hxX⟩
         obtain_dep ⟨i, L, hiL, hxL⟩ := (hn x).mp hx
         obtain_dep ⟨B, hiB, hl⟩ := state i L hiL
-        exact (hu x).mpr ⟨i, B, hiB, (hl.2.2 x).mpr ⟨hxL, hxX⟩⟩
+        balance via [hu, hl.2.2]
     have closed : Fc_closed_d I ω T K N := by
       rintro x ⟨n, s, t, p, hnω, hs, ht, hp, hx⟩
       obtain_dep ⟨i, L, hiL, hsL⟩ := ZF.cc_fseq_bound_l I hZF hω hg inc hn hnω hs

@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Table
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 递归数集与布尔运算
 

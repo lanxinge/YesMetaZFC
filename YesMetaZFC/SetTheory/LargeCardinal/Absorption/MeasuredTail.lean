@@ -37,6 +37,19 @@ noncomputable def Nm_tail_step_d (ω c X d Y π k μ n N n₁ N₁ D₁ f κ U �
       Rd_entry_d k k₁.val i ∧ Rd_entry_d μ u₁.val i ∧ M.mem k k₁.val ∧ Vr_d X₁ k₁.val N₁ ∧ Nm_measure_d k₁ u₁ ∧
     Nm_tail_chart_d Z ω κ ℓ U d Y Y₁ j ∧ Nm_tail_next_d Z ω κ ℓ U d Y a X₁ R₁ b Y₁ π₁ k₁.val u₁.val
 
+private theoremₛ nm_vr_map_l {ω c X R d Y S j k k' N N'}
+    (hw : M.IsOmega ω) (src : Smem_d I c X R) (ts : M.TransitiveSet X)
+    (dst : Smem_d I d Y S) (td : M.TransitiveSet Y) (map : Smap_d I ω c d X Y j)
+    (kk : Rd_entry_d k k' j) (nn : Rd_entry_d N N' j) (rank : Vr_d X k N) :
+    Vr_d Y k' N' := by
+  have r := (rr_rank_mem_l I (ZF.modelsKP Z) src ts
+    (map.1.1.input_mem_of_pairMember kk) (map.1.1.input_mem_of_pairMember nn)).mpr rank
+  have r' := ((rr_rank_truth_l I).mp r).map_l I Z hw src.1 dst.1 map
+    (w := Fin.cases N' (fun _ : Fin 1 => k'))
+    (v_sigma_m_freeClosed (.bound 1 : Term 2) .newest rfl rfl) (Fin.cases nn (fun _ => kk))
+  exact (rr_rank_mem_l I (ZF.modelsKP Z) dst td
+    (map.1.1.output_mem_of_pairMember kk) (map.1.1.output_mem_of_pairMember nn)).mp ((rr_rank_truth_l I).mpr r')
+
 /-- 真目标的全部临界点子集为超幂复制提供良基性。源模型所需的分离、
 收集和相对幂集均沿吸收高层的实际返回图回收。 -/
 theoremₛ nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ} (hw : M.IsOmega ω)
@@ -64,7 +77,7 @@ theoremₛ nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ} (hw : M.I
     nm_copy_step_l hZFC hw wκ regκ.isCardinal.1 xt yt mx my ret kk uu theory collect power subsets measure
   have κY := ret.1.1.output_mem_of_pairMember kk
   have κα := ZF.v_ordinal_height_l Z rankY regκ.isCardinal.1 κY
-  obtainₛ _f, id := ⟪idₛ(κ)⟫ using I
+  letₛ _f := ⟪idₛ(κ)⟫ using I with id
   have functions : M.IsFunctionSpace I H κ Y := fun f => (owned f).trans ⟨
     fun h => fn0_function_l kp h.2,fun ff => ⟨
       (ZF.v_small_function_l Z regY κα ⟨_,id.1⟩ κY rankY ff).choose_spec.2.2,fn0_of_function_l kp ff⟩⟩
@@ -72,10 +85,7 @@ theoremₛ nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ} (hw : M.I
     (ret.1.1.output_mem_of_pairMember uu) functions rp collapse bij hj.1.1 cl cj limit
   have nx := ret.1.1.input_mem_of_pairMember nV
   obtain_dep ⟨N₁,nx₁,nn⟩ := hi.1.1.2.2 N nx
-  have r := (rr_rank_mem_l I kp mx xt (ret.1.1.input_mem_of_pairMember kk) nx).mpr rankN
-  have rn := (rr_rank_mem_l I kp mx₁ xt₁ k₁.property nx₁).mp ((rr_rank_truth_l I).mpr
-    (((rr_rank_truth_l I).mp r).map_l I Z hw mx.1 mx₁.1 hi
-      (w := Fin.cases N₁ (fun _ : Fin 1 => k₁.val)) (by simp -implicitDefEqProofs) (Fin.cases nn (fun _ => ki))))
+  have rn := nm_vr_map_l hZFC hw mx xt mx₁ xt₁ hi ki nn rankN
   have point x (hx : M.mem x N) : Rd_entry_d x x i := by
     obtain_dep ⟨y,_,xy⟩ := ret.1.1.2.2 x (xt N nx x hx)
     exact fixed V rankV x y xy ((ret.member_l I Z hw mx my xy nV).mp hx)
@@ -155,28 +165,22 @@ theoremₛ ab_tail_reals_l {ω C Y F R₁ R₂ d N R J σ A Q G H c₁ N₁ S₁
   let a : L.Domain := ⟨A,lim.inside.2.1⟩
   let q : L.Domain := ⟨Q,lim.inside.2.2.1⟩
   let g : L.Domain := ⟨G,lim.inside.2.2.2⟩
-  obtainₛ B, range := ⟪ranₛ(a)⟫ via lim.alphabet.function, lim.alphabet.domain
+  letₛ B := ⟪ranₛ(a)⟫ via lim.alphabet.function, lim.alphabet.domain with range
   have fa : L.IsSetFunctionFromTo K a w B := ⟨lim.alphabet.function,lim.alphabet.domain,fun j hj =>
     ((lim.alphabet.domain j).mp hj).imp fun x jx => ⟨(range x).mpr ⟨j,jx⟩,jx⟩⟩
   obtain_dep ⟨s,name⟩ := rp_name_exists_l native lim.clock fa lim.product
   obtain_dep ⟨B,_,all⟩ := ZF.finite_params_l K native lim.clock (fun i : Fin 3 => [w,q,s].get i)
   obtain_dep ⟨δ,U,rank,bu⟩ := ZF.v_cover_l K native B
   have inside x (hx : x ∈ [w,q,s]) : L.mem x U := by
-    apply v_transitive_l K rank B bu x
-    apply (all x).mpr
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl | rfl | rfl
-    · exact ⟨0,rfl⟩
-    · exact ⟨1,rfl⟩
-    · exact ⟨2,rfl⟩
-  have raw := (rr_rank_native_l I lim.model.1.2.1 (ZF.modelsKP native) δ U).mpr rank
-  have oldRank := (rr_rank_mem_l I kp lim.model lim.transitive δ.property U.property).mp raw
+    exact v_transitive_l K rank B bu x ((all x).mpr (by
+      rcases hx with rfl | rfl | rfl <;> first | exact ⟨0,rfl⟩ | exact ⟨1,rfl⟩ | exact ⟨2,rfl⟩))
+  have oldRank := (rr_rank_mem_l I kp lim.model lim.transitive δ.property U.property).mp
+    ((rr_rank_native_l I lim.model.1.2.1 (ZF.modelsKP native) δ U).mpr rank)
   have ff := fixed δ.val δ.property
   have fu := fixed U.val U.property
   have u₁ := map.1.1.output_mem_of_pairMember fu
-  have newRank := (rr_rank_mem_l I kp target trans (map.1.1.output_mem_of_pairMember ff) u₁).mp
-    ((rr_rank_truth_l I).mpr (((rr_rank_truth_l I).mp raw).map_l I Z lim.omega lim.model.1 target.1 map
-      (w := Fin.cases U.val (fun _ : Fin 1 => δ.val)) (by simp -implicitDefEqProofs) (Fin.cases fu (fun _ => ff))))
+  have newRank := nm_vr_map_l hZFC lim.omega lim.model lim.transitive target trans map ff fu oldRank
   have tc := lim.theory.map_l Z lim.omega target.1 map
   let h₁ := ZFC.models_zf_l (tc.native_l I Z lim.omega)
   obtain_dep ⟨e,_,values,_,prod,names,_,gen,reals⟩ := map.old_product_l Z lim.omega lim.model lim.transitive

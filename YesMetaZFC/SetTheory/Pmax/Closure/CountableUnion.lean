@@ -43,12 +43,8 @@ theoremₛ cl_countable_family_surjection_l (K : M.Models KP)
     (pack : M.IsSetInjectionFromTo (kp_pair_l K) J P κ) (bθ : M.mem b θ) :
     ∃ p, Fn0_d κ θ p ∧ M.IsSetSurjectiveOnto (kp_pair_l K) p κ θ := by
   classical
-  obtainₛ D, hD := ⟪∀ i ∈ X, ∃ f ∈ D, cl_row_count_sat_l(U, F, ω, i, f)⟫
-  case total =>
-    intro i hi
-    obtain_dep ⟨A,aU,iA⟩ := fn.2.1 i hi
-    obtain_dep ⟨f,hf⟩ := count i A iA
-    exact ⟨f,⟨A,aU,iA,(co_inj0_iff_l K).mpr hf⟩⟩
+  obtainₛ (via [fn.2.1, count, co_inj0_iff_l K]) D, hD :=
+    ⟪∀ i ∈ X, ∃ f ∈ D, cl_row_count_sat_l(U, F, ω, i, f)⟫
   obtain_dep ⟨ν,d,oν,enum⟩ := choice D
   let ψ : Delta0BinarySchema 5 := {
     code := closedₛ cl_count_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest

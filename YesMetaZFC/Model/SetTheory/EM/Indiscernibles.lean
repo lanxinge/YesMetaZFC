@@ -97,6 +97,6 @@ theoremₛ mc_measurable_indiscernibles_l {𝒞 : OrderedPairConvention} (J : �
   obtain_dep ⟨U, hU, nonprincipal, complete, normal⟩ := measurable_normal_l J hM hm
   obtain_dep ⟨H, hH, indiscernible⟩ := mc_indiscernibles_l (ZFDC.models_zf_l hM) hω hm.1.1
     hU normal complete hμκ hμ c X B u bound
-  exact_pack ⟨U, H, hU, nonprincipal, complete, normal, hH, indiscernible⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

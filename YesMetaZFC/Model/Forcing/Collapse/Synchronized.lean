@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Boolean.DenseGround
 import YesMetaZFC.Model.SetTheory.Internal.ClosureLetters
 import YesMetaZFC.SetTheory.Card.InfiniteBound
 import YesMetaZFC.SetTheory.Card.CantorBernstein
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 两次有限序列坍缩的同长稠密图 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -38,27 +39,21 @@ theoremₛ fseq_sync_dense_l {ω X Y A B P Q R S C U L f}
     obtain_dep ⟨t,q,r,pt,tq,tr,vr⟩ := hv
     have ft := pt.function_l I Z bij.1.1 fp
     exact_pack ⟨t,q,r,n,hn,ft,tq.function_l I Z fd ft,tr.function_l I Z fe ft,pt,tq,tr,vr⟩
-  obtainₛ F, fn, edge := ⟪p ∈ B ↦ v ∈ C | Fs_sync_d(f, d, e, p, v)⟫ using I
-  case total =>
+  letₛ (point) F := ⟪p ∈ B ↦ v ∈ C | Fs_sync_d(f, d, e, p, v)⟫ using I with fn, edge
+  case value =>
     intro p hp
     obtain_dep ⟨n,_,fp⟩ := (bs p).mp hp
     obtain_dep ⟨t,ft,pt⟩ := ZF.fseq_compose_l I Z bij.1.1 fp
     obtain_dep ⟨q,_,tq⟩ := ZF.fseq_compose_l I Z fd ft
     obtain_dep ⟨r,_,tr⟩ := ZF.fseq_compose_l I Z fe ft
-    obtain_dep ⟨v,hv⟩ := (I).total q r
-    exact ⟨v,⟨t,q,r,pt,tq,tr,hv⟩⟩
-  case unique =>
-    intro p _ v w hv hw₀
-    obtain_dep ⟨t,q,r,pt,tq,tr,vr⟩ := hv
-    obtain_dep ⟨t',q',r',pt',tq',tr',wr⟩ := hw₀
-    obtain rfl := pt.unique_l I Z.1 pt'
-    obtain rfl := tq.unique_l I Z.1 tq'
-    obtain rfl := tr.unique_l I Z.1 tr'
-    exact (I).unique vr wr
-  case bound =>
-    intro p v hp hv
-    obtain_dep ⟨_,q,r,n,hn,_,fq,fr,_,_,_,vr⟩ := unwrap hp hv
-    exact (prod.pair v).mpr ⟨q,(ps q).mpr ⟨n,hn,fq⟩,r,(qs r).mpr ⟨n,hn,fr⟩,vr⟩
+    obtain_dep ⟨v,hv⟩ := I.total q r
+    refine ⟨v, ?_, ⟨t,q,r,pt,tq,tr,hv⟩, ?_⟩
+    · obtain_dep ⟨_,q,r,n,hn,_,fq,fr,_,_,_,vr⟩ := unwrap hp ⟨t,q,r,pt,tq,tr,hv⟩
+      exact (prod.pair v).mpr ⟨q,(ps q).mpr ⟨n,hn,fq⟩,r,(qs r).mpr ⟨n,hn,fr⟩,vr⟩
+    · intro w hw₀
+      obtain_dep ⟨t',q',r',pt',tq',tr',wr⟩ := hw₀
+      cases pt.unique_l I Z.1 pt'; cases tq.unique_l I Z.1 tq'; cases tr.unique_l I Z.1 tr'
+      exact I.unique hv wr
   have reflects {n t t' q q' r r'} (ft : M.IsSetFunctionFromTo I t n L)
       (tq : Fseq_recode_d I d t q) (tr : Fseq_recode_d I e t r)
       (tq' : Fseq_recode_d I d t' q') (tr' : Fseq_recode_d I e t' r')
@@ -74,20 +69,16 @@ theoremₛ fseq_sync_dense_l {ω X Y A B P Q R S C U L f}
       exact (c'.2 i b).mp ⟨w,iw,h w hw⟩
     obtain_dep ⟨a',ia',ax'⟩ := transport tq tq' l ax₀.1
     obtain_dep ⟨a'',ia'',ay''⟩ := transport tr tr' s ax₀.2
-    have e₀ := ft'.2 i a' a'' ia' ia''
-    subst a''
+    cases ft'.2 i a' a'' ia' ia''
     obtain_dep ⟨u,_,v,_,pair'⟩ := (pair a').mp (fd.input_mem_of_pairMember ax')
     have h := read a' u v (fd.input_mem_of_pairMember ax') pair'
-    have ex := fd.1.2 a' u x h.1 ax'
-    have ey := fe.1.2 a' v y h.2 ay''
-    subst u v
-    obtain rfl := (I).unique ax pair'
+    cases fd.1.2 a' u x h.1 ax'; cases fe.1.2 a' v y h.2 ay''; cases I.unique ax pair'
     obtain_dep ⟨z',iz',hz'⟩ := ia'
-    exact ((I).unique ia iz').symm ▸ hz'
+    exact (I.unique ia iz').symm ▸ hz'
+  have ne {D p} (hp : M.mem p D) : p ≠ D := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) D (eq ▸ hp)
   refine ⟨F,dmap_of_order_l O (fun p hp _ => (fn.2.2 p hp).imp fun _ h => h.2)
-    (fun p v pv => ⟨⟨fn.input_mem_of_pairMember pv,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) B
-      (eq ▸ fn.input_mem_of_pairMember pv)⟩,fn.output_mem_of_pairMember pv,fun eq =>
-        KP.mem_irrefl_d (ZF.modelsKP Z) C (eq ▸ fn.output_mem_of_pairMember pv)⟩)
+    (fun p v pv => ⟨⟨fn.input_mem_of_pairMember pv, ne (fn.input_mem_of_pairMember pv)⟩,
+      fn.output_mem_of_pairMember pv, ne (fn.output_mem_of_pairMember pv)⟩)
     fn.1.2 ?_ ?_⟩
   · intro p p' v v' pv pv'
     obtain_dep ⟨hp,h⟩ := (edge p v).mp pv
@@ -124,8 +115,8 @@ theoremₛ fseq_sync_dense_l {ω X Y A B P Q R S C U L f}
         M.IsSetFunctionFromTo I r' k Y ∧ M.MemberSubset q q' ∧ M.MemberSubset r r' := by
       let ord := hw.isOrdinal (ZF.modelsKP Z)
       rcases ord.wellOrder.linear.compare n hn m hm with eq | lt | gt
-      · have same := Z.1.eq_of_same_members n m eq
-        exact_pack ⟨m,q,r,hm,same ▸ fq,fr,fun _ h => h,fun _ h => h⟩
+      · cases Z.1.eq_of_same_members n m eq
+        exact_pack ⟨n,q,r,hn,fq,fr,fun _ h => h,fun _ h => h⟩
       · obtain_dep ⟨q',fq',sub⟩ := pad ix hn hm fq ((ord.mem hm).transitive.memberSubset lt)
         exact_pack ⟨m,q',r,hm,fq',fr,sub,fun _ h => h⟩
       · obtain_dep ⟨r',fr',sub⟩ := pad iy hm hn fr ((ord.mem hn).transitive.memberSubset gt)
@@ -134,7 +125,7 @@ theoremₛ fseq_sync_dense_l {ω X Y A B P Q R S C U L f}
     obtain_dep ⟨t,ft,tq,tr⟩ := cl_pair_word_l Z pair fd fe read
       (fn0_of_function_l (ZF.modelsKP Z) fq') (fn0_of_function_l (ZF.modelsKP Z) fr')
     obtain_dep ⟨p,hp,pt⟩ := zip.2 t ((ks t).mpr ⟨k,hk,ft⟩)
-    obtain_dep ⟨w,wr⟩ := (I).total q' r'
+    obtain_dep ⟨w,wr⟩ := I.total q' r'
     have hq' := (ps q').mpr ⟨k,hk,fq'⟩
     have hr' := (qs r').mpr ⟨k,hk,fr'⟩
     have hw' := (prod.pair w).mpr ⟨q',hq',r',hr',wr⟩
@@ -149,17 +140,15 @@ theoremₛ fseq_product_extension_l {ω X Y P Q R S C T}
     ∃ F, Dmap_d Q S Q C T C F ∧ Generic_d M Q S Q (Pull_generic_d M F G) ∧
       Miso_over_d (extension_l M Z Q S Q (Pull_generic_d M F G)) (extension_l M Z C T C G)
         (Gval_d M Q S Q (Pull_generic_d M F G)) (Gval_d M C T C G) := by
-  obtainₛ A, pair := ⟪X × Y⟫ using I
+  letₛ A := ⟪X × Y⟫ using I with pair
   obtain_dep ⟨x,hx⟩ := ix
   have ident := ZF.exists_inclusionInjection Z I (show M.MemberSubset Y Y from fun _ h => h)
   have small := ZF.infinite_product_l I Z hw inf size ident pair
   -- 固定一个小字母，给大字母表到积字母表的反向单射。
-  obtainₛ J, fn, edge := ⟪a ∈ Y ↦ b ∈ A | KPair_d(b, x, a)⟫ using I
-  case total => exact fun a _ => (I).total x a
-  case unique => exact fun _ _ _ _ p q => (I).unique p q
+  letₛ (via [I.total x, I.unique]) J := ⟪a ∈ Y ↦ b ∈ A | KPair_d(b, x, a)⟫ using I with fn, edge
   case bound => exact fun a b ha hb => (pair b).mpr ⟨x, hx, a, ha, hb⟩
   have into : M.CardinalLessOrEqual I Y A := ⟨J, fn, fun a b v h k =>
-    ((I).injective ((edge a v).mp h).2 ((edge b v).mp k).2).2⟩
+    (I.injective ((edge a v).mp h).2 ((edge b v).mp k).2).2⟩
   obtain_dep ⟨f,bijection⟩ := ZF.equinumerous_of_cardinalLessOrEqual Z I into small
   obtain_dep ⟨o,_,ho⟩ := hw.1.1
   obtain_dep ⟨i,is⟩ := inf.2
@@ -168,6 +157,6 @@ theoremₛ fseq_product_extension_l {ω X Y P Q R S C T}
   obtain_dep ⟨b,hb⟩ := g.inhabited
   have reg := map.regular_l O
   have hit := reg.dense_hit_l Z O g hb (fun q hq => map.dense q hq.1 hq.2.1)
-  exact ⟨F,map,by balance [reg_generic_l] ,map.ground_l Z L O g⟩
+  exact ⟨F,map,by balance [reg_generic_l],map.ground_l Z L O g⟩
 
 end YesMetaZFC.Model.Forcing.Internal

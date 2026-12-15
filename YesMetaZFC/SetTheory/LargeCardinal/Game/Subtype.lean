@@ -129,8 +129,7 @@ theoremₛ tg_successor_omega_l (ρ : Env M 38) (valid : Formula.satisfies ρ tg
   simp only [tg_successor0_m, tg_successor_m, Formula.satisfies_exists_iff] at valid
   obtain_dep ⟨τ, C, V, Q, w, η, Z, a, H, f₀, f₁, f₂, f₃, q₀, q₁, q₂, valid⟩ := valid
   simp only [tg_round_m, Formula.satisfies_conj_iff] at valid
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := valid
-  balance [tg_image_omega_l]
+  balance [tg_image_omega_l] via [valid]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -635,10 +634,7 @@ theoremₛ Ic_common_d.language_native_l
   simp only [ee_language0_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at parts
   obtain_dep ⟨_,_,_,constants,_,_,_,he,_,_,numeric⟩ := parts
   have constants' : Formula.satisfies θ (tt_constants0_m (.bound 1) (.bound 3) (.bound 4)) :=
-    (rt_model_delta_l ft.transitive nd (tt_constants0_delta_l ..) θ).mpr
-      ((move (tt_constants0_m (.bound 1) (.bound 3) (.bound 4)) (by simp -implicitDefEqProofs)
-        (tt_constants0_delta_l ..) a b low points).mp
-          ((rt_model_delta_l fs.transitive nc (tt_constants0_delta_l ..) ρ).mp constants))
+    by transferₛ from constants via [fs.transitive, move, ft.transitive] using [low, points]
   let pick : Fin 8 → Term 10 := Fin.cases (.bound 0) (Fin.cases (.bound 1) (Fin.cases (.bound 2) (Fin.cases (.bound 4)
     (Fin.cases (.bound 6) (Fin.cases (.bound 7) (Fin.cases (.bound 8) (fun _ => .bound 9)))))))
   let ρ₀ := Definitional.Env.substitute ρ pick
@@ -764,8 +760,7 @@ theoremₛ Tg_context_d.language_peer_l {r B R w z x S y T π σ C₀ κ K κ' K
     by balance [Iff.mpr, Formula.satisfies_isLimitOrdinal_iff, rt_limit_l, ft.transitive, ZF.modelsKP] ,
     (vr_sat_l (ZF.modelsKP hZF) ft.transitive nd θ (.bound 1) (.bound 3)).mpr vrD, ?_, ?_, he,
     (Formula.satisfies_bind θ pick ee_numeric0_m).mpr moved⟩
-  · apply (rt_model_delta_l ft.transitive nd (tt_constants0_delta_l ..) θ).mpr
-    exact (tt_constants0_sat_l hZF.1 ..).mpr cons
+  · transferₛ from cons via ft.transitive
   · exact (ft.pool_sat_l (ZF.modelsKP hZF) nd θ (.bound 0) (.bound 2) (.bound 4) (.bound 5) hw).mpr
       ⟨N, F, inside _ hNW, inside _ hFW, names', seq', product'⟩
 

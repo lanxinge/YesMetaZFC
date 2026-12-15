@@ -126,7 +126,7 @@ theoremₛ rw_add_exists_l (hKP : M.Models KP) (k : Rd_sym) {U R P V S : M.Domai
   obtain_dep ⟨Y, hy⟩ := rw_image_exists_l hKP k hp
   obtain_dep ⟨Q, hq⟩ := rw_image_rel_exists_l hKP k U R P Y
   obtain_dep ⟨W, T, hw, ht⟩ := rw_append_exists_l hKP V S Y Q
-  exact_pack ⟨W, T, Y, Q, hy, hq, hw, ht⟩
+  balance via []
 
 theoremₛ rw_add_unique_l (hE : Extensional M) {k U R P V S W T W' T'}
     (h : Rw_add_d (M := M) k U R P V S W T) (g : Rw_add_d k U R P V S W' T') : W = W' ∧ T = T' := by
@@ -233,8 +233,7 @@ theoremₛ rw_step_carrier_l (hKP) {U R V S} (h) : Rd_step_d U V := by
   rw [rw_fold_mem_l h x]
   apply or_congr Iff.rfl
   constructor
-  · rintro ⟨k, _, p, _, a, ha, b, hb, c, hc, _, hx⟩
-    exact_pack ⟨k, a, b, c, ha, hb, hc, hx⟩
+  · balance via []
   · rintro ⟨k, a, b, c, ha, hb, hc, hx⟩
     obtain_dep ⟨q, hq⟩ := (kp_pair_l hKP).total b c
     obtain_dep ⟨p, hp'⟩ := (kp_pair_l hKP).total a q

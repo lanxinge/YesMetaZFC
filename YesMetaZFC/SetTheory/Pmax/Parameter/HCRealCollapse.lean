@@ -119,7 +119,7 @@ private theoremₛ kc_check_model_l {X a R} (src : Smem_d I a X R) (tr : M.Trans
       (kc_iso_m (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) ↔
       Kc_iso_d ω z f g b.val D.val Y.val F.val x.val := by
     let η := (((((ρ.push b).push D).push Y).push F).push x)
-    exact (smem_delta_image_l I src tr (kc_iso_delta_l ..) η).trans (kc_iso_sat_l Z.1 ..)
+    transferₛ via src
   simp only [kc_check_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_disj_iff,
     Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,real,shape,desc,iso,Kc_check_d]
   constructor

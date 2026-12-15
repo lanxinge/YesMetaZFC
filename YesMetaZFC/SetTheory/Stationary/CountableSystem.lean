@@ -79,8 +79,7 @@ theoremₛ fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
   refine_pack ⟨A',q',L',⟨reps,fn,image,?_,?_,?_⟩,rel.2,lr⟩
   · intro p hp
     obtain_dep ⟨x,y,code⟩ := relation.1 p hp
-    obtain_dep ⟨hx,hy,_⟩ := (lr x y).mp ⟨p,code,hp⟩
-    exact ⟨x,y,code,hx,hy⟩
+    balance via [(lr x y).mp ⟨p,code,hp⟩]
   · intro r s x y hr hs rx sy
     let rt := ct_factor_rep_l hZF r
     let st := ct_factor_rep_l hZF s

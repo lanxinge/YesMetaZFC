@@ -146,8 +146,7 @@ theoremₛ enumerated_model_m {T} (hT : Derives.Consistent T (free := []) []) :
 include C in
 theoremₛ model_m .. (hT) :
     ∃ M : Structure.{0,0,0,0} σ, Theory.Models M T := by
-  obtain_dep ⟨M, hm, _⟩ := enumerated_model_m C hT
-  exact ⟨M, hm⟩
+  balance via [enumerated_model_m C hT]
 
 /-- 一致性保证二叉树的每一层有节点。只在这个存在性证明中选取模型。 -/
 theoremₛ tree_infinite_m (f) (hT : Derives.Consistent (stream_d f) (free := []) []) :

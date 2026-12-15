@@ -43,8 +43,7 @@ theoremₛ Ra_first_gap_d.number_l (hw : M.IsOmega ω) (ie) (rel : M.IsSetRelati
   obtain_dep ⟨v,ve,x,xy,low,new⟩ := gap.new
   have both : ∃ u, M.mem u η ∧ M.IsLimitOrdinal u ∧ M.mem i u ∧ M.mem v u := by
     rcases KP.ordinal_trichotomy_l k (lim.1.mem ie) (lim.1.mem ve) with rfl | lt | gt
-    · obtain_dep ⟨u,ue,h,iu⟩ := ja_inner_limit_l Z lim lev ht ve
-      exact ⟨u,ue,h,iu,iu⟩
+    · balance via [ja_inner_limit_l Z lim lev ht ve]
     · obtain_dep ⟨u,ue,h,vu⟩ := ja_inner_limit_l Z lim lev ht ve
       exact ⟨u,ue,h,h.1.transitive v vu i lt,vu⟩
     · obtain_dep ⟨u,ue,h,iu⟩ := ja_inner_limit_l Z lim lev ht ie

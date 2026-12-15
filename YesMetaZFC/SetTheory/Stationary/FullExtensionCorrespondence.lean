@@ -92,7 +92,7 @@ theoremₛ fe_corresponds_forward_l {jV p} (image : Ft_image_d Z order generic V
   obtain_dep ⟨r,eq,_,hr,fn⟩ := ft_rank_representative_l hZFC hω above regular strong rank carrier order generic image hp
   have bounded : Fe_bounded_d Z V r := ⟨hr,by balance [fn0_of_function_l]⟩
   obtain_dep ⟨B,hB,rB⟩ := quot.function.2.1 (e r.graph) ((quot.representatives _).mpr ⟨r,bounded,rfl⟩)
-  exact_pack ⟨B,hB,r,bounded,eq,rB⟩
+  balance via []
 
 /-- 外延性的关键是全体前驱仍在目标秩片段内，而非只检查某组选定代表。 -/
 theoremₛ fe_quotient_extensional_l .. (image)

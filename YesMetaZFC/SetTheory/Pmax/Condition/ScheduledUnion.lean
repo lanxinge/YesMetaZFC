@@ -55,8 +55,7 @@ theoremₛ co_sequence_union_l ..
   have collect (a : Fin 4) : ∃ U, ∀ x, M.mem x U ↔ Co_column_d a C x := by
     obtainₛ U, us := ⟪x ∈ B | Co_column_d[a] (C, x)⟫
     refine ⟨U,fun x => (us x).trans (⟨And.right,fun q => ⟨?_,q⟩⟩)⟩
-    obtain_dep ⟨v,r,hr,code,hx⟩ := q
-    balance [bt, Rt_tuple_d.members_l]
+    balance [bt, Rt_tuple_d.members_l] via [q]
   obtain_dep ⟨U,us⟩ := Classical.axiomOfChoice collect
   have inside {i r} {v : Fin 6 → M.Domain} (ir : Rd_entry_d i r F) (code : Rt_tuple_d v r) : M.MemberSubset (v 0) δ :=
     co_successor_prefix_l Z.1 lim.1 ((seq.indexed.2.2 i).mpr ⟨r,ir⟩) (seq.read_l Z ir code).1
@@ -65,14 +64,12 @@ theoremₛ co_sequence_union_l ..
     refine ⟨fun ⟨p,pair,hp⟩ => ?_,fun ⟨j,r,v,jr,cv,p,pair,hp⟩ =>
       ⟨p,pair,(us a p).mpr ⟨v,r,(range r).mpr ⟨j,jr⟩,cv,hp⟩⟩⟩
     obtain_dep ⟨v,r,hr,cv,pv⟩ := (us a p).mp hp
-    obtain_dep ⟨j,jr⟩ := (range r).mp hr
-    exact_pack ⟨j,r,v,jr,cv,p,pair,pv⟩
+    balance via [(range r).mp hr]
   have map i j f : It_map_d (U 1) i j f ↔ ∃ l r, ∃ v : Fin 6 → M.Domain,
       Rd_entry_d l r F ∧ Rt_tuple_d v r ∧ It_map_d (v 3) i j f := by
     refine ⟨fun ⟨p,pair,pf⟩ => ?_,fun ⟨l,r,v,lr,cv,p,pair,pf⟩ =>
       ⟨p,pair,(entry 1 p f).mpr ⟨l,r,v,lr,cv,pf⟩⟩⟩
-    obtain_dep ⟨l,r,v,lr,cv,pf⟩ := (entry 1 p f).mp pf
-    exact_pack ⟨l,r,v,lr,cv,p,pair,pf⟩
+    balance via [(entry 1 p f).mp pf]
   have cover i (iδ : M.mem i δ) : ∃ r, ∃ v : Fin 6 → M.Domain, Rd_entry_d i r F ∧ Rt_tuple_d v r ∧ M.mem i (v 0) := by
     obtain_dep ⟨r,ir⟩ := (seq.indexed.2.2 i).mp iδ
     obtain_dep ⟨v,cv,len,_⟩ := seq.row i r ir
@@ -90,7 +87,7 @@ theoremₛ co_sequence_union_l ..
       subst s
       have eq := rt_tuple_inj_l cv cw
       subst w
-      exact_pack ⟨i,r,v,ir,cv,co_keeps_refl_l,co_keeps_refl_l⟩
+      balance via []
     · exact_pack ⟨j,s,w,js,cw,by balance [seq.keep] ,co_keeps_refl_l⟩
     · exact_pack ⟨i,r,v,ir,cv,co_keeps_refl_l,by balance [seq.keep]⟩
   have table {i r} {v : Fin 6 → M.Domain} (ir : Rd_entry_d i r F) (cv : Rt_tuple_d v r) :

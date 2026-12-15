@@ -160,9 +160,7 @@ theoremₛ ea_atoms_relative_l .. (source hκ hL hF) (atoms : Formula.satisfies
   let β' : N.Domain := ⟨β, rb.2⟩
   let κ' : N.Domain := ⟨κ, hκ⟩
   have test (s : N.Domain) : Ea_test_d p κ' i' r' s ↔ Ea_test_d p κ i r s.val := by
-    let ρ : Env N 4 := ⟨Fin.cases s (Fin.cases r' (Fin.cases i' (fun _ => κ'))), fun _ => s⟩
-    exact (ea_test_sat_l he ρ p (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
-      ((rt_model_delta_l source.transitive ne (ea_test_delta_l ..) ρ).trans (ea_test_sat_l hZF.1 ..))
+    transferₛ via source.transitive
   obtain_dep ⟨T, ts, tu⟩ := atoms p n' a' U' i' r' α' β' hn
     ((rt_fn_l source.transitive ne hZF.1 ..).mpr ha) ((rt_entry_l source.transitive ne hZF.1 ..).mpr haU)
     ((rt_entry_l source.transitive ne hZF.1 ..).mpr hi) ((rt_entry_l source.transitive ne hZF.1 ..).mpr hr)
@@ -181,8 +179,7 @@ theoremₛ It_local_d.atoms_l {ω κ X R L F} (source code loc) : Ea_atoms_d ω 
   obtain_dep ⟨_, hκ, hL, hF, loc⟩ := (it_local_mem_l I code).mp loc
   have pre := ((Formula.satisfies_conj_iff _ _ _).mp loc).1
   simp only [ex_pre_m, Formula.satisfies_conj_iff] at pre
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, atoms, _, _, _⟩ := pre
-  balance [ea_atoms_relative_l]
+  balance [ea_atoms_relative_l] via [pre]
 
 /-- 正规性只读取源内代表；测度及其成员均由原源内扩展器图提供。 -/
 theoremₛ en_normal_relative_l .. (source hκ hL hF) (normal : Formula.satisfies
@@ -215,22 +212,18 @@ theoremₛ en_normal_relative_l .. (source hκ hL hF) (normal : Formula.satisfie
       ((rt_entry_l source.transitive ne hZF.1 ..).mp hfx) ((rt_entry_l source.transitive ne hZF.1 ..).mp hiy))
   have successor : M.SuccessorOf m.val n := by
     let ρ : Env N 2 := ⟨Fin.cases m (fun _ => n'), fun _ => m⟩
-    exact (KP.succ0_sat_l hZF.1 _ _ _).mp ((rt_model_delta_l source.transitive ne
-      (KP.succ0_delta_l .newest (.bound 1)) ρ).mp ((KP.succ0_sat_l he ρ .newest (.bound 1)).mpr succ))
+    transferₛ from succ via source.transitive
   refine_pack ⟨m.val, b.val, V.val, β.val, B.val, hm, successor, (rt_fn_l source.transitive ne hZF.1 ..).mp fb,
     fun x hx => sub ⟨x, source.transitive a au.1 x hx⟩ hx, (rt_entry_l source.transitive ne hZF.1 ..).mp last,
     lt, (rt_entry_l source.transitive ne hZF.1 ..).mp hbV, hBV, fun s hs => ?_⟩
   let s' : N.Domain := ⟨s, source.transitive B.val B.property s hs⟩
-  let ρ : Env N 5 := ⟨Fin.cases s' (Fin.cases f' (Fin.cases A' (Fin.cases κ' (fun _ => n')))), fun _ => s'⟩
-  exact (en_graph_sat_l hZF.1 ..).mp ((rt_model_delta_l source.transitive ne (en_graph_delta_l ..) ρ).mp
-    ((en_graph_sat_l he ρ (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).mpr (point s' hs)))
+  transferₛ from (point s' hs) via source.transitive using [hZF.1] reading en_graph_sat_l
 
 theoremₛ It_local_d.normal_l {ω κ X R L F} (source code loc) : En_source_d ω κ L X F := by
   obtain_dep ⟨_, hκ, hL, hF, loc⟩ := (it_local_mem_l I code).mp loc
   have pre := ((Formula.satisfies_conj_iff _ _ _).mp loc).1
   simp only [ex_pre_m, Formula.satisfies_conj_iff] at pre
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, normal, _, _⟩ := pre
-  balance [en_normal_relative_l]
+  balance [en_normal_relative_l] via [pre]
 
 omit hZF in
 /-- 内部所属判断和子集一致性直接生成施加源的完整初等定向极限。 -/
@@ -265,6 +258,6 @@ theoremₛ It_local_d.bounded_model_l {ω κ X S L F Q R a U}
   obtain_dep ⟨G, d, p, C, T, hG, hd, hp, hC, hT, functions, model⟩ := rs_bounded_model_l hZF hω
     source.transitive hm theory power (eq ▸ hD₀) hQ
     (rd_entry_transitive_l source.transitive hF ha).2 hR ultra.base nonempty
-  exact_pack ⟨n, D, G, d, p, C, T, hn, hna, space, hG, hd, hp, hC, hT, functions, model⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

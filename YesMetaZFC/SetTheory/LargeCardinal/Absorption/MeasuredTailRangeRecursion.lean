@@ -30,8 +30,7 @@ theoremₛ nm_return_union_l {ω d Y S J H}
   have sub A (hA : M.mem A J) : M.MemberSubset A Y := by
     obtain_dep ⟨c,X,R,j,src,tx,ej,range⟩ := rows A hA
     intro x hx
-    obtain_dep ⟨y,yx⟩ := (range x).mp hx
-    exact ej.1.1.output_mem_of_pairMember yx
+    balance [ej.1.1.output_mem_of_pairMember] via [(range x).mp hx]
   obtain_dep ⟨S₀,w,rs⟩ := wf_membership_l Z Y
   have wf : Wf_rel_d Y S := fun B sub hB => (w B sub hB).imp fun x hx =>
     ⟨hx.1,fun y hy yx => hx.2 y hy ((rs y x).mpr ((target.2 y x).mp yx))⟩
@@ -54,19 +53,15 @@ theoremₛ nm_return_union_l {ω d Y S J H}
     obtain_dep ⟨a,ha⟩ := stage.1.2.1
     have hi := idx ((stage.2.1 a).mp ha).2
     obtain_dep ⟨b,N,K,j,mN,tn,ej,rj⟩ := rows i hi
-    obtainₛ l, fl, table := ⟪a ∈ X ↦ y ∈ N | ∃ x, Rd_entry_d(a, x, e) ∧ Rd_entry_d(y, x, j)⟫ using I
-    case total =>
+    letₛ (point) l := ⟪a ∈ X ↦ y ∈ N | ∃ x, Rd_entry_d(a, x, e) ∧ Rd_entry_d(y, x, j)⟫ using I with fl, table
+    case value =>
       intro a ha
-      obtain_dep ⟨h,ai⟩ := (stage.2.1 a).mp ha
-      obtain_dep ⟨x,_,ax⟩ := fe.2.1 a h
-      obtain_dep ⟨y,yx⟩ := (rj x).mp (value ai ax)
-      exact ⟨y,⟨x,ax,yx⟩⟩
-    case unique =>
-      intro a _ y z hy hz
-      obtain_dep ⟨x,ax,yx⟩ := hy
-      obtain_dep ⟨w,aw,zw⟩ := hz
+      obtain_dep ⟨h, ai⟩ := (stage.2.1 a).mp ha
+      obtain_dep ⟨x, _, ax⟩ := fe.2.1 a h
+      obtain_dep ⟨y, yx⟩ := (rj x).mp (value ai ax)
+      refine ⟨y, ej.1.1.input_mem_of_pairMember yx, ⟨x, ax, yx⟩, ?_⟩
+      rintro z ⟨w, aw, zw⟩
       exact ej.1.2 y z x yx (((fn0_function_l kp fe).1.2 a x w ax aw).symm ▸ zw)
-    case bound => exact fun a y _ h => ej.1.1.input_mem_of_pairMember h.choose_spec.2
     have bl : M.IsSetBijectionFromTo I l X N := ⟨⟨fl,fun a b y ay by₀ => by
       obtain_dep ⟨ha,x,ax,yx⟩ := (table a y).mp ay
       obtain_dep ⟨hb,w,bw,yw⟩ := (table b y).mp by₀
@@ -91,7 +86,7 @@ theoremₛ nm_return_union_l {ω d Y S J H}
       exact ⟨y,(table a y).mpr ⟨ha,x,ax,yx⟩,yx⟩
   have elm : Di_elementary_d I ω L A p F V := by
     intro i j c X R c' X' R' left right ij
-    obtainₛ k, fk, table := ⟪a ∈ X ↦ b ∈ X' | b ∈ X' ∧ Rd_entry_d(a, b, F)⟫ using I
+    letₛ k := ⟪a ∈ X ↦ b ∈ X' | b ∈ X' ∧ Rd_entry_d(a, b, F)⟫ using I with fk, table
     case total =>
       intro a ha
       obtain_dep ⟨b,bj,ab⟩ := sys.total a i j ((left.2.1 a).mp ha).2 ij
@@ -124,14 +119,12 @@ theoremₛ nm_return_union_l {ω d Y S J H}
     obtain_dep ⟨x,_,ax⟩ := fe.2.1 a (limit.projection.bound_l ab).1
     exact ⟨x,rs a b x ab ax,comm a b x ab ax⟩)
   subst r
-  have ext : Wc_ext_d Y S := by
-    intro x hx y hy same
-    apply Z.1.eq_of_same_members
-    exact fun z => ⟨fun h => ((target.2 z y).mp ((same z (ty x hx z h)).mp ((target.2 z x).mpr ⟨ty x hx z h,hx,h⟩))).2.2,
-      fun h => ((target.2 z x).mp ((same z (ty y hy z h)).mpr ((target.2 z y).mpr ⟨ty y hy z h,hy,h⟩))).2.2⟩
+  have ext : Wc_ext_d Y S := fun x hx y hy same => Z.1.eq_of_same_members x y fun z =>
+    ⟨fun h => ((target.2 z y).mp ((same z (ty x hx z h)).mp ((target.2 z x).mpr ⟨ty x hx z h,hx,h⟩))).2.2,
+     fun h => ((target.2 z x).mp ((same z (ty y hy z h)).mpr ((target.2 z y).mpr ⟨ty y hy z h,hy,h⟩))).2.2⟩
   obtain_dep ⟨n,P,r,hP,hr,extCode⟩ := sext_code_l Z hw
   obtain_dep ⟨D,hD,f,hf⟩ := senv_space_l I Z ω mc.2.1
-  obtainₛ E, hE := ⟪ω ⟶ Y⟫ using I
+  letₛ E := ⟪ω ⟶ Y⟫ using I with hE
   obtain_dep ⟨f',hf',ff'⟩ := smap_assign_exists_l I Z er.1.1 ((hD f).mp hf)
   have ec := (extCode C T D f mc.2.1 hD hf).mp
     ((er.ssat_l I Z.1 mc target.1 hP hr hD hE hf ((hE f').mpr hf') ff').mpr
@@ -142,8 +135,7 @@ theoremₛ nm_return_union_l {ω d Y S J H}
   refine ⟨fun ⟨a,ay⟩ => ?_,fun ⟨x,xy⟩ => ?_⟩
   · obtain_dep ⟨x,hx,xa⟩ := bw.2 a (er.1.1.input_mem_of_pairMember ay)
     exact ⟨x,(us x y).mpr ⟨hx,a,xa,ay⟩⟩
-  · obtain_dep ⟨_,a,_,ay⟩ := (us x y).mp xy
-    exact ⟨a,ay⟩
+  · balance via [(us x y).mp xy]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasuredTailLimit
@@ -172,6 +164,15 @@ private set_predicate Nm_tail_op_d / nm_tail_op_m (A Y K H₀ s H) in M :=
     ((∃ i P, esp_entry(i,P,s)) ∧ ¬ Nm_tail_data_d(A,s) ∧
       ∀ y, y ∈ H ↔ ∃ i P, esp_entry(i,P,s) ∧ y ∈ P)⟫
 
+private theoremₛ nm_tail_last_unique_l (kp : M.Models KP) {s i j P Q} (oj : M.IsOrdinal j)
+    (li : Nm_tail_last_d s i) (lj : Nm_tail_last_d s j) (ip : Rd_entry_d i P s) (jq : Rd_entry_d j Q s) :
+    j = i := by
+  rcases li.2 j Q jq with h | h
+  · rcases lj.2 i P ip with h' | h'
+    · exact (KP.mem_irrefl_d kp j (oj.transitive i h' j h)).elim
+    · exact (KP.mem_irrefl_d kp j (h' ▸ h)).elim
+  · exact h
+
 private theoremₛ nm_tail_op_l {A Y K H₀} (fa : M.IsSetFunction I A) :
     M.IsClassFunctionOnTransfiniteSequences I (Nm_tail_op_d A Y K H₀) := by
   intro s ⟨α,oa,fs,ds⟩
@@ -186,16 +187,11 @@ private theoremₛ nm_tail_op_l {A Y K H₀} (fa : M.IsSetFunction I A) :
       · exact (none i P ip).elim⟩
   by_cases hd : Nm_tail_data_d A s
   · obtain_dep ⟨i,P,a,li,ip,ia⟩ := hd
-    obtainₛ H, hH := ⟪y ∈ Y | ∃ f ∈ P, (∃ C ∈ Y, Fn0_d(K, C, f)) ∧ rd_entry0_sat_l(a, y, f)⟫
+    letₛ H := ⟪y ∈ Y | ∃ f ∈ P, (∃ C ∈ Y, Fn0_d(K, C, f)) ∧ rd_entry0_sat_l(a, y, f)⟫ with hH
     have ev : Nm_tail_eval_d Y K a P H := fun y => hH y
     have same : ∀ j Q b, Nm_tail_last_d s j → Rd_entry_d j Q s → Rd_entry_d j b A → j = i ∧ Q = P ∧ b = a := by
       intro j Q b lj jq jb
-      have ji : j = i := by
-        rcases li.2 j Q jq with h | h
-        · rcases lj.2 i P ip with h' | h'
-          · exact (KP.mem_irrefl_d (ZF.modelsKP Z) j ((oa.mem ((ds j).mpr ⟨Q,jq⟩)).transitive i h' j h)).elim
-          · exact (KP.mem_irrefl_d (ZF.modelsKP Z) j (h' ▸ h)).elim
-        · exact h
+      have ji : j = i := nm_tail_last_unique_l (ZF.modelsKP Z) (oa.mem ((ds j).mpr ⟨Q,jq⟩)) li lj ip jq
       subst j
       exact ⟨rfl,fs.2 i Q P jq ip,fa.2 i b a jb ia⟩
     refine ⟨H,Or.inr (Or.inl ⟨i,P,a,li,ip,ia,ev⟩),fun H' hh => ?_⟩
@@ -204,8 +200,8 @@ private theoremₛ nm_tail_op_l {A Y K H₀} (fa : M.IsSetFunction I A) :
     · obtain ⟨rfl,rfl,rfl⟩ := same j Q b lj jq jb
       exact Z.1.eq_of_same_members H' H fun y => (e y).trans (ev y).symm
     · exact (no ⟨i,P,a,li,ip,ia⟩).elim
-  · obtainₛ D, ran := ⟪ranₛ(s)⟫
-    obtainₛ H, hh := ⟪⋃D⟫
+  · letₛ D := ⟪ranₛ(s)⟫ with ran
+    letₛ H := ⟪⋃D⟫ with hh
     have ru y : M.mem y H ↔ ∃ i P, Rd_entry_d i P s ∧ M.mem y P := (hh y).trans
       ⟨fun ⟨P,hP,yP⟩ => ((ran P).mp hP).imp fun i ip => ⟨P,ip,yP⟩,
         fun ⟨i,P,ip,yP⟩ => ⟨P,(ran P).mpr ⟨i,ip⟩,yP⟩⟩
@@ -226,7 +222,7 @@ theoremₛ nm_tail_ranges_l {A Y K H₀ ℓ} (fa : M.IsSetFunctionFromTo I A ℓ
       ∀ α H, M.IsLimitOrdinal α → Rd_entry_d α H F →
         ∀ y, M.mem y H ↔ ∃ i P, M.mem i α ∧ Rd_entry_d i P F ∧ M.mem y P := by
   let kp := ZF.modelsKP Z
-  obtainₛ β, succ := ⟪succₛ(ℓ)⟫
+  letₛ β := ⟪succₛ(ℓ)⟫ with succ
   let ρ : Env M 4 := ⟨fun i => [A,Y,K,H₀].get i,fun _ => H₀⟩
   let φ : BinarySchema 4 := {
     code := closedₛ (nm_tail_op_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest)}
@@ -253,13 +249,8 @@ theoremₛ nm_tail_ranges_l {A Y K H₀ ℓ} (fa : M.IsSetFunctionFromTo I A ℓ
       ((js v).mp ((cut.2 v B).mp vb).1).elim Or.inl (fun e => Or.inr (Z.1.eq_of_same_members v i e))⟩
     rcases hs with ⟨no,_⟩ | ⟨v,Q,b,lv,vq,vb,eval⟩ | ⟨_,no,_⟩
     · exact (no i P ip).elim
-    · have eq : v = i := by
-        rcases li.2 v Q vq with lt | eq
-        · rcases lv.2 i P ip with gt | eq
-          · exact (KP.mem_irrefl_d kp v
-              (((seq.1.mem ((seq.2.2 j).mpr ⟨H,jH⟩)).mem ((cut.2 v Q).mp vq).1).transitive i gt v lt)).elim
-          · exact (KP.mem_irrefl_d kp i (eq.symm ▸ lt)).elim
-        · exact eq
+    · have eq : v = i := nm_tail_last_unique_l kp
+        ((seq.1.mem ((seq.2.2 j).mpr ⟨H,jH⟩)).mem ((cut.2 v Q).mp vq).1) li lv ip vq
       subst v
       exact (seq.2.1.2 i Q P ((cut.2 i Q).mp vq).2 iP) ▸ (fa.1.2 i b a vb ia) ▸ eval
     · exact (no ⟨i,P,a,li,ip,ia⟩).elim

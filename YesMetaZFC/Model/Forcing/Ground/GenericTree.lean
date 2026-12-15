@@ -23,16 +23,12 @@ include hM hN inj full
 omit hM in
 private theoremₛ cl_fn_image_l (hE : Extensional M) (a b f : M.Domain) :
     Fn0_d a b f ↔ Fn0_d (j a) (j b) (j f) := by
-  let ρ : Env M 3 := ⟨fun i => [a,b,f].get i,fun _ => a⟩
-  exact (fn0_sat_l hE ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-    ((delta0_image_l j inj full (fn0_delta_l ..) ρ).trans (fn0_sat_l hN _ _ _ _))
+  transferₛ via j
 
 omit hM in
 private theoremₛ cl_cp_image_l (hE) (m n X q e s : M.Domain) :
     Cp0_d m n X q e s ↔ Cp0_d (j m) (j n) (j X) (j q) (j e) (j s) := by
-  let ρ : Env M 6 := ⟨fun i => [m,n,X,q,e,s].get i,fun _ => m⟩
-  exact (cp0_sat_l hE ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).symm.trans
-    ((delta0_image_l j inj full (cp0_delta_l ..) ρ).trans (cp0_sat_l hN _ _ _ _ _ _ _))
+  transferₛ via j
 
 theoremₛ image_cl_at_l {ω X T J K n e u} (fe : Fn0_d n X e) :
     Cl_at_d ω X T J K n e u ↔ Cl_at_d (j ω) (j X) (j T) (j J) (j K) (j n) (j e) (j u) := by
@@ -210,9 +206,7 @@ theoremₛ image_gn_node_l {ω X Q T n e f u} :
   have mem {a b : M.Domain} : N.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
   have edge := image_entry_iff_l j inj full (KP.exists_pair hM) hN
   have typed a b f : Fn0_d a b f ↔ Fn0_d (j a) (j b) (j f) := by
-    let ρ : Env M 3 := ⟨fun i => [a,b,f].get i,fun _ => a⟩
-    exact (fn0_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((delta0_image_l j inj full (fn0_delta_l ..) ρ).trans (fn0_sat_l hN _ _ _ _))
+    transferₛ via j
   constructor
   · intro node
     have fe := (typed n X e).mp node.enumeration

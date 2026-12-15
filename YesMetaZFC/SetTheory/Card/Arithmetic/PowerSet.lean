@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Card.Arithmetic.Exponentiation
 import YesMetaZFC.SetTheory.Card.Cantor
 import YesMetaZFC.SetTheory.FunctionSpaceConstruction
+import YesMetaZFC.Tactic.Witness.Let
 /-!
 # 幂集与二元函数集
 本层构造子集到 `{zero, one}` 值特征函数的模型内部双射，并由此形式化
@@ -48,10 +49,7 @@ theoremₛ denote_characteristicValue_iff
   simp only [BinarySchema.characteristicValue, schema_eval,
     Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_extensionalEq_iff_eq hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Term.eval_bound_four_push]
+    Formula.satisfies_extensionalEq_iff_eq hExt]
   rfl
 /-- 整体特征函数模式的纸面解释。 -/
 theoremₛ denote_characteristicFunction_iff
@@ -66,11 +64,7 @@ theoremₛ denote_characteristicFunction_iff
     Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_isFunctionFromTo_iff 𝕀 hExt,
     Formula.satisfies_orderedPairMem_iff 𝕀,
-    Formula.satisfies_extensionalEq_iff_eq hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Term.eval_bound_four_push, Term.eval_bound_five_push,
-    Term.eval_bound_six_push, Term.eval_bound_seven_push]
+    Formula.satisfies_extensionalEq_iff_eq hExt]
   rfl
 /-- `one`-纤维模式的纸面解释。 -/
 theoremₛ satisfies_oneFiber_iff
@@ -78,9 +72,7 @@ theoremₛ satisfies_oneFiber_iff
     (UnarySchema.oneFiber 𝒞).denote env input ↔
       ℳ.PairMember 𝕀 input (env.bound 1) (env.bound 0) := by
   simp only [schema_read, UnarySchema.oneFiber,
-    Formula.satisfies_orderedPairMem_iff 𝕀,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push]
+    Formula.satisfies_orderedPairMem_iff 𝕀]
   rfl
 end Formula
 end Project
@@ -93,135 +85,70 @@ theoremₛ equinumerous_powerSet_functionSpace
     {source power two zero one space : ℳ.Domain} (hPower : ℳ.IsPowerSetOf power source) (hTwo : ∀ value, ℳ.mem value two ↔
       value = zero ∨ value = one) (hDistinct : zero ≠ one) (hSpace : ℳ.IsFunctionSpace 𝕀 space source two) :
     ℳ.Equinumerous 𝕀 power space := by
-  let env : Env ℳ 4 := {
-    bound := Fin.cases source <|
-      Fin.cases two <|
-        Fin.cases zero <|
-          Fin.cases one Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
+  let env : Env ℳ 4 := ⟨Fin.cases source <| Fin.cases two <| Fin.cases zero <| Fin.cases one Fin.elim0,
+    fun _ => Classical.choice ℳ.nonempty⟩
+  have sat := Definitional.Project.Formula.denote_characteristicFunction_iff 𝕀 hZF.1 env
   refine_balance [exists_setBijectionFromTo_of_denote,
     Definitional.Project.BinarySchema.characteristicFunction]
-  · intro subset hSubsetPower
-    have hSubset := (hPower subset).mp hSubsetPower
-    let valueEnv : Env ℳ 3 := {
-      bound := Fin.cases subset <|
-        Fin.cases zero <|
-          Fin.cases one Fin.elim0
-      free := fun _ => Classical.choice ℳ.nonempty
-    }
-    rcases exists_setFunctionFromTo_of_denote
-        hZF 𝕀 Definitional.Project.BinarySchema.characteristicValue valueEnv (source := source) (target := two) (by
-          intro input _
-          classical
-          by_cases hInput : ℳ.mem input subset
-          · exact ⟨one, (Definitional.Project.Formula.denote_characteristicValue_iff
-                hZF.1 valueEnv input one).mpr <|
-                  Or.inl ⟨hInput, rfl⟩⟩
-          · exact ⟨zero, (Definitional.Project.Formula.denote_characteristicValue_iff
-                hZF.1 valueEnv input zero).mpr <|
-                  Or.inr ⟨hInput, rfl⟩⟩) (by
-          intro input _ first second hFirst hSecond
-          rw [Definitional.Project.Formula.denote_characteristicValue_iff hZF.1]
-            at hFirst hSecond
-          rcases hFirst with hFirst | hFirst <;>
-            rcases hSecond with hSecond | hSecond
-          · exact hFirst.2.trans hSecond.2.symm
-          · exact False.elim <| hSecond.1 hFirst.1
-          · exact False.elim <| hFirst.1 hSecond.1
-          · exact hFirst.2.trans hSecond.2.symm) (by
-          intro input output _ hValue
-          rw [Definitional.Project.Formula.denote_characteristicValue_iff hZF.1]
-            at hValue
-          rcases hValue with hValue | hValue
-          · exact (hTwo output).mpr <| Or.inr hValue.2
-          · exact (hTwo output).mpr <| Or.inl hValue.2) with
-      ⟨function, hFunction, hPairs⟩
-    refine ⟨function, (Definitional.Project.Formula.denote_characteristicFunction_iff
-        𝕀 hZF.1 env subset function).mpr ?_⟩
-    refine ⟨hFunction, fun input output => ?_⟩
-    rw [hPairs input output,
-      Definitional.Project.Formula.denote_characteristicValue_iff hZF.1]
-    constructor
-    · rintro ⟨hInput, hValue⟩
-      exact ⟨hInput, hValue⟩
-    · rintro ⟨hInput, hValue⟩
-      exact ⟨hInput, hValue⟩
+  · intro subset _
+    let valEnv : Env ℳ 3 := ⟨Fin.cases subset <| Fin.cases zero <| Fin.cases one Fin.elim0,
+      fun _ => Classical.choice ℳ.nonempty⟩
+    have valSat := Definitional.Project.Formula.denote_characteristicValue_iff hZF.1 valEnv
+    letₛ (point) fn := ⟪input ∈ source ↦ output ∈ two | valSat(input, output)⟫ using 𝕀 with hFn, hPairs
+    case value =>
+      intro input _
+      classical
+      by_cases hIn : ℳ.mem input subset
+      · refine ⟨one, (hTwo one).mpr (Or.inr rfl), Or.inl ⟨hIn, rfl⟩, ?_⟩
+        rintro output' (⟨_, rfl⟩ | ⟨hNot, _⟩)
+        · rfl
+        · exact absurd hIn hNot
+      · refine ⟨zero, (hTwo zero).mpr (Or.inl rfl), Or.inr ⟨hIn, rfl⟩, ?_⟩
+        rintro output' (⟨hMem, _⟩ | ⟨_, rfl⟩)
+        · exact absurd hMem hIn
+        · rfl
+    refine ⟨fn, (sat subset fn).mpr ⟨hFn, fun input output => ?_⟩⟩
+    rw [hPairs input output]
+    rfl
   · intro subset _ first second hFirst hSecond
-    rw [Definitional.Project.Formula.denote_characteristicFunction_iff 𝕀 hZF.1]
-      at hFirst hSecond
-    apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-      hFirst.1.1.1 hSecond.1.1.1
-    intro input output
-    rw [hFirst.2 input output, hSecond.2 input output]
+    rw [sat] at hFirst hSecond
+    exact Structure.IsSetRelation.eq_of_pairMember_iff hZF.1 hFirst.1.1.1 hSecond.1.1.1 fun input output =>
+      (hFirst.2 input output).trans (hSecond.2 input output).symm
   · intro subset function _ hValue
-    rw [Definitional.Project.Formula.denote_characteristicFunction_iff 𝕀 hZF.1]
-      at hValue
-    balance [Iff.mpr, hSpace, hValue.1]
+    rw [sat] at hValue
+    exact (hSpace function).mpr hValue.1
   · intro first second function hFirstPower hSecondPower hFirst hSecond
-    rw [Definitional.Project.Formula.denote_characteristicFunction_iff 𝕀 hZF.1]
-      at hFirst hSecond
-    apply hZF.1.eq_of_same_members
-    intro input
-    constructor
-    · intro hInputFirst
-      have hInputSource := (hPower first).mp hFirstPower input hInputFirst
-      have hPair :
-          ℳ.PairMember 𝕀 input one function := (hFirst.2 input one).mpr
-          ⟨hInputSource, Or.inl ⟨hInputFirst, rfl⟩⟩
-      rcases (hSecond.2 input one).mp hPair with
-        ⟨_, hSecondValue⟩
-      rcases hSecondValue with hInputSecond | hInputSecond
-      · exact hInputSecond.1
-      · exact False.elim <| hDistinct hInputSecond.2.symm
-    · intro hInputSecond
-      have hInputSource := (hPower second).mp hSecondPower input hInputSecond
-      have hPair :
-          ℳ.PairMember 𝕀 input one function := (hSecond.2 input one).mpr
-          ⟨hInputSource, Or.inl ⟨hInputSecond, rfl⟩⟩
-      rcases (hFirst.2 input one).mp hPair with
-        ⟨_, hFirstValue⟩
-      rcases hFirstValue with hInputFirst | hInputFirst
-      · exact hInputFirst.1
-      · exact False.elim <| hDistinct hInputFirst.2.symm
+    rw [sat] at hFirst hSecond
+    have half {s₁ s₂} (hs₁ : ℳ.mem s₁ power)
+        (hf₁ : ℳ.IsCharacteristicFunctionOf 𝕀 source two zero one s₁ function)
+        (hf₂ : ℳ.IsCharacteristicFunctionOf 𝕀 source two zero one s₂ function) :
+        ℳ.MemberSubset s₁ s₂ := by
+      intro input hIn
+      have hPair := (hf₁.2 input one).mpr ⟨(hPower s₁).mp hs₁ input hIn, Or.inl ⟨hIn, rfl⟩⟩
+      rcases ((hf₂.2 input one).mp hPair).2 with ⟨hIn₂, _⟩ | ⟨_, hZero⟩
+      · exact hIn₂
+      · exact absurd hZero.symm hDistinct
+    exact hZF.1.eq_of_same_members first second fun x =>
+      ⟨fun hx => half hFirstPower hFirst hSecond x hx,
+       fun hx => half hSecondPower hSecond hFirst x hx⟩
   · intro function hFunctionSpace
     have hFunction := (hSpace function).mp hFunctionSpace
-    obtainₛ subset, hSubset := ⟪x ∈ source | ⟨x, one⟩[_] ∈ function⟫ using 𝕀
-    have hSubsetPower : ℳ.mem subset power := by
-      apply (hPower subset).mpr
-      intro input hInput
-      exact ((hSubset input).mp hInput).1
-    refine ⟨subset, hSubsetPower, (Definitional.Project.Formula.denote_characteristicFunction_iff
-        𝕀 hZF.1 env subset function).mpr ?_⟩
-    refine ⟨hFunction, fun input output => ?_⟩
+    letₛ subset := ⟪x ∈ source | ⟨x, one⟩[_] ∈ function⟫ using 𝕀
+    have hSubsetPower : ℳ.mem subset power := (hPower subset).mpr fun input hIn => ((hsubset input).mp hIn).1
+    refine ⟨subset, hSubsetPower, (sat subset function).mpr ⟨hFunction, fun input output => ?_⟩⟩
     constructor
     · intro hPair
-      have hInputSource :=
-        hFunction.input_mem_of_pairMember hPair
-      have hOutputTwo :=
-        hFunction.output_mem_of_pairMember hPair
-      rcases (hTwo output).mp hOutputTwo with
-        hOutputZero | hOutputOne
-      · refine ⟨hInputSource, Or.inr ⟨?_, hOutputZero⟩⟩
-        intro hInputSubset
-        have hOnePair := ((hSubset input).mp hInputSubset).2
-        have hEq := hFunction.1.2 input output one hPair hOnePair
-        exact hDistinct <| hOutputZero.symm.trans hEq
-      · refine ⟨hInputSource, Or.inl ⟨?_, hOutputOne⟩⟩
-        apply (hSubset input).mpr
-        exact ⟨hInputSource, by simpa [hOutputOne] using! hPair⟩
-    · rintro ⟨hInputSource, hValue⟩
-      rcases hValue with hInputSubset | hInputNotSubset
-      · have hOnePair := ((hSubset input).mp hInputSubset.1).2
-        simpa [hInputSubset.2] using! hOnePair
-      · rcases hFunction.2.2 input hInputSource with
-          ⟨selected, hSelectedTwo, hSelectedPair⟩
-        rcases (hTwo selected).mp hSelectedTwo with
-          hSelectedZero | hSelectedOne
-        · simpa [hInputNotSubset.2, hSelectedZero] using! hSelectedPair
-        · exact False.elim <| hInputNotSubset.1 <| (hSubset input).mpr
-              ⟨hInputSource, by
-                    simpa [hSelectedOne] using! hSelectedPair⟩
+      have hInSrc := hFunction.input_mem_of_pairMember hPair
+      rcases (hTwo output).mp (hFunction.output_mem_of_pairMember hPair) with rfl | rfl
+      · refine ⟨hInSrc, Or.inr ⟨fun hSub => ?_, rfl⟩⟩
+        exact hDistinct (hFunction.1.2 input output one hPair ((hsubset input).mp hSub).2)
+      · exact ⟨hInSrc, Or.inl ⟨(hsubset input).mpr ⟨hInSrc, hPair⟩, rfl⟩⟩
+    · rintro ⟨hInSrc, ⟨hSub, rfl⟩ | ⟨hNotSub, rfl⟩⟩
+      · exact ((hsubset input).mp hSub).2
+      · obtain_dep ⟨sel, hSelTwo, hSelPair⟩ := hFunction.2.2 input hInSrc
+        rcases (hTwo sel).mp hSelTwo with rfl | rfl
+        · exact hSelPair
+        · exact absurd ((hsubset input).mpr ⟨hInSrc, hSelPair⟩) hNotSub
 /-- 二元基数指数是相应幂集的基数。 -/
 theoremₛ twoExponentiation_isCardinalOf_powerSet
     .. (hZF)
@@ -231,27 +158,13 @@ theoremₛ twoExponentiation_isCardinalOf_powerSet
       value = zero ∨ value = one) (hDistinct) (hExponentiation :
       ℳ.IsCardinalExponentiation 𝕀 result two κ) :
     ℳ.IsCardinalOf 𝕀 result power := by
-  rcases hExponentiation with
-    ⟨baseSet, exponentSet, space,
-      hBase, hExponent, hSpace, hResult⟩
-  obtainₛ normalizedSpace, hNormalizedSpace := ⟪source ⟶ twoSet⟫ using 𝕀
-  have hExponentEquinumerous :
-      ℳ.Equinumerous 𝕀 exponentSet source :=
-    hExponent.2.symm hZF 𝕀 |>.trans hZF 𝕀 hκ.2
-  have hBaseEquinumerous :
-      ℳ.Equinumerous 𝕀 baseSet twoSet :=
-    hBase.2.symm hZF 𝕀 |>.trans hZF 𝕀 hTwoCardinal.2
-  have hSpaceEquinumerous :=
-    equinumerous_functionSpace hZF 𝕀
-      hSpace hNormalizedSpace
-      hExponentEquinumerous hBaseEquinumerous
-  have hCharacteristic :=
-    equinumerous_powerSet_functionSpace hZF 𝕀
-      hPower hTwo hDistinct hNormalizedSpace
-  exact ⟨hResult.1,
-    hResult.2.trans hZF 𝕀 <|
-      hSpaceEquinumerous.trans hZF 𝕀 <|
-        hCharacteristic.symm hZF 𝕀⟩
+  obtain_dep ⟨baseSet, exponentSet, space, hBase, hExponent, hSpace, hResult⟩ := hExponentiation
+  letₛ normalizedSpace := ⟪source ⟶ twoSet⟫ using 𝕀
+  have hSpaceEquinumerous := equinumerous_functionSpace hZF 𝕀 hSpace hnormalizedSpace
+    (hExponent.2.symm hZF 𝕀 |>.trans hZF 𝕀 hκ.2)
+    (hBase.2.symm hZF 𝕀 |>.trans hZF 𝕀 hTwoCardinal.2)
+  have hCharacteristic := equinumerous_powerSet_functionSpace hZF 𝕀 hPower hTwo hDistinct hnormalizedSpace
+  exact ⟨hResult.1, hResult.2.trans hZF 𝕀 <| hSpaceEquinumerous.trans hZF 𝕀 <| hCharacteristic.symm hZF 𝕀⟩
 /-- 引理 3.3：`κ < 2^κ`。 -/
 theoremₛ cardinalLess_twoExponentiation
     .. (hZF)
@@ -259,24 +172,18 @@ theoremₛ cardinalLess_twoExponentiation
     {source power κ two twoSet zero one result} (hPower hκ hTwoCardinal) (hTwo : ∀ value, ℳ.mem value twoSet ↔
       value = zero ∨ value = one) (hDistinct hExponentiation) :
     ℳ.CardinalLess 𝕀 κ result := by
-  have hResultPower :=
-    twoExponentiation_isCardinalOf_powerSet hZF 𝕀
-      hPower hκ hTwoCardinal hTwo hDistinct hExponentiation
+  have hResultPower := twoExponentiation_isCardinalOf_powerSet hZF 𝕀
+    hPower hκ hTwoCardinal hTwo hDistinct hExponentiation
   have hCantor := cardinalLess_powerSet hZF 𝕀 hPower
   constructor
-  · rcases hκ.2 with ⟨sourceBijection, hSourceBijection⟩
-    rcases hCantor.1 with ⟨cantorInjection, hCantorInjection⟩
-    rcases hResultPower.2 with ⟨resultBijection, hResultBijection⟩
-    rcases exists_inverseBijection hZF 𝕀 hResultBijection with
-      ⟨powerToResult, hPowerToResult⟩
-    rcases exists_compositionInjection hZF 𝕀
-        hSourceBijection.1 hCantorInjection with
-      ⟨toPower, hToPower⟩
-    balance [exists_compositionInjection, hPowerToResult.1]
+  · obtain ⟨sourceBijection, hSourceBijection⟩ := hκ.2
+    obtain ⟨cantorInjection, hCantorInjection⟩ := hCantor.1
+    obtain ⟨resultBijection, hResultBijection⟩ := hResultPower.2
+    letₛ powerToResult := ⟪invₛ(resultBijection)⟫
+    obtain ⟨toPower, hToPower⟩ := ZF.exists_compositionInjection hZF 𝕀 hSourceBijection.1 hCantorInjection
+    exact ZF.exists_compositionInjection hZF 𝕀 hToPower hpowerToResult.1
   · intro hEquinumerous
-    apply hCantor.2
-    exact hκ.2.symm hZF 𝕀 |>.trans hZF 𝕀 <|
-      hEquinumerous.trans hZF 𝕀 hResultPower.2
+    exact hCantor.2 <| hκ.2.symm hZF 𝕀 |>.trans hZF 𝕀 <| hEquinumerous.trans hZF 𝕀 hResultPower.2
 end ZF
 end SetTheory
 end YesMetaZFC

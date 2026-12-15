@@ -209,7 +209,7 @@ theoremₛ ds_digits_l .. (hω) : ∃ z o D,
   obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
   obtain_dep ⟨o, ho, hoω⟩ := hω.1.2 z hzω
   obtain_dep ⟨D, hd, hdω⟩ := hω.1.2 o hoω
-  exact_pack ⟨z, o, D, hz, hzω, ⟨z, hz, ho⟩, hoω, hd, hdω⟩
+  balance via []
 
 /-- 正距离的分母非零，因此实际有理数码不含零分母。 -/
 theoremₛ dyad_denominator_pos_l (hZF) {ω D o n p} (hω ho hd) (hn : M.mem n ω)
@@ -421,25 +421,19 @@ theoremₛ ds_metric_graph_l (hZF) {ω X B} (hω)
   have hp p q : φ.denote ρ p q ↔ ∃ f g, I.Codes p f g ∧ Dist_d I ω D z o f g q := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, dist_sat_l I hZF.1]; rfl
-  obtainₛ F, hF, hf := ⟪p ∈ P ↦ q ∈ Q | hp(p, q)⟫ using I
-  case total =>
+  obtainₛ (point) F, hF, hf := ⟪p ∈ P ↦ q ∈ Q | hp(p, q)⟫ using I
+  case value =>
     intro p hpP
     obtain_dep ⟨f, hf, g, hg, hfg⟩ := (hP p).mp hpP
-    obtain_dep ⟨q, hq⟩ := ds_dist_exists_l I hZF hω hdω ((hB f).mp hf) ((hB g).mp hg)
-    exact ⟨q, ⟨f, g, hfg, hq⟩⟩
-  case unique =>
-    intro p hpP q r hq hr
-    obtain_dep ⟨f, g, hfg, hq⟩ := hq
-    obtain_dep ⟨f', g', hfg', hr⟩ := hr
-    obtain ⟨rfl, rfl⟩ := I.injective hfg hfg'
-    obtain_dep ⟨u, _, v, hv, huv⟩ := (hP p).mp hpP
-    obtain ⟨rfl, rfl⟩ := I.injective hfg huv
-    balance [ds_dist_unique_l, Iff.mp, hB]
-  case bound =>
-    intro p q _ hq
-    obtain_dep ⟨f, g, _, n, _, hq⟩ := hq
-    exact (hQ q).mpr (hq.elim (fun h => ⟨z, hzω, o, hoω, h.2⟩)
-      (fun ⟨_, v, hv, _, h⟩ => ⟨o, hoω, v, hv, h⟩))
+    have fn := (hB g).mp hg
+    obtain_dep ⟨q, hq⟩ := ds_dist_exists_l I hZF hω hdω ((hB f).mp hf) fn
+    refine ⟨q, ?_, ⟨f, g, hfg, hq⟩, ?_⟩
+    · obtain_dep ⟨_, _, d⟩ := hq
+      exact (hQ q).mpr (d.elim (fun h => ⟨z, hzω, o, hoω, h.2⟩)
+        (fun ⟨_, v, hv, _, h⟩ => ⟨o, hoω, v, hv, h⟩))
+    · rintro r ⟨f', g', hfg', hr⟩
+      obtain ⟨rfl, rfl⟩ := I.injective hfg hfg'
+      exact ds_dist_unique_l I hZF hω hD fn hq hr
   refine_pack ⟨z, o, D, P, Q, F, hz, ho, hd, hP, hQ, hF, fun f g p q hfg => ?_⟩
   rw [hf p q]
   constructor
@@ -574,8 +568,7 @@ theoremₛ baire_noncompact_cover_l (hZF) {ω B S τ}
       ⟨And.right, fun h => ⟨(hP U).mpr (fun f hf => h.elim fun a ha => ((ha.2 f).mp hf).1), h⟩⟩
   refine ⟨A, ?_, ?_, ?_⟩
   · intro U hU
-    obtain_dep ⟨a, _, ha⟩ := (hA U).mp hU
-    balance [Iff.mpr, hτ, ds_slice_open_l, hB.1, hB.2]
+    balance [Iff.mpr, hτ, ds_slice_open_l, hB.1, hB.2] via [(hA U).mp hU]
   · intro f hf
     obtain_dep ⟨a, ha, hfa⟩ := ((hB.2 f).mp hf).2.2 z hz
     obtainₛ U, hU := ⟪g ∈ B | ⟨z, a⟩[_] ∈ g⟫ using I
@@ -632,7 +625,7 @@ theoremₛ baire_cantor_l (hZF : M.Models ZF) : ∃ ω D B C S T τ υ,
   obtain_dep ⟨ω, D, B, C, S, T, hB, hD, hC, hS, hs, hT, ht⟩ := ds_spaces_l I hZF
   obtain_dep ⟨τ, hτ, hτ'⟩ := ds_topology_l I hZF hB.1 hB.2 hS
   obtain_dep ⟨υ, hυ, hυ'⟩ := ds_topology_l I hZF hB.1 hC hT
-  exact_pack ⟨ω, D, B, C, S, T, τ, υ, hB, hD, hC, hS, hs, hT, ht, hτ, hυ, hτ', hυ'⟩
+  balance via []
 
 theoremₛ cantor_nonempty_l (hZF) {ω C} (hC : Cantor_d I ω C) : ∃ f, M.mem f C := by
   obtain_dep ⟨_, D, hD, hC⟩ := hC

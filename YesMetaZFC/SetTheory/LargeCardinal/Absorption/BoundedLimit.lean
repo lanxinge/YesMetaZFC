@@ -1,6 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.CounterLimit
 import YesMetaZFC.SetTheory.LargeCardinal.Determinacy.TwinTreeOutward
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 不可达秩层以下的实数吸收与派生决定性 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -19,29 +18,26 @@ theoremₛ wd_bounded_rank_l {Ω A θ a} (hw : M.IsOmega Ω)
       M.IsSetFunctionFromTo I A Ω μ ∧ M.mem A Y ∧ M.mem μ Y ∧ M.mem a Y := by
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
   obtain_dep ⟨K,first⟩ := (seq.domain o).mp ho
-  have woodin := seq.woodin o K first
-  have wd := woodin
-  obtain_dep ⟨w₁,VK,hw₁,wK,_,hK,rK,_⟩ := wd
-  have ew₁ : w₁ = Ω := hw₁.eq_l hZF.1 hw
-  have card : M.IsUncountableCardinal I Ω K := ⟨hK.1,ew₁ ▸ wK⟩
+  obtain_dep ⟨w₁,VK,hw₁,wK,_,hK,rK,_⟩ := seq.woodin o K first
+  obtain_dep rfl := (hw₁.eq_l hZF.1 hw).symm
+  have card : M.IsUncountableCardinal I Ω K := ⟨hK.1,wK⟩
   have wθ := reg.isCardinal.1.transitive K (bound.output_mem_of_pairMember first) Ω card.2
   obtain_dep ⟨Y,rank⟩ := ZF.v_exists_l I hZF reg.isCardinal.1
   have wY := ZF.v_ordinal_mem_l I hZF rank wθ
-  obtainₛ id, bj := ⟪idₛ(Ω)⟫ using I
+  letₛ id := ⟪idₛ(Ω)⟫ using I with bj
   obtain_dep ⟨_,_,_,hAY⟩ := ZF.v_small_function_l hZF reg wθ ⟨id,bj.1⟩ wY rank
     (bound.mono_target_l I (fun _ h => ZF.v_ordinal_mem_l I hZF rank h))
-  obtain_dep ⟨μ,U,μθ,rU,vA⟩ := ZF.v_list_bound_l I hZF rank reg.isLimitOrdinal [A] (by
-    intro t ht
-    simpa only [List.mem_singleton.mp ht] using hAY)
+  obtain_dep ⟨μ,U,μθ,rU,vA⟩ := ZF.v_list_bound_l I hZF rank reg.isLimitOrdinal [A]
+    fun _ ht => List.mem_singleton.mp ht ▸ hAY
   have fa' : M.IsSetFunctionFromTo I A Ω μ := ⟨bound.1,bound.2.1,fun i hi => by
     obtain_dep ⟨δ,hδ,edge⟩ := bound.2.2 i hi
     exact ⟨δ,ZF.v_ordinal_height_l hZF rU (reg.isCardinal.1.mem hδ)
-      (rd_entry_transitive_l (v_transitive_l I rU) (vA A (by simp)) edge).2,edge⟩⟩
-  obtainₛ B, fB := ⟪Ω ⟶ Ω⟫ using I
+      (rd_entry_transitive_l (v_transitive_l I rU) (vA A (List.mem_singleton_self A)) edge).2,edge⟩⟩
+  letₛ B := ⟪Ω ⟶ Ω⟫ using I with fB
   have hB := ZF.v_function_space_mem_l I hZF rank reg.isLimitOrdinal wY (fun _ h => h) fB
   have ha := v_transitive_l I rank B hB a
     ((fB _).mpr (fn0_function_l (ZF.modelsKP hZF) binary.1))
-  exact_pack ⟨o,K,VK,Y,μ,empty,first,woodin,rK,card,wθ,rank,fa',hAY,ZF.v_ordinal_mem_l I hZF rank μθ,ha⟩
+  exact_pack ⟨o,K,VK,Y,μ,empty,first,seq.woodin o K first,rK,card,wθ,rank,fa',hAY,ZF.v_ordinal_mem_l I hZF rank μθ,ha⟩
 
 /-- 用序列上方的不可达秩层作返回目标。原乘积吸收测试壳的全部实数，
 且每个由原实数参数与序数码呈示的派生收益已经决定。 -/
@@ -91,15 +87,13 @@ theoremₛ wd_inaccessible_limit_l .. (hw seq bound reg) (strong : M.IsStrongLim
   have run := ab_counterexample_run_l hZFC hw cert source trans count target rank map clock seq₁ prod g eΩ
     (eΩ ▸ seed.1) data (eΩ ▸ number)
   have hw' : M.IsOmega w.val := ew.symm ▸ hw
-  have cert' : Zc_model_d I w.val c X R := ew.symm ▸ cert
-  have run' : Ab_counter_run_d hZF w.val c X R d Y S π A₁.val Q.val U₁.val H x := ew.symm ▸ run
   obtain_dep ⟨T₀,α,V₀,d₀,W₀,P,b₀,R₀,π₀,_,test,hωP,y,images,eyω,_,reals,tc₀,finite,data',number',present,no,
     c₂,X₂,R₂,_,η,model,theory,trans',count',_,ret,_,e,_,_,eω,eₐ,clock',binary',seq',fa'',empty',first',
-    img',prod',σ,name,H₀,generic,same⟩ := run'.limit_l hZF source hw' cert' target fa₁ binary₁ empty₁ first₁ img ea
+    img',prod',σ,name,H₀,generic,same⟩ :=
+    (ew.symm ▸ run).limit_l hZF source hw' (ew.symm ▸ cert) target fa₁ binary₁ empty₁ first₁ img ea
   let N := smdl_structure_l I (R := R₂) model.1.2.1
   let native := ZFC.models_zf_l (theory.native_l I hZF hw')
-  have hω : M.IsOmega (e w).val := eω.symm ▸ hw'
-  have tω : Zc_model_d I (e w).val c₂ X₂ R₂ := eω.symm ▸ theory
+  have ew' := (eω.trans ew).symm
   let H' : N.Domain → Prop := fun q => M.mem q.val H₀
   have g' : Generic_d N (e Q) (e U₁) (e Q) H' :=
     ((model.generic_code_l I hZF.1 trans' (ZF.modelsKP native) (e Q) (e U₁) (e Q) H₀).mp generic).2
@@ -109,10 +103,9 @@ theoremₛ wd_inaccessible_limit_l .. (hw seq bound reg) (strong : M.IsStrongLim
   have ground t := (gval_check_map_l (prod'.order_l native) native g' hq k checks t (k t)).mpr rfl
   have hE := preserves_zf_l (prod'.order_l native) native g'
   obtain_dep ⟨S',tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hE)) hE Z
-  have determined := qs_derived_det_l hZFC lr_payoff_closed_l model trans' (e w) hω tω
+  have determined := qs_derived_det_l hZFC lr_payoff_closed_l model trans' (e w) (ew' ▸ hw) (eω.symm ▸ theory)
     target rank (eω.symm ▸ ret) fa'' prod' name binary' empty' first' img'
-    ((eω.trans ew).symm ▸ card) seq' woodin rK
-    ((eω.trans ew).symm ▸ ZF.v_ordinal_mem_l I hZF rK card.2) (fun _ h => h)
+    (ew' ▸ card) seq' woodin rK (ew' ▸ ZF.v_ordinal_mem_l I hZF rK card.2) (fun _ h => h)
     H' g' k ground Z value S' tc
   cases ew
   exact_pack ⟨T₀,α,V₀,d₀,W₀,P,b₀,R₀,π₀,_,test,hωP,y,

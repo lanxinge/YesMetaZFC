@@ -58,31 +58,21 @@ private theoremₛ dj_copy_tags_l (Z : M.Models ZF)
     obtain_dep ⟨_,_,_,_,_,_,sy⟩ := t.source i d Y S id' mY
     have f₀ := h.stages i f c X _ R d Y _ S hf ic id' sx sy
     exact ⟨c,X,R,d,Y,S,ic,id',mX,mY,f₀.inject,fun _ _ _ _ a b => spred_s0_atoms_l I k sx sy f₀ a b⟩
-  have bound {i f a b v} (vf : KPair_d M v i b) (hf : Rd_entry_d i f J) (ab : Rd_entry_d a b f) : M.mem v A := by
-    obtain_dep ⟨_,_,_,d,Y,S,_,id',_,mY,inj,_⟩ := stage hf
-    exact (s₁.tags.nodes v).mpr ⟨i,b,(h.domain i).mpr ⟨f,hf⟩,vf,d,Y,S,id',mY.1,
-      inj.1.output_mem_of_pairMember ab⟩
-  obtainₛ F, hF, read := ⟪u ∈ A₀ ↦ v ∈ A | Dj_tag_copy_d(J, u, v)⟫ using I
-  case total =>
+  obtainₛ (point) F, hF, read := ⟪u ∈ A₀ ↦ v ∈ A | Dj_tag_copy_d(J, u, v)⟫ using I
+  case value =>
     intro u hu
-    obtain_dep ⟨i,a,hi,ua,at'⟩ := (s₀.tags.nodes u).mp hu
-    obtain_dep ⟨f,hf⟩ := (h.domain i).mp hi
-    obtain_dep ⟨c,_,_,_,_,_,ic,_,mX,_,inj,_⟩ := stage hf
-    obtain_dep ⟨b,_,ab⟩ := inj.1.2.2 a ((ep_at_read_l hQ₀ ic mX.1).mp at')
-    obtain ⟨v,vb⟩ := I.total i b
-    exact ⟨v,⟨i,a,b,f,ua,vb,hf,ab⟩⟩
-  case unique =>
-    intro u _ v w hv hw
-    obtain_dep ⟨i,a,b,f,ua,vb,if',ab⟩ := hv
-    obtain_dep ⟨j,x,y,g,ux,wy,jg,xy⟩ := hw
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ua ux
-    obtain rfl := h.function.2 i f g if' jg
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,inj,_⟩ := stage if'
+    obtain_dep ⟨i, a, hi, ua, at'⟩ := (s₀.tags.nodes u).mp hu
+    obtain_dep ⟨f, hf⟩ := (h.domain i).mp hi
+    obtain_dep ⟨c, _, _, d, Y, S, ic, id', mX, mY, inj, _⟩ := stage hf
+    obtain_dep ⟨b, hb, ab⟩ := inj.1.2.2 a ((ep_at_read_l hQ₀ ic mX.1).mp at')
+    obtain ⟨v, vb⟩ := I.total i b
+    refine ⟨v, (s₁.tags.nodes v).mpr ⟨i, b, hi, vb, d, Y, S, id', mY.1, hb⟩,
+      ⟨i, a, b, f, ua, vb, hf, ab⟩, ?_⟩
+    intro w hw
+    obtain_dep ⟨j, x, y, g, ux, wy, jg, xy⟩ := hw
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M ua ux
+    obtain rfl := h.function.2 i f g hf jg
     exact I.unique (inj.1.1.2 a b y ab xy ▸ vb) wy
-  case bound =>
-    intro u v _ hv
-    obtain_dep ⟨_,_,_,_,_,vb,hf,ab⟩ := hv
-    balance [bound]
   have label {u v i} (ui : Rd_entry_d u i p₀) (uv : Rd_entry_d u v F) :
       ∃ a b f, KPair_d M u i a ∧ KPair_d M v i b ∧ Rd_entry_d i f J ∧ Rd_entry_d a b f := by
     obtain_dep ⟨hu,j,a,b,f,ua,vb,jf,ab⟩ := (read u v).mp uv
@@ -98,8 +88,7 @@ private theoremₛ dj_copy_tags_l (Z : M.Models ZF)
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,inj,_⟩ := stage if'
     exact I.unique (inj.2 a x b ab xy ▸ ua) vx
   · intro u v i ui uv
-    obtain_dep ⟨_,b,_,_,vb,_,_⟩ := label ui uv
-    balance [Iff.mpr, s₁.tags.index, hF.output_mem_of_pairMember]
+    balance [Iff.mpr, s₁.tags.index, hF.output_mem_of_pairMember] via [label ui uv]
   · intro x y u v xy xu yv
     obtain_dep ⟨i,_,xi⟩ := s₀.tags.projection.2.1 x (s₀.system.bound x y xy).1
     obtain_dep ⟨j,_,yj⟩ := s₀.tags.projection.2.1 y (s₀.system.bound x y xy).2

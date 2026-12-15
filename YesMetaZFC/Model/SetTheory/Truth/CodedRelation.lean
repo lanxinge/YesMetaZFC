@@ -44,7 +44,7 @@ theoremₛ wc_delta_denote_l {D R B F} {n} (u : M.Domain)
     Subtype.ext ((fn0_function_l kp iso.function).1.2 _ _ _ (graph (ρ.bound i)) (edge i))
   have move := (formula_image_l e onto mem φ ρ).trans (Formula.closed_env_l φ hc eη)
   have actual : Formula.satisfies η φ ↔ Formula.satisfies (⟨w,fun _ => u⟩ : Env M n) φ :=
-    (rt_model_delta_l iso.transitive ne₁ hd η).trans (Formula.closed_env_l φ hc rfl)
+    by transferₛ via iso.transitive
   balance [num.trans, move.trans]
 
 end YesMetaZFC.SetTheory.Internal

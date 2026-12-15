@@ -195,8 +195,7 @@ theoremₛ cp_matrix_sat_l (hKP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (x y T
 
 theoremₛ cp_graph_sound_l (hKP) {n} (p ρ) {x y}
     (h : (cp_graph_s p).schema.denote ρ x y) : Cp_eval_d p (ρ.push x) y := by
-  obtain_dep ⟨T, ht⟩ := ((cp_graph_s p).sat_l ρ x y).mp h
-  balance [cp_cert_sound_l hKP.1, Iff.mp, cp_matrix_sat_l]
+  balance [cp_cert_sound_l hKP.1, Iff.mp, cp_matrix_sat_l] via [((cp_graph_s p).sat_l ρ x y).mp h]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_Formula

@@ -45,10 +45,7 @@ theoremₛ cr_sharp_rank_l {ω A δ D m W : M.Domain} (rank : V_d I m W) (lim : 
   let α : N.Domain := ⟨δ,dW⟩
   have wn : N.IsOmega w := rt_omega_l tr nw Z.1 w hw
   have rfn (x : N.Domain) : Fn0_d (M := N) w w x ↔ Fn0_d (M := M) ω ω x.val := by
-    let ρ : Env N 3 := ⟨Fin.cases w (Fin.cases w (fun _ => x)),fun _ => w⟩
-    exact (fn0_sat_l zw.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((rt_model_delta_l tr nw (fn0_delta_l (.bound 0 : Term 3) (.bound 1) (.bound 2)) ρ).trans
-        (fn0_sat_l Z.1 _ (.bound 0) (.bound 1) (.bound 2)))
+    transferₛ via tr
   have bn : Baire_d J w a := ⟨wn,fun x => (ba.2 x.val).trans
     ⟨fun h => fn0_function_l (ZF.modelsKP zw) ((rfn x).mpr (fn0_of_function_l (ZF.modelsKP Z) h)),
       fun h => fn0_function_l (ZF.modelsKP Z) ((rfn x).mp (fn0_of_function_l (ZF.modelsKP zw) h))⟩⟩
@@ -143,12 +140,8 @@ theoremₛ cr_rank_extension_sharp_l (CM : M.Models ZFC)
     have hct := image_check_l Subtype.val vi full (ZF.modelsKP ZN) ZM.1 ct
     exact (gval_check_map_l OM ZM g gb e ec t.val (j x)).mp ⟨p.val,u.val,hp,hct,jv u x ux⟩ |>.symm
   intro r
-  let σ : Env L 4 := ⟨fun i => [w₀,a₀,d₀,r].get i,fun _ => w₀⟩
-  let φ := cr_sharp_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
-  have h := (cr_sharp_sat_l ZL σ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-    ((formula_image_l f onto mem φ σ).trans
-      (cr_sharp_sat_l ZY (image_env_l f σ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)))
-  change Cr_sharp_d ZL w₀ a₀ d₀ r ↔ Cr_sharp_d ZY (f w₀) (f a₀) (f d₀) (f r) at h
+  have h : Cr_sharp_d ZL w₀ a₀ d₀ r ↔ Cr_sharp_d ZY (f w₀) (f a₀) (f d₀) (f r) := by
+    transferₛ via f
   rw [hw₀,ha₀,hd₀] at h
   exact h.trans (read (f r))
 

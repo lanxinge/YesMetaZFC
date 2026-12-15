@@ -55,8 +55,7 @@ theoremₛ tg_graph_union_l {ω N L G} (hw : M.IsOmega ω) (nt : M.TransitiveSet
     exact ⟨p, pair, (union p).mpr ⟨i, g, hg, hp⟩⟩
   have pull {x y} (hxy : Rd_entry_d x y f) : ∃ i g, Rd_entry_d i g G ∧ Rd_entry_d x y g := by
     obtain_dep ⟨p, pair, hp⟩ := hxy
-    obtain_dep ⟨i, g, hg, hp⟩ := (union p).mp hp
-    exact_pack ⟨i, g, hg, p, pair, hp⟩
+    balance via [(union p).mp hp]
   have function : M.IsSetFunction I f := by
     refine ⟨fun p hp => ?_, fun x y z hy hz => ?_⟩
     · obtain_dep ⟨i, g, hg, hp⟩ := (union p).mp hp

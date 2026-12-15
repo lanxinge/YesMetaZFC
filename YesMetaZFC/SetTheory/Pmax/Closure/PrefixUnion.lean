@@ -25,8 +25,7 @@ theoremₛ cl_union_graph_l (kp : M.Models KP) (F : M.Domain) :
     constructor
     · intro hp
       obtain_dep ⟨G,gB,pg⟩ := (un p).mp hp
-      obtain_dep ⟨n,ng⟩ := (range G).mp gB
-      exact ⟨n,G,ng,pg⟩
+      balance via [range]
     · rintro ⟨n,G,ng,pg⟩
       exact (un p).mpr ⟨G,(range G).mpr ⟨n,ng⟩,pg⟩
   refine ⟨U,read,fun x y => ⟨?_,?_⟩⟩
@@ -176,8 +175,7 @@ theoremₛ cl_history_prefix_union_l {ω z c κ J δ D Q₀ G₀ H₀}
   refine_pack ⟨T,Q,G,H,⟨diag,linear,root,?_,?_,?_,?_⟩,(fun s => stage s),tread,Qmem,Gmem,Hmem⟩
   · intro i il
     obtain_dep ⟨a,ia⟩ := (modelDom i).mp il
-    obtain_dep ⟨Y,S,tr,sm⟩ := models i a ia
-    exact_pack ⟨a,Y,S,ia,tr,sm⟩
+    balance via [models i a ia]
   · refine ⟨⟨fun p hp => ?_,fun i u v iu iv => ?_⟩,?_⟩
     · obtain_dep ⟨n,A,nA,hA⟩ := (Hmem p).mp hp
       obtain_dep ⟨α,T',Q',G',H',s⟩ := rows n ((hd n).mpr ⟨A,nA⟩)

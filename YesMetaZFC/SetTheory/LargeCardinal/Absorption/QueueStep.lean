@@ -15,7 +15,9 @@ import YesMetaZFC.SetTheory.LargeCardinal.Absorption.Pending
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
-variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+variable {M : Structure.{u}}
+section
+variable (I : kpair_convention_l.Interpretation M)
 
 structure Ab_birth_d (Ω X R P T t E e F : M.Domain) : Prop where
   family : Df_family_d X P T E
@@ -41,6 +43,16 @@ set_predicate Ab_pick_d / ab_pick_m (Ω t F e k D) in M using I :=
 variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
 
+/-- 辅助：由目标集上的满射与元素编码直接构造 `Td_enum_d`。 -/
+private theoremₛ td_enum_of_surj_l {Ω c X R E e : M.Domain} (yt : M.TransitiveSet X)
+    (target : Smem_d J c X R) (hE : M.mem E X)
+    (fn : M.IsSetFunctionFromTo J e Ω E) (onto : ∀ D, M.mem D E → ∃ i, M.mem i Ω ∧ Entry_d M i D e) :
+    Td_enum_d Ω X R E e :=
+  ⟨(fn0_of_function_l (ZF.modelsKP hZF) fn).mono_target_l (yt E hE),
+    fun _ D edge => (target.2 D E).mpr ⟨yt E hE D (fn.output_mem_of_pairMember edge),
+      hE, fn.output_mem_of_pairMember edge⟩,
+    fun D _ hD => onto D ((target.2 D E).mp hD).2.2⟩
+
 /-- 初始历史为空，但当前模型的全部稠密集已经实际枚举。 -/
 theoremₛ ab_birth_zero_l {Ω c X R} (hΩ : M.IsOmega Ω)
     (source : Smem_d J c X R) (trans : M.TransitiveSet X)
@@ -51,11 +63,7 @@ theoremₛ ab_birth_zero_l {Ω c X R} (hΩ : M.IsOmega Ω)
     ∃ t E e F, (∀ x, ¬ M.mem x t) ∧ Ab_birth_d J Ω X R P.val T.val t E e F := by
   obtain_dep ⟨E,family,e,fn,onto⟩ := source.dense_enumeration_l hZF trans native count P T order
   have family' := (df_family_read_l J hZF.1 source trans (ZF.modelsKP native) P T E).mpr family
-  have enum : Td_enum_d Ω X R E.val e :=
-    ⟨(fn0_of_function_l (ZF.modelsKP hZF) fn).mono_target_l (trans E.val E.property),
-      fun _ D edge => (source.2 D E.val).mpr ⟨trans E.val E.property D (fn.output_mem_of_pairMember edge),
-        E.property,fn.output_mem_of_pairMember edge⟩,
-      fun D _ hD => onto D ((source.2 D E.val).mp hD).2.2⟩
+  have enum := td_enum_of_surj_l hZF trans source E.property fn onto
   obtain_dep ⟨t,F,empty,table,_⟩ := td_depth_zero_l J (X := X) (R := R) (U := E.val) (z := P.val) hΩ
   exact_pack ⟨t,E.val,e,F,empty,⟨family',enum,table⟩⟩
 
@@ -83,16 +91,12 @@ theoremₛ Ab_birth_d.step_l {Ω c X R c' X' R' j t E e F : M.Domain}
   obtain_dep ⟨D,hD,oD⟩ := old.enumeration.function.2.1 o ho
   obtain_dep ⟨D',hD',dD⟩ := map.1.1.2.2 D hD
   have nonempty : M.mem D' E' := ((target.2 D' E').mp (transport D D' dD (old.enumeration.letters o D oD))).2.2
-  obtainₛ a, fa := ⟪E' ↪ X'⟫ using J via (yt E' family.inside)
+  letₛ a := ⟪E' ↪ X'⟫ using J via (yt E' family.inside) with fa
   obtain_dep ⟨b,fb⟩ := count
-  obtainₛ c, fc := ⟪b ∘ a⟫ via fa, fb
+  obtain_dep ⟨c,fc⟩ := ZF.exists_compositionInjection hZF J fa fb
   obtain_dep ⟨e',fn,onto⟩ := countable_surjection_zf_l hZF ⟨c,fc⟩ ⟨D',nonempty⟩
-  have enum : Td_enum_d Ω X' R' E' e' :=
-    ⟨(fn0_of_function_l (ZF.modelsKP hZF) fn).mono_target_l (yt E' family.inside),
-      fun _ D edge => (target.2 D E').mpr ⟨yt E' family.inside D (fn.output_mem_of_pairMember edge),
-        family.inside,fn.output_mem_of_pairMember edge⟩,
-      fun D _ hD => onto D ((target.2 D E').mp hD).2.2⟩
-  exact_pack ⟨t',E',e',F',succ,⟨family,enum,table⟩,eE,law⟩
+  have enum := td_enum_of_surj_l hZF yt target family.inside fn onto
+  balance via []
 
 /-- 游标不超过当前出生深度时，规范配对的第一坐标必已出生。 -/
 theoremₛ Ab_birth_d.pick_l {Ω X R P T t E e F k} (hΩ)
@@ -136,17 +140,16 @@ theoremₛ Ab_pick_d.step_l {Ω t F e k D t' F' e' D' j}
   refine Or.inl ⟨?_,(law p D').mpr ⟨i,l,D,ip,hl,old,image⟩⟩
   exact (succ i).mpr (old.elim (fun h => Or.inl h.1) (fun h => Or.inr (h.1 ▸ fun _ => Iff.rfl)))
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 从实际有限前缀启动 7.23 吸收
 
 由前缀滤子列构造专用博弈的小泛型集合。原前缀扩张与该小扩张保持地参数同构；
 随后对每个指定实数调用同一实际吸收工厂，保留原树的返回枝和返回因子。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+section
+open Descriptive
+variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ ag_absorb_prefix_l {Ω c X R d Y S θ π F} (hΩ : M.IsOmega Ω)
@@ -198,19 +201,11 @@ theoremₛ ag_absorb_prefix_l {Ω c X R d Y S θ π F} (hΩ : M.IsOmega Ω)
     stage hw hn hm succ fa alphabet hκ bound p.small_space p.small_order p.small_edges generic
   exact_pack ⟨p,s,a,Γ,K,z,ha,reg,sub,read,genericK,iso,empty,fun x fx => absorb K x sub genericK fx⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 实际吸收帧的后继
 
 由帧中相邻的 Woodin 自动恢复全部吸收参数，沿原返回枝推进同一个有限任务。
 新集合记录保留旧滤子前缀、返回复合式及任务终点；到达终点时给出真正的稠密集命中。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local_alias "hZF" => ZFC.models_zf_l hZFC
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 这一轮实际使用的原树、所选枝和极限根腿。 -/
 noncomputable def Ab_round_d (Z : M.Models ZF) (Ω c d N W j : M.Domain) : Prop :=
@@ -258,7 +253,7 @@ theoremₛ Ab_frame_d.next_pending_l {Ω cY Y S θ i D m d x} {v}
   have sn : N.SuccessorOf n i₀ := (image_successor_iff_l (ZF.modelsKP native) hZF.1 Subtype.val inj full).mpr succ
   obtain_dep ⟨κ,δ,V,smallAlphabet,alphabet,uncountable,below,woodin,rank,letters,bound⟩ :=
     sequence.successor_l J native hw hi₀ sn
-  obtainₛ W, range := ⟪ranₛ(A)⟫ via sequence.function, sequence.domain
+  letₛ W := ⟪ranₛ(A)⟫ using J via sequence.function, sequence.domain with range
   have fa : N.IsSetFunctionFromTo J A ω W := ⟨sequence.function,sequence.domain,fun k hk => by
     obtain ⟨α,edge⟩ := (sequence.domain k).mp hk
     exact ⟨α,(range α).mpr ⟨k,edge⟩,edge⟩⟩
@@ -298,8 +293,9 @@ theoremₛ Ab_frame_d.next_pending_l {Ω cY Y S θ i D m d x} {v}
       r.omega ▸ ((r.target.2 n'.val (r.w 0).val).mp hn').2.2,r.omega ▸ kernel,
       seq'.2.1,seq'.2.2,members,gset,fx,r.omega ▸ name⟩
   have block := (ab_block_read_l I r.target r.transitive (ZF.modelsKP r.native) (r.w 0) (e A) (e m₀) (e d₀)).mpr fd'
-  have block' : Ab_block_d r.N Ω (e A).val m (e d₀).val := by
-    simpa only [r.omega,em] using block
+  have block' : Ab_block_d r.N Ω (e A).val m (e d₀).val :=
+    (congrArg (fun o => Ab_block_d r.N o (e A).val m (e d₀).val) r.omega).mp
+      ((congrArg (fun y => Ab_block_d r.N (r.w 0).val (e A).val y (e d₀).val) em).mp block)
   -- 终点 m 固定，条件随原根图运输；完成时的命中由同一个新前缀泛型给出。
   have task' : Ab_task_d I Ω v' (e D₀).val m (e d₀).val :=
     ⟨(e D₀).property,(e d₀).property,task.finite,bound',
@@ -315,17 +311,15 @@ theoremₛ Ab_frame_d.next_pending_l {Ω cY Y S θ i D m d x} {v}
     values A,values P,values U,fixed.1,fixed.2,values D₀,values d₀,task',
     (fun eq => done (Subtype.ext (eq.trans em.symm))),rfl,⟨z,T₀,Q₀,G₀,E₀,b,r.P,empty,tree,copy,wf.1,r.cone,r.leg⟩⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 出生任务表接入实际吸收后继
 
 调度先从已出生行读取全乘积稠密集，再由前缀泛型选出有限任务。
 每次吸收同时追加滤子与出生枚举行；原游标和原任务一起运输，且下一阶段已有空间推进游标。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 零历史及当前完整枚举都由帧本身构造，供首轮初始化。 -/
@@ -343,7 +337,7 @@ theoremₛ Ab_frame_d.birth_zero_l {Ω cY Y} {v}
   let C : N.Domain := ⟨v 8,hC⟩
   let T : N.Domain := ⟨v 9,hT⟩
   obtain_dep ⟨_,_,product,_⟩ := (ab_kernel_read_l I h.model h.transitive native ω A P U n C T).mp h.kernel
-  balance [ab_birth_zero_l, (product.order_l native), h.model, h.transitive, h.count]
+  exact ab_birth_zero_l hZF hΩ h.model h.transitive native h.count P U (product.order_l native)
 
 /-- 任务来自指定出生编号的当前像；有限块由真实前缀泛型选择。 -/
 theoremₛ Ab_frame_d.scheduled_l {Ω cY Y t E e B k} {v}
@@ -352,15 +346,11 @@ theoremₛ Ab_frame_d.scheduled_l {Ω cY Y t E e B k} {v}
     ∃ D m d, Ab_pick_d I Ω t B e k D ∧ Ab_task_d I Ω v D m d ∧ M.mem (v 7) m := by
   obtain_dep ⟨D,inside,letter,pick⟩ := birth.pick_l hZF hΩ bound
   have dense := ((birth.family.members D).mp ((h.model.2 D E).mp letter).2.2).2
-  obtain_dep ⟨m,d,task,active⟩ := h.select_l hZF hΩ inside dense
-  exact_pack ⟨D,m,d,pick,task,active⟩
+  balance via [h.select_l hZF hΩ inside dense]
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+end
+section
+variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -403,19 +393,17 @@ theoremₛ Ab_frame_d.next_scheduled_l {Ω cY Y S θ t E e B k D m d x} {v}
     (hΩ.members_areOrdinals (ZF.modelsKP hZF) (v 7) h.index) bound succ.predecessor_mem
   exact_pack ⟨r,v',j,K,D',d',E',e',B',tuple,next,map,square,succ',keep,last,alphabet,product,order,
     fixed,points,denseImage,conditionImage,task',done,real,depthEq ▸ birth',family,table,
-    by balance [pick.step_l] ,available,round⟩
+    Ab_pick_d.step_l I pick succ table denseImage, available, round⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 吸收与全乘积任务的统一队列状态
 
 状态由实际帧、出生表、任务游标和有限条件块组成。块完成时已有严格的出生深度余量，
 所以游标可递增；未完成时继续原块。这个不变量来自每个新任务至少消耗一轮。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+section
+variable (I : kpair_convention_l.Interpretation M)
 
 structure Ab_queue_d (Ω cY Y : M.Domain) (v : Fin 14 → M.Domain) (t E e B k D m d : M.Domain) : Prop where
   frame : Ab_frame_d I Ω cY Y v
@@ -436,8 +424,8 @@ set_predicate Ab_queue_native_d / ab_queue_m (Ω cY Y v:14 t E e B k D m d) in M
     (hΩ : Ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
     (ht : t.freeSupport = []) (hE : E.freeSupport = []) (he : e.freeSupport = []) (hB : B.freeSupport = [])
     (hk : k.freeSupport = []) (hD : D.freeSupport = []) (hm : m.freeSupport = []) (hd : d.freeSupport = []) :
-    (ab_queue_m Ω cY Y v t E e B k D m d).FreeClosed := by
-  simp -implicitDefEqProofs [ab_queue_m,Definitional.Formula.FreeClosed,hΩ,hcY,hY,hv,ht,hE,he,hB,hk,hD,hm,hd]
+    (ab_queue_m Ω cY Y v t E e B k D m d).FreeClosed :=
+  ab_queue_m_freeClosed Ω cY Y v t E e B k D m d hΩ hcY hY hv ht hE he hB hk hD hm hd
 
 theoremₛ ab_queue_sat_l (hE : Extensional M) .. (ρ : Env M n)
     (Ω cY Y v t E e B k D m d) :
@@ -465,8 +453,8 @@ set_predicate Ab_work_native_d / ab_work_m (Ω v:14 t B e k D m d k' D' m' d') i
 @[simp] theoremₛ ab_work_closed_l .. (Ω v) (t B e k D m d k' D' m' d' : Term n)
     (hΩ hv ht hB he hk hD hm hd) (hk' : k'.freeSupport = [])
     (hD' : D'.freeSupport = []) (hm' : m'.freeSupport = []) (hd' : d'.freeSupport = []) :
-    (ab_work_m Ω v t B e k D m d k' D' m' d').FreeClosed := by
-  simp -implicitDefEqProofs [ab_work_m,Definitional.Formula.FreeClosed,hΩ,hv,ht,hB,he,hk,hD,hm,hd,hk',hD',hm',hd']
+    (ab_work_m Ω v t B e k D m d k' D' m' d').FreeClosed :=
+  ab_work_m_freeClosed Ω v t B e k D m d k' D' m' d' hΩ hv ht hB he hk hD hm hd hk' hD' hm' hd'
 
 theoremₛ ab_work_sat_l (hE) .. (ρ Ω v t B e k D m d k' D' m' d') :
     Formula.satisfies ρ (ab_work_m Ω v t B e k D m d k' D' m' d') ↔
@@ -519,17 +507,15 @@ theoremₛ Ab_queue_d.work_l {Ω cY Y t E e B k D m d} {v}
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) m (h.task.remaining m mn)).elim
     exact ⟨k,D,m,d,⟨h.cursor,h.bound,h.pick,h.task,active,Or.inl ⟨active,rfl,rfl,rfl,rfl⟩⟩⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 统一队列的实际总后继及原公式
 
 工作选择、原根图、返回复合、滤子追加和出生表运输都记录在同一个转移公式中。
 后继定理实际构造下一集合状态；不把无限运行、队列公平性或后继存在性当成输入。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
+section
+variable (I : kpair_convention_l.Interpretation M)
 
 structure Ab_step_d (Ω : M.Domain) (v v' : Fin 14 → M.Domain)
     (t E e B k D m d E' B' k' D' m' d' j K x : M.Domain) : Prop where
@@ -564,8 +550,8 @@ set_predicate Ab_step_native_d / ab_step_m (Ω v:14 v':14 t E e B k D m d E' B' 
     (hE' : E'.freeSupport = []) (hB' : B'.freeSupport = []) (hk' : k'.freeSupport = [])
     (hD' : D'.freeSupport = []) (hm' : m'.freeSupport = []) (hd' : d'.freeSupport = [])
     (hj : j.freeSupport = []) (hK : K.freeSupport = []) (hx : x.freeSupport = []) :
-    (ab_step_m Ω v v' t E e B k D m d E' B' k' D' m' d' j K x).FreeClosed := by
-  simp -implicitDefEqProofs [hΩ, hv, hv', ht, hE, he, hB, hk, hD, hm, hd, hE', hB', hk', hD', hm', hd', hj, hK, hx]
+    (ab_step_m Ω v v' t E e B k D m d E' B' k' D' m' d' j K x).FreeClosed :=
+  ab_step_m_freeClosed Ω v v' t E e B k D m d E' B' k' D' m' d' j K x hΩ hv hv' ht hE he hB hk hD hm hd hE' hB' hk' hD' hm' hd' hj hK hx
 
 theoremₛ ab_step_sat_l (hE : Extensional M) .. (ρ : Env M n) (Ω v v' t E e B k D m d E' B' k' D' m' d' j K x) :
     Formula.satisfies ρ (ab_step_m Ω v v' t E e B k D m d E' B' k' D' m' d' j K x) ↔
@@ -576,12 +562,9 @@ theoremₛ ab_step_sat_l (hE : Extensional M) .. (ρ : Env M n) (Ω v v' t E e B
   exact ⟨fun ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n⟩ => ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n⟩,
     fun h => ⟨h.work,h.map,h.square,h.stage,h.keep,h.last,h.alphabet,h.product,h.order,h.fixed,h.points,h.family,h.table,h.real⟩⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+end
+section
+variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -603,8 +586,7 @@ theoremₛ Ab_queue_d.step_l {Ω cY Y S θ t E e B k D m d x} {v}
     ⟨frame,birth,stage,work.cursor,bound,pick,task,fun eq => ⟨available,done eq⟩⟩
   obtain_dep ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF)
     (Fin.addCases (m := 14) (n := 8) v' (fun i => [v 7,E',e',B',k',D',m',d'].get i))
-  exact_pack ⟨r,v',E',e',B',k',D',m',d',j,K,queue,
-    ⟨⟨D₀,d₀,work,denseImage,conditionImage⟩,map,square,stage,keep,last,alphabet,product,order,
-      fixed,points,family,table,real⟩,tuple,round⟩
+  exact_pack ⟨r,v',E',e',B',k',D',m',d',j,K,queue, by balance via []⟩
 
+end
 end YesMetaZFC.SetTheory.LargeCardinal

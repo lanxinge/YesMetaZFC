@@ -35,10 +35,11 @@ theoremₛ two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   obtainₛ P, hP' := ⟪p ∈ B | Below_d(B, R, z, p, b)⟫
   have hP p : M.mem p P ↔ Below_d M B R z p b :=
     (hP' p).trans ⟨And.right, fun hp => ⟨hp.1, hp⟩⟩
-  obtainₛ F, hFunction, edge := ⟪p ∈ P ↦ x ∈ C | KPair_d(x, p, t)⟫ using I
-  case total => exact fun p _ => I.total p t
-  case unique => exact fun _ _ _ _ h k => kpair_unique_l M hZF.1 h k
-  case bound => exact fun p _ hp hx => mem ((hP p).mp hp) hx
+  obtainₛ (point) F, hFunction, edge := ⟪p ∈ P ↦ x ∈ C | KPair_d(x, p, t)⟫ using I
+  case value =>
+    intro p hp
+    obtain_dep ⟨y₀, hx⟩ := I.total p t
+    exact ⟨y₀, mem ((hP p).mp hp) hx, hx, fun _ k => kpair_unique_l M hZF.1 hx k⟩
   have hF p x : Entry_d M p x F ↔ Below_d M B R z p b ∧ KPair_d M x p t :=
     (edge p x).trans (and_congr (hP p) Iff.rfl)
   have cmp {x p s q y} (hx : M.mem x C) (hxp : KPair_d M x p s)

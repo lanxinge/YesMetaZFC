@@ -99,8 +99,7 @@ theoremₛ aw_path_union_l (ext sep)
   obtainₛ f, hf := ⟪p ∈ P | ∃ n ∈ ω, ∃ t ∈ T, rd_entry0_sat_l(n, t, H) ∧ p ∈ t⟫ via₀ sep
   have read p : M.mem p f ↔ ∃ n t, Rd_entry_d n t H ∧ M.mem p t := by
     refine (hf p).trans ⟨?_,?_⟩
-    · rintro ⟨_,n,_,t,_,nt,pt⟩
-      exact ⟨n,t,nt,pt⟩
+    · balance via []
     · rintro ⟨n,t,nt,pt⟩
       obtain_dep ⟨h,hw,f⟩ := word t (path.bound_l nt).2
       obtain_dep ⟨i,ih,x,xX,c⟩ := f.1 p pt
@@ -108,8 +107,7 @@ theoremₛ aw_path_union_l (ext sep)
   have edge i x : Rd_entry_d i x f ↔ ∃ n t, Rd_entry_d n t H ∧ Rd_entry_d i x t := by
     constructor
     · rintro ⟨p,c,hp⟩
-      obtain_dep ⟨j,t,jt,pt⟩ := (read p).mp hp
-      exact_pack ⟨j,t,jt,p,c,pt⟩
+      balance via [(read p).mp hp]
     · rintro ⟨j,t,jt,p,c,pt⟩
       exact ⟨p,c,(read p).mpr ⟨j,t,jt,pt⟩⟩
   refine ⟨f,⟨fun p hp => (square p).mp ((hf p).mp hp).1,?_,?_⟩,read⟩

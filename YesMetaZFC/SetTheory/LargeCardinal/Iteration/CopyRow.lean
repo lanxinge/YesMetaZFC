@@ -11,6 +11,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Coherence
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyAnchor
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.CommonImage
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.InitialPull
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 工作共同秩段的实际复制方块
 
@@ -20,6 +21,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.InitialPull
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
+section
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -57,7 +59,7 @@ theoremₛ ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η}
   let τ : Env B₀ 2 := ⟨Fin.cases U' (fun _ => w'), fun _ => w'⟩
   have finite' := (fs_read_sat_l eb τ (.bound 1) .newest).mp
     ((smap_source_l I hZF hω mn mb.1 map (fs_read_m (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) ρ τ (Fin.cases hU (fun _ => hww))).mp
+      (fs_read_m_freeClosed _ _ rfl rfl) ρ τ (Fin.cases hU (fun _ => hww))).mp
         ((fs_read_sat_l en ρ (.bound 1) .newest).mpr finite))
   have closed' := (map.rr_closed_l I hZF hω mn mb.1 hU).mp closed
   have hκD := (map.relation_l I hZF hω mn mb.1 hξ hU).mp hξU
@@ -79,10 +81,10 @@ theoremₛ ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η}
     intro x y hx hy hxD sub
     have contained : M.MemberSubset y x := fun s hs => ((ma.2 s x).mp
       (sub s (ta y hy s hs) ((ma.2 s y).mpr ⟨ta y hy s hs, hy, hs⟩))).2.2
-    exact (ma.2 y D).mpr ⟨hy, hD, by balance [rank.subset_mem_l, ((ma.2 x D).mp hxD).2.2]⟩
+    exact (ma.2 y D).mpr ⟨hy, hD, rank.subset_mem_l ta hD ((ma.2 x D).mp hxD).2.2 hy contained⟩
   have agree := er_agree_layer_l I mb.1.2.1 eb w' U' ξ' natural finite' dc layer.injection
     layer.image pred closed' ac hκD
-  obtainₛ θ, fθ, graph := ⟪π ∘ k⟫ via fk.1, copy
+  letₛ θ := ⟪π ∘ k⟫ via fk.1, copy with fθ, graph
   have first : It_comp_d k π θ := ⟨fθ.1.1, fun x y => (graph x y).trans
     ⟨And.right, fun ⟨s, hxs, hsy⟩ => ⟨fk.1.input_mem_of_pairMember hxs, s, hxs, hsy⟩⟩⟩
   refine_pack ⟨z', k', θ, natural, digits, agree, identity, dc, layer.image, ac, first, fθ.1.1, ?_⟩
@@ -102,18 +104,9 @@ theoremₛ ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η}
     obtain_dep ⟨s, _, hxs⟩ := fk.1.2.2 x hx
     exact (first.2 x x').mpr ⟨s, hxs, square x x' s hxx hxs⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
-/-! ## 原关系后继到完整工作超幂的一步复制
-
-原所属模型、父模型及给定后继均保持原关系码。所属小秩源的同一扩展器
-沿实际初等图读入工作源，再施加于完整工作模型。原系统复制进 j(A)，
-同一常值方块随之交换；原后继的良基性与完整源条件由这个实际目标回传。
-共同工作秩段、最大强度及所有较低层的一致性由同一大超幂返回。
--/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
+section
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -315,14 +308,11 @@ theoremₛ ic_copy_step_l
     let ρ : Env (smdl_structure_l I (R := Ts) ns.2.1) 1 := ⟨fun _ => β₀, fun _ => β₀⟩
     let ν : Env Bn 1 := ⟨fun _ => β', fun _ => β'⟩
     have tr := (smap_source_l I hZF small.omega ns hb.1 hσ (Formula.isTransitive .newest)
-      (by simp -implicitDefEqProofs) ρ ν (fun _ => hβ₀)).mp ((Formula.satisfies_isTransitive_iff ρ .newest).mpr transβ)
-    exact (Formula.satisfies_isTransitive_iff (image_env_l (M := Bn) (N := M) Subtype.val ν) .newest).mp
-      ((smem_delta_image_l I hb cut.transitive (Formula.isTransitive_delta0 _) ν).mp tr)
-  have transG : M.TransitiveSet G := (Formula.satisfies_isTransitive_iff (⟨fun _ => G, fun _ => G⟩ : Env M 1) .newest).mp
-    ((smap_delta_l I hZF small.omega az.source.transitive next.source.transitive hz hn hj
-      (Formula.isTransitive .newest) (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _)
-      ⟨fun _ => b₀, fun _ => b₀⟩ ⟨fun _ => G, fun _ => G⟩ (fun _ => hβG)).mp
-        ((Formula.satisfies_isTransitive_iff ..).mpr transβ'))
+      (Formula.isTransitive_freeClosed .newest rfl) ρ ν (fun _ => hβ₀)).mp
+        ((Formula.satisfies_isTransitive_iff ρ .newest).mpr transβ)
+    transferₛ from tr via hb using [cut.transitive]
+  have transG : M.TransitiveSet G := by
+    transferₛ from transβ' via hj using [small.omega, az.source.transitive, next.source.transitive]
   obtain_dep ⟨_, _, points⟩ := present₁.set_copy_l hZF hb hBn w' ξ' ℓ' Kp Xp β' e' Ap Qp Bp' ep H₁ δp
     az.source owner nt finite₁ support₁ rank₁ height₁ hK₁ hβ₁ common hβZ family system limit wc bij
     (ff₂.function_l az.source.transitive) fc₂ ⟨u₀, B₂, pair₂, hf₂, huH⟩ hHG transG pool₁
@@ -337,7 +327,7 @@ theoremₛ ic_copy_step_l
   obtain_dep ⟨U₂, hu₂, hUU⟩ := hσ.1.1.2.2 U₁ new_common.left_rank.2.1
   have moved := ((rr_rank_truth_l I).mp new_common.left_rank).map_l I hZF small.omega ns hb.1 hσ
     (w := Fin.cases U₂ (fun _ : Fin 1 => L))
-    (by simp -implicitDefEqProofs) (Fin.cases hUU (fun _ => hℓ))
+    (v_sigma_m_freeClosed _ _ rfl rfl) (Fin.cases hUU (fun _ => hℓ))
   have copied_rank := (rr_rank_mem_l I (ZF.modelsKP hZF) hb cut.transitive ℓ'.property hu₂).mp
     ((rr_rank_truth_l I).mpr moved)
   have eq := copied_rank.unique_l hZF cut.transitive hu₂ hwB rwB
@@ -345,25 +335,21 @@ theoremₛ ic_copy_step_l
   have aligned : Ic_agree_d I Ns Ts B σ CP UP A' k ℓ.val l L U₁ V₂ Γ₁ k₁ :=
     ⟨new_common, cut.transitive, ra'.transitive_l next.source.transitive hA',
       card'.limit_l (ZF.modelsKP hZF) cut.transitive (owner.algebra_l (ZF.modelsKP hZF)).pair,
-      ⟨W', hwB, hwA, rwB, rwA, hUW, by balance [points]⟩, hℓ, end_image,
+      ⟨W', hwB, hwA, rwB, rwA, hUW, points U₁ W' V₂ hUW layer⟩, hℓ, end_image,
       fun x x' E hxx hxE => points x x' E hxx ((restrict.2 x E).mp hxE).2⟩
   exact_pack ⟨N, Rₙ, n, j, Kₙ, α', A', S', a', k, K', hn, big, next, hαα, hAA, hl,
     hA', ra', ha', small', hk, commute, wf, ready, zu, up, strong, card_full, points, aligned,
     W', hW, rW, level, rank_size, exactness, later⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 原关系模型到工作秩段的实际复制行
 
 原模型只保存其关系码。完整源条件沿实际复制图从工作秩段回拉，
 不要求原模型预先具有传递隶属呈示。复制后继保持给定的原关系极限。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 section
-variable (hZF : M.Models ZF)
+variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Ic_row_d / ic_row_m (ω c X A π z Z α) in M using hZF, hZF.1, (ZF.modelsKP hZF), I :=
@@ -393,10 +379,11 @@ theoremₛ Ic_row_d.rebase_l {ω c X A π z Z α κ κ'} (row)
     (sc_ordinal_small_l hZF small.omega small.transitive ma small.theory hκA ord)
   obtain_dep ⟨K', sz⟩ := ambient.rebase_l hZF hκZ below
     (sc_ordinal_small_l hZF small.omega ambient.source.transitive mz ambient.source.theory hκZ ord)
-  exact_pack ⟨R, S, V, a, K, K', mx, ma, mz, sa, sz, hA, rank, limit, map⟩
+  exact ⟨R, S, V, a, K, K', mx, ma, mz, sa, sz, hA, rank, limit, map⟩
 
 end
-variable (hZFC : M.Models ZFC)
+section
+variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -409,7 +396,7 @@ theoremₛ ic_initial_row_l {ω δ Z α A X R c a S π}
   obtain_dep ⟨K', V, ambient⟩ := ic_regular_model_l hZFC source.omega above regular outer
   obtain_dep ⟨z, mz⟩ := ambient.source.code
   obtain_dep ⟨K, small⟩ := source.image_mem_l hZF mx ma (rank.transitive_l ambient.source.transitive hA) map
-  exact_pack ⟨z, R, S, V, a, K, K', mx, ma, mz, small, ambient, hA, rank, limit, map⟩
+  exact ⟨z, R, S, V, a, K, K', mx, ma, mz, small, ambient, hA, rank, limit, map⟩
 
 /-- 同一原关系后继实际生成下一行；原后继的良基性由复制证明。 -/
 theoremₛ Ic_row_d.step_l
@@ -481,4 +468,5 @@ theoremₛ Ic_row_d.step_l
   exact_pack ⟨N, n, A', α', j, k, ⟨Rₚ, S', Rₙ, a', K', Kn, original, ma', mn, small', full, hA', ra', hl, hk⟩,
     hαα, hAA, big, commute, wf, ready, zu, points, aligned, W, mu, up, strong, card_full, shared⟩
 
+end
 end YesMetaZFC.SetTheory.LargeCardinal

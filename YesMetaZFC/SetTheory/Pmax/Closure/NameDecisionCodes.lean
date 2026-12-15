@@ -206,7 +206,7 @@ theoremₛ co_name_label_exists_l {ω Ω z f g H p α i}
   have tH := (hH T).mpr (ZF.hmem_of_subset_l I Z lim tc.1 (fun _ h => h) wΩ ⟨h,ih⟩)
   have dH := ZF.h_subsets_l I Z lim hH (ZF.h_ordinal_l I Z lim hH wΩ) D iso.1
   have fH := kq_function_hmem_l Z hw lim wΩ hH dH tH (fn0_function_l K iso.fn_l)
-  exact_pack ⟨b,bin,r,rH,x,xH,D,dH,T,tH,F,fH,ai,px,iso⟩
+  balance via []
 
 /-- 用地面决定图分离实际实数谓词。成员满外推保持所有代码及其解码。 -/
 theoremₛ co_name_real_set_image_l (ext) {N : Structure} (W₀ : N.Models ZF)
@@ -222,8 +222,7 @@ theoremₛ co_name_real_set_image_l (ext) {N : Structure} (W₀ : N.Models ZF)
   have sat b : φ.denote ρ b ↔
       Co_name_real_d (e H) (e ω) (e z) (e o) (e t) (e f) (e g) (e V) (e W) (e R) (e b) := by
     apply (UnarySchema.read_open _ _ ρ b).trans
-    exact (delta0_image_l e ei ef (co_name_real_delta_l ..) (ρ.push b)).trans
-      (co_name_real_sat_l ext (image_env_l e (ρ.push b)) ..)
+    transferₛ via e
   obtainₛ A, read := ⟪b ∈ ℝ | sat(b)⟫
   refine ⟨A,fun b => ⟨?_,?_⟩⟩
   · intro hb

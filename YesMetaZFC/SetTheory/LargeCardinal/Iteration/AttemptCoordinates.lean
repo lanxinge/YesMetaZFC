@@ -12,6 +12,17 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
+section
+variable (hE : Extensional M)
+
+private set_predicate Ja_cover_d / ja_cover_m (ω e A) in M using hE :=
+  ⟪∀ y ∈ A, ∃ n ∈ ω, rd_entry0_sat_l(n, y, e)⟫
+
+end
+
+private theoremₛ ja_cover_delta_l {d} (ω e A : Term d) : (ja_cover_m ω e A).IsDelta0 :=
+  .forallMem _ (.existsMem _ (rd_entry0_delta_l ..))
+
 theoremₛ it_countable_image_l {ω T Q G E c Z R d U S j}
     (hω : M.IsOmega ω) (tree : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (en : Ja_enum_d I ω ω Q E)
     (zt : M.TransitiveSet Z) (ut : M.TransitiveSet U) (mz : Smem_d I c Z R) (mu : Smem_d I d U S)
@@ -58,8 +69,8 @@ theoremₛ it_countable_image_l {ω T Q G E c Z R d U S j}
   have edge i k f' : It_map_d G' i k f' ↔ ∃ f, It_map_d G i k f ∧ Rd_entry_d f f' j := by
     constructor
     · rintro ⟨r, pair, hr⟩
-      obtain_dep ⟨f, hf, hff⟩ := (gs r f').mp hr
-      exact ⟨f, ⟨r, pair, hf⟩, hff⟩
+      obtain_dep ⟨f, hr', hff⟩ := (gs r f').mp hr
+      exact ⟨f, ⟨r, pair, hr'⟩, hff⟩
     · rintro ⟨f, ⟨r, pair, hr⟩, hff⟩
       exact ⟨r, pair, (gs r f').mpr ⟨f, hr, hff⟩⟩
   have model {i a A P b} (ha : Rd_entry_d i a Q) (ma : Smdl_d I a A P) (hab : Rd_entry_d a b j) :
@@ -76,14 +87,13 @@ theoremₛ it_countable_image_l {ω T Q G E c Z R d U S j}
         Fn0_d ω B e' ∧ ∀ y, M.mem y B → ∃ n, M.mem n ω ∧ Rd_entry_d n y e' := by
       have row := en.rows i e a A P he ha ma.1
       have fn := (hj.function_l hZF hω zt ut mz mu omega hAB hee).mp row.1
-      let φ : Formula 1 3 := Formula.forallMem (.bound 1)
-        (Formula.existsMem (.bound 3) (rd_entry0_m .newest (.bound 1) (.bound 2)))
-      have tr := smap_delta_l I hZF hω zt ut mz mu hj φ (by simp -implicitDefEqProofs [φ])
-        (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..)))
-        ⟨Fin.cases e (Fin.cases A (fun _ => ω)), fun _ => ω⟩
-        ⟨Fin.cases e' (Fin.cases B (fun _ => ω)), fun _ => ω⟩ (Fin.cases hee (Fin.cases hAB (fun _ => omega)))
-      simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1] at tr
-      exact ⟨fn, tr.mp row.2⟩
+      let ρ : Env M 3 := ⟨Fin.cases e (Fin.cases A (fun _ => ω)), fun _ => ω⟩
+      let η : Env M 3 := ⟨Fin.cases e' (Fin.cases B (fun _ => ω)), fun _ => ω⟩
+      have tr := smap_delta_l I hZF hω zt ut mz mu hj (ja_cover_m (.bound 2) (.bound 0) (.bound 1))
+        (ja_cover_m_freeClosed _ _ _ rfl rfl rfl) (ja_cover_delta_l ..)
+        ρ η (Fin.cases hee (Fin.cases hAB (fun _ => omega)))
+      exact ⟨fn, (ja_cover_sat_l hZF.1 η (.bound 2) (.bound 0) (.bound 1)).mp
+        (tr.mp ((ja_cover_sat_l hZF.1 ρ (.bound 2) (.bound 0) (.bound 1)).mpr row.2))⟩
     have onto y (hy : M.mem y B) : ∃ x, M.mem x A ∧ Rd_entry_d x y j := by
       obtain_dep ⟨e, he⟩ := (en.domain i).mp ((tree.model_domain i).mpr ⟨a, ha⟩)
       obtain_dep ⟨e', _, hee⟩ := hj.1.1.2.2 e (rd_entry_transitive_l zt hE he).2
@@ -177,7 +187,7 @@ theoremₛ it_countable_image_l {ω T Q G E c Z R d U S j}
     obtain_dep ⟨B₀, V₀, _, _, mb, _, _, _, _, _, _, _, rows⟩ := model ha ma hab
     obtain_dep ⟨eb, ev⟩ := kpair_injective_l M mb.1 pair
     subst B₀ V₀
-    balance [rows]
+    exact rows e e' he hee
   refine_pack ⟨Q', G', E', order, qq, gg, ee, diagram, enumeration, es, edge, ?_⟩
   intro i a A P ha ma
   obtain_dep ⟨b, _, hab⟩ := hj.1.1.2.2 a (rd_entry_transitive_l zt hQ ha).2

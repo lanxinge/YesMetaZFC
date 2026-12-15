@@ -34,7 +34,7 @@ theoremₛ row_pick_dense_l (hZF : M.Models ZF) {α B R b A T t W C S D V N K τ
   have hec := hcr.eq hZF.1 ⟨(h.rows c' hc').graph,
     by balance [row_append_prefix_l, KP.mem_irrefl_d, ZF.modelsKP, h.rows]⟩
   subst c'
-  exact_pack ⟨a, haq, s, r, c, v, hr, hrN, hc, hcsr, hrv, hac, he⟩
+  balance via []
 
 /-- 后继坐标的混合保持在已经装配的名称库内，并在每个决定分支上取正确值。 -/
 theoremₛ row_select_l (hZF) {α B R b A T t W C S D V N K τ p}

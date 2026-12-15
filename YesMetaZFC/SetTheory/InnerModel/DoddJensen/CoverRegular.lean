@@ -75,8 +75,7 @@ theoremₛ core_regular_l {d} (lim' : M.IsLimitOrdinal d.val)
     apply impossible ad bij.1.1
     intro x xd
     obtain_dep ⟨y, yd, xy⟩ := lim.2.2 x xd
-    obtain_dep ⟨i, ia, iy⟩ := bij.2 y yd
-    exact ⟨i, ia, y, yd, iy, xy⟩
+    balance via [bij.2 y yd]
   · rintro a ⟨f, seq⟩
     rcases KP.ordinal_trichotomy_l l lim.1 seq.isIncreasing.1.1.1 with eq | lt | gt
     · exact .inl eq

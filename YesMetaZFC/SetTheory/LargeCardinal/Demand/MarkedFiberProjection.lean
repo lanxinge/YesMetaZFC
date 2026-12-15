@@ -100,7 +100,7 @@ theoremₛ Td_fiber_product_d.projection_l
     subst x'
     obtain_dep ⟨wp,complete⟩ := (prod.branch w x h k fw cols).mpr
       ⟨b,a,fn0_of_function_l kp fb,fn0_of_function_l kp fa,zip,bp⟩
-    exact_pack ⟨w,h,k,fw,wp,cols,complete⟩
+    balance via []
   · rintro ⟨w,h,k,fw,wp,cols,complete⟩
     obtain_dep ⟨b,a,fb,fa,zip,bp⟩ := (prod.branch w x h k fw cols).mp ⟨wp,complete⟩
     have bf := fn0_function_l kp fb

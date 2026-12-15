@@ -113,7 +113,8 @@ theoremₛ Ic_history_d.active_push_l
     refine_pack ⟨diagram, order, jf.2.1, jf.2.2, rows, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ ai aj hij
       rcases (split j).mp (index aj) with hj | eq
-      · balance [hist.past, Iff.mp, old, hist.diagram.order.ordinal.transitive]
+      · exact hist.past i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂
+          ((old (hist.diagram.order.ordinal.transitive j hj i hij)).mp ai) ((old hj).mp aj) hij
       · subst j
         obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := aj.unique_l (ZF.modelsKP hZF) jf.2.1 top
         subst X₂ A₂ π₂ z₂ Z₂ α₂
@@ -122,7 +123,8 @@ theoremₛ Ic_history_d.active_push_l
       rcases (split j).mp (index aj) with hj' | eq
       · have hi : M.mem i m := (diagram.order.forward i j (diagram.map_bound_l hZF hg)).elim
           (fun eq => eq.symm ▸ hj') (fun hi => hist.diagram.order.ordinal.transitive j hj' i hi)
-        balance [hist.cuts, ((old hi).mp ai), ((old hj').mp aj), (gold hj' hg)]
+        exact hist.cuts i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ g
+          ((old hi).mp ai) ((old hj').mp aj) (gold hj' hg)
       · subst j
         obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := aj.unique_l (ZF.modelsKP hZF) jf.2.1 top
         subst X₂ A₂ π₂ z₂ Z₂ α₂
@@ -133,13 +135,14 @@ theoremₛ Ic_history_d.active_push_l
           have hv := (qs m v).mpr (Or.inr ⟨rfl, rfl⟩)
           obtain_dep ⟨B, _, hCB⟩ := (diagram.elementary m m g v Y Vy v Y Vy hg hv hv my.1 my.1).1.1.2.2 C hC
           exact (diagram.identity m g hg C B hCB).symm ▸ hCB
-        · exact (comp.2 A₁ C).mpr ⟨A, by
-          balance [hist.cuts, Iff.mp, old, (hist.diagram.order.bound i k (hist.diagram.map_bound_l hZF hg₀)).1] , hAC⟩
+        · exact (comp.2 A₁ C).mpr ⟨A, hist.cuts i k X₁ A₁ π₁ z₁ Z₁ α₁ X A π z Z α g₀
+            ((old (hist.diagram.order.bound i k (hist.diagram.map_bound_l hZF hg₀)).1).mp ai) as hg₀, hAC⟩
     · intro i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ f g ai aj hf hg x x' y y' hxx hxy hyy
       rcases (split j).mp (index aj) with hj' | eq
       · have hi : M.mem i m := (tree.diagram.order.forward i j (tree.diagram.map_bound_l hZF hf)).elim
           (fun eq => eq.symm ▸ hj') (fun hi => hist.diagram.order.ordinal.transitive j hj' i hi)
-        balance [hist.squares, ((old hi).mp ai), ((old hj').mp aj), (gold hj' hg)]
+        exact hist.squares i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ f g
+          ((old hi).mp ai) ((old hj').mp aj) hf (gold hj' hg) x x' y y' hxx hxy hyy
       · subst j
         obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := aj.unique_l (ZF.modelsKP hZF) jf.2.1 top
         subst X₂ A₂ π₂ z₂ Z₂ α₂
@@ -209,7 +212,9 @@ theoremₛ Ic_history_d.active_push_l
     · intro i j r X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ μ ψ a₁ b₁ ai aj succ hr hμ hψ ha' hb' hij
       rcases (split r).mp hr with hr | eq
       · have hj := hist.diagram.order.ordinal.transitive r hr j succ.predecessor_mem
-        balance [hist.increasing, Iff.mp, old, hist.diagram.order.ordinal.transitive]
+        exact hist.increasing i j r X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ μ ψ a₁ b₁
+          ((old (hist.diagram.order.ordinal.transitive j hj i hij)).mp ai) ((old hj).mp aj)
+          succ hr hμ hψ ha' hb' hij
       · subst r
         have eq := succ.predecessor_eq hZF.1 (hist.diagram.order.ordinal.mem succ.predecessor_mem) hm
         subst j
@@ -222,7 +227,7 @@ theoremₛ Ic_history_d.active_push_l
         obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, map⟩ := own
         have eq := map.1.1.1.2 ρ b₁ ρ' hb' hρσ
         subst b₁
-        balance [strict, ((old ((hm i).mpr (Or.inl hij))).mp ai)]
+        exact strict i X₁ A₁ π₁ z₁ Z₁ α₁ μ a₁ ((old ((hm i).mpr (Or.inl hij))).mp ai) hij hμ ha'
   -- 新相邻端点自身出现于端点集，所有旧端点由复合落在它以下。
   have ord := adjacent.right_ord_l hZF hω mp mc hτ
   have height : Ic_height_d I J Q P Rp τ m n l₀ :=
@@ -235,7 +240,7 @@ theoremₛ Ic_history_d.active_push_l
     obtain_dep ⟨ρ₁, l₁, φ₁, V₁, V₂, D₁, t₁, c₁, R₁, qi, mi, same, le⟩ :=
       (past i X₁ A₁ π₁ z₁ Z₁ α₁ ai).2
     have end₁ : Ic_height_d I J Q P Rp τ m i l₁ :=
-      ⟨by balance [same.right_ord_l] ,
+      ⟨same.right_ord_l hZF hω mp mc hτ,
         X₁, A₁, π₁, z₁, Z₁, α₁, C, v, Y, γ, c₁, d, R₁, ρ₁, φ₁, V₁, V₂, D₁, t₁,
         (old hi).mpr ai, top, qi, hd, mi, mp, same⟩
     exact (result.height_unique_l hZF hω tree.diagram.model_function ha end₁).symm ▸ le

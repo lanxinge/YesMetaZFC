@@ -181,8 +181,7 @@ theoremₛ ra_closure_sat_l (h : Extensional M) (ρ : Env M 1) (U C : M.Domain) 
 
 theoremₛ ra_closure_exists_l (K : M.Models KPi) (A U) : ∃ C, Ra_closure_d A U C := by
   obtain ⟨ω, hw⟩ := omega0_exists_l K
-  obtain ⟨C, hc⟩ := ra_iter_exists_l K A U ω
-  exact ⟨C, ω, hw, hc⟩
+  balance via [ra_iter_exists_l K A U ω]
 
 theoremₛ ra_closure_trans_l (K : M.Models KPi) {A U C} (hu : M.TransitiveSet U)
     (hc : Ra_closure_d A U C) : M.TransitiveSet C :=

@@ -1,6 +1,8 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalSupportIteration
 import YesMetaZFC.Model.SetTheory.ReducedPower.Copy
 import YesMetaZFC.Model.SetTheory.Relations.Collapse
+import YesMetaZFC.Model.SetTheory.Source.Field
+import YesMetaZFC.Tactic.Transfer
 
 /-! # 沿吸收返回图复制后续的正规超幂 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -34,22 +36,8 @@ private theoremₛ nm_tail_seed_relative_l {ω c d X R Y S j D D' a U}
     (theory : Sc_theory_d I ω X R) (dd : Rd_entry_d D D' j) (ha : M.mem a D')
     (trace : Ed_filter_d I j a D U) :
     ∃ P, FilterZF.Source_d X D P ∧ FilterZF.Rel_ultra_d D P U := by
-  let φ : UnarySchema 1 := {code := closedₛ Formula.subset .newest (.bound 1)}
-  obtainₛ P, spec := ⟪A ∈ X | A ⊆ D⟫
-  have dx := map.1.1.input_mem_of_pairMember dd
-  have field : FilterZF.Field_d D P := by
-    refine ⟨fun A hA => ((spec A).mp hA).2,(spec D).mpr ⟨dx,fun _ h => h⟩,?_,?_⟩
-    · intro A hA
-      let φ : UnarySchema 1 := {code := closedₛ .neg (.mem .newest (.bound 1))}
-      obtain_dep ⟨C,hC,cs⟩ := sc_separate_source_l I Z hw tx src theory φ (.neg (.mem ..))
-        ⟨fun _ => A,fun _ => A⟩ (fun _ => ((spec A).mp hA).1) dx
-      exact ⟨C,(spec C).mpr ⟨hC,fun x hx => ((cs x).mp hx).1⟩,cs⟩
-    · intro A C hA hC
-      let φ : UnarySchema 1 := {code := closedₛ .mem .newest (.bound 1)}
-      obtain_dep ⟨E,hE,es⟩ := sc_separate_source_l I Z hw tx src theory φ (.mem ..)
-        ⟨fun _ => C,fun _ => C⟩ (fun _ => ((spec C).mp hC).1) ((spec A).mp hA).1
-      exact ⟨E,(spec E).mpr ⟨hE,fun x hx => ((spec A).mp hA).2 x ((es x).mp hx).1⟩,es⟩
-  obtainₛ o, empty := ⟪∅[M]⟫
+  obtain_dep ⟨P, spec, field⟩ := sc_source_field_l I Z hw tx src theory (map.1.1.input_mem_of_pairMember dd)
+  letₛ o := ⟪∅[M]⟫ with empty
   have emb : Spred_emb_d I ω X o Y o j := ⟨c,R,d,S,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
   obtain_dep ⟨W,wt,rel⟩ := ed_trace_ultrafilter_l I Z hw emb tx ty field (fun s hs => ((spec s).mp hs).1) dd ha
   have eq := Z.1.eq_of_same_members W U (fun A => (wt A).trans ((Iff.intro
@@ -80,13 +68,7 @@ theoremₛ nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a}
   have thy := theory.map_l I Z hw src.1 dst.1 ret
   have coly := Sc_collection_d.map_l I Z hw collect src.1 dst.1 (smem_ext_l I src.1 src.2 tx Z.1)
     (smem_ext_l I dst.1 dst.2 ty Z.1) ret
-  have od : M.IsOrdinal D := by
-    let φ : Formula 1 1 := KP.ord0_m .newest
-    let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
-    let η : Env M 1 := ⟨fun _ => D',fun _ => D'⟩
-    have tr := smap_delta_l I Z hw tx ty src dst ret φ (by simp -implicitDefEqProofs [φ])
-      (KP.ord0_delta_l ..) ρ η (fun _ => dd)
-    exact (KP.ord0_sat_l kp ρ _).mp (tr.mpr ((KP.ord0_sat_l kp η _).mpr ord))
+  have od : M.IsOrdinal D := by transferₛ from ord via ret
   have uniform {c X R D : M.Domain} (tx : M.TransitiveSet X) (src : Smem_d I c X R)
       (th : Sc_theory_d I ω X R) (cl : Sc_collection_d I ω X R) (dx : M.mem D X) (od : M.IsOrdinal D) :
       Sc_uniform_d I ω X R D := by
@@ -131,13 +113,7 @@ theoremₛ nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a}
     obtain_dep ⟨f',_,ff'⟩ := ret.1.1.2.2 f ((owned f).mp hf).1
     have kf := (fr f f').mpr ⟨hf,ff'⟩
     obtain_dep ⟨B',hB',fB'⟩ := model'.map.projection.2.2 f' (fn.output_mem_of_pairMember kf)
-    have cf' : Rs_const_d D' y f' := by
-      let φ : Formula 1 3 := rs_const_m (.bound 2) (.bound 1) .newest
-      have tr := smap_delta_l I Z hw tx ty src dst ret φ (by simp -implicitDefEqProofs [φ,rs_const_m])
-        (.forallMem _ (rd_entry0_delta_l ..))
-        ⟨Fin.cases f (Fin.cases x (fun _ => D)),fun _ => D⟩ ⟨Fin.cases f' (Fin.cases y (fun _ => D')),fun _ => D'⟩
-        (Fin.cases ff' (Fin.cases xy (fun _ => dd)))
-      exact (rs_const_sat_l Z.1 _ _ _ _).mp (tr.mp ((rs_const_sat_l Z.1 _ _ _ _).mpr cf))
+    have cf' : Rs_const_d D' y f' := rs_constant_image_l Z hw tx ty src dst ret dd xy ff' cf
     obtain_dep ⟨z,_,B'z⟩ := iso.function.2.1 B' hB'
     have yz := (read' y z).mpr ⟨ret.1.1.output_mem_of_pairMember xy,f',B',fn.output_mem_of_pairMember kf,cf',fB',B'z⟩
     have B'y := step.1.1.1.2 y z y' yz yy ▸ B'z
@@ -155,7 +131,7 @@ theoremₛ nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a}
       have hg := fn.output_mem_of_pairMember kg
       obtain_dep ⟨A',_,gA⟩ := model'.map.projection.2.2 g hg
       have eq := eu.1.1.1.2 B A' A (lift f g B A' kg fB gA) BA
-      obtainₛ o, empty := ⟪∅[M]⟫
+      letₛ o := ⟪∅[M]⟫ with empty
       have emb : Spred_emb_d I ω Y o Y' o j := ⟨d,S,e,T,dst.empty_pred_l I empty,next.empty_pred_l I empty,step⟩
       have gs := sc_function_domain_l (thy.algebra_l I kp ty dst) ((owned' g).mp hg).1 ((owned' g).mp hg).2
       obtain_dep ⟨v,_,ev,_⟩ := ed_evaluation_l Z hw emb ty ty' D'D'' ha gs

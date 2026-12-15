@@ -29,6 +29,6 @@ theoremₛ Ee_language_d.defined_l {ω κ n B U D δ η Y c R s t} {q}
   have sub := ZF.v_mono_l I hZF language.rank hA ((v_ordinal_l I hA).transitive κ hkν)
   obtain_dep ⟨b, Q, v, lower, minus, realized⟩ := tt_minus_rank_l hZF hω hA hY succ type model tuple point
     (fun x hx => ((language.constants x).mp hx).elim (sub x) (fun eq => eq.symm ▸ critical))
-  exact_pack ⟨ν, A, b, Q, v, succ, hA, lower, ⟨defined, minus⟩, realized⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

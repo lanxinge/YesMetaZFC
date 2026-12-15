@@ -79,13 +79,12 @@ theoremₛ ordinal_rep_l {x y : Dj_term_m G δ} {u v : M.Domain} (xu : x.value F
 /-- 恒等代表的像传递，坍塌唯一性遂给出每个坐标的实际值。 -/
 theoremₛ coordinates_l (ok : M.IsOrdinal κ) (od : M.IsOrdinal δ) :
     ∀ ξ, M.mem ξ δ → Dj_realize_d F H ξ ξ := by
-  obtainₛ g, fn, spec := ⟪i ∈ δ ↦ x ∈ T | Dj_realize_d(F, H, i, x)⟫ using I
-  case total => exact fun i hi => (s.value_l Z ⟨H, i, hg, hi⟩).imp fun _ h => h.2
-  case unique =>
-    intro i hi x y hx hy
+  obtainₛ (point) g, fn, spec := ⟪i ∈ δ ↦ x ∈ T | Dj_realize_d(F, H, i, x)⟫ using I
+  case value =>
+    intro i hi
     let t : Dj_term_m G δ := ⟨H, i, hg, hi⟩
-    exact (s.eq_l Z (x := t) (y := t) hx hy).mpr (s.refl_l Z t)
-  case bound => exact fun i x hi hx => s.bound_l Z (x := ⟨H, i, hg, hi⟩) hx
+    obtain_dep ⟨x, xt, hx⟩ := s.value_l Z t
+    exact ⟨x, xt, hx, fun _ hy => (s.eq_l Z (x := t) (y := t) hx hy).mpr (s.refl_l Z t)⟩
   obtainₛ R, ran := ⟪ranₛ(g)⟫
   have tr : M.TransitiveSet R := by
     intro v vr u uv

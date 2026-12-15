@@ -28,13 +28,10 @@ theoremₛ tree_succ_right (tag count input) :
 noncomputable def base : Rule where
   arity := 2
   head := .node (.literal 0) [.var 0, .literal 0, .var 1, .var 1]
-  guards := []
-  premises := []
 
 noncomputable def step : Rule where
   arity := 4
   head := .node (.literal 0) [.var 0, .succ (.var 1), .var 2, .node (.var 0) [.var 3]]
-  guards := []
   premises := [.node (.literal 0) [.var 0, .var 1, .var 2, .var 3]]
 
 noncomputable def rules : List Rule := [base, step]
@@ -49,25 +46,18 @@ private theoremₛ accept_rule (rule) (hRule : rule ∈ rules) (values : Fin rul
     Acceptance rules (rule.head.eval values) := by
   apply Acceptance.of_rule rule hRule values
     (fun i => rule.head.variable_le values (head_variables rule hRule i))
-  · rcases (show rule = base ∨ rule = step by simpa [rules] using hRule) with rfl | rfl
-    all_goals intro guard h; exact False.elim (List.not_mem_nil h)
+  · simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
+    rcases hRule with rfl | rfl <;> exact nofun
   · exact hPremises
 
 theoremₛ accept (tag count input : Nat) : Acceptance rules (row tag count input (value tag count input)) := by
   induction count with
   | zero =>
-    have h := accept_rule base (by table_mem) (fun i => if i.val = 0 then tag else input)
-      (by intro premise h; exact False.elim (List.not_mem_nil h))
-    simpa [base, row, value, Expr.eval] using h
+    exact accept_rule base (by table_mem) (fun i : Fin 2 => [tag, input][i]) nofun
   | succ count ih =>
-    have h := accept_rule step (by table_mem)
-      (fun i => if i.val = 0 then tag else if i.val = 1 then count
-        else if i.val = 2 then input else value tag count input) (by
-          intro premise h
-          have h := List.mem_singleton.mp h
-          subst premise
-          exact ih)
-    exact h
+    exact accept_rule step (by table_mem)
+      (fun i : Fin 4 => [tag, count, input, value tag count input][i])
+      (List.forall_mem_singleton.mpr ih)
 
 /-- 输出数值完全任意；匹配后继头时才产生严格较小层数的拒绝前提。 -/
 theoremₛ reject (tag count input output : Nat) (hBad : value tag count input ≠ output) :
@@ -78,21 +68,16 @@ theoremₛ reject (tag count input output : Nat) (hBad : value tag count input �
     intro rule hRule values _ hHead _
     simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
     rcases hRule with rfl | rfl
-    · dsimp only [base] at values hHead ⊢
-      have h := ((nodeValue_eq_iff 0 0 [tag, count, input, output]
-        [values 0, 0, values 1, values 1]).mp hHead).2
-      simp only [List.cons.injEq, and_true] at h
-      exact False.elim (hBad (by rw [h.2.1]; exact h.2.2.1.trans h.2.2.2.symm))
-    · dsimp only [step] at values hHead ⊢
-      have h := ((nodeValue_eq_iff 0 0 [tag, count, input, output]
-        [values 0, values 1 + 1, values 2, nodeValue (values 0) [values 3]]).mp hHead).2
-      simp only [List.cons.injEq, and_true] at h
-      refine ⟨Expr.node (.literal 0) [.var 0, .var 1, .var 2, .var 3] , List.mem_cons_self, ?_⟩
-      change Rejection rules (row (values 0) (values 1) (values 2) (values 3))
-      apply ih (values 1) (by omega)
-      intro hGood
-      apply hBad
-      rw [h.1, h.2.1, h.2.2.1, h.2.2.2, value, hGood]
+    all_goals
+      dsimp only [base, step] at values hHead ⊢
+      simp only [row, Expr.node_eval, Expr.eval, List.map_cons, List.map_nil, nodeValue_eq_iff,
+        List.cons.injEq, and_true, true_and] at hHead
+      obtain ⟨rfl, rfl, rfl, rfl⟩ := hHead
+    · exact False.elim (hBad rfl)
+    · refine ⟨_, List.mem_cons_self, ?_⟩
+      apply ih (values 1) (Nat.lt_succ_self _) (values 0) (values 2) (values 3)
+      intro he
+      exact hBad (by rw [value, he])
 
 noncomputable def condition {bound free : SetContext} (tag count input output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 0 [tag, count, input, output])
@@ -105,24 +90,22 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (tag count input output) (h : value tag count input = output) :
     Derives T [] (condition (numₘ(tag)) (numₘ(count)) (numₘ(input)) (numₘ(output) : Code)) := by
-  obtain_dep ⟨rows, hRoot, hRows⟩ := h ▸ accept tag count input
-  exact ObjectHorn.transport rules (FirstOrder.Derives.eq_symm
-    (node_evaluate C 0 [tag, count, input, output]))
-    (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)
+  exact ObjectHorn.node_positive C S hPower hInfinity 0 [tag, count, input, output]
+    (h ▸ accept tag count input)
 
 theoremₛ negative {T} (C) (A : ArithmeticSupport T)
     (tag count input output) (h : value tag count input ≠ output) :
     Derives T [] (¬ₘ condition (numₘ(tag)) (numₘ(count)) (numₘ(input)) (numₘ(output) : Code)) :=
-  ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm
-    (node_evaluate C 0 [tag, count, input, output])) (ObjectHorn.negative C A (reject tag count input output h))
+  ObjectHorn.node_negative C A 0 [tag, count, input, output]
+    (reject tag count input output h)
 
 private theoremₛ tree_arguments {T} (C tag count)
     (input output : Tree) : Derives T []
     (IntrinsicQuotation.node 0 [numₘ(tag), numₘ(count), numₘ(treeValue input), numₘ(treeValue output)] ≐ₘ
       IntrinsicQuotation.node 0 [numₘ(tag), numₘ(count), IntrinsicQuotation.tree input, IntrinsicQuotation.tree output]) :=
-  node_congr 0 (.cons (Metatheory.Derives.equality_refl _) (.cons (Metatheory.Derives.equality_refl _)
-    (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input))
-      (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C output)) .nil))))
+  node_congr 0 (.cons (.eq_refl _) (.cons (.eq_refl _)
+    (.cons (.eq_symm (tree_evaluate C input))
+      (.cons (.eq_symm (tree_evaluate C output)) .nil))))
 
 theoremₛ positive_at_tree {T} (C S hPower hInfinity tag count input output) (h : tree tag count input = output) :
     Derives T [] (condition (numₘ(tag)) (numₘ(count)) (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) :=

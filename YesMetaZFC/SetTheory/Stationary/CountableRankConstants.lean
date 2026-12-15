@@ -51,7 +51,7 @@ theoremₛ cr_rank_constant_map_l (hE : E.Models ZF)
     cases inj (ex.trans ew.symm)
     exact (rel.compare p r y y' py rz).1.mp (cr_to_high_injective_l Z h.order h.generic ω η
       ((ft_image_eq_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) ip ir).mpr rfl))
-  obtainₛ F', fn, read := ⟪x ∈ (e T) ↦ y ∈ D |
+  obtainₛ (via [row, rel.right]) F', fn, read := ⟪x ∈ (e T) ↦ y ∈ D |
     ∃ b a, Rd_entry_d(x, b, H) ∧ Rd_entry_d(a, b, j) ∧ Rd_entry_d(a, y, F)⟫ using (kp_pair_l z)
   case total =>
     intro x hx
@@ -59,10 +59,6 @@ theoremₛ cr_rank_constant_map_l (hE : E.Models ZF)
     obtain_dep ⟨p,ip⟩ := cr_image_total_l hZFC h v
     obtain_dep ⟨y,py⟩ := (rel.left p).mp ((cr_image_member_l hZFC h ip ib).mpr (v_transitive_l I h.rank T hT v hv))
     exact ⟨y,(row _ _ hx).mpr ⟨v,p,hv,rfl,ip,py⟩⟩
-  case bound =>
-    intro x y hx hxy
-    obtain_dep ⟨_,p,_,_,_,py⟩ := (row x y hx).mp hxy
-    exact (rel.right y).mpr ⟨p,py⟩
   refine ⟨F',fn0_of_function_l z fn,fun x y => (read x y).trans ⟨?_,?_⟩⟩
   · exact fun ⟨hx,hxy⟩ => (row x y hx).mp hxy
   · rintro ⟨v,p,hv,rfl,ip,py⟩

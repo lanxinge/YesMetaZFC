@@ -285,8 +285,7 @@ theoremₛ Ec_closed_d.small_set_l {ω τ c X R A}
     have eq := Z.1.eq_of_same_members B A (fun x => ⟨?_,?_⟩)
     · exact eq ▸ bX
     · intro hx
-      obtain_dep ⟨i,ix⟩ := (bs x).mp hx
-      exact fn.output_mem_of_pairMember ix
+      balance [fn.output_mem_of_pairMember] via [(bs x).mp hx]
     · intro hx
       obtain_dep ⟨i,_,xi⟩ := inj.1.2.2 x hx
       exact (bs x).mpr ⟨i,read x i xi⟩

@@ -33,8 +33,7 @@ theoremₛ bl_selector_bij_l {ω P C D f W} (hC : Bl_seq_d I ω P C)
     exact (separate ⟨B, hb, hx⟩ (hf.2 j x hj)).symm ▸ ht.input_mem_of_pairMember hj
   · intro hi
     obtain ⟨x, hx, hix⟩ := ht.2.2 i hi
-    obtain ⟨B, hb, hxB⟩ := hf.2 i x hix
-    exact ⟨B, hb, x, hxB, hx⟩
+    balance via [hf.2 i x hix]
 
 /-- 某个成员只在选择器定义域的有限多个块有迹时，与其值域正交。 -/
 theoremₛ bl_selector_trace_orth_l (Z : M.Models ZF) {ω C D f W a F} (hω : M.IsOmega ω)

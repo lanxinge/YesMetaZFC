@@ -80,8 +80,7 @@ theoremₛ rk_domain_omega (em) : rk_domain V.omega.{u} := by
     refine fun _ => ⟨V.empty, ⟨⟨0⟩, rk_refl _⟩,?_⟩
     rintro t ⟨i, hi⟩
     exact .inr (.inl ⟨i.down, rk_child V.omega i, hi⟩)
-  · obtain ⟨i, hi⟩ := rk_not_le em hn
-    balance [finite]
+  · balance [finite] via [rk_not_le em hn]
 
 /-- 第一个不可达高度以下恰为模型的量词域。 -/
 theoremₛ rk_domain_cut (em) {r} (h : rk_min (fun a => ¬ rk_good a) r) (x) :

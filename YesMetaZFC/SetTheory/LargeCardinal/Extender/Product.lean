@@ -198,8 +198,7 @@ theoremₛ ex_product_l (hZF) {ω κ L F S m n l q r A B C A' B' C'}
         exact ⟨(hp s).mpr ⟨hs, a, ha, hqa⟩, (hq' s).mpr ⟨hs, b, hb, hrb⟩⟩
       · rintro ⟨hP, hQ⟩
         obtain_dep ⟨hs, a, ha, hqa⟩ := (hp s).mp hP
-        obtain_dep ⟨_, b, hb, hrb⟩ := (hq' s).mp hQ
-        exact_pack ⟨hs, a, b, ha, hb, hqa, hrb⟩
+        balance via [(hq' s).mp hQ]
     obtain_dep ⟨d, D, _, hd, hD, hW⟩ := hF.measure c W hcW
     have ed := hd.domain_eq_l hZF.1 hf
     subst d
@@ -217,8 +216,7 @@ theoremₛ ex_product_l (hZF) {ω κ L F S m n l q r A B C A' B' C'}
     have hf := ex_value_type_l hZF.1 hF typeC heC c hc
     obtain_dep ⟨a, ha⟩ := cp0_exists_l (ZF.modelsKP hZF) hq hf
     obtain_dep ⟨b, hb⟩ := cp0_exists_l (ZF.modelsKP hZF) hr hf
-    obtain_dep ⟨haA, hbB⟩ := (point c hf a b ha hb).mp hc
-    exact_pack ⟨hf, a, b, haA, hbB, ha, hb⟩
+    balance via [(point c hf a b ha hb).mp hc]
   · rintro ⟨hf, a, b, haA, hbB, ha, hb⟩
     exact (point c hf a b ha hb).mpr ⟨haA, hbB⟩
 

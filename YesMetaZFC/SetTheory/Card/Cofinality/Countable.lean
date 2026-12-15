@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.RelationChain
 import YesMetaZFC.SetTheory.Card.Cofinality.LimitLength
 import YesMetaZFC.SetTheory.Card.Cofinality.Composition
 import YesMetaZFC.SetTheory.Card.Omega
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # ZF 中的可数共尾集与严格 ω 共尾列
 
@@ -16,6 +17,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
+private set_predicate Cc_step_d / cc_step_m (A g p y) in M using I :=
+  ⟪∃ i x z, OrderedPairConvention.Interpretation.satisfies_code_iff(p, i, x) ∧
+    Formula.satisfies_orderedPairMem_iff(i, z, g) ∧ (y ∈ A ∧ x ∈ y ∧ z ∈ y) ∧
+    ∀ w, (w ∈ A ∧ x ∈ w ∧ z ∈ w) → y ⊆ w⟫
+
+private set_predicate Cc_mem_d / cc_mem_m (y x) bound in M := ⟪x ∈ y⟫
+
 /-- 内部可数共尾集给出从任意指定成员出发的实际严格 ω 共尾列。 -/
 theoremₛ cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmega ω)
     (hA : M.IsCofinalSubset A α) (hc : M.CardinalLessOrEqual I A ω) (ha : M.mem a A) :
@@ -26,9 +34,9 @@ theoremₛ cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsO
   have next x (hx : M.mem x A) : ∃ y, M.mem y A ∧ M.mem x y := (hA.2.2 x).mp (hA.2.1 x hx)
   have upper x z (hx : M.mem x A) (hz : M.mem z A) :
       ∃ y, M.mem y A ∧ M.mem x y ∧ M.mem z y := by
-    rcases hA.1.1.compare_eq_l hZF.1 (hA.2.1 x hx) (hA.2.1 z hz) with he | hxz | hzx
-    · obtain_dep ⟨y, hy, hzy⟩ := next z hz
-      exact ⟨y, hy, he.symm ▸ hzy, hzy⟩
+    rcases hA.1.1.compare_eq_l hZF.1 (hA.2.1 x hx) (hA.2.1 z hz) with rfl | hxz | hzx
+    · obtain_dep ⟨y, hy, hzy⟩ := next x hx
+      exact ⟨y, hy, hzy, hzy⟩
     · obtain_dep ⟨y, hy, hzy⟩ := next z hz
       exact ⟨y, hy, (hA.1.1.mem (hA.2.1 y hy)).transitive z hzy x hxz, hzy⟩
     · obtain_dep ⟨y, hy, hxy⟩ := next x hx
@@ -36,50 +44,27 @@ theoremₛ cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsO
   have least x z (hx : M.mem x A) (hz : M.mem z A) :
       ∃ y, (M.mem y A ∧ M.mem x y ∧ M.mem z y) ∧
         ∀ w, M.mem w A ∧ M.mem x w ∧ M.mem z w → M.MemberSubset y w := by
-    obtainₛ C, hc := ⟪w ∈ A | (w ∈ A ∧ x ∈ w ∧ z ∈ w)⟫
+    letₛ C := ⟪w ∈ A | x ∈ w ∧ z ∈ w⟫ with hc
     obtain_dep ⟨y, hy⟩ := upper x z hx hz
-    obtain_dep ⟨v, hv, hm⟩ := hA.1.1.least_eq_l hZF.1 (fun w hw => hA.2.1 w ((hc w).mp hw).1) ⟨y, (hc y).mpr ⟨hy.1, hy⟩⟩
-    refine ⟨v, ((hc v).mp hv).2, fun w hw => ?_⟩
-    rcases hm w ((hc w).mpr ⟨hw.1, hw⟩) with he | hvw
-    · exact (he ▸ fun _ h => h)
+    obtain_dep ⟨v, hv, hm⟩ := hA.1.1.least_eq_l hZF.1 (fun w hw => hA.2.1 w ((hc w).mp hw).1)
+      ⟨y, (hc y).mpr ⟨hy.1, hy.2⟩⟩
+    refine ⟨v, ((hc v).mp hv), fun w hw => ?_⟩
+    rcases hm w ((hc w).mpr ⟨hw.1, hw.2⟩) with rfl | hvw
+    · exact fun _ h => h
     · exact (hA.1.1.mem (hA.2.1 w hw.1)).transitive.memberSubset hvw
   -- 最小上界唯一，故用替代取得实际转移函数，随后直接作 ZF 递归。
-  obtainₛ D, hD := ⟪ω × A⟫ using I
-  let ρ : Env M 2 := (⟨fun _ => A, fun _ => A⟩ : Env M 1).push g
-  let ψ : BinarySchema 2 := {
-    code := closedₛ .existsE (.existsE (.existsE (.conj (𝒞.code (.bound 4) (.bound 2) (.bound 1))
-      (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 5))
-        (.conj (.conj (.mem (.bound 3) (.bound 6))
-          (.conj (.mem (.bound 1) (.bound 3)) (.mem .newest (.bound 3))))
-          (.forallE (.imp (.conj (.mem .newest (.bound 7))
-            (.conj (.mem (.bound 2) .newest) (.mem (.bound 1) .newest)))
-            (Formula.subset (.bound 4) .newest)))))))) }
-  have hψ p y : ψ.denote ρ p y ↔ ∃ i x z, I.Codes p i x ∧ M.PairMember I i z g ∧
-      (M.mem y A ∧ M.mem x y ∧ M.mem z y) ∧
-        ∀ w, M.mem w A ∧ M.mem x w ∧ M.mem z w → M.MemberSubset y w := by
-    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      I.realizes, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff,
-      Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff]
-    rfl
-  obtainₛ F, hF, hf := ⟪p ∈ D ↦ y ∈ A | hψ(p, y)⟫ using I
-  case total =>
+  letₛ D := ⟪ω × A⟫ using I with hD
+  letₛ (point) F := ⟪p ∈ D ↦ y ∈ A | Cc_step_d(A, g, p, y)⟫ using I with hF, hf
+  case value =>
     intro p hp
     obtain_dep ⟨i, hi, x, hx, hp⟩ := (hD p).mp hp
     obtain_dep ⟨z, hz, hiz⟩ := hg.2.2 i hi
     obtain_dep ⟨y, hy, hm⟩ := least x z hx hz
-    exact ⟨y, ⟨i, x, z, hp, hiz, hy, hm⟩⟩
-  case unique =>
-    intro p _ y v hy hv
-    obtain_dep ⟨i, x, z, hp, hiz, hy, hm⟩ := hy
-    obtain_dep ⟨i', x', z', hp', hiz', hv, hm'⟩ := hv
+    refine ⟨y, hy.1, ⟨i, x, z, hp, hiz, hy, hm⟩, ?_⟩
+    rintro v ⟨i', x', z', hp', hiz', hv, hm'⟩
     obtain ⟨rfl, rfl⟩ := I.injective hp hp'
-    have he := hg.1.2 i z z' hiz hiz'
-    subst z'
+    obtain rfl := hg.1.2 i z z' hiz hiz'
     exact hZF.1.eq_of_same_members y v (fun t => ⟨hm v hv t, hm' y hy t⟩)
-  case bound =>
-    intro p y _ hy
-    obtain_dep ⟨_, _, _, _, _, hy, _⟩ := hy
-    exact hy.1
   obtain_dep ⟨Q, hQ, root, hs⟩ := indexed_iteration_l I hZF hω hD hF ha
   have step i j x y (hij : M.SuccessorOf j i) (hix : M.PairMember I i x Q) (hjy : M.PairMember I j y Q) :
       M.mem x y ∧ ∀ z, M.PairMember I i z g → M.mem z y := by
@@ -87,16 +72,16 @@ theoremₛ cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsO
     obtain_dep ⟨i', x', z, hp', hiz, hy, _⟩ := ((hf p y).mp hpy).2
     obtain ⟨rfl, rfl⟩ := I.injective hp hp'
     exact ⟨hy.2.1, fun z' hz' => hg.1.2 i z z' hiz hz' ▸ hy.2.2⟩
-  let θ : BinarySchema 0 := { code := .mem 1 0 }
+  let θ : BinarySchema 0 := { code := closedₛ cc_mem_m }
   let δ : Env M 0 := ⟨Fin.elim0, fun _ => A⟩
-  have hθ x y : θ.denote δ x y ↔ M.mem x y := Iff.rfl
+  have hθ x y : θ.denote δ x y ↔ M.mem x y := readₛ (cc_mem_sat_l _)
   have inc := rel_chain_l I hZF θ δ hω hQ
     (fun x y z _ _ hz hxy hyz => (hθ x z).mpr ((hA.1.1.mem (hA.2.1 z hz)).transitive y
       ((hθ y z).mp hyz) x ((hθ x y).mp hxy)))
     (fun i j x y hij hix hjy => (hθ x y).mpr (step i j x y hij hix hjy).1)
   have ord : M.IsOrdinalValuedSequence I Q ω := ⟨⟨hω.isOrdinal (ZF.modelsKP hZF), hQ.1, hQ.2.1⟩,
     fun _ _ x hx => hA.1.1.mem (hA.2.1 x (hQ.output_mem_of_pairMember hx))⟩
-  obtainₛ T, hT := ⟪ranₛ(Q)⟫
+  letₛ T := ⟪ranₛ(Q)⟫ with hT
   refine ⟨Q, hQ, ⟨hA.1, ⟨ord, fun i _ j _ hij x y hx hy => (hθ x y).mp (inc i j x y hij hx hy)⟩,
     ⟨hA.1.1, ord, T, hT, ?_⟩, fun _ _ x hx => hA.2.1 x (hQ.output_mem_of_pairMember hx)⟩, root⟩
   intro x
@@ -110,16 +95,14 @@ theoremₛ cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsO
     exact ⟨y, (hT y).mpr ⟨j, hjy⟩, (hA.1.1.mem (hA.2.1 y hy)).transitive z
       ((step i j v y hij hiv hjy).2 z (hgr z i hzi)) x hxz⟩
   · rintro ⟨y, hy, hxy⟩
-    obtain_dep ⟨i, hiy⟩ := (hT y).mp hy
-    balance [hA.1.1.transitive, hA.2.1, hQ.output_mem_of_pairMember]
+    balance [hA.1.1.transitive, hA.2.1, hQ.output_mem_of_pairMember] via [(hT y).mp hy]
 
 /-- 内部可数共尾集给出实际严格 ω 共尾列，序列的所有值仍在原集合中。 -/
 theoremₛ cc_strict_cofinal_l (hZF) .. (hω hA hc) :
     ∃ Q, M.IsSetFunctionFromTo I Q ω A ∧ M.IsCofinalOrdinalSequence I Q ω α := by
   obtain_dep ⟨t, ht⟩ := hA.1.2.1
   obtain_dep ⟨a, ha, _⟩ := (hA.2.2 t).mp ht
-  obtain_dep ⟨Q, fn, cf, _⟩ := cc_strict_cofinal_from_l I hZF hω hA hc ha
-  exact ⟨Q, fn, cf⟩
+  balance via [cc_strict_cofinal_from_l I hZF hω hA hc ha]
 
 /-- ω 是非零极限序数中的最小者，所以严格 ω 共尾列已经给出精确共尾度。 -/
 theoremₛ cf_omega_iff_l (hZF) {ω α} (hω) :
@@ -140,7 +123,7 @@ theoremₛ cf_omega_countable_l (hZF) {ω α} (hω) :
   · intro h
     obtain_dep ⟨F, hF⟩ := h.hasCofinalSequence
     have hf := hF.isSetInjectionFromTo hZF I
-    obtainₛ A, hA := ⟪ranₛ(F)⟫
+    letₛ A := ⟪ranₛ(F)⟫ with hA
     have hFA : M.IsSetBijectionFromTo I F ω A := by
       refine ⟨⟨⟨hf.1.1, hf.1.2.1, ?_⟩, hf.2⟩, ?_⟩
       · intro i hi

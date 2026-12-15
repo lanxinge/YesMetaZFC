@@ -49,20 +49,16 @@ theoremₛ dj_hull_trace_l : Dj_exhaust_d k ω v.val a := by
     obtain rfl := fn.1.2 _ _ _ iu iq
     obtain rfl := h.unique_l tt tk
     exact Z.1.eq_of_same_members _ _ fun z => (cl z).trans (cut z).symm
-  obtainₛ G,gn,read := ⟪i ∈ ω ↦ t ∈ B | Dj_hull_part_d(⌜A.val⌝ₛ,H,j,i,t)⟫ using I
-  case total =>
+  obtainₛ (point) G,gn,read := ⟪i ∈ ω ↦ t ∈ B | Dj_hull_part_d(⌜A.val⌝ₛ,H,j,i,t)⟫ using I
+  case value =>
     intro i iw
     obtain_dep ⟨U,_,iu⟩ := fn.2.2 i iw
     obtain_dep ⟨T,ty,_,cut⟩ := traces i U iu
     obtain_dep ⟨t,_,tt⟩ := bij.2 T ty
-    exact ⟨t,U,T,iu,tt,cut⟩
-  case unique =>
-    rintro i _ t s ⟨U,T,iu,tt,cut⟩ ps
+    refine ⟨t, h.src_l tt, ⟨U, T, iu, tt, cut⟩, ?_⟩
+    intro s ps
     obtain_dep ⟨L,sl⟩ := h.value_l (ps.elim fun _ p => p.elim fun _ q => h.src_l q.2.1)
     exact h.inj_l (eq iu cut ps sl ▸ tt) sl
-  case bound =>
-    rintro _ _ _ ⟨_,_,_,tt,_⟩
-    exact h.src_l tt
   have atPart {i t U} (iu : Rd_entry_d i U H) (it : Rd_entry_d i t G)
       {x X} (xx : Rd_entry_d x X j) : M.mem x t ↔ M.mem x a ∧ M.mem X U := by
     obtain_dep ⟨_,Q,T,iq,tt,cut⟩ := (read i t).mp it

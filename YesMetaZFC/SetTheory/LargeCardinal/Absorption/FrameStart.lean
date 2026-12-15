@@ -59,14 +59,11 @@ theoremₛ ag_absorb_start_l {Ω c X R cY Y S θ π} (hΩ : M.IsOmega Ω)
   have member {a b : N.Domain} : M.mem a.val b.val ↔ N.mem a b :=
     image_member_l (M := N) (N := M) Subtype.val inj full
   obtain_dep ⟨P,U,o₀,C,T,product,empty₀,ho₀,_,stage,generic⟩ := fp_start_l hN hw fa
-  have eq : o₀ = o := hN.1.eq_of_same_members o₀ o (fun x => iff_of_false (empty₀ x) (empty x))
-  subst o₀
+  obtain_dep rfl := (hN.1.eq_of_empty_l empty₀ empty).symm
   have ready d : Fp_ready_d I o.val o.val d := fun i _ hi _ => (ambientEmpty i hi).elim
   let H₀ := fun q : N.Domain => N.mem q C ∧ Fp_ready_d I o.val o.val q.val
-  have predicate : (fun q : N.Domain => N.mem q C ∧ Fp_ready_d J o o q) = H₀ := by
-    funext q
-    apply propext
-    exact and_congr_right fun _ => ⟨fun _ => ready q.val,fun _ i _ hi _ => (empty i hi).elim⟩
+  have predicate : (fun q : N.Domain => N.mem q C ∧ Fp_ready_d J o o q) = H₀ :=
+    funext fun q => propext (and_congr_right fun _ => ⟨fun _ => ready q.val,fun _ i _ hi _ => (empty i hi).elim⟩)
   have generic₀ : Generic_d N C T C H₀ := predicate ▸ generic
   obtain_dep ⟨m,succ,hm⟩ := hw.1.2 o ho₀
   obtain_dep ⟨C₁,T₁,next⟩ := product.prefix_l hN hm
@@ -78,8 +75,8 @@ theoremₛ ag_absorb_start_l {Ω c X R cY Y S θ π} (hΩ : M.IsOmega Ω)
       fun q hq nz => ⟨q,below_refl_l (product.order_l hN) hq nz,hq⟩⟩
   have wd := woodin
   obtain_dep ⟨ω₀,_,hw₀,above,_,strong,_,_⟩ := woodin
-  have eqω : ω₀ = ω := hw₀.eq_l hN.1 hw
-  have small : N.mem o δ := strong.1.1.transitive ω (eqω ▸ above) o ho₀
+  obtain_dep rfl := (hw₀.eq_l hN.1 hw).symm
+  have small : N.mem o δ := strong.1.1.transitive ω above o ho₀
   obtain_dep ⟨p,s,z,emptyZ,absorb⟩ := ag_absorb_l hZFC hΩ certificate source xt count targetRank target embed
     hw wd rank letters inh small
   obtain_dep ⟨Γ,accepted,map,read,genericQ,comparison⟩ := stage.zero_comparison_l hN hw empty p.small_space p.small_order generic₀
@@ -131,17 +128,16 @@ theoremₛ ag_absorb_first_l {Ω c X R cY Y S θ π x} (hΩ : M.IsOmega Ω)
   obtain_dep ⟨P,U,C,T,m,d,product,stage,ho,seq,succ,hm,fd,dense,hit,ready,_,generic,p,s,Γ,z,accepted,map,read,_,_,_,absorb⟩ :=
     ag_absorb_start_l hZFC hΩ certificate source xt count targetRank target embed hw empty woodin rank letters inh fa first
   obtain_dep ⟨f,_,returned⟩ := absorb x fx
-  have move := returned.pending_l hZF hΩ source xt certificate native s hw inh fa product stage ho hm succ.predecessor_mem fd dense hit first
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,r,σ,returnMap,square,count',cert,
+      e,elem,values,eo,_,product',_,_,_,n,C',T',F',K,H',succ',hn,_,seq',_,_,_,_,
+      stage',sub,members,generic',genericCode,_,k,ki,ground,B',y,code,fn,read',unique⟩ :=
+    returned.pending_l hZF hΩ source xt certificate native s hw inh fa product stage ho hm succ.predecessor_mem fd dense hit first
       (fun i _ hi _ => (empty i hi).elim) generic accepted map (fun _ h => h) read seq ready
-  rcases move with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,r,σ,returnMap,square,count',cert,move⟩
-  rcases move with ⟨e,elem,values,eo,_,product',_,_,_,move⟩
-  rcases move with ⟨n,C',T',F',K,H',succ',hn,_,seq',_,_,_,_,stage',sub,members,generic',genericCode,_,move⟩
-  rcases move with ⟨k,ki,ground,B',y,code,fn,read',unique⟩
   have ew : e ω = r.w 0 := Subtype.ext (r.map.1.1.1.2 _ _ _ (values ω) (r.images 0))
-  refine_pack ⟨r.d,r.N,r.W,r.j,σ,r.target,cert,r.transitive,count',r.map,returnMap,square,
+  exact_pack ⟨r.d,r.N,r.W,r.j,σ,r.target,cert,r.transitive,count',r.map,returnMap,square,
     e,elem,values,(congrArg Subtype.val ew).trans r.omega,eo,e P,e U,n,C',T',F',H',
-    ew.symm ▸ product',succ',ew.symm ▸ hn,seq',ew.symm ▸ stage',sub,members,generic',genericCode,k,ki,ground,B',y,ew.symm ▸ code,?_,read',unique⟩
-  exact ew.symm ▸ fn
+    ew.symm ▸ product',succ',ew.symm ▸ hn,seq',ew.symm ▸ stage',sub,members,generic',genericCode,
+    k,ki,ground,B',y,ew.symm ▸ code,ew.symm ▸ fn,read',unique⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -182,11 +178,11 @@ theoremₛ ab_frame_first_l {Ω c X R cY Y S θ π x} (hΩ : M.IsOmega Ω)
   obtain_dep ⟨ω₀,Z,hw',above,_,_,rank,_⟩ := wd
   have ew := hw'.eq_l native.1 hw
   have letters := ZF.v_ordinal_mem_l J native rank (ew ▸ above)
-  obtainₛ W, range := ⟪ranₛ(A)⟫ via sequence.function, sequence.domain
+  letₛ W := ⟪ranₛ(A)⟫ via sequence.function, sequence.domain with range
   have fa : N.IsSetFunctionFromTo J A ω W := ⟨sequence.function,sequence.domain,fun i hi => by
-    obtain ⟨δ,edge⟩ := (sequence.domain i).mp hi
+    obtain_dep ⟨δ,edge⟩ := (sequence.domain i).mp hi
     exact ⟨δ,(range δ).mpr ⟨i,edge⟩,edge⟩⟩
-  have fx' : Fn0_d Ω ω.val x := by rw [eqω]; exact fx
+  have fx' : Fn0_d Ω ω.val x := eqω.symm ▸ fx
   obtain_dep ⟨c',X',R',j,σ,model,cert,trans,count',emb,ret,square,e,elem,values,omega,eo,
       P,U,n,C,T,F,H,product,succ,hn,seq,stage,_,members,_,generic,_,_,_,B',_,name,_,_,_⟩ :=
     ag_absorb_first_l hZFC hΩ certificate source xt count targetRank target embed hw empty
@@ -194,10 +190,7 @@ theoremₛ ab_frame_first_l {Ω c X R cY Y S θ π x} (hΩ : M.IsOmega Ω)
   let N' := smdl_structure_l I (R := R') model.1.2.1
   have native' := ZFC.models_zf_l (cert.native_l I hZF hΩ)
   have hw'' : N'.IsOmega (e ω) := by
-    let ρ : Env N 1 := ⟨fun _ => ω,fun _ => ω⟩
-    exact (Formula.satisfies_isOmega_iff (image_env_l e ρ) .newest).mp
-      ((elem (Formula.isOmega .newest) (by simp -implicitDefEqProofs) ρ).mp
-        ((Formula.satisfies_isOmega_iff ρ .newest).mpr hw))
+    transferₛ from hw via elem reading Formula.satisfies_isOmega_iff
   have sequence' := sequence.image_l J (kp_pair_l (ZF.modelsKP native')) native.1 native'.1 e elem
   have kernel := (ab_kernel_read_l I model trans native' (e ω) (e A) P U n C T).mpr
     ⟨hw'',sequence',product,stage⟩

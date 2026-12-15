@@ -51,8 +51,7 @@ theoremₛ lp_rel_model_l {P} (hp : M.TransitiveSet P) (np : Nonempty {x // M.me
   have atom {n d} (φ : Formula 1 n) (hc : φ.FreeClosed) (hd : φ.IsDelta0)
       (η : Env (rt_model_l P np) n) (ρ : Env M d) (e : Fin n → Term d)
       (he : ∀ i, (e i).eval ρ = (η.bound i).val) : Formula.satisfies ρ (φ.bind e) ↔ Formula.satisfies η φ :=
-    (Formula.satisfies_bind ρ e φ).trans ((lr_env_congr_l φ hc _
-      (image_env_l (M := rt_model_l P np) (N := M) Subtype.val η) he).trans (rt_model_delta_l hp np hd η).symm)
+    by transferₛ via [(Formula.satisfies_bind ρ e φ), hp] using [funext he]
   induction φ generalizing d <;> simp only [Definitional.Formula.FreeClosed] at hc
   case falsum | truth => simp only [lp_rel_m, Formula.satisfies_falsum_iff, Formula.satisfies_truth_iff]
   case mem s t => exact atom (.mem s t) hc (.mem ..) η ρ e he

@@ -107,10 +107,8 @@ theoremₛ td_reply_endpoints_l
     apply Classical.byContradiction
     intro ne
     rcases (labels T).mpr ⟨v,hv,ne,value⟩ with ha | hb
-    · obtain_dep ⟨x,y,pair⟩ := fa.1.1 T ha
-      exact KPair_d.empty_not_mem_l empty pair rootT
-    · obtain_dep ⟨x,y,pair⟩ := fb.1.1 T hb
-      exact KPair_d.empty_not_mem_l empty pair rootT
+    · balance [KPair_d.empty_not_mem_l] via [fa.1.1 T ha]
+    · balance [KPair_d.empty_not_mem_l] via [fb.1.1 T hb]
   have eqT : T = S := old.2 e T S (ve ▸ value) oldRoot
   exact_pack ⟨i,j,qi,lj,order,ve ▸ ev,eqT,keep⟩
 
@@ -261,6 +259,6 @@ theoremₛ td_reply_descend_l
   obtain_dep ⟨eq,r₀,ψ,record,perm,points⟩ := td_reply_restore_l hZF hw empty hm add sq sl sm
     ⟨fn.1,fn.2.1⟩ root groups fa fb rootS letter actual.tuple rT rp rβ pending bound.1 bij moved
   subst T
-  exact_pack ⟨ν,X,c',H,s,p,β,r₀,ψ,hν,hX,lower,actual,rT,rp,rβ,pending,bound,height,lt,record,perm,points⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

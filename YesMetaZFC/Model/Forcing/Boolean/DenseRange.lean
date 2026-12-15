@@ -21,8 +21,7 @@ theoremₛ Dmap_d.small_range_l {P R z Q S w F κ} (h : Dmap_d P R z Q S w F)
     exact (members x).trans ⟨fun ⟨_,p,px⟩ => ⟨p,fn.input_mem_of_pairMember px,px⟩,
       fun ⟨p,_,px⟩ => ⟨fn.output_mem_of_pairMember px,p,px⟩⟩
   have sub : M.MemberSubset E Q := fun x hx => by
-    obtain_dep ⟨_,_,px⟩ := (image x).mp hx
-    exact fn.output_mem_of_pairMember px
+    balance [fn.output_mem_of_pairMember] via [(image x).mp hx]
   have onto : M.IsSetSurjectiveOnto I F P E := fun x hx => (image x).mp hx
   have mapped : M.IsSetFunctionFromTo I F P E := ⟨fn.1,fn.2.1,fun p hp => by
     obtain_dep ⟨x,_,px⟩ := fn.2.2 p hp

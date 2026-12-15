@@ -96,8 +96,7 @@ theoremₛ mc_quotient_l (hM : M.Models KPi) {X} (hc : Mc_congr_d X) :
   have trans : M.TransitiveSet B := by
     intro y hy z hz
     obtain_dep ⟨a, _, ha⟩ := (range y).mp hy
-    obtain_dep ⟨b, _, hb, h⟩ := (mc_value_equation_l hM ha z).mp hz
-    exact (range z).mpr ⟨b, hb, h⟩
+    balance via [(mc_value_equation_l hM ha z).mp hz, range]
   refine ⟨B, F, trans, ⟨fn, ?_, ?_⟩, entry⟩
   · intro y hy
     obtain_dep ⟨a, ha, h⟩ := (range y).mp hy

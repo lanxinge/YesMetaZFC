@@ -52,8 +52,7 @@ theoremₛ supp_entry_l {B S s b t} (hS : Supp_d M B S) (ht : M.mem t S)
 theoremₛ name_entry_l {B s b t} (ht : Name_d M B t) (h) :
     Name_d M B s ∧ M.mem b B := by
   obtain_dep ⟨S, ht, hS⟩ := ht
-  obtain_dep ⟨hs, hb⟩ := supp_entry_l M hS ht h
-  exact ⟨⟨S, hs, hS⟩, hb⟩
+  balance via [supp_entry_l M hS ht h]
 
 theoremₛ entry_descent_l {s b t} (h) : Relation.TransGen M.mem s t :=
   h.elim fun _ h => kpair_descent_l M h.1 h.2
@@ -137,8 +136,7 @@ theoremₛ entry_union_l {C F} (hF : M.IsUnionOf F C) (x t : M.Domain) :
     Entry_d M x t F ↔ ∃ G, M.mem G C ∧ Entry_d M x t G := by
   constructor
   · rintro ⟨p, hp, ht⟩
-    obtain_dep ⟨G, hG, ht⟩ := (hF p).mp ht
-    exact ⟨G, hG, p, hp, ht⟩
+    balance via [hF]
   · rintro ⟨G, hG, p, hp, ht⟩
     exact ⟨p, hp, (hF p).mpr ⟨G, hG, ht⟩⟩
 
@@ -200,8 +198,7 @@ theoremₛ name_unfold_l (O : Name_ops_d M) (B t : M.Domain) :
       ∃ s b, KPair_d M p s b ∧ M.mem b B ∧ Name_d M B s := by
   constructor
   · rintro ⟨S, ht, hS⟩ p hp
-    obtain_dep ⟨s, b, h, hs, hb⟩ := hS t ht p hp
-    exact_pack ⟨s, b, h, hb, S, hs, hS⟩
+    balance via [hS t ht p hp]
   · intro h
     obtain ⟨T, hT⟩ := O.collection B t (fun p hp => by
       obtain_dep ⟨s, b, h, hb, S, hs, hS⟩ := h p hp

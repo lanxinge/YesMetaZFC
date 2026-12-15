@@ -81,8 +81,7 @@ theoremₛ Dj_raw_d.copy_l (Z)
     obtain_dep ⟨F,fx⟩ := (m₀.map.range x).mp hx
     have fG := m₀.map.projection.input_mem_of_pairMember fx
     obtain_dep ⟨F',_,ff⟩ := g.inject.1.2.2 F ((raw₀.2.2.1 F).mp fG).1
-    obtain_dep ⟨y,_,fy⟩ := m.map.projection.2.2 F' (raw₀.copy_rep_l Z raw hy tx sy.2 sx.2 g dd fG ff)
-    exact ⟨y,⟨F,F',fx,ff,fy⟩⟩
+    balance via [m.map.projection.2.2 F' (raw₀.copy_rep_l Z raw hy tx sy.2 sx.2 g dd fG ff)]
   case unique =>
     intro x _ y z yy zz
     obtain_dep ⟨F,F',fx,ff,fy⟩ := yy

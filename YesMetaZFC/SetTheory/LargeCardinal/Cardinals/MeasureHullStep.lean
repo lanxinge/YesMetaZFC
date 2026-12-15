@@ -89,7 +89,7 @@ theoremₛ mh_rank_extension_l ..
       hωκ hκ hU nonprincipal complete hρ rank hμ smallX
   obtain_dep ⟨d', S', modelY, elemY⟩ :=
     mh_eval_elementary_l hZFC hω hχ hωχ hH model sub elem hκX hακ eval
-  exact_pack ⟨Y, d', S', α, modelY, elemY, subXY, smallY, hακ, hαY, growth, low⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_MeasureHullStep

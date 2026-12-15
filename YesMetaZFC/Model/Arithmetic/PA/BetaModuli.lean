@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Modular
 import YesMetaZFC.Model.Arithmetic.PA.OrderedOperations
-import YesMetaZFC.Tactic.ObtainDep
 import YesMetaZFC.Model.Arithmetic.PA.Beta
 import YesMetaZFC.Model.Arithmetic.PA.Divisibility
 

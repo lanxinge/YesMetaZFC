@@ -48,8 +48,8 @@ set_predicate Sc_hierarchy_check_d / sc_hierarchy_m () bound in M using hKP sati
 
 theoremₛ sc_hierarchy_sat_l (hKP) .. (hX hn) (ρ : Env (rt_model_l X hn) 0) :
     Formula.satisfies ρ sc_hierarchy_m ↔ Sc_hierarchy_d X := by
-  have ord (η : Env (rt_model_l X hn) 1) : Formula.satisfies η (KP.ord0_m .newest) ↔ M.IsOrdinal (η.bound 0).val :=
-    (rt_model_delta_l hX hn (KP.ord0_delta_l _) η).trans (KP.ord0_sat_l hKP ..)
+  have ord (η : Env (rt_model_l X hn) 1) : Formula.satisfies η (KP.ord0_m .newest) ↔ M.IsOrdinal (η.bound 0).val := by
+    transferₛ via hX
   simp only [sc_hierarchy_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_exists_iff, ord, vr_sat_l hKP hX hn]
   exact ⟨fun h α hα ho => (h ⟨α, hα⟩ ho).elim fun V hV => ⟨V.val, V.property, hV⟩,
@@ -236,8 +236,7 @@ theoremₛ sc_power_sat_l .. (hX)
     Formula.satisfies ρ sc_power_m ↔ Sc_power_d X := by
   have sub {d} (η : Env (rt_model_l X hn) d) (a b : Term d) : Formula.satisfies η (Formula.subset a b) ↔
       M.MemberSubset (a.eval η).val (b.eval η).val := by
-    simpa only [Formula.subset, Structure.MemberSubset, eval_image_env_l (M := rt_model_l X hn) (N := M) Subtype.val] using
-      (rt_model_delta_l hX hn (.atom ..) η).trans (Formula.satisfies_subset_iff _ a b)
+    transferₛ via hX
   simp only [sc_power_m, Formula.isPowerSet, Formula.satisfies_forall_iff, Formula.satisfies_exists_iff,
     Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, sub]
   constructor
@@ -727,8 +726,7 @@ theoremₛ sc_rank_size_sat_l (hKP : M.Models KP) {X} (hX : M.TransitiveSet X)
   have bij {n} (η : Env (rt_model_l X nx) n) (f A B : Term n) :
       Formula.satisfies η (sh_bijection_m f A B) ↔
         M.IsSetBijectionFromTo (kp_pair_l hKP) (f.eval η).val (A.eval η).val (B.eval η).val := by
-    simpa only [eval_image_env_l (M := rt_model_l X nx) (N := M) Subtype.val] using
-      (rt_model_delta_l hX nx (sh_bijection_delta_l ..) η).trans (sh_bijection_sat_l hKP ..)
+    transferₛ via hX
   simp only [sc_rank_size_m, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
     Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
     vr_sat_l hKP hX nx, bij, Definitional.Term.eval_weaken]
@@ -771,8 +769,7 @@ theoremₛ Sc_rank_size_d.rank_l (hZF) {X α V L}
   obtain_dep ⟨hW', hw', hf'⟩ := move hL hL hW hw hf bf
   refine ⟨⟨W, f, hW', hw', hf', bf⟩, fun β hβ => ?_⟩
   obtain_dep ⟨W, μ, f, hW, hw, hμ, hf, bf⟩ := h.lower β hβ
-  obtain_dep ⟨hW', hw', hf'⟩ := move (ht L hL β hβ) (ht L hL μ hμ) hW hw hf bf
-  exact_pack ⟨W, μ, f, hW', hw', hμ, hf', bf⟩
+  balance via [move (ht L hL β hβ) (ht L hL μ hμ) hW hw hf bf]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -803,8 +800,7 @@ theoremₛ sc_inaccessible_closure_sat_l (hKP : M.Models KP) {X} (hX : M.Transit
   have bound {n} (η : Env (rt_model_l X nx) n) (μ L f : Term n) :
       Formula.satisfies η (sc_omega_bound_m μ L f) ↔ (Fn0_d (μ.eval η).val (L.eval η).val (f.eval η).val →
         ∃ β, M.mem β (L.eval η).val ∧ ∀ i y, Rd_entry_d i y (f.eval η).val → M.mem y β) := by
-    simpa only [eval_image_env_l (M := rt_model_l X nx) (N := M) Subtype.val] using
-      (rt_model_delta_l hX nx (sc_omega_bound_delta_l ..) η).trans (sc_omega_bound_sat_l hKP.1 ..)
+    transferₛ via hX
   simp only [sc_inaccessible_closure_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     sc_inaccessible_sat_l hKP.1 hX hp nx, sc_rank_size_sat_l hKP hX nx, bound, Definitional.Term.eval_weaken]

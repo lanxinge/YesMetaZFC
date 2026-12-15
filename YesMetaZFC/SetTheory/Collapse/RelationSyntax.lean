@@ -38,11 +38,9 @@ theoremₛ wc_row_sat_l (hE : Extensional M) .. (ρ : Env M n) (b F) :
     Formula.satisfies ρ (wc_row_m b F) ↔ ∃ y, Rd_entry_d (b.eval ρ) y (F.eval ρ) := by
   rw [wc_row_read_l hE, wc_row_d]
   constructor
-  · rintro ⟨p,hp,t,_,y,_,pair⟩
-    exact ⟨y,p,pair,hp⟩
+  · balance via []
   · rintro ⟨y,p,pair,hp⟩
-    obtain_dep ⟨t,ht,hy⟩ := (kpair_union_l M pair y).mpr (.inr rfl)
-    exact_pack ⟨p,hp,t,ht,y,hy,pair⟩
+    balance via [(kpair_union_l M pair y).mpr (.inr rfl)]
 
 /-- 部分坍塌图的输出坐标从图中有序对的两层成员读出，故图证书全有界。 -/
 set_predicate wc_graph0_native_d / wc_graph0_m (X R F) in M satisfies wc_graph0_read_l :=
@@ -79,8 +77,7 @@ theoremₛ wc_graph0_sat_l (hE) .. (ρ X R F) :
     refine ⟨aX,pred,fun y => ⟨lo y,?_⟩⟩
     rintro ⟨b,bX,ba,q,bq,hq⟩
     obtain_dep ⟨u,hu,hb⟩ := (kpair_union_l M bq b).mpr (.inl rfl)
-    obtain_dep ⟨v,hv,hy⟩ := (kpair_union_l M bq y).mpr (.inr rfl)
-    balance [hi]
+    balance [hi] via [(kpair_union_l M bq y).mpr (.inr rfl)]
   · intro h
     refine ⟨fun p hp => ?_,?_⟩
     · obtain_dep ⟨a,x,pair⟩ := h.1 p hp

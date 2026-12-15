@@ -92,8 +92,7 @@ theoremₛ mixing_l {n} (φ : BinarySchema n) (ρ : Env M n) {W} (hW : Supp_d M 
     rfl
   obtain_dep ⟨u, hu, _, hU⟩ := name_comp_l M hZF ψ δ B W (fun a ha => ⟨W, ha, hW⟩)
   have bound a d (had : Entry_d M a d u) : ∃ s b, M.mem s W ∧ Entry_d M a b s := by
-    obtain_dep ⟨s, _, b, hs, _, _, _, hab, _⟩ := (hψ a d).mp ((hU a d).mp had).2.2
-    exact ⟨s, b, hs, hab⟩
+    balance via [(hψ a d).mp ((hU a d).mp had).2.2]
   refine ⟨u, hu, bound, fun p t hp ht hφ => ?_⟩
   have htN : Name_d M B t := ⟨W, ht, hW⟩
   apply (eq_force_unfold_l M hZF hu htN).mpr

@@ -77,8 +77,7 @@ theoremₛ Td_depth_d.step_l {Ω X R Y S U V d F E j}
   obtain_dep ⟨d',succ,hd'⟩ := hΩ.1.2 d old.natural
   obtainₛ D', product' := ⟪d' × Ω⟫ using I
   have target p y (_ : M.mem p D') (hy : Td_depth_next_d Ω d F E j p y) : M.mem y Y := by
-    obtain_dep ⟨_,_,_,_,_,_,xy⟩ := hy
-    exact edge.output_mem_of_pairMember xy
+    balance [edge.output_mem_of_pairMember] via [hy]
   obtainₛ F', fn', graph := ⟪p ∈ D' ↦ y ∈ Y | Td_depth_next_d(Ω, d, F, E, j, p, y)⟫ using I
   case total =>
     intro p hp
@@ -91,8 +90,7 @@ theoremₛ Td_depth_d.step_l {Ω X R Y S U V d F E j}
       · obtain_dep ⟨x,hx,ex⟩ := enum.2.1 e he
         exact ⟨x,hx,Or.inr ⟨hZF.1.eq_of_same_members i d eq,ex⟩⟩
     obtain_dep ⟨x,hx,value⟩ := entry
-    obtain_dep ⟨y,_,xy⟩ := edge.2.2 x hx
-    exact ⟨y,⟨i,e,x,pair,he,value,xy⟩⟩
+    balance via [edge.2.2 x hx]
   case unique =>
     intro p _ y y' hy hy'
     obtain_dep ⟨i,e,x,pair,_,value,xy⟩ := hy

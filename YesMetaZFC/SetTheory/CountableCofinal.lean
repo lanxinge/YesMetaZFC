@@ -97,8 +97,7 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
   obtainₛ γ, hγ := ⟪⋃A⟫
   have hγo := Structure.IsOrdinal.of_union (modelsKP hZF) hγ (fun x hx => hβ.mem (hAβ x hx))
   have hAγ x (hx : M.mem x A) : M.mem x γ := by
-    obtain_dep ⟨y, hy, hxy⟩ := hn x hx
-    exact (hγ x).mpr ⟨y, hy, hxy⟩
+    balance via [hn x hx, hγ]
   have hγlim : M.IsLimitOrdinal γ := ⟨hγo, ⟨a, hAγ a ha⟩, fun x hx => by
     obtain_dep ⟨y, hy, hxy⟩ := (hγ x).mp hx
     exact ⟨y, hAγ y hy, hxy⟩⟩
@@ -123,8 +122,7 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
       exact (hγ x).mpr ⟨y, hF.output_mem_of_pairMember hi, hxy⟩
   refine_pack ⟨γ, F, ⟨hγlim, hAγ, hγ⟩, fun x hx => ?_, hF, ⟨hγlim, ⟨ord, ?_⟩, ⟨hγo, ord, J, hJ, lim⟩,
     fun _ _ x hx => hAγ x (hF.output_mem_of_pairMember hx)⟩, fun _ _ hx => (bound hx).2.1⟩
-  · obtain_dep ⟨y, hy, hxy⟩ := (hγ x).mp hx
-    balance [hβ.transitive, hAβ]
+  · balance [hβ.transitive, hAβ] via [(hγ x).mp hx]
   · intro i _ j _ hij x y hix hjy
     rcases hβ.wellOrder.linear.compare x (hAβ x (bound hix).1) y (hAβ y (bound hjy).1) with he | hxy | hyx
     · exact Or.inl (hZF.1.eq_of_same_members x y he)

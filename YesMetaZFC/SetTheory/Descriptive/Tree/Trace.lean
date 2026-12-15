@@ -50,8 +50,7 @@ set_predicate Pstep_d / pstep_m (B J K L) in M using I :=
 
 theoremₛ pstep_exists_l (hZF B J K) : ∃ L, Pstep_d I B J K L := by
   obtain_dep ⟨C, hC⟩ := cm_exists_l (ZF.modelsKP hZF) B K
-  obtain_dep ⟨L, hL⟩ := pr_exists_l I hZF B J C
-  exact ⟨L, C, hC, hL⟩
+  balance via [pr_exists_l I hZF B J C]
 
 theoremₛ pstep_unique_l (hE) {B J K L V} (h : Pstep_d I B J K L) (k : Pstep_d I B J K V) : L = V := by
   obtain_dep ⟨C, hC, hL⟩ := h
@@ -87,9 +86,7 @@ set_predicate Rclass_d / rclass_m (X C K) in M :=
   ⟪∃ L ∈ C, Tr_d(X, L, K)⟫
 
 theoremₛ rclass_collection_l (hZF : M.Models ZF) (X C : M.Domain) : ∃ D, ∀ K, M.mem K D ↔ Rclass_d X C K := by
-  obtainₛ D, hD := ⟪K ∈ C ↦ L | Tr_d(X, K, L)⟫
-  case total => exact fun K _ => tr_exists_l (ZF.modelsKP hZF) X K
-  case unique => exact fun _ _ _ _ h k => tr_unique_l hZF.1 h k
+  obtainₛ (via [tr_exists_l (ZF.modelsKP hZF) X, tr_unique_l hZF.1]) D, hD := ⟪K ∈ C ↦ L | Tr_d(X, K, L)⟫
   exact ⟨D, hD⟩
 
 end YesMetaZFC.SetTheory.Descriptive

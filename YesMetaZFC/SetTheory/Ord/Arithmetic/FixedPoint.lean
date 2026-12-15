@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Normal
 import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.Tactic.Witness.Standard
+import YesMetaZFC.Tactic.Witness.Let
 /-!
 # 序数正规函数的不动点
 本模块构造从零开始的超限迭代，证明正规序数函数在 `ω` 次迭代的极限处
@@ -87,7 +88,7 @@ theoremₛ denote_ordinalIterationOperator_iff (𝕀 : 𝒞.Interpretation ℳ) 
     (function.ordinalIterationOperator 𝒞).denote
         env sequence output ↔
       ℳ.IsOrdinalIterationStep 𝕀 (function.denote env) sequence output := by
-  simp only [schema_read, ordinalIterationOperator,
+  simp only [schema_eval, ordinalIterationOperator,
     Structure.IsOrdinalIterationStep,
     Structure.IsZeroSuccessorLimitStep,
     Structure.IsOrdinalTotalization,
@@ -104,8 +105,8 @@ theoremₛ denote_ordinalIterationOperator_iff (𝕀 : 𝒞.Interpretation ℳ) 
     Formula.satisfies_isLimitLengthSequenceWithUnion_iff
       𝕀 hExt,
     TermVector.evalEnv_boundParameters_three,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Definitional.Term.eval_newest]
+    Definitional.Term.eval_newest]
+  rfl
 
 theoremₛ denote_ordinalIteration_iff (𝕀 hExt)
     .. (env function) (α value : ℳ.Domain) :
@@ -159,6 +160,64 @@ end Project
 end Definitional
 namespace ZF
 open Definitional.Project
+/-- 唯一存在性前提下的两见证相等。 -/
+private theorem unique_val_eq {P : ℳ.Domain → Prop}
+    (hEx : ∃ value, P value ∧ ∀ other, P other → other = value)
+    {first second : ℳ.Domain} (hFirst : P first) (hSecond : P second) :
+    first = second := by
+  obtain_dep ⟨_, _, hUnique⟩ := hEx
+  exact (hUnique first hFirst).trans (hUnique second hSecond).symm
+/-- 序数不可能同时互属（避免 `α ∈ β ∈ α` 矛盾）。 -/
+private theorem ordinal_not_mem_cycle {α β : ℳ.Domain} (hα : ℳ.IsOrdinal α)
+    (hαβ : ℳ.mem α β) (hβα : ℳ.mem β α) : False :=
+  have hSelf := hα.transitive β hβα α hαβ
+  hα.wellOrder.linear.irrefl α hSelf hSelf
+/-- 零阶段处超限迭代的结果必为空集。 -/
+private theorem ordinalIteration_zero_elim (hExt : Extensional ℳ) (𝕀 : 𝒞.Interpretation ℳ)
+    {function : ℳ.Domain → ℳ.Domain → Prop}
+    {zero value : ℳ.Domain} (hZero : ∀ member, ¬ ℳ.mem member zero)
+    (hIter : ℳ.IsOrdinalIteration 𝕀 function zero value) :
+    ∀ member, ¬ ℳ.mem member value := by
+  obtain_dep ⟨sequence, hSequence, hOutput⟩ := hIter
+  have hZeroLength : ℳ.IsZeroLengthSequence 𝕀 sequence := ⟨zero, hSequence.1, hZero⟩
+  rcases hOutput with hOutput | ⟨_, hSuccessorLength, _⟩ | hOutput
+  · exact hOutput.2
+  · exact False.elim <| hZeroLength.not_successorLength hExt hSuccessorLength
+  · exact False.elim <| hZeroLength.not_limitLength hExt hOutput
+/-- 后继阶段处超限迭代的结果必由前驱阶段经全定义化操作得到。 -/
+private theorem ordinalIteration_successor_elim (hExt : Extensional ℳ) (𝕀 : 𝒞.Interpretation ℳ)
+    {function : ℳ.Domain → ℳ.Domain → Prop}
+    {predecessor successor value : ℳ.Domain}
+    (hPredecessor : ℳ.IsOrdinal predecessor) (hSuccessor : ℳ.SuccessorOf successor predecessor)
+    (hIter : ℳ.IsOrdinalIteration 𝕀 function successor value) :
+    ∃ previous,
+      ℳ.IsOrdinalIteration 𝕀 function predecessor previous ∧
+        ℳ.IsOrdinalTotalization function previous value := by
+  obtain_dep ⟨sequence, hSequence, hOutput⟩ := hIter
+  have hPredecessorMem : ℳ.mem predecessor successor := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
+  obtain_dep ⟨previous, hPreviousPair⟩ := (hSequence.1.2.2 predecessor).mp hPredecessorMem
+  have hSuccessorLength : ℳ.IsSuccessorLengthSequenceWithLast 𝕀 sequence previous :=
+    ⟨predecessor, hPredecessor, successor, hSuccessor, hSequence.1, hPreviousPair⟩
+  have hPreviousIteration := hSequence.recursionValue_of_pairMember hPredecessorMem hPreviousPair
+  rcases hOutput with hOutput | ⟨otherPrevious, hOtherLength, hOtherOutput⟩ | hOutput
+  · exact False.elim <| hOutput.1.not_successorLength hExt hSuccessorLength
+  · have hPreviousEq := hOtherLength.last_eq hExt hSuccessorLength
+    subst otherPrevious
+    exact ⟨previous, hPreviousIteration, hOtherOutput⟩
+  · exact False.elim <| hSuccessorLength.not_limitLength hExt hOutput
+/-- 极限阶段处超限迭代步必落在值域之并分支。 -/
+private theorem ordinalIteration_limit_elim (hZF : ℳ.Models SetTheory.ZF) (𝕀 : 𝒞.Interpretation ℳ)
+    {function : ℳ.Domain → ℳ.Domain → Prop}
+    {sequence limit output : ℳ.Domain}
+    (hLimit : ℳ.IsLimitOrdinal limit)
+    (hSequence : ℳ.IsRecursiveSequence 𝕀 (ℳ.IsOrdinalIterationStep 𝕀 function) sequence limit)
+    (hOutput : ℳ.IsOrdinalIterationStep 𝕀 function sequence output) :
+    ℳ.IsLimitLengthSequenceWithUnion 𝕀 sequence output := by
+  obtain_dep ⟨_, hCanonical⟩ := exists_limitLengthSequenceWithUnion hZF 𝕀 hSequence.1 hLimit
+  rcases hOutput with hOutput | ⟨_, hSuccessorLength, _⟩ | hOutput
+  · exact False.elim <| hOutput.1.not_limitLength hZF.1 hCanonical
+  · exact False.elim <| hSuccessorLength.not_limitLength hZF.1 hCanonical
+  · exact hOutput
 /-- 序数类函数在域外补空集后，对所有对象全定义且单值。 -/
 theoremₛ ordinalTotalization_isClassFunction (hZF : ℳ.Models SetTheory.ZF)
     {function} (hFunction : ℳ.IsClassFunctionOnOrdinals function) :
@@ -170,16 +229,13 @@ theoremₛ ordinalTotalization_isClassFunction (hZF : ℳ.Models SetTheory.ZF)
               other = output := by
   intro input
   by_cases hInput : ℳ.IsOrdinal input
-  · rcases hFunction input hInput with
-      ⟨output, hOutput, hUnique⟩
-    refine ⟨output, Or.inl ⟨hInput, hOutput⟩, ?_⟩
-    intro other hOther
+  · obtain_dep ⟨output, hOutput, hUnique⟩ := hFunction input hInput
+    refine_pack ⟨output, Or.inl ⟨hInput, hOutput⟩, fun other hOther => ?_⟩
     rcases hOther with hOther | hOther
     · balance [hUnique, hOther.2]
     · exact False.elim (hOther.1 hInput)
-  · obtainₛ output, hOutput := ⟪∅[ℳ]⟫
-    refine ⟨output, Or.inr ⟨hInput, hOutput⟩, ?_⟩
-    intro other hOther
+  · letₛ output := ⟪∅[ℳ]⟫ with hOutput
+    refine_pack ⟨output, Or.inr ⟨hInput, hOutput⟩, fun other hOther => ?_⟩
     rcases hOther with hOther | hOther
     · exact False.elim (hInput hOther.1)
     · balance [hZF.1.eq_of_empty_l hOther.2]
@@ -187,7 +243,7 @@ theoremₛ ordinalTotalization_isClassFunction (hZF : ℳ.Models SetTheory.ZF)
 theoremₛ ordinalIterationStep_isClassFunctionOnTransfiniteSequences (hZF) (𝕀 : 𝒞.Interpretation ℳ)
     .. (hFunction) :
     ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (ℳ.IsOrdinalIterationStep 𝕀 function) := by
-  obtainₛ zero, hZero := ⟪∅[ℳ]⟫
+  letₛ zero := ⟪∅[ℳ]⟫ with hZero
   exact
     zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
       hZF 𝕀 (fun initial => ∀ value, ¬ ℳ.mem value initial) (ℳ.IsOrdinalTotalization function)
@@ -202,21 +258,18 @@ theoremₛ ordinalIterationOperator_isClassFunctionOnTransfiniteSequences (hZF �
     ordinalIterationStep_isClassFunctionOnTransfiniteSequences
       hZF 𝕀 hFunction
   intro sequence hSequence
-  rcases hStep sequence hSequence with
-    ⟨output, hOutput, hUnique⟩
-  refine ⟨output, ?_, ?_⟩
+  obtain_dep ⟨output, hOutput, hUnique⟩ := hStep sequence hSequence
+  refine ⟨output, ?_, fun other hOther => hUnique other ?_⟩
   · balance [Iff.mpr, BinarySchema.denote_ordinalIterationOperator_iff, hZF.1]
-  · intro other hOther
-    apply hUnique other
-    balance [Iff.mp, BinarySchema.denote_ordinalIterationOperator_iff, hZF.1]
+  · balance [Iff.mp, BinarySchema.denote_ordinalIterationOperator_iff, hZF.1]
 /-- 从零序数开始的迭代关系在序数类上全定义且单值。 -/
 theoremₛ ordinalIteration_isClassFunctionOnOrdinals (hZF 𝕀)
     {parameterCount} (env function hFunction) :
     ℳ.IsClassFunctionOnOrdinals ((function.ordinalIteration 𝒞).denote env) := by
   simpa [BinarySchema.ordinalIteration] using
     transfiniteRecursion_isClassFunctionOnOrdinals
-      hZF 𝕀 env (function.ordinalIterationOperator 𝒞) (ordinalIterationOperator_isClassFunctionOnTransfiniteSequences
-        hZF 𝕀 env function hFunction)
+      hZF 𝕀 env (function.ordinalIterationOperator 𝒞)
+      (ordinalIterationOperator_isClassFunctionOnTransfiniteSequences hZF 𝕀 env function hFunction)
 /-- 从零序数开始的迭代关系在每个序数处存在唯一值。 -/
 theoremₛ ordinalIteration_existsUnique (hZF 𝕀)
     {parameterCount} (env function hFunction)
@@ -226,144 +279,62 @@ theoremₛ ordinalIteration_existsUnique (hZF 𝕀)
         ∀ other,
           ℳ.IsOrdinalIteration 𝕀 (function.denote env) α other →
             other = value := by
-  rcases ordinalIteration_isClassFunctionOnOrdinals
-      hZF 𝕀 env function hFunction
-      α hα with
-    ⟨value, hValue, hUnique⟩
-  refine ⟨value, ?_, ?_⟩
+  obtain_dep ⟨value, hValue, hUnique⟩ :=
+    ordinalIteration_isClassFunctionOnOrdinals hZF 𝕀 env function hFunction α hα
+  refine ⟨value, ?_, fun other hOther => hUnique other ?_⟩
   · balance [Iff.mp, BinarySchema.denote_ordinalIteration_iff, hZF.1]
-  · intro other hOther
-    apply hUnique other
-    balance [Iff.mpr, BinarySchema.denote_ordinalIteration_iff, hZF.1]
+  · balance [Iff.mpr, BinarySchema.denote_ordinalIteration_iff, hZF.1]
 /-- 序数值类函数从零序数开始的每个迭代值仍是序数。 -/
 theoremₛ ordinalIteration_isOrdinalClassFunction (hZF 𝕀)
     .. (env function) (hOrdinal :
       ℳ.IsOrdinalClassFunction (function.denote env)) :
     ℳ.IsOrdinalClassFunction ((function.ordinalIteration 𝒞).denote env) := by
-  have hClass :=
-    ordinalIteration_isClassFunctionOnOrdinals
-      hZF 𝕀 env function hOrdinal.1
+  have hClass := ordinalIteration_isClassFunctionOnOrdinals hZF 𝕀 env function hOrdinal.1
+  have hDenote := BinarySchema.denote_ordinalIteration_iff 𝕀 hZF.1 env function
   refine_balance [ordinalClassFunction_of_progressive]
   intro α hα hPrevious value hValue
-  have hIteration :
-      ℳ.IsOrdinalIteration 𝕀 (function.denote env) α value := (BinarySchema.denote_ordinalIteration_iff
-      𝕀 hZF.1 env function α value).mp
-      hValue
-  rcases hIteration with ⟨sequence, hSequence, hOutput⟩
+  have hIteration := (hDenote α value).mp hValue
   -- 递归算子的三支与当前序数的零、后继、极限分类逐一对应。
-  rcases hα.classify hZF.1 with
-    hZero | hSuccessor | hLimit
-  · have hZeroLength :
-        ℳ.IsZeroLengthSequence 𝕀 sequence :=
-      ⟨α, hSequence.1, hZero⟩
-    rcases hOutput with hOutput | hOutput | hOutput
-    · exact Structure.IsOrdinal.of_no_members hOutput.2
-    · rcases hOutput with
-        ⟨_, hSuccessorLength, _⟩
-      exact False.elim <|
-        hZeroLength.not_successorLength
-          hZF.1 hSuccessorLength
-    · exact False.elim <|
-        hZeroLength.not_limitLength hZF.1 hOutput
-  · rcases hSuccessor with
-      ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
+  rcases hα.classify hZF.1 with hZero | hSuccessor | hLimit
+  · exact Structure.IsOrdinal.of_no_members
+      (ordinalIteration_zero_elim hZF.1 𝕀 hZero hIteration)
+  · obtain_dep ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩ := hSuccessor
+    obtain_dep ⟨previous, hPreviousIter, hTotal⟩ :=
+      ordinalIteration_successor_elim hZF.1 𝕀 hPredecessorOrdinal hSuccessor hIteration
     have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-    rcases (hSequence.1.2.2 predecessor).mp
-        hPredecessorMem with
-      ⟨previous, hPreviousPair⟩
-    have hSuccessorLength :
-        ℳ.IsSuccessorLengthSequenceWithLast 𝕀
-          sequence previous :=
-      ⟨predecessor, hPredecessorOrdinal, α,
-        hSuccessor, hSequence.1, hPreviousPair⟩
-    have hPreviousIteration :
-        ℳ.IsOrdinalIteration 𝕀 (function.denote env) predecessor previous :=
-      hSequence.recursionValue_of_pairMember
-        hPredecessorMem hPreviousPair
-    have hPreviousOrdinal : ℳ.IsOrdinal previous :=
-      hPrevious predecessor hPredecessorMem previous <| (BinarySchema.denote_ordinalIteration_iff
-          𝕀 hZF.1 env function
-          predecessor previous).mpr hPreviousIteration
-    rcases hOutput with hOutput | hOutput | hOutput
-    · exact False.elim <|
-        hOutput.1.not_successorLength
-          hZF.1 hSuccessorLength
-    · rcases hOutput with
-        ⟨otherPrevious, hOtherLength, hOtherOutput⟩
-      have hPreviousEq :=
-        hOtherLength.last_eq hZF.1 hSuccessorLength
-      subst otherPrevious
-      rcases hOtherOutput with hFunctionValue | hOutside
-      · balance [hOrdinal.2, hFunctionValue.2]
-      · exact False.elim (hOutside.1 hPreviousOrdinal)
-    · exact False.elim <|
-        hSuccessorLength.not_limitLength hZF.1 hOutput
-  · rcases exists_limitLengthSequenceWithUnion
-        hZF 𝕀 hSequence.1 hLimit with
-      ⟨_, hCanonical⟩
-    rcases hOutput with hOutput | hOutput | hOutput
-    · exact False.elim <|
-        hOutput.1.not_limitLength hZF.1 hCanonical
-    · rcases hOutput with
-        ⟨_, hSuccessorLength, _⟩
-      exact False.elim <|
-        hSuccessorLength.not_limitLength
-          hZF.1 hCanonical
-    · rcases hOutput with
-        ⟨_, _, _, range, hRange, hUnion⟩
-      refine_balance [Structure.IsOrdinal.of_union, ZF.modelsKP]
-      intro member hMember
-      rcases (hRange member).mp hMember with
-        ⟨index, hMemberPair⟩
-      have hIndex : ℳ.mem index α := (hSequence.1.2.2 index).mpr
-          ⟨member, hMemberPair⟩
-      have hMemberIteration :
-          ℳ.IsOrdinalIteration 𝕀 (function.denote env) index member :=
-        hSequence.recursionValue_of_pairMember
-          hIndex hMemberPair
-      exact hPrevious index hIndex member <| (BinarySchema.denote_ordinalIteration_iff
-          𝕀 hZF.1 env function
-          index member).mpr hMemberIteration
+    have hPreviousOrdinal := hPrevious predecessor hPredecessorMem previous ((hDenote predecessor previous).mpr hPreviousIter)
+    rcases hTotal with hFunctionValue | hOutside
+    · balance [hOrdinal.2, hFunctionValue.2]
+    · exact False.elim (hOutside.1 hPreviousOrdinal)
+  · obtain_dep ⟨sequence, hSequence, hOutput⟩ := hIteration
+    obtain_dep ⟨_, _, _, range, hRange, hUnion⟩ :=
+      ordinalIteration_limit_elim hZF 𝕀 hLimit hSequence hOutput
+    refine_balance [Structure.IsOrdinal.of_union, ZF.modelsKP]
+    intro member hMember
+    obtain_dep ⟨index, hMemberPair⟩ := (hRange member).mp hMember
+    have hIndex : ℳ.mem index α := (hSequence.1.2.2 index).mpr ⟨member, hMemberPair⟩
+    exact hPrevious index hIndex member <|
+      (hDenote index member).mpr (hSequence.recursionValue_of_pairMember hIndex hMemberPair)
 /-- 序数值类函数的每个序数阶段迭代值都是序数。 -/
 theoremₛ ordinalIteration_isOrdinal (hZF 𝕀)
     .. (env function hOrdinal)
     {α value} (hα) (hValue :
       ℳ.IsOrdinalIteration 𝕀 (function.denote env) α value) :
-    ℳ.IsOrdinal value := by
-  exact (ordinalIteration_isOrdinalClassFunction
-      hZF 𝕀 env function hOrdinal).2
-      α value hα <| (BinarySchema.denote_ordinalIteration_iff
-          𝕀 hZF.1 env function
-          α value).mpr hValue
+    ℳ.IsOrdinal value :=
+  (ordinalIteration_isOrdinalClassFunction hZF 𝕀 env function hOrdinal).2
+    α value hα <| (BinarySchema.denote_ordinalIteration_iff 𝕀 hZF.1 env function α value).mpr hValue
 /-- 迭代的零步方程：零阶段仍取零序数。 -/
 theoremₛ ordinalIteration_zero_iff (hZF 𝕀)
     {parameterCount} (env function hFunction)
     {zero value} (hZero : ∀ member, ¬ ℳ.mem member zero) :
     ℳ.IsOrdinalIteration 𝕀 (function.denote env) zero value ↔
       ∀ member, ¬ ℳ.mem member value := by
-  have iterationValue_empty {selected : ℳ.Domain} (hSelected :
-        ℳ.IsOrdinalIteration 𝕀 (function.denote env) zero selected) :
-      ∀ member, ¬ ℳ.mem member selected := by
-    rcases hSelected with ⟨sequence, hSequence, hOutput⟩
-    have hZeroLength :
-        ℳ.IsZeroLengthSequence 𝕀 sequence :=
-      ⟨zero, hSequence.1, hZero⟩
-    rcases hOutput with hOutput | hOutput | hOutput
-    · exact hOutput.2
-    · rcases hOutput with
-        ⟨_, hSuccessorLength, _⟩
-      exact False.elim <|
-        hZeroLength.not_successorLength
-          hZF.1 hSuccessorLength
-    · exact False.elim <|
-        hZeroLength.not_limitLength hZF.1 hOutput
   constructor
-  · exact iterationValue_empty
+  · exact ordinalIteration_zero_elim hZF.1 𝕀 hZero
   · intro hValue
-    rcases ordinalIteration_existsUnique
-        hZF 𝕀 env function hFunction (Structure.IsOrdinal.of_no_members hZero) with
-      ⟨selected, hSelected, _⟩
-    have hSelectedEmpty := iterationValue_empty hSelected
+    obtain_dep ⟨selected, hSelected, _⟩ :=
+      ordinalIteration_existsUnique hZF 𝕀 env function hFunction (Structure.IsOrdinal.of_no_members hZero)
+    have hSelectedEmpty := ordinalIteration_zero_elim hZF.1 𝕀 hZero hSelected
     have hSelectedEq := hZF.1.eq_of_empty_l hSelectedEmpty hValue
     simpa [hSelectedEq] using hSelected
 /-- 迭代的后继步方程：下一阶段应用一次原序数值函数。 -/
@@ -374,65 +345,30 @@ theoremₛ ordinalIteration_successor_iff (hZF 𝕀)
       ∃ previous,
         ℳ.IsOrdinalIteration 𝕀 (function.denote env) predecessor previous ∧
           function.denote env previous value := by
-  have successorIterationData {selected : ℳ.Domain} (hSelected :
-        ℳ.IsOrdinalIteration 𝕀 (function.denote env) successor selected) :
+  have successorIterationData {selected : ℳ.Domain}
+      (hSelected : ℳ.IsOrdinalIteration 𝕀 (function.denote env) successor selected) :
       ∃ previous,
         ℳ.IsOrdinalIteration 𝕀 (function.denote env) predecessor previous ∧
           function.denote env previous selected := by
-    rcases hSelected with ⟨sequence, hSequence, hOutput⟩
-    have hPredecessorMem : ℳ.mem predecessor successor := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-    rcases (hSequence.1.2.2 predecessor).mp
-        hPredecessorMem with
-      ⟨previous, hPreviousPair⟩
-    have hSuccessorLength :
-        ℳ.IsSuccessorLengthSequenceWithLast 𝕀
-          sequence previous :=
-      ⟨predecessor, hPredecessor, successor, hSuccessor,
-        hSequence.1, hPreviousPair⟩
-    have hPrevious :
-        ℳ.IsOrdinalIteration 𝕀 (function.denote env) predecessor previous :=
-      hSequence.recursionValue_of_pairMember
-        hPredecessorMem hPreviousPair
-    have hPreviousOrdinal :=
-      ordinalIteration_isOrdinal
-        hZF 𝕀 env function hOrdinal
-        hPredecessor hPrevious
-    rcases hOutput with hOutput | hOutput | hOutput
-    · exact False.elim <|
-        hOutput.1.not_successorLength
-          hZF.1 hSuccessorLength
-    · rcases hOutput with
-        ⟨otherPrevious, hOtherLength, hOtherOutput⟩
-      have hPreviousEq :=
-        hOtherLength.last_eq hZF.1 hSuccessorLength
-      subst otherPrevious
-      rcases hOtherOutput with hFunctionValue | hOutside
-      · exact ⟨previous, hPrevious, hFunctionValue.2⟩
-      · exact False.elim (hOutside.1 hPreviousOrdinal)
-    · exact False.elim <|
-        hSuccessorLength.not_limitLength hZF.1 hOutput
+    obtain_dep ⟨previous, hPrevious, hTotal⟩ :=
+      ordinalIteration_successor_elim hZF.1 𝕀 hPredecessor hSuccessor hSelected
+    have hPreviousOrdinal := ordinalIteration_isOrdinal hZF 𝕀 env function hOrdinal hPredecessor hPrevious
+    rcases hTotal with hFunctionValue | hOutside
+    · exact ⟨previous, hPrevious, hFunctionValue.2⟩
+    · exact False.elim (hOutside.1 hPreviousOrdinal)
   constructor
   · exact successorIterationData
   · rintro ⟨previous, hPrevious, hValue⟩
-    have hSuccessorOrdinal :=
-      KP.successor_isOrdinal (ZF.modelsKP hZF) hPredecessor hSuccessor
-    rcases ordinalIteration_existsUnique
-        hZF 𝕀 env function hOrdinal.1
-        hSuccessorOrdinal with
-      ⟨selected, hSelected, _⟩
-    rcases successorIterationData hSelected with
-      ⟨selectedPrevious, hSelectedPrevious, hSelectedValue⟩
-    rcases ordinalIteration_existsUnique
-        hZF 𝕀 env function hOrdinal.1
-        hPredecessor with
-      ⟨_, _, hPreviousUnique⟩
-    have hPreviousEq : selectedPrevious = previous := by balance [Eq.trans, hPreviousUnique, (hPreviousUnique previous hPrevious).symm]
+    have hSuccessorOrdinal := KP.successor_isOrdinal (ZF.modelsKP hZF) hPredecessor hSuccessor
+    obtain_dep ⟨selected, hSelected, _⟩ :=
+      ordinalIteration_existsUnique hZF 𝕀 env function hOrdinal.1 hSuccessorOrdinal
+    obtain_dep ⟨selectedPrevious, hSelectedPrevious, hSelectedValue⟩ := successorIterationData hSelected
+    have hPreviousEq := unique_val_eq
+      (ordinalIteration_existsUnique hZF 𝕀 env function hOrdinal.1 hPredecessor)
+      hSelectedPrevious hPrevious
     subst selectedPrevious
-    rcases hOrdinal.1 previous (ordinalIteration_isOrdinal
-          hZF 𝕀 env function hOrdinal
-          hPredecessor hPrevious) with
-      ⟨_, _, hValueUnique⟩
-    have hSelectedEq : selected = value := by balance [Eq.trans, hValueUnique, (hValueUnique value hValue).symm]
+    have hPreviousOrdinal := ordinalIteration_isOrdinal hZF 𝕀 env function hOrdinal hPredecessor hPrevious
+    have hSelectedEq := unique_val_eq (hOrdinal.1 previous hPreviousOrdinal) hSelectedValue hValue
     simpa [hSelectedEq] using hSelected
 /-- 迭代的极限步方程：极限阶段取此前迭代值集合的并。 -/
 theoremₛ ordinalIteration_limit_iff (hZF 𝕀)
@@ -444,8 +380,8 @@ theoremₛ ordinalIteration_limit_iff (hZF 𝕀)
             ∃ index, ℳ.mem index limit ∧
               ℳ.IsOrdinalIteration 𝕀 (function.denote env) index member) ∧
           ℳ.IsUnionOf value range := by
-  have limitIterationData {selected : ℳ.Domain} (hSelected :
-        ℳ.IsOrdinalIteration 𝕀 (function.denote env) limit selected) :
+  have limitIterationData {selected : ℳ.Domain}
+      (hSelected : ℳ.IsOrdinalIteration 𝕀 (function.denote env) limit selected) :
       ∃ range, (∀ member,
           ℳ.mem member range ↔
             ∃ index, ℳ.mem index limit ∧
@@ -453,31 +389,17 @@ theoremₛ ordinalIteration_limit_iff (hZF 𝕀)
           ℳ.IsUnionOf selected range := by
     apply Structure.IsRecursionValue.limit_range hSelected
     · intro sequence output hSequence hOutput
-      rcases exists_limitLengthSequenceWithUnion
-          hZF 𝕀 hSequence.1 hLimit with
-        ⟨_, hCanonical⟩
-      rcases hOutput with hOutput | hOutput | hOutput
-      · exact False.elim <|
-          hOutput.1.not_limitLength hZF.1 hCanonical
-      · rcases hOutput with
-          ⟨_, hSuccessorLength, _⟩
-        exact False.elim <|
-          hSuccessorLength.not_limitLength
-            hZF.1 hCanonical
-      · exact hOutput
+      exact ordinalIteration_limit_elim hZF 𝕀 hLimit hSequence hOutput
     · intro index hIndex first second hFirst hSecond
-      rcases ordinalIteration_existsUnique
-          hZF 𝕀 env function hFunction (hLimit.1.mem hIndex) with
-        ⟨_, _, hUnique⟩
-      balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
+      exact unique_val_eq
+        (ordinalIteration_existsUnique hZF 𝕀 env function hFunction (hLimit.1.mem hIndex))
+        hFirst hSecond
   constructor
   · exact limitIterationData
   · rintro ⟨range, hRange, hUnion⟩
-    rcases ordinalIteration_existsUnique
-        hZF 𝕀 env function hFunction hLimit.1 with
-      ⟨selected, hSelected, _⟩
-    rcases limitIterationData hSelected with
-      ⟨selectedRange, hSelectedRange, hSelectedUnion⟩
+    obtain_dep ⟨selected, hSelected, _⟩ :=
+      ordinalIteration_existsUnique hZF 𝕀 env function hFunction hLimit.1
+    obtain_dep ⟨selectedRange, hSelectedRange, hSelectedUnion⟩ := limitIterationData hSelected
     have hRangeEq : range = selectedRange := by balance [hZF.1.eq_of_spec_l]
     subst selectedRange
     have hValueEq : value = selected := by balance [Structure.IsUnionOf.eq, hZF.1]
@@ -498,109 +420,62 @@ theoremₛ ordinalIteration_isIncreasing_on_omega (hZF 𝕀)
             ℳ.IsOrdinalIteration 𝕀 (function.denote env) α αValue →
             ℳ.mem predecessorValue αValue := by
   let iteration := function.ordinalIteration 𝒞
+  have hDenote := BinarySchema.denote_ordinalIteration_iff 𝕀 hZF.1 env function
   let property : ℳ.Domain → Prop := fun α =>
     ∀ predecessor, ℳ.mem predecessor α →
       ∀ predecessorValue αValue,
         iteration.denote env predecessor predecessorValue →
         iteration.denote env α αValue →
           ℳ.mem predecessorValue αValue
-  have hProperty :
-      ∀ α, ℳ.mem α ω → property α := by
+  have hProperty : ∀ α, ℳ.mem α ω → property α := by
     apply hω.induction property
     · have read := Formula.satisfies_ordinalIncreasingAt_iff env iteration
-      obtainₛ D, hD := ⟪x ∈ ω | read(x)⟫
+      letₛ D := ⟪x ∈ ω | read(x)⟫ with hD
       exact ⟨D, hD⟩
     · intro empty hEmpty predecessor hPredecessor
       exact False.elim (hEmpty predecessor hPredecessor)
     · intro predecessor hPredecessorOmega hPredecessorProperty
-        successor hSuccessor
-      intro earlier hEarlier predecessorValue successorValue
+        successor hSuccessor earlier hEarlier predecessorValue successorValue
         hEarlierValue hSuccessorValue
-      have hPredecessorOrdinal :=
-        hω.members_areOrdinals (ZF.modelsKP hZF)
-          predecessor hPredecessorOmega
-      have hSuccessorOrdinal :=
-        KP.successor_isOrdinal (ZF.modelsKP hZF) hPredecessorOrdinal hSuccessor
-      have hSuccessorIteration :
-          ℳ.IsOrdinalIteration 𝕀 (function.denote env) successor successorValue := (BinarySchema.denote_ordinalIteration_iff
-          𝕀 hZF.1 env function
-          successor successorValue).mp hSuccessorValue
-      rcases (ordinalIteration_successor_iff
-            hZF 𝕀 env function hNormal.1
-            hPredecessorOrdinal hSuccessor).mp
-            hSuccessorIteration with
-        ⟨previousValue, hPreviousIteration, hSuccessorFunction⟩
-      have hPreviousValue :
-          iteration.denote env predecessor previousValue := (BinarySchema.denote_ordinalIteration_iff
-          𝕀 hZF.1 env function
-          predecessor previousValue).mpr hPreviousIteration
-      have hPreviousOrdinal :=
-        ordinalIteration_isOrdinal
-          hZF 𝕀 env function hNormal.1
-          hPredecessorOrdinal hPreviousIteration
-      have hSuccessorValueOrdinal :=
-        ordinalIteration_isOrdinal
-          hZF 𝕀 env function hNormal.1
-          hSuccessorOrdinal hSuccessorIteration
-      have hPreviousSuccessor :
-          ℳ.mem previousValue successorValue := by
-        by_cases hPredecessorNonempty :
-            ∃ member, ℳ.mem member predecessor
-        · rcases hω.exists_predecessor_of_mem_of_nonempty
-              hZF hPredecessorOmega hPredecessorNonempty with
-            ⟨prior, hPriorOmega, hPredecessorSuccessor⟩
-          rcases (ordinalIteration_successor_iff
-                hZF 𝕀 env function hNormal.1 (hω.members_areOrdinals (ZF.modelsKP hZF)
-                  prior hPriorOmega)
-                hPredecessorSuccessor).mp hPreviousIteration with
-            ⟨priorValue, hPriorIteration, hPreviousFunction⟩
-          have hPriorValue :
-              iteration.denote env prior priorValue := (BinarySchema.denote_ordinalIteration_iff
-              𝕀 hZF.1 env function
-              prior priorValue).mpr hPriorIteration
-          have hPriorPredecessor :
-              ℳ.mem prior predecessor := (hPredecessorSuccessor prior).mpr (Or.inr fun _ => Iff.rfl)
-          have hPriorValuePredecessor :
-              ℳ.mem priorValue previousValue :=
-            hPredecessorProperty prior hPriorPredecessor
-              priorValue previousValue hPriorValue hPreviousValue
-          balance [hNormal.2.1, ordinalIteration_isOrdinal, hNormal.1, hω.members_areOrdinals,
-            ZF.modelsKP]
-        · have hPredecessorEmpty :
-              ∀ member, ¬ ℳ.mem member predecessor := by
-            intro member hMember
-            exact hPredecessorNonempty ⟨member, hMember⟩
+      have hPredecessorOrdinal := hω.members_areOrdinals (ZF.modelsKP hZF) predecessor hPredecessorOmega
+      have hSuccessorOrdinal := KP.successor_isOrdinal (ZF.modelsKP hZF) hPredecessorOrdinal hSuccessor
+      have hSuccessorIteration := (hDenote successor successorValue).mp hSuccessorValue
+      obtain_dep ⟨previousValue, hPreviousIteration, hSuccessorFunction⟩ :=
+        (ordinalIteration_successor_iff hZF 𝕀 env function hNormal.1 hPredecessorOrdinal hSuccessor).mp
+          hSuccessorIteration
+      have hPreviousValue := (hDenote predecessor previousValue).mpr hPreviousIteration
+      have hPreviousOrdinal := ordinalIteration_isOrdinal hZF 𝕀 env function hNormal.1 hPredecessorOrdinal hPreviousIteration
+      have hSuccessorValueOrdinal := ordinalIteration_isOrdinal hZF 𝕀 env function hNormal.1 hSuccessorOrdinal hSuccessorIteration
+      have hPreviousSuccessor : ℳ.mem previousValue successorValue := by
+        by_cases hPredecessorNonempty : ∃ member, ℳ.mem member predecessor
+        · obtain_dep ⟨prior, hPriorOmega, hPredecessorSuccessor⟩ :=
+            hω.exists_predecessor_of_mem_of_nonempty hZF hPredecessorOmega hPredecessorNonempty
+          obtain_dep ⟨priorValue, hPriorIteration, hPreviousFunction⟩ :=
+            (ordinalIteration_successor_iff hZF 𝕀 env function hNormal.1
+              (hω.members_areOrdinals (ZF.modelsKP hZF) prior hPriorOmega)
+              hPredecessorSuccessor).mp hPreviousIteration
+          have hPriorValue := (hDenote prior priorValue).mpr hPriorIteration
+          have hPriorPredecessor : ℳ.mem prior predecessor := (hPredecessorSuccessor prior).mpr (Or.inr fun _ => Iff.rfl)
+          have hPriorValuePredecessor :=
+            hPredecessorProperty prior hPriorPredecessor priorValue previousValue hPriorValue hPreviousValue
+          balance [hNormal.2.1, ordinalIteration_isOrdinal, hNormal.1, hω.members_areOrdinals, ZF.modelsKP]
+        · have hPredecessorEmpty : ∀ member, ¬ ℳ.mem member predecessor :=
+            fun member hMember => hPredecessorNonempty ⟨member, hMember⟩
           balance [hInitialGrowth, Iff.mp, ordinalIteration_zero_iff, hNormal.1.1]
-      rcases (hSuccessor earlier).mp hEarlier with
-        hEarlierPredecessor | hSame
-      · have hEarlierPrevious :
-            ℳ.mem predecessorValue previousValue :=
-          hPredecessorProperty earlier hEarlierPredecessor
-            predecessorValue previousValue
-            hEarlierValue hPreviousValue
+      rcases (hSuccessor earlier).mp hEarlier with hEarlierPredecessor | hSame
+      · have hEarlierPrevious :=
+          hPredecessorProperty earlier hEarlierPredecessor predecessorValue previousValue hEarlierValue hPreviousValue
         balance [hSuccessorValueOrdinal.transitive]
-      · have hEarlierEq :=
-          hZF.1.eq_of_same_members earlier predecessor hSame
+      · have hEarlierEq := hZF.1.eq_of_same_members earlier predecessor hSame
         subst earlier
-        rcases ordinalIteration_existsUnique
-            hZF 𝕀 env function hNormal.1.1
-            hPredecessorOrdinal with
-          ⟨_, _, hUnique⟩
-        have hEarlierIteration :
-            ℳ.IsOrdinalIteration 𝕀 (function.denote env) predecessor predecessorValue := (BinarySchema.denote_ordinalIteration_iff
-            𝕀 hZF.1 env function
-            predecessor predecessorValue).mp hEarlierValue
-        have hValueEq : predecessorValue = previousValue := by balance [Eq.trans, hUnique, (hUnique previousValue hPreviousIteration).symm]
+        have hValueEq := unique_val_eq
+          (ordinalIteration_existsUnique hZF 𝕀 env function hNormal.1.1 hPredecessorOrdinal)
+          ((hDenote predecessor predecessorValue).mp hEarlierValue) hPreviousIteration
         simpa [hValueEq] using hPreviousSuccessor
-  intro α hα predecessor hPredecessor
-    predecessorValue αValue
-    hPredecessorValue hαValue
-  exact hProperty α hα predecessor hPredecessor
-    predecessorValue αValue ((BinarySchema.denote_ordinalIteration_iff
-      𝕀 hZF.1 env function
-      predecessor predecessorValue).mpr hPredecessorValue) ((BinarySchema.denote_ordinalIteration_iff
-      𝕀 hZF.1 env function
-      α αValue).mpr hαValue)
+  intro α hα predecessor hPredecessor predecessorValue αValue hPredecessorValue hαValue
+  exact hProperty α hα predecessor hPredecessor predecessorValue αValue
+    ((hDenote predecessor predecessorValue).mpr hPredecessorValue)
+    ((hDenote α αValue).mpr hαValue)
 /--
 任意满足 `0 < F(0)` 的可定义正规序数函数都有一个非零极限不动点。
 证明取从零开始的 `ω` 次迭代之上确界，并用正规函数的连续性把函数作用与该上确界
@@ -614,147 +489,91 @@ theoremₛ normalFunction_exists_limitFixedPoint (hZF 𝕀)
           function.denote env fixed fixed := by
   have hωOrdinal := hω.isOrdinal (ZF.modelsKP hZF)
   have hωLimit := hω.isLimitOrdinal (ZF.modelsKP hZF)
-  have hIncreasing :=
-    ordinalIteration_isIncreasing_on_omega
-      hZF 𝕀 env function hNormal
-      hω hInitialGrowth
-  rcases ordinalIteration_existsUnique
-      hZF 𝕀 env function hNormal.1.1
-      hωOrdinal with
-    ⟨fixed, hFixedIteration, _⟩
-  have hFixedOrdinal :=
-    ordinalIteration_isOrdinal
-      hZF 𝕀 env function hNormal.1
-      hωOrdinal hFixedIteration
-  rcases (ordinalIteration_limit_iff
-        hZF 𝕀 env function hNormal.1.1
-        hωLimit).mp hFixedIteration with
-    ⟨range, hRange, hUnion⟩
+  have hIncreasing := ordinalIteration_isIncreasing_on_omega hZF 𝕀 env function hNormal hω hInitialGrowth
+  obtain_dep ⟨fixed, hFixedIteration, _⟩ :=
+    ordinalIteration_existsUnique hZF 𝕀 env function hNormal.1.1 hωOrdinal
+  have hFixedOrdinal := ordinalIteration_isOrdinal hZF 𝕀 env function hNormal.1 hωOrdinal hFixedIteration
+  obtain_dep ⟨range, hRange, hUnion⟩ :=
+    (ordinalIteration_limit_iff hZF 𝕀 env function hNormal.1.1 hωLimit).mp hFixedIteration
+  -- 收敛 `fixed` 成员的拆包与入集包装，避免四处重复展开 `(hUnion _)` / `(hRange _)`。
+  have mem_fixed_of_mem_iter {idx val elem : ℳ.Domain}
+      (hIdx : ℳ.mem idx ω) (hVal : ℳ.IsOrdinalIteration 𝕀 (function.denote env) idx val)
+      (hElem : ℳ.mem elem val) : ℳ.mem elem fixed :=
+    (hUnion elem).mpr ⟨val, (hRange val).mpr ⟨idx, hIdx, hVal⟩, hElem⟩
+  have unwrap_mem_fixed {elem : ℳ.Domain} (hElem : ℳ.mem elem fixed) :
+      ∃ index current, ℳ.mem index ω ∧
+        ℳ.IsOrdinalIteration 𝕀 (function.denote env) index current ∧ ℳ.mem elem current := by
+    obtain_dep ⟨current, hCurrentRange, hElemCurrent⟩ := (hUnion elem).mp hElem
+    obtain_dep ⟨index, hIndex, hCurrent⟩ := (hRange current).mp hCurrentRange
+    exact ⟨index, current, hIndex, hCurrent, hElemCurrent⟩
   -- 每个有限阶段都能推进到下一阶段，并由严格递增性得到当前值属于下一值。
   have exists_nextIterationValue
-      {index current : ℳ.Domain} (hIndex : ℳ.mem index ω) (hCurrent :
-        ℳ.IsOrdinalIteration 𝕀 (function.denote env) index current) :
+      {index current : ℳ.Domain} (hIndex : ℳ.mem index ω)
+      (hCurrent : ℳ.IsOrdinalIteration 𝕀 (function.denote env) index current) :
       ∃ successor next,
         ℳ.mem successor ω ∧
           ℳ.SuccessorOf successor index ∧
           ℳ.IsOrdinalIteration 𝕀 (function.denote env) successor next ∧
           function.denote env current next ∧
           ℳ.mem current next := by
-    rcases hω.1.2 index hIndex with
-      ⟨successor, hSuccessor, hSuccessorOmega⟩
-    have hIndexOrdinal :=
-      hω.members_areOrdinals (ZF.modelsKP hZF) index hIndex
-    have hSuccessorOrdinal :=
-      KP.successor_isOrdinal (ZF.modelsKP hZF) hIndexOrdinal hSuccessor
-    rcases ordinalIteration_existsUnique
-        hZF 𝕀 env function hNormal.1.1
-        hSuccessorOrdinal with
-      ⟨next, hNext, _⟩
-    rcases (ordinalIteration_successor_iff
-          hZF 𝕀 env function hNormal.1
-          hIndexOrdinal hSuccessor).mp hNext with
-      ⟨previous, hPrevious, hFunction⟩
-    rcases ordinalIteration_existsUnique
-        hZF 𝕀 env function hNormal.1.1
-        hIndexOrdinal with
-      ⟨_, _, hUnique⟩
-    have hPreviousEq : previous = current := by balance [Eq.trans, hUnique, (hUnique current hCurrent).symm]
+    obtain_dep ⟨successor, hSuccessor, hSuccessorOmega⟩ := hω.1.2 index hIndex
+    have hIndexOrdinal := hω.members_areOrdinals (ZF.modelsKP hZF) index hIndex
+    have hSuccessorOrdinal := KP.successor_isOrdinal (ZF.modelsKP hZF) hIndexOrdinal hSuccessor
+    obtain_dep ⟨next, hNext, _⟩ :=
+      ordinalIteration_existsUnique hZF 𝕀 env function hNormal.1.1 hSuccessorOrdinal
+    obtain_dep ⟨previous, hPrevious, hFunction⟩ :=
+      (ordinalIteration_successor_iff hZF 𝕀 env function hNormal.1 hIndexOrdinal hSuccessor).mp hNext
+    have hPreviousEq := unique_val_eq
+      (ordinalIteration_existsUnique hZF 𝕀 env function hNormal.1.1 hIndexOrdinal) hPrevious hCurrent
     subst previous
     have hIndexSuccessor : ℳ.mem index successor := (hSuccessor index).mpr (Or.inr fun _ => Iff.rfl)
-    exact
-      ⟨successor, next, hSuccessorOmega, hSuccessor,
-        hNext, hFunction,
-        by balance [hIncreasing]⟩
+    exact_pack ⟨successor, next, hSuccessorOmega, hSuccessor, hNext, hFunction, by balance [hIncreasing]⟩
   -- `ω` 阶段的值非空且传递，因此确为极限序数。
   have hFixedLimit : ℳ.IsLimitOrdinal fixed := by
     refine ⟨hFixedOrdinal, ?_, ?_⟩
-    · rcases hω.1.1 with
-        ⟨zero, hZero, hZeroOmega⟩
-      rcases ordinalIteration_existsUnique
-          hZF 𝕀 env function hNormal.1.1 (Structure.IsOrdinal.of_no_members hZero) with
-        ⟨zeroValue, hZeroValue, _⟩
-      rcases exists_nextIterationValue hZeroOmega hZeroValue with
-        ⟨successor, next, hSuccessorOmega, _,
-          hNext, _, hZeroNext⟩
-      exact ⟨zeroValue, (hUnion zeroValue).mpr
-        ⟨next, (hRange next).mpr
-          ⟨successor, hSuccessorOmega, hNext⟩,
-          hZeroNext⟩⟩
+    · obtain_dep ⟨zero, hZero, hZeroOmega⟩ := hω.1.1
+      obtain_dep ⟨zeroValue, hZeroValue, _⟩ :=
+        ordinalIteration_existsUnique hZF 𝕀 env function hNormal.1.1 (Structure.IsOrdinal.of_no_members hZero)
+      obtain_dep ⟨successor, next, hSuccessorOmega, _, hNext, _, hZeroNext⟩ :=
+        exists_nextIterationValue hZeroOmega hZeroValue
+      exact ⟨zeroValue, mem_fixed_of_mem_iter hSuccessorOmega hNext hZeroNext⟩
     · intro member hMember
-      rcases (hUnion member).mp hMember with
-        ⟨current, hCurrentRange, hMemberCurrent⟩
-      rcases (hRange current).mp hCurrentRange with
-        ⟨index, hIndex, hCurrent⟩
-      rcases exists_nextIterationValue hIndex hCurrent with
-        ⟨successor, next, hSuccessorOmega, _,
-          hNext, _, hCurrentNext⟩
-      exact ⟨current, (hUnion current).mpr
-          ⟨next, (hRange next).mpr
-            ⟨successor, hSuccessorOmega, hNext⟩,
-            hCurrentNext⟩,
-        hMemberCurrent⟩
-  rcases hNormal.1.1 fixed hFixedOrdinal with
-    ⟨image, hImage, _⟩
-  rcases hNormal.2.2 fixed image
-      ⟨hFixedLimit, hImage⟩ with
-    ⟨imageRange, hImageRange, hImageUnion⟩
+      obtain_dep ⟨index, current, hIndex, hCurrent, hMemberCurrent⟩ := unwrap_mem_fixed hMember
+      obtain_dep ⟨successor, next, hSuccessorOmega, _, hNext, _, hCurrentNext⟩ :=
+        exists_nextIterationValue hIndex hCurrent
+      exact ⟨current, mem_fixed_of_mem_iter hSuccessorOmega hNext hCurrentNext, hMemberCurrent⟩
+  obtain_dep ⟨image, hImage, _⟩ := hNormal.1.1 fixed hFixedOrdinal
+  obtain_dep ⟨imageRange, hImageRange, hImageUnion⟩ := hNormal.2.2 fixed image ⟨hFixedLimit, hImage⟩
   -- 连续性把 `F(fixed)` 化为此前函数值的并；两边逐成员比较即可识别为同一序数。
   have hImageEq : image = fixed := by
     apply hZF.1.eq_of_same_members
     intro member
     constructor
     · intro hMember
-      rcases (hImageUnion member).mp hMember with
-        ⟨functionValue, hFunctionValueRange,
-          hMemberFunctionValue⟩
-      rcases (hImageRange functionValue).mp
-          hFunctionValueRange with
-        ⟨input, hInputFixed, hInputFunction⟩
-      rcases (hUnion input).mp hInputFixed with
-        ⟨current, hCurrentRange, hInputCurrent⟩
-      rcases (hRange current).mp hCurrentRange with
-        ⟨index, hIndex, hCurrent⟩
-      rcases exists_nextIterationValue hIndex hCurrent with
-        ⟨successor, next, hSuccessorOmega, _,
-          hNext, hCurrentFunction, _⟩
-      have hFunctionValueNext :
-          ℳ.mem functionValue next :=
-        hNormal.2.1 input current (hFixedOrdinal.mem hInputFixed) (ordinalIteration_isOrdinal
-            hZF 𝕀 env function hNormal.1 (hω.members_areOrdinals (ZF.modelsKP hZF) index hIndex)
-            hCurrent)
-          hInputCurrent functionValue next
-          hInputFunction hCurrentFunction
-      have hNextOrdinal :=
-        ordinalIteration_isOrdinal
-          hZF 𝕀 env function hNormal.1 (hω.members_areOrdinals (ZF.modelsKP hZF) successor hSuccessorOmega)
-          hNext
-      exact (hUnion member).mpr
-        ⟨next, (hRange next).mpr
-          ⟨successor, hSuccessorOmega, hNext⟩,
-          by balance [hNextOrdinal.transitive]⟩
+      obtain_dep ⟨functionValue, hFunctionValueRange, hMemberFunctionValue⟩ := (hImageUnion member).mp hMember
+      obtain_dep ⟨input, hInputFixed, hInputFunction⟩ := (hImageRange functionValue).mp hFunctionValueRange
+      obtain_dep ⟨index, current, hIndex, hCurrent, hInputCurrent⟩ := unwrap_mem_fixed hInputFixed
+      obtain_dep ⟨successor, next, hSuccessorOmega, _, hNext, hCurrentFunction, _⟩ :=
+        exists_nextIterationValue hIndex hCurrent
+      have hFunctionValueNext : ℳ.mem functionValue next :=
+        hNormal.2.1 input current (hFixedOrdinal.mem hInputFixed)
+          (ordinalIteration_isOrdinal hZF 𝕀 env function hNormal.1
+            (hω.members_areOrdinals (ZF.modelsKP hZF) index hIndex) hCurrent)
+          hInputCurrent functionValue next hInputFunction hCurrentFunction
+      have hNextOrdinal := ordinalIteration_isOrdinal hZF 𝕀 env function hNormal.1
+        (hω.members_areOrdinals (ZF.modelsKP hZF) successor hSuccessorOmega) hNext
+      exact mem_fixed_of_mem_iter hSuccessorOmega hNext
+        (hNextOrdinal.transitive functionValue hFunctionValueNext member hMemberFunctionValue)
     · intro hMember
-      rcases (hUnion member).mp hMember with
-        ⟨current, hCurrentRange, hMemberCurrent⟩
-      rcases (hRange current).mp hCurrentRange with
-        ⟨index, hIndex, hCurrent⟩
-      rcases exists_nextIterationValue hIndex hCurrent with
-        ⟨successor, next, hSuccessorOmega, _,
-          hNext, hCurrentFunction, hCurrentNext⟩
-      have hCurrentFixed : ℳ.mem current fixed := (hUnion current).mpr
-          ⟨next, (hRange next).mpr
-            ⟨successor, hSuccessorOmega, hNext⟩,
-            hCurrentNext⟩
-      have hNextRange : ℳ.mem next imageRange := (hImageRange next).mpr
-          ⟨current, hCurrentFixed, hCurrentFunction⟩
-      have hNextOrdinal :=
-        ordinalIteration_isOrdinal
-          hZF 𝕀 env function hNormal.1 (hω.members_areOrdinals (ZF.modelsKP hZF) successor hSuccessorOmega)
-          hNext
-      exact (hImageUnion member).mpr
-        ⟨next, hNextRange,
-          by balance [hNextOrdinal.transitive]⟩
-  exact ⟨fixed, hFixedIteration, hFixedLimit,
-    by simpa [hImageEq] using hImage⟩
+      obtain_dep ⟨index, current, hIndex, hCurrent, hMemberCurrent⟩ := unwrap_mem_fixed hMember
+      obtain_dep ⟨successor, next, hSuccessorOmega, _, hNext, hCurrentFunction, hCurrentNext⟩ :=
+        exists_nextIterationValue hIndex hCurrent
+      have hCurrentFixed := mem_fixed_of_mem_iter hSuccessorOmega hNext hCurrentNext
+      have hNextRange : ℳ.mem next imageRange := (hImageRange next).mpr ⟨current, hCurrentFixed, hCurrentFunction⟩
+      have hNextOrdinal := ordinalIteration_isOrdinal hZF 𝕀 env function hNormal.1
+        (hω.members_areOrdinals (ZF.modelsKP hZF) successor hSuccessorOmega) hNext
+      exact (hImageUnion member).mpr ⟨next, hNextRange, by balance [hNextOrdinal.transitive]⟩
+  exact ⟨fixed, hFixedIteration, hFixedLimit, by simpa [hImageEq] using hImage⟩
 /-!
 ## `epsilon_0`
 -/
@@ -763,8 +582,7 @@ theoremₛ exists_epsilonNumber (hZF 𝕀)
     .. (hω) :
     ∃ epsilon,
       ℳ.IsEpsilonNumber 𝕀 ω epsilon := by
-  rcases hω.exists_ordinalOne_mem with
-    ⟨one, hOne, hOneOmega⟩
+  obtain_dep ⟨one, hOne, hOneOmega⟩ := hω.exists_ordinalOne_mem
   have hωOrdinal := hω.isOrdinal (ZF.modelsKP hZF)
   let env : Env ℳ 1 := {
     bound := fun _ => ω
@@ -773,106 +591,68 @@ theoremₛ exists_epsilonNumber (hZF 𝕀)
   have hNormal :
       ℳ.IsNormalOrdinalFunction ((BinarySchema.ordinalExponentiation 𝒞).denote env) := by
     have hRelation : (BinarySchema.ordinalExponentiation 𝒞).denote env =
-          fun exponent power =>
-            ℳ.IsOrdinalExponentiation 𝕀
-              power ω exponent := by
+          fun exponent power => ℳ.IsOrdinalExponentiation 𝕀 power ω exponent := by
       funext exponent power
       apply propext
-      simpa [env] using
-        BinarySchema.denote_ordinalExponentiation_iff
-          𝕀 hZF.1 env exponent power
+      simpa [env] using BinarySchema.denote_ordinalExponentiation_iff 𝕀 hZF.1 env exponent power
     rw [hRelation]
     balance [ordinalExponentiation_isNormalOrdinalFunction]
   have hInitialGrowth :
       ∀ zero, (∀ member, ¬ ℳ.mem member zero) →
-        ∀ next, (BinarySchema.ordinalExponentiation 𝒞).denote
-              env zero next →
-            ℳ.mem zero next := by
+        ∀ next, (BinarySchema.ordinalExponentiation 𝒞).denote env zero next →
+          ℳ.mem zero next := by
     intro zero hZero next hNext
-    have hNextSemantic :
-        ℳ.IsOrdinalExponentiation 𝕀
-          next ω zero := (BinarySchema.denote_ordinalExponentiation_iff
-        𝕀 hZF.1 env zero next).mp hNext
-    have hNextOne := (ordinalExponentiation_zero_iff
-        hZF 𝕀 hωOrdinal hZero).mp hNextSemantic
-    rcases hNextOne with
-      ⟨oneZero, hOneZero, hNextSuccessor⟩
+    have hNextSemantic := (BinarySchema.denote_ordinalExponentiation_iff 𝕀 hZF.1 env zero next).mp hNext
+    obtain_dep ⟨oneZero, hOneZero, hNextSuccessor⟩ :=
+      (ordinalExponentiation_zero_iff hZF 𝕀 hωOrdinal hZero).mp hNextSemantic
     have hOneZeroEq : oneZero = zero := by balance [hZF.1.eq_of_empty_l]
     subst oneZero
     exact (hNextSuccessor zero).mpr (Or.inr fun _ => Iff.rfl)
-  rcases normalFunction_exists_limitFixedPoint
-      hZF 𝕀 env (BinarySchema.ordinalExponentiation 𝒞)
-      hNormal hω hInitialGrowth with
-    ⟨epsilon, hIteration, _, hFixed⟩
-  have hFixedExponentiation :
-      ℳ.IsOrdinalExponentiation 𝕀
-        epsilon ω epsilon := (BinarySchema.denote_ordinalExponentiation_iff
-      𝕀 hZF.1 env epsilon epsilon).mp hFixed
-  have hEpsilonOrdinal :=
-    ordinalIteration_isOrdinal
-      hZF 𝕀 env (BinarySchema.ordinalExponentiation 𝒞)
-      hNormal.1 hωOrdinal hIteration
+  obtain_dep ⟨epsilon, hIteration, _, hFixed⟩ :=
+    normalFunction_exists_limitFixedPoint hZF 𝕀 env (BinarySchema.ordinalExponentiation 𝒞) hNormal hω hInitialGrowth
+  have hFixedExponentiation := (BinarySchema.denote_ordinalExponentiation_iff 𝕀 hZF.1 env epsilon epsilon).mp hFixed
+  have hEpsilonOrdinal := ordinalIteration_isOrdinal hZF 𝕀 env (BinarySchema.ordinalExponentiation 𝒞)
+    hNormal.1 hωOrdinal hIteration
   exact ⟨epsilon, hEpsilonOrdinal, hFixedExponentiation⟩
 /-- ZF 中存在最小的以 `ω` 为底的序数幂不动点。 -/
 theoremₛ epsilonZero_exists (hZF 𝕀)
     .. (hω) :
     ∃ epsilon,
       ℳ.IsEpsilonZero 𝕀 ω epsilon := by
-  rcases exists_epsilonNumber hZF 𝕀 hω with
-    ⟨upper, hUpper⟩
-  obtainₛ bound, hBound := ⟪succₛ(upper)⟫
-  have hBoundOrdinal :=
-    KP.successor_isOrdinal (ZF.modelsKP hZF) hUpper.1 hBound
-  obtainₛ candidates, hCandidatesSemantic := ⟪value ∈ bound |
-    Formula.satisfies_isEpsilonNumber_iff(ω, value)⟫ using 𝕀
+  obtain_dep ⟨upper, hUpper⟩ := exists_epsilonNumber hZF 𝕀 hω
+  letₛ bound := ⟪succₛ(upper)⟫ with hBound
+  have hBoundOrdinal := KP.successor_isOrdinal (ZF.modelsKP hZF) hUpper.1 hBound
+  letₛ candidates := ⟪value ∈ bound |
+    Formula.satisfies_isEpsilonNumber_iff(ω, value)⟫ using 𝕀 with hCandidatesSemantic
   -- 在已知 epsilon 数的后继中分离全部 epsilon 数，再取该序数良序下的最小元。
-  have hCandidatesSubset :
-      ℳ.MemberSubset candidates bound := by
-    intro value hValue
-    exact (hCandidatesSemantic value).mp hValue |>.1
-  have hCandidatesNonempty :
-      ∃ value, ℳ.mem value candidates := by
-    exact ⟨upper, (hCandidatesSemantic upper).mpr
-      ⟨(hBound upper).mpr (Or.inr fun _ => Iff.rfl),
-        hUpper⟩⟩
-  rcases hBoundOrdinal.least_eq_l hZF.1
-      hCandidatesSubset hCandidatesNonempty with
-    ⟨epsilon, hEpsilonCandidates, hLeast⟩
+  have hCandidatesSubset : ℳ.MemberSubset candidates bound :=
+    fun value hValue => ((hCandidatesSemantic value).mp hValue).1
+  have hCandidatesNonempty : ∃ value, ℳ.mem value candidates :=
+    ⟨upper, (hCandidatesSemantic upper).mpr ⟨(hBound upper).mpr (Or.inr fun _ => Iff.rfl), hUpper⟩⟩
+  obtain_dep ⟨epsilon, hEpsilonCandidates, hLeast⟩ :=
+    hBoundOrdinal.least_eq_l hZF.1 hCandidatesSubset hCandidatesNonempty
   have hEpsilonData := (hCandidatesSemantic epsilon).mp hEpsilonCandidates
-  refine ⟨epsilon, hEpsilonData.2, ?_⟩
-  intro candidate hCandidate
-  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF)
-      hEpsilonData.2.1 hCandidate.1 with
+  refine ⟨epsilon, hEpsilonData.2, fun candidate hCandidate => ?_⟩
+  rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hEpsilonData.2.1 hCandidate.1 with
     hEpsilonEq | hEpsilonCandidate | hCandidateEpsilon
   · exact Or.inl hEpsilonEq
   · exact Or.inr hEpsilonCandidate
   · have hCandidateBound : ℳ.mem candidate bound := by
       balance [hBoundOrdinal.transitive, hEpsilonData.1]
-    have hCandidateCandidates : ℳ.mem candidate candidates := (hCandidatesSemantic candidate).mpr
-        ⟨hCandidateBound, hCandidate⟩
-    rcases hLeast candidate hCandidateCandidates with
-      hLeastEq | hEpsilonCandidate
+    have hCandidateCandidates := (hCandidatesSemantic candidate).mpr ⟨hCandidateBound, hCandidate⟩
+    rcases hLeast candidate hCandidateCandidates with hLeastEq | hEpsilonCandidate
     · subst candidate
-      exact False.elim <|
-        hEpsilonData.2.1.wellOrder.linear.irrefl
-          epsilon hCandidateEpsilon hCandidateEpsilon
-    · have hSelf : ℳ.mem epsilon epsilon := by balance [hEpsilonData.2.1.transitive]
-      exact False.elim <|
-        hEpsilonData.2.1.wellOrder.linear.irrefl
-          epsilon hSelf hSelf
+      exact False.elim <| hEpsilonData.2.1.wellOrder.linear.irrefl epsilon hCandidateEpsilon hCandidateEpsilon
+    · exact False.elim <| ordinal_not_mem_cycle hEpsilonData.2.1 hEpsilonCandidate hCandidateEpsilon
 /-- 给定 `ω` 后，最小 epsilon 数唯一。 -/
 theoremₛ epsilonZero_unique (𝕀)
     {ω first second} (hFirst : ℳ.IsEpsilonZero 𝕀 ω first) (hSecond : ℳ.IsEpsilonZero 𝕀 ω second) :
     first = second := by
-  rcases hFirst.2 second hSecond.1 with
-    hEq | hFirstSecond
+  rcases hFirst.2 second hSecond.1 with hEq | hFirstSecond
   · exact hEq
-  · rcases hSecond.2 first hFirst.1 with
-      hEq | hSecondFirst
+  · rcases hSecond.2 first hFirst.1 with hEq | hSecondFirst
     · exact hEq.symm
-    · have hSelf : ℳ.mem first first := by balance [hFirst.1.1.transitive]
-      exact False.elim <|
-        hFirst.1.1.wellOrder.linear.irrefl first hSelf hSelf
+    · exact False.elim <| ordinal_not_mem_cycle hFirst.1.1 hFirstSecond hSecondFirst
 /-- 给定 `ω` 后，最小 epsilon 数存在且唯一。 -/
 theoremₛ epsilonZero_existsUnique (hZF 𝕀)
     .. (hω) :
@@ -881,10 +661,8 @@ theoremₛ epsilonZero_existsUnique (hZF 𝕀)
         ∀ other,
           ℳ.IsEpsilonZero 𝕀 ω other →
             other = epsilon := by
-  rcases epsilonZero_exists hZF 𝕀 hω with
-    ⟨epsilon, hEpsilon⟩
-  exact ⟨epsilon, hEpsilon, fun other hOther =>
-    epsilonZero_unique 𝕀 hOther hEpsilon⟩
+  obtain_dep ⟨epsilon, hEpsilon⟩ := epsilonZero_exists hZF 𝕀 hω
+  exact ⟨epsilon, hEpsilon, fun other hOther => epsilonZero_unique 𝕀 hOther hEpsilon⟩
 end ZF
 end SetTheory
 end YesMetaZFC

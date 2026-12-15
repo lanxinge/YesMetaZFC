@@ -29,14 +29,14 @@ private theoremₛ ol_line_exists_l (hZF : M.Models ZF) {ω m F i r}
     ∃ n G, Sbuild_d I ω m F n G m ∧ Ol_line_d I 3 G m i r := by
   obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 3 i r
   obtain_dep ⟨n, G, h, hrow⟩ := sfm_node_build_l I hZF hω hF (Or.inr (Or.inr (Or.inr ⟨i, r, hc, hi, hr⟩)))
-  exact_pack ⟨n, G, h, c, hrow, hc⟩
+  balance via []
 
 private theoremₛ ol_line_neg_l (hZF) ..
     (hω hF hr) :
     ∃ n G, Sbuild_d I ω m F n G m ∧ Ol_line_d I 2 G m r r := by
   obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 2 r r
   obtain_dep ⟨n, G, h, hrow⟩ := sfm_node_build_l I hZF hω hF (Or.inr (Or.inr (Or.inl ⟨r, r, hc, hr, hr⟩)))
-  exact_pack ⟨n, G, h, c, hrow, hc⟩
+  balance via []
 
 theoremₛ ol_limit_code_l (hZF) .. (hω) :
     ∃ a, Ol_limit_code_d I ω a := by

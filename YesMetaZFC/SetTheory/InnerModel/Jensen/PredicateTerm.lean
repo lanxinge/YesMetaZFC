@@ -45,8 +45,7 @@ theoremₛ Ra_pairing_d.label_l (s : Ra_pairing_d k κ Q h) (ik : M.mem i κ) (j
     ∃ a, M.mem a κ ∧ Ra_label_d Q h i j a := by
   obtain_dep ⟨p, pair⟩ := (kp_pair_l k).total i j
   have pq := (s.square p).mpr ⟨i, ik, j, jk, pair⟩
-  obtain_dep ⟨u, uk, pu⟩ := s.inj.1.2.2 p pq
-  exact ⟨u, uk, p, pq, pair, pu⟩
+  balance via [s.inj.1.2.2 p pq]
 
 theoremₛ Ra_pairing_d.pack_l (s)
     (tk : M.mem t κ) (ik jk) (lk : M.mem l κ) :
@@ -54,7 +53,7 @@ theoremₛ Ra_pairing_d.pack_l (s)
   obtain_dep ⟨b, bk, ti⟩ := s.label_l tk ik
   obtain_dep ⟨d, dk, jl⟩ := s.label_l jk lk
   obtain_dep ⟨a, ak, bd⟩ := s.label_l bk dk
-  exact ⟨a, ak, b, bk, d, dk, ti, jl, bd⟩
+  balance via []
 
 theoremₛ Ra_pairing_d.label_inj_l {i' j'} (s)
     (u : Ra_label_d Q h i j a) (v : Ra_label_d Q h i' j' a) : i = i' ∧ j = j' := by

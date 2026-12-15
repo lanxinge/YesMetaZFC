@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.MapBounded
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 有界关系复合的实际构造与唯一检验 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -25,13 +26,13 @@ theoremₛ it_comp0_iff_l {B f g h}
   · intro c
     refine ⟨?_,fun x z => ⟨?_,?_⟩⟩
     · intro p hp
-      obtain_dep ⟨x,_,z,_,tag⟩ := c.1 p hp
-      exact ⟨x,z,tag⟩
+      obtain_dep ⟨x, _, z, _, tag⟩ := c.1 p hp
+      exact ⟨x, z, tag⟩
     · rintro ⟨p,tag,ph⟩
       obtain_dep ⟨x₀,hx,z₀,hz,tag₀⟩ := c.1 p ph
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag₀
-      obtain_dep ⟨y,_,xy,yz⟩ := (c.2 x hx z hz).mp ⟨p,tag,ph⟩
-      exact ⟨y,xy,yz⟩
+      obtain_dep ⟨y, _, xy, yz⟩ := (c.2 x hx z hz).mp ⟨p, tag, ph⟩
+      exact ⟨y, xy, yz⟩
     · rintro ⟨y,xy,yz⟩
       exact (c.2 x (bf xy).1 z (bg yz).2).mpr ⟨y,(bf xy).2,xy,yz⟩
   · intro c
@@ -44,27 +45,36 @@ theoremₛ it_comp0_iff_l {B f g h}
 /-- 一组有序对的全部坐标落在该集合的二重并中。 -/
 theoremₛ it_pair_bound_l (K : M.Models KP) (P : M.Domain) :
     ∃ B, ∀ {p x z : M.Domain}, M.mem p P → KPair_d M p x z → M.mem x B ∧ M.mem z B := by
-  obtainₛ U, un := ⟪⋃P⟫
-  obtainₛ B, b := ⟪⋃U⟫
+  letₛ U := ⟪⋃P⟫ with un
+  letₛ B := ⟪⋃U⟫ with b
   refine ⟨B,fun {p x z} hp tag => ?_⟩
   have bound a (ha : a = x ∨ a = z) : M.mem a B := by
     obtain_dep ⟨w,pw,wa⟩ := (kpair_union_l M tag a).mpr ha
     exact (b a).mpr ⟨w,(un w).mpr ⟨p,hp,pw⟩,wa⟩
   exact ⟨bound x (.inl rfl),bound z (.inr rfl)⟩
 
+section
+variable (hE : Extensional M)
+
+private set_predicate It_comp_pair_d / it_comp_pair_m (f B g x z) in M using hE :=
+  ⟪∃ y ∈ B, rd_entry0_sat_l(x, y, f) ∧ rd_entry0_sat_l(y, z, g)⟫
+
+end
+
+private theoremₛ it_comp_pair_delta_l {d} (f B g x z : Term d) :
+    (it_comp_pair_m f B g x z).IsDelta0 :=
+  .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))
+
 /-- 复合关系由实际乘积上的有界分离得到。 -/
 theoremₛ it_comp_exists_kp_l (K) ..
     (bf bg) : ∃ h, It_comp_d f g h := by
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ Formula.existsMem (.bound 3) <| .conj (rd_entry0_m (.bound 2) .newest (.bound 3))
-      (rd_entry0_m .newest (.bound 1) (.bound 5))
-    delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
+    code := closedₛ it_comp_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    delta0 := deltaₛ it_comp_pair_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [f,B,g].get i,fun _ => B⟩
-  have sat x z : φ.toBinarySchema.denote ρ x z ↔ ∃ y, M.mem y B ∧ Rd_entry_d x y f ∧ Rd_entry_d y z g := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l K.1]
-    rfl
   obtain ⟨h,law⟩ := rw_rel_exists_l K φ ρ B
   exact ⟨h,(it_comp0_iff_l bf bg).mp ⟨law.bounded_l,fun x hx z hz =>
-    ((law.entry_l K).trans ⟨fun a => a.2.2,fun a => ⟨hx,hz,a⟩⟩).trans (sat x z)⟩⟩
+    ((law.entry_l K).trans ⟨fun a => a.2.2,fun a => ⟨hx,hz,a⟩⟩).trans
+      (readₛ it_comp_pair_sat_l K.1 ((ρ.push x).push z) ..)⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

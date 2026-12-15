@@ -182,13 +182,7 @@ theoremₛ td_thread_rank_false_l
         obtain_dep ⟨b,_,nb⟩ := table.2.1 n nw
         exact ⟨b,domain n b nb,nb⟩,
       fun n nw b _ a _ nb na => table.2.2 n nw b (table.bound_l nb).2 a (table.bound_l na).2 nb na⟩
-  let ψ := cg_rank0_m (.bound (4 : Fin 5)) (.bound 3) (.bound 2) (.bound 1) .newest
-  let ζ : Env M 5 := ⟨fun i => [r,β,T,Y,ω].get i,fun _ => r⟩
-  let θ : Env M 5 := ⟨fun i => [r',β',T',Y',ω].get i,fun _ => r'⟩
-  have rk : Cg_rank_d ω Y' T' β' r' := (cg_rank0_sat_l kp θ ..).mp
-    ((smap_delta_l I Z hw tr nt src dst map ψ (by simp -implicitDefEqProofs [ψ]) (cg_rank0_delta_l ..) ζ θ
-      (Fin.cases rr (Fin.cases bb (Fin.cases tT (Fin.cases yy (Fin.cases ww (fun i => Fin.elim0 i))))))).mp
-      ((cg_rank0_sat_l kp ζ ..).mpr rank))
+  have rk : Cg_rank_d ω Y' T' β' r' := by transferₛ from rank via map reading cg_rank0_sat_l
   refine_balance [rk.no_chain_l]
   intro n m b a nm nb ma
   exact_pack ⟨n,(table.bound_l nb).1,m,(table.bound_l ma).1,(rows n b nb).1,(rows m a ma).1,nm,
@@ -339,12 +333,8 @@ theoremₛ Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
       obtain_dep ⟨w,_,kw⟩ := b.1.2.1 k kn
       have eq := Td_limit_coord_d.unique_l Z fh seeds.function cone.function legs (a.2 k v kv) (b.2 k w kw)
       exact ⟨v,kv,eq.symm ▸ kw⟩)
-  obtainₛ B₀, fn, entries := ⟪n ∈ ω ↦ b ∈ N | Td_limit_seed_d(⌜μ.Y⌝ₛ, J, h, K, Y', n, b)⟫ using I
-  case total =>
-    intro n nw
-    obtain_dep ⟨Q,_,nQ⟩ := tests.2.1 n nw
-    obtain_dep ⟨b,_,h,_⟩ := total n Q nQ
-    exact ⟨b,h⟩
+  obtainₛ (via [tests.2.1, total]) B₀, fn, entries :=
+    ⟪n ∈ ω ↦ b ∈ N | Td_limit_seed_d(⌜μ.Y⌝ₛ, J, h, K, Y', n, b)⟫ using I
   case bound =>
     intro n b nw hb
     obtain_dep ⟨Q,_,nQ⟩ := tests.2.1 n nw

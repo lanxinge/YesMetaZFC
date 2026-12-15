@@ -52,11 +52,9 @@ theoremₛ dj_lim_level_l (Z : M.Models ZF) (ty)
   let K := ZF.models_kpi_l Z
   obtain_dep ⟨ω, hw, _⟩ := KPi.exists_omega_l K
   have tx (s : Dj_lim_node_m I Q P) : M.TransitiveSet s.carrier := by
-    obtain_dep ⟨a, oa, hx⟩ := levels s
-    balance [ja_value_trans_l]
+    balance [ja_value_trans_l] via [levels s]
   have closed (s : Dj_lim_node_m I Q P) : Ra_closed_d s.pred s.carrier := by
-    obtain_dep ⟨a, oa, hx⟩ := levels s
-    balance [ja_value_closed_l]
+    balance [ja_value_closed_l] via [levels s]
   refine_balance [ra_covered_level_l, dj_lim_closed_l]
   intro y hy
   obtain ⟨s, x, read⟩ := dj_lim_params_l h root (fun _ : Fin 1 => ⟨y, hy⟩)

@@ -53,8 +53,7 @@ theoremₛ td_reply_base_l (hZF : M.Models ZF) {ω A e k q n m}
   obtain ⟨pp,pending⟩ := tt_demand_pending_query_l hZF hw hm he hq pool hwU
     ((basis A).mpr (Or.inr (Or.inl rfl))) ((basis k).mpr (Or.inr (Or.inr (Or.inl rfl))))
   obtain ⟨pb,bound⟩ := tt_bound_query_l hZF hw he hn hwU pool
-  obtain ⟨ph,height⟩ := tt_height_query_l hZF hw hn pool
-  exact_pack ⟨pp,pb,ph,U,D,basis,pool,pending,bound,height⟩
+  balance via [tt_height_query_l hZF hw hn pool]
 
 theoremₛ Td_reply_base_d.rank_l (hZF) {ω A e k q n m pp pb ph β Z}
     (base : Td_reply_base_d (kp_pair_l (ZF.modelsKP hZF)) ω A e k q n m pp pb ph)

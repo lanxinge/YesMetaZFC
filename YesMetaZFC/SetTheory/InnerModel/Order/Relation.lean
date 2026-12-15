@@ -20,8 +20,7 @@ theoremₛ Rw_bound_d.entry_l {U R} (h : Rw_bound_d U R) {x y} (he : Rd_entry_d 
   exact ⟨ha, hb⟩
 theoremₛ Rw_rel_d.bounded_l {r : M.Domain → M.Domain → Prop} {U R} (h : Rw_rel_d r U R) : Rw_bound_d U R := by
   intro p hp
-  obtain_dep ⟨x, hx, y, hy, hp, _⟩ := (h p).mp hp
-  exact ⟨x, hx, y, hy, hp⟩
+  balance via [h]
 
 theoremₛ Rw_rel_d.congr_l {r s : M.Domain → M.Domain → Prop} {X S : M.Domain}
     (h : Rw_rel_d r X S) (he : ∀ x y, r x y ↔ s x y) : Rw_rel_d s X S := fun p =>
@@ -86,8 +85,7 @@ theoremₛ Rw_rel_d.wellorder_l (hKP) ..
   have entry x y : M.PairMember (kp_pair_l hKP) x y S ↔ M.mem x X ∧ M.mem y X ∧ r x y := hs.entry_l hKP
   refine ⟨⟨?_, ⟨fun x hx h => hi x hx ((entry x x).mp h).2.2, ?_⟩, ?_⟩, ?_⟩
   · intro p hp
-    obtain_dep ⟨x, _, y, _, hp, _⟩ := (hs p).mp hp
-    exact ⟨x, y, hp⟩
+    balance via [(hs p).mp hp]
   · intro x hx y hy z hz h g
     exact (entry x z).mpr ⟨hx, hz, ht x hx y hy z hz ((entry x y).mp h).2.2 ((entry y z).mp g).2.2⟩
   · intro x hx y hy

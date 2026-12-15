@@ -28,7 +28,7 @@ theoremₛ brank_exists_l (hZF) {ω A S c} (hc : Bcode_d I ω A S c) :
     ∃ H, Brank_d I ω A S c H := by
   obtain_dep ⟨T, R, N, F, hp, ht⟩ := hc
   obtain_dep ⟨_, H, _, _, _, hr⟩ := wr_exists_l I hZF ht.wf
-  exact_pack ⟨H, T, R, N, F, hp, ht, hr⟩
+  balance via []
 
 set_predicate Bcr_d / bcr_m (ω A S c α) in M using I :=
   ⟪∃ x1 x2, Brank_d(ω, A, S, c, x1) ∧ Formula.satisfies_isEmpty_iff(x2) ∧
@@ -172,8 +172,7 @@ theoremₛ bsig_unfold_l (hZF) {ω A B α K} (hα) :
   · constructor
     · exact fun ⟨β, V, hv⟩ => ⟨β, (hf.1.2.2 β).mpr ⟨V, hv⟩⟩
     · rintro ⟨β, hb⟩
-      obtain_dep ⟨V, hv⟩ := (hf.1.2.2 β).mp hb
-      exact ⟨β, V, hv⟩
+      balance via [(hf.1.2.2 β).mp hb]
   · exact or_congr Iff.rfl (exists_congr fun H => and_congr_right fun _ =>
       forall_congr' fun i => forall_congr' fun C => imp_congr_right fun _ => prev C)
 
@@ -220,8 +219,7 @@ theoremₛ bsig_union_l (hZF) {ω A B α H K} (hα hne) (hu : Bu_d I ω H K)
   refine (bsig_unfold_l I hZF hα).mpr ⟨?_, hne, Or.inr ⟨H, hu, hh⟩⟩
   intro x hx
   obtain_dep ⟨i, C, hc, hx⟩ := (hu.2.2 x).mp hx
-  obtain_dep ⟨_, _, h⟩ := hh i C hc
-  balance [bpi_subset_l]
+  balance [bpi_subset_l] via [hh i C hc]
 
 /-- 单元素族给出严格升层 Π⁰α ⊆ Σ⁰β；这里只需 ω 非空。 -/
 theoremₛ bpi_bsig_l (hZF) {ω A B α β K} (hne : ∃ i, M.mem i ω)
@@ -341,8 +339,7 @@ theoremₛ bn_union_family_l (hZF) {ω A S B T R N F a K P G}
     obtain_dep ⟨c, _, _, hci, hcD⟩ := (pair i D).mp hd
     exact hg.1.2 b C D hbC (he.2 c b i hci hbi ▸ hcD)
   · intro i C h
-    obtain_dep ⟨_, _, _, hbi, _⟩ := (pair i C).mp h
-    exact he.1.output_mem_of_pairMember hbi
+    balance [he.1.output_mem_of_pairMember] via [(pair i C).mp h]
   · intro x
     obtain_dep ⟨V, hv, _⟩ := bsem_exists_unique_l I hZF ht.wf N F x
     constructor
@@ -557,8 +554,7 @@ theoremₛ open_closed_union_l (hZF : M.Models ZF) {ω X S B K} (hω : M.IsOmega
     have e := he.2 t s i hj hi
     exact hZF.1.eq_of_same_members C D (fun x => (hC x).trans (e ▸ hD x).symm)
   · intro i C h
-    obtain_dep ⟨_, _, hi, _, _⟩ := (pair i C).mp h
-    exact he.1.output_mem_of_pairMember hi
+    balance [he.1.output_mem_of_pairMember] via [(pair i C).mp h]
   · intro x
     constructor
     · intro hx
@@ -571,8 +567,7 @@ theoremₛ open_closed_union_l (hZF : M.Models ZF) {ω X S B K} (hω : M.IsOmega
       exact cover x ((hC x).mp hx).1 ((hC x).mp hx).2
   · intro i C hi
     obtain_dep ⟨s, hs, _, _, hC⟩ := (pair i C).mp hi
-    obtain_dep ⟨ho, hc⟩ := ds_cyl_clopen_l I hZF hω hB hS hs hC
-    exact ⟨ho.1, hc⟩
+    balance via [ds_cyl_clopen_l I hZF hω hB hS hs hC]
 
 /-- 正序数大于一时的标准递归方程；包括内部极限序数。 -/
 theoremₛ bsig_standard_l (hZF) {ω X S B o α K} (hω hB hS hc) (ho : M.IsOrdinalOne o) (hα : M.IsOrdinal α) (hoα : M.mem o α) :
@@ -629,8 +624,7 @@ theoremₛ bu_trace_l (hZF : M.Models ZF) {ω X H K L} (hu : Bu_d I ω H K) (ht 
     obtain_dep ⟨U, hj, hw⟩ := (pair i D).mp hd
     exact tr_unique_l hZF.1 hv (hu.1.2 i U V hj hi ▸ hw)
   · intro i D hd
-    obtain_dep ⟨C, hi, _⟩ := (pair i D).mp hd
-    balance [hu.2.1]
+    balance [hu.2.1] via [(pair i D).mp hd]
   · intro x
     constructor
     · intro hx

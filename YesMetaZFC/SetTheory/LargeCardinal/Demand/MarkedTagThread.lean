@@ -106,7 +106,8 @@ theoremₛ Td_tag_measure_pool_d.tower_l (CM)
           ∃ r, M.mem r Q ∧ Fn0_d n P r ∧ M.MemberSubset r b := by
   let kp := ZF.modelsKP Z
   let tf := fn0_function_l kp ft
-  obtainₛ N, fn, read := ⟪n ∈ ω ↦ U ∈ U_t | Td_tag_tower_entry_d(L, A, h, t, G, n, U)⟫ using I
+  obtainₛ (via [tab.function.output_mem_of_pairMember]) N, fn, read :=
+    ⟪n ∈ ω ↦ U ∈ U_t | Td_tag_tower_entry_d(L, A, h, t, G, n, U)⟫ using I
   case total =>
     intro n nw
     obtain_dep ⟨s,sT,sh⟩ := (tree_branch_l I Z hw mark fh).mp hb n nw
@@ -129,10 +130,6 @@ theoremₛ Td_tag_measure_pool_d.tower_l (CM)
     subst s' v'
     have el := kpair_unique_l M Z.1 j.1 i.1
     exact tab.function.1.2 k U V kU (el ▸ lV)
-  case bound =>
-    intro n U nw row
-    obtain_dep ⟨k,_,_,_,_,_,kU⟩ := row
-    exact tab.function.output_mem_of_pairMember kU
   refine ⟨N,fn0_of_function_l kp fn,read,?_,?_⟩
   · intro n m U V nU mV nm
     obtain_dep ⟨_,k,s,v,is,sh,vt,kU⟩ := (read n U).mp nU
@@ -150,7 +147,6 @@ theoremₛ Td_tag_measure_pool_d.tower_l (CM)
     refine_balance [tab.thread_l]
     intro n Q nQ
     obtain_dep ⟨U,nU,qU⟩ := large n Q nQ
-    obtain_dep ⟨_,k,s,v,idx,sh,vt,kU⟩ := (read n U).mp nU
-    exact_pack ⟨k,s,v,U,idx,sh,vt,kU,qU⟩
+    balance via [(read n U).mp nU]
 
 end YesMetaZFC.SetTheory.LargeCardinal

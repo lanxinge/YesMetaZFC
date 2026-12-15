@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Card.Cofinality.Comparison
 import YesMetaZFC.SetTheory.Card.Cofinality.LimitLength
 import YesMetaZFC.SetTheory.Card.Arithmetic.Exponentiation
 import YesMetaZFC.SetTheory.Separation
+import YesMetaZFC.Tactic.Witness.Let
 /-!
 # 共尾度指数的严格下界
 本层形式化定理 3.11。核心是模型内部对角化：给定一个以 `κ` 为定义域、取值于
@@ -11,56 +12,6 @@ import YesMetaZFC.SetTheory.Separation
 namespace YesMetaZFC
 namespace SetTheory
 universe u
-namespace Definitional
-namespace Project
-namespace BinarySchema
-/--
-在坐标 `index` 处，选择由共尾序列给出的初段尚未被函数族使用的最小 `κ` 成员。
--/
-private noncomputable def leastUnusedDiagonalValue (𝒞 : OrderedPairConvention) : BinarySchema 3 where
-  code := closedₛ .existsE <|
-    .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 3)) <|
-    .conj (.mem (.bound 1) (.bound 5)) <|
-    .conj (.neg <| .existsE <|
-        .conj (.mem (.bound 0) (.bound 1)) <|
-          .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 6)) (Formula.orderedPairMem 𝒞 (.bound 4) (.bound 3) (.bound 0))) <|
-      Formula.forallMem (.bound 1) <|
-        .existsE <|
-          .conj (.mem (.bound 0) (.bound 2)) <|
-            .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 7)) (Formula.orderedPairMem 𝒞 (.bound 5) (.bound 2) (.bound 0))
-end BinarySchema
-namespace Formula
-/-- 最小未用对角值模式的纸面解释。 -/
-private theoremₛ denote_leastUnusedDiagonalValue_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 3) (index output : ℳ.Domain) :
-    (BinarySchema.leastUnusedDiagonalValue 𝒞).denote
-        env index output ↔
-      ∃ stage,
-        ℳ.PairMember 𝕀 index stage (env.bound 0) ∧
-          ℳ.mem output (env.bound 2) ∧ (¬ ∃ row,
-              ℳ.mem row stage ∧
-                ∃ function,
-                  ℳ.PairMember 𝕀 row function (env.bound 1) ∧
-                    ℳ.PairMember 𝕀 index output function) ∧
-              ∀ earlier, ℳ.mem earlier output →
-                ∃ row,
-                  ℳ.mem row stage ∧
-                    ∃ function,
-                      ℳ.PairMember 𝕀 row function (env.bound 1) ∧
-                        ℳ.PairMember 𝕀 index earlier function := by
-  simp only [BinarySchema.leastUnusedDiagonalValue,
-    schema_eval, satisfies_exists_iff,
-    satisfies_conj_iff, satisfies_neg_iff,
-    satisfies_forallMem_iff, satisfies_mem_iff,
-    satisfies_orderedPairMem_iff 𝕀,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Term.eval_bound_four_push, Term.eval_bound_five_push,
-    Term.eval_bound_six_push, Term.eval_bound_seven_push]
-  rfl
-end Formula
-end Project
-end Definitional
 namespace Structure.IsCofinalOrdinalSequence
 /--
 给定 `κ` 个 `cf → κ` 函数，构造一个与其中每个函数都不同的模型内部对角函数。
@@ -79,105 +30,57 @@ private theoremₛ exists_diagonalFunction
           ℳ.mem row κ →
             ℳ.PairMember 𝕀 row function enumeration →
               diagonal ≠ function := by
-  obtainₛ diagonal, hDiagonal, hDiagonalPairs := ⟪i ∈ cf ↦ y ∈ κ |
+  letₛ diagonal := ⟪i ∈ cf ↦ y ∈ κ |
     ∃ s, ⟨i, s⟩[_] ∈ cofinalSequence ∧ y ∈ κ ∧
       (¬ ∃ r ∈ s, ∃ f, ⟨r, f⟩[_] ∈ enumeration ∧ ⟨i, y⟩[_] ∈ f) ∧
-      ∀ z ∈ y, ∃ r ∈ s, ∃ f, ⟨r, f⟩[_] ∈ enumeration ∧ ⟨i, z⟩[_] ∈ f⟫ using 𝕀
+      ∀ z ∈ y, ∃ r ∈ s, ∃ f, ⟨r, f⟩[_] ∈ enumeration ∧ ⟨i, z⟩[_] ∈ f⟫ using 𝕀 with hDiagonal, hDiagonalPairs
   case total =>
     intro index hIndex
-    rcases hCofinal.isSetFunctionFromTo.2.2 index hIndex with
-      ⟨stage, hStageκ, hIndexStage⟩
-    have hStageSubset :
-        ℳ.MemberSubset stage κ :=
-      hκ.1.transitive stage hStageκ
-    rcases ZF.exists_functionFamilyEvaluation
-        hZF 𝕀 hEnumeration hStageSubset hSpace hIndex with
-      ⟨evaluation, hEvaluation, hEvaluationPairs⟩
-    rcases ZF.exists_range_of_setFunction
-        hZF 𝕀 hEvaluation.1 hEvaluation.2.1 with
-      ⟨evaluationRange, hEvaluationRange⟩
-    have hNotSurjective :
-        ¬ ℳ.IsSetSurjectiveOnto
-          𝕀 evaluation stage κ := by
+    obtain_dep ⟨stage, hStageκ, hIndexStage⟩ := hCofinal.isSetFunctionFromTo.2.2 index hIndex
+    have hStageSubset : ℳ.MemberSubset stage κ := hκ.1.transitive stage hStageκ
+    obtain_dep ⟨evaluation, hEvaluation, hEvaluationPairs⟩ :=
+      ZF.exists_functionFamilyEvaluation hZF 𝕀 hEnumeration hStageSubset hSpace hIndex
+    obtain ⟨evaluationRange, hEvaluationRange⟩ :=
+      ZF.exists_range_of_setFunction hZF 𝕀 hEvaluation.1 hEvaluation.2.1
+    have hNotSurjective : ¬ ℳ.IsSetSurjectiveOnto 𝕀 evaluation stage κ := by
       intro hSurjective
-      rcases ZF.exists_rightInverseInjection_of_surjection_from_ordinal
-          hZF 𝕀 (hκ.1.mem hStageκ)
-          hEvaluation hSurjective with
-        ⟨κToStage, hκToStage, _⟩
-      rcases ZF.exists_inclusionInjection
-          hZF 𝕀 hStageSubset with
-        ⟨stageToκ, hStageToκ⟩
+      obtain ⟨κToStage, hκToStage, _⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal
+        hZF 𝕀 (hκ.1.mem hStageκ) hEvaluation hSurjective
+      obtain ⟨stageToκ, hStageToκ⟩ := ZF.exists_inclusionInjection hZF 𝕀 hStageSubset
       balance [hκ.2, ZF.equinumerous_of_injections]
-    have hMissing :
-        ∃ value,
-          ℳ.mem value κ ∧
-            ¬ ℳ.mem value evaluationRange := by
+    have hMissing : ∃ value, ℳ.mem value κ ∧ ¬ ℳ.mem value evaluationRange := by
       apply Classical.byContradiction
       intro hNoMissing
       apply hNotSurjective
       intro value hValue
-      have hValueRange :
-          ℳ.mem value evaluationRange := by
-        apply Classical.byContradiction
-        intro hNotRange
-        exact hNoMissing ⟨value, hValue, hNotRange⟩
-      rcases (hEvaluationRange value).mp hValueRange with
-        ⟨row, hRowValue⟩
-      exact ⟨row,
-        hEvaluation.input_mem_of_pairMember hRowValue,
-        hRowValue⟩
-    rcases KP.difference_exists_d (ZF.modelsKP hZF) evaluationRange κ with
-      ⟨unused, hUnused⟩
-    have hUnusedSubset :
-        ℳ.MemberSubset unused κ := by
-      intro value hValue
-      exact ((hUnused value).mp hValue).1
-    have hUnusedNonempty :
-        ∃ value, ℳ.mem value unused := by
-      rcases hMissing with
-        ⟨value, hValueκ, hValueMissing⟩
-      exact ⟨value, (hUnused value).mpr
-          ⟨hValueκ, hValueMissing⟩⟩
-    rcases hκ.1.least_eq_l hZF.1 hUnusedSubset hUnusedNonempty with
-      ⟨least, hLeastUnused, hLeast⟩
-    have hLeastData := (hUnused least).mp hLeastUnused
-    refine ⟨least, stage, hIndexStage, hLeastData.1, ?_, ?_⟩
-    · rintro ⟨row, hRowStage, function,
-        hRowFunction, hIndexLeast⟩
-      have hEvaluationPair :
-          ℳ.PairMember 𝕀 row least evaluation := (hEvaluationPairs row least).mpr
-          ⟨hRowStage, function,
-            hRowFunction, hIndexLeast⟩
-      exact hLeastData.2 <| (hEvaluationRange least).mpr
-          ⟨row, hEvaluationPair⟩
+      have hValueRange : ℳ.mem value evaluationRange :=
+        Classical.byContradiction fun hNotRange => hNoMissing ⟨value, hValue, hNotRange⟩
+      obtain ⟨row, hRowValue⟩ := (hEvaluationRange value).mp hValueRange
+      exact ⟨row, hEvaluation.input_mem_of_pairMember hRowValue, hRowValue⟩
+    obtain ⟨unused, hUnused⟩ := KP.difference_exists_d (ZF.modelsKP hZF) evaluationRange κ
+    have hUnusedSubset : ℳ.MemberSubset unused κ := fun value hValue => ((hUnused value).mp hValue).1
+    obtain ⟨missVal, hMissκ, hMissNotRange⟩ := hMissing
+    obtain ⟨least, hLeastUnused, hLeast⟩ :=
+      hκ.1.least_eq_l hZF.1 hUnusedSubset ⟨missVal, (hUnused missVal).mpr ⟨hMissκ, hMissNotRange⟩⟩
+    obtain ⟨hLeastκ, hLeastNotRange⟩ := (hUnused least).mp hLeastUnused
+    refine ⟨least, stage, hIndexStage, hLeastκ, ?_, ?_⟩
+    · rintro ⟨row, hRowStage, function, hRowFunction, hIndexLeast⟩
+      exact hLeastNotRange <| (hEvaluationRange least).mpr
+        ⟨row, (hEvaluationPairs row least).mpr ⟨hRowStage, function, hRowFunction, hIndexLeast⟩⟩
     · intro earlier hEarlier
       apply Classical.byContradiction
       intro hEarlierUnused
-      have hEarlierκ :
-          ℳ.mem earlier κ :=
-        hκ.1.transitive least hLeastData.1
-          earlier hEarlier
-      have hEarlierNotRange :
-          ¬ ℳ.mem earlier evaluationRange := by
+      have hEarlierκ := hκ.1.transitive least hLeastκ earlier hEarlier
+      have hEarlierNotRange : ¬ ℳ.mem earlier evaluationRange := by
         intro hEarlierRange
-        rcases (hEvaluationRange earlier).mp hEarlierRange with
-          ⟨row, hRowEarlier⟩
-        have hRowData := (hEvaluationPairs row earlier).mp hRowEarlier
-        exact hEarlierUnused
-          ⟨row, hRowData.1, hRowData.2⟩
-      have hEarlierDifference :
-          ℳ.mem earlier unused := (hUnused earlier).mpr
-          ⟨hEarlierκ, hEarlierNotRange⟩
-      rcases hLeast earlier hEarlierDifference with
-        hSame | hLeastEarlier
-      · have hEq :=
-          hSame
-        have hSelf : ℳ.mem least least := by
-          simpa [hEq] using hEarlier
-        balance [hκ.1.wellOrder.linear.irrefl, hLeastData.1]
-      · have hSelf : ℳ.mem least least := (hκ.1.mem hLeastData.1).transitive
-            earlier hEarlier least hLeastEarlier
-        balance [hκ.1.wellOrder.linear.irrefl, hLeastData.1]
+        obtain ⟨row, hRowEarlier⟩ := (hEvaluationRange earlier).mp hEarlierRange
+        obtain ⟨hRowStage, hRowPair⟩ := (hEvaluationPairs row earlier).mp hRowEarlier
+        exact hEarlierUnused ⟨row, hRowStage, hRowPair⟩
+      have hSelf : ℳ.mem least least := by
+        rcases hLeast earlier ((hUnused earlier).mpr ⟨hEarlierκ, hEarlierNotRange⟩) with rfl | hLeastEarlier
+        · exact hEarlier
+        · exact (hκ.1.mem hLeastκ).transitive earlier hEarlier least hLeastEarlier
+      exact hκ.1.wellOrder.linear.irrefl least hLeastκ hSelf
   case unique =>
     rintro i _ x y ⟨a, ia, xκ, miss, earlier⟩ ⟨b, ib, yκ, miss', earlier'⟩
     obtain rfl := hCofinal.isSetFunctionFromTo.1.2 i a b ia ib
@@ -187,35 +90,16 @@ private theoremₛ exists_diagonalFunction
     · exact (miss' (earlier y yx)).elim
   case bound => exact fun _ _ _ h => h.elim fun _ g => g.2.1
   refine ⟨diagonal, hDiagonal, ?_⟩
-  intro row function hRowκ hRowFunction
-  rcases hCofinal.isLimit.2.2 with
-    ⟨sequenceRange, hSequenceRange, hSequenceUnion⟩
-  rcases (hSequenceUnion row).mp hRowκ with
-    ⟨stage, hStageRange, hRowStage⟩
-  rcases (hSequenceRange stage).mp hStageRange with
-    ⟨index, hIndexStage⟩
-  have hIndex :
-      ℳ.mem index cf :=
-    hCofinal.isSetFunctionFromTo.input_mem_of_pairMember
-      hIndexStage
-  rcases hDiagonal.2.2 index hIndex with
-    ⟨value, _, hIndexValue⟩
-  have hValueData := ((hDiagonalPairs index value).mp hIndexValue).2
-  rcases hValueData with
-    ⟨selectedStage, hIndexSelectedStage, _,
-      hValueUnused, _⟩
-  have hStageEq :=
-    hCofinal.isSetFunctionFromTo.1.2
-      index stage selectedStage
-      hIndexStage hIndexSelectedStage
-  subst selectedStage
-  intro hEq
-  have hFunctionValue :
-      ℳ.PairMember 𝕀 index value function := by
-    simpa [hEq] using hIndexValue
-  exact hValueUnused
-    ⟨row, hRowStage, function,
-      hRowFunction, hFunctionValue⟩
+  intro row function hRowκ hRowFunction hEq
+  obtain ⟨sequenceRange, hSequenceRange, hSequenceUnion⟩ := hCofinal.isLimit.2.2
+  obtain ⟨stage, hStageRange, hRowStage⟩ := (hSequenceUnion row).mp hRowκ
+  obtain ⟨index, hIndexStage⟩ := (hSequenceRange stage).mp hStageRange
+  have hIndex := hCofinal.isSetFunctionFromTo.input_mem_of_pairMember hIndexStage
+  obtain ⟨value, _, hIndexValue⟩ := hDiagonal.2.2 index hIndex
+  obtain ⟨selectedStage, hIndexSelectedStage, _, hValueUnused, _⟩ :=
+    ((hDiagonalPairs index value).mp hIndexValue).2
+  obtain rfl := hCofinal.isSetFunctionFromTo.1.2 index stage selectedStage hIndexStage hIndexSelectedStage
+  exact hValueUnused ⟨row, hRowStage, function, hRowFunction, hEq ▸ hIndexValue⟩
 /--
 任意以 `κ` 为定义域的内部函数族都不能满射到 `cf(κ) → κ` 的函数空间。
 -/
@@ -223,13 +107,8 @@ theoremₛ not_surjectiveOnto_functionSpace
     .. (hZF) (𝕀) (hκ hCofinal hSpace hEnumeration) :
     ¬ ℳ.IsSetSurjectiveOnto 𝕀 enumeration κ space := by
   intro hSurjective
-  rcases hCofinal.exists_diagonalFunction
-      hZF 𝕀 hκ hSpace hEnumeration with
-    ⟨diagonal, hDiagonal, hDifferent⟩
-  have hDiagonalSpace :
-      ℳ.mem diagonal space := (hSpace diagonal).mpr hDiagonal
-  rcases hSurjective diagonal hDiagonalSpace with
-    ⟨row, hRowκ, hRowDiagonal⟩
+  obtain ⟨diagonal, hDiagonal, hDifferent⟩ := hCofinal.exists_diagonalFunction hZF 𝕀 hκ hSpace hEnumeration
+  obtain ⟨row, hRowκ, hRowDiagonal⟩ := hSurjective diagonal ((hSpace diagonal).mpr hDiagonal)
   exact hDifferent row diagonal hRowκ hRowDiagonal rfl
 end Structure.IsCofinalOrdinalSequence
 namespace Structure.IsCofinality
@@ -244,36 +123,23 @@ theoremₛ cardinalLess_exponentiation
     {κ cf power : ℳ.Domain} (hCofinality : ℳ.IsCofinality 𝕀 cf κ) (hκ : ℳ.IsCardinal 𝕀 κ) (hPower :
       ℳ.IsCardinalExponentiation 𝕀 power κ cf) :
     ℳ.CardinalLess 𝕀 κ power := by
-  rcases hCofinality.hasCofinalSequence with
-    ⟨cofinalSequence, hCofinalSequence⟩
-  rcases hPower with
-    ⟨baseSet, exponentSet, representedSpace,
-      hBase, hExponent, hRepresentedSpace, hPowerCardinal⟩
-  obtainₛ space, hSpace := ⟪cf ⟶ κ⟫ using 𝕀
-  have hRepresentedToCanonical :=
-    ZF.equinumerous_functionSpace hZF 𝕀
-      hRepresentedSpace hSpace (hExponent.2.symm hZF 𝕀) (hBase.2.symm hZF 𝕀)
-  have hPowerToSpace :
-      ℳ.Equinumerous 𝕀 power space :=
-    hPowerCardinal.2.trans hZF 𝕀
-      hRepresentedToCanonical
-  have hCfNonempty :
-      ∃ index, ℳ.mem index cf :=
-    hCofinalSequence.length_isLimitOrdinal hZF |>.2.1
-  rcases ZF.exists_constantFunctionInjection
-      hZF 𝕀 hSpace hCfNonempty with
-    ⟨κToSpace, hκToSpace⟩
-  rcases hPowerToSpace.symm hZF 𝕀 with
-    ⟨spaceToPower, hSpaceToPower⟩
-  obtainₛ κToPower, hκToPower := ⟪spaceToPower ∘ κToSpace⟫ via hκToSpace, hSpaceToPower.1
-  refine ⟨⟨κToPower, hκToPower⟩, ?_⟩
+  obtain ⟨cofinalSequence, hCofinalSequence⟩ := hCofinality.hasCofinalSequence
+  obtain_dep ⟨baseSet, exponentSet, representedSpace, hBase, hExponent, hRepresentedSpace, hPowerCardinal⟩ :=
+    hPower
+  letₛ space := ⟪cf ⟶ κ⟫ using 𝕀
+  have hPowerToSpace : ℳ.Equinumerous 𝕀 power space :=
+    hPowerCardinal.2.trans hZF 𝕀 <| ZF.equinumerous_functionSpace hZF 𝕀
+      hRepresentedSpace hspace (hExponent.2.symm hZF 𝕀) (hBase.2.symm hZF 𝕀)
+  have hCfNonempty : ∃ index, ℳ.mem index cf :=
+    (hCofinalSequence.length_isLimitOrdinal hZF).2.1
+  obtain ⟨κToSpace, hκToSpace⟩ := ZF.exists_constantFunctionInjection hZF 𝕀 hspace hCfNonempty
+  have hPowerToSpace' := hPowerToSpace
+  obtain ⟨powerToSpace, hPowerToSpaceBij⟩ := hPowerToSpace
+  letₛ spaceToPower := ⟪invₛ(powerToSpace)⟫
+  refine ⟨ZF.exists_compositionInjection hZF 𝕀 hκToSpace hspaceToPower.1, ?_⟩
   intro hκPower
-  have hκSpace :
-      ℳ.Equinumerous 𝕀 κ space :=
-    hκPower.trans hZF 𝕀 hPowerToSpace
-  rcases hκSpace with
-    ⟨enumeration, hEnumeration⟩
-  balance [hCofinalSequence.not_surjectiveOnto_functionSpace, hEnumeration.1.1, hEnumeration.2]
+  obtain ⟨enumeration, hEnumeration⟩ := hκPower.trans hZF 𝕀 hPowerToSpace'
+  exact hCofinalSequence.not_surjectiveOnto_functionSpace hZF 𝕀 hκ hspace hEnumeration.1.1 hEnumeration.2
 end Structure.IsCofinality
 end SetTheory
 end YesMetaZFC

@@ -53,8 +53,7 @@ theoremₛ mh_stationary_initial_l (hZFC) {ω μ c H R B X V A}
   let hZF := ZFC.models_zf_l hZFC
   obtain ⟨j, hj⟩ := hμ.2
   have smallBμ : M.CardinalLessOrEqual I B μ := by
-    obtain ⟨i, hi⟩ := smallB
-    balance [ZF.exists_compositionInjection]
+    balance [ZF.exists_compositionInjection] via [smallB]
   by_cases nonempty : ∃ x, M.mem x X
   · obtain ⟨x, hx⟩ := nonempty
     obtain_dep ⟨u, C, S, T, D, K, skolem⟩ := ssk_exists_l I hZFC hω c model.2.1

@@ -58,11 +58,9 @@ theoremₛ sc_compose_raw_l {ω c' Y S}
     exact_pack ⟨y, hy, z, hz, hxy, hyz, (graph x z).mpr ⟨hx, hz, y, hy, hxy, hyz⟩⟩
   refine ⟨g, ⟨?_, ?_, ?_⟩, point⟩
   · intro p hp
-    obtain_dep ⟨x, hx, z, hz, pair, _⟩ := (read p).mp ((sep p).mp hp).2
-    exact ⟨x, hx, z, hz, pair⟩
+    balance via [(read p).mp ((sep p).mp hp).2]
   · intro x hx
-    obtain_dep ⟨_, _, z, hz, _, _, hxz⟩ := point x hx
-    exact ⟨z, hz, hxz⟩
+    balance via [point x hx]
   · intro x hx y hy z hz hxy hxz
     obtain_dep ⟨u, hu, hxu, huy⟩ := ((graph x y).mp hxy).2.2
     obtain_dep ⟨v, hv, hxv, hvz⟩ := ((graph x z).mp hxz).2.2

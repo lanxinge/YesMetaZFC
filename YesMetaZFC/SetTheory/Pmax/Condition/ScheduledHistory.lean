@@ -33,8 +33,7 @@ theoremₛ co_sequence_of_next_l ..
     Co_sequence_d Z ω Ω z c κ J S F α := by
   refine ⟨run.1,?_,?_⟩
   · intro i r ir
-    obtain_dep ⟨_,_,v,code,hs,hist,_⟩ := co_next_read_l Z run ir
-    exact ⟨v,code,hs,hist⟩
+    balance via [co_next_read_l Z run ir]
   · intro i j r s v w ij ir js cv cw
     obtain_dep ⟨H,cut,u,cu,_,_,old⟩ := co_next_read_l Z run js
     exact rt_tuple_inj_l cu cw ▸ old i r ((cut.2 i r).mpr ⟨ij,ir⟩) v cv
@@ -162,8 +161,7 @@ theoremₛ co_condition_align_ns_l {ω Ω z c X R κ J P NS}
   have read i c X R (iΩ : M.mem i Ω) (ic : Rd_entry_d i c Q) (src : Smem_d I c X R) :=
     co_enum_read_l Z ((co_stage_read_l Z diag stages ((diag.model_domain i).mpr ⟨c,ic⟩) ic src).2 iΩ)
   have stage i (iγ : M.mem i γ) : ∃ c X R, Rd_entry_d i c Q ∧ M.TransitiveSet X ∧ Smem_d I c X R := by
-    obtain_dep ⟨c,X,R,ic,tr,src,_⟩ := stages i iγ
-    exact_pack ⟨c,X,R,ic,tr,src⟩
+    balance via [stages i iγ]
   obtain_dep ⟨d,Y,W,r,J',C,Ωd,tr,endRow,zr,kΩ,jJ,club,trace⟩ :=
     co_history_terminal_ns_l Z hw wΩ hΩ reg hγ.predecessor_mem ns diag linear zero zc root.model root.transitive
       root.kappa_mem root.limit.1 root.ideal_mem root.ideal stage (fun i c X R hi ic src => (read i c X R hi ic src).1)

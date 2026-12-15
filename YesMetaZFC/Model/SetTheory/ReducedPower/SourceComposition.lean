@@ -42,12 +42,12 @@ theoremₛ rs_pullback_family_l {ω c X R A B t F G} (hω hX hm theory hA hB htX
     (hF : ∀ f, M.mem f F ↔ M.mem f X ∧ Fn0_d B X f)
     (hG : ∀ g, M.mem g G ↔ M.mem g X ∧ Fn0_d A X g) : ∃ K, M.IsSetFunctionFromTo I K F G ∧
       ∀ f g, M.PairMember I f g K ↔ M.mem f F ∧ M.mem g G ∧ Cp0_d A B X t f g := by
-  obtainₛ K, hK, spec := ⟪f ∈ F ↦ g ∈ G | g ∈ G ∧ Cp0_d(A, B, X, t, f, g)⟫ using I
+  obtainₛ (via [hF, cp0_unique_l hZF.1 ht]) K, hK, spec :=
+    ⟪f ∈ F ↦ g ∈ G | g ∈ G ∧ Cp0_d(A, B, X, t, f, g)⟫ using I
   case total =>
     intro f hf
     obtain_dep ⟨g, hg, hc⟩ := sc_compose_l hZF hω hX hm theory hA hB htX ((hF f).mp hf).1 ht ((hF f).mp hf).2
     exact ⟨g, ⟨(hG g).mpr ⟨hg.1, hc.1⟩, hc⟩⟩
-  case unique => exact fun f hf g k hg hk => cp0_unique_l hZF.1 ht ((hF f).mp hf).2 hg.2 hk.2
   exact ⟨K, hK, spec⟩
 
 end YesMetaZFC.SetTheory.Internal

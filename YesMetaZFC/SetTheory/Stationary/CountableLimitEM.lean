@@ -404,8 +404,7 @@ theoremₛ cr_limit_em_sh31_layer_l {e : M.Domain → E.Domain} {q j f D w₀ : 
   constructor
   · intro hx
     obtain_dep ⟨a,ax⟩ := (rel.right x).mp (trD C' ((rel.right C').mpr ⟨C,CC'⟩) x hx)
-    obtain_dep ⟨p,s,ap,sv⟩ := (onto a).mp ((rel.compare a C x C' ax CC').2.mpr hx)
-    exact_pack ⟨a,p,s,ax,ap,sv⟩
+    balance via [(onto a).mp ((rel.compare a C x C' ax CC').2.mpr hx)]
   · rintro ⟨a,p,_,ax,ap,_⟩
     exact (rel.compare a C x C' ax CC').2.mp (kf.1.input_mem_of_pairMember ap)
 

@@ -44,7 +44,7 @@ private theoremₛ bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.
   have nat {i T} (h : Bl_pick_d I B C R i T) : M.MemberSubset T ω := by
     obtain ⟨_, _, _, _, _, ht⟩ := h
     exact fun x hx => hnat x ((ht x).mp hx).2.1
-  obtainₛ F, FF, hf := ⟪i ∈ ω ↦ T ∈ P | Bl_min_pick_d(B, C, R, i, T)⟫ using I
+  obtainₛ (via [hP, nat]) F, FF, hf := ⟪i ∈ ω ↦ T ∈ P | Bl_min_pick_d(B, C, R, i, T)⟫ using I
   case total =>
     intro i hi
     obtain ⟨T, ht⟩ := packet i hi
@@ -74,7 +74,6 @@ private theoremₛ bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.
       hBD V V' hv hv' h x ((ht x).mp hx).2.2 ((hu x).mp hy).2.2)
     subst V'
     exact Z.1.eq_of_same_members T U (fun z => (ht z).trans (hu z).symm)
-  case bound => exact fun i T _ h => (hP T).mpr (nat h.1)
   have pick i T (h : M.PairMember I i T F) := (((hf i T).mp h).2).1
   obtainₛ Q, spec := ⟪x ∈ R | Bl_hit_d(ω, F, x)⟫ using I
   have hit_sub T i (hi : M.mem i ω) (hit : M.PairMember I i T F) : M.MemberSubset T Q := by
@@ -84,8 +83,7 @@ private theoremₛ bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.
   · intro x hx
     obtain ⟨_, i, _, T, hiT, hx⟩ := (spec x).mp hx
     obtain ⟨A, _, hiA, _, _, ht⟩ := pick i T hiT
-    obtain ⟨V, _, hiV⟩ := hY.2.2 i (hC.input_mem_of_pairMember hiA)
-    balance [hw, sub, ((ht x).mp hx).1]
+    balance [hw, sub, ((ht x).mp hx).1] via [hY.2.2 i (hC.input_mem_of_pairMember hiA)]
   · rintro ⟨n, hn, h⟩
     obtain ⟨T, _, ht⟩ := FF.2.2 n hn
     obtain ⟨_, V, _, hv, hnT, hs⟩ := pick n T ht

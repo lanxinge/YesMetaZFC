@@ -42,27 +42,17 @@ theoremₛ mh_iteration_l {ω κ U S P} (hω : M.IsOmega ω) (hκ : M.IsOrdinal 
   obtain_dep ⟨z, hz, _⟩ := hω.1.1
   -- 全部旧表上的规范后继均有唯一实际图，故可一次收集为状态函数。
   let I₀ := I
-  obtainₛ K, hK, edges := ⟪p ∈ D ↦ G ∈ V | Mh_step_d(κ, U, S, P, z, p, G)⟫ using I₀
-  case total =>
+  obtainₛ (point) K, hK, edges := ⟪p ∈ D ↦ G ∈ V | Mh_step_d(κ, U, S, P, z, p, G)⟫ using I₀
+  case value =>
     intro p hp
     obtain_dep ⟨n, _, F, hFV, code⟩ := (hD p).mp hp
-    obtain_dep ⟨G, hG⟩ := mh_next_exists_l I hZF hκ hU normal hP
-      (fn0_of_function_l hKP ((hV F).mp hFV)) z n
-    exact ⟨G, ⟨n, F, code, hG⟩⟩
-  case unique =>
-    intro p hp G H hG hH
-    obtain_dep ⟨n, _, F, hFV, code⟩ := (hD p).mp hp
-    obtain_dep ⟨i, E, codeG, hG⟩ := hG
-    obtain_dep ⟨j, J, codeH, hH⟩ := hH
-    obtain_dep ⟨ei, eE⟩ := (I).injective code codeG
-    subst i E
-    obtain_dep ⟨ej, eJ⟩ := (I).injective code codeH
-    subst j J
-    exact mh_next_unique_l I hZF.1 (fn0_of_function_l hKP ((hV F).mp hFV)) hG hH
-  case bound =>
-    intro p G _ hG
-    obtain_dep ⟨_, _, _, hG⟩ := hG
-    exact (hV G).mpr (fn0_function_l hKP hG.1)
+    have ff := fn0_of_function_l hKP ((hV F).mp hFV)
+    obtain_dep ⟨G, hG⟩ := mh_next_exists_l I hZF hκ hU normal hP ff z n
+    refine ⟨G, (hV G).mpr (fn0_function_l hKP hG.1), ⟨n, F, code, hG⟩, ?_⟩
+    intro H hH
+    obtain_dep ⟨j, J, codeH, step⟩ := hH
+    obtain ⟨rfl, rfl⟩ := (I).injective code codeH
+    exact mh_next_unique_l I hZF.1 ff hG step
   -- 初始表为常值 κ；零元列只有空列，故任一合法表都齐化零元着色。
   obtainₛ F₀, hF₀, _ := ⟪P ↦ κ⟫ using I via hU.1.2.1
   obtain_dep ⟨Q, hQ, first, next⟩ := ZF.indexed_iteration_l I hZF hω hD hK ((hV F₀).mpr hF₀)

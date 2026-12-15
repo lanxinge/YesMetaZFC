@@ -348,16 +348,14 @@ theoremₛ at_relative_sat_l (hKP : M.Models KP) {Z} (hZ : M.TransitiveSet Z)
   have prog {a} (η : Env (rt_model_l Z hz) a) (ω b l L F : Term a) :
       Formula.satisfies η (fb_program_m ω b l L F) ↔ Fb_program_d hKP
         (ω.eval η).val (b.eval η).val (l.eval η).val (L.eval η).val (F.eval η).val := by
-    simpa only [eval_image_env_l (M := rt_model_l Z hz) (N := M) Subtype.val] using
-      (rt_model_delta_l hZ hz (fb_program_delta_l ω b l L F) η).trans (fb_program_sat_l hKP ..)
+    transferₛ via hZ
   have cert {a} (η : Env (rt_model_l Z hz) a) (ω A R B S e n p Q J K b l L F E D C H C' H' : Term a) :
       Formula.satisfies η (at_cert_m ω A R B S e n p Q J K b l L F E D C H C' H') ↔ At_cert_d hKP
         (ω.eval η).val (A.eval η).val (R.eval η).val (B.eval η).val (S.eval η).val (e.eval η).val
         (n.eval η).val (p.eval η).val (Q.eval η).val (J.eval η).val (K.eval η).val
         (b.eval η).val (l.eval η).val (L.eval η).val (F.eval η).val (E.eval η).val (D.eval η).val
         (C.eval η).val (H.eval η).val (C'.eval η).val (H'.eval η).val := by
-    simpa only [eval_image_env_l (M := rt_model_l Z hz) (N := M) Subtype.val] using
-      (rt_model_delta_l hZ hz (at_cert_delta_l ω A R B S e n p Q J K b l L F E D C H C' H') η).trans (at_cert_sat_l hKP ..)
+    transferₛ via hZ
   simp only [at_elementary_m, at_witness_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_exists_iff, prog, cert, Definitional.Term.eval_weaken]
   constructor
@@ -384,11 +382,8 @@ theoremₛ at_node_relative_l (hKP) .. (hZ hz) (ρ)
         Fn0_d n.val (B.eval ρ).val (p.eval ρ).val ∧
           At_coherent_d n.val (A.eval ρ).val (B.eval ρ).val (e.eval ρ).val (p.eval ρ).val ∧
           At_prescribed_d n.val (A.eval ρ).val (B.eval ρ).val (e.eval ρ).val (τ.eval ρ).val (p.eval ρ).val := by
-    have h := rt_model_delta_l hZ hz (.conj (fn0_delta_l .newest B.weaken p.weaken)
-      (.conj (at_coherent_delta_l .newest A.weaken B.weaken e.weaken p.weaken)
-        (at_prescribed_delta_l .newest A.weaken B.weaken e.weaken τ.weaken p.weaken))) (ρ.push n)
-    simpa only [Formula.satisfies_conj_iff, fn0_sat_l hKP.1, at_coherent_sat_l hKP.1,
-      at_prescribed_sat_l hKP.1, eval_image_env_l (M := rt_model_l Z hz) (N := M) Subtype.val, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using h
+    have ev t := congrArg Subtype.val (Definitional.Term.eval_weaken ρ n t)
+    transferₛ via hZ using [ev A, ev B, ev e, ev τ, ev p]
   simp only [Formula.satisfies_conj_iff] at basic
   simp only [at_node_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     at_relative_sat_l hKP hZ hz, Definitional.Term.eval_weaken]
@@ -398,7 +393,6 @@ theoremₛ at_node_relative_l (hKP) .. (hZ hz) (ρ)
     exact_pack ⟨n.val, hn, hf, hc, hp, he⟩
   · rintro ⟨n, hn, hf, hc, hp, he⟩
     let v : (rt_model_l Z hz).Domain := ⟨n, hZ _ (ω.eval ρ).property n hn⟩
-    obtain_dep ⟨hf, hc, hp⟩ := (basic v).mpr ⟨hf, hc, hp⟩
-    exact_pack ⟨v, hn, hf, hc, hp, he⟩
+    exact ⟨v, hn, by balance via [(basic v).mpr ⟨hf, hc, hp⟩]⟩
 
 end YesMetaZFC.SetTheory.Internal

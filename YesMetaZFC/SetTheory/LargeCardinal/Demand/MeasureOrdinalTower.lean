@@ -26,7 +26,7 @@ theoremₛ rq_prefix_map_l {n m P X Y}
     (nm : M.MemberSubset n m) (short : M.IsFunctionSpace I X n P) (long : M.IsFunctionSpace I Y m P) :
     ∃ t, Fn0_d Y X t ∧ ∀ a b, Rd_entry_d a b t ↔ M.mem a Y ∧ M.mem b X ∧ M.MemberSubset b a := by
   let kp := ZF.modelsKP Z
-  obtainₛ t, fn, graph := ⟪a ∈ Y ↦ b ∈ X | Fn0_d(n, P, b) ∧ b ⊆ a⟫ using I
+  obtainₛ (via [short, fn0_function_l kp]) t, fn, graph := ⟪a ∈ Y ↦ b ∈ X | Fn0_d(n, P, b) ∧ b ⊆ a⟫ using I
   case total =>
     intro a ha
     obtain_dep ⟨b,cut⟩ := ZF.exists_restriction Z I a n
@@ -40,7 +40,6 @@ theoremₛ rq_prefix_map_l {n m P X Y}
     have fa := (long a).mp ha
     exact ((ds_restrict_iff_l I (fn0_function_l kp fb) fa.1).mpr ba).eq Z.1
       ((ds_restrict_iff_l I (fn0_function_l kp fc) fa.1).mpr ca)
-  case bound => exact fun a b _ hb => (short b).mpr (fn0_function_l kp hb.1)
   have law a b : Rd_entry_d a b t ↔ M.mem a Y ∧ M.mem b X ∧ M.MemberSubset b a :=
     (graph a b).trans (and_congr_right fun _ => 
       (and_congr_left fun _ => ⟨fun f => (short b).mpr (fn0_function_l kp f),
@@ -118,7 +117,6 @@ theoremₛ Td_coherent_tower_d.ordinal_prefix_l
     ⟨fun hf => (long f).mpr (fn0_function_l kp hf),fun hf => fn0_of_function_l kp ((long f).mp hf)⟩
   subst X' Y'
   obtain_dep ⟨t,ft,push,law⟩ := rq_prefix_push_l Z nm short long u project
-  obtain_dep ⟨j,inj,graph,order⟩ := a.project_l Z b u v push ft
-  exact_pack ⟨t,j,ft,law,inj,graph,order⟩
+  balance via [a.project_l Z b u v push ft]
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -18,19 +18,16 @@ theoremₛ row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
     (∀ c q, Entry_d M c q F ↔ M.mem c C ∧ Row_code_d M α t c q) ∧
     ∀ c d p q, Entry_d M c p F → Entry_d M d q F → (Entry_d M p q V ↔ Entry_d M c d S) := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ F, hF, edge := ⟪c ∈ C ↦ q ∈ D | row_code_sat_l(α, t, c, q)⟫ using I
-  case total =>
+  obtainₛ (point) F, hF, edge := ⟪c ∈ C ↦ q ∈ D | row_code_sat_l(α, t, c, q)⟫ using I
+  case value =>
     intro c hc
     obtain_dep ⟨p, s, hcp, _, _, _⟩ := (h.conditions c).mp hc
     obtain ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
-    exact ⟨q, ⟨p, s, hcp, hq⟩⟩
-  case unique =>
-    intro c _ q r hq hr
-    obtain_dep ⟨p, s, hp, hq⟩ := hq
+    refine ⟨q, (k.conditions q).mpr ⟨c, hc, ⟨p, s, hcp, hq⟩⟩, ⟨p, s, hcp, hq⟩, ?_⟩
+    intro r hr
     obtain_dep ⟨p', s', hp', hr⟩ := hr
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hcp hp'
     balance [row_append_unique_l, hZF.1]
-  case bound => exact fun c q hc hq => (k.conditions q).mpr ⟨c, hc, hq⟩
   have inj c d q (hcq : Entry_d M c q F) (hdq : Entry_d M d q F) : c = d := by
     obtain_dep ⟨hc, p, s, hcp, hpq⟩ := (edge c q).mp hcq
     obtain_dep ⟨hd, p', s', hdp, hp'q⟩ := (edge d q).mp hdq
@@ -49,8 +46,7 @@ theoremₛ row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
       exact hac ▸ hbd ▸ hab
     · intro hcd
       obtain ⟨hc, hcp⟩ := (edge c p).mp hcp
-      obtain ⟨hd, hdq⟩ := (edge d q).mp hdq
-      exact (k.relation p q).mpr ⟨c, d, hc, hd, hcp, hdq, hcd⟩
+      balance via [(edge d q).mp hdq, k.relation]
 
 /-- 已有坐标阶段的预序自动反射到其实际二步表示。 -/
 theoremₛ row_repr_order_l (hZF) ..

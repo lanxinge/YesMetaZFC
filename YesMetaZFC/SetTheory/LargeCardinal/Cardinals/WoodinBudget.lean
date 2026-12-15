@@ -151,16 +151,14 @@ theoremₛ wd_budget_map_l (hZF) {ω X A N B i z a a' b b'}
   obtain_dep ⟨c, R, d, S, hx, hy, hi⟩ := h
   let x : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨z, hi.1.1.input_mem_of_pairMember hz⟩
   let y : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨z, hi.1.1.output_mem_of_pairMember hz⟩
-  let φ := wd_budget_m (d := 3) (.bound 2) (.bound 1) (.bound 0)
   let ρ : Env (smdl_structure_l I (R := R) hx.1.2.1) 3 :=
     ⟨Fin.cases ⟨b, hi.1.1.input_mem_of_pairMember hb⟩
       (Fin.cases ⟨a, hi.1.1.input_mem_of_pairMember ha⟩ (fun _ => x)), fun _ => x⟩
   let η : Env (smdl_structure_l I (R := S) hy.1.2.1) 3 :=
     ⟨Fin.cases ⟨b', hi.1.1.output_mem_of_pairMember hb⟩
       (Fin.cases ⟨a', hi.1.1.output_mem_of_pairMember ha⟩ (fun _ => y)), fun _ => y⟩
-  have tr := smap_source_l I hZF hω hx.1 hy.1 hi φ (wd_budget_m_freeClosed _ _ _ rfl rfl rfl)
-    ρ η (Fin.cases hb (Fin.cases ha (fun _ => hz)))
-  exact (wd_budget_sat_l hZF hX hx ρ ..).symm.trans (tr.trans (wd_budget_sat_l hZF hN hy η ..))
+  transferₛ via [(wd_budget_sat_l hZF hX hx ρ (.bound 2) (.bound 1) .newest), hi,
+    (wd_budget_sat_l hZF hN hy η (.bound 2) (.bound 1) .newest)] using [hx.1, hy.1]
 
 theoremₛ wd_budget_code_l (hE : Extensional M) {p q t a b}
     (hp : KPair_d M p t q) (hq : KPair_d M q a b) (P : M.Domain) :

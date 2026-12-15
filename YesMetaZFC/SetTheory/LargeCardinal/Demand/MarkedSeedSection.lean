@@ -55,8 +55,8 @@ theoremₛ Td_seed_table_d.section_l {ω D e P F θ S A J Y H η W γ s l}
   have cW := v_power_mem_l I rank lim pW pc
   have ol := (hw.isOrdinal kp).mem lw
   have lW := ZF.v_ordinal_mem_l I Z rank (lim.1.transitive ω wη l lw)
-  obtainₛ K, fn, rows := ⟪n ∈ l ↦ B ∈ C | Td_seed_domain_d(⌜μ.Y⌝ₛ, J, s, n, B)⟫ using I
-  case total =>
+  obtainₛ (point) K, fn, rows := ⟪n ∈ l ↦ B ∈ C | Td_seed_domain_d(⌜μ.Y⌝ₛ, J, s, n, B)⟫ using I
+  case value =>
     intro n hn
     obtain_dep ⟨k,ns,kw⟩ := hw.1.2 n (hw.transitive kp l lw n hn)
     have kl : M.MemberSubset k l := fun x hx => ((ns x).mp hx).elim
@@ -66,26 +66,20 @@ theoremₛ Td_seed_table_d.section_l {ω D e P F θ S A J Y H η W γ s l}
     have sub := (ds_restrict_iff_l I fr fs.1).mp rs
     have rt := mark.tree.2 s sT r ((mark.words r).mpr ⟨k,kw,fr⟩) sub
     obtain_dep ⟨u,_,ru⟩ := seeds.function.2.2 r ((seeds.domain r).mpr ⟨rt,n,k,ns,fn0_of_function_l kp fr⟩)
-    obtain_dep ⟨_,_,B,f,_,_,pair,_⟩ := seeds.read r u ru
-    exact ⟨B,⟨k,r,u,f,ns,fn0_of_function_l kp fr,sub,ru,pair⟩⟩
-  case unique =>
-    intro n _ B B' hb hb'
-    obtain_dep ⟨k,r,u,f,ns,fr,rs,ru,pair⟩ := hb
-    obtain_dep ⟨k',r',u',f',ns',fr',rs',ru',pair'⟩ := hb'
-    obtain rfl := ns.eq Z.1 ns'
-    have rr := ((ds_restrict_iff_l I (fn0_function_l kp fr) fs.1).mpr rs).eq Z.1
-      ((ds_restrict_iff_l I (fn0_function_l kp fr') fs.1).mpr rs')
-    subst r'
-    obtain rfl := seeds.function.1.2 r u u' ru ru'
-    exact (kpair_injective_l M pair pair').1
-  case bound =>
-    intro n B _ hb
-    obtain_dep ⟨k,r,u,f,ns,fr,rs,ru,pair⟩ := hb
-    obtain_dep ⟨_,_,B',f',_,_,pair',fiber⟩ := seeds.read r u ru
-    have eq := (kpair_injective_l M pair pair').1
-    exact (pc B).mpr (fun x hx => by
-      obtain_dep ⟨h,_,_,hx'⟩ := (fiber.1 x).mp (eq ▸ hx)
-      exact code.1.output_mem_of_pairMember hx')
+    obtain_dep ⟨_, _, B, f, _, _, pair, fiber⟩ := seeds.read r u ru
+    refine ⟨B, ?_, ⟨k,r,u,f,ns,fn0_of_function_l kp fr,sub,ru,pair⟩, ?_⟩
+    · have eq := (kpair_injective_l M pair pair).1
+      exact (pc B).mpr (fun x hx => by
+        obtain_dep ⟨h,_,_,hx'⟩ := (fiber.1 x).mp (eq ▸ hx)
+        exact code.1.output_mem_of_pairMember hx')
+    · intro B' hb'
+      obtain_dep ⟨k',r',u',f',ns',fr',rs',ru',pair'⟩ := hb'
+      obtain rfl := ns.eq Z.1 ns'
+      have rr := ((ds_restrict_iff_l I (fn0_function_l kp (fn0_of_function_l kp fr)) fs.1).mpr sub).eq Z.1
+        ((ds_restrict_iff_l I (fn0_function_l kp fr') fs.1).mpr rs')
+      subst r'
+      obtain rfl := seeds.function.1.2 r u u' ru ru'
+      exact (kpair_injective_l M pair pair').1
   obtainₛ X, px := ⟪l × C⟫ using I
   have xW := ZF.v_product_mem_l I Z rank lim lW cW px
   have kW := v_subset_mem_l I rank xW (fun x hx => by

@@ -66,24 +66,20 @@ theoremₛ il_descent0_drop_l {ω X R b f z} (hw : M.IsOmega ω)
       obtain_dep ⟨c,cX,mc⟩ := d.1.2.1 m mw
       balance [trans, (d.2.1 l lw x hx lx), (d.2.1 m mw c cX mc), (d.2.2 m mw l lw lm c cX x hx mc lx),
         ((holds n).mp ih m mw mn c cX mc)]
-  obtainₛ g, fn, read := ⟪n ∈ ω ↦ x ∈ X |
+  obtainₛ (point) g, fn, read := ⟪n ∈ ω ↦ x ∈ X |
     ∃ s ∈ ω, Formula.satisfies_isSuccessor_iff(s, n) ∧ Rd_entry_d(s, x, f)⟫ using I
-  case total =>
+  case value =>
     intro n nw
     obtain_dep ⟨s,ns,sw⟩ := hw.1.2 n nw
     obtain_dep ⟨x,_,sx⟩ := d.1.2.1 s sw
-    exact ⟨x,⟨s,sw,ns,sx⟩⟩
-  case unique =>
-    intro n _ x c hx hc
-    obtain_dep ⟨s,sw,sn,sx⟩ := hx
+    refine ⟨x, (d.1.bound_l sx).2, ⟨s,sw,ns,sx⟩, ?_⟩
+    intro c hc
     obtain_dep ⟨t,tw,tn,tc⟩ := hc
     exact d.1.2.2 s sw x (d.1.bound_l sx).2 c (d.1.bound_l tc).2 sx
-      ((Structure.SuccessorOf.eq Z.1 sn tn).symm ▸ tc)
-  case bound => exact fun n x _ nx => nx.elim fun _ h => (d.1.bound_l h.2.2).2
+      ((Structure.SuccessorOf.eq Z.1 ns tn).symm ▸ tc)
   refine_pack ⟨y,g,yX,zy,yb,fn0_of_function_l kp fn,?_,?_⟩
   · intro n nw x hx nx
-    obtain_dep ⟨m,mw,mn,mx⟩ := ((read n x).mp nx).2
-    balance [below]
+    balance [below] via [((read n x).mp nx).2]
   · intro n _ m _ mn x hx c hc nx mc
     obtain_dep ⟨s,sw,sn,sx⟩ := ((read n x).mp nx).2
     obtain_dep ⟨t,tw,tm,tc⟩ := ((read m c).mp mc).2
@@ -160,8 +156,7 @@ theoremₛ il_relation_external_wf_l {X R} (wf : WellFounded M.mem) (well : Wf_r
       have uv := ((collapse.2 a.val v av).2.2 u).mpr ⟨c.val,c.property,ca,cu⟩
       balance [ih u uv]
   refine ⟨fun a => ?_⟩
-  obtain_dep ⟨v,_,av⟩ := fn.2.1 a.val a.property
-  balance [move, wf.apply]
+  balance [move, wf.apply] via [fn.2.1 a.val a.property]
 
 /-- 整个关系行外部失败时，下降函数属于实际母背景。 -/
 theoremₛ il_external_relation_descent_l {ω X R} (hw dc wf) (bad : ¬ WellFounded (fun x y : {x // M.mem x X} => Rd_entry_d x.val y.val R)) :

@@ -115,8 +115,7 @@ theoremₛ ep_countable_ultra_l {ω κ K X R μ K' Z R' L F ι η J O V A p T S 
   have hP : M.TransitiveSet P := by
     intro x hx y hy
     obtain_dep ⟨E, _, hEx⟩ := bij.2 x hx
-    obtain_dep ⟨H, _, _, hHy⟩ := ((wc.2 E x hEx).2.2 y).mp hy
-    exact bij.1.1.output_mem_of_pairMember hHy
+    balance via [((wc.2 E x hEx).2.2 y).mp hy, bij.1.1.output_mem_of_pairMember]
   obtain_dep ⟨b, model⟩ := store.code
   obtain_dep ⟨c, original⟩ := source.code
   have hκ := store.transitive X hX κ source.cardinal_mem
@@ -284,19 +283,10 @@ theoremₛ Ea_maps_d.transitive_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b
   obtain_dep ⟨F', _, hFF⟩ := hπ.1.1.2.2 F hF
   obtain_dep ⟨B'', _, hBσ⟩ := hσ.1.1.2.2 B hB₀
   obtain_dep ⟨F'', _, hFσ⟩ := hσ.1.1.2.2 F hF₀
-  let φ : Formula 1 4 := wc_iso_m (.bound 3) (.bound 2) (.bound 1) .newest
-  let ρ : Env M 4 := ⟨Fin.cases F (Fin.cases B (Fin.cases T (fun _ => κ))), fun _ => κ⟩
-  have tr := smap_delta_l I hZF source.omega source.transitive hY hm hn hπ φ
-    (by simp -implicitDefEqProofs [φ]) (wc_iso_delta_l ..) ρ
-    ⟨Fin.cases F' (Fin.cases B' (Fin.cases T' (fun _ => κ'))), fun _ => κ'⟩
-    (Fin.cases hFF (Fin.cases hBB (Fin.cases hTT (fun _ => hκπ))))
-  have tr' := smap_delta_l I hZF source.omega owner.transitive hN' h₀ h₁ hσ φ
-    (by simp -implicitDefEqProofs [φ]) (wc_iso_delta_l ..) ρ
-    ⟨Fin.cases F'' (Fin.cases B'' (Fin.cases T' (fun _ => κ'))), fun _ => κ'⟩
-    (Fin.cases hFσ (Fin.cases hBσ (Fin.cases hTσ (fun _ => hκσ))))
-  simp only [schema_read, φ, wc_iso_sat_l hZF.1] at tr tr'
-  have iso' : Wc_iso_d κ' T' B' F' := tr.mp iso
-  have iso'' : Wc_iso_d κ' T' B'' F'' := tr'.mp iso
+  have iso' : Wc_iso_d κ' T' B' F' := by
+    transferₛ from iso via hπ using [source.omega, source.transitive]
+  have iso'' : Wc_iso_d κ' T' B'' F'' := by
+    transferₛ from iso via hσ using [source.omega, owner.transitive]
   have eq := iso'.unique_l hZF iso''
   subst B''
   have eq := iso'.graph_unique_l hZF iso''
@@ -446,8 +436,7 @@ theoremₛ ep_copy_successor_l
   have hP : M.TransitiveSet P := by
     intro x hx y hy
     obtain_dep ⟨E, _, hEx⟩ := bij.2 x hx
-    obtain_dep ⟨H, _, _, hHy⟩ := ((wc.2 E x hEx).2.2 y).mp hy
-    exact bij.1.1.output_mem_of_pairMember hHy
+    balance via [((wc.2 E x hEx).2.2 y).mp hy, bij.1.1.output_mem_of_pairMember]
   have loc' := loc.map_l hZF source.omega h₀.1 h₁.1 hσ
     (hσ.omega_l I hZF source.omega owner.transitive owner'.transitive h₀ h₁ owner.omega_mem) hκσ hLσ hFσ
   obtain_dep ⟨P₁, hP₁, power₁⟩ := op K₁ owner'.finite.mem_l

@@ -118,12 +118,8 @@ theoremₛ Ra_r1_d.support_quotient_l (Z) {ω A α c C R ρ p β B Q d S T γ L 
   let ζ : Env M 4 := ⟨fun j => [A,C,L,p].get j,fun _ => C⟩
   let θ : BinarySchema 4 := {code := closedₛ (ra_nv_val_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest)}
   have rθ P x : θ.denote ζ P x ↔ Val P x := readₛ ra_nv_val_sat_l k ..
-  obtainₛ f, ff, value := ⟪P ∈ N ↦ x ∈ H | rθ(P, x)⟫ using I
+  obtainₛ (via [names, range]) f, ff, value := ⟪P ∈ N ↦ x ∈ H | rθ(P, x)⟫ using I
   case unique => exact fun P _ x y hx hy => hx.unique_l Z hw wo hy
-  case bound =>
-    intro P x pn hx
-    obtain_dep ⟨pb,pf,pr,_⟩ := (names P).mp pn
-    exact (range x).mpr ⟨P,pb,pf,pr,hx⟩
   have onto x (hx : M.mem x H) : ∃ P, Rd_entry_d P x f := by
     obtain_dep ⟨P,pb,pf,pr,vx⟩ := (range x).mp hx
     exact ⟨P,(value P x).mpr ⟨name_mem pb pf pr vx,vx⟩⟩

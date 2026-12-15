@@ -8,52 +8,6 @@ variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
 
-/-- 逐项已有的原函数值可用有界判据收集成同一个实际函数图。 -/
-private theoremₛ co_bounded_table_inside_l {c E R D F}
-    (tr : M.TransitiveSet E) (src : Smem_d I c E R)
-    (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
-    (dE : M.mem D E) (fn : M.IsSetFunction I F) (dom : M.IsDomainOf I D F)
-    {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (params : ∀ i, M.mem (ρ.bound i) E)
-    (read : ∀ x y, M.mem x D → (φ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y F))
-    (inside : ∀ x y, M.mem x D → Rd_entry_d x y F → M.mem y E) :
-    M.mem F E := by
-  obtain_dep ⟨U,uE,coll⟩ := il_delta_collect_l Z src tr k φ ρ params dE (fun x xd => by
-    obtain_dep ⟨y,xy⟩ := (dom x).mp xd
-    exact ⟨y,inside x y xd xy,(read x y xd).mpr xy⟩)
-  obtain_dep ⟨P,prod⟩ := rd_fun_exists_l kp .prod D U U
-  have pE := il_kp_rudimentary_l Z src tr k .prod D U U dE uE uE P prod
-  let e : Fin (n+2) → Fin (n+5) := Fin.cases 0 (Fin.cases 1 (fun i => ⟨i.val + 5,by omega⟩))
-  let body : Formula 1 (n+3) := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-    (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (φ.code.erase.rename e)))
-  have c : body.FreeClosed := ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,kpair0_m_freeClosed _ _ _ rfl rfl rfl,
-    (Definitional.Formula.freeClosed_rename e φ.code.erase).mpr φ.code.closed⟩
-  let δ : Delta0UnarySchema (n+2) := {
-    code := closedₛ[c] body
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.delta0.rename_l e))) }
-  let η := (ρ.push U).push D
-  have env p x y : (((η.push p).push x).push y).reindex e = (ρ.push x).push y := by
-    rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))),rfl⟩
-  have sat p : δ.toUnarySchema.denote η p ↔ ∃ x, M.mem x D ∧ ∃ y, M.mem y U ∧ KPair_d M p x y ∧
-      φ.toBinarySchema.denote ρ x y := by
-    apply (UnarySchema.read_open _ _ η p).trans
-    simp only [body, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, kpair0_sat_l Z.1,
-      Formula.satisfies_rename, env, BinarySchema.denote_iff]
-    rfl
-  obtain_dep ⟨B,bE,cut⟩ := il_delta_separate_l Z src tr k δ η (Fin.cases dE (Fin.cases uE params)) pE
-  have eq : B = F := Z.1.eq_of_same_members B F fun p => ⟨fun pb => by
-    obtain_dep ⟨x,xd,y,_,pxy,h⟩ := (sat p).mp ((cut p).mp pb).2
-    obtain_dep ⟨q,qxy,qF⟩ := (read x y xd).mp h
-    exact kpair_unique_l M Z.1 qxy pxy ▸ qF,fun pf => by
-    obtain_dep ⟨x,y,pxy⟩ := fn.1 p pf
-    have xy : Rd_entry_d x y F := ⟨p,pxy,pf⟩
-    have xd := (dom x).mpr ⟨y,xy⟩
-    obtain_dep ⟨v,vu,h⟩ := coll x xd
-    have eq := fn.2 x v y ((read x v xd).mp h) xy
-    have yu := eq ▸ vu
-    exact (cut p).mpr ⟨(prod p).mpr ⟨x,y,xd,yu,pxy⟩,(sat p).mpr ⟨x,xd,y,yu,pxy,(read x y xd).mpr xy⟩⟩⟩
-  exact eq ▸ bE
-
 private set_predicate Co_tail_row0_d / co_tail_row0_m (J B i X f) in M using (Extensional M) :=
   ⟪∃ p ∈ B, ∃ d ∈ B, ∃ R ∈ B, rd_entry0_sat_l(i,p,J) ∧ kpair0_sat_l(p,d,f) ∧ kpair0_sat_l(d,X,R)⟫
 
@@ -63,40 +17,23 @@ private theoremₛ co_tail_row0_delta_l {n} (J B i X f : Term n) :
     (.conj (rd_entry0_delta_l ..) (.conj (kpair0_delta_l ..) (kpair0_delta_l ..)))))
 
 /-- 联合表的三层坐标都可在加强模型内用同一个集合界住。 -/
-private theoremₛ co_tail_support_l {J c E R} (tr src k) (jE : M.mem J E) :
+private theoremₛ co_tail_support_l {J c E R} (tr : M.TransitiveSet E) (src : Smem_d I c E R)
+    (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP) (jE : M.mem J E) :
     ∃ B, M.mem B E ∧ ∀ i p d f X R, Rd_entry_d i p J → KPair_d M p d f → KPair_d M d X R →
       M.mem X B ∧ M.mem f B ∧ Co_tail_row0_d J B i X f := by
   have close := il_kp_rudimentary_l Z src tr k
-  have twice {U} (uE : M.mem U E) :
-      ∃ V, M.mem V E ∧ ∀ p x y, M.mem p U → KPair_d M p x y → M.mem x V ∧ M.mem y V := by
-    obtainₛ D, un := ⟪⋃U⟫
-    have dE := close .union U U U uE uE uE D un
-    obtainₛ V, un' := ⟪⋃D⟫
-    have vE := close .union D D D dE dE dE V un'
-    refine ⟨V,vE,fun p x y pu pair => ?_⟩
-    have part q (hq : q = x ∨ q = y) : M.mem q V := by
-      obtain_dep ⟨s,sp,qs⟩ := (kpair_union_l M pair q).mpr hq
-      exact (un' q).mpr ⟨s,(un s).mpr ⟨p,pu,sp⟩,qs⟩
-    exact ⟨part x (.inl rfl),part y (.inr rfl)⟩
-  have join {U V} (uE : M.mem U E) (vE : M.mem V E) :
-      ∃ B, M.mem B E ∧ M.MemberSubset U B ∧ M.MemberSubset V B := by
-    obtainₛ D, d := ⟪{U, V}⟫
-    have dE := close .pair U V U uE vE uE D d
-    obtainₛ B, un := ⟪⋃D⟫
-    exact ⟨B,close .union D D D dE dE dE B un,
-      fun x xu => (un x).mpr ⟨U,(d U).mpr (.inl rfl),xu⟩,
-      fun x xv => (un x).mpr ⟨V,(d V).mpr (.inr rfl),xv⟩⟩
   obtain_dep ⟨U,r⟩ := rd_fun_exists_l kp .range J J J
   have uE := close .range J J J jE jE jE U r
-  obtain_dep ⟨V,vE,pairV⟩ := twice uE
-  obtain_dep ⟨W,wE,pairW⟩ := twice vE
-  obtain_dep ⟨D,dE,ud,vd⟩ := join uE vE
-  obtain_dep ⟨B,bE,db,wb⟩ := join dE wE
+  obtain_dep ⟨V,vE,pairV⟩ := co_pair_bound_l kp close uE
+  obtain_dep ⟨W,wE,pairW⟩ := co_pair_bound_l kp close vE
+  let u : Fin 3 → {x // M.mem x E} := fun i => [⟨U,uE⟩,⟨V,vE⟩,⟨W,wE⟩].get i
+  obtain_dep ⟨B,bE,cover⟩ := co_finite_inside_l tr src k u
   refine ⟨B,bE,fun i p d f X R ip pf dr => ?_⟩
   have pu := (r p).mpr ⟨i,ip⟩
   obtain_dep ⟨dv,fv⟩ := pairV p d f pu pf
   obtain_dep ⟨xw,rw⟩ := pairW d X R dv dr
-  exact_pack ⟨wb X xw,db f (vd f fv),p,db p (ud p pu),d,db d (vd d dv),R,wb R rw,ip,pf,dr⟩
+  exact_pack ⟨(cover 2).1 X xw,(cover 1).1 f fv,p,(cover 0).1 p pu,d,(cover 1).1 d dv,
+    R,(cover 2).1 R rw,ip,pf,dr⟩
 
 /-- 用同一内部界读取联合表，实际模型和末腿仍由原迭代确定。 -/
 private theoremₛ co_tail_rows_l {ω α T N G l J c E R}
@@ -113,10 +50,7 @@ private theoremₛ co_tail_rows_l {ω α T N G l J c E R}
   refine ⟨B,bE,?_,?_⟩
   · intro i iα
     obtain_dep ⟨d,X,R,id,sm⟩ := diag.model_l Z iα
-    have il : Rd_entry_d i l T := by
-      rcases (hα i).mp iα with lt | eq
-      · balance [linear, hα.predecessor_mem]
-      · exact (Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l hα.predecessor_mem
+    have il := co_stage_last_l Z.1 diag.order hα linear iα
     obtain_dep ⟨f,hf⟩ := diag.map_l Z il
     obtain_dep ⟨p,ip,pf⟩ := (read i d f).mpr ⟨iα,id,hf⟩
     exact_pack ⟨d,X,R,f,id,sm,hf,cover i p d f X R ip pf sm.1⟩
@@ -223,21 +157,17 @@ theoremₛ co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R
   have ord := diag.order.ordinal
   obtain_dep ⟨B,bE,rows,decode⟩ := co_tail_rows_l Z diag hα linear tr src k jE read
   obtain_dep ⟨F,inc,trace,fixed⟩ := co_history_regular_l Z hw diag linear zero zc root stage steps limits
-  have θord := inc.1.2 l lα Θ ((trace l Θ).mpr ⟨lα,j,zj,κΘ⟩)
+  have top := (trace l Θ).mpr ⟨lα,j,zj,κΘ⟩
+  have θord := inc.1.2 l lα Θ top
   have prep i t (iα : M.mem i α) (si : M.SuccessorOf i t) :
       ∃ Y r a U, M.mem Y B ∧ M.mem r B ∧ Co_tail_row0_d J B t Y r ∧ M.mem a Θ ∧
         (∀ x, M.mem x Θ → (M.mem x a ↔ Rd_entry_d t x A)) ∧
         Rd_entry_d i U H ∧ Co_filter_values0_d W Y a r U := by
     have ti := si.predecessor_mem
     have tα := ord.transitive i iα t ti
-    have il : Rd_entry_d i l T := by
-      rcases (hα i).mp iα with lt | eq
-      · balance [linear]
-      · exact (Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l lα
-    have tl : M.mem t l := by
-      rcases (hα i).mp iα with lt | eq
-      · exact (ord.mem lα).transitive i lt t ti
-      · exact (Z.1.eq_of_same_members i l eq) ▸ ti
+    have il := co_stage_last_l Z.1 diag.order hα linear iα
+    have tl : M.mem t l := (diag.order.forward i l il).elim
+      (fun eq => eq ▸ ti) (fun lt => (ord.mem lα).transitive i lt t ti)
     obtain_dep ⟨d,Y,V,r,td,rel,rt,yB,rB,look⟩ := rows t tα
     obtain_dep ⟨d',Y',V',td',trY,sm⟩ := stage t tα
     have eq := diag.model_function.2 t d' d td' td
@@ -250,7 +180,7 @@ theoremₛ co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R
     have mj := diag.elementary z l j c X R b W S zj zc lb root.model.1 last.1
     obtain_dep ⟨a,K',P',κa,_,pP,row⟩ := root.image_l Z hw trY sm mp
     have af := (trace t a).mpr ⟨tα,p,zp,κa⟩
-    have aΘ := inc.2 t tα l lα tl a Θ af ((trace l Θ).mpr ⟨lα,j,zj,κΘ⟩)
+    have aΘ := inc.2 t tα l lα tl a Θ af top
     obtain_dep ⟨v,_,av⟩ := mr.1.1.2.2 a row.kappa_mem
     have aΘr : Rd_entry_d a Θ r :=
       (mj.1.1.1.2 κ v Θ (diag.comp z t l p r j zp rt zj κ a v κa av) κΘ) ▸ av
@@ -265,7 +195,8 @@ theoremₛ co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R
         exact (mr.1.1.1.2 y y x (fixed t l r a y rt af ya) yx) ▸ ya
     obtain_dep ⟨U,iu,sub,seed⟩ := co_history_terminal_filter_l Z hw diag linear zero zc root stage steps limits
       t i l p r a P' si zp rt (linear t i iα ti) il κa pP
-    refine_pack ⟨Y,r,a,U,yB,rB,look,aΘ,cut,iu,fun x xu => ((row.power x).mp (sub x xu)).1,fun x xy => ⟨?_,?_⟩⟩
+    refine_pack ⟨Y,r,a,U,yB,rB,look,aΘ,cut,iu,
+      fun x xu => ((row.power x).mp (sub x xu)).1,fun x xy => ⟨?_,?_⟩⟩
     · intro xu
       obtain_dep ⟨y,yW,rxy⟩ := mr.1.1.2.2 x xy
       have xp := sub x xu
@@ -298,7 +229,8 @@ theoremₛ co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R
     refine (spec i U).trans ⟨?_,fun h => (steps.1.2 i U₀ U iu h) ▸
       ⟨t,si.predecessor_mem,si,Y,yB,r,rB,look,a,aΘ,cut,actual⟩⟩
     rintro ⟨t',_,si',Y',_,r',_,look',a',a'Θ,cut',test⟩
-    have te := Structure.SuccessorOf.predecessor_eq Z.1 (ord.mem (ord.transitive i iα t si.predecessor_mem)) si si'
+    have te := Structure.SuccessorOf.predecessor_eq Z.1
+      (ord.mem (ord.transitive i iα t si.predecessor_mem)) si si'
     subst t'
     obtain_dep ⟨d,V,td,sm,rt⟩ := decode t Y r look
     obtain_dep ⟨d',V',td',sm',rt'⟩ := decode t Y' r' look'
@@ -319,7 +251,6 @@ theoremₛ co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R
       (test.2 x (actual.1 x xu)).mpr ((actual.2 x (actual.1 x xu)).mp xu)⟩
     exact eq.symm ▸ iu
   · intro i U iD iu
-    obtain_dep ⟨iα,t,h⟩ := (ds i).mp iD
-    balance [owned]
+    balance [owned] via [(ds i).mp iD]
 
 end YesMetaZFC.SetTheory.Pmax

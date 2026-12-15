@@ -1,7 +1,6 @@
 import YesMetaZFC.Model.Arithmetic.Pairing
 import YesMetaZFC.Logic.Arithmetic.ISigma1.Pairing
 import YesMetaZFC.Model.Arithmetic.PA.OrderedOperations
-import YesMetaZFC.Tactic.ObtainDep
 
 section _merged_0_Pairing
 /-! # IΔ₀ 数域中配对覆盖所有模型数

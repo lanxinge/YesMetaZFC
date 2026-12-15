@@ -30,7 +30,7 @@ theoremₛ sm_trace_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb
     obtain_dep ⟨s',p',a',pair',_,_,cs⟩ := (pool t).mp ht v hv
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair' pair
     obtain rfl := ei (qval_unique_l (ec a' s' cs) sv)
-    exact_pack ⟨p',hp,s',cs,v,pair,hv⟩
+    balance via []
   · rintro ⟨p,hp,s,cs,entry⟩
     exact ⟨s,p,entry,hp,ec a s cs⟩
 

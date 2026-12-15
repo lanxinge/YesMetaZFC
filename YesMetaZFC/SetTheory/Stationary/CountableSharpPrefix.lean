@@ -128,8 +128,7 @@ theoremₛ cr_prefix_reals_l .. (hw)
   constructor
   · intro real
     have empty' y (hy : N.mem y (i o)) : False := by
-      obtain_dep ⟨x,hx,_⟩ := (ifull o y).mp hy
-      balance [empty]
+      balance [empty] via [(ifull o y).mp hy]
     obtain_dep ⟨n',C',S',b',hn',ne',stage',tail⟩ := rp_positive_l z' hiω empty'
       ((image_member_l i ii ifull).mpr h₁) (fun eq => ne (ii eq)) fn p' k real
     obtain ⟨n,hn,rfl⟩ := (ifull ω n').mp hn'

@@ -51,22 +51,15 @@ theoremₛ forces_exists_intro_l (O : Cond_order_d M B R z) (hE) {a n}
   rw [forces_exists_l, forces_neg_l hE]
   intro q hq hn
   have hn := (forces_all_l hE _ _ q).mp hn t ht
-  exact (forces_neg_l hE _ _ q).mp hn q (below_refl_l O hq.1 hq.2.1)
-    (hLower p q hp hq hφ)
+  exact (forces_neg_l hE _ _ q).mp hn q (below_refl_l O hq.1 hq.2.1) (hLower p q hp hq hφ)
 
 /-- 存在力迫的见证在条件以下稠密出现，不预设最大值原理或名称选择函数。 -/
 theoremₛ forces_exists_dense_l (hE) {a n} {φ : Formula a (n + 1)} {ρ : Env M n} {p}
     (h : Forces_d M B R z (.existsE φ) ρ p) :
     Dense_d M B R z (fun q => ∃ t, Name_d M B t ∧ Forces_d M B R z φ (ρ.push t) q) p := by
   rw [forces_exists_l, forces_neg_l hE] at h
-  intro q hq
-  apply Classical.byContradiction
-  intro hn
-  apply h q hq
-  rw [forces_all_l hE]
-  intro t ht
-  rw [forces_neg_l hE]
-  exact fun r hr hφ => hn ⟨r, hr, t, ht, hφ⟩
+  exact fun q hq => Classical.byContradiction fun hn => h q hq ((forces_all_l hE _ _ q).mpr fun t ht =>
+    (forces_neg_l hE _ _ q).mpr fun r hr hφ => hn ⟨r, hr, t, ht, hφ⟩)
 
 /-- 任意有限变量代入与力迫翻译交换；参数仍使用原公式与原环境。 -/
 theoremₛ forces_bind_l (hE) .. (φ) {m}
@@ -107,11 +100,7 @@ theoremₛ forces_pred_l (hE) {k n} (φ : UnarySchema k) (ρ)
     Forces_d M B R z (pred_m φ e s) ρ p ↔
       Forces_d M B R z φ.code.erase ((⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M k).push (s.eval ρ)) p := by
   rw [pred_m, forces_bind_l hE]
-  have he : Definitional.Env.substitute ρ (Fin.cases s e) =
-      (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M k).push (s.eval ρ) := by
-    rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩
-  rw [he]
+  exact (congrArg (fun η => Forces_d M B R z φ.code.erase η p) (args_cons_l ρ s e)).to_iff
 
 /-- 自由闭合公式只依赖有限参数，不依赖默认自由赋值。 -/
 theoremₛ forces_env_l (hE) {a n} (φ) (hφ : φ.FreeClosed)
@@ -150,6 +139,19 @@ theoremₛ forces_env_l (hE) {a n} (φ) (hφ : φ.FreeClosed)
     exact forall_congr' fun q => imp_congr_right fun _ => not_congr (forall_congr' fun s =>
       imp_congr_right fun _ => forall_congr' fun r => imp_congr_right fun _ => not_congr (ih hφ _ _ (hp he s) r))
 
+private theoremₛ env_push_name_l {n} {ρ : Env M n}
+    (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) {s} (hs : Name_d M B s) :
+    ∀ t : Term (n + 1), Name_d M B (t.eval (ρ.push s))
+  | .free i => hρ (.free i)
+  | .bound i => Fin.cases hs (fun i => hρ (.bound i)) i
+
+private theoremₛ env_push_eq_force_l {n p a b} {ρ η : Env M n}
+    (he : ∀ t : Term n, Eq_force_d M B R z p (t.eval ρ) (t.eval η))
+    (hab : Eq_force_d M B R z p a b) :
+    ∀ t : Term (n + 1), Eq_force_d M B R z p (t.eval (ρ.push a)) (t.eval (η.push b))
+  | .free i => he (.free i)
+  | .bound i => Fin.cases hab (fun i => he (.bound i)) i
+
 private theoremₛ regular_all_l {P : M.Domain → M.Domain → Prop}
     (h : ∀ t, Name_d M B t → Regular_d M B R z (P t)) :
     Regular_d M B R z (fun p => ∀ t, Name_d M B t → P t p) :=
@@ -183,17 +185,10 @@ include O hZF
 theoremₛ forces_regular_l {a n} (φ ρ)
     (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) : Regular_d M B R z (Forces_d M B R z φ ρ) := by
   have hn {P : M.Domain → Prop} (h : Regular_d M B R z P) := regular_neg_l O h.1
-  have ha {n} {ρ : Env M n} (hρ : ∀ t : Term n, Name_d M B (t.eval ρ))
-      {s} (hs : Name_d M B s) : ∀ t : Term (n + 1), Name_d M B (t.eval (ρ.push s)) := by
-    intro t
-    cases t with
-    | free i => exact hρ (.free i)
-    | bound i => exact Fin.cases hs (fun i => hρ (.bound i)) i
   induction φ with
   | falsum =>
     simp only [Regular_d, Lower_d, Dense_d, Forces_d, force_code_m, Code_d, Formula.satisfies_falsum_iff]
-    refine ⟨fun _ _ _ _ h => h, fun p hp hz hd => ?_⟩
-    exact (hd p (below_refl_l O hp hz)).elim fun _ h => h.2
+    exact ⟨fun _ _ _ _ h => h, fun p hp hz hd => (hd p (below_refl_l O hp hz)).elim fun _ h => h.2⟩
   | truth =>
     simp only [Regular_d, Lower_d, Dense_d, Forces_d, force_code_m, Code_d, Formula.satisfies_truth_iff]
     exact ⟨fun _ _ _ _ h => h, fun _ _ _ _ => trivial⟩
@@ -218,10 +213,10 @@ theoremₛ forces_regular_l {a n} (φ ρ)
     simpa only [Regular_d, Lower_d, Dense_d, Neg_d, forces_iff_l, forces_conj_l, forces_imp_l hZF.1] using
       regular_conj_l (hn (regular_conj_l (ih ρ hρ) (hn (jh ρ hρ)))) (hn (regular_conj_l (jh ρ hρ) (hn (ih ρ hρ))))
   | forallE φ ih =>
-    simpa only [Regular_d, Lower_d, Dense_d, Neg_d, forces_all_l hZF.1] using regular_all_l (fun t ht => ih (ρ.push t) (ha hρ ht))
+    simpa only [Regular_d, Lower_d, Dense_d, Neg_d, forces_all_l hZF.1] using regular_all_l (fun t ht => ih (ρ.push t) (env_push_name_l hρ ht))
   | existsE φ ih =>
     simpa only [Regular_d, Lower_d, Dense_d, Neg_d, forces_exists_l, forces_neg_l hZF.1, forces_all_l hZF.1] using
-      hn (regular_all_l (fun t ht => hn (ih (ρ.push t) (ha hρ ht))))
+      hn (regular_all_l (fun t ht => hn (ih (ρ.push t) (env_push_name_l hρ ht))))
 
 omit O hZF in
 /-- 正则后件的局部蕴涵消去；前件只需向下闭性。 -/
@@ -231,13 +226,9 @@ theoremₛ forces_mp_l (hE) {a n} {φ ψ : Formula a n} {ρ : Env M n} {p}
     (hp) (hz : p ≠ z)
     (h : Forces_d M B R z (.imp φ ψ) ρ p) (k : Forces_d M B R z φ ρ p) :
     Forces_d M B R z ψ ρ p := by
-  apply hψ.2 p hp hz
-  intro q hq
   classical
-  apply Classical.byContradiction
-  intro hn
-  apply (forces_imp_l hE φ ψ ρ p).mp h q hq
-  exact ⟨hφ p q hp hq k, fun r hr hψ => hn ⟨r, hr, hψ⟩⟩
+  exact hψ.2 p hp hz fun q hq => Classical.byContradiction fun hn =>
+    (forces_imp_l hE φ ψ ρ p).mp h q hq ⟨hφ p q hp hq k, fun r hr hψ => hn ⟨r, hr, hψ⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -254,20 +245,28 @@ variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
+omit O in
+private theoremₛ congr_iff_l {P : M.Domain → M.Domain → Prop} {p s t a b}
+    (hs : Name_d M B s) (ht : Name_d M B t)
+    (ha : Name_d M B a) (hb : Name_d M B b)
+    (h : Eq_force_d M B R z p s a) (k : Eq_force_d M B R z p t b)
+    (fwd : ∀ {s t a b}, Name_d M B s → Name_d M B t → Name_d M B a → Name_d M B b →
+      Eq_force_d M B R z p s a → Eq_force_d M B R z p t b → P s t → P a b) :
+    P s t ↔ P a b :=
+  ⟨fwd hs ht ha hb h k, fwd ha hb hs ht (eq_force_symm_l hZF hs ha h) (eq_force_symm_l hZF ht hb k)⟩
+
 private theoremₛ mem_congr_l {p s t a b} (hs : Name_d M B s) (ht : Name_d M B t)
     (ha : Name_d M B a) (hb : Name_d M B b)
     (h : Eq_force_d M B R z p s a) (k : Eq_force_d M B R z p t b) :
     Mem_force_d M B R z p s t ↔ Mem_force_d M B R z p a b :=
-  ⟨fun hm => mem_force_right_l O hZF ha ht hb k (mem_force_left_l O hZF hs ha ht h hm),
-    fun hm => mem_force_right_l O hZF hs hb ht (eq_force_symm_l hZF ht hb k)
-      (mem_force_left_l O hZF ha hs hb (eq_force_symm_l hZF hs ha h) hm)⟩
+  congr_iff_l hZF hs ht ha hb h k fun hs ht ha hb h k hm =>
+    mem_force_right_l O hZF ha ht hb k (mem_force_left_l O hZF hs ha ht h hm)
 
 private theoremₛ eq_congr_l .. (hs ht ha hb h k) :
     Eq_force_d M B R z p s t ↔ Eq_force_d M B R z p a b :=
-  ⟨fun he => eq_force_trans_l O hZF ha hs hb (eq_force_symm_l hZF hs ha h)
-      (eq_force_trans_l O hZF hs ht hb he k),
-    fun he => eq_force_trans_l O hZF hs ha ht h
-      (eq_force_trans_l O hZF ha hb ht he (eq_force_symm_l hZF ht hb k))⟩
+  congr_iff_l hZF hs ht ha hb h k fun hs ht ha hb h k he =>
+    eq_force_trans_l O hZF ha hs hb (eq_force_symm_l hZF hs ha h)
+      (eq_force_trans_l O hZF hs ht hb he k)
 
 /-- 在 p 下，逐参数等号力迫允许替换任意原公式的名称赋值。 -/
 theoremₛ forces_congr_below_l {a n p} (φ : Formula a n) (ρ η : Env M n)
@@ -281,12 +280,6 @@ theoremₛ forces_congr_below_l {a n p} (φ : Formula a n) (ρ η : Env M n)
       (h : ∀ q, Below_d M B R z q p → (P q ↔ Q q))
       (k : ∀ q, Below_d M B R z q p → (V q ↔ W q)) :=
     fun q hq => and_congr (h q hq) (k q hq)
-  have push {n} {ρ : Env M n} (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) {s} (hs : Name_d M B s) :
-      ∀ t : Term (n+1), Name_d M B (t.eval (ρ.push s)) := by
-    intro t
-    cases t with
-    | free i => exact hρ (.free i)
-    | bound i => exact Fin.cases hs (fun i => hρ (.bound i)) i
   induction φ with
   | falsum => intro q _; simp only [Forces_d, force_code_m, Code_d, Formula.satisfies_falsum_iff]
   | truth => intro q _; simp only [Forces_d, force_code_m, Code_d, Formula.satisfies_truth_iff]
@@ -326,23 +319,24 @@ theoremₛ forces_congr_below_l {a n p} (φ : Formula a n) (ρ η : Env M n)
   | forallE φ ih =>
     intro q hq
     rw [forces_all_l hZF.1, forces_all_l hZF.1]
-    refine forall_congr' fun s => imp_congr_right fun hs => ih (ρ.push s) (η.push s) (push hρ hs) (push hη hs) ?_ q hq
-    intro t
-    cases t with
-    | free i => exact he (.free i)
-    | bound i => exact Fin.cases (eq_force_refl_l O hZF hp hs) (fun i => he (.bound i)) i
+    exact forall_congr' fun s => imp_congr_right fun hs =>
+      ih (ρ.push s) (η.push s) (env_push_name_l hρ hs) (env_push_name_l hη hs)
+        (env_push_eq_force_l he (eq_force_refl_l O hZF hp hs)) q hq
   | existsE φ ih =>
     have hall : ∀ q, Below_d M B R z q p →
         ((∀ s, Name_d M B s → Neg_d M B R z (Forces_d M B R z φ (ρ.push s)) q) ↔
-          ∀ s, Name_d M B s → Neg_d M B R z (Forces_d M B R z φ (η.push s)) q) := by
-      intro q hq
-      refine forall_congr' fun s => imp_congr_right fun hs => ?_
-      apply hn (ih (ρ.push s) (η.push s) (push hρ hs) (push hη hs) ?_) q hq
-      intro t
-      cases t with
-      | free i => exact he (.free i)
-      | bound i => exact Fin.cases (eq_force_refl_l O hZF hp hs) (fun i => he (.bound i)) i
+          ∀ s, Name_d M B s → Neg_d M B R z (Forces_d M B R z φ (η.push s)) q) :=
+      fun q hq => forall_congr' fun s => imp_congr_right fun hs =>
+        hn (ih (ρ.push s) (η.push s) (env_push_name_l hρ hs) (env_push_name_l hη hs)
+          (env_push_eq_force_l he (eq_force_refl_l O hZF hp hs))) q hq
     simpa only [forces_exists_l, forces_neg_l hZF.1, forces_all_l hZF.1, Neg_d] using hn hall
+
+private theoremₛ forces_push_congr_l {a n p s t} (φ : Formula a (n + 1)) (ρ : Env M n)
+    (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) (hs : Name_d M B s) (ht : Name_d M B t)
+    (hp : M.mem p B) (hz : p ≠ z) (he : Eq_force_d M B R z p s t) :
+    Forces_d M B R z φ (ρ.push s) p ↔ Forces_d M B R z φ (ρ.push t) p :=
+  forces_congr_below_l O hZF φ (ρ.push s) (ρ.push t) (env_push_name_l hρ hs) (env_push_name_l hρ ht) hp
+    (env_push_eq_force_l (fun v => eq_force_refl_l O hZF hp (hρ v)) he) p (below_refl_l O hp hz)
 
 /-- 隶属于 A 的任意名称见证可在加强后改用 A 的内部支撑中的代表。 -/
 theoremₛ bounded_witness_l {a n} (φ : Formula a (n + 1)) (ρ hρ) {W A p t}
@@ -350,42 +344,25 @@ theoremₛ bounded_witness_l {a n} (φ : Formula a (n + 1)) (ρ hρ) {W A p t}
     (hm : Mem_force_d M B R z p t A) (hφ : Forces_d M B R z φ (ρ.push t) p) :
     Dense_d M B R z (fun q => ∃ s, M.mem s W ∧ Mem_force_d M B R z q s A ∧
       Forces_d M B R z φ (ρ.push s) q) p := by
-  have push {s} (hs : Name_d M B s) : ∀ t : Term (n+1), Name_d M B (t.eval (ρ.push s)) := by
-    intro t
-    cases t with
-    | free i => exact hρ (.free i)
-    | bound i => exact Fin.cases hs (fun i => hρ (.bound i)) i
   intro q hq
   obtain_dep ⟨r, s, b, hr, hsA, hrb, he⟩ := hm.2 q hq
   obtain_dep ⟨hsW, hb⟩ := supp_entry_l M hW hA hsA
   have hs : Name_d M B s := ⟨W, hsW, hW⟩
-  have hφr := (forces_regular_l O hZF φ _ (push ht)).1 p r hm.1 (below_trans_l O hm.1 hr hq) hφ
-  have hc := forces_congr_below_l O hZF φ (ρ.push t) (ρ.push s) (push ht) (push hs) hr.1
-    (fun v => by
-      cases v with
-      | free i => exact eq_force_refl_l O hZF hr.1 (hρ (.free i))
-      | bound i => exact Fin.cases he (fun i => eq_force_refl_l O hZF hr.1 (hρ (.bound i))) i)
-  exact_pack ⟨r, hr, s, hsW, by balance [mem_force_entry_l, hr.1] ,
-    (hc r (below_refl_l O hr.1 hr.2.1)).mp hφr⟩
+  have hφr := (forces_regular_l O hZF φ _ (env_push_name_l hρ ht)).1 p r hm.1 (fillₛ below_trans_l via [hm.1, hr, hq]) hφ
+  exact_pack ⟨r, hr, s, hsW, by balance [mem_force_entry_l, hr.1],
+    (forces_push_congr_l O hZF φ ρ hρ ht hs hr.1 hr.2.1 he).mp hφr⟩
 
 /-- 固定有限参数时，在原公式中替换一个被迫相等的名称；自由默认值无需名称假设。 -/
 theoremₛ forces_name_congr_l .. (φ : UnarySchema n) (ρ)
     (hρ : ∀ i, Name_d M B (ρ.bound i)) (hs ht hp) (hz : p ≠ z) (he : Eq_force_d M B R z p s t) :
     Forces_d M B R z φ.code.erase (ρ.push s) p ↔ Forces_d M B R z φ.code.erase (ρ.push t) p := by
   let η : Env M n := ⟨ρ.bound, fun _ => s⟩
-  have push a (ha : Name_d M B a) : ∀ v : Term (n+1), Name_d M B (v.eval (η.push a)) := by
-    intro v
-    cases v with
-    | free _ => exact hs
-    | bound i => exact Fin.cases ha hρ i
-  have hc := forces_congr_below_l O hZF φ.code.erase (η.push s) (η.push t) (push s hs) (push t ht) hp (by
-    intro v
-    cases v with
-    | free _ => balance [eq_force_refl_l]
-    | bound i => exact Fin.cases he (fun i => eq_force_refl_l O hZF hp (hρ i)) i)
+  have hη : ∀ v : Term n, Name_d M B (v.eval η)
+    | .free _ => hs
+    | .bound i => hρ i
+  have hc := forces_push_congr_l O hZF φ.code.erase η hη hs ht hp hz he
   exact (forces_env_l hZF.1 φ.code.erase φ.code.closed (ρ.push s) (η.push s) (fun _ => rfl) p).trans
-    ((hc p (below_refl_l O hp hz)).trans
-      (forces_env_l hZF.1 φ.code.erase φ.code.closed (ρ.push t) (η.push t) (fun _ => rfl) p).symm)
+    (hc.trans (forces_env_l hZF.1 φ.code.erase φ.code.closed (ρ.push t) (η.push t) (fun _ => rfl) p).symm)
 
 /-- 有界存在公式的全部见证密度由模型内名称支撑自动提供。 -/
 theoremₛ bounded_exists_l {a n} (φ : Formula a (n + 1)) (ρ) (t : Term n)
@@ -396,7 +373,7 @@ theoremₛ bounded_exists_l {a n} (φ : Formula a (n + 1)) (ρ) (t : Term n)
       Forces_d M B R z φ (ρ.push s) q) p := by
   intro q hq
   obtain_dep ⟨r, hr, s, hs, h⟩ := forces_exists_dense_l hZF.1 h q hq
-  obtain ⟨hm, hφ⟩ := (forces_conj_l _ _ _ r).mp h
+  obtain_dep ⟨hm, hφ⟩ := (forces_conj_l _ _ _ r).mp h
   have hm : Mem_force_d M B R z r s (t.eval ρ) := by
     simpa only [Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using
       (forces_mem_l hZF.1 _ _ _ r).mp hm
@@ -422,23 +399,27 @@ theoremₛ below_order_l {p q} (hp : M.mem p B) :
     Below_d M B R z q p ↔ Below_d M B S z q p :=
   and_congr_right fun hq => and_congr_right fun _ => hR q p hq hp
 
+private theoremₛ order_symm_l (P : M.Domain → Prop)
+    (tr : ∀ {R S}, (∀ p q, M.mem p B → M.mem q B → (Entry_d M p q R ↔ Entry_d M p q S)) →
+      P R → P S) :
+    P R ↔ P S :=
+  ⟨tr hR, tr (fun p q hp hq => (hR p q hp hq).symm)⟩
+
 /-- 泛型性只依赖条件域内的关系边，两个方向均无需集合论公理。 -/
 theoremₛ generic_order_l (U : M.Domain → Prop) : Generic_d M B R z U ↔ Generic_d M B S z U := by
-  have tr {R S} (hR : ∀ p q, M.mem p B → M.mem q B → (Entry_d M p q R ↔ Entry_d M p q S))
-      (hU : Generic_d M B R z U) : Generic_d M B S z U := by
-    refine ⟨hU.proper, hU.inhabited, ?_, ?_, ?_⟩
-    · intro p q hp hq hpq
-      balance [hU.upward, ((hR p q (hU.proper p hp).1 hq).mpr hpq)]
-    · intro p q hp hq
-      obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
-      exact ⟨r, hr, (hR r p (hU.proper r hr).1 (hU.proper p hp).1).mp hrp,
-        (hR r q (hU.proper r hr).1 (hU.proper q hq).1).mp hrq⟩
-    · intro p hp D hd
-      apply hU.meets p hp D
-      intro q hq
-      obtain_dep ⟨r, hr, hrD⟩ := hd q ((below_order_l hR (hU.proper p hp).1).mp hq)
-      exact ⟨r, (below_order_l hR hq.1).mpr hr, hrD⟩
-  exact ⟨tr hR, tr (fun p q hp hq => (hR p q hp hq).symm)⟩
+  refine order_symm_l hR (fun R => Generic_d M B R z U) fun {R S} hR hU => ?_
+  refine ⟨hU.proper, hU.inhabited, ?_, ?_, ?_⟩
+  · intro p q hp hq hpq
+    balance [hU.upward, ((hR p q (hU.proper p hp).1 hq).mpr hpq)]
+  · intro p q hp hq
+    obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
+    exact_pack ⟨r, hr, (hR r p (hU.proper r hr).1 (hU.proper p hp).1).mp hrp,
+      (hR r q (hU.proper r hr).1 (hU.proper q hq).1).mp hrq⟩
+  · intro p hp D hd
+    apply hU.meets p hp D
+    intro q hq
+    obtain_dep ⟨r, hr, hrD⟩ := hd q ((below_order_l hR (hU.proper p hp).1).mp hq)
+    exact ⟨r, (below_order_l hR hq.1).mpr hr, hrD⟩
 
 variable (hZF : M.Models ZF)
 include hZF
@@ -446,47 +427,44 @@ include hZF
 /-- 闭支撑上的最大双模拟可沿逐边对应直接搬运，无须外部良基归纳。 -/
 theoremₛ eq_force_order_l {s t p} (hs : Name_d M B s) (ht : Name_d M B t) :
     Eq_force_d M B R z p s t ↔ Eq_force_d M B S z p s t := by
-  have tr {R S} (hR : ∀ p q, M.mem p B → M.mem q B → (Entry_d M p q R ↔ Entry_d M p q S))
-      (he : Eq_force_d M B R z p s t) : Eq_force_d M B S z p s t := by
-    obtain_dep ⟨W, hsW, htW, hW⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
-      (KP.exists_union (ZF.modelsKP hZF)) hs ht
-    obtain_dep ⟨X, hX⟩ := triple_carrier_l M (ZF.modelsKP hZF) B W
-    obtain_dep ⟨F, hF⟩ := bisim_max_l M hZF B R z X
-    have hf := (eq_force_local_l M (ZF.modelsKP hZF) hW hX hF he.1 hsW htW).mp he
-    refine ⟨he.1, F, ?_, hf⟩
-    intro v a b hab
-    obtain_dep ⟨w, hw, hwF⟩ := hab
-    obtain_dep ⟨v', a', b', hv, ha, hb, hw'⟩ := (hX w).mp (hF.subset w hwF)
-    obtain ⟨rfl, rfl, rfl⟩ := triple_inj_l M hw hw'
-    have hm (k : Bool) {a b} (ha : M.mem a W) (hb : M.mem b W)
-        (hm : Match_d M k B R z F v a b) : Match_d M k B S z F v a b := by
-      intro c d hcd q hq hqd
-      have hd := (supp_entry_l M hW ha hcd).2
-      obtain_dep ⟨r, e, f, hr, hef, hrf, hre⟩ := hm c d hcd q
-        ((below_order_l hR hv).mpr hq) ((hR q d hq.1 hd).mpr hqd)
-      exact_pack ⟨r, e, f, (below_order_l hR hq.1).mp hr, hef,
-        (hR r f hr.1 (supp_entry_l M hW hb hef).2).mp hrf, hre⟩
-    have hh := hF.bisim v a b ⟨w, hw, hwF⟩
-    exact ⟨hm false ha hb hh.1, hm true hb ha hh.2⟩
-  exact ⟨tr hR, tr (fun p q hp hq => (hR p q hp hq).symm)⟩
+  refine order_symm_l hR (fun R => Eq_force_d M B R z p s t) fun {R S} hR he => ?_
+  have kp := ZF.modelsKP hZF
+  obtain_dep ⟨W, hsW, htW, hW⟩ := name_support_l M (KP.exists_pair kp) (KP.exists_union kp) hs ht
+  obtain_dep ⟨X, hX⟩ := triple_carrier_l M kp B W
+  obtain_dep ⟨F, hF⟩ := bisim_max_l M hZF B R z X
+  have hf := (eq_force_local_l M kp hW hX hF he.1 hsW htW).mp he
+  refine ⟨he.1, F, ?_, hf⟩
+  intro v a b hab
+  obtain_dep ⟨w, hw, hwF⟩ := hab
+  obtain_dep ⟨v', a', b', hv, ha, hb, hw'⟩ := (hX w).mp (hF.subset w hwF)
+  obtain ⟨rfl, rfl, rfl⟩ := triple_inj_l M hw hw'
+  have hm (k : Bool) {a b} (ha : M.mem a W) (hb : M.mem b W)
+      (hm : Match_d M k B R z F v a b) : Match_d M k B S z F v a b := by
+    intro c d hcd q hq hqd
+    have hd := (supp_entry_l M hW ha hcd).2
+    obtain_dep ⟨r, e, f, hr, hef, hrf, hre⟩ := hm c d hcd q
+      ((below_order_l hR hv).mpr hq) ((hR q d hq.1 hd).mpr hqd)
+    exact_pack ⟨r, e, f, (below_order_l hR hq.1).mp hr, hef,
+      (hR r f hr.1 (supp_entry_l M hW hb hef).2).mp hrf, hre⟩
+  have hh := hF.bisim v a b ⟨w, hw, hwF⟩
+  exact ⟨hm false ha hb hh.1, hm true hb ha hh.2⟩
 
 theoremₛ mem_force_order_l {s t p} (hs ht) :
     Mem_force_d M B R z p s t ↔ Mem_force_d M B S z p s t := by
-  have tr {R S} (hR : ∀ p q, M.mem p B → M.mem q B → (Entry_d M p q R ↔ Entry_d M p q S))
-      (he : Mem_force_d M B R z p s t) : Mem_force_d M B S z p s t := by
-    refine ⟨he.1, fun q hq => ?_⟩
-    obtain_dep ⟨r, a, b, hr, hab, hrb, hea⟩ := he.2 q ((below_order_l hR he.1).mpr hq)
-    have hn := name_entry_l M ht hab
-    exact_pack ⟨r, a, b, (below_order_l hR hq.1).mp hr, hab, (hR r b hr.1 hn.2).mp hrb,
-      (eq_force_order_l hR hZF hs hn.1).mp hea⟩
-  exact ⟨tr hR, tr (fun p q hp hq => (hR p q hp hq).symm)⟩
+  refine order_symm_l hR (fun R => Mem_force_d M B R z p s t) fun {R S} hR he => ?_
+  refine ⟨he.1, fun q hq => ?_⟩
+  obtain_dep ⟨r, a, b, hr, hab, hrb, hea⟩ := he.2 q ((below_order_l hR he.1).mpr hq)
+  have hn := name_entry_l M ht hab
+  exact_pack ⟨r, a, b, (below_order_l hR hq.1).mp hr, hab, (hR r b hr.1 hn.2).mp hrb,
+    (eq_force_order_l hR hZF hs hn.1).mp hea⟩
 
 omit hZF in
 private theoremₛ neg_order_l {P Q}
-    (h : ∀ p, M.mem p B → (P p ↔ Q p)) {p} (hp) :
-    Neg_d M B R z P p ↔ Neg_d M B S z Q p :=
-  ⟨fun hn q hq hQ => hn q ((below_order_l hR hp).mpr hq) ((h q hq.1).mpr hQ),
-    fun hn q hq hP => hn q ((below_order_l hR hp).mp hq) ((h q hq.1).mp hP)⟩
+    (h : ∀ p, M.mem p B → (P p ↔ Q p)) :
+    ∀ p, M.mem p B → (Neg_d M B R z P p ↔ Neg_d M B S z Q p) :=
+  fun _ hp =>
+    ⟨fun hn q hq hQ => hn q ((below_order_l hR hp).mpr hq) ((h q hq.1).mpr hQ),
+      fun hn q hq hP => hn q ((below_order_l hR hp).mp hq) ((h q hq.1).mp hP)⟩
 
 /-- 任意原公式的名称力迫在删除、加入或改写域外关系条目后保持不变。 -/
 theoremₛ forces_order_l {a n} (φ : Formula a n) (ρ : Env M n)
@@ -496,12 +474,6 @@ theoremₛ forces_order_l {a n} (φ : Formula a n) (ρ : Env M n)
   have hc {P Q V W : M.Domain → Prop}
       (h : ∀ p, M.mem p B → (P p ↔ Q p)) (k : ∀ p, M.mem p B → (V p ↔ W p)) :=
     fun p hp => and_congr (h p hp) (k p hp)
-  have push {n} {ρ : Env M n} (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) {s} (hs : Name_d M B s) :
-      ∀ t : Term (n+1), Name_d M B (t.eval (ρ.push s)) := by
-    intro t
-    cases t with
-    | free i => exact hρ (.free i)
-    | bound i => exact Fin.cases hs (fun i => hρ (.bound i)) i
   induction φ with
   | falsum => intro p _; simp only [Forces_d, force_code_m, Code_d, Formula.satisfies_falsum_iff]
   | truth => intro p _; simp only [Forces_d, force_code_m, Code_d, Formula.satisfies_truth_iff]
@@ -519,34 +491,26 @@ theoremₛ forces_order_l {a n} (φ : Formula a n) (ρ : Env M n)
         Neg_d, code_conj_l, code_mem_l M hZF.1, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
       refine forall_congr' fun s => imp_congr_right fun hs => ?_
       have hm (t : Term _) (q : M.Domain) (_ : M.mem q B) := mem_force_order_l (z := z) hR hZF (p := q) hs (hρ t)
-      simpa only [Neg_d] using hn (hc (hm (ts 0)) (fun q hq => hn (hm (ts 1)) hq)) hp
-  | neg φ ih =>
-    intro p hp
-    simpa only [forces_neg_l hZF.1] using hn (ih ρ hρ) hp
-  | conj φ ψ ih jh =>
-    simpa only [forces_conj_l] using hc (ih ρ hρ) (jh ρ hρ)
+      simpa only [Neg_d] using hn (hc (hm (ts 0)) (hn (hm (ts 1)))) p hp
+  | neg φ ih => simpa only [forces_neg_l hZF.1] using hn (ih ρ hρ)
+  | conj φ ψ ih jh => simpa only [forces_conj_l] using hc (ih ρ hρ) (jh ρ hρ)
   | disj φ ψ ih jh =>
-    intro p hp
     simpa only [forces_disj_l, forces_neg_l hZF.1, forces_conj_l, Neg_d] using
-      hn (hc (fun q hq => hn (ih ρ hρ) hq) (fun q hq => hn (jh ρ hρ) hq)) hp
+      hn (hc (hn (ih ρ hρ)) (hn (jh ρ hρ)))
   | imp φ ψ ih jh =>
-    intro p hp
-    simpa only [forces_imp_l hZF.1, Neg_d] using hn (hc (ih ρ hρ) (fun q hq => hn (jh ρ hρ) hq)) hp
+    simpa only [forces_imp_l hZF.1, Neg_d] using hn (hc (ih ρ hρ) (hn (jh ρ hρ)))
   | iff φ ψ ih jh =>
-    intro p hp
     simpa only [forces_iff_l, forces_conj_l, forces_imp_l hZF.1, Neg_d] using
-      and_congr (hn (hc (ih ρ hρ) (fun q hq => hn (jh ρ hρ) hq)) hp)
-        (hn (hc (jh ρ hρ) (fun q hq => hn (ih ρ hρ) hq)) hp)
+      hc (hn (hc (ih ρ hρ) (hn (jh ρ hρ)))) (hn (hc (jh ρ hρ) (hn (ih ρ hρ))))
   | forallE φ ih =>
     intro p hp
     rw [forces_all_l hZF.1, forces_all_l hZF.1]
-    exact forall_congr' fun s => imp_congr_right fun hs => ih (ρ.push s) (push hρ hs) p hp
+    exact forall_congr' fun s => imp_congr_right fun hs => ih (ρ.push s) (env_push_name_l hρ hs) p hp
   | existsE φ ih =>
     have hall p (hp : M.mem p B) :
         (∀ s, Name_d M B s → Neg_d M B R z (Forces_d M B R z φ (ρ.push s)) p) ↔
         ∀ s, Name_d M B s → Neg_d M B S z (Forces_d M B S z φ (ρ.push s)) p :=
-      forall_congr' fun s => imp_congr_right fun hs => hn (ih (ρ.push s) (push hρ hs)) hp
-    intro p hp
-    simpa only [forces_exists_l, forces_neg_l hZF.1, forces_all_l hZF.1, Neg_d] using hn hall hp
+      forall_congr' fun s => imp_congr_right fun hs => hn (ih (ρ.push s) (env_push_name_l hρ hs)) p hp
+    simpa only [forces_exists_l, forces_neg_l hZF.1, forces_all_l hZF.1, Neg_d] using hn hall
 
 end YesMetaZFC.Model.Forcing.Internal

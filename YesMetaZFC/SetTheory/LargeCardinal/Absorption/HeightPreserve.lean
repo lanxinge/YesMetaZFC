@@ -45,8 +45,10 @@ theoremₛ Ag_real_d.background_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.Is
   have hE : E.Models ZF := by balance [preserves_zf_l]
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nf := smem_full_l I r.target r.transitive
+  have mem_l {a b} := image_member_l (M := N) (N := M) Subtype.val ni nf (a := a) (b := b)
+  have kpair_l {q a t} := smem_kpair_l I r.target.1 r.target.2 r.transitive q a t
   -- 积滤子取条件域与 H×K 的实际交集。
-  obtainₛ D, product := ⟪H × K⟫ using I
+  letₛ D := ⟪H × K⟫ using I with product
   obtain_dep ⟨F,inter⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) (r.w 5).val D
   have accepted (q : N.Domain) : M.mem q.val F ↔ Ag_prod_d hZF r H K q := by
     rw [inter q.val]
@@ -54,13 +56,9 @@ theoremₛ Ag_real_d.background_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.Is
     · rintro ⟨hq,hD⟩
       obtain_dep ⟨a,ha,t,ht,pair⟩ := (product q.val).mp hD
       have inside := trans_kpair_l r.transitive q.property pair
-      let a' : N.Domain := ⟨a,inside.1⟩
-      let t' : N.Domain := ⟨t,inside.2⟩
-      exact_pack ⟨(image_member_l Subtype.val ni nf).mp hq,a',t',
-        (smem_kpair_l I r.target.1 r.target.2 r.transitive q a' t').mpr pair,ha,ht⟩
+      exact_pack ⟨mem_l.mp hq,⟨a,inside.1⟩,⟨t,inside.2⟩,kpair_l.mpr pair,ha,ht⟩
     · rintro ⟨hq,a,t,pair,ha,ht⟩
-      exact ⟨(image_member_l Subtype.val ni nf).mpr hq,
-        (product q.val).mpr ⟨a.val,ha,t.val,ht,(smem_kpair_l I r.target.1 r.target.2 r.transitive q a t).mp pair⟩⟩
+      exact ⟨mem_l.mpr hq,(product q.val).mpr ⟨a.val,ha,t.val,ht,kpair_l.mp pair⟩⟩
   have predicate : (fun q : N.Domain => M.mem q.val F) = Ag_prod_d hZF r H K :=
     funext fun q => propext (accepted q)
   have coded : Gset_d (r.w 5).val (r.w 6).val (r.w 5).val r.N F :=
@@ -111,10 +109,10 @@ theoremₛ Ag_real_d.code_height_l {Ω c X R z Q G b f H x β : M.Domain} (hw : 
     real.background_l hZF hw source native s (fn0_function_l (ZF.modelsKP hZF) code.1.1).1.1
   let N := smdl_structure_l I (R := r.W) r.target.1.2.1
   let E := extension_l N r.native (r.w 5) (r.w 6) (r.w 5) (Ag_prod_d hZF r H K)
-  obtainₛ w, hwE := ⟪ωₛ[E]⟫
+  letₛ w := ⟪ωₛ[E]⟫ with hwE
   have moved : M.IsOmega (e w) := by balance [image_omega_kp_l, ZF.modelsKP]
   have ew : e w = Ω := moved.eq_l hZF.1 hw
-  have code' : Wo_code_d I (e w) (e y) β := by simpa only [ew,ey] using code
+  have code' : Wo_code_d I (e w) (e y) β := ew.symm ▸ ey.symm ▸ code
   obtain_dep ⟨α,hα,eq,_⟩ := code'.pull_type_l hE hZF e inj full hwE
   exact eq ▸ (ordinals α hα).2
 
@@ -162,20 +160,19 @@ theoremₛ ag_height_l {Ω c X R d Y S θ π β} (hΩ : M.IsOmega Ω)
   have native := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
   let J := kp_pair_l (ZF.modelsKP native)
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
-  have full := smem_full_l I source trans
-  have moved : M.IsOmega ω.val := by balance [image_omega_kp_l, (ZF.modelsKP hZF)]
+  have moved : M.IsOmega ω.val := by balance [image_omega_kp_l, smem_full_l, (ZF.modelsKP hZF)]
   have eω : ω.val = Ω := moved.eq_l hZF.1 hΩ
   have letters : N.mem ω Z := by
     obtain_dep ⟨ω₀,_,hw₀,above,_,_,_,_⟩ := woodin
-    have eq : ω₀ = ω := hw₀.eq_l native.1 hw
-    exact ZF.v_ordinal_mem_l J native rank (eq ▸ above)
+    obtain_dep rfl := hw₀.eq_l native.1 hw
+    exact ZF.v_ordinal_mem_l J native rank above
   obtain_dep ⟨a,_,ha⟩ := hw.1.1
   obtain_dep ⟨p,s,z,empty,absorb⟩ := ag_absorb_l hZFC hΩ certificate source trans count targetRank target embed
     hw woodin rank letters ⟨a,ha⟩ small
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,H,_,_,_,_,_,_,_,sub,_,generic⟩ :=
     gn_source_branch_l hZF hΩ (ZFC.dc_l I hZFC hΩ) source trans native count p.Q p.T p.b p.small_order p.small_base
   obtain_dep ⟨x,code⟩ := wo_code_exists_l hZF hΩ hβ countβ
-  have fx : Fn0_d Ω ω.val x := by simpa only [eω] using code.1.1
+  have fx : Fn0_d Ω ω.val x := eω.symm ▸ code.1.1
   obtain_dep ⟨f,trace,returned⟩ := absorb H x sub generic fx
   obtain_dep ⟨ρ,γ,T,Q,G,E,b,rk,lower,ordinal,tree,_,bound,returned,wf,r,σ,factor,commute,countN,smallG,real⟩ := returned
   exact_pack ⟨p,s,z,H,x,f,empty,sub,generic,code,trace,ρ,γ,T,Q,G,E,b,rk,lower,ordinal,tree,bound,returned,wf,
@@ -239,23 +236,20 @@ theoremₛ ag_height_preserve_l {Ω c X R d Y S θ π β H₀ : M.Domain} (hΩ :
   let J := kp_pair_l (ZF.modelsKP native)
   have wd := woodin
   obtain_dep ⟨ω₀,_,hw₀,above,regular,strong,_,_⟩ := wd
-  have eqω : ω₀ = ω := hw₀.eq_l native.1 hw
-  have high := eqω ▸ above
+  obtain_dep rfl := (hw₀.eq_l native.1 hw).symm
   have limit := regular.isLimitOrdinal
-  have hω := ZF.v_ordinal_mem_l J native rank high
+  have hω := ZF.v_ordinal_mem_l J native rank above
   have hμ := ZF.v_ordinal_mem_l J native rank small
   have hP := product.rank_mem_l native hw rank limit hω hμ
     (fun i κ edge => ((v_ordinal_l J rank).mem small).transitive κ (fa.output_mem_of_pairMember edge))
   -- 规范名字的秩界来自实际 Vδ 模型中的统一检查名字库。
-  obtain_dep ⟨c₀,R₀,model,cert⟩ := zc_inaccessible_l (certificate.native_l I hZF hΩ) hw high regular strong rank
+  obtain_dep ⟨c₀,R₀,model,cert⟩ := zc_inaccessible_l (certificate.native_l I hZF hΩ) hw above regular strong rank
   have hσ := name.rank_mem_l native model rank limit (ZFC.models_zf_l (cert.native_l J native hw)) hω hP product
-  have inside a (ha : a ∈ [ω,P,σ]) : (smdl_structure_l I (R := R) source.1.2.1).mem a Z := by
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at ha
-    rcases ha with rfl | rfl | rfl
-    · exact hω
-    · exact hP
-    · exact hσ
-  obtain_dep ⟨κ,V,small,low,bound⟩ := ZF.v_list_bound_l (kp_pair_l (ZF.modelsKP native)) native rank limit _ inside
+  have inside a : a ∈ [ω,P,σ] → (smdl_structure_l I (R := R) source.1.2.1).mem a Z
+    | .head _ => hω
+    | .tail _ (.head _) => hP
+    | .tail _ (.tail _ (.head _)) => hσ
+  obtain_dep ⟨κ,V,small,low,bound⟩ := ZF.v_list_bound_l J native rank limit _ inside
   -- 先选共同低秩界，再用同一次运行吸收高度代码并提升原 H₀。
   obtain_dep ⟨p,s,z,H,x,f,empty,sub,g,code,trace,ρ,γ,T₁,Q,G,E,b,rk,lower,ordinal,tree,critical,
       returned,wf,r,η,factor,commute,countN,_,real,height⟩ :=

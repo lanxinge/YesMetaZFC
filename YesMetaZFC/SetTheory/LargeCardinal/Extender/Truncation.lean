@@ -728,7 +728,7 @@ theoremₛ ex_restrict_l (hZF : M.Models ZF) {ω κ L F μ}
       obtain_dep ⟨m, D, _, hma, hd, hu⟩ := h.measures.measure a U (old a U ha)
       have e := hma.domain_eq_l hZF.1 hna
       subst m
-      exact_pack ⟨n, D, hn, hna, hd, hu⟩
+      balance via []
   have normal : En_normal_d ω κ μ G := by
     intro n a U D f i α A hn ha haU hd hf hiα hAU below
     obtain_dep ⟨m, b, V, β, B, hm, hmn, hb, hab, hnβ, hβα, hbV, hBV, read⟩ :=

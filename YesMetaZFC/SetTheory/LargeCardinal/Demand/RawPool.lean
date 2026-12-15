@@ -138,9 +138,7 @@ theoremₛ td_reply_reflect_l {ω c X R} (hω : M.IsOmega ω) (hX : M.Transitive
   obtain_dep ⟨A,hA,names⟩ := tn_names_source_l hZF hω hX model theory (q.eval ρ).property (U.eval ρ).property
   let v₀ : N.Domain := ⟨v,hv⟩
   have sub : Formula.satisfies ε (Formula.subset (.bound 10) (.bound 8)) := by
-    apply (rt_model_delta_l hX nx (.atom ..) ε).mpr
-    apply (Formula.satisfies_subset_iff ..).mpr
-    exact subset
+    transferₛ from subset via hX
   simp only [td_reply_m,Formula.satisfies_bind,td_reply0_m,td_reply0_fields_m,Formula.satisfies_conj_iff,
     Formula.satisfies_exists_iff,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
   refine_pack ⟨sub,v₀,?_,?_,pending,bound,height⟩

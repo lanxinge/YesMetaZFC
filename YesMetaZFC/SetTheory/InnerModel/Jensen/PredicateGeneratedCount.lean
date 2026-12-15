@@ -30,7 +30,7 @@ private theoremₛ ra_term_all_l (pair : Ra_pairing_d k κ Q h)
   have wk := hw.subset_limitOrdinal k lim
   have low := tr κ kx
   have start {y} (yx : M.mem y X) (base : M.mem y κ ∨ y = κ ∨ y = p) : M.mem y S :=
-    (read y).mpr ⟨yx, ra_term_leaf_l Z hw wk low cl pair tr kx px base⟩
+    (read y).mpr ⟨yx, by balance [ra_term_leaf_l]⟩
   have nat : M.MemberSubset ω S := fun n nw => start (low _ (wk _ nw)) (.inl (wk _ nw))
   have rud : Rd_closed_d S := by
     intro r u v w us vs ws y val

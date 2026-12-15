@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.Boolean.Order
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 链完备偏序中的递增不动点
 

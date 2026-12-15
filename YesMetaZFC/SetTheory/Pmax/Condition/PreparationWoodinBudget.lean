@@ -27,9 +27,8 @@ private theoremₛ co_spred_delta_l {X A c R} (tr : M.TransitiveSet X) (h : Spre
     Formula.satisfies ρ (spred_core_l (source_core_l φ)) ↔
       Formula.satisfies (image_env_l Subtype.val ρ) φ := by
   let hn : Nonempty {x : M.Domain // M.mem x X} := ⟨ρ.free 0⟩
-  let ξ : Env (rt_model_l X hn) n := ⟨ρ.bound,ρ.free⟩
-  exact (spred_core_sat_l I (ZF.modelsKP Z) h hn (source_core_l φ) ξ).trans
-    ((source_core_sat_l φ ξ).trans (rt_model_delta_l tr hn d ξ))
+  transferₛ via [(spred_core_sat_l I (ZF.modelsKP Z) h hn (source_core_l φ) ⟨ρ.bound, ρ.free⟩),
+    (source_core_sat_l φ), tr]
 
 private theoremₛ co_wd_row_sat_l .. (tr h)
     (ρ : Env (smdl_structure_l I (R := R) h.1.2.1) 3) :
@@ -168,8 +167,7 @@ private theoremₛ co_joint_budget_l {ω η F₀ F₂ F₃ ν}
     ∃ F, M.IsSetFunctionFromTo I F η η ∧
       ∀ ξ ζ, M.PairMember I ξ ζ F → Co_joint_budget_d I F₀ F₂ F₃ ν ξ ζ := by
   have rη : M.IsRegularCardinal I η := by
-    obtain_dep ⟨_,_,_,_,r,_,_,_⟩ := wd
-    exact r
+    balance via [wd]
   have ord := rη.isCardinal.1
   have upper {a b : M.Domain} (aη : M.mem a η) (bη : M.mem b η) :
       ∃ c, M.mem c η ∧ (a = c ∨ M.mem a c) ∧ (b = c ∨ M.mem b c) := by

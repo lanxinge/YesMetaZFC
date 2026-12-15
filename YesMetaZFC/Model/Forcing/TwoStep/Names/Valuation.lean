@@ -65,7 +65,7 @@ theoremₛ curry_value_mem_l (h)
     obtain_dep ⟨a, q, haq, hq, haw⟩ := (qval_mem_l L (preserves_zf_l O hZF hU) hH hv).mp hw
     obtain_dep ⟨s, c, u, p, d, hsc, hc, hcp, hp, hsu, hua, hdq⟩ :=
       (curry_val_entry_l O hZF hU h ht hy).mp haq
-    exact_pack ⟨s, c, hsc, ⟨hc, p, d, q, hcp, hp, hdq, hq⟩, u, a, hsu, hua, haw⟩
+    balance via []
   · rintro ⟨s, c, hsc, ⟨hc, p, d, q, hcp, hp, hdq, hq⟩, u, a, hsu, hua, haw⟩
     exact (qval_mem_l L (preserves_zf_l O hZF hU) hH hv).mpr ⟨a, q,
       (curry_val_entry_l O hZF hU h ht hy).mpr ⟨s, c, u, p, d, hsc, hc, hcp, hp, hsu, hua, hdq⟩, hq, haw⟩
@@ -78,8 +78,7 @@ theoremₛ two_step_valuation_l (h hA) :
         Entry_d M a.1 c x.1 ∧ Compose_generic_d M B R z C U H c ∧ e a = w := by
   have total (x : {x // Name_d M C x}) : ∃ v : (N).Domain,
       Curry_val_d M hZF B R z C U Q D H x.1 v := by
-    obtain_dep ⟨v, hv, _⟩ := curry_value_l O hZF hU h hA x.2
-    exact ⟨v, hv⟩
+    balance via [curry_value_l O hZF hU h hA x.2]
   obtain_dep ⟨e, he⟩ := Classical.axiomOfChoice total
   refine ⟨e, he, fun x w => (curry_value_mem_l O hZF hU L hH h (he x)).trans ?_⟩
   constructor

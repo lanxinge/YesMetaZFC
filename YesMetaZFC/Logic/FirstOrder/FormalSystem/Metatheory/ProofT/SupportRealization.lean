@@ -2,7 +2,6 @@ import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxSubstitu
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SupportTemplate
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SupportConclusion
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.NatPacketRoundtrip
-import YesMetaZFC.Tactic.ObtainDep
 
 section _merged_0_SyntaxInstantiation
 /-! # 有限项参数表上的内核模板代入

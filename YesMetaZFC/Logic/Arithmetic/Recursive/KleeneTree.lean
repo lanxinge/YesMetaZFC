@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Universal
 import YesMetaZFC.Logic.Arithmetic.Recursive.Sets
-import YesMetaZFC.Tactic.ObtainDep
 import YesMetaZFC.Logic.Arithmetic.BinaryWord
 
 section _merged_0_Diagonal

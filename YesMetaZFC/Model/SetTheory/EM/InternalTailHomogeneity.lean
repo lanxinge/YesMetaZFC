@@ -146,21 +146,14 @@ theoremₛ ep_homogeneous_l (z) {ω κ c X B u U H₀ μ T C}
   have ar j k : ψ.denote θ j k ↔ ∃ b h n l w, Ep_task_d j b h n k l w := by
     simp only [ψ,schema_eval,Formula.satisfies_exists_iff,ep_task_sat_l z.1,Definitional.Term.eval_weaken]
     rfl
-  obtainₛ K, fn, read := ⟪j ∈ J ↦ k ∈ ω | ar(j, k)⟫ using I
-  case total =>
+  obtainₛ (point) K, fn, read := ⟪j ∈ J ↦ k ∈ ω | ar(j, k)⟫ using I
+  case value =>
     intro j hj
-    obtain_dep ⟨b,h,n,k,l,w,_,_,_,_,_,_,task⟩ := decode j hj
-    exact ⟨k,⟨b,h,n,l,w,task⟩⟩
-  case unique =>
-    intro j _ a b ha hb
-    obtain_dep ⟨d,h,n,l,w,ta⟩ := ha
+    obtain_dep ⟨b, h, n, k, l, w, _, _, _, hk, _, _, task⟩ := decode j hj
+    refine ⟨k, hk, ⟨b,h,n,l,w,task⟩, ?_⟩
+    intro b' hb
     obtain_dep ⟨d',h',n',l',w',tb⟩ := hb
-    exact (ta.unique_l tb).2.2.2.1
-  case bound =>
-    intro j a hj ha
-    obtain_dep ⟨d,h,n,k,l,w,_,_,_,hk,_,_,task⟩ := decode j hj
-    obtain_dep ⟨d',h',n',l',w',ta⟩ := ha
-    exact (task.unique_l ta).2.2.2.1 ▸ hk
+    exact (task.unique_l tb).2.2.2.1
   let σ : Env M 7 := ⟨fun i => [ω,κ,c,X,u,o,p].get i,fun _ => ω⟩
   let φ : BinarySchema 7 := {
     code := closedₛ ep_test_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)

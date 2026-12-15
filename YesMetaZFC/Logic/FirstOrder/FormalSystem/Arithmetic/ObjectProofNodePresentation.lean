@@ -5,7 +5,6 @@ import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProofTree
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProofNodeAccept
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ProofTreePresentation
 
-section _merged_0_ObjectProofRow
 /-! # 节点局部表示到递归检查行的封装
 
 根行不调用节点检查。该封装对全部自然数精确实现 rowCheck，
@@ -60,20 +59,13 @@ theoremₛ checked_iff {T} (projection test : ObjectCheckedTrace.LocalTest T)
       apply accept (zeroRule test) (by table_mem) Fin.elim0 (fun i => Fin.elim0 i) rfl
       simpa [zeroRule, Expr.eval, ObjectProofTree.rowCheck, tag, field, payload, ObjectCodeProjection.get, ObjectCodeProjection.head, godel_unpair_value] using h
     | succ n =>
-      obtain ⟨a, b, hParts⟩ : ∃ a b, godel_unpair_value n = (a, b) := ⟨_, _, rfl⟩
-      have hn : n = godel_pair_value a b := by simpa [hParts] using (godel_unpair_value_spec n).symm
-      subst n
+      obtain ⟨a, b, rfl⟩ := ObjectProjection.unpair_m n
       cases a with
       | zero =>
         apply accept (zeroTagRule projection test) (by table_mem)
           (fun i : Fin 2 => [b, field (godel_pair_value 0 b + 1) 0][i])
-        · intro i
-          cases i using Fin.cases with
-          | zero => exact Nat.le_succ_of_le (right_le_godel_pair_value _ _)
-          | succ i =>
-            have hi : i = 0 := Fin.ext (by omega)
-            subst i
-            exact ObjectProjection.field_le _ _
+        · exact Fin.forall_fin_two.mpr
+            ⟨Nat.le_succ_of_le (right_le_godel_pair_value _ _), ObjectProjection.field_le _ _⟩
         · rfl
         · simpa [zeroTagRule, Expr.eval, hProjection, ObjectProofTree.rowCheck, tag, godel_unpair_value_pair] using h
       | succ a =>
@@ -81,8 +73,7 @@ theoremₛ checked_iff {T} (projection test : ObjectCheckedTrace.LocalTest T)
         · intro i
           exact (otherTagRule T).head.variable_le _ (by cases i using Fin.cases <;> simp [otherTagRule, Expr.variables])
         · rfl
-        · intro query hQuery
-          cases hQuery
+        · exact nofun
 
 noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
@@ -98,15 +89,11 @@ theoremₛ localTest_checked .. (C : CertificateCore T) (S : FiniteSequenceGraph
     (test) :
     (localTest C S hSuccessor hPower hInfinity test).checked = ObjectProofTree.rowCheck test.checked := by
   funext root
-  have h := checked_iff (ObjectProjection.localTest C S hPower hInfinity) test (fun input output => ObjectProjection.checked_field_iff input 0 output) root
-  change ObjectLocalDecision.checked (rules (ObjectProjection.localTest C S hPower hInfinity) test) root = _
-  cases hLeft : ObjectLocalDecision.checked (rules (ObjectProjection.localTest C S hPower hInfinity) test) root <;>
-    cases hRight : ObjectProofTree.rowCheck test.checked root <;> simp_all
+  exact Bool.eq_iff_iff.mpr (checked_iff (ObjectProjection.localTest C S hPower hInfinity)
+    test (fun x y => ObjectProjection.checked_field_iff x 0 y) root)
 
 end YesMetaZFC.Automation.ObjectProofRow
-end _merged_0_ObjectProofRow
 
-section _merged_1_ObjectProofNodePresentation
 /-! # 从具体局部节点表示到完整证明树表示
 
 规范模式通过蕴含连接原核检查，并接受任意实际证明编码。递归外壳同时检查
@@ -120,16 +107,11 @@ set_option autoImplicit false
 
 private theoremₛ node_mono (first second : Nat → Bool) (hLocal : ∀ code, first code = true → second code = true)
     (code : Nat) (h : ObjectProofTree.nodeChecked first code = true) : ObjectProofTree.nodeChecked second code = true := by
-  obtain_dep ⟨hCheck, shape, hShape, values, hCode, hChildren⟩ := (ObjectProofTree.node_iff first code).mp h
-  apply (ObjectProofTree.node_iff second code).mpr
-  refine_pack ⟨hLocal code hCheck, shape, hShape, values, hCode, ?_⟩
-  intro i hi
-  have smaller : values i < code := by
-    rw [hCode]
-    balance [ObjectProofTree.payload_bound]
-  balance [node_mono, (values i), (hChildren i hi)]
-termination_by code
-decreasing_by assumption
+  induction code using Nat.strongRecOn with
+  | ind code ih =>
+    obtain ⟨hc, s, hs, v, rfl, hp⟩ := (ObjectProofTree.node_iff first code).mp h
+    exact ObjectProofTree.node_intro second s hs v (hLocal _ hc)
+      (fun i hi => ih _ (ObjectProofTree.payload_bound s v i) (hp i hi))
 
 /-- 自定义局部对象判定仅需可靠性及编码接受完备性，不要求在非规范外壳上采用同一算法。 -/
 noncomputable def ofNodeTest {Traw Thilbert : SetTheory} {axioms : AxiomPresentation Thilbert}
@@ -166,8 +148,8 @@ noncomputable def ofNodeTest {Traw Thilbert : SetTheory} {axioms : AxiomPresenta
   have hQuote (code : Nat) (formula : SetSentence) : Derives Traw []
       (IntrinsicQuotation.node 1 [numₘ(code), numₘ(treeValue (SyntaxEncode.formula formula))] ≐ₘ
         IntrinsicQuotation.node 1 [numₘ(code), IntrinsicQuotation.quote formula]) :=
-    node_congr 1 (.cons (Metatheory.Derives.equality_refl _)
-      (.cons (FirstOrder.Derives.eq_symm (quote_evaluate C formula)) .nil))
+    node_congr 1 (.cons (.eq_refl _)
+      (.cons (.eq_symm (quote_evaluate C formula)) .nil))
   exact {
     graph := ObjectProofTree.graph rowTest.condition rowTest.delta0
     checked := checkProof
@@ -184,4 +166,3 @@ noncomputable def ofNodeTest {Traw Thilbert : SetTheory} {axioms : AxiomPresenta
         (ObjectProofTree.negative C S.toArithmeticSupport rowTest test.checked hRow _ _ h) }
 
 end YesMetaZFC.Automation.ObjectProofNode
-end _merged_1_ObjectProofNodePresentation

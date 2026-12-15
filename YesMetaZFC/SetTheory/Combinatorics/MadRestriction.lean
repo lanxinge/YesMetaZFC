@@ -47,10 +47,13 @@ theoremₛ fe_mad_restrict_l (h : M.Models ZF) {ω A W H} (hw : M.IsOmega ω) (m
       exact cover x xb xb⟩
   obtainₛ P, hP := ⟪𝒫(ω)⟫
   obtainₛ T, family := ⟪U ∈ P | Fe_pre_family_d(f, H, U)⟫ using I
-  obtainₛ v, hv, read := ⟪a ∈ H ↦ U ∈ T | Fe_pull_d(f, a, U)⟫ using I
-  case total => exact fun a _ => fe_pull_exists_l I h hf.1.1 a
-  case unique => exact fun a _ U V hu hv => h.1.eq_of_same_members U V (fun i => (hu i).trans (hv i).symm)
-  case bound => exact fun a U ha hu => (family U).mpr ⟨(hP U).mpr (forward hu), a, ha, hu⟩
+  obtainₛ (point) v, hv, read := ⟪a ∈ H ↦ U ∈ T | Fe_pull_d(f, a, U)⟫ using I
+  case value =>
+    intro a ha
+    obtain_dep ⟨U, hu⟩ := fe_pull_exists_l I h hf.1.1 a
+    refine ⟨U, (family U).mpr ⟨(hP U).mpr (forward hu), a, ha, hu⟩, hu, ?_⟩
+    intro V hv
+    exact h.1.eq_of_same_members U V (fun i => (hu i).trans (hv i).symm)
   have bv : M.IsSetBijectionFromTo I v H T := by
     refine ⟨⟨hv, ?_⟩, ?_⟩
     · intro a b U av bv

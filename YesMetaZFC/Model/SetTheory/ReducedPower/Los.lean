@@ -103,25 +103,20 @@ set_predicate Rp_update_d / rp_update_m (D E V i f W) in M using I :=
 
 theoremₛ rp_update_exists_l (hZF : M.Models ZF) {ω D Q E V i f} (hE : M.IsFunctionSpace I E ω Q)
     (hV : M.IsSetFunctionFromTo I V D E) (hi : M.mem i ω) (hf : Fn0_d D Q f) : ∃ W, Rp_update_d I D E V i f W := by
-  obtainₛ W, hW, spec := ⟪d ∈ D ↦ w ∈ E |
+  obtainₛ (point) W, hW, spec := ⟪d ∈ D ↦ w ∈ E |
     ∃ v x, ⟨d, v⟩[_] ∈ V ∧ Rd_entry_d(d, x, f) ∧ Senv_update_d(v, i, x, w)⟫ using I
-  case total =>
+  case value =>
     intro d hd
     obtain_dep ⟨v, hv, hdv⟩ := hV.2.2 d hd
     obtain_dep ⟨x, hx, hdx⟩ := hf.2.1 d hd
     obtain_dep ⟨w, hw, _⟩ := senv_update_exists_l I hZF ((hE v).mp hv) hi hx
-    exact ⟨w, ⟨v, x, hdv, hdx, hw⟩⟩
-  case unique =>
-    intro d hd w z hw hz
-    obtain_dep ⟨v, x, hv, hx, hw⟩ := hw
-    obtain_dep ⟨v', x', hv', hx', hz⟩ := hz
-    have ev := hV.1.2 d v' v hv' hv
-    have ex := hf.2.2 d hd x' (hf.bound_l hx').2 x (hf.bound_l hx).2 hx' hx
-    exact senv_update_unique_l I hZF.1 hw (ev ▸ ex ▸ hz)
-  case bound =>
-    intro d w _ hw
-    obtain_dep ⟨v, x, hv, hx, hw⟩ := hw
-    exact (hE w).mpr (hw.function_l I ((hE v).mp (hV.output_mem_of_pairMember hv)) hi (hf.bound_l hx).2)
+    refine ⟨w, ?_, ⟨v, x, hdv, hdx, hw⟩, ?_⟩
+    · exact (hE w).mpr (hw.function_l I ((hE v).mp (hV.output_mem_of_pairMember hdv)) hi (hf.bound_l hdx).2)
+    · intro z hz
+      obtain_dep ⟨v', x', hv', hx', hz⟩ := hz
+      have ev := hV.1.2 d v' v hv' hdv
+      have ex := hf.2.2 d hd x' (hf.bound_l hx').2 x (hf.bound_l hdx).2 hx' hdx
+      exact senv_update_unique_l I hZF.1 hw (ev ▸ ex ▸ hz)
   exact ⟨W, hW, spec⟩
 
 set_predicate Rp_ex_d / rp_ex_m (Q E i Z B) in M using I :=
@@ -164,8 +159,7 @@ theoremₛ rp_column_exists_l (hZF : M.Models ZF) {ω D Q E V i} (hE : M.IsFunct
   case total =>
     intro d hd
     obtain_dep ⟨v, hv, hdv⟩ := hV.2.2 d hd
-    obtain_dep ⟨x, _, hix⟩ := ((hE v).mp hv).2.2 i hi
-    exact ⟨x, ⟨v, hdv, hix⟩⟩
+    balance via [((hE v).mp hv).2.2 i hi]
   case unique =>
     intro d _ x y hx hy
     obtain_dep ⟨v, hdv, hix⟩ := hx
@@ -209,8 +203,7 @@ theoremₛ rp_eval_exists_l (hZF) {ω D Q E U G p C V} (hp : Rp_map_d I D Q U G 
   case bound => exact fun i B _ hB => hB.elim fun _ hf => hp.projection.output_mem_of_pairMember hf.2.1
   refine ⟨e, he, fun i hi => ?_⟩
   obtain_dep ⟨B, _, hb⟩ := he.2.2 i hi
-  obtain_dep ⟨f, _, hfp, hc⟩ := ((spec i B).mp hb).2
-  exact ⟨f, B, hfp, hb, hc⟩
+  balance via [((spec i B).mp hb).2]
 
 theoremₛ Rp_eval_d.update_l {ω D Q E p V e i f B W e'} (h : Rp_eval_d I ω D p V e)
     (hf) (hp : M.PairMember I f B p) (hW : Rp_update_d I D E V i f W)
@@ -345,8 +338,7 @@ theoremₛ rp_exists_l (hZFC : M.Models ZFC) {ω D Q E U V i Z B}
     rcases (sat d x).mp (select d x hdx) with ⟨_, v, w, hw, hdv, he⟩ | ⟨hn, _⟩
     · exact ⟨w, (hW.2 d w).mpr ⟨hU A hAU d hd, v, x, hdv, hdx, he⟩, hw⟩
     · exact (hn hd).elim
-  · rintro ⟨f, W, hf, hW, h⟩
-    balance [rp_ex_update_l]
+  · balance [rp_ex_update_l] via []
 
 /-- 存在量词的真值集与见证函数一并给出，所有中间集合均在模型内部构造。 -/
 theoremₛ rp_quantifier_l (hZFC) ..

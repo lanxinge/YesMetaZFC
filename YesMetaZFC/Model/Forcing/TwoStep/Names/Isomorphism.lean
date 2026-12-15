@@ -48,8 +48,7 @@ theoremₛ curry_value_eq_l (hb : U b) .. (hx hy)
   obtain_dep ⟨q, hq, hvw⟩ := (qval_eq_l K (preserves_zf_l O hZF hU) hH hva hwd).mpr he
   have hvw' := (eq_force_order_l hJ (preserves_zf_l O hZF hU) (qval_name_l hva) (qval_name_l hwd)).mpr hvw
   obtain_dep ⟨c, p, s, hc, hp, hcp, hsq⟩ := (two_step_fiber_l O hZF hU h hb hA q).mp (hH.proper q hq).1
-  obtain_dep ⟨r, l, hrc, hrl, hl, hxy⟩ := curry_eq_pull_l O hZF h L hU hA hT hx hy hc hcp hp hxu hyt hsq hu ht hvw'
-  exact ⟨r, ⟨hrc.1, l, s, q, hrl, hl, hsq, hq⟩, hxy⟩
+  balance via [curry_eq_pull_l O hZF h L hU hA hT hx hy hc hcp hp hxu hyt hsq hu ht hvw']
 
 /-- 自动装配两个泛型扩张的成员结构同构，并保留逐名称的双重求值对应。 -/
 theoremₛ two_step_iso_l (hb) : ∃ e : (F).Domain → (N).Domain,

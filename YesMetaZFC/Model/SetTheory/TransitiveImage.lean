@@ -24,15 +24,11 @@ theoremₛ kp_sub_image_l {a b} (ab : M.MemberSubset a b) : N.MemberSubset (e a)
 
 include K L in
 theoremₛ kp_ord_image_l {a} : M.IsOrdinal a ↔ N.IsOrdinal (e a) := by
-  let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
-  exact (ord0_sat_l K ρ .newest).symm.trans ((delta0_image_l e hi he (ord0_delta_l .newest) ρ).trans
-    (ord0_sat_l L (image_env_l e ρ) .newest))
+  transferₛ via e
 
 include K L in
 theoremₛ kp_limit_image_l {a} : M.IsLimitOrdinal a ↔ N.IsLimitOrdinal (e a) := by
-  let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
-  exact (limit0_sat_l K ρ .newest).symm.trans ((delta0_image_l e hi he (limit0_delta_l .newest) ρ).trans
-    (limit0_sat_l L (image_env_l e ρ) .newest))
+  transferₛ via e
 
 include K L in
 theoremₛ kp_omega_image_eq_l {ω ω'} (hm : M.IsOmega ω) (hn : N.IsOmega ω') : e ω = ω' := by
@@ -65,8 +61,7 @@ theoremₛ kp_edge_reflect_l {F x y} (f : M.IsSetRelation (kp_pair_l K) F)
   obtain ⟨q, qq, qF⟩ := xy
   obtain ⟨p, pf, rfl⟩ := (he F q).mp qF
   obtain ⟨a, b, pp⟩ := f p pf
-  obtain ⟨xa, yb⟩ := (kp_pair_l L).injective qq ((kp_code_image_l K L e hi he).mpr pp)
-  exact ⟨a, b, xa, yb, p, pp, pf⟩
+  balance via [(kp_pair_l L).injective qq ((kp_code_image_l K L e hi he).mpr pp)]
 
 theoremₛ kp_function_image_l {F} (f : M.IsSetFunction (kp_pair_l K) F) :
     N.IsSetFunction (kp_pair_l L) (e F) := by

@@ -15,8 +15,7 @@ theoremₛ closed_tree_l (hKP : M.Models KP) {A B K : M.Domain} :
     Cl_d A B K ↔ ∃ T, Tree_d A T ∧ Body_d A B T K := by
   constructor
   · rintro ⟨hKB, U, hU, ho⟩
-    obtain_dep ⟨T, _, ht, hb⟩ := tree_of_closed_l hKP hKB hU ho
-    exact ⟨T, ht, hb⟩
+    balance via [tree_of_closed_l hKP hKB hU ho]
   · rintro ⟨T, _, hb⟩
     exact ⟨fun x hx => ((hb x).mp hx).1, tree_body_closed_l hKP hb⟩
 

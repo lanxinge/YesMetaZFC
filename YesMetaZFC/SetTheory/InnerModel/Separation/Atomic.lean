@@ -134,8 +134,7 @@ theoremₛ rt_subset_l (hKP) .. (hC hU)
       (fun e => ∀ z : {x : M.Domain // M.mem x U}, M.mem z.val (e i).val → M.mem z.val (e j).val) R := by
   obtain_dep ⟨A, hAC, hA⟩ := rt_first_mem_l hKP hC hU n i
   obtain_dep ⟨B, hBC, hB⟩ := rt_first_mem_l hKP hC hU n j
-  obtain_dep ⟨T, hTC, hT⟩ := rt_imp_l hKP hC hU hAC hBC hA hB
-  balance [rt_forall_l]
+  balance [rt_forall_l] via [rt_imp_l hKP hC hU hAC hBC hA hB]
 
 theoremₛ rt_eq_l (hKP) .. (hC hU)
     (hu : M.TransitiveSet U) {n} (i j) :

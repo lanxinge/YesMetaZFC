@@ -78,8 +78,7 @@ theoremₛ ft_fixed_refine_l {m ω V β a} (hω)
     ⟨K, X, unionK, unionX, (v_transitive_l I rankK) X hXK, ?_⟩,
     κ, K, hβκ, hκm, card, rankK, unionK, ?_⟩
   · intro z hz
-    obtain_dep ⟨_, t, q, trace, ht, _, _⟩ := (large z).mp hz
-    exact ⟨t, ht, trace⟩
+    balance via [large]
   · intro z hz
     obtain_dep ⟨_, _, q, _, _, trace, size⟩ := (large z).mp hz
     exact ⟨q, trace, size⟩

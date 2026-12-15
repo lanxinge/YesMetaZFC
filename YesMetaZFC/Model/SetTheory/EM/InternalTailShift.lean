@@ -134,8 +134,7 @@ private theoremₛ ep_eq_read_l (z : M.Models ZF) {ω κ c X u o p l w h n k a b
     obtain rfl := unique sj hs'
     obtain rfl := mc_join_unique_l I z no add ft ft' ht ht' bt bt'
     exact ⟨x,ex,ey⟩
-  · rintro ⟨x,ex,ey⟩
-    exact_pack ⟨a,b,s,t,x,aj,bj,sj,ft,ht,bt,ex,ey⟩
+  · balance via []
 
 set_option maxHeartbeats 500000 in
 private theoremₛ ep_value_pool_l (z) {ω κ c X u o p l w h n k a S} :

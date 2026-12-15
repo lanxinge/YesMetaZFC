@@ -54,7 +54,7 @@ theoremₛ tt_pool_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (n U :
   obtain_dep ⟨N, names⟩ := tn_names_exists_l hZF n U
   obtain_dep ⟨E, seq⟩ := ZF.fseq_space_exists_l I hZF hω N
   obtainₛ D, prod := ⟪ω × E⟫ using I
-  exact_pack ⟨D, N, E, names, seq, prod⟩
+  balance via []
 
 theoremₛ Tt_pool_d.mono_l {ω n U V D E} (hD : Tt_pool_d I ω n U D)
     (hE : Tt_pool_d I ω n V E) (hUV : M.MemberSubset U V) : M.MemberSubset D E := by
@@ -105,8 +105,7 @@ theoremₛ Tt_truth_d.project_l {ω c n s δ D E t u}
 theoremₛ tt_type_exists_l (hZF) .. (hω c n s δ U) :
     ∃ D t, Tt_pool_d I ω n U D ∧ Tt_truth_d I ω c n s δ D t ∧ M.IsSetRelation I t := by
   obtain_dep ⟨D, pool⟩ := tt_pool_exists_l I hZF hω n U
-  obtain_dep ⟨t, truth, rel⟩ := tt_truth_exists_l I hZF ω c n s δ D
-  exact ⟨D, t, pool, truth, rel⟩
+  balance via [tt_truth_exists_l I hZF ω c n s δ D]
 
 /-- 每个合法查询的中间赋值均可自动构造；类型成员等价于该实际赋值的真值。 -/
 theoremₛ Tt_pool_d.realize_l (hZF) {ω c n s δ U Z D p}
@@ -230,21 +229,16 @@ theoremₛ td_column_exists_l (hZF : M.Models ZF) {n m U N P b E}
     (sub) (names : Tn_names_d n U N) (newNames : Tn_names_d m U P)
     (fn : M.IsSetFunctionFromTo I E b N) :
     ∃ F, Td_column_d I n m E F ∧ M.IsSetFunctionFromTo I F b P := by
-  obtainₛ F, ff, graph := ⟪i ∈ b ↦ x ∈ P | ∃ a, ⟨i, a⟩[_] ∈ E ∧ Td_name_d(n, m, a, x)⟫ using I
-  case total =>
+  obtainₛ (point) F, ff, graph := ⟪i ∈ b ↦ x ∈ P | ∃ a, ⟨i, a⟩[_] ∈ E ∧ Td_name_d(n, m, a, x)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨a, _, ha⟩ := fn.2.2 i hi
     obtain_dep ⟨x, hx⟩ := td_name_exists_l n m a
-    exact ⟨x, ⟨a, ha, hx⟩⟩
-  case unique =>
-    intro i _ x y hx hy
-    obtain_dep ⟨a, ha, hx⟩ := hx
-    obtain_dep ⟨a', ha', hy⟩ := hy
-    exact hx.unique_l (fn.1.2 i a' a ha' ha ▸ hy)
-  case bound =>
-    intro i x _ hx
-    obtain_dep ⟨a, ha, hx⟩ := hx
-    exact (newNames x).mpr (hx.name_l sub ((names a).mp (fn.output_mem_of_pairMember ha)))
+    refine ⟨x, ?_, ⟨a, ha, hx⟩, ?_⟩
+    · exact (newNames x).mpr (hx.name_l sub ((names a).mp (fn.output_mem_of_pairMember ha)))
+    · intro y hy
+      obtain_dep ⟨a', ha', hy⟩ := hy
+      exact hx.unique_l (fn.1.2 i a' a ha' ha ▸ hy)
   exact ⟨F, ⟨ff.1.1, fun i x => (graph i x).trans (
     ⟨And.right, fun h => ⟨h.elim (fun _ h => fn.input_mem_of_pairMember h.1), h⟩⟩)⟩, ff⟩
 

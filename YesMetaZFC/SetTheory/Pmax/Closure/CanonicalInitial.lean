@@ -73,8 +73,7 @@ theoremₛ cl_canonical_initial_in_l {X κ γ p U R G c P C T g b}
     have forward {a d f h} (ad : M.mem a d) (aγ : M.mem a γ) (dγ : M.mem d γ)
         (ff : Fn0_d κ X f) (hf : Fn0_d κ X h) (cf : Cl_canonical_d a p f) (ch : Cl_canonical_d d p h) :
         Rp_rel_d I X U R f h := by
-      obtain_dep ⟨n,nκ,na⟩ := onto a aγ
-      balance [cl_canonical_less_l, o.mem]
+      balance [cl_canonical_less_l, o.mem] via [onto a aγ]
     apply (model.relation f h x y fx hy).trans
     refine ⟨fun fh => ?_,fun ad => forward ad aγ dγ ff hf cf ch⟩
     rcases o.wellOrder.linear.compare a aγ d dγ with eq | ad | da
@@ -85,11 +84,8 @@ theoremₛ cl_canonical_initial_in_l {X κ γ p U R G c P C T g b}
       exact (cl_rp_asymm_l Z base proper Rmem ff ff fh fh).elim
     · exact ad
     · exact (cl_rp_asymm_l Z base proper Rmem ff hf fh (forward da dγ aγ hf ff ch cf)).elim
-  obtainₛ J, fn, tab := ⟪x ∈ D ↦ a ∈ γ | a ∈ γ ∧ ∃ f ∈ G, Cl_canonical_d(a, p, f) ∧ Rd_entry_d(f, x, P)⟫ using I
-  case total =>
-    intro x hx
-    obtain_dep ⟨a,f,aγ,fG,cf,fx⟩ := name x hx
-    exact ⟨a,⟨aγ,f,fG,cf,fx⟩⟩
+  obtainₛ (via [name]) J, fn, tab :=
+    ⟪x ∈ D ↦ a ∈ γ | a ∈ γ ∧ ∃ f ∈ G, Cl_canonical_d(a, p, f) ∧ Rd_entry_d(f, x, P)⟫ using I
   case unique =>
     intro x _ a d hx hy
     obtain_dep ⟨aγ,f,fG,cf,fx⟩ := hx
@@ -112,8 +108,7 @@ theoremₛ cl_canonical_initial_in_l {X κ γ p U R G c P C T g b}
     exact model.map.projection.1.2 f x y fx (eq.symm ▸ hy)
   · intro x _ y _ a _ d _ xa yd
     obtain_dep ⟨_,aγ,f,fG,cf,fx⟩ := (tab x a).mp xa
-    obtain_dep ⟨_,dγ,h,hG,ch,hy⟩ := (tab y d).mp yd
-    balance [compare]
+    balance [compare] via [(tab y d).mp yd]
 
 /-- 由工作行与正规滤基造出实际共同原商及其一个完整规范初段。 -/
 theoremₛ cl_canonical_initial_l ..
@@ -130,6 +125,6 @@ theoremₛ cl_canonical_initial_l ..
   obtain_dep ⟨b,_,gb⟩ := model.map.projection.2.2 g ((pool g).mpr ⟨gX,gf⟩)
   obtain_dep ⟨D,J,below,iso,read⟩ := cl_canonical_initial_in_l Z cover base proper inSource normal tail
     ok o kX γX pX pf onto Rmem pool model cg gb
-  exact_pack ⟨R,G,c,P,C,T,g,b,D,J,Rmem,pool,model,cg,gb,below,iso,read⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

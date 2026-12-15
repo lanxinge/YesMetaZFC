@@ -44,8 +44,7 @@ theoremₛ cohen_step_l {κ} (hκ : Name_d M B κ) :
           Reg_embed_d M P R z C S C F := by
     obtain_dep ⟨W, C, S, h, L, hHull, hx⟩ :=
       two_step_pointed_l O hZF hA hT ht hb hz (hNames.2.2.2.1 b hb hz) (hNames.2.2.2.2 b hb hz)
-    obtain_dep ⟨P, F, hP, hF, he⟩ := two_step_embed_l O hZF h L hT hHull.right (hNames.2.2.2.2 b hb hz)
-    exact_pack ⟨W, C, S, h, L, hHull, hx, P, F, hP, hF, he⟩
+    balance via [two_step_embed_l O hZF h L hT hHull.right (hNames.2.2.2.2 b hb hz)]
   refine_pack ⟨A, T, t, hNames, step, fun U hU => ?_⟩
   let E := extension_l M hZF B R z U
   have hE := preserves_zfc_l O hZFC hU

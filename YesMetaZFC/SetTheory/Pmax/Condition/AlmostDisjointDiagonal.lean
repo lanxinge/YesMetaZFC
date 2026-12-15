@@ -174,8 +174,7 @@ theoremₛ co_ad_count_cofinal_l (K : M.Models KP) (wf : WellFounded M.mem) {ω 
   obtain_dep ⟨g,gg⟩ := infinite
   have image (i : W) : ∃ j, ∃ y, M.mem y F ∧ Rd_entry_d i.val y g ∧ Rd_entry_d y j c := by
     obtain_dep ⟨y,yF,iy⟩ := gg.1.2.2 i.val i.property
-    obtain_dep ⟨j,_,yj⟩ := count.1.2.2 y yF
-    exact ⟨j,y,yF,iy,yj⟩
+    balance via [count.1.2.2 y yF]
   obtain_dep ⟨f,hf⟩ := Classical.axiomOfChoice image
   have fi : Function.Injective f := by
     intro p q eq
@@ -386,8 +385,7 @@ theoremₛ co_ad_count_prefix_l (K) {S ω κ α Z}
   have cf : M.IsSetFunctionFromTo I c F ω := by
     refine ⟨⟨fun p pc => ?_,fun y j k yj yk => ?_⟩,
       fun y => ⟨fun yF => (total y yF).imp (fun _ h => h.2),fun ⟨j,jy⟩ => ((entry y j).mp jy).1⟩,total⟩
-    · obtain_dep ⟨y,_,j,_,_,_,tag,_,_⟩ := typed p pc
-      exact ⟨y,j,tag⟩
+    · balance via [typed p pc]
     · obtain_dep ⟨_,_,i,_,iy,ij⟩ := (entry y j).mp yj
       obtain_dep ⟨_,_,i',_,iy',ik⟩ := (entry y k).mp yk
       exact inj.1.1.2 i j k ij ((dis i i' y iy iy').symm ▸ ik)

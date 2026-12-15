@@ -133,8 +133,7 @@ private theoremₛ v_relation_data_l {δ V Y} (hV hδ) (hY : M.mem Y V) :
   obtain ⟨R, hεR⟩ := (dom ε).mp hε
   refine ⟨R, (root R).mpr ⟨ε, R, hεR, fun _ h => h⟩, ?_, ?_⟩
   · intro x hx
-    obtain_dep ⟨α, _, W, hw, sub⟩ := (step ε R hεR x).mp hx
-    exact (root x).mpr ⟨α, W, hw, sub⟩
+    balance via [(step ε R hεR x).mp hx, root]
   · intro F bound
     refine (step ε R hεR F).mpr ⟨η, hηε, T, hηT, fun p hp => ?_⟩
     obtain_dep ⟨a, ha, b, hb, s, t, hs, ht, pair⟩ := bound p hp
@@ -147,8 +146,7 @@ private theoremₛ v_relation_data_l {δ V Y} (hV hδ) (hY : M.mem Y V) :
 /-- 同一历史层统一容纳给定载体上的全部实际 Kuratowski 关系图。 -/
 theoremₛ v_relation_cover_l {δ V Y} (hV hδ hY) : ∃ R, M.mem R V ∧ ∀ F,
       (∀ p, M.mem p F → ∃ a, M.mem a Y ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b) → M.mem F R := by
-  obtain_dep ⟨R, hr, _, cover⟩ := v_relation_data_l I hV hδ hY
-  exact ⟨R, hr, cover⟩
+  balance via [v_relation_data_l I hV hδ hY]
 
 theoremₛ v_relation_mem_l {δ V Y F} (hV hδ hY)
     (bound : ∀ p, M.mem p F → ∃ a, M.mem a Y ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b) : M.mem F V := by

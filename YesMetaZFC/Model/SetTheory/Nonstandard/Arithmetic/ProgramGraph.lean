@@ -71,17 +71,14 @@ theoremₛ program_graph_m (h : Theory.Models M PureModel.theory) (c : code_m) :
     rw [e] at t
     have e' := t.trans (graph_sat_m c η (.fvar (.there .here)) (.fvar .here))
     exact ⟨fun p => e'.mp p.2, fun p => ⟨b.property, e'.mpr p⟩⟩
-  obtainₛ G, hG, hg := ⟪a ∈ (w N : R.Domain) ↦ b ∈ (w N) | spec(a, b)⟫ using I
-  case total =>
+  obtainₛ (point) G, hG, hg := ⟪a ∈ (w N : R.Domain) ↦ b ∈ (w N) | spec(a, b)⟫ using I
+  case value =>
     intro x hx
-    obtain_dep ⟨y, hy, _⟩ := exists_unique_m PA c ⟨x, hx⟩
-    exact ⟨y.val, (read ⟨x, hx⟩ y).mpr hy⟩
-  case unique =>
-    intro x hx y q hy hq
-    let b : omega_l N := ⟨y, hy.1⟩
+    obtain_dep ⟨y, hy, unique⟩ := exists_unique_m PA c ⟨x, hx⟩
+    refine ⟨y.val, y.property, (read ⟨x, hx⟩ y).mpr hy, ?_⟩
+    intro q hq
     let d : omega_l N := ⟨q, hq.1⟩
-    exact congrArg Subtype.val (unique_m PA c ((read ⟨x, hx⟩ b).mp hy) ((read ⟨x, hx⟩ d).mp hq))
-  case bound => exact fun _ _ _ h => h.1
+    exact congrArg Subtype.val (unique d ((read ⟨x, hx⟩ d).mp hq)).symm
   exact ⟨G, hG, fun a b => (hg a.val b.val).trans
     (⟨fun p => (read a b).mp p.2, fun p => ⟨a.property, (read a b).mpr p⟩⟩)⟩
 

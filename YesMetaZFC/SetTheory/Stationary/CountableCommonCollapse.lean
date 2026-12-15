@@ -34,8 +34,7 @@ private theoremₛ cc_prefix_chart_l (z : M.Models ZF) {ω η P R L}
     obtainₛ D, power := ⟪𝒫(C)⟫
     obtain ⟨t,p₀⟩ := I.total S D
     obtain ⟨y,p₁⟩ := I.total C t
-    obtain ⟨x,p₂⟩ := I.total n y
-    exact ⟨x,⟨C,S,b,D,y,t,stage,power,p₂,p₁,p₀⟩⟩
+    balance via [I.total n y]
   case unique =>
     intro n _ x x' hx hx'
     obtain_dep ⟨C,S,b,D,y,t,stage,power,p₂,p₁,p₀⟩ := hx
@@ -48,10 +47,8 @@ private theoremₛ cc_prefix_chart_l (z : M.Models ZF) {ω η P R L}
     exact I.unique p₂ q₂
   refine ⟨J,fun x => (read x).trans ⟨?_,?_⟩⟩
   · rintro ⟨n,hn,hx⟩
-    obtain_dep ⟨C,S,b,D,y,t,stage,power,p₂,p₁,p₀⟩ := hx
-    exact_pack ⟨n,C,S,b,D,y,t,hn,stage,power,p₂,p₁,p₀⟩
-  · rintro ⟨n,C,S,b,D,y,t,hn,stage,power,p₂,p₁,p₀⟩
-    exact ⟨n,hn,⟨C,S,b,D,y,t,stage,power,p₂,p₁,p₀⟩⟩
+    balance via [hx]
+  · balance via []
 
 private set_predicate Cc_accept_d / cc_accept_m (J x) in M :=
   ⟪∃ v ∈ J, ∃ n h y C t S D, kpair0_sat_l(x, n, h) ∧ kpair0_sat_l(v, n, y) ∧
@@ -131,8 +128,7 @@ private theoremₛ cc_gset_reflect_l {P : Structure} (zP : P.Models ZF) (z : E.M
     have h := g.proper (v p) (em.mpr hp)
     exact ⟨em.mp h.1,fun eq => h.2 (congrArg v eq)⟩
   · obtain_dep ⟨x,hx⟩ := g.inhabited
-    obtain_dep ⟨p,hp,_⟩ := (vf H x).mp hx
-    exact ⟨p,hp⟩
+    balance via [vf]
   · intro p q hp hq pq
     exact em.mp (g.upward _ _ (em.mpr hp) (em.mpr hq) ((en _ _ _).mp pq))
   · intro p q hp hq
@@ -271,9 +267,7 @@ theoremₛ cc_poset_in_p_l (h)
       Formula.satisfies_conj_iff,kpair0_sat_l zV.1,Formula.satisfies_subset_iff,fp_filter_project_sat_l zV.1,
       Definitional.Term.eval_weaken]; rfl
   have proj (C H Q : P₀.Domain) : Fp_filter_project_d C k H Q ↔ Fp_filter_project_d (v C) (e T) (v H) (v Q) := by
-    let ρ : Env P₀ 4 := ⟨fun i => [C,k,H,Q].get i,fun _ => C⟩
-    exact (fp_filter_project_sat_l zV.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-      ((delta0_image_l v vi vf (fp_filter_project_delta_l ..) ρ).trans (fp_filter_project_sat_l z.1 _ _ _ _ _))
+    transferₛ via v
   obtain_dep ⟨O',rel,oo⟩ := ZF.exists_setRelationOn_of_denote zV I₀ ψ τ S'
   have law (p q : P₀.Domain) : Rd_entry_d p q O' ↔ Entry_d E (v p) (v q) O := by
     change P₀.PairMember I₀ p q O' ↔ _
@@ -473,8 +467,7 @@ theoremₛ cc_top_l (h)
       exact ⟨b,stage.member,only p hp ▸ stage.top b stage.member,only q hq ▸ stage.top b stage.member⟩
     · intro p hp X dense
       have ppos := fun eq : p = C => KP.mem_irrefl_d (ZF.modelsKP Z) C (eq ▸ hp)
-      obtain_dep ⟨r,hr,rX⟩ := dense p ⟨hp,ppos,(stage.stage.order_l Z).refl p hp⟩
-      exact ⟨r,hr.1,rX⟩
+      balance via [dense p ⟨hp,ppos,(stage.stage.order_l Z).refl p hp⟩]
   have gset := image_gset_l Z z.1 e inj full gen (𝒟 := D) (H := e C) (full C)
   have subC : M.MemberSubset C B := fun p hp => (((stage.stage.product_read_l Z product ho).1 p).mp hp).1
   obtain_dep ⟨s,_⟩ := h.stage_l hZFC o ho

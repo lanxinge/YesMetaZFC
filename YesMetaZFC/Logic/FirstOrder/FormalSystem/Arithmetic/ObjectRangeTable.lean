@@ -68,27 +68,18 @@ noncomputable def Entry.rule (entry : Entry) : Rule where
 noncomputable def rules (program : List Entry) : List Rule := base :: step :: program.map Entry.rule
 
 theoremₛ heads_tagged (program : List Entry) (rule : Rule) (h : rule ∈ rules program) : rule.head.tag?.isSome := by
-  rcases List.mem_cons.mp h with rfl | h
-  · rfl
-  rcases List.mem_cons.mp h with rfl | h
-  · rfl
-  obtain ⟨entry, _, rfl⟩ := List.mem_map.mp h
-  rfl
+  simp only [rules, List.mem_cons, List.mem_map] at h
+  rcases h with rfl | rfl | ⟨e, _, rfl⟩ <;> rfl
 
 @[simp] theoremₛ rulesFor_range (program) : rulesFor (rules program) 0 = [base, step] := by
-  change base :: step :: (program.map Entry.rule).filter
-    (fun rule => rule.head.tag? == some 0) = [base, step]
-  suffices h : (program.map Entry.rule).filter (fun rule => rule.head.tag? == some 0) = [] by
-    rw [h]
   induction program with
   | nil => rfl
-  | cons entry rest ih => exact ih
+  | cons _ _ ih => exact ih
 
 @[simp] theoremₛ rulesFor_table (program) : rulesFor (rules program) 1 = program.map Entry.rule := by
-  change (program.map Entry.rule).filter (fun rule => rule.head.tag? == some 1) = program.map Entry.rule
   induction program with
   | nil => rfl
-  | cons entry rest ih => exact congrArg (entry.rule :: ·) ih
+  | cons e _ ih => exact congrArg (e.rule :: ·) ih
 
 theoremₛ range_accept (program start n) :
     Acceptance (rules program) (nodeValue 0 [start, n, listValue (range start n)]) := by
@@ -96,16 +87,12 @@ theoremₛ range_accept (program start n) :
   | zero =>
     exact Acceptance.of_rule base (by table_mem) (fun _ => start)
       (fun i => base.head.variable_le (fun _ => start) ((by decide : ∀ i, i ∈ base.head.variables) i))
-      (by intro g h; cases h) (by intro p h; cases h)
+      nofun nofun
   | succ n ih =>
-    exact Acceptance.of_rule step (by table_mem)
-      (fun i => if i.val = 0 then start else if i.val = 1 then n else listValue (range (start + 1) n))
-      (fun i => step.head.variable_le (fun i => if i.val = 0 then start else if i.val = 1 then n else listValue (range (start + 1) n)) ((by decide : ∀ i, i ∈ step.head.variables) i))
-      (by intro g h; cases h) (by
-        intro p hp
-        have hp := List.mem_singleton.mp hp
-        subst p
-        exact ih (start + 1))
+    let v : Fin 3 → Nat := fun i => [start, n, listValue (range (start + 1) n)][i]
+    exact Acceptance.of_rule step (by table_mem) v
+      (fun i => step.head.variable_le v ((by decide : ∀ j, j ∈ step.head.variables) i))
+      nofun (List.forall_mem_singleton.mpr (ih (start + 1)))
 
 theoremₛ range_reject (program) (start n output : Nat)
     (hBad : listValue (range start n) ≠ output) :
@@ -115,42 +102,32 @@ theoremₛ range_reject (program) (start n output : Nat)
     refine_balance [Rejection.of_tagged, heads_tagged]
     intro rule hRule env _ hHead _
     rw [rulesFor_range] at hRule
-    rcases List.mem_cons.mp hRule with rfl | hRule
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hRule
+    rcases hRule with rfl | rfl
     · dsimp only [base] at env hHead ⊢
-      have h := (nodeValue_eq_iff 0 0 [start, n, output] [env 0, 0, listValue []]).mp hHead |>.2
-      simp only [List.cons.injEq, and_true] at h
-      exact False.elim (hBad (by rw [h.2.1, h.2.2]; rfl))
-    · have hRule := List.mem_singleton.mp hRule
-      subst rule
-      dsimp only [step] at env hHead ⊢
-      have h := (nodeValue_eq_iff 0 0 [start, n, output]
-        [env 0, env 1 + 1, ProofCode.godel_pair_value 1 (ProofCode.godel_pair_value (env 0) (env 2)) + 1]).mp hHead |>.2
-      simp only [List.cons.injEq, and_true] at h
-      refine ⟨Expr.node (.literal 0) [.succ (.var 0), .var 1, .var 2] , List.mem_cons_self, ?_⟩
-      change Rejection (rules program) (nodeValue 0 [env 0 + 1, env 1, env 2])
-      apply ih (env 1) (by omega)
-      intro hGood
-      apply hBad
-      rw [h.1, h.2.1, range, listValue, hGood, h.2.2]
+      simp [Expr.eval] at hHead
+      exact False.elim (hBad (by rw [hHead.2.1, hHead.2.2]; rfl))
+    · dsimp only [step] at env hHead ⊢
+      simp [cons, Expr.eval] at hHead
+      obtain ⟨rfl, rfl, rfl⟩ := hHead
+      refine ⟨_, List.mem_cons_self, ?_⟩
+      apply ih (env 1) (Nat.lt_succ_self _) (env 0 + 1) (env 2)
+      intro he
+      exact hBad (by rw [range, listValue, he])
 
 theoremₛ table_accept (program) (entry : Entry) (hEntry : entry ∈ program) (n) :
     Acceptance (rules program) (nodeValue 1 [entry.tag, n, listValue (entry.heads ++ range entry.start n)]) := by
+  let v : Fin 2 → Nat := fun i => [n, listValue (range entry.start n)][i]
+  have hv : ∀ i, i ∈ entry.rule.head.variables := by
+    dsimp only [Entry.rule]
+    simp only [Fin.forall_fin_two, Expr.node, Expr.list, Expr.variables, prefix_variables,
+      List.nil_append, List.append_nil]
+    exact ⟨List.mem_cons_self, List.mem_cons_of_mem _ List.mem_cons_self⟩
   have h := Acceptance.of_rule (rules := rules program) entry.rule
     (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨entry, hEntry, rfl⟩)))
-    (fun i : Fin 2 => if i.val = 0 then n else listValue (range entry.start n))
-    (fun i => entry.rule.head.variable_le
-      (fun i : Fin 2 => if i.val = 0 then n else listValue (range entry.start n)) (by
-        dsimp only [Entry.rule] at i ⊢
-        have hi : i = 0 ∨ i = 1 := by omega
-        rcases hi with rfl | rfl <;> simp only [Expr.node, Expr.list, Expr.variables, prefix_variables, List.nil_append, List.append_nil]
-        · exact List.mem_cons_self
-        · exact List.mem_cons_of_mem _ List.mem_cons_self))
-    (by intro g hg; cases hg) (by
-      intro p hp
-      have hp := List.mem_singleton.mp hp
-      subst p
-      exact range_accept program entry.start n)
-  simpa [Entry.rule, Expr.eval, prefix_listValue] using h
+    v (fun i => entry.rule.head.variable_le v (hv i)) nofun
+    (List.forall_mem_singleton.mpr (range_accept program entry.start n))
+  simpa [Entry.rule, v, Expr.eval, prefix_listValue] using h
 
 /-- 未知标签、错误表码和非列表数码均由同一接口排除。 -/
 theoremₛ table_reject (program) (tag n output : Nat)
@@ -162,16 +139,12 @@ theoremₛ table_reject (program) (tag n output : Nat)
   rw [rulesFor_table] at hRule
   obtain ⟨entry, hEntry, rfl⟩ := List.mem_map.mp hRule
   dsimp only [Entry.rule] at env hHead ⊢
-  have hHead' : nodeValue 1 [tag, n, output] = nodeValue 1 [entry.tag, env 0, prefixValue entry.heads (env 1)] := by
-    simpa [Expr.eval] using hHead
-  have h := (nodeValue_eq_iff 1 1 _ _).mp hHead' |>.2
-  simp only [List.cons.injEq, and_true] at h
-  refine ⟨Expr.node (.literal 0) [.literal entry.start, .var 0, .var 1] , List.mem_cons_self, ?_⟩
-  change Rejection (rules program) (nodeValue 0 [entry.start, env 0, env 1])
-  apply range_reject
-  intro hGood
-  apply hBad entry hEntry h.1.symm
-  rw [← prefix_listValue, h.2.1, hGood, h.2.2]
+  simp [Expr.eval] at hHead
+  obtain ⟨rfl, rfl, rfl⟩ := hHead
+  refine ⟨_, List.mem_cons_self, ?_⟩
+  apply range_reject program entry.start (env 0) (env 1)
+  intro he
+  exact hBad entry hEntry rfl (by rw [← prefix_listValue, he])
 
 noncomputable def condition (program : List Entry) {bound free : SetContext} (tag n output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition (rules program) (IntrinsicQuotation.node 1 [tag, n, output])

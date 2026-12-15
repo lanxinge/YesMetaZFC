@@ -165,11 +165,7 @@ theoremₛ il_bad_number_image_l {N : Structure.{u}} (ext) (ext' : Extensional N
     (full : ∀ x y, N.mem y (e x) ↔ ∃ z, M.mem z x ∧ e z = y)
     (D R o : M.Domain) (v : Fin 22 → M.Domain) :
     Il_bad_number_d I D R o v ↔ Il_bad_number_d J (e D) (e R) (e o) (fun i => e (v i)) := by
-  let ρ : Env M 25 := ⟨Fin.cases D (Fin.cases R (Fin.cases o v)),fun _ => D⟩
-  let t : Fin 22 → Term 25 := fun i => .bound i.succ.succ.succ
-  exact (il_bad_number_sat_l ext I ρ (.bound 0) (.bound 1) (.bound 2) t).symm.trans
-    ((delta0_image_l e inj full (il_bad_number_delta_l (.bound 0) (.bound 1) (.bound 2) t) ρ).trans
-      (il_bad_number_sat_l ext' J (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) t))
+  transferₛ via e
 
 variable (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z

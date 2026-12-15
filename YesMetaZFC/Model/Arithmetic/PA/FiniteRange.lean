@@ -1,6 +1,5 @@
 import YesMetaZFC.Model.Arithmetic.FiniteRange
 import YesMetaZFC.Model.Arithmetic.PA.LinearOrder
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # PA 中可定义内部有限函数的值域界
 

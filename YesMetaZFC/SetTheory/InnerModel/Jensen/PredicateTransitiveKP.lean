@@ -47,8 +47,7 @@ theoremₛ rt_finite_set_l {a} (fin : Finite_d I w.val a.val) : Finite_d J w a :
   have cl := rt_rd_closed_l tr ne l k
   have pb : M.MemberSubset P B := by
     intro z zp
-    obtain_dep ⟨x, xa, y, yn, pair⟩ := (prod z).mp zp
-    balance [cl, tr, a.val, a.property, m.property, rd_opair_value_l, Z.1]
+    balance [cl, tr, a.val, a.property, m.property, rd_opair_value_l, Z.1] via [(prod z).mp zp]
   have ff := ZF.finite_subset_l I Z (ZF.finite_product_l I Z hw ⟨n, nw, f, hf⟩ nf prod) fp
   let g : N.Domain := ⟨f, rd_finite_mem_l Z hw cl a.property ff fun z hz => pb z (fp z hz)⟩
   refine ⟨m, nw, g, fn0_function_l l ((rt_fn_l tr ne Z.1 a m g).mpr (fn0_of_function_l k hf.1)), ?_⟩

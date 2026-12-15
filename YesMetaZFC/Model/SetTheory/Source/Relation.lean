@@ -311,7 +311,7 @@ theoremₛ sc_relation_relative_l {ω c X R B} (hω : M.IsOmega ω)
       (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
   have pair (q x y : (rt_model_l X hn).Domain) : Formula.satisfies (((η.push q).push x).push y)
       (kpair0_m (.bound 2) (.bound 1) .newest) ↔ KPair_d M q.val x.val y.val :=
-    (rt_model_delta_l hX hn (kpair0_delta_l ..) _).trans (kpair0_sat_l hZF.1 ..)
+    by transferₛ via hX using [hZF.1]
   have sat (q : (rt_model_l X hn).Domain) : ψ.denote η q ↔
       ∃ x : (rt_model_l X hn).Domain, M.mem x.val B ∧ ∃ y : (rt_model_l X hn).Domain,
         M.mem y.val B ∧ KPair_d M q.val x.val y.val ∧ φ.denote ρ x y := by

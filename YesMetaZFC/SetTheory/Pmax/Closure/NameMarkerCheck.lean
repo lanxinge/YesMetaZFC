@@ -36,9 +36,6 @@ theoremₛ cl_name_marker_bits0_image_l {N : Structure.{v}}
     {ω κ D T E V U : N.Domain} :
     Cl_name_marker_bits0_d ω κ D T E V U ↔
       Cl_name_marker_bits0_d (j ω) (j κ) (j D) (j T) (j E) (j V) (j U) := by
-  let ρ : Env N 7 := ⟨fun i => [ω,κ,D,T,E,V,U].get i,fun _ => ω⟩
-  exact (cl_name_marker_bits0_sat_l k ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).symm.trans
-    ((delta0_image_l j ji jf (cl_name_marker_bits0_delta_l ..) ρ).trans
-      (cl_name_marker_bits0_sat_l K (image_env_l j ρ) ..))
+  transferₛ via j
 
 end YesMetaZFC.SetTheory.Pmax

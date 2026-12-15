@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.Arithmetic.PrimitiveRecursive.Closure
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 有界验证使用的原始递归运算 -/
 namespace YesMetaZFC.Logic.Arithmetic.PrimitiveRecursive

@@ -325,8 +325,7 @@ theoremₛ Tg_odd_compatible_d.growth_l {ω T G b H π N P}
       node', node₀, trace', trace₀, ?_, ?_⟩
     · intro a
       obtain_dep ⟨x, j₀, ix, hj₀, vx⟩ := images₀ a
-      obtain_dep ⟨y, j', iy, hj', vy⟩ := images' a
-      balance [sub]
+      balance [sub] via [images' a]
     · intro eq
       obtain_dep ⟨z, hz⟩ := (node'.2.2.1.2 n₀).mp succ.predecessor_mem
       exact KP.mem_irrefl_d (ZF.modelsKP hZF) n₀ ((node₀.2.2.1.2 n₀).mpr ⟨z, eq.symm ▸ hz⟩)

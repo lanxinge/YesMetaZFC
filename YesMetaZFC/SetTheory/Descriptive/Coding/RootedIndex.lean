@@ -48,37 +48,30 @@ theoremₛ rc_delayed_number_l (z : M.Models ZF) {ω V o s} (hw : M.IsOmega ω)
     have eq := (oc_pair_injective_l I z hy hy').2
     subst q
     exact inj.2 a b v av ((oc_pair_injective_l I z hp hq).2.symm ▸ bw)
-  obtainₛ e, ef, graph := ⟪a ∈ V ↦ y ∈ ω | Rc_number_d(ω, o, s, f, a, y)⟫ using I
-  case total =>
+  obtainₛ (point) e, ef, graph := ⟪a ∈ V ↦ y ∈ ω | Rc_number_d(ω, o, s, f, a, y)⟫ using I
+  case value =>
     intro a aV
     obtain_dep ⟨k,ck⟩ := clock a
     obtain_dep ⟨v,vw,av⟩ := inj.1.2.2 a aV
     have kw := ckω ck
     obtain_dep ⟨p,hp⟩ := oc_pair_exists_l I z (ord.mem kw) (ord.mem vw)
     obtain_dep ⟨y,hy⟩ := oc_pair_exists_l I z (ord.mem sw) (ord.mem (oc_pair_natural_l I z hw kw vw hp))
-    exact ⟨y,⟨k,v,p,ck,av,hp,hy⟩⟩
-  case unique =>
-    intro a _ y y' h g
-    obtain_dep ⟨k,v,p,ck,av,hp,hy⟩ := h
-    obtain_dep ⟨l,w,q,cl,aw,hq,hy'⟩ := g
-    have el := ck_eq ck cl
-    have ew := inj.1.1.2 a v w av aw
-    subst l w
-    have eq := oc_pair_unique_l I z hp hq
-    subst q
-    balance [oc_pair_unique_l]
-  case bound =>
-    intro a y _ h
-    obtain_dep ⟨k,v,p,ck,av,hp,hy⟩ := h
-    balance [oc_pair_natural_l, ckω, inj.1.output_mem_of_pairMember]
+    refine ⟨y, ?_, ⟨k,v,p,ck,av,hp,hy⟩, ?_⟩
+    · balance [oc_pair_natural_l, ckω, inj.1.output_mem_of_pairMember]
+    · intro y' g
+      obtain_dep ⟨l,w,q,cl,aw,hq,hy'⟩ := g
+      have el := ck_eq ck cl
+      have ew := inj.1.1.2 a v w av aw
+      subst l w
+      have eq := oc_pair_unique_l I z hp hq
+      subst q
+      balance [oc_pair_unique_l]
   have ei a b y (ay : Rd_entry_d a y e) (by₀ : Rd_entry_d b y e) : a = b := by
     obtain_dep ⟨aV,h⟩ := (graph a y).mp ay
-    obtain_dep ⟨bV,g⟩ := (graph b y).mp by₀
-    balance [inject]
+    balance [inject] via [(graph b y).mp by₀]
   refine ⟨e,⟨ef,ei⟩,?_,?_⟩
   · intro a y ay
-    obtain_dep ⟨k,v,p,ck,av,hp,hy⟩ := ((graph a y).mp ay).2
-    balance [oc_pair_left_bound_l, oc_pair_natural_l, ckω, inj.1.output_mem_of_pairMember]
+    balance [oc_pair_left_bound_l, oc_pair_natural_l, ckω, inj.1.output_mem_of_pairMember] via [((graph a y).mp ay).2]
   · intro a y k v ay kw vw pair
     obtain_dep ⟨l,w,p,cl,aw,hp,hy⟩ := ((graph a y).mp ay).2
     have eq := ck_eq (.inl ⟨kw,v,vw,pair⟩) cl

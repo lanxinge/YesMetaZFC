@@ -161,8 +161,7 @@ theoremₛ Pn_table_d.wellorder_l (hM) .. (hv hr) : M.IsSetCodedWellOrder (kp_pa
   have entry v w : M.PairMember (kp_pair_l hKP) v w R ↔ M.mem v X ∧ M.mem w X ∧ Pn_lt_d v w := hr.entry_l hKP
   refine ⟨⟨?_, ⟨?_, ?_⟩, ?_⟩, ?_⟩
   · intro p hp
-    obtain_dep ⟨v, _, w, _, hp, _⟩ := (hr p).mp hp
-    exact ⟨v, w, hp⟩
+    balance via [hr]
   · intro v hvX h
     balance [pn_irrefl_l, hv, ((entry v v).mp h).2.2]
   · intro u hu v hvX w hw h g

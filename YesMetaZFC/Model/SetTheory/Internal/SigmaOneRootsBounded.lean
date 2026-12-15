@@ -37,8 +37,7 @@ private theoremₛ sb_node0_read_l {k} {U F T r} (tr fu) :
   rintro ⟨i,j,q,hq,h⟩
   have g := h
   obtain_dep ⟨_,_,_,_,_,_,a,_,_,row,_⟩ := g
-  obtain_dep ⟨hi,hj⟩ := sb_at_vars_mem_l tr fu row
-  exact ⟨i,hi,j,hj,q,hq,h⟩
+  balance via [sb_at_vars_mem_l tr fu row]
 
 variable (k : M.Models KP) in
 set_predicate Ss1_roots0_d / ss1_roots0_m (U F m T W) in M using k, k.1 :=

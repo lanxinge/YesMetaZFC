@@ -104,8 +104,7 @@ private theoremₛ ra_local_limit_l (Z : M.Models ZF) ..
         ra_history_congr_l Z hGh (fun t ht => same t (ty U hUY t ht))⟩⟩
   have fn : Fn0_d a Y F := by
     refine ⟨fun p hp => ?_, fun i hi => ?_, fun i _ U _ V _ hu hv => ?_⟩
-    · obtain_dep ⟨_, i, hi, U, hUY, hp', _⟩ := (read p).mp hp
-      exact ⟨i, hi, U, hUY, hp'⟩
+    · balance via [(read p).mp hp]
     · obtain ⟨U, hu⟩ := ja_value_exists_l K A i
       exact ⟨U, ja_value_mem_l K hi hu hy, (entry i U).mpr ⟨hi, hu⟩⟩
     · exact ja_value_unique_l K ((entry i U).mp hu).2 ((entry i V).mp hv).2

@@ -78,18 +78,15 @@ variable {M : Structure.{u}}
 private theoremₛ fr_fn_l (hE : Extensional M) {X} (hX : M.TransitiveSet X)
     (hn : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X hn) d) (A B f : Term d) :
     Formula.satisfies ρ (fn0_m A B f) ↔ Fn0_d (A.eval ρ).val (B.eval ρ).val (f.eval ρ).val := by
-  simpa only [eval_image_env_l (M := rt_model_l X hn) (N := M) Subtype.val] using
-    (rt_model_delta_l hX hn (fn0_delta_l A B f) ρ).trans (fn0_sat_l hE ..)
+  transferₛ via hX
 
 private theoremₛ fr_entry_l (hE) .. (hX hn) (ρ) (a b f : Term d) :
     Formula.satisfies ρ (rd_entry0_m a b f) ↔ Rd_entry_d (a.eval ρ).val (b.eval ρ).val (f.eval ρ).val := by
-  simpa only [eval_image_env_l (M := rt_model_l X hn) (N := M) Subtype.val] using
-    (rt_model_delta_l hX hn (rd_entry0_delta_l a b f) ρ).trans (rd_entry0_sat_l hE ..)
+  transferₛ via hX
 
 private theoremₛ fr_sub_l .. (hX hn) (ρ a b) :
     Formula.satisfies ρ (Formula.subset a b) ↔ M.MemberSubset (a.eval ρ).val (b.eval ρ).val := by
-  simpa only [Formula.subset, Structure.MemberSubset, eval_image_env_l (M := rt_model_l X hn) (N := M) Subtype.val] using
-    (rt_model_delta_l hX hn (.atom ..) ρ).trans (Formula.satisfies_subset_iff _ a b)
+  transferₛ via hX
 
 private theoremₛ fr_pair_l (hE) .. (hX hn) (ρ a b f) :
     Formula.satisfies ρ (Formula.orderedPairMem kpair_convention_l a b f) ↔
@@ -339,9 +336,8 @@ theoremₛ It_local_d.rank_absolute_l {ω κ X R δ L F}
     obtain_dep ⟨B, hB, spec⟩ := small.complete n' a' u D' ((fn ..).mpr ha) ((entry ..).mpr hu)
       (fun s => (ds s.val).trans (fn n' k s).symm) μ' hμ f' ((fn ..).mpr ff)
     have read (x : N.Domain) : M.mem x.val B.val ↔ M.mem x.val D ∧ Ed_all_d μ U f x.val := by
-      let η : Env N 4 := ⟨Fin.cases x (Fin.cases f' (Fin.cases u (fun _ => μ'))), fun _ => μ'⟩
-      exact (spec x).trans (and_congr Iff.rfl ((ed_all_sat_l en η (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
-        ((rt_model_delta_l ht nx (ed_all_delta_l ..) η).trans (ed_all_sat_l hKP.1 ..))))
+      refine (spec x).trans (and_congr Iff.rfl ?_)
+      transferₛ via ht
     exact ⟨B.val, hB, fun x => ⟨fun hx => (read ⟨x, ht B.val B.property x hx⟩).mp hx,
       fun hx => (read ⟨x, ht D D'.property x hx.1⟩).mpr hx⟩⟩
   · intro p n a U i r β γ hn ha hu hi hr
@@ -539,16 +535,14 @@ theoremₛ Ex_short_d.local_l {ω κ L F δ X R} (h : Ex_short_d (kp_pair_l (ZF.
         (space n D hd) μ.val hμ f.val ((fn ..).mp hf)
       refine ⟨⟨B, ht U.val U.property B hB⟩, hB, fun x => (spec x.val).trans (and_congr Iff.rfl ?_)⟩
       let η : Env N 4 := ⟨Fin.cases x (Fin.cases f (Fin.cases U (fun _ => μ))), fun _ => μ⟩
-      exact ((ed_all_sat_l he η (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
-        ((rt_model_delta_l ht nx (ed_all_delta_l ..) η).trans (ed_all_sat_l hZF.1 _ _ _ _ _))).symm
+      transferₛ via ht
     · intro p n a U i r α β hn ha hu hi hr
       obtain_dep ⟨T, spec, decide⟩ := h.atoms p n.val a.val U.val i.val r.val α.val β.val hn
         ((fn ..).mp ha) ((entry ..).mp hu) ((entry ..).mp hi) ((entry ..).mp hr)
       have ht' := family n T (fun s hs => ((spec s).mp hs).1)
       refine ⟨⟨T, ht'⟩, fun s => (spec s.val).trans (and_congr (fn n k s).symm ?_), ?_⟩
       · let η : Env N 4 := ⟨Fin.cases s (Fin.cases r (Fin.cases i (fun _ => k))), fun _ => k⟩
-        exact ((ea_test_sat_l he η p (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
-          ((rt_model_delta_l ht nx (ea_test_delta_l ..) η).trans (ea_test_sat_l hZF.1 _ _ _ _ _ _))).symm
+        transferₛ via ht reading ea_test_sat_l
       · cases p with
         | false => exact decide
         | true => exact decide.trans ⟨Subtype.ext, congrArg Subtype.val⟩

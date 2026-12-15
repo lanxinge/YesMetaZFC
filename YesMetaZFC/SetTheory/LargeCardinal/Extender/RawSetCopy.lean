@@ -249,21 +249,15 @@ theoremₛ Er_graph_d.copy_limit_l
     exact_pack ⟨a, B, b, D, t, pair, hB, ht, fun E => (ts u B E pair).trans (and_iff_right hB)⟩
   -- 唯一值替换形成实际节点函数，参数只包含原模型、坐标和两张给定图。
   let I₀ := I
-  obtainₛ Q, fQ, spec := ⟪u ∈ A ↦ E ∈ C' |
+  obtainₛ (point) Q, fQ, spec := ⟪u ∈ A ↦ E ∈ C' |
     Er_node_d(ω, L, N, T, ⌜ξ.val⌝ₛ, ⌜f.val⌝ₛ, z, X, R, k, L', N', T', ⌜ξ'.val⌝ₛ, ⌜f'.val⌝ₛ, z', Y, S, k', π, σ, q', u, E)⟫ using I₀
-  case total =>
+  case value =>
     intro u hu
     obtain_dep ⟨_, B, _, _, t, _, hB, ht, ts⟩ := atMap u hu
     obtain_dep ⟨E, _, hBE⟩ := ht.1.1.2.2 B hB
-    exact ⟨E, ((ts E).mp hBE)⟩
-  case unique =>
-    intro u hu E H he hh
-    obtain_dep ⟨_, B, _, _, _, _, _, ht, ts⟩ := atMap u hu
-    exact ht.1.1.1.2 B E H ((ts E).mpr he) ((ts H).mpr hh)
-  case bound =>
-    intro u E hu he
-    obtain_dep ⟨_, _, _, _, _, _, _, ht, ts⟩ := atMap u hu
-    exact ht.1.1.output_mem_of_pairMember ((ts E).mpr he)
+    refine ⟨E, ht.1.1.output_mem_of_pairMember ((ts E).mpr ((ts E).mp hBE)), ((ts E).mp hBE), ?_⟩
+    intro H hh
+    exact ht.1.1.1.2 B E H ((ts E).mpr ((ts E).mp hBE)) ((ts H).mpr hh)
   have comm u v E H (huv : Rd_entry_d u v V) (huE : Rd_entry_d u E Q) (hvH : Rd_entry_d v H Q) : E = H := by
     obtain_dep ⟨a, B, a', B', u', hu, first, hu', hu'E⟩ := ((spec u E).mp huE).2
     obtain_dep ⟨b, C₀, b', C₁, v', hv, last, hv', hv'H⟩ := ((spec v H).mp hvH).2
@@ -311,14 +305,12 @@ theoremₛ Er_graph_d.copy_limit_l
     intro x E hxE
     obtain_dep ⟨_, B, hxB, hBE⟩ := (is x E).mp hxE
     obtain_dep ⟨_, g, fg, hg, constant, _⟩ := (cs₀ x B).mp hxB
-    obtain_dep ⟨_, u, hu, huE⟩ := (ss B E).mp hBE
-    exact_pack ⟨a, Dg, g, fg, constant, u, B, hu, hg, huE⟩
+    balance via [(ss B E).mp hBE]
   have const₁ : Er_constants_d Y q' i' := by
     intro x E hxE
     obtain_dep ⟨_, B, hxB, hBE⟩ := (is' x E).mp hxE
     obtain_dep ⟨_, g, fg, hg, constant, _⟩ := (cs₁ x B).mp hxB
-    obtain_dep ⟨_, u, hu, huE⟩ := (ss' B E).mp hBE
-    exact_pack ⟨a', Dg', g, fg, constant, u, B, hu, hg, huE⟩
+    balance via [(ss' B E).mp hBE]
   have constants x x' B E (hxx : Rd_entry_d x x' π) (hxB : Rd_entry_d x B i) :
       Rd_entry_d B E τ ↔ Rd_entry_d x' E i' := by
     obtain_dep ⟨_, B₁, hxB₁, hB₁B⟩ := (is x B).mp hxB
@@ -569,10 +561,7 @@ theoremₛ er_common_start_l {ω c N T c' N' T' σ}
       · rintro ⟨a, ha, hav⟩
         exact ((id a v).mp hav).2 ▸ ha
   have trans' : (smdl_structure_l I (R := T') my.2.1).TransitiveSet U' :=
-    (Formula.satisfies_isTransitive_iff ..).mp
-      ((smap_source_l I hZF hω mx my map (n := 1) (Formula.isTransitive .newest)
-        (by simp -implicitDefEqProofs) ⟨fun _ => U, fun _ => U⟩ ⟨fun _ => U', fun _ => U'⟩
-        (fun _ => hU)).mp ((Formula.satisfies_isTransitive_iff ..).mpr trans))
+    by transferₛ from trans via map
   obtain_dep ⟨Γ, k, carrier, fk, id, image, pred⟩ := cut mx U trans
   obtain_dep ⟨Γ', k', carrier', fk', id', image', pred'⟩ := cut my U' trans'
   obtainₛ θ, fθ, graph := ⟪σ ∘ k⟫ via fk.1, map.1.1
@@ -748,12 +737,7 @@ theoremₛ er_present_copy_l
   have function (a b f : N₀.Domain) (a' b' f' : N₁.Domain)
       (haa : Rd_entry_d a.val a'.val σ) (hbb : Rd_entry_d b.val b'.val σ)
       (hff : Rd_entry_d f.val f'.val σ) (fn : Fn0_d a b f) : Fn0_d a' b' f' := by
-    let ρ : Env N₀ 3 := ⟨Fin.cases a (Fin.cases b (fun _ => f)), fun _ => f⟩
-    let η : Env N₁ 3 := ⟨Fin.cases a' (Fin.cases b' (fun _ => f')), fun _ => f'⟩
-    exact (fn0_sat_l en' η .newest (.bound 1) (.bound 2)).mp
-      ((smap_source_l I hZF hω mx my map (fn0_m .newest (.bound 1) (.bound 2))
-        (by simp -implicitDefEqProofs) ρ η (Fin.cases haa (Fin.cases hbb (fun _ => hff)))).mp
-          ((fn0_sat_l en ρ .newest (.bound 1) (.bound 2)).mpr fn))
+    transferₛ from fn via map
   have total x x' E (hxx : Rd_entry_d x x' σ) (hxE : Rd_entry_d x E t) :
       ∃ E', Rd_entry_d E E' τ ∧ Rd_entry_d x' E' t' := by
     obtain_dep ⟨u, hu, hux, value⟩ := (present x E).mp hxE
@@ -861,8 +845,7 @@ theoremₛ er_rank_cut_copy_l
   have actual : V_d (kp_pair_l hN) (⟨ℓ', hl'⟩ : N₁.Domain) ⟨U', hU'⟩ := by
     simp only [v_sigma_m, Formula.satisfies_exists_iff, Formula.satisfies_forall_iff,
       vc_matrix_sat_l hN, Definitional.Term.eval_weaken] at rank'
-    obtain_dep ⟨B, f, history⟩ := rank'
-    exact vc_sound_l hN history
+    balance [vc_sound_l] via [rank']
   -- 只比较两份已经存在的秩历史；不要求目标存在全局累积层级。
   have sub := (KP.v_compare_l hN moved actual (fun _ h => h)).1
   have sub' := (KP.v_compare_l hN actual moved (fun _ h => h)).1
@@ -1090,11 +1073,8 @@ theoremₛ Er_graph_d.into_set_l
   obtain_dep ⟨r, _, hr⟩ := ep_set_restriction_l hZF source target hm hn hj h₀.1 h₁.1 hA hR
   obtain ⟨_, smallω⟩ := small.rebase_l small.omega_mem (fun _ h => h)
     (small.cardinal_small.mono_mem_l I h₀ small.omega_mem small.below)
-  have tr := smap_delta_l I hZF source.omega source.transitive target.transitive hm hn hj (n := 1)
-    (Formula.isTransitive .newest) (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _)
-    ⟨fun _ => A₀, fun _ => A₀⟩ ⟨fun _ => A₁, fun _ => A₁⟩ (fun _ => hA)
-  have trans := (Formula.satisfies_isTransitive_iff _ _).mp
-    (tr.mp ((Formula.satisfies_isTransitive_iff _ _).mpr small.transitive))
+  have trans : M.TransitiveSet A₁ := by
+    transferₛ from small.transitive via hj using [source.omega, source.transitive, target.transitive]
   obtain ⟨K₁, next⟩ := (it_source_mem_l hZF h₀ smallω).image_mem_l hZF h₀.1 h₁ trans hr
   have native := (it_source_mem_l hZF h₁ next).pull_l hZF original h₁.1 hk
   -- 目标使用其实际隶属关系；良基性沿刚构造的同一图回传到原关系源。
@@ -1108,8 +1088,7 @@ theoremₛ Er_graph_d.into_set_l
     native, ⟨K₁, next⟩, ?_, ?_, ?_, τ, hτ, ts, ?_⟩
   · intro hBx
     obtain_dep ⟨hB, E, hBE, hEx⟩ := (ks B x).mp hBx
-    obtain_dep ⟨_, u, huB, node⟩ := (ts B E).mp hBE
-    exact_pack ⟨hB, u, E, huB, node, hEx⟩
+    balance via [(ts B E).mp hBE]
   · rintro ⟨hB, u, E, huB, node, hEx⟩
     exact (ks B x).mpr ⟨hB, E, (ts B E).mpr ⟨hB, u, huB, node⟩, hEx⟩
   · intro a a' n B E x fa fa' assign first last hEx

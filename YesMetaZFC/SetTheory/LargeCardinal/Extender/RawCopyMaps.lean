@@ -75,8 +75,7 @@ theoremₛ Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' �
   let ρ : Env (smdl_structure_l Kp (R := T) mx.2.1) 2 := ⟨Fin.cases a (fun _ => x₀), fun _ => a⟩
   let η : Env (smdl_structure_l Kp (R := T') my.2.1) 2 := ⟨Fin.cases a₁ (fun _ => x₁), fun _ => a₁⟩
   have singleton' : Pair_d (smdl_structure_l Kp (R := T') my.2.1) a₁ x₁ x₁ :=
-    (pair0_sat_l ey ..).mp ((smap_source_l Kp hZF hω mx my map (pair0_m .newest (.bound 1) (.bound 1))
-      (by simp -implicitDefEqProofs) ρ η (Fin.cases haa (fun _ => hxx))).mp ((pair0_sat_l ex ..).mpr singleton))
+    by transferₛ from singleton via map reading pair0_sat_l
   let A₀ : (smdl_structure_l Kp (R := R) parent.2.1).Domain := ⟨A, copy.1.1.input_mem_of_pairMember hAA⟩
   let B₀ : (smdl_structure_l Kp (R := R) parent.2.1).Domain := ⟨B, hB⟩
   let A₁ : (smdl_structure_l Kp (R := S) parent'.2.1).Domain := ⟨A', copy.1.1.output_mem_of_pairMember hAA⟩
@@ -97,8 +96,7 @@ theoremₛ Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' �
   let ρ₀ : Env (smdl_structure_l Kp (R := R) parent.2.1) 2 := ⟨Fin.cases B₀ (fun _ => A₀), fun _ => B₀⟩
   let η₀ : Env (smdl_structure_l Kp (R := S) parent'.2.1) 2 := ⟨Fin.cases B₁ (fun _ => A₁), fun _ => B₁⟩
   have singleB' : Pair_d (smdl_structure_l Kp (R := S) parent'.2.1) B₁ A₁ A₁ :=
-    (pair0_sat_l ep' ..).mp ((smap_source_l Kp hZF hω parent parent' copy (pair0_m .newest (.bound 1) (.bound 1))
-      (by simp -implicitDefEqProofs) ρ₀ η₀ (Fin.cases hBB (fun _ => hAA))).mp ((pair0_sat_l ep ..).mpr singleB))
+    by transferₛ from singleB via copy reading pair0_sat_l
   obtain_dep ⟨s, hsa, hsA⟩ := (agree'.predecessors a' B' haB' A').mp ((singleB' A₁).mpr (Or.inl rfl))
   have hs := agree'.domain s (agree'.injection.1.input_mem_of_pairMember hsA)
   have eq : s = x' := congrArg Subtype.val (((singleton' ⟨s, hs⟩).mp hsa).elim id id)

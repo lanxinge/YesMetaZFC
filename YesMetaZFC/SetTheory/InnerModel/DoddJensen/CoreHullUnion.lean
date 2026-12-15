@@ -50,8 +50,7 @@ theoremₛ dj_elementary_chain_l {V₀ R c H P : M.Domain} (model : Smdl_d I c V
     · exact ⟨U,ul,fun _ h => h,inc j i T U ji jt iu⟩
   refine ⟨Y,L,ran,un,read,mh_elementary_union_l I Z hw model ⟨X,inL nx⟩ un directed ?_⟩
   intro U ul
-  obtain_dep ⟨i,iu⟩ := (ran U).mp ul
-  exact elem i U iu
+  balance [elem] via [(ran U).mp ul]
 
 variable {v A V d S : D.Domain} (inf : D.IsInfiniteCardinal J o v)
   (m : Smem_d J d V S)

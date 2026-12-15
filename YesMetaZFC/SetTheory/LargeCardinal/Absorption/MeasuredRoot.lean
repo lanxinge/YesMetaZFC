@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasureNormalization
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalMeasureTransitive
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinTypeStep
 import YesMetaZFC.SetTheory.CumulativeRegularCover
+import YesMetaZFC.Tactic.Transfer
 
 /-! # 携带正规测度的初始壳及其吸收秩段 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -35,9 +36,9 @@ theoremₛ nm_root_l {ω κ U Y} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
   obtain_dep ⟨b,W,low,cert⟩ := zc_inaccessible_l hZFC hw wκ reg strong rank
   let z : Fin 6 → M.Domain := fun i => [ω,κ,U,Y,b,W].get i
   let s : Fin (6+n) → M.Domain := Fin.addCases z v
-  obtainₛ id, hid := ⟪idₛ(ω)⟫ using I
+  letₛ id := ⟪idₛ(ω)⟫ using I with hid
   obtain_dep ⟨B,finite,params₀⟩ := ZF.finite_params_l I Z hw s
-  obtainₛ A, union := ⟪ω ∪ B⟫
+  letₛ A := ⟪ω ∪ B⟫ with union
   have count := ZF.countable_union_two_l I Z hw ⟨id,hid.1⟩
     (ZF.finite_countable_l I Z hw finite) union
   obtain_dep ⟨α,V,regular,_,rankV,hA⟩ := ZFC.v_regular_cover_l I hZFC hw A
@@ -73,29 +74,23 @@ theoremₛ nm_root_l {ω κ U Y} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
   have hX := hull.map.1.1.input_mem_of_pairMember xy
   have hXX := hull.transitive X hX
   obtain_dep ⟨f,hf⟩ := hull.count
-  obtainₛ g, hg := ⟪X ↪ P⟫ using I via hXX
-  obtainₛ e, he := ⟪f ∘ g⟫ via hg, hf
+  letₛ g := ⟪X ↪ P⟫ using I via hXX with hg
+  obtain_dep ⟨e,he⟩ := ZF.exists_compositionInjection Z I hg hf
   have lowcert := cert.pull_l Z hw source.1 ret
   have wX := (hull.map.member_l I Z hw hull.model hull.target ωω xy).mpr (ZF.v_ordinal_mem_l I Z rank wκ)
   have jω := (cut.2 ω ω).mpr ⟨wX,ωω⟩
   let N := smdl_structure_l I (R := R) hull.model.1.2.1
   let k₀ : N.Domain := ⟨k,hull.map.1.1.input_mem_of_pairMember kk⟩
   let u₀ : N.Domain := ⟨u,hull.map.1.1.input_mem_of_pairMember uu⟩
-  let X₀ : N.Domain := ⟨X,hX⟩
   have κV : M.mem κ V := map.1.1.output_mem_of_pairMember kk
   have UV : M.mem U V := map.1.1.output_mem_of_pairMember uu
   let nv : Nonempty {x // M.mem x V} := ⟨⟨κ,κV⟩⟩
-  let mφ := nm_measure_m (.bound (1 : Fin 2)) .newest
-  have mfc : mφ.FreeClosed := nm_measure_m_freeClosed _ _ rfl rfl
-  let ξ : Env N 2 := ⟨Fin.cases u₀ (fun _ => k₀),fun _ => k₀⟩
-  let η : Env (rt_model_l V nv) 2 := ⟨Fin.cases ⟨U,UV⟩ (fun _ => ⟨κ,κV⟩),fun _ => ⟨κ,κV⟩⟩
-  have ht : Formula.satisfies η mφ := (nm_measure_sat_l (rt_model_ext_l Z.1 vt nv) η _ _).mpr
-    (nm_measure_transitive_l Z.1 vt κV UV (fun x h => v_subset_mem_l I rankV κV h) measure)
-  have moved := (smap_source_l I Z hw high.1 top.1 map mφ mfc ξ
-    ⟨η.bound,η.free⟩ (Fin.cases uu (fun _ => kk))).mpr ((smem_formula_l I top nv mφ η).mp ht)
   have pext := smem_ext_l I high.1 high.2 pt Z.1
   have topExt := smem_ext_l I top.1 top.2 vt Z.1
-  have m : Nm_measure_d k₀ u₀ := by balance [Iff.mp, nm_measure_sat_l]
+  have ht : Nm_measure_d (M := rt_model_l V nv) ⟨κ,κV⟩ ⟨U,UV⟩ :=
+    nm_measure_transitive_l Z.1 vt κV UV (fun _ h => v_subset_mem_l I rankV κV h) measure
+  have m : Nm_measure_d k₀ u₀ := by
+    transferₛ from ht via [smem_formula_l I top nv, map] using [uu, kk]
   obtain_dep ⟨F₀,F₁,hF₀,hF₁,vrV,_⟩ := vr_source_l Z rankV regular.isLimitOrdinal
     (ZF.v_ordinal_height_l Z rankV reg.isCardinal.1 κV) rank
   have vr := (map.hierarchy_l Z hw pt vt high top kk xy).mpr

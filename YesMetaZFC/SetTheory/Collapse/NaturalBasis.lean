@@ -152,8 +152,7 @@ theoremₛ Mc_map_d.naturals_l (hKP) {Q B F ω z c s C S}
     obtain_dep ⟨p,ep⟩ := h.onto q (ht R (h.function.bound_l er).2 q hq)
     have hp := (h.member p r q R ep er).mpr hq
     obtain_dep ⟨n,_,m,_,original⟩ := fr.1 p hp
-    obtain_dep ⟨_,_,en,em⟩ := h.kpair_preimage_l ht original pair ep ne
-    exact ⟨n,m,⟨p,original,hp⟩,en,em⟩
+    balance via [h.kpair_preimage_l ht original pair ep ne]
   have zero : Rd_entry_d z z F := by
     obtain_dep ⟨e,he,heω⟩ := hω.1.1
     have ez : e = z := hKP.1.eq_of_same_members e z (fun a => iff_of_false (he a) (basis.empty a))

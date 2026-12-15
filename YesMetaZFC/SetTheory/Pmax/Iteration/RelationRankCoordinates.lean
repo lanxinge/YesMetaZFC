@@ -45,8 +45,7 @@ theoremₛ il_bad_root_ranked_read_l (kp) (sep : Sep_schema_d M)
   obtain_dep ⟨p,_,op⟩ := iso.function.2.1 o oD
   obtain_dep ⟨w,entries⟩ := Classical.axiomOfChoice (fun i : Fin 22 => iso.function.2.1 (v i) (typed i))
   have edge i := (entries i).2
-  obtain_dep ⟨record,history⟩ := (il_bad_real_check_l kp oD iso op edge).mp test
-  exact_pack ⟨B,K,p,w,iso,op,edge,record,history⟩
+  balance via [(il_bad_real_check_l kp oD iso op edge).mp test]
 
 /-- 实码解出的数字关系坍塌后保留原实码及其实际根值。 -/
 theoremₛ Il_bad_real_d.ranked_read_l (kp sep)
@@ -73,25 +72,19 @@ theoremₛ il_real_rank_exists_l {D R ν V f} (rank : V_d I ν V)
     (rel : ∀ x y a b, Rd_entry_d x y R → Rd_entry_d x a f → Rd_entry_d y b f → M.mem a b) :
     ∃ F, Il_real_rank0_d D R ν F := by
   let I₀ := I
-  obtainₛ F, ff, read := ⟪x ∈ D ↦ a ∈ ν | ∃ v, Rd_entry_d(x, v, f) ∧ Rk_d(v, a)⟫ using I₀
-  case total =>
+  obtainₛ (point) F, ff, read := ⟪x ∈ D ↦ a ∈ ν | ∃ v, Rd_entry_d(x, v, f) ∧ Rk_d(v, a)⟫ using I₀
+  case value =>
     intro x hx
     obtain_dep ⟨v,_,xv⟩ := fn.2.2 x hx
     obtain_dep ⟨a,ra⟩ := ZF.rk_exists_l I Z v
-    exact ⟨a,⟨v,xv,ra⟩⟩
-  case unique =>
-    intro x _ a b xa xb
-    obtain_dep ⟨v,xv,ra⟩ := xa
-    obtain_dep ⟨w,xw,rb⟩ := xb
-    exact rk_unique_l I Z.1 ra (fn.1.2 x w v xw xv ▸ rb)
-  case bound =>
-    intro x a _ xa
-    obtain_dep ⟨v,xv,ra⟩ := xa
-    balance [Iff.mp, ZF.rk_mem_l, fn.output_mem_of_pairMember]
+    refine ⟨a, ?_, ⟨v,xv,ra⟩, ?_⟩
+    · balance [Iff.mp, ZF.rk_mem_l, fn.output_mem_of_pairMember]
+    · intro b xb
+      obtain_dep ⟨w,xw,rb⟩ := xb
+      exact rk_unique_l I Z.1 ra (fn.1.2 x w v xw xv ▸ rb)
   refine ⟨F,fn0_of_function_l kp ff,fun x _ y _ a _ b _ xy xa yb => ?_⟩
   obtain_dep ⟨v,xv,ra⟩ := ((read x a).mp xa).2
-  obtain_dep ⟨w,yw,rb⟩ := ((read y b).mp yb).2
-  balance [ZF.rk_member_l, rel]
+  balance [ZF.rk_member_l, rel] via [((read y b).mp yb).2]
 
 variable (ZC : M.Models ZFC)
 local_alias "Z'" => ZFC.models_zf_l ZC
@@ -177,8 +170,7 @@ theoremₛ Il_real_rank0_d.number_l {D R E S g θ j}
     exact eq₀.symm ▸ eq₁.symm ▸ (ord.member i iE k kE a aθ b bθ ia kb).mpr
       (rank.2 x xD y yD a aθ b bθ xy xa yb)
   · intro x xD
-    obtain_dep ⟨a,n,aθ,nE,xa,xn,na⟩ := through x xD
-    exact_pack ⟨n,nE,a,aθ,xn,na,xa⟩
+    balance via [through x xD]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationRankCoordinates

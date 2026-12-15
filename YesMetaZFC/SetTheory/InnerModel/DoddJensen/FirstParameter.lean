@@ -75,7 +75,7 @@ theoremₛ Dj_stage_d.p1_l (Z) {ω D X U} (hw) (h : Dj_stage_d D X U) :
   obtain_dep ⟨c, A, R, model⟩ := dj_stage_model_exists_l Z h
   obtain_dep ⟨ρ, p, hp, sub⟩ := ja_dj_p1_exists_l Z hw oa hX model.2
     (fun x hx => (((ra_cut_iff_l.mp model.1) x).trans (and_iff_right hx)).symm)
-  exact ⟨c, A, R, ρ, p, model, hp, sub⟩
+  balance via []
 
 theoremₛ Dj_p1_d.master_l (Z) {ω A α c C ρ p}
     (hw oa hC) (sub : M.MemberSubset ρ C)
@@ -93,8 +93,7 @@ theoremₛ Dj_stage_d.master_l (Z) {ω D X U} (hw h) :
       Ra_mc_d (ZF.modelsKP Z) ω c X ρ p Q ∧ ¬ M.mem Q X := by
   obtain_dep ⟨α, oa, hX⟩ := h.level
   obtain_dep ⟨c, A, R, ρ, p, model, hp, sub⟩ := h.p1_l Z hw
-  obtain_dep ⟨Q, hQ, no⟩ := hp.master_l Z hw oa hX sub
-  exact ⟨c, A, R, ρ, p, Q, model, hp, sub, hQ, no⟩
+  balance via [hp.master_l Z hw oa hX sub]
 
 /-- 单测度阶段沿自身的谓词迹生成并坍塌第一规范 Skolem 壳。 -/
 theoremₛ Dj_stage_d.core_l (Z) {ω D X U} (hw h) :
@@ -106,7 +105,7 @@ theoremₛ Dj_stage_d.core_l (Z) {ω D X U} (hw h) :
   have hX' := ja_value_congr_l (ZF.models_kpi_l Z) oa hX
     (fun x hx => (((ra_cut_iff_l.mp model.1) x).trans (and_iff_right hx)).symm)
   obtain_dep ⟨H, B, E, j, b, core⟩ := ra_c1_exists_l Z hw oa hX' model.2 hp.1.1.transitive sub hp.2.1.1
-  exact ⟨α, c, A, R, ρ, p, H, B, E, j, b, oa, hX', model, hp, core⟩
+  balance via []
 
 /-- 由同一实际单测度阶段取得第一主码结构，载体的序数高度恰为第一投影。 -/
 theoremₛ Dj_stage_d.reduct_l (Z) {ω D X U} (hw h) :
@@ -119,7 +118,7 @@ theoremₛ Dj_stage_d.reduct_l (Z) {ω D X U} (hw h) :
     (fun x hx => (((ra_cut_iff_l.mp model.1) x).trans (and_iff_right hx)).symm)
   obtain_dep ⟨Q, hQ, no⟩ := hp.master_l Z hw oa hX' sub
   obtain_dep ⟨β, B, d, S, hR⟩ := ra_r1_exists_l Z hw oa hX' sub hp.1 hQ
-  exact ⟨α, c, A, R, ρ, p, β, B, Q, d, S, oa, hX', model, hp, hR, no⟩
+  balance via []
 
 /-- 可接受的单测度阶段自身给出第一主码、归约载体和向下延拓所需的列截面。 -/
 theoremₛ Dj_stage_d.acceptable_reduct_l (Z) {ω D X U a}

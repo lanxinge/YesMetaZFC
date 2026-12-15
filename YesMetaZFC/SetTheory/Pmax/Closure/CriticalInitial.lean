@@ -117,6 +117,6 @@ theoremₛ cl_critical_initial_l {X κ U W} (cover : Cl_kp_cover_d Z X)
       obtain_dep ⟨p,g,data⟩ := each θ θW
       obtain_dep ⟨a,A,F,_,_,initial,iso⟩ := segment data
       exact ⟨A,F,initial,iso⟩) un
-  exact_pack ⟨R,G,c,P,C,T,h,b,D,Θ,J,Rm,pool,model,hb,hc,below,un,oΘ,iso⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax

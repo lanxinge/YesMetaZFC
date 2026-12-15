@@ -52,8 +52,7 @@ theoremₛ sm_normalize_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
     obtain_dep ⟨s,pair⟩ := (I).total a v
     obtain_dep ⟨w,pr,wf⟩ := av
     have e₀ := kpair_unique_l E ZE.1 pr (image_kpair_l e ef pair)
-    obtain_dep ⟨p,hp,h⟩ := (trace s).mp (e₀ ▸ wf)
-    exact ⟨p,hp,s,pair,h⟩
+    balance via [(trace s).mp (e₀ ▸ wf)]
   have large : ∃ p, G p ∧ ∃ A, M.mem A U ∧ ∀ a, M.mem a A → Sm_defined_d b t Q p a := by
     apply Classical.byContradiction
     intro none

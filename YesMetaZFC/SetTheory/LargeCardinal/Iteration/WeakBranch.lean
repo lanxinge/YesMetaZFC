@@ -46,8 +46,8 @@ theoremₛ Wi_state_d.limit_wf_branch_of_order_l
       M.mem i α ∧ M.mem j α ∧ Rd_entry_d i j T)
     (limit : Di_limit_d A0 p H R r N W)
     (model wf) :
-    It_wf_branch_d hZF ω α T Q G α := by
-  balance [It_branch_d.wf_of_limit_l, state.branch_l, state.diagram]
+    It_wf_branch_d hZF ω α T Q G α :=
+  It_branch_d.wf_of_limit_l hZF state.diagram hω (state.branch_l (hZF := hZF)) system ls limit model wf
 
 /-! 增强极限证书已经把 `ls` 与良基性放回同一 witness 后，
 弱状态可直接产出非空的良基分支证书。 -/
@@ -57,5 +57,5 @@ theoremₛ Wi_state_d.limit_tree_wf_branch_l
     (limit : Wi_limit_tree_d hZF ω α T Q G c N W P) :
     It_wf_branch_d hZF ω α T Q G α := by
   obtain_dep ⟨L, A', p, H, R, r, system, ls, diLimit, model, _, _, wf⟩ := limit
-  balance [state.limit_wf_branch_of_order_l]
+  exact state.limit_wf_branch_of_order_l hZF hω system ls diLimit model wf
 end YesMetaZFC.SetTheory.LargeCardinal

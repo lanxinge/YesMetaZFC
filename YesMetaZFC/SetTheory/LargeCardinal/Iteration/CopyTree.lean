@@ -20,6 +20,7 @@ import YesMetaZFC.SetTheory.TransitiveClosure
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyExtend
 import YesMetaZFC.Model.SetTheory.ClassChoice
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyNice
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 固定复制因子在实际共同秩层上的交换
 
@@ -29,7 +30,9 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyNice
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+variable {M : Structure.{u}}
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 只读取已经产生的共同层和同一因子，不另选原后继或工作秩段。 -/
@@ -65,7 +68,7 @@ theoremₛ Ic_row_d.collapse_agree_l
     small.transitive ct limit' (map.1.1.output_mem_of_pairMember hWσ) hWC rankB rankC hWσ hWq endσ endq
     conjugate (fun x x' hx hxx => (same.2.2.2 x x' hx).mpr hxx)
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 固定活动步的有限幂复制交换
 
@@ -73,10 +76,8 @@ end YesMetaZFC.SetTheory.LargeCardinal
 排除临界点达到该端点；因此施加条件涉及的全部有限幂子集都落入共同秩段，
 两条原复制图在这些对象上的值由历史的同一交换证书确定。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 规范化只读取已有前驱方程，保留历史中给定的共同图。 -/
@@ -204,11 +205,11 @@ theoremₛ Ic_history_d.fixed_read_l
     exact ⟨fun _ _ _ _ _ _ _ _ h => eqπ ▸ h,κ',hκπ,hκσ,finish hκσ small⟩
   rcases before with eq | lt
   · subst i
-    obtain_dep ⟨_,eqA,eqπ,_,_,_⟩ := old.unique_l (ZF.modelsKP hZF) hist.function top
-    balance [same]
+    obtain_dep ⟨_, eqA, eqπ, _, _, _⟩ := old.unique_l (ZF.modelsKP hZF) hist.function top
+    exact same eqA eqπ
   rcases (hist.past i n X A π z Z α Y B σ u U β old top lt).prior_l with
       ⟨_,_,_,_,eqA,eqπ⟩ | ⟨μ,l,φ,V,W,D,t,d',c',R',S',qd',qc',mx',my',common⟩
-  · balance [same]
+  · exact same eqA eqπ
   have eq := nice.tree.diagram.model_function.2 i d' d qd' qd
   subst d'
   have eq := nice.tree.diagram.model_function.2 n c' c qc' qc
@@ -237,7 +238,7 @@ theoremₛ Ic_history_d.fixed_read_l
     (left n D C hn space sub).symm.trans (right n D C hn space sub)
   exact ⟨maps,κ',hκπ,hκσ,finish hκσ small⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 实际复制行的规范源与同一活动系统
 
@@ -245,10 +246,8 @@ end YesMetaZFC.SetTheory.LargeCardinal
 规范原源由此取得层级、幂集、覆盖和不可达闭包；两份实际行自动供应
 给定原活动的测度族和协调性，不增加源公理或闭包假设。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ic_row_d.source_closure_l {ω c X A π z Z α R}
@@ -272,9 +271,9 @@ theoremₛ Ic_row_d.source_closure_l {ω c X A π z Z α R}
     (outer.source.algebra_l (ZF.modelsKP hZF)).pair hA rank limit
   exact_pack ⟨K₀,source,
     ba.pull_l hZF source.omega xt small.transitive source.omega_mem mx ma map,
-    by balance [Iff.mpr, sc_hierarchy_iff_l, source.omega, small.transitive] ,
-    by balance [Iff.mpr, sc_power_iff_l, source.omega, small.transitive] ,
-    by balance [Iff.mpr, sc_cover_iff_l, source.omega, small.transitive] ,
+    (sc_hierarchy_iff_l hZF source.omega xt small.transitive mx ma map).mpr ha,
+    (sc_power_iff_l hZF source.omega xt small.transitive mx ma map).mpr pa,
+    (sc_cover_iff_l hZF source.omega xt small.transitive mx ma map).mpr ca,
     (sc_inaccessible_closure_iff_l hZF source.omega xt small.transitive
       (source.algebra_l (ZF.modelsKP hZF)).pair (small.algebra_l (ZF.modelsKP hZF)).pair
       mx ma map source.omega_mem).mpr ia⟩
@@ -311,15 +310,17 @@ theoremₛ It_active_d.row_data_l
   have ordinal := (loc.ordinals_l (ZF.modelsKP hZF) xt ⟨c,mx⟩).1
   have data := loc
   obtain_dep ⟨_,hk,_,_,pre⟩ := (it_local_mem_l I ⟨c,mx⟩).mp data
-  simp only [ex_short_m,ex_pre_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at pre
+  rw [ex_short_m, Formula.satisfies_conj_iff, ex_pre_m, Formula.satisfies_conj_iff,
+    Formula.satisfies_conj_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
   obtain_dep ⟨Ko,owner⟩ := owner₀.rebase_l hk (ordinal.transitive ω pre.1.2.2.1)
     (sc_ordinal_small_l hZF owner₀.omega xt mx owner₀.theory hk ordinal)
   have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) ⟨c,mx⟩ owner.theory
     (fun _ D _ hd _ => power D hd)).transfer_l agree
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) ⟨c,mx⟩).transfer_l hZF agree
-  exact_pack ⟨loc,agree,Ko,Kp,J,O,Z₀,H,q,V,W,r,N,T,owner,parent,family,coherent,system,limit,target,embed,constants⟩
+  exact_pack ⟨loc, agree, Ko, Kp, J, O, Z₀, H, q, V, W, r, N, T,
+    owner, parent, family, coherent, system, limit, target, embed, constants⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 给定原后继与所属源的共同支撑秩段
 
@@ -327,10 +328,8 @@ end YesMetaZFC.SetTheory.LargeCardinal
 重定源证书，再把原最大强度送入指定后继；共同秩段、源内枚举及两个
 支撑源一并返回，供同一原目标的共同图直接使用。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+section
+variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -370,9 +369,9 @@ theoremₛ It_local_d.fixed_rank_l
   obtain_dep ⟨W,hW,rank,level,sizes',exactness,_⟩ :=
     loc.rank_agree_l hZFC source owner target agree branches power cover hierarchy targetPower
       sizes limit next strength
-  exact_pack ⟨Ko,Kn,ownerL,target,W,hW,rank,level,sizes',exactness⟩
+  exact_pack ⟨Ko, Kn, ownerL, target, W, hW, rank, level, sizes', exactness⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 固定原活动系统的实际工作后继
 
@@ -380,10 +379,6 @@ end YesMetaZFC.SetTheory.LargeCardinal
 给定原商极限经代表复制进入这条大超幂边的集合像 j(A)。原目标、原常值边、
 复制因子和代表求值均保留，下一行不预设原后继良基或已有共同层。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 /-- 同一次原商、大商和复制因子的证书，供下一共同层读取原代表。 -/
 noncomputable def Ic_fixed_factor_d (hZF : M.Models ZF)
@@ -407,6 +402,7 @@ noncomputable def Ic_fixed_factor_d (hZF : M.Models ZF)
           It_comp_d τ ν k ∧ ∀ a a' f f' E x, Rd_entry_d a a' σ → Rd_entry_d f f' π →
             Ep_repr_d q a f E → Ep_value_d q₁ g₁ a' f' x → Rd_entry_d E x k
 
+section
 variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -521,17 +517,15 @@ theoremₛ Ic_row_d.fixed_step_l
       J₁,O₁,D₁,H₁,p₁,T₁,V₁,q₁,b₁,P₁,R₁,i₁,g₁,system₁,limit₁,model₁,wc,bij,hg,hj,constants₁,comp,
       J₂,O₂,D₂,H₂,p₂,T₂,V₂,q₂,b₂,P₂,R₂,τ,ν,system₂,limit₂,model₂,hτ,hν,nodes,values,factor,copied⟩⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 给定原商的坍塌及固定复制图的共轭
 
 原系统和原常值图保持不变。已证良基性给出这个原目标的完整 Mostowski 同构，
 原复制图沿其逆图共轭；两条复合方程将后续支撑证明接回同一个原目标。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ep_system_d.fixed_collapse_l
@@ -577,7 +571,7 @@ theoremₛ Ep_system_d.fixed_collapse_l
   exact_pack ⟨N,T,d,g,inv,j',k',mn,trans,collapse,bij,hg,bi,inverse,back,hk,conjugate,comp,ultra,
     ⟨J,O,Z,A,p,V,W,q,b,P,Rp,d,g,system,limit,model,mn,trans,collapse,bij,hg⟩,K',next⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 固定复制后继在支撑以下的实际对应
 
@@ -585,10 +579,8 @@ end YesMetaZFC.SetTheory.LargeCardinal
 原复制图沿其逆图共轭；同一次代表方程随后确定全部支撑子集的复制值。
 规范后继仍以原工作集合像为目标，因而也返回一条可直接读取结构闭包的真实行。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+section
+variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -691,7 +683,7 @@ theoremₛ Ic_fixed_factor_d.support_l
     ⟨T,Sc,Rn,a₂,Kc,Kn,mq.1,mc,mn,cutC,outerN,hC,rc,hγ,hkn⟩,
     conjugate,comp,ultra,successor,sq,hLQ,hLC,fixed,support,subsets⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 相容有限复制历史的并
 
@@ -699,10 +691,6 @@ end YesMetaZFC.SetTheory.LargeCardinal
 有限元条件在包含其指标的同一阶段验证，得到长度ω的完整复制图列。
 阶段长度只要求在ω内且覆盖本轮指标，不要求等于该指标的后继。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 set_predicate Ic_extend_d / ic_extend_m (s t) in M :=
   ⟪∃ H S Q G H' S' Q' G', Rd_quad_d(s, H, S, Q, G) ∧ Rd_quad_d(t, H', S', Q', G') ∧
@@ -732,6 +720,11 @@ private set_predicate Ic_union_d / ic_union_m (f x) in M using hE :=
   ⟪∃ i s H S Q G, Rd_entry_d(i, s, f) ∧ Rd_quad_d(s, H, S, Q, G) ∧
     x ∈ (if (a == 0) then H else (if (a == 1) then Q else G))⟫
 
+variable (hE : Extensional M) in
+private set_predicate Ic_chain_prefix_d / ic_chain_prefix_m (f j) in M using hE :=
+  ⟪∀ i x y, i ∈ j → Rd_entry_d(i, x, f) → Rd_entry_d(j, y, f) → Ic_extend_d(x, y)⟫
+
+section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -750,12 +743,21 @@ theoremₛ ic_sequence_union_l {ω T Q G E L D f} (hω : M.IsOmega ω)
     obtain_dep ⟨e₁, e₂, e₃, e₄⟩ := pack.unique_l hp
     subst A B C D
     exact ⟨m, hmω, hm, hist⟩
-  let η : Env M 0 := ⟨Fin.elim0, fun _ => f⟩
-  let φ : BinarySchema 0 := { code := closedₛ ic_extend_m (.bound 1) .newest }
-  have sat s t : φ.denote η s t ↔ Ic_extend_d s t := readₛ ic_extend_sat_l hZF.1 ..
-  have increasing := ZF.rel_chain_l I hZF φ η hω ff
-    (fun _ _ _ _ _ _ h g => (sat _ _).mpr (((sat _ _).mp h).trans_l ((sat _ _).mp g)))
-    (fun i j s t hij hs ht => (sat s t).mpr (chain i j s t hij hs ht))
+  have increasing : ∀ i j s t, M.mem i j → Rd_entry_d i s f → Rd_entry_d j t f → Ic_extend_d s t := by
+    have all : ∀ j, M.mem j ω → Ic_chain_prefix_d f j := by
+      apply hω.induction (Ic_chain_prefix_d f)
+      · letₛ C := ⟪j ∈ ω | Ic_chain_prefix_d(f, j)⟫ with hC
+        exact ⟨C, hC⟩
+      · exact fun _ he i _ _ hi => (he i hi).elim
+      · intro k hk ih j hj i x y hij hx hy
+        obtain_dep ⟨z, _, hz⟩ := ff.2.2 k hk
+        rcases (hj i).mp hij with hik | hik
+        · exact (ih i x z hik hx hz).trans_l (chain k j z y hj hz hy)
+        · have he := hZF.1.eq_of_same_members i k hik
+          subst i
+          have he := ff.1.2 k x z hx hz
+          exact he.symm ▸ chain k j z y hj hz hy
+    exact fun i j s t hij hs ht => all j (ff.input_mem_of_pairMember ht) i s t hij hs ht
   have self {i s} (hs : Rd_entry_d i s f) : Ic_extend_d s s := by
     obtain_dep ⟨_, H, S, Q', G', _, _, hp, _⟩ := valid i s hs
     exact_pack ⟨H, S, Q', G', H, S, Q', G', hp, hp, fun _ h => h, fun _ h => h, fun _ h => h⟩
@@ -767,8 +769,8 @@ theoremₛ ic_sequence_union_l {ω T Q G E L D f} (hω : M.IsOmega ω)
       have eq := ff.1.2 i t s ht hs
       subst t
       exact ⟨i, s, hs, self hs, self hs⟩
-    · exact ⟨j, t, ht, (sat s t).mp (increasing i j s t lt hs ht), self ht⟩
-    · exact ⟨i, s, hs, self hs, (sat t s).mp (increasing j i t s gt ht hs)⟩
+    · exact ⟨j, t, ht, increasing i j s t lt hs ht, self ht⟩
+    · exact ⟨i, s, hs, self hs, increasing j i t s gt ht hs⟩
   have part {m H S Q' G'} (hist : Ic_history_d hZF ω T Q G E L m H S Q' G') (a : Fin 3) :
       M.IsSetFunction I (ic_pick H Q' G' a) :=
     Fin.cases hist.function (Fin.cases hist.diagram.model_function (fun _ => hist.diagram.map_function)) a
@@ -787,7 +789,7 @@ theoremₛ ic_sequence_union_l {ω T Q G E L D f} (hω : M.IsOmega ω)
     obtain_dep ⟨hQ, hG⟩ := hp.mem_l M tu hpU
     exact Fin.cases hH (Fin.cases hQ (fun _ => hG)) a
   have collect (a : Fin 3) : ∃ B, ∀ x, M.mem x B ↔ Ic_union_d a f x := by
-    obtainₛ B, hb := ⟪x ∈ U | Ic_union_d[a] (f, x)⟫
+    letₛ B := ⟪x ∈ U | Ic_union_d[a] (f, x)⟫ with hb
     refine ⟨B, fun x => (hb x).trans ?_⟩
     exact ⟨And.right, fun h => ⟨by obtain_dep ⟨i, s, H, S, Q', G', hs, hp, hx⟩ := h; exact tu _ (owned hs hp a) x hx, h⟩⟩
   have graphs (a : Fin 3) {B} (bs : ∀ x, M.mem x B ↔ Ic_union_d a f x) :
@@ -797,7 +799,7 @@ theoremₛ ic_sequence_union_l {ω T Q G E L D f} (hω : M.IsOmega ω)
         Rd_entry_d i s f ∧ Rd_quad_d s H S Q' G' ∧ Rd_entry_d x y (ic_pick H Q' G' a) := by
       refine ⟨fun ⟨p, pair, hp⟩ => ?_, fun ⟨i, s, H, S, Q', G', hs, pack, p, pair, hp⟩ => ?_⟩
       · obtain_dep ⟨i, s, H, S, Q', G', hs, pack, hp⟩ := (bs p).mp hp
-        exact_pack ⟨i, s, H, S, Q', G', hs, pack, p, pair, hp⟩
+        exact ⟨i, s, H, S, Q', G', hs, pack, p, pair, hp⟩
       · exact ⟨p, pair, (bs p).mpr ⟨i, s, H, S, Q', G', hs, pack, hp⟩⟩
     refine ⟨⟨fun p hp => ?_, fun x y z hy hz => ?_⟩, entries⟩
     · obtain_dep ⟨i, s, H, S, Q', G', hs, pack, hp⟩ := (bs p).mp hp
@@ -809,7 +811,7 @@ theoremₛ ic_sequence_union_l {ω T Q G E L D f} (hω : M.IsOmega ω)
       obtain_dep ⟨m, A, B, C, D, _, _, vp, vh⟩ := valid k v hv
       obtain_dep ⟨p, pair, hp⟩ := hy
       obtain_dep ⟨q, qp, hq⟩ := hz
-      exact (part vh a).2 x y z ⟨p, pair, by balance [keep]⟩ ⟨q, qp, by balance [keep]⟩
+      exact (part vh a).2 x y z ⟨p, pair, keep sv pack vp a p hp⟩ ⟨q, qp, keep tv pack' vp a q hq⟩
   obtain_dep ⟨H, hs⟩ := collect 0
   obtain_dep ⟨Q', qs⟩ := collect 1
   obtain_dep ⟨G', gs⟩ := collect 2
@@ -895,18 +897,21 @@ theoremₛ ic_sequence_union_l {ω T Q G E L D f} (hω : M.IsOmega ω)
     refine_pack ⟨original.order, qf, qdom, ?_, gf, gdom, ?_, ?_, ?_⟩
     · intro i c hc
       obtain_dep ⟨m, A, B, C, D, hm, hist, _, q, _⟩ := stage i ((qdom i).mpr ⟨c, hc⟩)
-      balance [hist.diagram.models, Iff.mp, q]
+      exact hist.diagram.models i c ((q i hm c).mp hc)
     · intro i j g c X R d Y S hg hc hd mx my
       have hij := map_bound hg
       obtain_dep ⟨m, A, B, C, D, hm, hist, _, q, maps⟩ := stage j (original.order.bound i j hij).2
-      balance [hist.diagram.elementary, Iff.mp, maps, q, small, hist.diagram.order.ordinal]
+      have hi := small hist.diagram.order.ordinal hm hij
+      exact hist.diagram.elementary i j g c X R d Y S ((maps i j hm g).mp hg) ((q i hi c).mp hc) ((q j hm d).mp hd) mx my
     · intro i g hg x y hxy
       obtain_dep ⟨m, A, B, C, D, hm, hist, _, _, maps⟩ := stage i (original.order.bound i i (map_bound hg)).1
-      balance [hist.diagram.identity, ((maps i i hm g).mp hg)]
+      exact hist.diagram.identity i g ((maps i i hm g).mp hg) x y hxy
     · intro i j k f g h hf hg hh x y z hxy hyz
       have hjk := map_bound hg
       obtain_dep ⟨m, A, B, C, D, hm, hist, _, _, maps⟩ := stage k (original.order.bound j k hjk).2
-      balance [hist.diagram.comp, Iff.mp, maps, small, hist.diagram.order.ordinal]
+      have hj := small hist.diagram.order.ordinal hm hjk
+      have hi := small hist.diagram.order.ordinal hj (map_bound hf)
+      exact hist.diagram.comp i j k f g h ((maps i j hj f).mp hf) ((maps j k hm g).mp hg) ((maps i k hm h).mp hh) x y z hxy hyz
   have at_stage {i m A X P π z Z α} (h : ∀ j, M.mem j m → ∀ r, Rd_entry_d j r H ↔ Rd_entry_d j r A) (hi : M.mem i m) :
       Ic_at_d H i X P π z Z α ↔ Ic_at_d A i X P π z Z α :=
     exists_congr fun r => and_congr (h i hi r) Iff.rfl
@@ -924,7 +929,8 @@ theoremₛ ic_sequence_union_l {ω T Q G E L D f} (hω : M.IsOmega ω)
   · intro i j X A π z Z α Y B σ u U β g ai aj hg
     have hij := map_bound hg
     obtain_dep ⟨m, C, S, Q₀, G₀, hm, hist, h, _, maps⟩ := stage j (original.order.bound i j hij).2
-    balance [hist.cuts, Iff.mp, at_stage, small, hist.diagram.order.ordinal, maps]
+    have hi := small hist.diagram.order.ordinal hm hij
+    exact hist.cuts i j X A π z Z α Y B σ u U β g ((at_stage h hi).mp ai) ((at_stage h hm).mp aj) ((maps i j hm g).mp hg)
   · intro i j X A π z Z α Y B σ u U β g k ai aj hg hk
     have hij := map_bound hk
     obtain_dep ⟨m, C, S, Q₀, G₀, hm, hist, h, _, maps⟩ := stage j (original.order.bound i j hij).2
@@ -951,17 +957,13 @@ theoremₛ ic_sequence_union_l {ω T Q G E L D f} (hω : M.IsOmega ω)
     exact hist.increasing i j r X A π z Z α Y B σ u U β ρ ψ a b
       ((at_stage h hi).mp ai) ((at_stage h hj).mp aj) succ hm hρ hψ ha hb hij
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 全部内部有限复制历史的实际 ω 序列
 
 初值为给定嵌入。历史界、有限幂复制交换和工作施加条件均从实际历史读取。
 同一原目标的下一复制行及相邻共同层给出活动延伸，类依赖选择收集全部内部有限历史。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -972,6 +974,7 @@ set_predicate Ic_state_d / ic_state_m (ω T Q G E L i s) in M using hZF, hZF.1 :
 
 end
 
+section
 variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -1051,7 +1054,7 @@ theoremₛ Ic_row_d.sequence_l {ω c X A π z Z α o T Q G E L}
           obtain_dep ⟨l,J,S',Q'',G'',hl,history,rows,codes,arrows,_,_⟩ :=
             hist.active_push_l hZF nice.tree hi hij pred qd qc qe edge event pay hρ nice.function
               top old my mn mp bound above next hκσ hρσ hFσ hAC big commute compatible quality adjacent
-          exact_pack ⟨l,J,S',Q'',G'',hl,history,rows,codes,arrows⟩
+          exact_pack ⟨l, J, S', Q'', G'', hl, history, rows, codes, arrows⟩
         · obtain_dep ⟨j₀, hj₀, hjω⟩ := nice.tree.omega.1.2 i hi
           have eq := hj₀.eq hZF.1 hij
           subst j₀
@@ -1061,20 +1064,18 @@ theoremₛ Ic_row_d.sequence_l {ω c X A π z Z α o T Q G E L}
       obtain_dep ⟨t, pack'⟩ := rd_quad_exists_l (ZF.modelsKP hZF) J S' Q'' G''
       exact ⟨t, (valid j t).mpr ⟨l, J, S', Q'', G'', hl, pack', hist'⟩,
         (step i s t).mpr ⟨H, S, Q', G', J, S', Q'', G'', pack, pack', rows, codes, maps⟩⟩)
-  exact_pack ⟨D, f, s₀, H, S, Q', G', by balance [fn0_of_function_l] , hs, pack, first,
+  exact_pack ⟨D, f, s₀, H, S, Q', G', fn0_of_function_l (ZF.modelsKP hZF) hf, hs, pack, first,
     fun i s hs => (valid i s).mp (all i s hs), fun i j s t hij hs ht => (step i s t).mp (next i j s t hij hs ht)⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 原关系树的实际复制性质
 
 支撑列来自原操作载荷。每个给定根嵌入都延长成同一原树的完整工作历史；
 nice 树和 demanding 运行分别有实际构造。返回论证随后使用其自行构造的正规根行。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 noncomputable def It_copyable_d (ω c T Q G E : M.Domain) : Prop := ∃ L, M.IsSetFunction I L ∧
@@ -1082,13 +1083,9 @@ noncomputable def It_copyable_d (ω c T Q G E : M.Domain) : Prop := ∃ L, M.IsS
   ∀ o X A π z Z α, (∀ x, ¬ M.mem x o) → Ic_row_d hZF ω c X A π z Z α →
     ∃ H Q' G', Ic_history_d hZF ω T Q G E L ω H T Q' G' ∧ Ic_at_d H o X A π z Z α
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 有限历史递推得到完整 nice 复制树 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 /-- 给定首行自动复制整棵 nice 树，同时返回全部工作模型和原根嵌入。 -/
 theoremₛ Ic_row_d.copy_l (hZFC : M.Models ZFC) {ω c X A π z Z α o T Q G E L}
@@ -1106,8 +1103,8 @@ theoremₛ Ic_row_d.copy_l (hZFC : M.Models ZFC) {ω c X A π z Z α o T Q G E L
     exact_pack ⟨m,H,S,Q,G,sj.eq hZF.1 succ ▸ hj,succ.predecessor_mem,pack,hist⟩) chain
   obtain_dep ⟨r, ⟨p, pair, hp⟩, cell⟩ := start
   have first : Ic_at_d H o X A π z Z α := ⟨r, ⟨p, pair, (kept o s₀ H₀ S₀ Q₀ G₀ first pack).1 p hp⟩, cell⟩
-  obtain_dep ⟨E', L', copied, moves⟩ := hist.nice_l hZF nice.tree nice.levels ho first
-  exact_pack ⟨H, Q', G', E', L', hist, copied, first, moves⟩
+  obtain_dep ⟨E', L', out, ops⟩ := hist.nice_l hZF nice.tree nice.levels ho first
+  exact_pack ⟨H, Q', G', E', L', hist, out, first, ops⟩
 
 /-- nice 树的已实现复制构造给出一般原树复制性质。 -/
 theoremₛ It_pnice_d.copyable_l (hZFC) ..

@@ -36,13 +36,11 @@ theoremₛ ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω
   let N := rt_model_l C nc
   let J := rt_pair_l fs.transitive nc hZF.1 fs.pair
   have ext := rt_model_ext_l hZF.1 fs.transitive nc
-  have Δ (φ : Formula 1 s) (hd : φ.IsDelta0) (h : Formula.satisfies ρ φ) :=
-    (rt_model_delta_l fs.transitive nc hd ρ).mp h
   have smem (a A B : Term s) (h : Formula.satisfies ρ (smem_m (𝒞 := kpair_convention_l) a A B)) :
       Smem_d I (v a) (v A) (v B) :=
     (rt_smem_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) fs.transitive nc fs.pair ..).mp ((smem_sat_l J ..).mp h)
   have entry (a b f : Term s) (h : Formula.satisfies ρ (rd_entry0_m a b f)) : Rd_entry_d (v a) (v b) (v f) := by
-    simpa only [rd_entry0_sat_l hZF.1, @eval_image_env_l N M Subtype.val] using Δ _ (rd_entry0_delta_l ..) h
+    transferₛ from h via fs.transitive
   simp only [ti_image_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at valid
   obtain_dep ⟨rank, _, hLδ, hκL, hτL, quality, mx, my, ultra, critical, bound, limit, hU, hD, hu⟩ := valid
   have rank := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ρ δ X).mp rank
@@ -51,7 +49,8 @@ theoremₛ ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω
   have hXZ := owner.transitive C hC (v X) (X.eval ρ).property
   have full := Vr_d.of_rank_l owner.transitive hC rankC (X.eval ρ).property rank
   have trans := full.transitive_l owner.transitive hXZ
-  have quality := Δ _ (ex_quality_delta_l ..) quality
+  have quality : Formula.satisfies (image_env_l (N := M) Subtype.val ρ) (ex_quality_m o κ L X F) := by
+    transferₛ from quality via fs.transitive
   simp only [ex_quality_m, Formula.satisfies_conj_iff] at quality
   obtain_dep ⟨loc, card, strong⟩ := quality
   have loc := (ex_local_sat_l I (R := v R) _ _ _ _ _ _
@@ -77,8 +76,7 @@ theoremₛ ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω
   have image := (rt_entry_l fs.transitive nc hZF.1 ..).mp critical.image
   have crit := actual.critical_l hZF source family source (fun _ _ _ _ _ _ => Iff.rfl) loc hκL mx my image
   have bound : M.MemberSubset (v L) (v κ') := by
-    have bound := (Formula.satisfies_subset_iff ..).mp (Δ _ (.atom ..) bound)
-    simpa only [Structure.MemberSubset, @eval_image_env_l N M Subtype.val] using bound
+    transferₛ from bound via fs.transitive
   have limit := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) _).mp ((Formula.satisfies_isLimitOrdinal_iff ..).mp limit)
   exact_pack ⟨hXZ, full, K₁, source, hLδ, hκL, hτL, loc, card, strong, mx, my, actual, crit, bound, limit,
     entry U U' j hU, entry D D' j hD, entry u u' j hu⟩
@@ -140,13 +138,11 @@ theoremₛ ti_image_absolute_l {ω η C}
   let v (t : Term s) := (t.eval ρ).val
   let J := rt_pair_l fs.transitive nc hZF.1 fs.pair
   have ext := rt_model_ext_l hZF.1 fs.transitive nc
-  have Δ (φ : Formula 1 s) (hd : φ.IsDelta0) (h : Formula.satisfies ρ φ) :=
-    (rt_model_delta_l fs.transitive nc hd ρ).mp h
   have smem (a A B : Term s) (h : Formula.satisfies ρ (smem_m (𝒞 := kpair_convention_l) a A B)) :
       Smem_d I (v a) (v A) (v B) :=
     (rt_smem_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) fs.transitive nc fs.pair ..).mp ((smem_sat_l J ..).mp h)
   have entry (a b f : Term s) (h : Formula.satisfies ρ (rd_entry0_m a b f)) : Rd_entry_d (v a) (v b) (v f) := by
-    simpa only [rd_entry0_sat_l hZF.1, @eval_image_env_l N M Subtype.val] using Δ _ (rd_entry0_delta_l ..) h
+    transferₛ from h via fs.transitive
   simp only [ti_image_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at valid
   obtain_dep ⟨relative, _, hLδ, hκL, hτL, quality, mx, my, ultra, critical, bound, limit, hU, hD, hu⟩ := valid
   have relative := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ρ δ X).mp relative
@@ -161,7 +157,8 @@ theoremₛ ti_image_absolute_l {ω η C}
   have mx := smem c X R mx
   have my := smem d Y T my
   have trans := v_transitive_l I rank
-  have quality := Δ _ (ex_quality_delta_l ..) quality
+  have quality : Formula.satisfies (image_env_l (N := M) Subtype.val ρ) (ex_quality_m o κ L X F) := by
+    transferₛ from quality via fs.transitive
   simp only [ex_quality_m, Formula.satisfies_conj_iff] at quality
   obtain_dep ⟨loc, card, strong⟩ := quality
   have loc := (ex_local_sat_l I (R := v R) _ _ _ _ _ _
@@ -196,8 +193,7 @@ theoremₛ ti_image_absolute_l {ω η C}
   have image := (rt_entry_l fs.transitive nc hZF.1 ..).mp critical.image
   have crit := actual.critical_l hZF source family source (fun _ _ _ _ _ _ => Iff.rfl) loc hκL mx my image
   have bound : M.MemberSubset (v L) (v κ') := by
-    simpa only [Structure.MemberSubset, @eval_image_env_l N M Subtype.val] using
-      (Formula.satisfies_subset_iff ..).mp (Δ _ (.atom ..) bound)
+    transferₛ from bound via fs.transitive
   have limit := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) _).mp ((Formula.satisfies_isLimitOrdinal_iff ..).mp limit)
   exact_pack ⟨rank, K₁, source, hLδ, hκL, hτL, loc, card, strong, mx, my, actual, crit, bound, limit,
     entry U U' j hU, entry D D' j hD, entry u u' j hu⟩

@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.Syntax
 import YesMetaZFC.Model.Values
-import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 内在排序的一阶 Tarski 语义

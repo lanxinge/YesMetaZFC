@@ -28,15 +28,9 @@ noncomputable def condition {bound free : SetContext} (entries : List Entry)
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (condition entries input output).substituteMapped bs fs =
       condition entries (input.substituteMapped bs fs) (output.substituteMapped bs fs) := by
-  induction entries with
-  | nil => rfl
-  | cons entry _ ih =>
-      exact congr (congrArg Formula.disj
-        (congr (congrArg Formula.conj
-          (congrArg (fun term => input.substituteMapped bs fs ≐ₘ term)
-            (finite_numeral_term_substituteMapped bs fs entry.1)))
-          (congrArg (fun term => term ≐ₘ output.substituteMapped bs fs)
-            (Term.embedClosed_substituteMapped (IntrinsicQuotation.tree entry.2) bs fs)))) ih
+  simp only [condition, anyOf_substituteMapped, List.map_map, Function.comp_def,
+    branch, Formula.substituteMapped, finite_numeral_term_substituteMapped,
+    FixedAxiomTable.row_term, Term.embedClosed_substituteMapped]
 
 noncomputable def template (entries : List Entry) : FormulaTemplate.Binary where
   body := condition entries (.fvar .here) (.fvar (.there .here))
@@ -60,35 +54,36 @@ theoremₛ positive_at_tree {T : SetTheory} (entries) (entry : Entry)
   apply anyOf_intro (List.mem_map.mpr ⟨entry, hEntry, rfl⟩)
   unfold branch
   rw [FixedAxiomTable.row_term_empty]
-  balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl]
+  exact .conj_intro (.eq_refl _) (.eq_refl _)
 
 theoremₛ positive {T} (C : CertificateCore T) (entries entry hEntry) :
     Derives T [] (condition entries (numₘ(entry.1)) (numₘ(treeValue entry.2) : Code)) := by
   apply anyOf_intro (List.mem_map.mpr ⟨entry, hEntry, rfl⟩)
   unfold branch
   rw [FixedAxiomTable.row_term_empty]
-  balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl, tree_evaluate]
+  exact .conj_intro (.eq_refl _) (tree_evaluate C _)
+
+/-- 键可重复。只对键相等的每一行要求输出不等，其余行由数码不等排除。 -/
+theorem reject_output {T : SetTheory} (N : NumeralArithmetic T) (entries : List Entry)
+    (input : Nat) (output : Code)
+    (h : ∀ e ∈ entries, input = e.1 → Derives T [] (¬ₘ (IntrinsicQuotation.tree e.2 ≐ₘ output))) :
+    Derives T [] (¬ₘ condition entries (numₘ(input)) output) := by
+  apply anyOf_negative
+  rw [List.forall_mem_map]
+  intro e he
+  rw [branch, FixedAxiomTable.row_term_empty]
+  by_cases hk : input = e.1
+  · deriveₘ only [h e he hk]
+  · deriveₘ only [(show Derives T ([] : Context signature []) _ from N.numeral_ne hk)]
 
 /-- 候选输出是任意自然数，无须预先证明它表示树。 -/
 theoremₛ negative .. (C entries) (input output : Nat)
     (h : ∀ entry, entry ∈ entries → input = entry.1 → treeValue entry.2 ≠ output) :
     Derives T [] (¬ₘ condition entries (numₘ(input)) (numₘ(output) : Code)) := by
-  apply anyOf_negative
-  intro φ hφ
-  obtain ⟨entry, hEntry, rfl⟩ := List.mem_map.mp hφ
-  unfold branch
-  rw [FixedAxiomTable.row_term_empty]
-  apply FirstOrder.Derives.neg_intro
-  have hBoth := FirstOrder.Derives.assumption (T := T)
-    (Γ := [(numₘ(input) ≐ₘ numₘ(entry.1)) ∧ₘ (IntrinsicQuotation.tree entry.2 ≐ₘ numₘ(output))])
-    List.mem_cons_self
-  by_cases hKey : input = entry.1
-  · have hNumeric := Metatheory.Derives.equality_trans
-      (FirstOrder.Derives.eq_symm (FirstOrder.Derives.context_weaken_cons (tree_evaluate C entry.2)))
-      (FirstOrder.Derives.conj_elim_right hBoth)
-    balance [FirstOrder.Derives.neg_elim,
-      (FirstOrder.Derives.context_weaken_cons (C.numeral_ne (h entry hEntry hKey)))]
-  · exact FirstOrder.Derives.neg_elim (FirstOrder.Derives.conj_elim_left hBoth)
-      (FirstOrder.Derives.context_weaken_cons (C.numeral_ne hKey))
+  apply reject_output C.toNumeralArithmetic
+  intro e he hk
+  have hn : Derives T [] (¬ₘ ((numₘ(treeValue e.2) : Code) ≐ₘ numₘ(output))) := C.numeral_ne (h e he hk)
+  change Derives T [] _
+  deriveₘ only [tree_evaluate C e.2, hn]
 
 end YesMetaZFC.Automation.ObjectFiniteTable

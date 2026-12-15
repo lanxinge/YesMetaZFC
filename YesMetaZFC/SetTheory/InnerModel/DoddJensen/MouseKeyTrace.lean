@@ -34,8 +34,7 @@ theoremₛ Dj_key_d.image_l {M : Structure.{u}} {N : Structure.{v}} (l : N.Model
     obtain_dep ⟨i, hi, rfl⟩ := (full p y).mp hy
     exact (KP.kp_ord_image_l l k e ei full).mp (op i hi)
   · intro y hy
-    obtain_dep ⟨i, hi, _⟩ := (full z y).mp hy
-    exact zero i hi
+    balance [zero] via [(full z y).mp hy]
 
 variable {M : Structure.{u}} {B : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z

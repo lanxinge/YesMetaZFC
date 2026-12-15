@@ -32,8 +32,7 @@ theoremₛ nseq_exists_l (hZF : M.Models ZF) {B b f n X} (hb : M.mem b B)
     intro i hi
     obtain_dep ⟨s, _, his⟩ := hf.2.2 i hi
     obtain_dep ⟨c, hc, _, _⟩ := zf_check_l M hZF hb i
-    obtain_dep ⟨q, hq⟩ := nkpair_l M hZF B c s
-    exact ⟨q, ⟨s, c, his, hc, hq⟩⟩
+    balance via [nkpair_l M hZF B c s]
   case unique =>
     intro i _ q r hq hr
     obtain_dep ⟨s, c, his, hc, hq⟩ := hq

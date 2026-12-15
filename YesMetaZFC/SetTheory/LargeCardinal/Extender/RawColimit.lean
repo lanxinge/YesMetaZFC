@@ -96,12 +96,10 @@ theoremₛ It_local_d.code_limit_l {ω c X R c' Y S q Γ H k N T z}
       Fn0_d D Y g ∧ M.mem g B ∧ Rs_const_d D x g ∧ KPair_d M u a B ∧ Rd_entry_d u E r := by
     obtain_dep ⟨_, B, hxB, hBE⟩ := (square x E).mp hxE
     obtain_dep ⟨_, _, g, fg, hg, constant⟩ := (constants x B).mp hxB
-    obtain_dep ⟨_, u, pair, huE⟩ := (values B E).mp hBE
-    exact_pack ⟨B, g, u, fg, hg, constant, pair, huE⟩
+    balance via [(values B E).mp hBE]
   have constants : Er_constants_d Y r i := by
     intro x E hxE
-    obtain_dep ⟨B, g, u, fg, hg, constant, pair, huE⟩ := representatives x E hxE
-    exact_pack ⟨a, D, g, fg, constant, u, B, pair, hg, huE⟩
+    balance via [representatives x E hxE]
   have ext : Rf_ext_d Kp C U' := hq'.extensional_l hZF hω mx mc ex
   have currentExt : Rf_ext_d Kp Y S := by balance [hq.extensional_l hZF]
   have current := theory.map_l Kp hZF hω mx model hq

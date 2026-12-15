@@ -108,9 +108,7 @@ theoremₛ rt_tuple_source_l (hE) .. (trans)
     (p : (rt_model_l C nc).Domain) : Rt_tuple_d v p ↔ Rt_tuple_d (fun i => (v i).val) p.val := by
   have pair (p a b : (rt_model_l C nc).Domain) :
       KPair_d (rt_model_l C nc) p a b ↔ KPair_d M p.val a.val b.val := by
-    let ρ : Env (rt_model_l C nc) 3 := ⟨Fin.cases p (Fin.cases a (fun _ => b)), fun _ => p⟩
-    exact (kpair0_sat_l (rt_model_ext_l hE trans nc) ρ .newest (.bound 1) (.bound 2)).symm.trans
-      ((rt_model_delta_l trans nc (kpair0_delta_l ..) ρ).trans (kpair0_sat_l hE ..))
+    transferₛ via trans
   induction n generalizing p with
   | zero => exact ⟨congrArg Subtype.val, Subtype.ext⟩
   | succ n ih =>

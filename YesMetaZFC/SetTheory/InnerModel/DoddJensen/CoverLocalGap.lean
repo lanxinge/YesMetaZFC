@@ -87,6 +87,6 @@ theoremₛ Dj_lift_d.local_gap_l {v d u}
           ((nd.2 t card.1).mp gt)).elim
     exact .inl ⟨i, T, fixed, ed, h.seed_drop_l C hw ut ct wv nd ve ed
       (od.transitive κ kd i fixed.1) sub fixed.2.1 fixed.2.2.1 fixed.2.1.2.1.1 read⟩
-  · exact .inr ⟨⟨Y, U, stage⟩, h.tight_l C hw hd ut ct wv cv nd ve fix stage basis sp span mem sq miss⟩
+  · exact .inr ⟨⟨Y, U, stage⟩, by balance [h.tight_l]⟩
 
 end YesMetaZFC.SetTheory.InnerModel

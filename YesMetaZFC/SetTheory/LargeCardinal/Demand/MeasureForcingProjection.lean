@@ -133,10 +133,7 @@ theoremₛ rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B
         ((point (e f₀) (e g₀)).symm.trans (order.symm.trans (point f g)))))⟩
   · intro ga
     have gf := (space (e g)).mp (qf.input_mem_of_pairMember ga)
-    let ξ : Env M 3 := ⟨fun i => [D,θ,g].get i,fun _ => g⟩
-    have tr := delta0_image_l e ei ef (fn0_delta_l (.bound 0 : Term 3) (.bound 1) (.bound 2)) ξ
-    have gf₀ : Fn0_d D θ g := (fn0_sat_l Z.1 ξ ..).mp
-      (tr.mpr ((fn0_sat_l ZE.1 (image_env_l e ξ) ..).mpr (fn0_of_function_l ke gf)))
+    have gf₀ : Fn0_d D θ g := by transferₛ from (fn0_of_function_l ke gf) via e using [Z.1]
     obtain_dep ⟨a₀,_,ga₀⟩ := h.function.2.2 g ((h.space g).mpr (fn0_function_l kp gf₀))
     exact ei (qf.1.2 (e g) (e a₀) (e a) (old ga₀) ga) ▸ ga₀
 

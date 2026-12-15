@@ -221,8 +221,7 @@ theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S 
       have memY x : M.mem x Y ↔ ∃ j X, Rd_entry_d j X f ∧ M.mem x X := by
         refine (union x).trans ⟨?_,?_⟩
         · rintro ⟨X,hX,hx⟩
-          obtain_dep ⟨j,jx⟩ := (range X).mp hX
-          exact ⟨j,X,jx,hx⟩
+          balance via [range]
         · exact fun ⟨j,X,jx,hx⟩ => ⟨X,(range X).mpr ⟨j,jx⟩,hx⟩
       obtain_dep ⟨j,ji⟩ := lim.2.1
       obtain_dep ⟨X,jx⟩ := (r.1.2.2 j).mp ji

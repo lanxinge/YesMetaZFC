@@ -7,6 +7,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyRoundSyntax
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
+section
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -41,16 +42,14 @@ theoremₛ Ic_history_d.archive_agree_l
   rw [el,eV,eW,eD,et] at agree
   exact ⟨φ,agree⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 经旧活动共同层施加的已选回合
 
 旧载荷确定历史中的同一支撑，完整前驱唯一性将档案共同图识别为工作共同图。
 逆图随后给出施加所需的工作方块；同一原后继和它的档案端点均由证书复制保持。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
+section
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -126,4 +125,5 @@ theoremₛ ic_copy_past_l
       tree hn hm next extension parent current target edge move payload lf levels old top bound above
   exact_pack ⟨H₁,ST₁,QT₁,GT₁,⟨hmω,Λ₁,lf₁,levels₁,hist₁,C,τ,v,Y,γ,last,bnd⟩,rows,codes,maps⟩
 
+end
 end YesMetaZFC.SetTheory.LargeCardinal

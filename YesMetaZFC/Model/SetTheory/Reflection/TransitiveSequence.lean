@@ -23,27 +23,19 @@ include hX
 
 theoremₛ rt_fn_l (hE : Extensional M) (A B f : (rt_model_l X hn).Domain) :
     Fn0_d A B f ↔ Fn0_d A.val B.val f.val := by
-  let ρ : Env (rt_model_l X hn) 3 := ⟨Fin.cases f (Fin.cases B (fun _ => A)), fun _ => A⟩
-  exact (fn0_sat_l (rt_model_ext_l hE hX hn) ρ (.bound 2) (.bound 1) .newest).symm.trans
-    ((rt_model_delta_l hX hn (fn0_delta_l ..) ρ).trans (fn0_sat_l hE _ _ _ _))
+  transferₛ via hX
 
 theoremₛ rt_entry_l (hE) (a b f : (rt_model_l X hn).Domain) :
     Rd_entry_d a b f ↔ Rd_entry_d a.val b.val f.val := by
-  let ρ : Env (rt_model_l X hn) 3 := ⟨Fin.cases f (Fin.cases b (fun _ => a)), fun _ => a⟩
-  exact (rd_entry0_sat_l (rt_model_ext_l hE hX hn) ρ (.bound 2) (.bound 1) .newest).symm.trans
-    ((rt_model_delta_l hX hn (rd_entry0_delta_l ..) ρ).trans (rd_entry0_sat_l hE _ _ _ _))
+  transferₛ via hX
 
 theoremₛ rt_cp_l (hE) (m n K q s t : (rt_model_l X hn).Domain) :
     Cp0_d m n K q s t ↔ Cp0_d m.val n.val K.val q.val s.val t.val := by
-  let ρ : Env (rt_model_l X hn) 6 := ⟨Fin.cases t (Fin.cases s (Fin.cases q (Fin.cases K (Fin.cases n (fun _ => m))))), fun _ => m⟩
-  exact (cp0_sat_l (rt_model_ext_l hE hX hn) ρ (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
-    ((rt_model_delta_l hX hn (cp0_delta_l ..) ρ).trans (cp0_sat_l hE _ _ _ _ _ _ _))
+  transferₛ via hX
 
 theoremₛ rt_successor_l (hE s a) :
     (rt_model_l X hn).SuccessorOf s a ↔ M.SuccessorOf s.val a.val := by
-  let ρ : Env (rt_model_l X hn) 2 := ⟨Fin.cases s (fun _ => a), fun _ => a⟩
-  exact (KP.succ0_sat_l (rt_model_ext_l hE hX hn) ρ .newest (.bound 1)).symm.trans
-    ((rt_model_delta_l hX hn (KP.succ0_delta_l ..) ρ).trans (KP.succ0_sat_l hE _ _ _))
+  transferₛ via hX
 
 theoremₛ rt_ordinal_l (a) (h : M.IsOrdinal a.val) : (rt_model_l X hn).IsOrdinal a := by
   refine ⟨fun x hx y hy => h.transitive x.val hx y.val hy, ⟨?_, ?_⟩⟩
@@ -117,9 +109,7 @@ local_alias "I" => kpair_interpretation_l M hE hP
 theoremₛ rt_function_l (f) :
     (rt_model_l X hn).IsSetFunction J f ↔ M.IsSetFunction I f.val := by
   have pair (p a b : (rt_model_l X hn).Domain) : KPair_d (rt_model_l X hn) p a b ↔ KPair_d M p.val a.val b.val := by
-    let ρ : Env (rt_model_l X hn) 3 := ⟨Fin.cases p (Fin.cases a (fun _ => b)), fun _ => p⟩
-    exact (kpair0_sat_l (rt_model_ext_l hE hX hn) ρ .newest (.bound 1) (.bound 2)).symm.trans
-      ((rt_model_delta_l hX hn (kpair0_delta_l ..) ρ).trans (kpair0_sat_l hE _ _ _ _))
+    transferₛ via hX
   have entry := rt_entry_l hX hn hE
   constructor
   · rintro ⟨relation, functional⟩
@@ -312,10 +302,10 @@ local_alias "N" => rt_model_l X nx
 
 theoremₛ rt_kpair_formula_l {d} (ρ : Env N d) (p a b : Term d) :
     Formula.satisfies ρ (kpair_convention_l.code p a b) ↔ KPair_d M (p.eval ρ).val (a.eval ρ).val (b.eval ρ).val := by
-  exact (kpair_sat_l N (rt_model_ext_l hE hX nx) ρ p a b).trans
-    ((kpair0_sat_l (rt_model_ext_l hE hX nx) ρ p a b).symm.trans
-      ((rt_model_delta_l hX nx (kpair0_delta_l ..) ρ).trans (by
-        simpa only [@eval_image_env_l (rt_model_l X nx) M Subtype.val] using kpair0_sat_l hE (image_env_l Subtype.val ρ) p a b)))
+  have ext := rt_model_ext_l hE hX nx
+  apply (kpair_sat_l N ext ρ p a b).trans
+  apply (kpair0_sat_l ext ρ p a b).symm.trans
+  transferₛ via hX reading kpair0_sat_l
 
 theoremₛ rt_entry_formula_l .. (ρ) (a b f : Term d) :
     Formula.satisfies ρ (Formula.orderedPairMem kpair_convention_l a b f) ↔
@@ -516,9 +506,7 @@ local_alias "I" => kpair_interpretation_l M hE hP
 local_alias "J" => rt_pair_l hZ nz hE pair
 
 theoremₛ rt_kpair_l (p a b : (N).Domain) : (J).Codes p a b ↔ (I).Codes p.val a.val b.val := by
-  let ρ : Env N 3 := ⟨Fin.cases p (Fin.cases a (fun _ => b)), fun _ => p⟩
-  exact (kpair0_sat_l (rt_model_ext_l hE hZ nz) ρ .newest (.bound 1) (.bound 2)).symm.trans
-    ((rt_model_delta_l hZ nz (kpair0_delta_l ..) ρ).trans (kpair0_sat_l hE ..))
+  transferₛ via hZ reading kpair0_sat_l
 
 theoremₛ rt_relation_l (R : (N).Domain) : (N).IsSetRelation J R ↔ M.IsSetRelation I R.val := by
   constructor

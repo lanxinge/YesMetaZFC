@@ -118,8 +118,7 @@ theoremₛ ab_rank_exists_l {ω L P J one B} (hw : M.IsOmega ω) (dc : Dc_d I ω
     (edge.entry_l K).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ ab_step0_sat_l (hE := Z.1) ..)
   have wf : Wf_rel_d U R := wf_of_no_desc_l Z dc (fun Q q desc => by
     have own u (uU : M.mem u U) : ∃ s, M.mem s L ∧ ∃ t, M.mem t L ∧ KPair_d M u s t := by
-      obtain_dep ⟨s,sL,t,tL,tag,_⟩ := (node u).mp uU
-      exact ⟨s,sL,t,tL,tag⟩
+      balance via [node]
     obtain_dep ⟨S,sFn,sRead⟩ := ab_projection_l Z q own false
     obtain_dep ⟨T,tFn,tRead⟩ := ab_projection_l Z q own true
     have word t (h : M.mem t L) : ∃ n, M.mem n ω ∧ Fn0_d n ω t :=
@@ -229,7 +228,7 @@ theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
       obtain_dep ⟨i,_,b,_,tag⟩ := sF.1 p hp
       obtain_dep ⟨q,tag',hq⟩ := (read i b).mpr (.inl ⟨p,tag,hp⟩)
       exact kpair_unique_l M Z.1 tag' tag ▸ hq
-    exact_pack ⟨s',n',n'ω,sn,fS,⟨n,nω,n',n'ω,sF,fS,sn,sub⟩,read⟩
+    balance via []
   have pred {n i j} (ord : M.IsOrdinal n) (ni : M.SuccessorOf n i) (nj : M.SuccessorOf n j) : i = j := by
     rcases ord.compare_eq_l Z.1 ni.predecessor_mem nj.predecessor_mem with same | ij | ji
     · exact same
@@ -336,14 +335,9 @@ theoremₛ Ab_rank_d.image_l {ω L P J one B U δ F} (h : Ab_rank_d ω L P J one
   have node (u : N.Domain) : Ab_node0_d ω L P J one B u ↔ Ab_node0_d (e ω) (e L) (e P) (e J) (e one) (e B) (e u) := by
     let ρ : Env N 7 := ⟨fun i => [ω,L,P,J,one,B,u].get i,fun _ => u⟩
     let t (i : Fin 7) := Term.bound i
-    exact (ab_node0_sat_l (hE := W.1) ρ (t 0) (t 1) (t 2) (t 3) (t 4) (t 5) (t 6)).symm.trans
-      ((delta0_image_l e ei ef (ab_node0_delta_l ..) ρ).trans
-        (ab_node0_sat_l (hE := Z.1) (image_env_l e ρ) (t 0) (t 1) (t 2) (t 3) (t 4) (t 5) (t 6)))
+    transferₛ via e
   have step (u v : N.Domain) : Ab_step0_d ω L u v ↔ Ab_step0_d (e ω) (e L) (e u) (e v) := by
-    let ρ : Env N 4 := ⟨fun i => [ω,L,u,v].get i,fun _ => u⟩
-    exact (ab_step0_sat_l (hE := W.1) ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-      ((delta0_image_l e ei ef (ab_step0_delta_l ..) ρ).trans
-        (ab_step0_sat_l (hE := Z.1) (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)))
+    transferₛ via e reading ab_step0_sat_l
   have fn := fn0_of_function_l K' (image_function_l (hEN := Z.1) (hPN := KP.exists_pair K') e ei ef (fn0_function_l K h.function))
   refine ⟨fun u => ⟨?_,?_⟩,(image_ordinal_kp_iff_l e ei ef K K').mp h.ordinal,fn,?_⟩
   · intro hu

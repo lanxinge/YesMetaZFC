@@ -61,8 +61,7 @@ theoremₛ Mc_family_d.table_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
       (fn0_function_l k (fs.mono_target_l (fun _ h => ox h)))).elim fun _ h => h.2.2
   refine ⟨α, S, N, E, ak, tuples, fn0_of_function_l k fn, ⟨?_, ?_, ?_⟩, ?_⟩
   · intro s ss
-    obtain_dep ⟨_, nw, fs, _⟩ := (tuples s).mp ss
-    exact low nw fs
+    balance [low] via [(tuples s).mp ss]
   · intro p pn
     obtain_dep ⟨i, n, pair⟩ := fn.1.1 p pn
     obtain ⟨ia, nw⟩ := (fn0_of_function_l k fn).bound_l (a := i) (b := n) ⟨p, pair, pn⟩

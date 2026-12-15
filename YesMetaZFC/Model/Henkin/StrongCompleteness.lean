@@ -1,7 +1,6 @@
 import YesMetaZFC.Model.Henkin.TruthLemma
 import YesMetaZFC.Model.Henkin.Schedule
 import YesMetaZFC.Model.Henkin.Conservativity
-import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 内在 Henkin 签名上的强完备性
@@ -109,8 +108,7 @@ theoremₛ exists_model_of_background ..
     (background schedule) :
     ∃ M : Structure.{u, max u v, w, max v w} (HSignature σ),
       Theory.Models M T := by
-  obtain_dep ⟨M, hm, _⟩ := enumerated_background_m background schedule
-  exact ⟨M, hm⟩
+  balance via [enumerated_background_m background schedule]
 
 /-- 不可推导闭句由 seeded 典范模型给出真实反模型。 -/
 theoremₛ exists_countermodel_of_not_derives

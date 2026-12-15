@@ -131,10 +131,7 @@ theoremₛ bh_target_contradiction_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀
   let τ : Env 𝒩 2 := ⟨Fin.cases p (fun _ => β'),fun _ => p⟩
   have rp : V_d J β' p := (v_sigma_sat_l (ZF.modelsKP native) τ (.bound 1) .newest).mp
     ((cw_rank_absolute_l Z₀ limitL rankV strong.cover strong.transitive nn τ (.bound 1) .newest hβL).mpr rankP)
-  let υ : Env 𝒩 4 := ⟨Fin.cases y (Fin.cases z (Fin.cases p (fun _ => v))),fun _ => y⟩
-  have en : Ch_end_d v p z y := (ch_end_sat_l υ (.bound 3) (.bound 2) (.bound 1) .newest).mp
-    ((rt_model_delta_l strong.transitive nn (ch_end_delta_l (.bound 3) (.bound 2) (.bound 1) .newest) υ).mpr
-      ((ch_end_sat_l ..).mpr ending))
+  have en : Ch_end_d v p z y := by transferₛ from ending via strong.transitive
   exact_pack ⟨y,ey',small,(rt_member_subset_l strong.transitive nn z y).mpr zy,cap,β',p,
     strong.critical.ordinal_image.transitive κ (strong.above κ hκL) β hβ,rp,en⟩
 

@@ -60,8 +60,7 @@ theoremₛ Rp_model_d.power_count_l {Ω c Y S D t U G o p C T A B}
     obtain_dep ⟨g,fg,read⟩ := smdl_function_l hZF source.2.1 hN.1 d P f' (function f hf) ft domain
     have graph := (rc_graph_native_l I source.2.1 hN.1 ft fg f').mpr read
     have hg := (codes g).mpr ⟨fg,P,f',function f hf,read⟩
-    obtain_dep ⟨E,_,gE⟩ := model.map.projection.2.2 g hg
-    exact ⟨E,⟨g,hg,graph,gE⟩⟩
+    balance via [model.map.projection.2.2 g hg]
   case unique =>
     intro f _ E E' h h'
     obtain_dep ⟨g,hg,graph,gE⟩ := h

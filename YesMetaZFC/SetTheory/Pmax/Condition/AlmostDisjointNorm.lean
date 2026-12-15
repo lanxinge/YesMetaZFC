@@ -53,10 +53,7 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
       exact (ef ..).mpr ⟨d c,hc,rfl⟩
   obtain_dep ⟨w,ow,_⟩ := KPi.exists_omega_l H
   let τ : Env E 1 := ⟨fun _ => w,fun _ => w⟩
-  have ew : w.val = ω := (omega0_iff_l K hw).mp
-    ((omega0_sat_l kp.1 (image_env_l d τ) .newest).mp
-      ((delta0_image_l d di df (omega0_delta_l .newest) τ).mp
-        ((omega0_sat_l k.1 τ .newest).mpr ((omega0_iff_l H ow).mpr rfl))))
+  have ew : w.val = ω := by transferₛ from ((omega0_iff_l H ow).mpr rfl) via d using [omega0_iff_l K hw]
   obtain_dep ⟨B,base⟩ := co_ad_base_exists_l Z wf k z zi zf mw ow (congrArg e ew)
   have wz : M.IsOmega (z w) := by
     change M.IsOmega (e w.val)
@@ -69,9 +66,7 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
   let τ' : Env E 4 := ⟨fun i => [η,a₁,x₁,a₀].get i,fun _ => a₀⟩
   have oη : E.IsOrdinal η := (image_ordinal_kp_iff_l d di df k kp).mpr count.1
   have seed₀ : Co_parameter_seed0_d η a₁ x₁ a₀ :=
-    (co_parameter_seed0_sat_l k.1 τ' (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-      ((delta0_image_l d di df (co_parameter_seed0_delta_l ..) τ').mpr
-        ((co_parameter_seed0_sat_l kp.1 (image_env_l d τ') (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr seed))
+    by transferₛ from seed via d using [k.1] reading co_parameter_seed0_sat_l
   obtain_dep ⟨O,order,wo⟩ := co_seed_order_l k oη seed₀
   obtain_dep ⟨s,stag⟩ := (kp_pair_l k).total a₀ O
   have orderL := (co_seed_order_image_l d di df k.1 kp.1 seed₀ order).2
@@ -91,7 +86,7 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
       obtain_dep ⟨y,_,iy⟩ := fn.2.1 i hi
       exact ⟨y,(ran y).mpr ⟨i,iy⟩,iy⟩⟩
     obtain_dep ⟨inj,fam⟩ := co_ad_rows_range_l k ow rows (fn0_function_l k fnF).1 ran
-    exact_pack ⟨F,G,fnF,ran,fam,inj,values⟩
+    balance via []
   have total α : E.mem α η → ∃ y, Rc_value_d co_ad_step_s ρ α y := by
     induction α using wfE.induction with
     | h α ih =>
@@ -129,14 +124,9 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
           obtain_dep ⟨j₀,u,ju,rfl,eu⟩ := image_entry_pull_l k kp.1 d di df jy
           exact congrArg d (inj i₀ j₀ y₀ iy₀ (di eu ▸ ju))
         have ranL : Rd_fun_d .range G.val G.val G.val F.val :=
-          (rd_graph_sat_l kp ν .range (.bound 2) (.bound 2) (.bound 2) (.bound 1)).mp
-            ((delta0_image_l d di df (rd_graph_delta_l ..) τ).mp
-              ((rd_graph_sat_l k τ .range (.bound 2) (.bound 2) (.bound 2) (.bound 1)).mpr ran))
-        let ξ : Env E 2 := ⟨fun i => [w,F].get i,fun _ => w⟩
-        have famL : Co_ad_family0_d ω F.val := ew ▸
-          (co_ad_family0_sat_l kp.1 (image_env_l d ξ) (.bound 0) (.bound 1)).mp
-            ((delta0_image_l d di df (co_ad_family0_delta_l ..) ξ).mp
-              ((co_ad_family0_sat_l k.1 ξ ..).mpr fam))
+          by transferₛ from ran via d reading rd_graph_sat_l
+        have famL : Co_ad_family0_d ω F.val := by
+          transferₛ from fam via d using [kp.1] reading co_ad_family0_sat_l
         obtain_dep ⟨F',c,ran',hF',hc,count',inf⟩ := co_ad_count_prefix_l K tr hw count hα wa G.property seqL injL
         have FE : F' = F.val := rd_fun_unique_l kp.1 (k := .range) (x := G.val) (y := G.val) (z := G.val) ran' ranL
         subst F'

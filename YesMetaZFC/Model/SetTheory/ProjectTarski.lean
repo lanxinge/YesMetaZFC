@@ -1,6 +1,5 @@
 import YesMetaZFC.Model.SetTheory.ProjectCorrespondence
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 关系式取值的原 Tarski–Vaught 判据 -/
 namespace YesMetaZFC.SetTheory

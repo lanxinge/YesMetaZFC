@@ -77,8 +77,7 @@ theoremₛ row_successor_l {M} (hZF)
     constructor
     · rintro ⟨c, d, hcp, hdq, hcd⟩
       obtain_dep ⟨hc, hcp⟩ := (hF c p).mp hcp
-      obtain_dep ⟨hd, hdq⟩ := (hF d q).mp hdq
-      exact_pack ⟨c, d, hc, hd, hcp, hdq, hcd⟩
+      balance via [(hF d q).mp hdq]
     · rintro ⟨c, d, hc, hd, hcp, hdq, hcd⟩
       exact ⟨c, d, (hF c p).mpr ⟨hc, hcp⟩, (hF d q).mpr ⟨hd, hdq⟩, hcd⟩)⟩
   have hc₀F : Entry_d M c₀ e F := (hF c₀ e).mpr ⟨hc₀, e, t, hc₀e, Or.inl ⟨rfl, rfl⟩⟩
@@ -185,6 +184,6 @@ theoremₛ row_successor_l {M} (hZF)
       have hvr := (hF v r).mpr ⟨hv.1, y, s, hvy, hr⟩
       have hrq := hy r (row_append_splice_l hZF.1 hα (h.rows a ha'.1) happ hr)
       exact ⟨y, hyx, ((two_step_le_l hStep hv.1 hdC hvy hdb).mp ((hReg.order v d r q hvr hdq).mp hrq)).2⟩ }
-  exact_pack ⟨D, V, G, ⟨K, heD, top, hRow⟩, ⟨W, C, S, hHull, hStep, repr⟩, hGReg, id, link, hSupp⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

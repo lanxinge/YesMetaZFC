@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchPrefixChecks
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 通过有限检验的代表表还原外部投影枝 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -82,11 +83,10 @@ theoremₛ It_prefix_tests_d.projection_l {ω o c T Q G E B d N W P e A₀ S₀ 
     obtain_dep ⟨u,_,nu⟩ := tests.function.2.2 n nw
     obtain_dep ⟨i,v,g,s,m,uv,ig,vs,hs,hm,fn,digits⟩ :=
       (tests.row n u nu).image_l Z tree empty branch cone dst tr root ea es nw fx
-    exact_pack ⟨s,m,⟨u,i,v,g,nu,uv,ig,vs⟩,hs,hm,fn,digits⟩
-  obtainₛ J, fn, entries := ⟪n ∈ ω ↦ s ∈ S | It_prefix_value_d(P, L, n, s)⟫ using I
-  case total => exact fun n hn => by obtain_dep ⟨s,_,hs,_⟩ := read n hn; exact ⟨s,hs⟩
-  case bound =>
-    intro n s nw hs
+    exact ⟨s,m,⟨u,i,v,g,nu,uv,ig,vs⟩,hs,hm,fn,digits⟩
+  letₛ J := ⟪n ∈ ω ↦ s ∈ S | It_prefix_value_d(P, L, n, s)⟫ using I with fn, entries
+  · exact fun n hn => by obtain_dep ⟨s,_,hs,_⟩ := read n hn; exact ⟨s,hs⟩
+  · intro n s nw hs
     obtain_dep ⟨s',_,s'J,s'S,_⟩ := read n nw
     exact unique s'J hs ▸ s'S
   have decode n s (ns : Rd_entry_d n s J) : It_prefix_value_d P L n s := ((entries n s).mp ns).2
@@ -106,18 +106,17 @@ theoremₛ It_prefix_tests_d.projection_l {ω o c T Q G E B d N W P e A₀ S₀ 
     obtain_dep ⟨c',X',R',ic,m₀⟩ := tree.diagram.model_l Z (branch.subset i ((cone.domain i).mpr ⟨g,ig⟩))
     have eq := (cone.elementary i g c' X' R' ig ic m₀).1.1.1.2 a s' s back as
     have im : Rr_truth_d I N W (Formula.subset (.bound 0 : Term 2) (.bound 1)) (fun k => [s,t].get k) :=
-      sub.map_l I Z hw mdl dst.1 leg (by simp -implicitDefEqProofs)
+      sub.map_l I Z hw mdl dst.1 leg ((Formula.subset_freeClosed_iff ..).mpr ⟨rfl, rfl⟩)
       (Fin.cases (eq ▸ zs) (Fin.cases bt (fun i => Fin.elim0 i)))
     exact (Formula.satisfies_subset_iff ..).mp ((rr_truth_mem_l I tr dst
       (Formula.subset (.bound 0 : Term 2) (.bound 1)) (.atom _ _ _) (fun k => [s,t].get k)).mp im).2
-  obtainₛ D, ran := ⟪ranₛ(J)⟫
-  obtainₛ q, un := ⟪⋃D⟫
+  letₛ D := ⟪ranₛ(J)⟫ with ran
+  letₛ q := ⟪⋃D⟫ with un
   have value i a : Rd_entry_d i a q ↔ ∃ n s, Rd_entry_d n s J ∧ Rd_entry_d i a s := by
     constructor
     · rintro ⟨p,ip,hp⟩
       obtain_dep ⟨s,hs,sp⟩ := (un p).mp hp
-      obtain_dep ⟨n,ns⟩ := (ran s).mp hs
-      exact ⟨n,s,ns,⟨p,ip,sp⟩⟩
+      exact ((ran s).mp hs).elim fun n ns => ⟨n,s,ns,p,ip,sp⟩
     · rintro ⟨n,s,ns,p,ip,sp⟩
       exact ⟨p,ip,(un p).mpr ⟨s,(ran s).mpr ⟨n,ns⟩,sp⟩⟩
   have lift {i a n s} (ns : Rd_entry_d n s J) (ia : Rd_entry_d i a s) : Rd_entry_d i a q :=
@@ -133,7 +132,7 @@ theoremₛ It_prefix_tests_d.projection_l {ω o c T Q G E B d N W P e A₀ S₀ 
       obtain_dep ⟨s,hs,sp⟩ := (un p).mp hp
       obtain_dep ⟨n,ns⟩ := (ran s).mp hs
       obtain_dep ⟨_,_,fs,_⟩ := shape ns
-      balance [fs.1.1]
+      exact fs.1.1 p sp
     · intro i a b ia ib
       obtain_dep ⟨n,s,ns,sa⟩ := (value i a).mp ia
       obtain_dep ⟨m,t,mt,tb⟩ := (value i b).mp ib

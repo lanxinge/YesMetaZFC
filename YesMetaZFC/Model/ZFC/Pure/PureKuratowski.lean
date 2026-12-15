@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.ZFC.Pure.PureModel
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 纯 ZFC 模型中的 Kuratowski 有序对
 

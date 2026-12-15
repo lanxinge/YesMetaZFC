@@ -94,15 +94,10 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
   let N := smdl_structure_l I (R := R) cone.model.2.1
   let a : L.Domain := ⟨k₀,kW₀⟩
   let b : N.Domain := ⟨m,mx⟩
-  let ρ₀ : Env L 1 := ⟨fun _ => a,fun _ => a⟩
-  let η₀ : Env N 1 := ⟨fun _ => b,fun _ => b⟩
   have tr : L.TransitiveSet a := fun x xa y yx =>
     (smem_member_l I sm₀.1 sm₀.2 y a).mpr (ord₀.transitive x.val
       ((smem_member_l I sm₀.1 sm₀.2 x a).mp xa) y.val ((smem_member_l I sm₀.1 sm₀.2 y x).mp yx))
-  have out : N.TransitiveSet b := (Formula.satisfies_isTransitive_iff η₀ .newest).mp
-    ((smap_source_l I Z hw sm₀.1 cone.model em₀ (Formula.isTransitive .newest)
-      (Formula.isTransitive_freeClosed _ rfl) ρ₀ η₀ (fun _ => km)).mp
-      ((Formula.satisfies_isTransitive_iff ρ₀ .newest).mpr tr))
+  have out : N.TransitiveSet b := by transferₛ from tr via em₀ using [cone.model]
   have init : Cl_initial_d B X R := ⟨fun x xb => ((below x).mp xb).1,fun x xb y yx rel =>
     (below y).mpr ⟨yx,out ⟨x,((below x).mp xb).1⟩ ((below x).mp xb).2 ⟨y,yx⟩ rel⟩⟩
   obtain_dep ⟨W,range⟩ := rd_fun_exists_l K .range H H H
@@ -110,8 +105,7 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
   have bound t : M.mem t Θ ↔ ∃ i k, Rd_entry_d i k H ∧ M.mem t k := by
     refine (union t).trans ⟨?_,?_⟩
     · rintro ⟨k,kw,tk⟩
-      obtain_dep ⟨i,ik⟩ := (range k).mp kw
-      exact ⟨i,k,ik,tk⟩
+      balance via [range]
     · rintro ⟨i,k,ik,tk⟩
       exact ⟨k,(range k).mpr ⟨i,ik⟩,tk⟩
   have ord {i k} (ik : Rd_entry_d i k H) : M.IsOrdinal k := by
@@ -234,8 +228,7 @@ theoremₛ cl_limit_height_bounds_l {ω Ω α H Θ}
       obtain_dep ⟨i,ik⟩ := (range k).mp kw
       balance [Iff.mp, hΩ.2, hΩ.1.mem, small]))
   · have into : M.MemberSubset Θ Ω := fun t ht => by
-      obtain_dep ⟨i,k,ik,tk⟩ := (read t).mp ht
-      balance [hΩ.1.transitive, small]
+      balance [hΩ.1.transitive, small] via [(read t).mp ht]
     have inj : M.IsSetInjectionFromTo I₀ H α Θ := by
       refine ⟨⟨fn,dom,fun i hi => ?_⟩,fun i l k ik lk => ?_⟩
       · obtain_dep ⟨l,hl,il⟩ := lim.2.2 i hi

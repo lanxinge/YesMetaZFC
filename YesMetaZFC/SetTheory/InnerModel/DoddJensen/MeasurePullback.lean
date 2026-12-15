@@ -147,8 +147,7 @@ private theoremₛ dj_pullback_normal_l (Z)
     rfl
   obtain_dep ⟨E,eB,hs⟩ := (dj_marked_exists_l k sy sc.2 f ty tc ψ (ζ d F) (ζ D F')
     (Fin.cases dd (fun _ => ff))).mpr ⟨W,sc.1.2 W wC wU,(witness D F' W).mpr ⟨y,yd,fun i => (hw i).mp⟩⟩
-  obtain_dep ⟨z,zd,hz⟩ := (witness d F E).mp hs
-  exact ⟨z,E,zd,eB,hz⟩
+  balance via [(witness d F E).mp hs]
 
 /-- 单测度的滤基、正规性和尾段沿实际 Σ₁ 延拓回到同一个 Jensen 层。 -/
 theoremₛ Dj_stage_d.pullback_l (Z)

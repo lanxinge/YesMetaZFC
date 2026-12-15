@@ -213,7 +213,7 @@ theoremₛ Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
     · intro s U su
       obtain_dep ⟨U₀,l,D₀,P₁,K,R,_,eq,fs,sp,ultra,complete,_,sec,rU⟩ := build s (fg.input_mem_of_pairMember su)
       obtain rfl := eq U (read s U su)
-      exact_pack ⟨l,D₀,P₁,K,R,fs,sp,ultra,complete,sec,rU⟩
+      balance via []
     intro s t U V su tv st l k D₀ D₁ fs ft sp₀ sp₁ B bD
     have sS := fg.input_mem_of_pairMember su
     have tS := fg.input_mem_of_pairMember tv
@@ -268,6 +268,6 @@ theoremₛ Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
   intro s U su
   obtain_dep ⟨U₀,l,D₀,P₁,K,R,_,eq,fs,sp,ultra,_,complete,sec,rU⟩ := build s (fg.input_mem_of_pairMember su)
   obtain rfl := eq U (read s U su)
-  exact_pack ⟨l,D₀,P₁,K,R,fs,sp,ultra,complete,sec,rU⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

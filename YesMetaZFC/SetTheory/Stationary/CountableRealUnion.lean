@@ -136,8 +136,7 @@ theoremₛ cr_rank_ground_generic_l (hE e inj full lim) .. (quot)
   refine ⟨?_,?_⟩
   · intro y hy
     obtain ⟨a,ha,rfl⟩ := (full T y).mp hy
-    obtain_dep ⟨p,px,_⟩ := id.1 a ha
-    exact (rel.right _).mpr ⟨p,px⟩
+    balance via [id.1 a ha, rel.right]
   · obtain_dep ⟨H,gH⟩ := (rel.left g).mp hg
     have HD := (rel.right _).mpr ⟨g,gH⟩
     refine ⟨H,HD,fun y => ⟨?_,?_⟩⟩
@@ -214,8 +213,7 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
   obtain_dep ⟨β,cb,_,_⟩ := zf_check_l M Z hc.1 B
   have pr := image_product_l (hEN := zV.1) (hPN := KP.exists_pair (ZF.modelsKP zV)) l li lf prod
   have sub : V.MemberSubset y (l B) := fun v hv => by
-    obtain_dep ⟨a,ha,b,hb,pair⟩ := fy.1 v hv
-    exact (pr v).mpr ⟨a,ha,b,hb,pair⟩
+    balance via [fy.1 v hv, pr]
   obtain_dep ⟨τ',hτ,vy⟩ := pool.represent_l Z O hc.1 cb g (lc B β cb) sub
   obtain_dep ⟨F₀,subF,readF⟩ := ct_name_accept_l Z (b := c) (τ := τ') pp
   have FV := v_subset_mem_l I t.rank P₀V subF

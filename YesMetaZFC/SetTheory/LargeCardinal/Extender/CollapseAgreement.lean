@@ -53,8 +53,7 @@ theoremₛ Er_agree_d.conjugate_l
     sy.relation_l I Z hw my my' hx hy
   refine ⟨Γ',k',⟨?_,?_,⟨fk,?_⟩,?_,(carrier κ').mpr ⟨κ,a.critical,hκ⟩,?_⟩,graph⟩
   · intro x hx
-    obtain_dep ⟨y,_,yx⟩ := (carrier x).mp hx
-    exact sx.1.1.output_mem_of_pairMember yx
+    balance [sx.1.1.output_mem_of_pairMember] via [(carrier x).mp hx]
   · intro x' y' hx' hy' hyx'
     obtain_dep ⟨x,hx,xx⟩ := (carrier x').mp hx'
     obtain_dep ⟨y,hy,yy⟩ := bx.2 y' hy'

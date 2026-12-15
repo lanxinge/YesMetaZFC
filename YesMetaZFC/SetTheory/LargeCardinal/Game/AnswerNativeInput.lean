@@ -167,10 +167,7 @@ theoremₛ Tg_context_d.answer_native_l {N R w η C}
   have state := (tg_issued_sat_l J ext θ).mp issued
   have labels : Fn0_d (M := N₀) (θ.bound 26).val w₀ (θ.bound 23).val := by
     rw [← same]
-    exact (fn0_sat_l hN.1 ..).mp
-      ((rt_model_delta_l fs.transitive nc (fn0_delta_l (.bound 0) (.bound 1) (.bound 2))
-        (⟨fun i => [θ.bound 26, θ.bound 0, θ.bound 23].get i, fun _ => θ.bound 0⟩ : Env P 3)).mp
-        ((fn0_sat_l ext ..).mpr state.labels))
+    transferₛ from state.labels via fs.transitive
   obtain_dep ⟨v, t, q, pair, next, endt, trace, advance⟩ :=
     tg_answer_advance_l hN fs nc θ issued below request query reply
   have record (h : P.Domain)
@@ -388,8 +385,7 @@ theoremₛ tg_reply_rank_reflect_l {ω η C} (hω : M.IsOmega ω)
   obtain_dep ⟨A, names⟩ := tn_names_exists_l hZF (ρ.bound 1).val (ρ.bound 5).val
   have hA := names.rank_mem_l (ZF.modelsKP hZF) hω rank limit fs.omega_mem hl (ρ.bound 5).property
   let v₀ : (rt_model_l C nc).Domain := ⟨v, hv⟩
-  have sub : Formula.satisfies ρ (Formula.subset (.bound 9) (.bound 7)) :=
-    (rt_model_delta_l fs.transitive nc (.atom ..) ρ).mpr ((Formula.satisfies_subset_iff ..).mpr subset)
+  have sub : Formula.satisfies ρ (Formula.subset (.bound 9) (.bound 7)) := by transferₛ from subset via fs.transitive
   simp only [tg_reply0_m]
   refine_pack ⟨sub, v₀, ?_, ?_, hr, hq, hh⟩
   · apply (td_dcp_source_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) fs.transitive nc fs.pair

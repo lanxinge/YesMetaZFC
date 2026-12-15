@@ -82,8 +82,7 @@ theoremₛ ra_generation_sound_l (Z : M.Models ZF) {ω A D t a X H n F T C}
   refine ⟨a, X, Y, hH'.1, hXC, hx, hy, (union t).mpr ⟨i, U,
     ra_finite_agree_l Z hw hf.1 hf.2.1 ⟨e, he, hX⟩ ?_ hg zero succ i U hi, hit⟩⟩
   intro i hi j hj hs U hu V hv ei ej
-  obtain_dep ⟨S, _, W, _, hs', hw, hcut⟩ := hf.2.2.2 i hi j hj hs U hu V hv ei ej
-  exact ⟨S, W, hs', hw, hcut⟩
+  balance via [hf.2.2.2 i hi j hj hs U hu V hv ei ej]
 
 set_option backward.isDefEq.respectTransparency false in
 private theoremₛ pr_generation_at_sat_l (h : M.Models KP) {c C A R}

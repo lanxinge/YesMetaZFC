@@ -23,6 +23,16 @@ structure Ab_clock_d (ω K L : M.Domain) : Prop where
     Rd_entry_d i k K → Rd_entry_d i m L → Rd_entry_d j k' K → Rd_entry_d j m' L →
       (M.mem j m ∧ k' = k ∧ m' = m) ∨ (j = m ∧ M.SuccessorOf k' k)
 
+variable (hE : Extensional M) in
+private set_predicate Ab_clock_pending_d / ab_clock_pending_m (i k m K L j) in M using hE :=
+  ⟪(esp_eq(i, j) ∨ i ∈ j) → j ∈ m → ∀ k' m',
+    rd_entry0_sat_l(j, k', K) → rd_entry0_sat_l(j, m', L) → esp_eq(k', k) ∧ esp_eq(m', m)⟫
+
+variable (hE : Extensional M) in
+private set_predicate Ab_clock_fair_d / ab_clock_fair_m (ω K L k) in M using hE :=
+  ⟪∃ i m, i ∈ ω ∧ Formula.satisfies_isSuccessor_iff(m, i) ∧
+    rd_entry0_sat_l(i, k, K) ∧ rd_entry0_sat_l(i, m, L)⟫
+
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 include hZF
@@ -32,19 +42,9 @@ theoremₛ Ab_clock_d.pending_l {ω K L i k m} (hw : M.IsOmega ω)
     (h : Ab_clock_d ω K L) (ik : Rd_entry_d i k K) (im : Rd_entry_d i m L) :
     ∀ j k' m', (i = j ∨ M.mem i j) → M.mem j m →
       Rd_entry_d j k' K → Rd_entry_d j m' L → k' = k ∧ m' = m := by
-  let ρ : Env M 6 := ⟨fun a => [ω,i,k,m,K,L].get a,fun _ => i⟩
-  let φ : UnarySchema 6 := { code := closedₛ set[7] ⟪
-    (⌜(.bound 2 : Term 7)⌝ₛ = ⌜(.bound 0 : Term 7)⌝ₛ ∨ ⌜(.bound 2 : Term 7)⌝ₛ ∈ ⌜(.bound 0 : Term 7)⌝ₛ) →
-    ⌜(.bound 0 : Term 7)⌝ₛ ∈ ⌜(.bound 4 : Term 7)⌝ₛ → ∀ k' m',
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 0 : Term 7)⌝ₛ,k',⌜(.bound 5 : Term 7)⌝ₛ) →
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 0 : Term 7)⌝ₛ,m',⌜(.bound 6 : Term 7)⌝ₛ) →
-      k' = ⌜(.bound 3 : Term 7)⌝ₛ ∧ m' = ⌜(.bound 4 : Term 7)⌝ₛ⟫ }
-  have read j : φ.denote ρ j ↔ (i = j ∨ M.mem i j) → M.mem j m →
-      ∀ k' m', Rd_entry_d j k' K → Rd_entry_d j m' L → k' = k ∧ m' = m := by
-    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_disj_iff,
-      Formula.satisfies_mem_iff,Formula.satisfies_forall_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hZF.1,Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval_weaken]
-    rfl
+  let ρ : Env M 5 := ⟨fun a => [i,k,m,K,L].get a,fun _ => i⟩
+  let φ : UnarySchema 5 := { code := closedₛ ab_clock_pending_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
+  have read j : φ.denote ρ j ↔ Ab_clock_pending_d i k m K L j := readₛ ab_clock_pending_sat_l hZF.1 ..
   have all j : φ.denote ρ j := ZF.mem_ind_l M hZF I φ ρ (by
     intro j ih
     apply (read j).mpr
@@ -58,8 +58,7 @@ theoremₛ Ab_clock_d.pending_l {ω K L i k m} (hw : M.IsOmega ω)
       have ip : i = p ∨ M.mem i p := ((succ i).mp ij).elim Or.inr
         (fun eq => Or.inl (hZF.1.eq_of_same_members i p eq))
       have pm := (hw.members_areOrdinals (ZF.modelsKP hZF) m (h.endpoint.bound_l im).2).transitive j jm p succ.predecessor_mem
-      obtain_dep ⟨ea,eb⟩ := (read p).mp (ih p succ.predecessor_mem) ip pm a b pa pb
-      subst a b
+      obtain_dep ⟨rfl,rfl⟩ := ((read p).mp (ih p succ.predecessor_mem) ip pm a b pa pb).imp Eq.symm Eq.symm
       exact (h.step p j k m k' m' succ pa pb jk jl).elim And.right
         (fun hm => (KP.mem_irrefl_d (ZF.modelsKP hZF) m (hm.1 ▸ jm)).elim)) j
   exact fun j k' m' above jm jk jl => (read j).mp (all j) above jm k' m' jk jl
@@ -73,29 +72,22 @@ theoremₛ Ab_clock_d.finish_l .. (hw h ik im) :
     (fun eq => Or.inl (hZF.1.eq_of_same_members i j eq))
   obtain_dep ⟨k',_,jk⟩ := h.cursor.2.1 j hj
   obtain_dep ⟨m',_,jm⟩ := h.endpoint.2.1 j hj
-  obtain ⟨rfl,rfl⟩ := h.pending_l hZF hw ik im j k' m' ij succ.predecessor_mem jk jm
+  obtain_dep ⟨rfl,rfl⟩ := h.pending_l hZF hw ik im j k' m' ij succ.predecessor_mem jk jm
   exact_pack ⟨j,hj,ij,succ,jk,jm⟩
 
 /-- 全部内部编号最终被服务并完成；配对像外的空号同样不会阻塞后续任务。 -/
 theoremₛ Ab_clock_d.fair_l .. (hw h) :
     ∀ k, M.mem k ω → ∃ i m, M.mem i ω ∧ M.SuccessorOf m i ∧ Rd_entry_d i k K ∧ Rd_entry_d i m L := by
   let ρ : Env M 3 := ⟨fun a => [ω,K,L].get a,fun _ => K⟩
-  let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪∃ i m, i ∈ ⌜(.bound 1 : Term 4)⌝ₛ ∧
-    ⌜Formula.isSuccessor⌝ₚ(m,i) ∧ ⌜rd_entry0_m⌝ₚ(i,⌜(.bound 0 : Term 4)⌝ₛ,⌜(.bound 2 : Term 4)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(i,m,⌜(.bound 3 : Term 4)⌝ₛ)⟫ }
-  have read k : φ.denote ρ k ↔ ∃ i m, M.mem i ω ∧ M.SuccessorOf m i ∧ Rd_entry_d i k K ∧ Rd_entry_d i m L := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff,Formula.satisfies_isSuccessor_iff,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]
-    rfl
+  let φ : UnarySchema 3 := { code := closedₛ ab_clock_fair_m (.bound 1) (.bound 2) (.bound 3) .newest }
+  have read k : φ.denote ρ k ↔ Ab_clock_fair_d ω K L k := readₛ ab_clock_fair_sat_l hZF.1 ..
   have all := hw.induction (fun k => φ.denote ρ k) (ZF.separation_exists_d hZF φ ρ ω) (by
     intro o empty
     obtain_dep ⟨z,empty',hz⟩ := hw.1.1
-    have eq := hZF.1.eq_of_same_members z o (fun x => iff_of_false (empty' x) (empty x))
-    subst z
+    obtain_dep rfl := (hZF.1.eq_of_empty_l empty' empty).symm
     obtain_dep ⟨k,_,ok⟩ := h.cursor.2.1 o hz
     obtain_dep ⟨m,_,om⟩ := h.endpoint.2.1 o hz
-    have eq := hZF.1.eq_of_same_members k o (fun x => iff_of_false (fun hx => empty x (h.bound o k ok x hx)) (empty x))
-    subst k
+    obtain_dep rfl := (hZF.1.eq_of_empty_l (fun x hx => empty x (h.bound o k ok x hx)) empty).symm
     obtain_dep ⟨i,hi,_,succ,ik,im⟩ := h.finish_l hZF hw ok om
     exact (read o).mpr ⟨i,m,hi,succ,ik,im⟩) (by
     intro k hk ih l succ
@@ -105,8 +97,7 @@ theoremₛ Ab_clock_d.fair_l .. (hw h) :
     obtain_dep ⟨m',_,mm⟩ := h.endpoint.2.1 m hm
     have next : M.SuccessorOf k' k := (h.step i m k m k' m' done ik im mk mm).elim
       (fun h => (KP.mem_irrefl_d (ZF.modelsKP hZF) m h.1).elim) And.right
-    have eq := next.eq hZF.1 succ
-    subst k'
+    obtain_dep rfl := (next.eq hZF.1 succ).symm
     obtain_dep ⟨j,hj,_,done',jl,jm⟩ := h.finish_l hZF hw mk mm
     exact (read l).mpr ⟨j,m',hj,done',jl,jm⟩)
   exact fun k hk => (read k).mp (all k hk)
@@ -149,11 +140,11 @@ theoremₛ Ab_run_d.clock_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.
       (fn0_function_l (ZF.modelsKP hZF) lf).1.2 _ _ _ hm im⟩
   refine ⟨K,L,⟨kf,lf,?_,?_,?_⟩,ks,ls⟩
   · intro i k ik
-    obtain_dep ⟨r,ir,v,vr,eq⟩ := (ks i k).mp ik
-    exact eq ▸ (read ir vr).bound
+    obtain_dep ⟨r,ir,v,vr,rfl⟩ := (ks i k).mp ik
+    exact (read ir vr).bound
   · intro i m im
-    obtain_dep ⟨r,ir,v,vr,eq⟩ := (ls i m).mp im
-    exact eq ▸ (read ir vr).future
+    obtain_dep ⟨r,ir,v,vr,rfl⟩ := (ls i m).mp im
+    exact (read ir vr).future
   · intro i j k m k' m' succ ik im jk jm
     obtain_dep ⟨r,_,ir⟩ := run.function.2.1 i (kf.bound_l ik).1
     obtain_dep ⟨s,_,js⟩ := run.function.2.1 j (kf.bound_l jk).1
@@ -176,8 +167,7 @@ theoremₛ Ab_run_d.fair_l ..
   obtain_dep ⟨i,m,_,done,ik,im⟩ := clock.fair_l hZF hΩ k hk
   obtain_dep ⟨r,ir,v,vr,ek⟩ := (ks i k).mp ik
   obtain_dep ⟨w,wr,timing⟩ := run.timing_l hZF.1 model trans ir
-  have ev := rt_tuple_inj_l vr wr
-  subst v
+  obtain_dep rfl := (rt_tuple_inj_l vr wr).symm
   have eqm : w 20 = m := (fn0_function_l (ZF.modelsKP hZF) clock.endpoint).1.2 _ _ _
     ((ls i (w 20)).mpr ⟨r,ir,w,wr,rfl⟩) im
   have endEq : w 7 = w 20 := (timing.stage.eq hZF.1 done).trans eqm.symm

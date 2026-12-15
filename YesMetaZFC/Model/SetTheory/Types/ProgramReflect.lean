@@ -400,6 +400,6 @@ theoremₛ tg_guard_code_reflect_l .. (ρ) (n κ U l z p : Term d) (hA names)
   simp only [Formula.satisfies_conj_iff, KP.succ0_sat_l hKP.1, tn_names0_sat_l hKP, fn0_sat_l hKP.1,
     kpair0_sat_l hKP.1, Formula.satisfies_forallMem_iff, rd_entry0_sat_l hKP.1,
     @eval_image_env_l N M Subtype.val, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  exact_pack ⟨hb, hl, names, fn, pair, cp, old, last⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

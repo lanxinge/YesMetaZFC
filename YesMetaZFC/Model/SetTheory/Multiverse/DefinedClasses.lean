@@ -168,9 +168,9 @@ theoremₛ gh_sg_def_source_l {w : SG_set.{u}} (hw)
     have r := holds (e a) (gh_one_m (e x) (e a))
     rw [row,eq'] at r
     simpa only [η,image_env_l,gh_one_arg_l,apply_ite] using r
-  exact ((Formula.satisfies_bind τ s φ).trans (eq ▸ Iff.rfl)).trans
-    ((formula_image_l e onto mem φ η).trans
-      (val.symm.trans ((defn (e x).val).trans (and_iff_right (e x).property)).symm))
+  rw [Formula.satisfies_bind, eq]
+  refine Iff.trans ?_ (val.symm.trans ((defn (e x).val).trans (and_iff_right (e x).property)).symm)
+  transferₛ via e
 
 /-- 可定义的一元类在任意集合编码同构副本中都有内部迹。 -/
 theoremₛ gh_sg_def_carrier_l .. (hw)

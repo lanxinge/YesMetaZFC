@@ -16,16 +16,10 @@ theoremₛ il_normal_reflect_l (hL : Extensional L) (hK : Extensional K) (e : L.
   have pos (A : L.Domain) : Id_pos_d κ J A ↔ Id_pos_d (e κ) (e J) (e A) :=
     and_congr (image_subset_iff_l e ei full).symm (not_congr mem.symm)
   have edge (a b g : L.Domain) : Rd_entry_d a b g ↔ Rd_entry_d (e a) (e b) (e g) := by
-    let ρ : Env L 3 := ⟨fun i => [a,b,g].get i,fun _ => g⟩
-    exact (rd_entry0_sat_l hL ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((delta0_image_l e ei full (rd_entry0_delta_l (.bound 0) (.bound 1) (.bound 2)) ρ).trans
-        (rd_entry0_sat_l hK (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)))
+    transferₛ via e
   intro A g aP fn reg
-  let ρ : Env L 3 := ⟨fun i => [A,κ,g].get i,fun _ => g⟩
-  have fn' : Fn0_d (e A) (e κ) (e g) :=
-    (fn0_sat_l hK (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e ei full (fn0_delta_l (.bound 0) (.bound 1) (.bound 2)) ρ).mp
-        ((fn0_sat_l hL ρ (.bound 0) (.bound 1) (.bound 2)).mpr fn))
+  have fn' : Fn0_d (e A) (e κ) (e g) := by
+    transferₛ from fn via e
   have regress x y (hx : K.mem x (e A)) (xy : Rd_entry_d x y (e g)) : K.mem y x := by
     obtain ⟨a,ha,rfl⟩ := (full A x).mp hx
     obtain ⟨b,_,rfl⟩ := (full κ y).mp (fn'.bound_l xy).2

@@ -15,39 +15,48 @@ namespace YesMetaZFC.SetTheory.Ideal
 open Definitional.Project InnerModel Model.Forcing.Internal
 universe u
 
+section
+variable (M : Structure.{u})
+
+private set_predicate Club_next_d / club_next_m (C α β) in M :=
+  ⟪β ∈ C ∧ α ∈ β⟫
+
+private set_predicate Club_cover_step_d / club_cover_step_m (K α γ) in M :=
+  ⟪α ∈ γ ∧ ∃ C, rd_entry0_sat_l(α, C, K) ∧ ∀ ξ ∈ C, Formula.satisfies_extensionalEq_iff_eq(ξ, γ) ∨ ξ ∈ γ⟫
+
+end
+
+local_alias "kpI" =>
+  fun {N : Structure} (hZF : N.Models ZF) =>
+    kpair_interpretation_l N hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
+
 private theoremₛ countable_subset_bounded_l {M : Structure.{u}} (hZF : M.Models ZF)
     {ω κ C : M.Domain} (hω : M.IsOmega ω) (hωκ : M.mem ω κ)
-    (hκ : M.IsRegularCardinal (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) κ)
+    (hκ : M.IsRegularCardinal (kpI hZF) κ)
     (hCκ : M.MemberSubset C κ)
-    (hCω : M.CardinalLessOrEqual (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) C ω) :
+    (hCω : M.CardinalLessOrEqual (kpI hZF) C ω) :
     M.IsBoundedSubsetOfOrdinal C κ := by
   have hKP := ZF.modelsKP hZF
-  let I := kpair_interpretation_l M hZF.1 (KP.exists_pair hKP)
+  let I := kpI hZF
   classical
   by_cases hne : ∃ c₀, M.mem c₀ C
   · obtain ⟨c₀, hc₀⟩ := hne
     obtain_dep ⟨inj, hinj⟩ := hCω
-    obtainₛ s, hs, hsread := ⟪n ∈ ω ↦ c ∈ κ |
-      (c ∈ C ∧ ⟨c, n⟩[_] ∈ inj) ∨ ((¬ ∃ c' ∈ C, ⟨c', n⟩[_] ∈ inj) ∧ c = c₀)⟫ using I
-    case total =>
+    letₛ (point) s := ⟪n ∈ ω ↦ c ∈ κ |
+      (c ∈ C ∧ ⟨c, n⟩[_] ∈ inj) ∨ ((¬ ∃ c' ∈ C, ⟨c', n⟩[_] ∈ inj) ∧ c = c₀)⟫ using I with hs, hsread
+    case value =>
       intro n _
       by_cases hh : ∃ c', M.mem c' C ∧ M.PairMember I c' n inj
       · obtain_dep ⟨c', hc'C, hc'n⟩ := hh
-        exact ⟨c', (Or.inl ⟨hc'C, hc'n⟩)⟩
-      · exact ⟨c₀, (Or.inr ⟨hh, rfl⟩)⟩
-    case unique =>
-      intro n _ c₁ c₂ h₁ h₂
-      rcases h₁ with h₁ | h₁ <;> rcases h₂ with h₂ | h₂
-      · balance [hinj.2, h₁.2, h₂.2]
-      · exact False.elim (h₂.1 ⟨c₁, h₁⟩)
-      · exact False.elim (h₁.1 ⟨c₂, h₂⟩)
-      · exact h₁.2.trans h₂.2.symm
-    case bound =>
-      intro n c _ h
-      rcases h with h | h
-      · exact hCκ c h.1
-      · exact h.2 ▸ hCκ c₀ hc₀
-    obtainₛ ran, hran := ⟪ranₛ(s)⟫
+        refine ⟨c', hCκ c' hc'C, Or.inl ⟨hc'C, hc'n⟩, fun z hz => ?_⟩
+        rcases hz with hz | hz
+        · balance [hinj.2, hz.2, hc'n]
+        · exact False.elim (hz.1 ⟨c', hc'C, hc'n⟩)
+      · refine ⟨c₀, hCκ c₀ hc₀, Or.inr ⟨hh, rfl⟩, fun z hz => ?_⟩
+        rcases hz with hz | hz
+        · exact False.elim (hh ⟨z, hz⟩)
+        · exact hz.2.symm
+    letₛ ran := ⟪ranₛ(s)⟫ with hran
     obtain_dep ⟨b, hbκ, hb⟩ := (hκ.range_bounded_of_domain_mem hZF I hωκ hs hran).exists_bound
     refine ⟨hκ.isCardinal.1, hCκ, b, hbκ, fun c hcC => hb c ((hran c).mpr ?_)⟩
     obtain_dep ⟨n, hnω, hcn⟩ := hinj.1.2.2 c hcC
@@ -81,7 +90,7 @@ theoremₛ ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
         (internal_pair_l O (ZFC.models_zf_l hZFC) hU)) (e κ) := by
   have hZF := ZFC.models_zf_l hZFC
   have hKP := ZF.modelsKP hZF
-  let I := kpair_interpretation_l M hZF.1 (KP.exists_pair hKP)
+  let I := kpI hZF
   let E := extension_l M hZF B R z U
   have hE := preserves_zf_l O hZF hU
   have hEKP := ZF.modelsKP hE
@@ -90,7 +99,7 @@ theoremₛ ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
     ⟨hκ.isCardinal, ZF.exists_inclusionInjection hZF I (hκ.isCardinal.1.transitive ω hωκ)⟩
   have hCardE := (ccc_infinite_cardinal_l O hZFC hU hω hc hInf hb e hi he hv).1
   have hκLimE := (image_limit_kp_iff_l e hi he hKP hEKP).mp hκ.isLimitOrdinal
-  obtainₛ idE, hidE, hidRead := ⟪x ∈ (e κ) ↦ y ∈ (e κ) | x = y⟫ using I_E
+  letₛ idE := ⟪x ∈ ⌜e κ⌝ₛ ↦ y ∈ ⌜e κ⌝ₛ | x = y⟫ using I_E with hidE, hidRead
   have hSeqId : E.IsSequenceOfLength I_E idE (e κ) := ⟨hCardE.1, hidE.1, hidE.2.1⟩
   have hidRange : E.IsRangeOf I_E (e κ) idE := fun y =>
     ⟨fun hy => ⟨y, (hidRead y y).mpr ⟨hy, rfl⟩⟩,
@@ -128,8 +137,8 @@ theoremₛ ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
     obtain_dep ⟨K_int, hK_int, readK⟩ := fn0_to_interp_l I hZF hK
     have hKSeq : M.IsSequenceOfLength I K_int δ :=
       ⟨hκ.isCardinal.1.mem hδκ, hK_int.1, hK_int.2.1⟩
-    obtainₛ ranK, hranK := ⟪ranₛ(K_int)⟫
-    obtainₛ U_K, hU_K := ⟪⋃ranK⟫
+    letₛ ranK := ⟪ranₛ(K_int)⟫ with hranK
+    letₛ U_K := ⟪⋃ranK⟫ with hU_K
     have hEachBnd : ∀ i, M.mem i δ → ∀ C, M.PairMember I i C K_int →
         M.IsBoundedSubsetOfOrdinal C κ := fun i hiδ C hiC => by
       have hiC0 := (readK i C).mp hiC
@@ -170,37 +179,26 @@ theoremₛ ccc_club_ground_l .. {B R z}
       (extension_l M (ZFC.models_zf_l hZFC) B R z U).MemberSubset (e C₀) C_E := by
   have hZF := ZFC.models_zf_l hZFC
   have hKP := ZF.modelsKP hZF
-  let I := kpair_interpretation_l M hZF.1 (KP.exists_pair hKP)
+  let I := kpI hZF
   let E := extension_l M hZF B R z U
   have hE := preserves_zf_l O hZF hU
   have hEKP := ZF.modelsKP hE
   have hκE := ccc_regular_cardinal_l O hZFC hU hω hωκ hc hb e hi he hv hκ
   have hωE := image_omega_kp_l e hi he hZF hEKP hω
   have hωκE : E.mem (e ω) (e κ) := (image_member_l e hi he).mpr hωκ
-  let φC : BinarySchema 1 := { code := closedₛ .conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest) }
   let ρC : Env E 1 := (⟨Fin.elim0, fun _ => C_E⟩ : Env E 0).push C_E
-  have hφC α β : φC.denote ρC α β ↔ E.mem β C_E ∧ E.mem α β := by
-    simp only [schema_eval, φC, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push]
-    rfl
+  let φC : BinarySchema 1 := { code := closedₛ club_next_m (.bound 2) (.bound 1) .newest }
+  have hφC α β : φC.denote ρC α β ↔ E.mem β C_E ∧ E.mem α β :=
+    readₛ club_next_sat_l E ((ρC.push α).push β) _ _ _
   obtain_dep ⟨f_E, hf_E, readf⟩ := zf_least_in_ordinal_l hE φC ρC hκE.isCardinal.1 (fun α hα => by
     obtain_dep ⟨β, hβ, hαβ⟩ := hCE.2 α hα
     exact ⟨β, hCE.1.1 β hβ, (hφC α β).mpr ⟨hβ, hαβ⟩⟩)
   obtain_dep ⟨P, K, hP, hK, hKcov⟩ := ccc_fn_cover_l O hZFC hU hc hb e hi he hv hf_E
-  let φg : BinarySchema 1 := {
-    code := closedₛ .conj (.mem (.bound 1) .newest) (.existsE (.conj
-      (rd_entry0_m (.bound 2) .newest (.bound 3))
-      (Formula.forallMem .newest (.disj (Formula.extensionalEq .newest (.bound 2))
-        (.mem .newest (.bound 2)))))) }
   let ρg : Env M 1 := (⟨Fin.elim0, fun _ => K⟩ : Env M 0).push K
+  let φg : BinarySchema 1 := { code := closedₛ club_cover_step_m (.bound 2) (.bound 1) .newest }
   have hφg α γ : φg.denote ρg α γ ↔
-      M.mem α γ ∧ ∃ C, Rd_entry_d α C K ∧ ∀ ξ, M.mem ξ C → ξ = γ ∨ M.mem ξ γ := by
-    simp only [schema_eval, φg, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_exists_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_forallMem_iff,
-      Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-      Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
-      Term.eval_bound_three_push]
-    rfl
+      M.mem α γ ∧ ∃ C, Rd_entry_d α C K ∧ ∀ ξ, M.mem ξ C → ξ = γ ∨ M.mem ξ γ :=
+    readₛ club_cover_step_sat_l M hZF.1 ((ρg.push α).push γ) _ _ _
   obtain_dep ⟨g, hg, readg⟩ := zf_least_in_ordinal_l hZF φg ρg hκ.isCardinal.1 (fun α hα => by
     obtain_dep ⟨C, _, hαC⟩ := hK.2.1 α hα
     have hCκ := (hP C).mp (hK.bound_l hαC).2
@@ -251,8 +249,7 @@ theoremₛ ccc_club_ground_l .. {B R z}
     exact ⟨e β, (image_member_l e hi he).mpr hβδ, hαβlt, hβCE⟩
   refine hCE.1.2 (e δ) ((image_member_l e hi he).mpr hδκ) ⟨?_, hstep⟩
   obtain ⟨x₀, hx₀⟩ := hδLim.2.1
-  obtain_dep ⟨βE, hβδ, _, hβCE⟩ := hstep (e x₀) ((image_member_l e hi he).mpr hx₀)
-  exact ⟨βE, hβδ, hβCE⟩
+  balance via [hstep (e x₀) ((image_member_l e hi he).mpr hx₀)]
 
 /-- ω-c.c. 下，旧正则基数上的 club 镜像在扩张中仍是 club。 -/
 private theoremₛ oc_club_image_l {M : Structure.{u}} {B R z : M.Domain}
@@ -298,7 +295,7 @@ theoremₛ ccc_ns_generated_l .. {B R z}
     · intro hA
       obtain_dep ⟨hAκ, C_E, hCE, hav⟩ := (hNSE A).mp hA
       obtain_dep ⟨C₀, hC₀, hC₀E⟩ := ccc_club_ground_l O hZFC hU hω hωκ hc hb e hi he hv hκ hCE
-      obtainₛ B₀, hB₀ := ⟪z ∈ κ | z ∉ C₀⟫
+      letₛ B₀ := ⟪z ∈ κ | z ∉ C₀⟫ with hB₀
       refine ⟨hAκ, B₀, (hNSM B₀).mpr ⟨fun x hx => ((hB₀ x).mp hx).1, C₀, hC₀,
         fun x hxB hxC => ((hB₀ x).mp hxB).2 hxC⟩, fun y hy => ?_⟩
       obtain ⟨x, hxκ, rfl⟩ := (he κ y).mp (hAκ y hy)

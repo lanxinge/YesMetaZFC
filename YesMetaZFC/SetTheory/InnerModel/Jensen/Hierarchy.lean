@@ -90,8 +90,7 @@ theoremₛ jh_value_transitive_l (hM) {a Y}
 theoremₛ jh_zero_l (hM) {a Y}
     (ha : ∀ b, ¬ M.mem b a) (hy) : ∀ t, ¬ M.mem t Y := by
   intro t ht
-  obtain_dep ⟨b, hb, _⟩ := (jh_value_equation_l hM hy t).mp ht
-  balance [ha]
+  balance [ha] via [(jh_value_equation_l hM hy t).mp ht]
 
 theoremₛ jh_step_le_l (hM) {X A Z C} (hXA : M.MemberSubset X A)
     (hX : M.mem X A) (hz : Jh_step_d X Z) (hc : Jh_step_d A C) : M.MemberSubset Z C := by

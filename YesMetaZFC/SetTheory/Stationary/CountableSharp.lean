@@ -70,8 +70,7 @@ theoremₛ cr_sharp_name_l {P R b W} (names : ∀ τ, M.mem τ W → Name_d M P 
     rfl
   obtain_dep ⟨τ,nt,marks,entries⟩ := name_comp_l M z ψ ρ P W names
   refine ⟨τ,nt,fun v hv => ?_,?_⟩
-  · obtain_dep ⟨s,p,hs,hp,pair,_⟩ := (marks v).mp hv
-    exact ⟨s,p,hs,hp,pair⟩
+  · balance via [(marks v).mp hv]
   intro G O gen E ω' A' δ' D wv av dv vD x
   let η : Env E 3 := ⟨fun i => [ω',A',δ'].get i,fun _ => ω'⟩
   have env : Env_val_d z σ η := by
@@ -144,18 +143,13 @@ theoremₛ Cr_sharp_at_d.image_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
     (od.transitive ω above)
   have clubN : Oc_club_d (e δ) (e H) := by
     let ρ : Env M 2 := ⟨Fin.cases δ (fun _ => H),fun _ => δ⟩
-    exact (oc_club_sat_l (image_env_l e ρ) (.bound 0) (.bound 1)).mp
-      ((delta0_image_l e ei ef (oc_club_delta_l (.bound 0 : Term 2) (.bound 1)) ρ).mp
-        ((oc_club_sat_l ρ (.bound 0) (.bound 1)).mpr club))
+    transferₛ from club via e
   have tasksN : Cr_task_domain_d K (e ω) (e A) (e J) :=
     ⟨e C,e Q,e T,image_scode_l e ei ef z zN hw hwN family.codes,by balance [image_fseq_l, family.params] ,
       image_product_l e ei ef family.labels,image_product_l e ei ef family.domain⟩
   have rN x (hx : N.mem x (e A)) : Fn0_d (e ω) (e ω) x := by
     obtain ⟨y,hy,rfl⟩ := (ef A x).mp hx
-    let ρ : Env M 3 := ⟨fun i => [ω,ω,y].get i,fun _ => ω⟩
-    exact (fn0_sat_l zN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e ei ef (fn0_delta_l (.bound 0 : Term 3) (.bound 1) (.bound 2)) ρ).mp
-        ((fn0_sat_l z.1 ρ (.bound 0) (.bound 1) (.bound 2)).mpr (funA y hy)))
+    transferₛ from (funA y hy) via e using [zN.1]
   exact_pack ⟨e S,e X,e c,e R,e J,hwN,em.mpr above,
     real_tc_image_l kp zN.1 e ei ef (hw.transitive kp) funA neA tc,rN,
     neA.elim (fun x hx => ⟨e x,em.mpr hx⟩),ja_value_image_l e ei ef lev,by balance [image_smem_l] ,tasksN,clubN,
@@ -206,9 +200,7 @@ theoremₛ cr_sharp_reflect_l (zN e ei ef)
   subst J'
   have club : Oc_club_d δ H := by
     let ρ : Env M 2 := ⟨Fin.cases δ (fun _ => H),fun _ => δ⟩
-    exact (oc_club_sat_l ρ (.bound 0) (.bound 1)).mp
-      ((delta0_image_l e ei ef (oc_club_delta_l (.bound 0 : Term 2) (.bound 1)) ρ).mpr
-        ((oc_club_sat_l (image_env_l e ρ) (.bound 0) (.bound 1)).mpr club'))
+    transferₛ from club' via e
   have en : M.IsSetFunctionFromTo I g δ H := by
     let ρ : Env M 3 := ⟨fun i => [δ,H,g].get i,fun _ => δ⟩
     exact fn0_function_l kp ((fn0_sat_l z.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
@@ -253,10 +245,7 @@ theoremₛ Cr_sharp_at_d.in_transitive_l {T ω A δ D H g : M.Domain}
   let δ₀ : P.Domain := ⟨δ,dt⟩
   obtain_dep ⟨S,X,c,R,J,hw,above,tc,reals,ne,lev,src,tasks,club,en,inc,bp,ind⟩ := h
   have fn (x : P.Domain) (hx : P.mem x a) : Fn0_d (M := P) w w x := by
-    let ρ : Env P 3 := ⟨fun i => [w,w,x].get i,fun _ => w⟩
-    exact (fn0_sat_l zt.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((rt_model_delta_l tr nt (fn0_delta_l (.bound 0 : Term 3) (.bound 1) (.bound 2)) ρ).mpr
-        ((fn0_sat_l z.1 _ (.bound 0) (.bound 1) (.bound 2)).mpr (reals x.val hx)))
+    transferₛ from (reals x.val hx) via tr
   have ne₀ : ∃ x, P.mem x a := ne.elim fun x hx => ⟨⟨x,tr A at₀ x hx⟩,hx⟩
   obtain_dep ⟨d,cert,eq⟩ := cr_sharp_reflect_l zt z e (fun _ _ h => Subtype.ext h) ef
     (ω := w) (A := a) (δ := δ₀) (H := ⟨H,ht⟩) (g := ⟨g,gt⟩) (rt_omega_l tr nt z.1 w hw) hw above
@@ -337,6 +326,6 @@ theoremₛ cr_sharp_transport_compare_l {F : Structure.{w}} (zN : N.Models ZF) (
   have rcert := Cr_sharp_at_d.image_l Z zF j ji fj right
   have cmp := cr_sharp_compare_transitive_l zF tr native wT aT δT reg lcert
     (hw.symm ▸ hA.symm ▸ hδ.symm ▸ rcert) H₀T g₀T H₁T g₁T
-  exact_pack ⟨τ,S,τV,SV,τS,supp,τd,mem,cmp⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Stationary

@@ -57,8 +57,7 @@ theoremₛ nv_eval_exists_l (z) (H S : M.Domain) :
   let I := kp_pair_l (ZF.modelsKP z)
   obtainₛ R, rel, hr := ⟪s, t ∈ S | ∃ a ∈ H, Rd_entry_d(s, a, t)⟫ using I
   have edges : Nv_edges_d (M := M) H S R := ⟨rel.1, hr⟩
-  obtain_dep ⟨X,F,ev⟩ := wc_map_exists_l z (nv_wf_l z edges)
-  exact ⟨R,X,F,edges,ev⟩
+  balance via [wc_map_exists_l z (nv_wf_l z edges)]
 
 /-- 对同一底层名字支撑，整张递归图沿满成员嵌入保持，故共同模型中的取值
     与外层对同一名字、同一接受集的取值相等。 -/
@@ -86,8 +85,7 @@ theoremₛ nv_eval_image_l (z) (zN : N.Models ZF) (e : M.Domain → N.Domain)
   let ρ : Env M 4 := ⟨fun i => [S,R,X,F].get i,fun _ => H⟩
   let φ := wc_map_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
   have dm : φ.IsDelta0 := wc_map_delta_l ..
-  exact ⟨embedEdges,(wc_map_sat_l zN.1 (image_env_l e ρ) ..).mp
-    ((delta0_image_l e inj full dm ρ).mp ((wc_map_sat_l z.1 ρ ..).mpr ev))⟩
+  exact ⟨embedEdges, by transferₛ from ev via e using [zN.1]⟩
 
 /-- 共同环境中的实际递归值与原 H 泛型扩张的名字商值相同。
     证明只在所求名字的成员前驱上使用外部可达性。 -/

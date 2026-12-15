@@ -112,18 +112,14 @@ theoremₛ nm_stage_iso_l
     refine (range x).trans ?_
     exact exists_congr fun a => ⟨fun ⟨ah,ax⟩ => (proj a x).mpr ⟨(stage.2.1 a).mpr ⟨(sys.index.bound_l ah).1,ah⟩,ax⟩,
       fun ax => ⟨((stage.2.1 a).mp ((proj a x).mp ax).1).2,((proj a x).mp ax).2⟩⟩
-  obtainₛ i, fi, tab := ⟪a ∈ C' ↦ b ∈ Y | ∃ x, Rd_entry_d(a, x, j) ∧ Rd_entry_d(b, x, k)⟫ using I
-  case total =>
+  obtainₛ (point) i, fi, tab := ⟪a ∈ C' ↦ b ∈ Y | ∃ x, Rd_entry_d(a, x, j) ∧ Rd_entry_d(b, x, k)⟫ using I
+  case value =>
     intro a ha
-    obtain_dep ⟨x,_,ax⟩ := inj.1.2.2 a ha
-    obtain_dep ⟨b,bx⟩ := (same x).mp ⟨a,ax⟩
-    exact ⟨b,⟨x,ax,bx⟩⟩
-  case unique =>
-    intro a _ b c ab ac
-    obtain_dep ⟨x,ax,bx⟩ := ab
-    obtain_dep ⟨y,ay,cy⟩ := ac
+    obtain_dep ⟨x, _, ax⟩ := inj.1.2.2 a ha
+    obtain_dep ⟨b, bx⟩ := (same x).mp ⟨a, ax⟩
+    refine ⟨b, ik.1.input_mem_of_pairMember bx, ⟨x, ax, bx⟩, ?_⟩
+    rintro c ⟨y, ay, cy⟩
     exact ik.2 b c x bx ((inj.1.1.2 a x y ax ay).symm ▸ cy)
-  case bound => exact fun a b _ ab => ik.1.input_mem_of_pairMember ab.choose_spec.2
   have table a b : Rd_entry_d a b i ↔ ∃ x, Rd_entry_d a x j ∧ Rd_entry_d b x k :=
     (tab a b).trans ⟨fun h => h.2,fun h =>
       ⟨inj.1.input_mem_of_pairMember h.choose_spec.1,h⟩⟩
@@ -180,7 +176,7 @@ theoremₛ nm_support_stage_model_l
   obtain_dep ⟨i,bi,elem,move⟩ := nm_stage_iso_l Z hw sys lim stage model.code inj atoms
     (fun x => (range x).trans ((exists_congr fun _ => and_comm).trans ((read x).symm.trans
       ((and_iff_right hH).symm.trans (row H x).symm))))
-  exact_pack ⟨n,f,D,W,G',c',p',C',T',j,i,hn,fb,inc,full,pow,ff,model,inj,chart,bi,elem,move⟩
+  balance via []
 
 /-- 在预先指定的有限坐标图上，真实有限幂到原商的代表映射是完整初等的。
 这允许后继处使用同一张旧坐标图及其加末坐标的扩张。 -/

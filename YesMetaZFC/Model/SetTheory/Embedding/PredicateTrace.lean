@@ -121,7 +121,7 @@ theoremₛ smap_identity_l (hZF) {ω X c} (hω : M.IsOmega ω) :
 theoremₛ spred_identity_l (hZF) {ω X A} (hω hX hA) : ∃ j, Spred_emb_d I ω X A X A j := by
   obtain_dep ⟨c, R, hc⟩ := spred_exists_l I hZF hX hA
   obtain_dep ⟨j, hj, _⟩ := smap_identity_l I hZF (X := X) (c := c) hω
-  exact_pack ⟨j, c, R, c, R, hc, hc, hj⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -304,9 +304,9 @@ theoremₛ spred_delta_l (hZF) {ω X A Y B j} (hω h) (hX : M.TransitiveSet X) (
   let η' : Env (rt_model_l Y hm) n := ⟨fun i => ⟨η.bound i, hη i⟩, fun _ => ⟨y, hyY⟩⟩
   have tr := spred_source_l I hZF hω ⟨c, R, d, S, hx, hy, hj⟩ hn hm φ hf ρ' η' hp
   have hr : Formula.satisfies ρ' φ ↔ Formula.satisfies ρ φ :=
-    (rt_model_delta_l hX hn hd ρ').trans (Formula.closed_env_l φ hf rfl)
+    by transferₛ via hX
   have hs : Formula.satisfies η' φ ↔ Formula.satisfies η φ :=
-    (rt_model_delta_l hY hm hd η').trans (Formula.closed_env_l φ hf rfl)
+    by transferₛ via hY
   exact hr.symm.trans (tr.trans hs)
 
 /-- 全称量词覆盖目标载体中的全部对象，包括不在 j 的像中的有限支撑。 -/
@@ -372,23 +372,11 @@ include hZF hω h hX hY
 
 theoremₛ spred_entry_l {a a' b b' F F'} (ha : M.PairMember I a a' j)
     (hb : M.PairMember I b b' j) (hF : M.PairMember I F F' j) : Rd_entry_d a b F ↔ Rd_entry_d a' b' F' := by
-  have tr := spred_delta_l I hZF hω h hX hY (n := 3) (rd_entry0_m (.bound 2) (.bound 1) (.bound 0))
-    (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl) (rd_entry0_delta_l ..)
-    ⟨Fin.cases F (Fin.cases b (fun _ => a)), fun _ => a⟩
-    ⟨Fin.cases F' (Fin.cases b' (fun _ => a')), fun _ => a'⟩
-    (Fin.cases hF (Fin.cases hb (fun _ => ha)))
-  simp only [rd_entry0_sat_l hZF.1] at tr
-  exact tr
+  transferₛ via h
 
 theoremₛ spred_function_l {D D' U U' F F'} (hD : M.PairMember I D D' j)
     (hU : M.PairMember I U U' j) (hF) : Fn0_d D U F ↔ Fn0_d D' U' F' := by
-  have tr := spred_delta_l I hZF hω h hX hY (n := 3) (fn0_m (.bound 2) (.bound 1) (.bound 0))
-    (fn0_m_freeClosed _ _ _ rfl rfl rfl) (fn0_delta_l ..)
-    ⟨Fin.cases F (Fin.cases U (fun _ => D)), fun _ => D⟩
-    ⟨Fin.cases F' (Fin.cases U' (fun _ => D')), fun _ => D'⟩
-    (Fin.cases hF (Fin.cases hU (fun _ => hD)))
-  simp only [fn0_sat_l hZF.1] at tr
-  exact tr
+  transferₛ via h
 
 end
 

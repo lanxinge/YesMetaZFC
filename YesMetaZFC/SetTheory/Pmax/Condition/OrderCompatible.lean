@@ -62,10 +62,7 @@ theoremₛ co_strength_transport_join_l {ω Ω z p q r}
   have wa₀ := a'.order.ordinal.transitive R.k.val wa Q.k.val qrκ
   have lim : M.IsLimitOrdinal Q.k.val := by
     let D := smdl_structure_l I (R := Q.R) Q.src.1.2.1
-    let ρ : Env D 1 := ⟨fun _ => Q.k,fun _ => Q.k⟩
-    exact (KP.limit0_sat_l K₀ (image_env_l Subtype.val ρ) .newest).mp
-      ((smem_delta_image_l I Q.src Q.transitive (KP.limit0_delta_l _) ρ).mp
-        ((KP.limit0_sat_l Q.kpD ρ .newest).mpr (co_hartogs_omega_limit_l Q.kpD Q.omega Q.height)))
+    transferₛ from (co_hartogs_omega_limit_l Q.kpD Q.omega Q.height) via Q.src
   have vd : Rd_entry_d Q.k.val (v 11) (v 3) := vi ▸ (show Rd_entry_d (v 10) (v 11) (v 3) from old.2.2.2.1)
   have wd : Rd_entry_d R.k.val (w 11) (w 3) := wi ▸ (show Rd_entry_d (w 10) (w 11) (w 3) from new.2.2.2.1)
   obtain_dep ⟨tv,mv⟩ := (co_member0_iff_l K₀).mp (show Co_member0_d (v 11) (v 12) (v 13) from old.2.2.2.2.1)
@@ -157,7 +154,7 @@ theoremₛ co_strength_transport_join_l {ω Ω z p q r}
   · obtain_dep ⟨_,qrow⟩ := Q.row_l Z wf hw
     obtain_dep ⟨N,G,H,diag,zc,ld,zj,rows,steps,limits,shape⟩ :=
       co_strength_normalize_l CM hw dia βl line zero zb qrow stp lim₁ lb trW sw ze
-    exact_pack ⟨β,T₁,N,G,H,l,βl,⟨diag,line,zc,rows,steps,limits,shape⟩,ld,zj⟩
+    balance via []
 
 /-- 同一根的两个加强有共同严格加强时，两条原历史都是同一实际传递历史的初段。 -/
 theoremₛ co_strength_directed_histories_l {ω Ω z p q q' r}

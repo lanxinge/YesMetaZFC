@@ -96,8 +96,7 @@ theoremₛ dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P}
   have typed i j f c X A R c' Y' B S' (hf : It_map_d G' i j f) (ic : Rd_entry_d i c Q') (jc : Rd_entry_d j c' Q')
       (sx : Spred_d I c X A R) (sy : Spred_d I c' Y' B S') : Spred_s1map_d I c R c' S' f sx.1 sy.1 := by
     rcases (gs i j f).mp hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | fp⟩
-    · obtain ⟨hi, hj⟩ := bound hf
-      balance [old.arrows, Iff.mp, before]
+    · balance [old.arrows, Iff.mp, before] via [bound hf]
     · have ec := (tip c).mp ic
       have ec' := (tip c').mp jc
       subst c c'
@@ -116,8 +115,7 @@ theoremₛ dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P}
   have comp i j z f g v (hf : It_map_d G' i j f) (hg : It_map_d G' j z g) (hv : It_map_d G' i z v)
       x y t (xy : Rd_entry_d x y f) (yt : Rd_entry_d y t g) : Rd_entry_d x t v := by
     rcases (gs j z g).mp hg with hg | ⟨rfl, ⟨rfl, rfl⟩ | gp⟩
-    · obtain ⟨hj, hz⟩ := bound hg
-      balance [h.comp, Iff.mp, gold]
+    · balance [h.comp, Iff.mp, gold] via [bound hg]
     · have eq := it_finish_unique_kp_l k h.order h.map_function h.map_domain (fun _ h => h) col.function col.domain
         ((gs i _ f).mp hf) ((gs i _ v).mp hv)
       exact eq ▸ ((es y t).mp yt).2 ▸ xy
@@ -140,8 +138,7 @@ theoremₛ dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P}
   have critical i j f x y (hf : It_map_d G' i j f) (ix : Rd_entry_d i x K') (jy : Rd_entry_d j y K') :
       Rd_entry_d x y f := by
     rcases (gs i j f).mp hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | fp⟩
-    · obtain ⟨hi, hj⟩ := bound hf
-      balance [old.critical, Iff.mp, olderK]
+    · balance [old.critical, Iff.mp, olderK] via [bound hf]
     · have ex := (tipK x).mp ix
       have ey := (tipK y).mp jy
       exact (es x y).mpr ⟨ex.symm ▸ next.index, ex.trans ey.symm⟩

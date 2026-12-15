@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.OrderType
+import YesMetaZFC.Tactic.Witness.Let
 import YesMetaZFC.Tactic.Witness.Standard
 /-!
 # 序数对的典范次序
@@ -86,28 +87,24 @@ theoremₛ denote_canonicalOrdinalPairLess_iff
     𝕀.satisfies_code_iff,
     satisfies_isOrdinalMaximum_iff hExt,
     satisfies_extensionalEq_iff_eq hExt, satisfies_mem_iff,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Term.eval_bound_four_push, Term.eval_bound_five_push,
     Definitional.Term.eval_weaken]
+  rfl
 /-- 第一坐标投影 schema 的模型语义。 -/
 theoremₛ denote_orderedPairFirst_iff
     {ℳ} {𝒞} (𝕀 env) (pair first : ℳ.Domain) :
     (BinarySchema.orderedPairFirst 𝒞).denote env pair first ↔
       ∃ second, 𝕀.Codes pair first second := by
   simp only [BinarySchema.orderedPairFirst, schema_eval,
-    satisfies_exists_iff, 𝕀.satisfies_code_iff,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push]
+    satisfies_exists_iff, 𝕀.satisfies_code_iff]
+  rfl
 /-- 第二坐标投影 schema 的模型语义。 -/
 theoremₛ denote_orderedPairSecond_iff
     {ℳ} {𝒞} (𝕀 env pair second) :
     (BinarySchema.orderedPairSecond 𝒞).denote env pair second ↔
       ∃ first, 𝕀.Codes pair first second := by
   simp only [BinarySchema.orderedPairSecond, schema_eval,
-    satisfies_exists_iff, 𝕀.satisfies_code_iff,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push]
+    satisfies_exists_iff, 𝕀.satisfies_code_iff]
+  rfl
 /-- 最大坐标投影 schema 的模型语义。 -/
 theoremₛ denote_ordinalPairMaximum_iff
     {ℳ} {𝒞} (𝕀 hExt env) (pair maximum : ℳ.Domain) :
@@ -117,9 +114,8 @@ theoremₛ denote_ordinalPairMaximum_iff
           ℳ.IsOrdinalMaximum left right maximum := by
   simp only [BinarySchema.ordinalPairMaximum, schema_eval,
     satisfies_exists_iff, satisfies_conj_iff,
-    𝕀.satisfies_code_iff, satisfies_isOrdinalMaximum_iff hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push]
+    𝕀.satisfies_code_iff, satisfies_isOrdinalMaximum_iff hExt]
+  rfl
 /-- 最大坐标筛选 schema 的模型语义。 -/
 theoremₛ satisfies_hasOrdinalPairMaximum_iff
     .. (𝕀 hExt) (env : Env ℳ 1) (pair) :
@@ -129,9 +125,7 @@ theoremₛ satisfies_hasOrdinalPairMaximum_iff
           ℳ.IsOrdinalMaximum left right (env.bound 0) := by
   simp only [schema_read, UnarySchema.hasOrdinalPairMaximum,
     satisfies_exists_iff, satisfies_conj_iff,
-    𝕀.satisfies_code_iff, satisfies_isOrdinalMaximum_iff hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push]
+    𝕀.satisfies_code_iff, satisfies_isOrdinalMaximum_iff hExt]
   rfl
 /-- 第一坐标筛选 schema 的模型语义。 -/
 theoremₛ satisfies_hasOrderedPairFirst_iff
@@ -139,13 +133,17 @@ theoremₛ satisfies_hasOrderedPairFirst_iff
     (UnarySchema.hasOrderedPairFirst 𝒞).denote env pair ↔
       ∃ second, 𝕀.Codes pair (env.bound 0) second := by
   simp only [schema_read, UnarySchema.hasOrderedPairFirst,
-    satisfies_exists_iff, 𝕀.satisfies_code_iff,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push]
+    satisfies_exists_iff, 𝕀.satisfies_code_iff]
   rfl
 end Formula
 end Project
 end Definitional
+
+set_predicate_rule pairCodes := Definitional.Project.OrderedPairConvention.Interpretation.satisfies_code_iff
+set_predicate_rule ordinalMaximum := Definitional.Project.Formula.satisfies_isOrdinalMaximum_iff
+
+private noncomputable abbrev env0 (ℳ : Structure.{u}) : Env ℳ 0 :=
+  ⟨Fin.elim0, fun _ => Classical.choice ℳ.nonempty⟩
 namespace Structure.IsOrdinalMaximum
 /-- 两个序数成员总有规范最大值。 -/
 theoremₛ exists_of_mem
@@ -189,25 +187,15 @@ theoremₛ eq
     {α left right first second} (hα hLeft hRight) (hFirst : ℳ.IsOrdinalMaximum left right first)
     (hSecond : ℳ.IsOrdinalMaximum left right second) :
     first = second := by
-  rcases hFirst with hFirst | hFirst
-  · rcases hFirst with ⟨hFirstEq, hRightLeft⟩
-    rcases hSecond with hSecond | hSecond
-    · exact hFirstEq.trans hSecond.1.symm
-    · rcases hSecond with ⟨hSecondEq, hLeftRight⟩
-      rcases hRightLeft with hEq | hRightLeft
-      · exact hFirstEq.trans <| hEq.symm.trans hSecondEq.symm
-      · have hSelf : ℳ.mem left left := by balance [hα.wellOrder.linear.trans]
-        exact False.elim <|
-          hα.wellOrder.linear.irrefl left hLeft hSelf
-  · rcases hFirst with ⟨hFirstEq, hLeftRight⟩
-    rcases hSecond with hSecond | hSecond
-    · rcases hSecond with ⟨hSecondEq, hRightLeft⟩
-      rcases hRightLeft with hEq | hRightLeft
-      · exact hFirstEq.trans <| hEq.trans hSecondEq.symm
-      · have hSelf : ℳ.mem right right := by balance [hα.wellOrder.linear.trans]
-        exact False.elim <|
-          hα.wellOrder.linear.irrefl right hRight hSelf
-    · exact hFirstEq.trans hSecond.1.symm
+  rcases hFirst with ⟨rfl, h1⟩ | ⟨rfl, h1⟩ <;> rcases hSecond with ⟨h2, h3⟩ | ⟨h2, h3⟩
+  · exact h2.symm
+  · rcases h1 with rfl | h1
+    · exact h2.symm
+    · exact (hα.wellOrder.linear.irrefl first hLeft (hα.wellOrder.linear.trans first hLeft right hRight first hLeft h3 h1)).elim
+  · rcases h3 with rfl | h3
+    · exact h2.symm
+    · exact (hα.wellOrder.linear.irrefl left hLeft (hα.wellOrder.linear.trans left hLeft first hRight left hLeft h1 h3)).elim
+  · exact h2.symm
 end Structure.IsOrdinalMaximum
 namespace ZF
 /-- 典范序数对关系可在任意集合载体上集合化。 -/
@@ -221,9 +209,8 @@ theoremₛ exists_canonicalOrdinalPairRelation
             ℳ.mem first carrier ∧
               ℳ.mem second carrier ∧
                 ℳ.CanonicalOrdinalPairLess 𝕀 first second := by
-  let ρ : Env ℳ 0 := ⟨Fin.elim0, fun _ => carrier⟩
-  have read := Definitional.Project.Formula.denote_canonicalOrdinalPairLess_iff 𝕀 hZF.1 ρ
-  obtainₛ R, rel, edge := ⟪x, y ∈ carrier | read(x, y)⟫ using 𝕀
+  have read := Definitional.Project.Formula.denote_canonicalOrdinalPairLess_iff 𝕀 hZF.1 (env0 ℳ)
+  letₛ R := ⟪x, y ∈ carrier | read(x, y)⟫ using 𝕀 with rel, edge
   exact ⟨R, rel, edge⟩
 end ZF
 namespace Structure
@@ -255,23 +242,12 @@ private theoremₛ pairMember_iff
                 (ℳ.mem firstLeft secondLeft ∨ (firstLeft = secondLeft ∧
                     ℳ.mem firstRight secondRight)))) := by
   rw [hOrder.2.2 first second]
-  constructor
-  · rintro ⟨_, _, firstLeft', firstRight',
-      secondLeft', secondRight', firstMaximum, secondMaximum,
-      hFirstCode', hSecondCode', hFirstMaximum, hSecondMaximum, hLess⟩
-    rcases 𝕀.injective hFirstCode hFirstCode' with
-      ⟨rfl, rfl⟩
-    rcases 𝕀.injective hSecondCode hSecondCode' with
-      ⟨rfl, rfl⟩
-    exact ⟨firstMaximum, secondMaximum,
-      hFirstMaximum, hSecondMaximum, hLess⟩
-  · rintro ⟨firstMaximum, secondMaximum,
-      hFirstMaximum, hSecondMaximum, hLess⟩
-    exact_pack ⟨hFirst, hSecond,
-      firstLeft, firstRight, secondLeft, secondRight,
-      firstMaximum, secondMaximum,
-      hFirstCode, hSecondCode,
-      hFirstMaximum, hSecondMaximum, hLess⟩
+  refine ⟨fun ⟨_, _, fl', fr', sl', sr', fm, sm, hfc', hsc', hfm, hsm, hlt⟩ => ?_,
+    fun ⟨fm, sm, hfm, hsm, hlt⟩ => ⟨hFirst, hSecond, firstLeft, firstRight, secondLeft, secondRight,
+      fm, sm, hFirstCode, hSecondCode, hfm, hsm, hlt⟩⟩
+  obtain_dep ⟨rfl, rfl⟩ := 𝕀.injective hFirstCode hfc'
+  obtain_dep ⟨rfl, rfl⟩ := 𝕀.injective hSecondCode hsc'
+  exact ⟨fm, sm, hfm, hsm, hlt⟩
 /-- 典范序数对关系在序数方块上是严格线序。 -/
 theoremₛ isSetCodedLinearOrder
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
@@ -279,124 +255,78 @@ theoremₛ isSetCodedLinearOrder
     {𝕀 : 𝒞.Interpretation ℳ}
     {relation carrier α : ℳ.Domain} (hα : ℳ.IsOrdinal α) (hOrder) :
     ℳ.IsSetCodedLinearOrder 𝕀 relation carrier := by
-  have coordinate_data
-      {pair : ℳ.Domain} (hPair : ℳ.mem pair carrier) :
-      ∃ left, ℳ.mem left α ∧
-        ∃ right, ℳ.mem right α ∧ 𝕀.Codes pair left right := (hOrder.1 pair).mp hPair
-  refine ⟨hOrder.2.1.1, ?_⟩
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · intro pair hPair hSelf
-    rcases coordinate_data hPair with
-      ⟨left, hLeft, right, hRight, hCode⟩
-    rcases (pairMember_iff hOrder hCode hCode hPair hPair).mp hSelf with
-      ⟨firstMaximum, secondMaximum,
-        hFirstMaximum, hSecondMaximum, hLess⟩
-    have hMaximumEq :=
-      hFirstMaximum.eq hα hLeft hRight hSecondMaximum
-    subst secondMaximum
-    rcases hLess with hMaximumSelf | ⟨_, hCoordinates⟩
-    · balance [hα.wellOrder.linear.irrefl, hFirstMaximum.mem]
-    · rcases hCoordinates with hLeftSelf | ⟨_, hRightSelf⟩
-      · balance [hα.wellOrder.linear.irrefl]
-      · balance [hα.wellOrder.linear.irrefl]
-  · intro first hFirst second hSecond third hThird hFirstSecond hSecondThird
-    rcases coordinate_data hFirst with
-      ⟨firstLeft, hFirstLeft, firstRight, hFirstRight, hFirstCode⟩
-    rcases coordinate_data hSecond with
-      ⟨secondLeft, hSecondLeft, secondRight, hSecondRight, hSecondCode⟩
-    rcases coordinate_data hThird with
-      ⟨thirdLeft, hThirdLeft, thirdRight, hThirdRight, hThirdCode⟩
-    rcases (pairMember_iff hOrder hFirstCode hSecondCode
-        hFirst hSecond).mp hFirstSecond with
-      ⟨firstMaximum, firstSecondMaximum,
-        hFirstMaximum, hFirstSecondMaximum, hFirstLess⟩
-    rcases (pairMember_iff hOrder hSecondCode hThirdCode
-        hSecond hThird).mp hSecondThird with
-      ⟨secondThirdMaximum, thirdMaximum,
-        hSecondThirdMaximum, hThirdMaximum, hSecondLess⟩
-    have hMiddleMaximumEq :=
-      hFirstSecondMaximum.eq hα hSecondLeft hSecondRight
-        hSecondThirdMaximum
-    subst secondThirdMaximum
-    refine_balance [Iff.mpr, pairMember_iff]
-    refine ⟨firstMaximum, thirdMaximum,
-      hFirstMaximum, hThirdMaximum, ?_⟩
-    rcases hFirstLess with hFirstMaximumLess | ⟨hFirstMaximumEq, hFirstLex⟩
-    · rcases hSecondLess with hSecondMaximumLess | ⟨hSecondMaximumEq, _⟩
-      · exact Or.inl <| hα.wellOrder.linear.trans
-          firstMaximum (hFirstMaximum.mem hFirstLeft hFirstRight)
-          firstSecondMaximum (hFirstSecondMaximum.mem hSecondLeft hSecondRight)
-          thirdMaximum (hThirdMaximum.mem hThirdLeft hThirdRight)
-          hFirstMaximumLess hSecondMaximumLess
-      · subst thirdMaximum
-        exact Or.inl hFirstMaximumLess
-    · subst firstSecondMaximum
-      rcases hSecondLess with hSecondMaximumLess | ⟨hSecondMaximumEq, hSecondLex⟩
-      · exact Or.inl hSecondMaximumLess
-      · subst thirdMaximum
-        refine Or.inr ⟨rfl, ?_⟩
-        rcases hFirstLex with hFirstLeftLess | ⟨hFirstLeftEq, hFirstRightLess⟩
-        · rcases hSecondLex with hSecondLeftLess | ⟨hSecondLeftEq, _⟩
-          · exact Or.inl <| hα.wellOrder.linear.trans
-              firstLeft hFirstLeft secondLeft hSecondLeft
-              thirdLeft hThirdLeft hFirstLeftLess hSecondLeftLess
-          · subst thirdLeft
-            exact Or.inl hFirstLeftLess
-        · subst secondLeft
-          rcases hSecondLex with hSecondLeftLess | ⟨hSecondLeftEq, hSecondRightLess⟩
-          · exact Or.inl hSecondLeftLess
-          · subst thirdLeft
-            exact Or.inr ⟨rfl,
-              by balance [hα.wellOrder.linear.trans]⟩
-  · intro first hFirst second hSecond
-    rcases coordinate_data hFirst with
-      ⟨firstLeft, hFirstLeft, firstRight, hFirstRight, hFirstCode⟩
-    rcases coordinate_data hSecond with
-      ⟨secondLeft, hSecondLeft, secondRight, hSecondRight, hSecondCode⟩
-    rcases Structure.IsOrdinalMaximum.exists_of_mem hExt hα
-        hFirstLeft hFirstRight with
-      ⟨firstMaximum, hFirstMaximum⟩
-    rcases Structure.IsOrdinalMaximum.exists_of_mem hExt hα
-        hSecondLeft hSecondRight with
-      ⟨secondMaximum, hSecondMaximum⟩
-    rcases hα.compare_eq_l hExt
-        (hFirstMaximum.mem hFirstLeft hFirstRight)
-        (hSecondMaximum.mem hSecondLeft hSecondRight) with
-      hMaximumEq | hFirstMaximumLess | hSecondMaximumLess
-    · subst secondMaximum
-      rcases hα.compare_eq_l hExt
-          hFirstLeft hSecondLeft with
-        hLeftEq | hFirstLeftLess | hSecondLeftLess
-      · subst secondLeft
-        rcases hα.compare_eq_l hExt
-            hFirstRight hSecondRight with
-          hRightEq | hFirstRightLess | hSecondRightLess
-        · subst secondRight
-          have hPairEq := 𝕀.unique hFirstCode hSecondCode
-          subst second
-          exact Or.inl fun _ => Iff.rfl
-        · exact Or.inr <| Or.inl <| (pairMember_iff hOrder hFirstCode hSecondCode hFirst hSecond).mpr
-              ⟨firstMaximum, firstMaximum,
-                hFirstMaximum, hSecondMaximum, Or.inr
-                  ⟨rfl, Or.inr ⟨rfl, hFirstRightLess⟩⟩⟩
-        · exact Or.inr <| Or.inr <| (pairMember_iff hOrder hSecondCode hFirstCode hSecond hFirst).mpr
-              ⟨firstMaximum, firstMaximum,
-                hSecondMaximum, hFirstMaximum, Or.inr
-                  ⟨rfl, Or.inr ⟨rfl, hSecondRightLess⟩⟩⟩
-      · exact Or.inr <| Or.inl <| (pairMember_iff hOrder hFirstCode hSecondCode hFirst hSecond).mpr
-            ⟨firstMaximum, firstMaximum,
-              hFirstMaximum, hSecondMaximum,
-              Or.inr ⟨rfl, Or.inl hFirstLeftLess⟩⟩
-      · exact Or.inr <| Or.inr <| (pairMember_iff hOrder hSecondCode hFirstCode hSecond hFirst).mpr
-            ⟨firstMaximum, firstMaximum,
-              hSecondMaximum, hFirstMaximum,
-              Or.inr ⟨rfl, Or.inl hSecondLeftLess⟩⟩
-    · exact Or.inr <| Or.inl <| (pairMember_iff hOrder hFirstCode hSecondCode hFirst hSecond).mpr
-          ⟨firstMaximum, secondMaximum,
-            hFirstMaximum, hSecondMaximum, Or.inl hFirstMaximumLess⟩
-    · exact Or.inr <| Or.inr <| (pairMember_iff hOrder hSecondCode hFirstCode hSecond hFirst).mpr
-          ⟨secondMaximum, firstMaximum,
-            hSecondMaximum, hFirstMaximum, Or.inl hSecondMaximumLess⟩
+  have coord {p} (hp : ℳ.mem p carrier) : ∃ l, ℳ.mem l α ∧ ∃ r, ℳ.mem r α ∧ 𝕀.Codes p l r := (hOrder.1 p).mp hp
+  refine ⟨hOrder.2.1.1, ⟨⟨fun p hp hSelf => ?_, fun a ha b hb c hc hab hbc => ?_⟩, fun a ha b hb => ?_⟩⟩
+  · obtain_dep ⟨l, hl, r, hr, hC⟩ := coord hp
+    obtain_dep ⟨m₁, m₂, hm₁, hm₂, hlt⟩ := (pairMember_iff hOrder hC hC hp hp).mp hSelf
+    obtain_dep rfl := hm₁.eq hα hl hr hm₂
+    rcases hlt with h | ⟨_, h | ⟨_, h⟩⟩
+    · exact hα.wellOrder.linear.irrefl m₁ (hm₁.mem hl hr) h
+    · exact hα.wellOrder.linear.irrefl l hl h
+    · exact hα.wellOrder.linear.irrefl r hr h
+  · obtain_dep ⟨al, hal, ar, har, haC⟩ := coord ha
+    obtain_dep ⟨bl, hbl, br, hbr, hbC⟩ := coord hb
+    obtain_dep ⟨cl, hcl, cr, hcr, hcC⟩ := coord hc
+    obtain_dep ⟨am, bm₁, ham, hbm₁, h₁⟩ := (pairMember_iff hOrder haC hbC ha hb).mp hab
+    obtain_dep ⟨bm₂, cm, hbm₂, hcm, h₂⟩ := (pairMember_iff hOrder hbC hcC hb hc).mp hbc
+    obtain_dep rfl := hbm₁.eq hα hbl hbr hbm₂
+    refine (pairMember_iff hOrder haC hcC ha hc).mpr ⟨am, cm, ham, hcm, ?_⟩
+    rcases h₁ with h₁ | ⟨rfl, h₁⟩
+    · rcases h₂ with h₂ | ⟨rfl, _⟩
+      · exact .inl (hα.wellOrder.linear.trans am (ham.mem hal har) bm₁ (hbm₁.mem hbl hbr) cm (hcm.mem hcl hcr) h₁ h₂)
+      · exact .inl h₁
+    · rcases h₂ with h₂ | ⟨rfl, h₂⟩
+      · exact .inl h₂
+      · refine .inr ⟨rfl, ?_⟩
+        rcases h₁ with h₁ | ⟨rfl, h₁⟩
+        · rcases h₂ with h₂ | ⟨rfl, _⟩
+          · exact .inl (hα.wellOrder.linear.trans al hal bl hbl cl hcl h₁ h₂)
+          · exact .inl h₁
+        · rcases h₂ with h₂ | ⟨rfl, h₂⟩
+          · exact .inl h₂
+          · exact .inr ⟨rfl, hα.wellOrder.linear.trans ar har br hbr cr hcr h₁ h₂⟩
+  · obtain_dep ⟨al, hal, ar, har, haC⟩ := coord ha
+    obtain_dep ⟨bl, hbl, br, hbr, hbC⟩ := coord hb
+    obtain_dep ⟨am, ham⟩ := Structure.IsOrdinalMaximum.exists_of_mem hExt hα hal har
+    obtain_dep ⟨bm, hbm⟩ := Structure.IsOrdinalMaximum.exists_of_mem hExt hα hbl hbr
+    let mkLt {x y xm ym} (hx : ℳ.mem x carrier) (hy : ℳ.mem y carrier)
+        {xl xr yl yr} (hxC : 𝕀.Codes x xl xr) (hyC : 𝕀.Codes y yl yr)
+        (hxm : ℳ.IsOrdinalMaximum xl xr xm) (hym : ℳ.IsOrdinalMaximum yl yr ym)
+        (h : ℳ.mem xm ym ∨ (xm = ym ∧ (ℳ.mem xl yl ∨ (xl = yl ∧ ℳ.mem xr yr)))) :
+        ℳ.PairMember 𝕀 x y relation :=
+      (pairMember_iff hOrder hxC hyC hx hy).mpr ⟨xm, ym, hxm, hym, h⟩
+    rcases hα.compare_eq_l hExt (ham.mem hal har) (hbm.mem hbl hbr) with rfl | hm₁ | hm₂
+    · rcases hα.compare_eq_l hExt hal hbl with rfl | hl₁ | hl₂
+      · rcases hα.compare_eq_l hExt har hbr with rfl | hr₁ | hr₂
+        · exact .inl (𝕀.unique haC hbC ▸ fun _ => Iff.rfl)
+        · exact .inr (.inl (mkLt ha hb haC hbC ham hbm (.inr ⟨rfl, .inr ⟨rfl, hr₁⟩⟩)))
+        · exact .inr (.inr (mkLt hb ha hbC haC hbm ham (.inr ⟨rfl, .inr ⟨rfl, hr₂⟩⟩)))
+      · exact .inr (.inl (mkLt ha hb haC hbC ham hbm (.inr ⟨rfl, .inl hl₁⟩)))
+      · exact .inr (.inr (mkLt hb ha hbC haC hbm ham (.inr ⟨rfl, .inl hl₂⟩)))
+    · exact .inr (.inl (mkLt ha hb haC hbC ham hbm (.inl hm₁)))
+    · exact .inr (.inr (mkLt hb ha hbC haC hbm ham (.inl hm₂)))
+/-- 从给定非空载体经零元二元函数模式映射到序数后，存在取最小像值的原像。 -/
+private theoremₛ least_image_of_binarySchema
+    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+    {α : ℳ.Domain} (hα : ℳ.IsOrdinal α)
+    (schema : Definitional.Project.BinarySchema 0)
+    {S : ℳ.Domain} (hNonempty : ∃ p, ℳ.mem p S)
+    (hTotal : ∀ p, ℳ.mem p S → ∃ y, ℳ.mem y α ∧ schema.denote (env0 ℳ) p y)
+    (hUnique : ∀ p, ℳ.mem p S → ∀ y₁ y₂,
+      schema.denote (env0 ℳ) p y₁ → schema.denote (env0 ℳ) p y₂ → y₁ = y₂) :
+    ∃ least, (∃ p, ℳ.mem p S ∧ schema.denote (env0 ℳ) p least) ∧
+      ∀ p y, ℳ.mem p S → schema.denote (env0 ℳ) p y →
+        least = y ∨ ℳ.mem least y := by
+  obtain_dep ⟨imgs, hImgs⟩ := ZF.exists_functionalImageOn hZF schema (env0 ℳ) S
+    (fun p hp => let ⟨y, _, hy⟩ := hTotal p hp; ⟨y, hy⟩) hUnique
+  have hSub : ℳ.MemberSubset imgs α := fun y hy => by
+    obtain_dep ⟨p, hp, hpy⟩ := (hImgs y).mp hy
+    obtain_dep ⟨y', hy', hpy'⟩ := hTotal p hp
+    exact hUnique p hp y y' hpy hpy' ▸ hy'
+  obtain_dep ⟨p₀, hp₀⟩ := hNonempty
+  obtain_dep ⟨y₀, _, hy₀⟩ := hTotal p₀ hp₀
+  obtain_dep ⟨least, hLeastMem, hLeast⟩ := hα.least_eq_l hZF.1 hSub ⟨y₀, (hImgs y₀).mpr ⟨p₀, hp₀, hy₀⟩⟩
+  exact ⟨least, (hImgs least).mp hLeastMem, fun p y hp hpy => hLeast y ((hImgs y).mpr ⟨p, hp, hpy⟩)⟩
 /--
 典范序数对关系在序数方块上是良序。
 最小元按“最小最大坐标、最小第一坐标、最小第二坐标”三层模型内部选择得到。
@@ -407,259 +337,80 @@ theoremₛ isSetCodedWellOrder
     {𝕀}
     {relation carrier α} (hα hOrder) :
     ℳ.IsSetCodedWellOrder 𝕀 relation carrier := by
-  let emptyEnv : Env ℳ 0 := {
-    bound := Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  have coordinate_data
-      {pair : ℳ.Domain} (hPair : ℳ.mem pair carrier) :
-      ∃ left, ℳ.mem left α ∧
-        ∃ right, ℳ.mem right α ∧ 𝕀.Codes pair left right := (hOrder.1 pair).mp hPair
-  refine ⟨hOrder.isSetCodedLinearOrder hZF.1 hα, ?_⟩
-  intro subset hSubset ⟨selected, hSelected⟩
-  have hMaximumTotal :
-      ∀ pair, ℳ.mem pair subset →
-        ∃ maximum, (Definitional.Project.BinarySchema.ordinalPairMaximum 𝒞).denote
-            emptyEnv pair maximum := by
-    intro pair hPair
-    rcases coordinate_data (hSubset pair hPair) with
-      ⟨left, hLeft, right, hRight, hCode⟩
-    rcases Structure.IsOrdinalMaximum.exists_of_mem hZF.1 hα
-        hLeft hRight with
-      ⟨maximum, hMaximum⟩
-    exact ⟨maximum, (Definitional.Project.Formula.denote_ordinalPairMaximum_iff
-        𝕀 hZF.1 emptyEnv pair maximum).mpr
-        ⟨left, right, hCode, hMaximum⟩⟩
-  have hMaximumUnique :
-      ∀ pair, ℳ.mem pair subset → ∀ first second, (Definitional.Project.BinarySchema.ordinalPairMaximum 𝒞).denote
-            emptyEnv pair first → (Definitional.Project.BinarySchema.ordinalPairMaximum 𝒞).denote
-            emptyEnv pair second →
-          first = second := by
-    intro pair hPair first second hFirst hSecond
-    rw [Definitional.Project.Formula.denote_ordinalPairMaximum_iff
-      𝕀 hZF.1] at hFirst hSecond
-    rcases hFirst with
-      ⟨firstLeft, firstRight, hFirstCode, hFirstMaximum⟩
-    rcases hSecond with
-      ⟨secondLeft, secondRight, hSecondCode, hSecondMaximum⟩
-    rcases 𝕀.injective hFirstCode hSecondCode with
-      ⟨hLeftEq, hRightEq⟩
-    subst secondLeft
-    subst secondRight
-    rcases coordinate_data (hSubset pair hPair) with
-      ⟨left, hLeft, right, hRight, hCode⟩
-    rcases 𝕀.injective hCode hFirstCode with
-      ⟨hSelectedLeft, hSelectedRight⟩
-    subst firstLeft
-    subst firstRight
-    balance [hFirstMaximum.eq]
-  rcases ZF.exists_functionalImageOn hZF (Definitional.Project.BinarySchema.ordinalPairMaximum 𝒞)
-      emptyEnv subset hMaximumTotal hMaximumUnique with
-    ⟨maximums, hMaximums⟩
-  have hMaximumsSubset : ℳ.MemberSubset maximums α := by
-    intro maximum hMaximum
-    rcases (hMaximums maximum).mp hMaximum with
-      ⟨pair, hPair, hPairMaximum⟩
-    rw [Definitional.Project.Formula.denote_ordinalPairMaximum_iff
-      𝕀 hZF.1] at hPairMaximum
-    rcases hPairMaximum with
-      ⟨left, right, hCode, hMaximumData⟩
-    rcases coordinate_data (hSubset pair hPair) with
-      ⟨selectedLeft, hLeft, selectedRight, hRight, hSelectedCode⟩
-    rcases 𝕀.injective hCode hSelectedCode with
-      ⟨hLeftEq, hRightEq⟩
-    subst selectedLeft
-    subst selectedRight
-    balance [hMaximumData.mem]
-  have hMaximumsNonempty : ∃ maximum, ℳ.mem maximum maximums := by
-    rcases hMaximumTotal selected hSelected with
-      ⟨maximum, hMaximum⟩
-    exact ⟨maximum, (hMaximums maximum).mpr
-      ⟨selected, hSelected, hMaximum⟩⟩
-  rcases hα.least_eq_l hZF.1
-      hMaximumsSubset hMaximumsNonempty with
-    ⟨leastMaximum, hLeastMaximumMember, hLeastMaximum⟩
-  obtainₛ maximumPairs, hMaximumPairs := ⟪p ∈ subset |
-    ∃ x y, Definitional.Project.OrderedPairConvention.Interpretation.satisfies_code_iff(p, x, y) ∧
-      Definitional.Project.Formula.satisfies_isOrdinalMaximum_iff(x, y, leastMaximum)⟫ using 𝕀
-  have hMaximumPairsNonempty :
-      ∃ pair, ℳ.mem pair maximumPairs := by
-    rcases (hMaximums leastMaximum).mp hLeastMaximumMember with
-      ⟨pair, hPair, hPairMaximum⟩
-    rw [Definitional.Project.Formula.denote_ordinalPairMaximum_iff
-      𝕀 hZF.1] at hPairMaximum
-    exact ⟨pair, (hMaximumPairs pair).mpr
-      ⟨hPair, hPairMaximum⟩⟩
-  have hFirstTotal :
-      ∀ pair, ℳ.mem pair maximumPairs →
-        ∃ first, (Definitional.Project.BinarySchema.orderedPairFirst 𝒞).denote
-            emptyEnv pair first := by
-    intro pair hPair
-    rcases (hMaximumPairs pair).mp hPair with
-      ⟨_, left, right, hCode, _⟩
-    exact ⟨left, (Definitional.Project.Formula.denote_orderedPairFirst_iff
-        𝕀 emptyEnv pair left).mpr ⟨right, hCode⟩⟩
-  have hFirstUnique :
-      ∀ pair, ℳ.mem pair maximumPairs → ∀ first second, (Definitional.Project.BinarySchema.orderedPairFirst 𝒞).denote
-            emptyEnv pair first → (Definitional.Project.BinarySchema.orderedPairFirst 𝒞).denote
-            emptyEnv pair second →
-          first = second := by
-    intro pair _ first second hFirst hSecond
-    rw [Definitional.Project.Formula.denote_orderedPairFirst_iff 𝕀]
-      at hFirst hSecond
-    rcases hFirst with ⟨firstRight, hFirstCode⟩
-    rcases hSecond with ⟨secondRight, hSecondCode⟩
-    exact (𝕀.injective hFirstCode hSecondCode).1
-  rcases ZF.exists_functionalImageOn hZF (Definitional.Project.BinarySchema.orderedPairFirst 𝒞)
-      emptyEnv maximumPairs hFirstTotal hFirstUnique with
-    ⟨firsts, hFirsts⟩
-  have hFirstsSubset : ℳ.MemberSubset firsts α := by
-    intro first hFirst
-    rcases (hFirsts first).mp hFirst with
-      ⟨pair, hPair, hPairFirst⟩
-    rw [Definitional.Project.Formula.denote_orderedPairFirst_iff 𝕀]
-      at hPairFirst
-    rcases hPairFirst with ⟨right, hCode⟩
-    rcases coordinate_data (hSubset pair ((hMaximumPairs pair).mp hPair).1) with
-      ⟨selectedFirst, hSelectedFirst, selectedRight, _,
-        hSelectedCode⟩
-    exact (by
-      have hEq := (𝕀.injective hCode hSelectedCode).1
-      simpa [hEq] using hSelectedFirst)
-  have hFirstsNonempty : ∃ first, ℳ.mem first firsts := by
-    rcases hMaximumPairsNonempty with ⟨pair, hPair⟩
-    rcases hFirstTotal pair hPair with ⟨first, hFirst⟩
-    exact ⟨first, (hFirsts first).mpr ⟨pair, hPair, hFirst⟩⟩
-  rcases hα.least_eq_l hZF.1 hFirstsSubset hFirstsNonempty with
-    ⟨leastFirst, hLeastFirstMember, hLeastFirst⟩
-  obtainₛ firstPairs, hFirstPairs := ⟪p ∈ maximumPairs |
-    ∃ y, Definitional.Project.OrderedPairConvention.Interpretation.satisfies_code_iff(p, leastFirst, y)⟫ using 𝕀
-  have hFirstPairsNonempty : ∃ pair, ℳ.mem pair firstPairs := by
-    rcases (hFirsts leastFirst).mp hLeastFirstMember with
-      ⟨pair, hPair, hPairFirst⟩
-    rw [Definitional.Project.Formula.denote_orderedPairFirst_iff 𝕀]
-      at hPairFirst
-    exact ⟨pair, (hFirstPairs pair).mpr ⟨hPair, hPairFirst⟩⟩
-  have hSecondTotal :
-      ∀ pair, ℳ.mem pair firstPairs →
-        ∃ second, (Definitional.Project.BinarySchema.orderedPairSecond 𝒞).denote
-            emptyEnv pair second := by
-    intro pair hPair
-    rcases (hFirstPairs pair).mp hPair with
-      ⟨_, second, hCode⟩
-    exact ⟨second, (Definitional.Project.Formula.denote_orderedPairSecond_iff
-        𝕀 emptyEnv pair second).mpr ⟨leastFirst, hCode⟩⟩
-  have hSecondUnique :
-      ∀ pair, ℳ.mem pair firstPairs → ∀ first second, (Definitional.Project.BinarySchema.orderedPairSecond 𝒞).denote
-            emptyEnv pair first → (Definitional.Project.BinarySchema.orderedPairSecond 𝒞).denote
-            emptyEnv pair second →
-          first = second := by
-    intro pair _ first second hFirst hSecond
-    rw [Definitional.Project.Formula.denote_orderedPairSecond_iff 𝕀]
-      at hFirst hSecond
-    rcases hFirst with ⟨firstLeft, hFirstCode⟩
-    rcases hSecond with ⟨secondLeft, hSecondCode⟩
-    exact (𝕀.injective hFirstCode hSecondCode).2
-  rcases ZF.exists_functionalImageOn hZF (Definitional.Project.BinarySchema.orderedPairSecond 𝒞)
-      emptyEnv firstPairs hSecondTotal hSecondUnique with
-    ⟨seconds, hSeconds⟩
-  have hSecondsSubset : ℳ.MemberSubset seconds α := by
-    intro second hSecond
-    rcases (hSeconds second).mp hSecond with
-      ⟨pair, hPair, hPairSecond⟩
-    rw [Definitional.Project.Formula.denote_orderedPairSecond_iff 𝕀]
-      at hPairSecond
-    rcases hPairSecond with ⟨left, hCode⟩
-    have hPairSubset := (hMaximumPairs pair).mp ((hFirstPairs pair).mp hPair).1 |>.1
-    rcases coordinate_data (hSubset pair hPairSubset) with
-      ⟨selectedLeft, _, selectedRight, hSelectedRight, hSelectedCode⟩
-    exact (by
-      have hEq := (𝕀.injective hCode hSelectedCode).2
-      simpa [hEq] using hSelectedRight)
-  have hSecondsNonempty : ∃ second, ℳ.mem second seconds := by
-    rcases hFirstPairsNonempty with ⟨pair, hPair⟩
-    rcases hSecondTotal pair hPair with ⟨second, hSecond⟩
-    exact ⟨second, (hSeconds second).mpr ⟨pair, hPair, hSecond⟩⟩
-  rcases hα.least_eq_l hZF.1 hSecondsSubset hSecondsNonempty with
-    ⟨leastSecond, hLeastSecondMember, hLeastSecond⟩
-  rcases (hSeconds leastSecond).mp hLeastSecondMember with
-    ⟨candidate, hCandidateFirstPairs, hCandidateSecondProjection⟩
-  rcases (hFirstPairs candidate).mp hCandidateFirstPairs with
-    ⟨hCandidateMaximumPairs, candidateRight, hCandidateFirstCode⟩
-  rcases (hMaximumPairs candidate).mp hCandidateMaximumPairs with
-    ⟨hCandidateSubset, candidateLeft, candidateRight',
-      hCandidateMaximumCode, hCandidateMaximum⟩
-  rw [Definitional.Project.Formula.denote_orderedPairSecond_iff 𝕀]
-    at hCandidateSecondProjection
-  rcases hCandidateSecondProjection with
-    ⟨candidateLeft', hCandidateSecondCode⟩
-  have hCandidateFirstCoordinates :=
-    𝕀.injective hCandidateFirstCode hCandidateSecondCode
-  have hCandidateMaximumCoordinates :=
-    𝕀.injective hCandidateMaximumCode hCandidateSecondCode
-  have hCandidateCode :
-      𝕀.Codes candidate leastFirst leastSecond := by
-    simpa [hCandidateFirstCoordinates.2] using hCandidateFirstCode
-  have hCandidateMaximum' :
-      ℳ.IsOrdinalMaximum leastFirst leastSecond leastMaximum := by
-    have hCandidateLeftEq : candidateLeft = leastFirst :=
-      hCandidateMaximumCoordinates.1.trans
-        hCandidateFirstCoordinates.1.symm
-    simpa [hCandidateLeftEq, hCandidateMaximumCoordinates.2] using
-      hCandidateMaximum
-  have hCandidateCarrier : ℳ.mem candidate carrier := by balance [hSubset]
-  refine ⟨candidate, hCandidateSubset, ?_⟩
-  intro value hValueSubset
-  have hValueCarrier := hSubset value hValueSubset
-  rcases coordinate_data hValueCarrier with
-    ⟨valueLeft, hValueLeft, valueRight, hValueRight, hValueCode⟩
-  rcases Structure.IsOrdinalMaximum.exists_of_mem hZF.1 hα
-      hValueLeft hValueRight with
-    ⟨valueMaximum, hValueMaximum⟩
-  have hValueMaximumMember : ℳ.mem valueMaximum maximums := (hMaximums valueMaximum).mpr
-      ⟨value, hValueSubset, (Definitional.Project.Formula.denote_ordinalPairMaximum_iff
-          𝕀 hZF.1 emptyEnv value valueMaximum).mpr
-          ⟨valueLeft, valueRight, hValueCode, hValueMaximum⟩⟩
-  rcases hLeastMaximum valueMaximum hValueMaximumMember with
-    hMaximumEq | hMaximumLess
-  · subst valueMaximum
-    have hValueMaximumPairs : ℳ.mem value maximumPairs := (hMaximumPairs value).mpr
-        ⟨hValueSubset, valueLeft, valueRight,
-          hValueCode, hValueMaximum⟩
-    have hValueLeftMember : ℳ.mem valueLeft firsts := (hFirsts valueLeft).mpr
-        ⟨value, hValueMaximumPairs, (Definitional.Project.Formula.denote_orderedPairFirst_iff
-            𝕀 emptyEnv value valueLeft).mpr
-            ⟨valueRight, hValueCode⟩⟩
-    rcases hLeastFirst valueLeft hValueLeftMember with
-      hFirstEq | hFirstLess
-    · subst valueLeft
-      have hValueFirstPairs : ℳ.mem value firstPairs := (hFirstPairs value).mpr
-          ⟨hValueMaximumPairs, valueRight, hValueCode⟩
-      have hValueRightMember : ℳ.mem valueRight seconds := (hSeconds valueRight).mpr
-          ⟨value, hValueFirstPairs, (Definitional.Project.Formula.denote_orderedPairSecond_iff
-              𝕀 emptyEnv value valueRight).mpr
-              ⟨leastFirst, hValueCode⟩⟩
-      rcases hLeastSecond valueRight hValueRightMember with
-        hSecondEq | hSecondLess
-      · subst valueRight
-        have hPairEq := 𝕀.unique hCandidateCode hValueCode
-        exact Or.inl <| by
-          intro member
-          simp [hPairEq]
-      · exact Or.inr <| (pairMember_iff hOrder hCandidateCode hValueCode
-            hCandidateCarrier hValueCarrier).mpr
-            ⟨leastMaximum, leastMaximum,
-              hCandidateMaximum', hValueMaximum,
-              Or.inr ⟨rfl, Or.inr ⟨rfl, hSecondLess⟩⟩⟩
-    · exact Or.inr <| (pairMember_iff hOrder hCandidateCode hValueCode
-          hCandidateCarrier hValueCarrier).mpr
-          ⟨leastMaximum, leastMaximum,
-            hCandidateMaximum', hValueMaximum,
-            Or.inr ⟨rfl, Or.inl hFirstLess⟩⟩
-  · exact Or.inr <| (pairMember_iff hOrder hCandidateCode hValueCode
-        hCandidateCarrier hValueCarrier).mpr
-        ⟨leastMaximum, valueMaximum,
-          hCandidateMaximum', hValueMaximum, Or.inl hMaximumLess⟩
+  have coord {p} (hp : ℳ.mem p carrier) : ∃ l, ℳ.mem l α ∧ ∃ r, ℳ.mem r α ∧ 𝕀.Codes p l r := (hOrder.1 p).mp hp
+  refine ⟨hOrder.isSetCodedLinearOrder hZF.1 hα, fun subset hSubset hSel => ?_⟩
+  obtain_dep ⟨leastMax, ⟨p₀, hp₀, hpm₀⟩, hLeastMax⟩ :=
+    least_image_of_binarySchema hZF hα (Definitional.Project.BinarySchema.ordinalPairMaximum 𝒞) hSel
+      (fun p hp => by
+        obtain_dep ⟨l, hl, r, hr, hC⟩ := coord (hSubset p hp)
+        obtain_dep ⟨m, hm⟩ := Structure.IsOrdinalMaximum.exists_of_mem hZF.1 hα hl hr
+        exact ⟨m, hm.mem hl hr, (Definitional.Project.Formula.denote_ordinalPairMaximum_iff 𝕀 hZF.1 (env0 ℳ) p m).mpr ⟨l, r, hC, hm⟩⟩)
+      (fun p hp m₁ m₂ h₁ h₂ => by
+        rw [Definitional.Project.Formula.denote_ordinalPairMaximum_iff 𝕀 hZF.1] at h₁ h₂
+        obtain_dep ⟨l₁, r₁, hc₁, hm₁⟩ := h₁
+        obtain_dep ⟨l₂, r₂, hc₂, hm₂⟩ := h₂
+        obtain_dep ⟨rfl, rfl⟩ := 𝕀.injective hc₁ hc₂
+        obtain_dep ⟨l, hl, r, hr, hC⟩ := coord (hSubset p hp)
+        obtain_dep ⟨rfl, rfl⟩ := 𝕀.injective hC hc₁
+        exact hm₁.eq hα hl hr hm₂)
+  letₛ maximumPairs := ⟪p ∈ subset | ∃ x y, pairCodes(p, x, y) ∧ ordinalMaximum(x, y, leastMax)⟫ using 𝕀 with hMP
+  have hMPNe : ∃ p, ℳ.mem p maximumPairs :=
+    ⟨p₀, (hMP p₀).mpr ⟨hp₀, (Definitional.Project.Formula.denote_ordinalPairMaximum_iff 𝕀 hZF.1 (env0 ℳ) p₀ leastMax).mp hpm₀⟩⟩
+  obtain_dep ⟨leastFirst, ⟨p₁, hp₁, hpf₁⟩, hLeastFirst⟩ :=
+    least_image_of_binarySchema hZF hα (Definitional.Project.BinarySchema.orderedPairFirst 𝒞) hMPNe
+      (fun p hp => by
+        obtain_dep ⟨hpS, l, r, hC, _⟩ := (hMP p).mp hp
+        obtain_dep ⟨l', hl', _, _, hC'⟩ := coord (hSubset p hpS)
+        exact ⟨l, (𝕀.injective hC hC').1 ▸ hl',
+          (Definitional.Project.Formula.denote_orderedPairFirst_iff 𝕀 (env0 ℳ) p l).mpr ⟨r, hC⟩⟩)
+      (fun p _ x₁ x₂ h₁ h₂ => by
+        rw [Definitional.Project.Formula.denote_orderedPairFirst_iff 𝕀] at h₁ h₂
+        obtain_dep ⟨_, hc₁⟩ := h₁
+        obtain_dep ⟨_, hc₂⟩ := h₂
+        exact (𝕀.injective hc₁ hc₂).1)
+  letₛ firstPairs := ⟪p ∈ maximumPairs | ∃ y, pairCodes(p, leastFirst, y)⟫ using 𝕀 with hFP
+  have hFPNe : ∃ p, ℳ.mem p firstPairs :=
+    ⟨p₁, (hFP p₁).mpr ⟨hp₁, (Definitional.Project.Formula.denote_orderedPairFirst_iff 𝕀 (env0 ℳ) p₁ leastFirst).mp hpf₁⟩⟩
+  obtain_dep ⟨leastSecond, ⟨cand, hcFP, hcs⟩, hLeastSecond⟩ :=
+    least_image_of_binarySchema hZF hα (Definitional.Project.BinarySchema.orderedPairSecond 𝒞) hFPNe
+      (fun p hp => by
+        obtain_dep ⟨hpMP, r, hC⟩ := (hFP p).mp hp
+        obtain_dep ⟨_, _, r', hr', hC'⟩ := coord (hSubset p ((hMP p).mp hpMP).1)
+        exact ⟨r, (𝕀.injective hC hC').2 ▸ hr',
+          (Definitional.Project.Formula.denote_orderedPairSecond_iff 𝕀 (env0 ℳ) p r).mpr ⟨leastFirst, hC⟩⟩)
+      (fun p _ y₁ y₂ h₁ h₂ => by
+        rw [Definitional.Project.Formula.denote_orderedPairSecond_iff 𝕀] at h₁ h₂
+        obtain_dep ⟨_, hc₁⟩ := h₁
+        obtain_dep ⟨_, hc₂⟩ := h₂
+        exact (𝕀.injective hc₁ hc₂).2)
+  obtain_dep ⟨hcMP, _, hcFC⟩ := (hFP cand).mp hcFP
+  obtain_dep ⟨hcSub, cl, cr, hcMC, hcMax⟩ := (hMP cand).mp hcMP
+  obtain_dep ⟨_, hcSC⟩ := (Definitional.Project.Formula.denote_orderedPairSecond_iff 𝕀 (env0 ℳ) cand leastSecond).mp hcs
+  obtain_dep ⟨hFL, hFR⟩ := 𝕀.injective hcFC hcSC
+  obtain_dep ⟨hML, hMR⟩ := 𝕀.injective hcMC hcSC
+  have hcCode : 𝕀.Codes cand leastFirst leastSecond := hFR ▸ hcFC
+  have hcMax' : ℳ.IsOrdinalMaximum leastFirst leastSecond leastMax := (hML.trans hFL.symm) ▸ hMR ▸ hcMax
+  refine ⟨cand, hcSub, fun v hvS => ?_⟩
+  obtain_dep ⟨vl, hvl, vr, hvr, hvC⟩ := coord (hSubset v hvS)
+  obtain_dep ⟨vm, hvm⟩ := Structure.IsOrdinalMaximum.exists_of_mem hZF.1 hα hvl hvr
+  rcases hLeastMax v vm hvS
+      ((Definitional.Project.Formula.denote_ordinalPairMaximum_iff 𝕀 hZF.1 (env0 ℳ) v vm).mpr ⟨vl, vr, hvC, hvm⟩) with
+    rfl | hmLt
+  · have hvMP := (hMP v).mpr ⟨hvS, vl, vr, hvC, hvm⟩
+    rcases hLeastFirst v vl hvMP
+        ((Definitional.Project.Formula.denote_orderedPairFirst_iff 𝕀 (env0 ℳ) v vl).mpr ⟨vr, hvC⟩) with
+      rfl | hlLt
+    · have hvFP := (hFP v).mpr ⟨hvMP, vr, hvC⟩
+      rcases hLeastSecond v vr hvFP
+          ((Definitional.Project.Formula.denote_orderedPairSecond_iff 𝕀 (env0 ℳ) v vr).mpr ⟨leastFirst, hvC⟩) with
+        rfl | hrLt
+      · exact .inl (𝕀.unique hcCode hvC ▸ fun _ => Iff.rfl)
+      · exact .inr ((pairMember_iff hOrder hcCode hvC (hSubset cand hcSub) (hSubset v hvS)).mpr
+          ⟨leastMax, leastMax, hcMax', hvm, .inr ⟨rfl, .inr ⟨rfl, hrLt⟩⟩⟩)
+    · exact .inr ((pairMember_iff hOrder hcCode hvC (hSubset cand hcSub) (hSubset v hvS)).mpr
+        ⟨leastMax, leastMax, hcMax', hvm, .inr ⟨rfl, .inl hlLt⟩⟩)
+  · exact .inr ((pairMember_iff hOrder hcCode hvC (hSubset cand hcSub) (hSubset v hvS)).mpr
+      ⟨leastMax, vm, hcMax', hvm, .inl hmLt⟩)
 /--
 典范次序中一点的整个前段都落在其最大坐标后继的方块中。
 -/
@@ -677,63 +428,22 @@ theoremₛ predecessorSet_boundedByMaximumSquare
         ℳ.SuccessorOf successor maximum ∧
         ℳ.IsCartesianProduct 𝕀 square successor successor ∧
         ℳ.MemberSubset predecessors square := by
-  rcases (hOrder.1 current).mp hCurrent with
-    ⟨left, hLeft, right, hRight, hCurrentCode⟩
-  rcases Structure.IsOrdinalMaximum.exists_of_mem hZF.1 hα
-      hLeft hRight with
-    ⟨maximum, hMaximum⟩
-  have hMaximumMem : ℳ.mem maximum α :=
-    hMaximum.mem hLeft hRight
-  have hMaximumOrdinal : ℳ.IsOrdinal maximum :=
-    hα.mem hMaximumMem
-  obtainₛ successor, hSuccessor := ⟪succₛ(maximum)⟫
-  obtainₛ square, hSquare := ⟪successor × successor⟫ using 𝕀
+  obtain_dep ⟨left, hLeft, right, hRight, hCurrentCode⟩ := (hOrder.1 current).mp hCurrent
+  obtain_dep ⟨maximum, hMaximum⟩ := Structure.IsOrdinalMaximum.exists_of_mem hZF.1 hα hLeft hRight
+  have hMaxOrd := hα.mem (hMaximum.mem hLeft hRight)
+  letₛ square := ⟪(succₛ(maximum) as successor) × successor⟫ using 𝕀
   refine_pack ⟨left, right, maximum, successor, square,
-    hCurrentCode, hLeft, hRight, hMaximum, hSuccessor, hSquare, ?_⟩
-  intro predecessor hPredecessor
-  have hPredecessorData := (hPredecessors predecessor).mp hPredecessor
-  rcases (hOrder.1 predecessor).mp hPredecessorData.1 with
-    ⟨predecessorLeft, hPredecessorLeft,
-      predecessorRight, hPredecessorRight, hPredecessorCode⟩
-  rcases (pairMember_iff hOrder hPredecessorCode hCurrentCode
-      hPredecessorData.1 hCurrent).mp hPredecessorData.2 with
-    ⟨predecessorMaximum, currentMaximum,
-      hPredecessorMaximum, hCurrentMaximum, hLess⟩
-  have hCurrentMaximumEq :=
-    hCurrentMaximum.eq hα hLeft hRight hMaximum
-  subst currentMaximum
-  have hPredecessorMaximumBelow :
-      ℳ.mem predecessorMaximum maximum ∨
-        predecessorMaximum = maximum := by
-    rcases hLess with hMaximumLess | ⟨hMaximumEq, _⟩
-    · exact Or.inl hMaximumLess
-    · exact Or.inr hMaximumEq
-  have coordinate_mem_successor
-      {coordinate : ℳ.Domain} (hCoordinate :
-        ℳ.mem coordinate predecessorMaximum ∨
-          coordinate = predecessorMaximum) :
-      ℳ.mem coordinate successor := by
-    apply (hSuccessor coordinate).mpr
-    rcases hPredecessorMaximumBelow with
-      hPredecessorMaximumBelow | hPredecessorMaximumEq
-    · rcases hCoordinate with hCoordinate | hCoordinateEq
-      · exact Or.inl <|
-          hMaximumOrdinal.transitive predecessorMaximum
-            hPredecessorMaximumBelow coordinate hCoordinate
-      · exact Or.inl <| by
-          simpa [hCoordinateEq] using hPredecessorMaximumBelow
-    · subst predecessorMaximum
-      rcases hCoordinate with hCoordinate | hCoordinateEq
-      · exact Or.inl hCoordinate
-      · exact Or.inr <| by
-          intro member
-          simp [hCoordinateEq]
-  exact (hSquare predecessor).mpr
-    ⟨predecessorLeft,
-      coordinate_mem_successor hPredecessorMaximum.left_mem_or_eq,
-      predecessorRight,
-      coordinate_mem_successor hPredecessorMaximum.right_mem_or_eq,
-      hPredecessorCode⟩
+    hCurrentCode, hLeft, hRight, hMaximum, hsuccessor, hsquare, fun pred hPred => ?_⟩
+  obtain_dep ⟨hPredC, hPredRel⟩ := (hPredecessors pred).mp hPred
+  obtain_dep ⟨pl, _, pr, _, hPredCode⟩ := (hOrder.1 pred).mp hPredC
+  obtain_dep ⟨pm, cm, hpm, hcm, hlt⟩ := (pairMember_iff hOrder hPredCode hCurrentCode hPredC hCurrent).mp hPredRel
+  obtain_dep rfl := (hcm.eq hα hLeft hRight hMaximum).symm
+  have hBelow : ℳ.mem pm maximum ∨ pm = maximum := hlt.elim .inl (fun ⟨h, _⟩ => .inr h)
+  have mem_succ {c} (hc : ℳ.mem c pm ∨ c = pm) : ℳ.mem c successor := (hsuccessor c).mpr <| by
+    rcases hBelow with hlt | rfl
+    · exact .inl (hc.elim (fun h => hMaxOrd.transitive pm hlt c h) (fun h => h ▸ hlt))
+    · exact hc.imp_right (fun h _ => by simp [h])
+  exact (hsquare pred).mpr ⟨pl, mem_succ hpm.left_mem_or_eq, pr, mem_succ hpm.right_mem_or_eq, hPredCode⟩
 end Structure.IsCanonicalOrdinalPairOrder
 namespace ZF
 /-- 任意序数方块都具有模型内部集合编码的典范严格线序。 -/
@@ -744,26 +454,18 @@ theoremₛ exists_canonicalOrdinalPairLinearOrder
     ∃ relation,
       ℳ.IsCanonicalOrdinalPairOrder 𝕀 relation carrier α ∧
         ℳ.IsSetCodedLinearOrder 𝕀 relation carrier := by
-  rcases exists_canonicalOrdinalPairRelation hZF 𝕀 carrier with
-    ⟨relation, hRelationOn, hRelation⟩
-  have hOrder :
-      ℳ.IsCanonicalOrdinalPairOrder 𝕀 relation carrier α :=
-    ⟨hCarrier, hRelationOn, hRelation⟩
-  exact ⟨relation, hOrder,
-    hOrder.isSetCodedLinearOrder hZF.1 hα⟩
+  obtain_dep ⟨rel, hRelOn, hRel⟩ := exists_canonicalOrdinalPairRelation hZF 𝕀 carrier
+  let hOrder : ℳ.IsCanonicalOrdinalPairOrder 𝕀 rel carrier α := ⟨hCarrier, hRelOn, hRel⟩
+  exact ⟨rel, hOrder, hOrder.isSetCodedLinearOrder hZF.1 hα⟩
 /-- 任意序数方块都具有模型内部集合编码的典范良序。 -/
 theoremₛ exists_canonicalOrdinalPairWellOrder
     .. (hZF) (𝕀) (hα hCarrier) :
     ∃ relation,
       ℳ.IsCanonicalOrdinalPairOrder 𝕀 relation carrier α ∧
         ℳ.IsSetCodedWellOrder 𝕀 relation carrier := by
-  rcases exists_canonicalOrdinalPairRelation hZF 𝕀 carrier with
-    ⟨relation, hRelationOn, hRelation⟩
-  have hOrder :
-      ℳ.IsCanonicalOrdinalPairOrder 𝕀 relation carrier α :=
-    ⟨hCarrier, hRelationOn, hRelation⟩
-  exact ⟨relation, hOrder,
-    hOrder.isSetCodedWellOrder hZF hα⟩
+  obtain_dep ⟨rel, hRelOn, hRel⟩ := exists_canonicalOrdinalPairRelation hZF 𝕀 carrier
+  let hOrder : ℳ.IsCanonicalOrdinalPairOrder 𝕀 rel carrier α := ⟨hCarrier, hRelOn, hRel⟩
+  exact ⟨rel, hOrder, hOrder.isSetCodedWellOrder hZF hα⟩
 end ZF
 namespace Structure
 /-- `ordinal` 是序数方块典范良序的规范序型。 -/
@@ -784,46 +486,23 @@ theoremₛ predecessorSet_equinumerous
     ∃ predecessors,
       ℳ.IsPredecessorSet 𝕀 predecessors relation carrier current ∧
         ℳ.Equinumerous 𝕀 predecessors value := by
-  rcases hValue with
-    ⟨predecessors, function, hPredecessors, hFunction, hRange⟩
-  have hFunctionFromTo :
-      ℳ.IsSetFunctionFromTo 𝕀 function predecessors value := by
-    refine ⟨hFunction.1, hFunction.2.1, ?_⟩
-    intro input hInput
-    rcases (hFunction.2.1 input).mp hInput with
-      ⟨output, hPair⟩
-    exact ⟨output, (hRange output).mpr ⟨input, hPair⟩, hPair⟩
-  have hInjective : ℳ.IsSetInjective 𝕀 function := by
-    intro first second output hFirst hSecond
-    have hFirstDomain :
-        ℳ.mem first predecessors := (hFunction.2.1 first).mpr ⟨output, hFirst⟩
-    have hSecondDomain :
-        ℳ.mem second predecessors := (hFunction.2.1 second).mpr ⟨output, hSecond⟩
-    have hFirstCarrier :=
-      hFunction.2.2.1.1 first hFirstDomain
-    have hSecondCarrier :=
-      hFunction.2.2.1.1 second hSecondDomain
-    rcases hOrder.compare hFirstCarrier hSecondCarrier with
-      hSame | hFirstSecond | hSecondFirst
-    · exact hZF.1.eq_of_same_members first second hSame
-    · have hSelf : ℳ.mem output output := (hFunction.2.2.2 second hSecondDomain
-          output hSecond output).mpr
-          ⟨first, hFirstDomain, hFirstSecond, hFirst⟩
-      exact False.elim <|
-        KP.mem_irrefl_d (ZF.modelsKP hZF) output hSelf
-    · have hSelf : ℳ.mem output output := (hFunction.2.2.2 first hFirstDomain
-          output hFirst output).mpr
-          ⟨second, hSecondDomain, hSecondFirst, hSecond⟩
-      exact False.elim <|
-        KP.mem_irrefl_d (ZF.modelsKP hZF) output hSelf
-  have hSurjective :
-      ℳ.IsSetSurjectiveOnto 𝕀 function predecessors value := by
-    intro output hOutput
-    rcases (hRange output).mp hOutput with
-      ⟨input, hPair⟩
-    exact ⟨input, (hFunction.2.1 input).mpr ⟨output, hPair⟩, hPair⟩
-  exact ⟨predecessors, hPredecessors,
-    ⟨function, ⟨⟨hFunctionFromTo, hInjective⟩, hSurjective⟩⟩⟩
+  obtain_dep ⟨preds, fn, hPreds, hFn, hRange⟩ := hValue
+  have hFnTo : ℳ.IsSetFunctionFromTo 𝕀 fn preds value := ⟨hFn.1, hFn.2.1, fun i hi =>
+    let ⟨o, ho⟩ := (hFn.2.1 i).mp hi; ⟨o, (hRange o).mpr ⟨i, ho⟩, ho⟩⟩
+  have hInj : ℳ.IsSetInjective 𝕀 fn := fun a b o ha hb => by
+    have haD := (hFn.2.1 a).mpr ⟨o, ha⟩
+    have hbD := (hFn.2.1 b).mpr ⟨o, hb⟩
+    have no_lt {x y} (hxD : ℳ.mem x preds) (hyD : ℳ.mem y preds)
+        (fx : ℳ.PairMember 𝕀 x o fn) (fy : ℳ.PairMember 𝕀 y o fn)
+        (hxy : ℳ.PairMember 𝕀 x y relation) : False :=
+      KP.mem_irrefl_d (ZF.modelsKP hZF) o ((hFn.2.2.2 y hyD o fy o).mpr ⟨x, hxD, hxy, fx⟩)
+    rcases hOrder.compare (hFn.2.2.1.1 a haD) (hFn.2.2.1.1 b hbD) with hSame | hlt | hgt
+    · exact hZF.1.eq_of_same_members a b hSame
+    · exact (no_lt haD hbD ha hb hlt).elim
+    · exact (no_lt hbD haD hb ha hgt).elim
+  have hSurj : ℳ.IsSetSurjectiveOnto 𝕀 fn preds value := fun o ho =>
+    let ⟨i, hi⟩ := (hRange o).mp ho; ⟨i, (hFn.2.1 i).mpr ⟨o, hi⟩, hi⟩
+  exact ⟨preds, hPreds, fn, ⟨⟨hFnTo, hInj⟩, hSurj⟩⟩
 end Structure.IsWellOrderCollapseValue
 namespace ZF
 /-- 每个序数方块的典范良序都有唯一规范序型。 -/
@@ -836,27 +515,15 @@ theoremₛ canonicalOrdinalPairOrderType_existsUnique
         ∀ other,
           ℳ.IsCanonicalOrdinalPairOrderType 𝕀 other α →
             other = ordinal := by
-  obtainₛ carrier, hCarrier := ⟪α × α⟫ using 𝕀
-  rcases exists_canonicalOrdinalPairWellOrder hZF 𝕀 hα hCarrier with
-    ⟨relation, hOrder, hWellOrder⟩
-  rcases wellOrderType_existsUnique hZF 𝕀 hWellOrder with
-    ⟨ordinal, hType, _⟩
-  refine ⟨ordinal, ⟨carrier, relation, hOrder, hWellOrder, hType⟩, ?_⟩
-  intro other hOther
-  rcases hOther with
-    ⟨otherCarrier, otherRelation,
-      hOtherOrder, hOtherWellOrder, hOtherType⟩
-  have hCarrierEq : otherCarrier = carrier := hZF.1.eq_of_spec_l hOtherOrder.1 hCarrier
-  subst otherCarrier
-  have hRelationEq : otherRelation = relation := by
-    apply Structure.IsSetRelation.eq_of_pairMember_iff hZF.1
-      hOtherOrder.2.1.1 hOrder.2.1.1
-    intro first second
-    rw [hOtherOrder.2.2 first second, hOrder.2.2 first second]
-  subst otherRelation
-  rcases wellOrderType_existsUnique hZF 𝕀 hWellOrder with
-    ⟨selected, _, hUnique⟩
-  balance [Eq.trans, hUnique, (hUnique ordinal hType).symm]
+  letₛ carrier := ⟪α × α⟫ using 𝕀 with hCarrier
+  obtain_dep ⟨rel, hOrder, hWO⟩ := exists_canonicalOrdinalPairWellOrder hZF 𝕀 hα hCarrier
+  obtain_dep ⟨ord, hType, hU⟩ := wellOrderType_existsUnique hZF 𝕀 hWO
+  refine ⟨ord, ⟨carrier, rel, hOrder, hWO, hType⟩, fun other ⟨oc, or, hoO, _, hoT⟩ => ?_⟩
+  obtain_dep rfl := hZF.1.eq_of_spec_l hoO.1 hCarrier
+  have hREq : or = rel := Structure.IsSetRelation.eq_of_pairMember_iff hZF.1 hoO.2.1.1 hOrder.2.1.1
+    fun a b => (hoO.2.2 a b).trans (hOrder.2.2 a b).symm
+  subst or
+  exact hU other hoT
 end ZF
 namespace Structure.IsCanonicalOrdinalPairOrderType
 /-- 典范方块序型是序数。 -/
@@ -864,20 +531,15 @@ theoremₛ isOrdinal
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {ordinal α : ℳ.Domain} (hType : ℳ.IsCanonicalOrdinalPairOrderType 𝕀 ordinal α) :
-    ℳ.IsOrdinal ordinal := by
-  rcases hType with
-    ⟨carrier, relation, _, hOrder, hWellOrderType⟩
-  balance [hWellOrderType.isOrdinal]
+    ℳ.IsOrdinal ordinal :=
+  let ⟨_, _, _, hWO, hT⟩ := hType; hT.isOrdinal hZF 𝕀 hWO
 /-- 序数方块与其典范规范序型等势。 -/
 theoremₛ equinumerous
     .. (hZF) (𝕀) (hType) :
     ∃ carrier,
       ℳ.IsCartesianProduct 𝕀 carrier α α ∧
-        ℳ.Equinumerous 𝕀 carrier ordinal := by
-  rcases hType with
-    ⟨carrier, relation, hCanonical, hOrder, hWellOrderType⟩
-  exact ⟨carrier, hCanonical.1,
-    hWellOrderType.equinumerous hZF 𝕀 hOrder⟩
+        ℳ.Equinumerous 𝕀 carrier ordinal :=
+  let ⟨c, _, hC, hWO, hT⟩ := hType; ⟨c, hC.1, hT.equinumerous hZF 𝕀 hWO⟩
 /--
 典范方块序型的每个成员都与某个前驱集等势，而此前驱集受当前点最大坐标的后继方块
 控制。
@@ -892,27 +554,14 @@ theoremₛ member_equinumerous_predecessorSet_boundedByMaximumSquare
         ℳ.IsCartesianProduct 𝕀 square successor successor ∧
         ℳ.MemberSubset predecessors square ∧
         ℳ.Equinumerous 𝕀 predecessors member := by
-  rcases hType with
-    ⟨carrier, relation, hCanonical, hOrder,
-      function, hFunction, hRange⟩
-  rcases (hRange member).mp hMember with
-    ⟨current, hCurrentValue⟩
-  have hCurrent :
-      ℳ.mem current carrier := (hFunction.2.1 current).mpr ⟨member, hCurrentValue⟩
-  have hCollapseValue :=
-    hFunction.collapseValue_of_pairMember
-      hZF 𝕀 hOrder hCurrent hCurrentValue
-  rcases hCollapseValue.predecessorSet_equinumerous
-      hZF 𝕀 hOrder with
-    ⟨predecessors, hPredecessors, hEquinumerous⟩
-  rcases hCanonical.predecessorSet_boundedByMaximumSquare
-      hZF hα hCurrent hPredecessors with
-    ⟨left, right, maximum, successor, square,
-      _, hLeft, hRight, hMaximum, hSuccessor,
-      hSquare, hSubset⟩
-  exact_pack ⟨maximum, successor, square, predecessors,
-    hMaximum.mem hLeft hRight, hSuccessor,
-    hSquare, hSubset, hEquinumerous⟩
+  obtain_dep ⟨c, r, hCan, hWO, fn, hFn, hRange⟩ := hType
+  obtain_dep ⟨cur, hCurV⟩ := (hRange member).mp hMember
+  have hCur := (hFn.2.1 cur).mpr ⟨member, hCurV⟩
+  obtain_dep ⟨preds, hPreds, hEq⟩ :=
+    (hFn.collapseValue_of_pairMember hZF 𝕀 hWO hCur hCurV).predecessorSet_equinumerous hZF 𝕀 hWO
+  obtain_dep ⟨_, _, max, succ, sq, _, hl, hr, hMax, hSucc, hSq, hSub⟩ :=
+    hCan.predecessorSet_boundedByMaximumSquare hZF hα hCur hPreds
+  exact_pack ⟨max, succ, sq, preds, hMax.mem hl hr, hSucc, hSq, hSub, hEq⟩
 end Structure.IsCanonicalOrdinalPairOrderType
 end SetTheory
 end YesMetaZFC

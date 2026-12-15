@@ -71,8 +71,7 @@ theoremₛ exists_closure (hℳ) (source : Carrier ℳ) : ∃ output, Closure so
     exact (hMember element).mpr ⟨succ hℳ input,succ_mem hℳ hInput,
       (hIteration.2.2.2 input hInput element).mpr ⟨member,hMemberValue,hElement⟩⟩
   · intro lower hLower element hElement
-    obtain_dep ⟨input,hInput,hElementValue⟩ := (hMember element).mp hElement
-    balance [iterations_bounded, hLower.1, hLower.2]
+    balance [iterations_bounded, hLower.1, hLower.2] via [(hMember element).mp hElement]
 
 theoremₛ unique (hℳ) {source first second : Carrier ℳ}
     (hFirst : Closure source first) (hSecond : Closure source second) : first = second :=

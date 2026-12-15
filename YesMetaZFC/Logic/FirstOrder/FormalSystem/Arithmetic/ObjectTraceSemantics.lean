@@ -20,9 +20,13 @@ theoremₛ condition_satisfies (step : FormulaTemplate.Binary)
         mem 𝒩 (root.eval env) trace ∧
         ∀ row, mem 𝒩 row trace →
           step.body.satisfies (templateEnv (.cons row (.cons trace .nil))) := by
-  simp only [condition, witnessBody, closed, Formula.LevyBound.boundedExists,
-    Formula.LevyBound.boundedForall, Formula.LevyBound.membership, Formula.satisfies,
-    binary_satisfies, Arguments.eval, Term.eval_weakenBound]
-  rfl
+  refine exists_congr fun trace => and_congr ?_ (and_congr ?_ ?_)
+  · change mem 𝒩 trace (((power_set_term carrier).weakenBound SetSort.set).eval (env.pushBound trace)) ↔ _
+    rw [Term.eval_weakenBound]
+    rfl
+  · change mem 𝒩 ((root.weakenBound SetSort.set).eval (env.pushBound trace)) trace ↔ _
+    rw [Term.eval_weakenBound]
+  · refine forall_congr' fun row => imp_congr_right fun _ => ?_
+    rw [binary_satisfies]; rfl
 
 end YesMetaZFC.Automation.ObjectTrace

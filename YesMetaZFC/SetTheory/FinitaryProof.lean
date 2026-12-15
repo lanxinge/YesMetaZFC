@@ -181,8 +181,7 @@ theoremₛ ZF.fc_rows_sound_l (Z) {ω T K A E f B}
         exact ⟨y, by balance [ih] , uy⟩⟩
       exact closed x ⟨n, s, t, q, nw, fs', ht, tag, qx⟩
   intro x hx
-  obtain_dep ⟨i, iw, xi⟩ := fn.2.2 x hx
-  balance [all]
+  balance [all] via [fn.2.2 x hx]
 
 theoremₛ ZF.fc_hull_proof_iff_l (Z) {ω X T K A H D x}
     (hw) (fn : M.IsSetFunctionFromTo I K D X) (h : Fc_hull_d I ω X T K A H) :
@@ -193,8 +192,7 @@ theoremₛ ZF.fc_hull_proof_iff_l (Z) {ω X T K A H D x}
     obtain_dep ⟨P, Q, H', _, fq, zero, step, union, h'⟩ := ZF.fc_hull_chain_l I Z hw fn sub
     have eq := fc_hull_unique_l I Z.1 h' h
     subst H'
-    obtain_dep ⟨E, f, fe, _, xE, ff, rows⟩ := ZF.fc_chain_proof_l I Z hw fq zero step union x hx
-    exact ⟨E, f, fe, xE, ff, rows⟩
+    balance via [ZF.fc_chain_proof_l I Z hw fq zero step union x hx]
   · rintro ⟨E, f, _, xE, ff, rows⟩
     exact ZF.fc_rows_sound_l I Z hw ff rows h.1 h.2.2.1 x xE
 

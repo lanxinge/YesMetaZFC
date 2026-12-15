@@ -83,8 +83,7 @@ theoremₛ td_generic_dichotomy_l {ω δ A X a Γ Y F T Λ Z G S C Q}
     have identify (f : M.Domain → N.Domain)
         (values : ∀ a t, Check_d M p a t → Qval_d M C Q C U t (f a)) : f = e := by
       funext a
-      obtain_dep ⟨t, ht, _⟩ := zf_check_l M hM (generic.proper p hp).1 a
-      balance [qval_unique_l, values, hv]
+      balance [qval_unique_l, values, hv] via [zf_check_l M hM (generic.proper p hp).1 a]
     obtain_dep ⟨f, _, _, fv, left⟩ := win C Q collapse order O U generic p hp
     obtain_dep ⟨g, _, _, gv, right⟩ := win' C Q collapse order O U generic p hp
     have ef := identify f fv

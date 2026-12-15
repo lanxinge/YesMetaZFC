@@ -61,8 +61,7 @@ theoremₛ ep_set_membership_l {ω κ K X R μ K' Y S c d j a A Q b B T}
       ∃ x, M.mem x A ∧ ∃ y, M.mem y A ∧ KPair_d M p x y ∧ M.mem x y := by
     refine ⟨fun hp => ?_, fun ⟨x, hx, y, hy, hp, hxy⟩ => ?_⟩
     · obtain_dep ⟨x, y, hp'⟩ := model.1.2.2.1 p hp
-      obtain_dep ⟨hx, hy, hxy⟩ := (model.2 x y).mp ⟨p, hp', hp⟩
-      exact_pack ⟨x, hx, y, hy, hp', hxy⟩
+      balance via [(model.2 x y).mp ⟨p, hp', hp⟩]
     · obtain_dep ⟨q, hq, hqQ⟩ := (model.2 x y).mpr ⟨hx, hy, hxy⟩
       exact kpair_unique_l M hZF.1 hq hp ▸ hqQ
   obtain_dep ⟨Q', hQ', hQQ⟩ := hj.1.1.2.2 Q (source.membership_relation_l hZF (hj.1.1.input_mem_of_pairMember hAB) ha)
@@ -242,8 +241,7 @@ theoremₛ ep_set_model_image_l {ω c Z R d U S j a A P b B Q}
     exact ⟨x, bounds.1, y, bounds.2, pair⟩)
   refine ⟨pair, ⟨y, hy⟩, ⟨?_, ?_⟩⟩
   · intro p hp
-    obtain_dep ⟨x, _, y, _, pair⟩ := shape p hp
-    exact ⟨x, y, pair⟩
+    balance via [shape p hp]
   · intro x y hxy
     obtain_dep ⟨p, pair, hp⟩ := hxy
     obtain_dep ⟨x', hx, y', hy, pair'⟩ := shape p hp

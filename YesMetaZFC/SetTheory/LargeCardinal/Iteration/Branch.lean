@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Order.Relation
 import YesMetaZFC.SetTheory.MembershipInduction
 import YesMetaZFC.Model.SetTheory.DirectedSystem.Basic
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.ExternalBookkeeping
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 对象模型内的迭代树序及后继添枝
 
@@ -28,13 +29,35 @@ structure It_order_d (α T : M.Domain) : Prop where
   cofinal : ∀ δ, M.mem δ α → M.IsLimitOrdinal δ → ∀ i, M.mem i δ →
     ∃ j, M.mem j δ ∧ Rd_entry_d j δ T ∧ (i = j ∨ M.mem i j)
 
+section
+variable (hE : Extensional M)
+
+private set_predicate It_root_d / it_root_m (α z T i) in M using hE :=
+  ⟪i ∈ α → rd_entry0_sat_l(z, i, T)⟫
+
+private set_predicate It_extend_edge_d / it_extend_edge_m (α k T i j) in M using hE :=
+  ⟪rd_entry0_sat_l(i, j, T) ∨
+    Formula.satisfies_extensionalEq_iff_eq(j, α) ∧
+      (Formula.satisfies_extensionalEq_iff_eq(i, α) ∨ rd_entry0_sat_l(i, k, T))⟫
+
+end
+
+private theoremₛ it_extend_edge_delta_l {d} (α k T i j : Term d) :
+    (it_extend_edge_m α k T i j).IsDelta0 :=
+  .disj (rd_entry0_delta_l ..) (.conj (.atom ..) (.disj (.atom ..) (rd_entry0_delta_l ..)))
+
+private theoremₛ it_rw_rel_isSetRelationOn_l (hKP : M.Models KP)
+    {r : M.Domain → M.Domain → Prop} {X S} (hr : Rw_rel_d r X S) :
+    M.IsSetRelationOn (kp_pair_l hKP) S X :=
+  ⟨fun p hp => let ⟨x, _, y, _, hxy, _⟩ := (hr p).mp hp; ⟨x, y, hxy⟩,
+    fun _ _ => hr.bounded_l.entry_l⟩
+
 /-- 每个实际结点都在空序数根之上；证明也覆盖非标准长度和极限结点。 -/
 theoremₛ It_order_d.root_l (hZF : M.Models ZF) {α T z} (h : It_order_d α T)
     (hz : ∀ x, ¬ M.mem x z) : ∀ i, M.mem i α → Rd_entry_d z i T := by
   let ρ : Env M 3 := ⟨Fin.cases α (Fin.cases z (fun _ => T)), fun _ => T⟩
-  let φ : UnarySchema 3 := { code := closedₛ .imp (.mem .newest (.bound 1)) (rd_entry0_m (.bound 2) .newest (.bound 3)) }
-  have sat i : φ.denote ρ i ↔ M.mem i α → Rd_entry_d z i T := by
-    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hZF.1]; rfl
+  let φ : UnarySchema 3 := { code := closedₛ it_root_m (.bound 1) (.bound 2) (.bound 3) .newest }
+  have sat i : φ.denote ρ i ↔ It_root_d α z T i := readₛ it_root_sat_l hZF.1 (ρ.push i) ..
   intro i hi
   apply (sat i).mp (ZF.mem_ind_l M hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ ?_ i) hi
   intro i ih
@@ -47,16 +70,16 @@ theoremₛ It_order_d.root_l (hZF : M.Models ZF) {α T z} (h : It_order_d α T)
   · obtain_dep ⟨k, hk, pred⟩ := h.predecessor j i hi succ
     exact (pred z).mpr (Or.inr (prev k hk))
   · obtain_dep ⟨j, hj⟩ := limit.2.1
-    obtain_dep ⟨k, hk, edge, _⟩ := h.cofinal i hi limit j hj
-    balance [h.trans, prev]
+    obtain_dep ⟨k, hk, hki, _⟩ := h.cofinal i hi limit j hj
+    exact h.trans z k i (prev k hk) hki
 
 theoremₛ it_successor_not_limit_l (hE : Extensional M) {α ξ} (ho : M.IsOrdinal ξ) (hs : M.SuccessorOf α ξ) : ¬ M.IsLimitOrdinal α := by
   intro hl
   obtain_dep ⟨j, hj, hξj⟩ := hl.2.2 ξ hs.predecessor_mem
-  rcases (hs j).mp hj with hjξ | eq
-  · balance [ho.wellOrder.linear.irrefl, ho.transitive]
-  · have eq := hE.eq_of_same_members j ξ eq
-    exact ho.wellOrder.linear.irrefl ξ (eq ▸ hξj) (eq ▸ hξj)
+  have hξξ : M.mem ξ ξ := ((hs j).mp hj).elim
+    (fun hjξ => ho.transitive j hjξ ξ hξj)
+    (fun eq => hE.eq_of_same_members j ξ eq ▸ hξj)
+  exact ho.wellOrder.linear.irrefl ξ hξξ hξξ
 
 variable (hKP : M.Models KP)
 local_alias "I" => kp_pair_l hKP
@@ -65,25 +88,19 @@ include hKP
 theoremₛ it_order_extend_l {α ξ T k} (h)
     (hα : M.SuccessorOf α ξ) (hk : M.mem k α) : ∃ β U, M.SuccessorOf β α ∧ It_order_d β U ∧
       ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ Rd_entry_d i k T) := by
-  obtainₛ β, hβ := ⟪succₛ(α)⟫
+  letₛ β := ⟪succₛ(α)⟫ with hβ
   have no : ¬ M.mem α α := fun ha => h.ordinal.wellOrder.linear.irrefl α ha ha
   have sc i : M.mem i β ↔ M.mem i α ∨ i = α := (hβ i).trans
     (or_congr Iff.rfl ⟨hKP.1.eq_of_same_members i α, fun e => e ▸ fun _ => Iff.rfl⟩)
   let ρ : Env M 3 := ⟨Fin.cases α (Fin.cases k (fun _ => T)), fun _ => α⟩
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ .disj (rd_entry0_m (.bound 1) .newest (.bound 4))
-      (.conj (Formula.extensionalEq .newest (.bound 2))
-        (.disj (Formula.extensionalEq (.bound 1) (.bound 2)) (rd_entry0_m (.bound 1) (.bound 3) (.bound 4))))
-    delta0 := deltaₛ .disj (rd_entry0_delta_l ..) (.conj (.atom _ _ _) (.disj (.atom _ _ _) (rd_entry0_delta_l ..))) }
-  have sat i j : φ.toBinarySchema.denote ρ i j ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ Rd_entry_d i k T) := by
-    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hKP.1, Formula.satisfies_extensionalEq_iff_eq hKP.1]; rfl
+    code := closedₛ it_extend_edge_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    delta0 := deltaₛ it_extend_edge_delta_l .. }
+  have sat i j : φ.toBinarySchema.denote ρ i j ↔ It_extend_edge_d α k T i j :=
+    readₛ it_extend_edge_sat_l hKP.1 ((ρ.push i).push j) ..
   obtain_dep ⟨U, ur⟩ := rw_rel_exists_l hKP φ ρ β
   have us i j := ur.entry_l hKP (x := i) (y := j)
-  have rel : M.IsSetRelationOn I U β := ⟨fun p hp => by
-    obtain_dep ⟨i, _, j, _, hp, _⟩ := (ur p).mp hp
-    exact ⟨i, j, hp⟩,
-    fun i j hij => ⟨((us i j).mp hij).1, ((us i j).mp hij).2.1⟩⟩
+  have rel : M.IsSetRelationOn I U β := it_rw_rel_isSetRelationOn_l hKP ur
   have bounds i j (hr : Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ Rd_entry_d i k T)) : M.mem i β ∧ M.mem j β := by
     rcases hr with hr | ⟨rfl, rfl | hr⟩
     · exact ⟨(sc i).mpr (Or.inl (h.bound i j hr).1), (sc j).mpr (Or.inl (h.bound i j hr).2)⟩
@@ -114,18 +131,21 @@ theoremₛ it_order_extend_l {α ξ T k} (h)
       · exact (tip i).mpr (Or.inr (h.trans i j k ((old i j (h.bound j k hjk).1).mp hij) hjk))
   · intro i j hij
     rcases (read i j).mp hij with hij | ⟨rfl, rfl | hik⟩
-    · balance [h.forward]
+    · exact h.forward i j hij
     · exact Or.inl rfl
     · exact Or.inr (h.bound i k hik).1
   · intro i j l hil hjl
+    have chain_old {x} (hix : Rd_entry_d i x T) (hjx : Rd_entry_d j x T) :
+        Rd_entry_d i j U ∨ Rd_entry_d j i U :=
+      (h.chain i j x hix hjx).imp (fun hh => (read i j).mpr (Or.inl hh))
+        (fun hh => (read j i).mpr (Or.inl hh))
     rcases (sc l).mp (rel.2 i l hil).2 with hl | rfl
-    · exact (h.chain i j l ((old i l hl).mp hil) ((old j l hl).mp hjl)).imp
-        (fun hh => (read i j).mpr (Or.inl hh)) (fun hh => (read j i).mpr (Or.inl hh))
+    · exact chain_old ((old i l hl).mp hil) ((old j l hl).mp hjl)
     · rcases (tip i).mp hil with rfl | hik
       · exact Or.inr hjl
       · rcases (tip j).mp hjl with rfl | hjk
         · exact Or.inl hil
-        · exact (h.chain i j k hik hjk).imp (fun hh => (read i j).mpr (Or.inl hh)) (fun hh => (read j i).mpr (Or.inl hh))
+        · exact chain_old hik hjk
   · intro i j hj hs
     rcases (sc j).mp hj with hj | rfl
     · obtain_dep ⟨p, hp, ps⟩ := h.predecessor i j hj hs
@@ -147,22 +167,30 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
+section
+variable (hE : Extensional M)
+
+private set_predicate It_linear_edge_d / it_linear_edge_m (i j) in M using hE :=
+  ⟪Formula.satisfies_extensionalEq_iff_eq(i, j) ∨ i ∈ j⟫
+
+end
+
+private theoremₛ it_linear_edge_delta_l {d} (i j : Term d) :
+    (it_linear_edge_m i j).IsDelta0 :=
+  .disj (.atom ..) (.mem ..)
+
 theoremₛ it_linear_order_l (hKP : M.Models KP) {α} (ho : M.IsOrdinal α) : ∃ T, It_order_d α T ∧
     (∀ i j, Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j)) ∧
     ∀ i j, M.mem j α → M.SuccessorOf j i → It_pred_d T i j := by
   let φ : Delta0BinarySchema 0 := {
-    code := closedₛ .disj (Formula.extensionalEq (.bound 1) .newest) (.mem (.bound 1) .newest)
-    delta0 := deltaₛ .disj (.atom _ _ _) (.mem _ _) }
+    code := closedₛ it_linear_edge_m (.bound 1) .newest
+    delta0 := deltaₛ it_linear_edge_delta_l .. }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => α⟩
   obtain_dep ⟨T, ts⟩ := rw_rel_exists_l hKP φ ρ α
-  have sat i j : φ.toBinarySchema.denote ρ i j ↔ i = j ∨ M.mem i j := by
-    simp only [φ, schema_eval, Formula.satisfies_disj_iff,
-      Formula.satisfies_extensionalEq_iff_eq hKP.1, Formula.satisfies_mem_iff]; rfl
   have read i j : Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j) :=
-    (ts.entry_l hKP).trans (and_congr_right fun _ => and_congr_right fun _ => sat i j)
-  have ht : M.IsSetRelationOn (kp_pair_l hKP) T α := ⟨fun p hp => by
-    obtain_dep ⟨i, _, j, _, hp, _⟩ := (ts p).mp hp
-    exact ⟨i, j, hp⟩, fun i j hij => ⟨((read i j).mp hij).1, ((read i j).mp hij).2.1⟩⟩
+    (ts.entry_l hKP).trans (and_congr_right fun _ => and_congr_right fun _ =>
+      readₛ it_linear_edge_sat_l hKP.1 ((ρ.push i).push j) ..)
+  have ht : M.IsSetRelationOn (kp_pair_l hKP) T α := it_rw_rel_isSetRelationOn_l hKP ts
   have refl i hi := (read i i).mpr ⟨hi, hi, Or.inl rfl⟩
   have pred i j (hj : M.mem j α) (hs : M.SuccessorOf j i) : It_pred_d T i j := by
     have hi := ho.transitive j hj i hs.predecessor_mem
@@ -174,7 +202,7 @@ theoremₛ it_linear_order_l (hKP : M.Models KP) {α} (ho : M.IsOrdinal α) : �
         · exact Or.inr ((read k i).mpr ⟨hkα, hi, Or.inr hki⟩)
         · exact Or.inr ((read k i).mpr ⟨hkα, hi, Or.inl (hKP.1.eq_of_same_members k i eq)⟩)
     · rintro (rfl | hk)
-      · balance [refl]
+      · exact refl k hj
       · obtain ⟨hkα, _, rfl | hki⟩ := (read k i).mp hk
         · exact (read _ j).mpr ⟨hkα, hj, Or.inr hs.predecessor_mem⟩
         · exact (read k j).mpr ⟨hkα, hj, Or.inr ((hs k).mpr (Or.inl hki))⟩
@@ -224,8 +252,8 @@ noncomputable def It_front_d (α B : M.Domain) (i j : M.Domain) : Prop :=
 theoremₛ It_branch_d.front_exists_l {α T B}
     (branch : It_branch_d α T B) {i} (hi : M.mem i α) :
     ∃ j, It_front_d α B i j := by
-  obtain_dep ⟨j, hj, hij⟩ := branch.cofinal i hi
-  exact ⟨j, hi, hj, hij⟩
+  obtain_dep ⟨j, hj, h⟩ := branch.cofinal i hi
+  exact ⟨j, hi, hj, h⟩
 
 /-! 分支前端关系具有有限定向性：两个阶段可同时提升到一个分支节点。
 这一步只使用 α 的良序和 branch 的 cofinality，为后续构造单调 stage
@@ -245,15 +273,27 @@ theoremₛ It_branch_d.front_directed_l ..
     · rcases hxt with rfl | hxt
       · exact Or.inr htb
       · exact Or.inr ((order.ordinal.mem (branch.subset b hb)).transitive t htb x hxt)
+  have go {x y} (hx : M.mem x α) (hy : M.mem y α) (hxy : x = y ∨ M.mem x y) :
+      ∃ b, It_front_d α B x b ∧ It_front_d α B y b := by
+    obtain_dep ⟨b, hb, hbt⟩ := branch.cofinal y hy
+    exact ⟨b, lift hx hy hxy hb hbt, lift hy hy (Or.inl rfl) hb hbt⟩
   rcases order.ordinal.wellOrder.linear.compare i hi j hj with hij | hij | hji
-  · have eq := hZF0.1.eq_of_same_members i j hij
-    subst j
-    obtain_dep ⟨b, hb, hbt⟩ := branch.cofinal i hi
-    exact ⟨b, lift hi hi (Or.inl rfl) hb hbt, lift hi hi (Or.inl rfl) hb hbt⟩
-  · obtain_dep ⟨b, hb, hbt⟩ := branch.cofinal j hj
-    exact ⟨b, lift hi hj (Or.inr hij) hb hbt, lift hj hj (Or.inl rfl) hb hbt⟩
-  · obtain_dep ⟨b, hb, hbt⟩ := branch.cofinal i hi
-    exact ⟨b, lift hi hi (Or.inl rfl) hb hbt, lift hj hi (Or.inr hji) hb hbt⟩
+  · exact go hi hj (Or.inl (hZF0.1.eq_of_same_members i j hij))
+  · exact go hi hj (Or.inr hij)
+  · obtain ⟨b, hjb, hib⟩ := go hj hi (Or.inr hji)
+    exact ⟨b, hib, hjb⟩
+
+private theoremₛ it_front_hit_l {α T B} (br : It_branch_d α T B)
+    (enum_f : Nat → M.Domain)
+    (slot_f : ∀ j, M.mem j B → Nat → Nat)
+    (replete_f : ∀ j hj k, k < slot_f j hj k ∧ enum_f (slot_f j hj k) = j)
+    {c} (hc : M.mem c α) (k : Nat) :
+    ∃ m, k < m ∧ It_front_d α B c (enum_f m) := by
+  obtain_dep ⟨j, hj⟩ := br.front_exists_l hc
+  let m := slot_f j hj.2.1 k
+  have hm : k < m := (replete_f j hj.2.1 k).1
+  have hcode : enum_f m = j := (replete_f j hj.2.1 k).2
+  exact ⟨m, hm, hc, hcode.symm ▸ hj.2.1, hcode.symm ▸ hj.2.2⟩
 
 /-! 给定外部重复枚举，分支的共尾性自动产生 branch-hitting fronts。
 
@@ -264,32 +304,14 @@ theoremₛ It_branch_d.external_front_l ..
     (enum_sub : ∀ n, M.mem (enum n) α)
     (slot : ∀ j, M.mem j B → Nat → Nat)
     (replete : ∀ j hj k, k < slot j hj k ∧ enum (slot j hj k) = j) :
-    ∀ n k, ∃ m, k < m ∧ It_front_d α B (enum n) (enum m) := by
-  intro n k
-  obtain_dep ⟨j, hj⟩ := branch.front_exists_l (enum_sub n)
-  let m := slot j hj.2.1 k
-  have hm : k < m := (replete j hj.2.1 k).1
-  have hcode : enum m = j := (replete j hj.2.1 k).2
-  refine ⟨m, hm, ?_⟩
-  have hBm : M.mem (enum m) B := by simpa only [hcode] using hj.2.1
-  rcases hj.2.2 with h | h
-  · exact ⟨hj.1, hBm, Or.inl (h.trans hcode.symm)⟩
-  · exact ⟨hj.1, hBm, Or.inr (by simpa only [hcode.symm] using h)⟩
+    ∀ n k, ∃ m, k < m ∧ It_front_d α B (enum n) (enum m) :=
+  fun n k => it_front_hit_l branch enum slot replete (enum_sub n) k
 
 /-! 以原阶段代码为参数的 front 版本；它正好对应 bookkeeping 的 hit 条件。 -/
 theoremₛ It_branch_d.external_front_code_l ..
     (branch enum slot replete) :
-    ∀ c, M.mem c α → ∀ k, ∃ m, k < m ∧ It_front_d α B c (enum m) := by
-  intro c hc k
-  obtain_dep ⟨j, hj⟩ := branch.front_exists_l hc
-  let m := slot j hj.2.1 k
-  have hm : k < m := (replete j hj.2.1 k).1
-  have hcode : enum m = j := (replete j hj.2.1 k).2
-  have hBm : M.mem (enum m) B := by simpa only [hcode] using hj.2.1
-  refine ⟨m, hm, ⟨hc, hBm, ?_⟩⟩
-  rcases hj.2.2 with h | h
-  · exact Or.inl (h.trans hcode.symm)
-  · exact Or.inr (by simpa only [hcode.symm] using h)
+    ∀ c, M.mem c α → ∀ k, ∃ m, k < m ∧ It_front_d α B c (enum m) :=
+  fun _ hc k => it_front_hit_l branch enum slot replete hc k
 
 /-! 当阶段代码本身有显式外部可数枚举时，前端接口可直接消费
 `Bk_countable` 的无重复 section；分支节点仍只需提供自己的 slot。 -/
@@ -302,15 +324,10 @@ theoremₛ It_branch_d.external_front_code_countable_l ..
         (slot j hj k)).1 = ⟨j, branch.subset j hj⟩) :
     ∀ c : {c : M.Domain // M.mem c α}, ∀ k,
       ∃ m, k < m ∧ It_front_d α B c.1
-        ((count.enum (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l m).1).1) := by
-  intro c k
-  apply branch.external_front_code_l
-    (fun n => (count.enum
-      (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l n).1).1)
-    slot
-    (fun j hj l => by
-      have ha := replete j hj l
-      exact ⟨ha.1, congrArg Subtype.val ha.2⟩)
+        ((count.enum (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l m).1).1) :=
+  fun c k => branch.external_front_code_l
+    (fun n => (count.enum (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l n).1).1)
+    slot (fun j hj l => ⟨(replete j hj l).1, congrArg Subtype.val (replete j hj l).2⟩)
     c.1 c.2 k
 
 /-! 显式阶段枚举已经足够时，分支节点的重复 slot 由同一个 pairing
@@ -323,13 +340,8 @@ theoremₛ It_branch_d.external_front_code_auto_l ..
   let slot : ∀ j, M.mem j B → Nat → Nat := fun j hj k =>
     YesMetaZFC.Logic.Arithmetic.NatPairing.pair_l
       (count.pick ⟨j, branch.subset j hj⟩) (k + 1)
-  have replete : ∀ j hj k, k < slot j hj k ∧
-      count.enum (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l
-        (slot j hj k)).1 = ⟨j, branch.subset j hj⟩ := by
-    intro j hj k
-    simpa only [slot] using
-      (count.replete_l (c := ⟨j, branch.subset j hj⟩) k)
-  balance [branch.external_front_code_countable_l]
+  exact branch.external_front_code_countable_l count slot
+    (fun j hj k => count.replete_l (c := ⟨j, branch.subset j hj⟩) k)
 
 theoremₛ It_branch_d.order_l (hKP : M.Models KP) {α T B}
     (h : It_order_d α T) (b : It_branch_d α T B) : ∃ L, Di_order_d B L ∧
@@ -340,13 +352,14 @@ theoremₛ It_branch_d.order_l (hKP : M.Models KP) {α T B}
   obtain_dep ⟨L, ls⟩ := rw_rel_exists_l hKP φ ρ B
   have read i j : Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T :=
     (ls.entry_l hKP).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry0_sat_l hKP.1 ..)
-  refine ⟨L, ⟨fun i hi => (read i i).mpr ⟨hi, hi, h.refl i (b.subset i hi)⟩,
+  have refl i hi : Rd_entry_d i i L := (read i i).mpr ⟨hi, hi, h.refl i (b.subset i hi)⟩
+  refine ⟨L, ⟨refl,
     fun i j k hij hjk => (read i k).mpr ⟨((read i j).mp hij).1, ((read j k).mp hjk).2.1,
       h.trans i j k ((read i j).mp hij).2.2 ((read j k).mp hjk).2.2⟩,
     fun i j hij => ⟨((read i j).mp hij).1, ((read i j).mp hij).2.1⟩, ?_⟩, read⟩
   intro i j hi hj
   rcases b.chain i j hi hj with hij | hji
-  · exact ⟨j, hj, (read i j).mpr ⟨hi, hj, hij⟩, (read j j).mpr ⟨hj, hj, h.refl j (b.subset j hj)⟩⟩
-  · exact ⟨i, hi, (read i i).mpr ⟨hi, hi, h.refl i (b.subset i hi)⟩, (read j i).mpr ⟨hj, hi, hji⟩⟩
+  · exact ⟨j, hj, (read i j).mpr ⟨hi, hj, hij⟩, refl j hj⟩
+  · exact ⟨i, hi, refl i hi, (read j i).mpr ⟨hj, hi, hji⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

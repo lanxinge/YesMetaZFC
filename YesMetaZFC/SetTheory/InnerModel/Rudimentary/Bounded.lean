@@ -38,8 +38,7 @@ theoremₛ ri_valid_sat_l (hE : Extensional M) .. (ρ : Env M n) (p) :
   · rintro ⟨_, _, a, _, _, _, b, _, h⟩; exact ⟨a, b, h⟩
   · rintro ⟨a, b, h⟩
     obtain_dep ⟨s, hs, ha⟩ := (kpair_union_l M h a).mpr (Or.inl rfl)
-    obtain_dep ⟨t, ht, hb⟩ := (kpair_union_l M h b).mpr (Or.inr rfl)
-    exact_pack ⟨s, hs, a, ha, t, ht, b, hb, h⟩
+    balance via [(kpair_union_l M h b).mpr (Or.inr rfl)]
 
 variable (hE : Extensional M) (k : Ri_sym) in
 set_predicate Ri_guard_d / ri_guard_m (a b) in M using hE :=
@@ -104,27 +103,23 @@ theoremₛ ri_value_sat_l (hE) .. (ρ k x a b w) :
     · rintro ⟨_, _, p, _, _, _, q, _, h, g⟩; exact ⟨p, q, h, g⟩
     · rintro ⟨p, q, h, g⟩
       obtain_dep ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
-      obtain_dep ⟨t, ht, hq⟩ := (kpair_union_l M h q).mpr (Or.inr rfl)
-      exact_pack ⟨s, hs, p, hp, t, ht, q, hq, h, g⟩
+      balance via [(kpair_union_l M h q).mpr (Or.inr rfl)]
   · constructor
     · rintro ⟨_, _, p, _, _, _, q, _, h, g⟩; exact ⟨p, q, h, g⟩
     · rintro ⟨p, q, h, g⟩
       obtain_dep ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
-      obtain_dep ⟨t, ht, hq⟩ := (kpair_union_l M h q).mpr (Or.inr rfl)
-      exact_pack ⟨s, hs, p, hp, t, ht, q, hq, h, g⟩
+      balance via [(kpair_union_l M h q).mpr (Or.inr rfl)]
   · constructor
     · rintro ⟨_, _, p, _, h⟩; exact ⟨p, h⟩
     · rintro ⟨p, h⟩
-      obtain_dep ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
-      exact ⟨s, hs, p, hp, h⟩
+      balance via [(kpair_union_l M h p).mpr (Or.inl rfl)]
 
 theoremₛ ri_total_l (hKP : M.Models KP) (k) (x a b : M.Domain)
     (h : Ri_guard_d k a b) : ∃ w, Ri_value_d k x a b w := by
   let I := kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
   have triple (p q r : M.Domain) : ∃ w, Rd_triple_d w p q r := by
     obtain_dep ⟨s, hs⟩ := I.total q r
-    obtain_dep ⟨w, hw⟩ := I.total p s
-    exact ⟨w, s, hs, hw⟩
+    balance via [I.total p s]
   cases k with
   | prod => exact I.total a b
   | mid => obtain_dep ⟨p, q, hp⟩ := h; exact (triple p b q).imp (fun w hw => ⟨p, q, hp, hw⟩)

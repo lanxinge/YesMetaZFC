@@ -34,8 +34,7 @@ theoremₛ mh_finite_closure_l {ω χ c d H R X S}
     have heX := mh_empty_mem_l hZFC hω hχ.isLimitOrdinal hH model sub elem he
     refine (read e).mpr ⟨heX, fun f hf => ?_⟩
     have empty x (hx : M.mem x f) : False := by
-      obtain_dep ⟨i, hi, _⟩ := hf.1 x hx
-      balance [he]
+      balance [he] via [hf.1 x hx]
     exact (hZF.1.eq_of_same_members e f (fun x => iff_of_false (he x) (empty x))) ▸ heX
   · intro n _ ih m hs
     obtain_dep ⟨hnX, finite⟩ := (read n).mp ih

@@ -83,8 +83,7 @@ noncomputable def Triple_carrier_d (B S X : M.Domain) : Prop := ∀ q, M.mem q X
 theoremₛ triple_exists_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b)
     (p s t : M.Domain) : ∃ q, Triple_d M q p s t := by
   obtain_dep ⟨a, ha⟩ := (kpair_interpretation_l M hE hP).total s t
-  obtain_dep ⟨q, hq⟩ := (kpair_interpretation_l M hE hP).total p a
-  exact ⟨q, a, ha, hq⟩
+  balance via [(kpair_interpretation_l M hE hP).total p a]
 
 theoremₛ triple_carrier_l (kp : M.Models KP) (B S : M.Domain) :
     ∃ X, Triple_carrier_d M B S X := by
@@ -93,8 +92,7 @@ theoremₛ triple_carrier_l (kp : M.Models KP) (B S : M.Domain) :
   refine ⟨X, fun q => (hX q).trans ?_⟩
   constructor
   · rintro ⟨p, hp, a, ha, hq⟩
-    obtain_dep ⟨s, hs, t, ht, ha⟩ := (hT a).mp ha
-    exact_pack ⟨p, s, t, hp, hs, ht, a, ha, hq⟩
+    balance via [(hT a).mp ha]
   · rintro ⟨p, s, t, hp, hs, ht, a, ha, hq⟩
     exact ⟨p, hp, a, (hT a).mpr ⟨s, hs, t, ht, ha⟩, hq⟩
 
@@ -137,11 +135,9 @@ theoremₛ fb_rel_delta_l {n} (F p s t : Term n) : (fb_rel_m F p s t).IsDelta0 :
 
 theoremₛ fb_rel_iff_l {F p s t} : Fb_rel_d M F p s t ↔ Rel_d M F p s t := by
   constructor
-  · rintro ⟨w,wF,v,hv,a,ha,c,d⟩
-    exact ⟨w,⟨a,d,c⟩,wF⟩
+  · balance via []
   · rintro ⟨w,⟨a,d,c⟩,wF⟩
-    obtain_dep ⟨v,vw,av⟩ := (kpair_union_l M c a).mpr (.inr rfl)
-    exact_pack ⟨w,wF,v,vw,a,av,c,d⟩
+    balance via [(kpair_union_l M c a).mpr (.inr rfl)]
 
 variable (e : Extensional M) (k : Bool) in
 private set_predicate Fb_match_d / fb_match_m (B R z S F p s t) in M using e, k :=

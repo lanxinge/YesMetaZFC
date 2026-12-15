@@ -192,8 +192,7 @@ theoremₛ ft_full_seed_l {A X Y} (hA hY)
 theoremₛ ft_rank_seed_l (hδ : M.IsLimitOrdinal δ) {X} (hX : M.mem X V) :
     ∃ s : Ft_raw_m Z order generic, ∀ q,
       ft_member_d Z order generic q s ↔ ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
-  obtain_dep ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω hδ hV carrier order generic hX
-  balance [ft_seed_exists_l]
+  balance [ft_seed_exists_l] via [ft_generic_support_l hZFC hω hδ hV carrier order generic hX]
 
 end YesMetaZFC.SetTheory.Stationary
 

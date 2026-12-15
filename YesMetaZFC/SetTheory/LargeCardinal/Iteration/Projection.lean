@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.System
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 带标号投影的实际函数列
 
@@ -27,8 +28,11 @@ theoremₛ it_projects_l (hZF : M.Models ZF) {B r} (total : ∀ i, M.mem i B →
     ∃ P, M.IsSetFunction (kp_pair_l (ZF.modelsKP hZF)) P ∧ M.IsDomainOf (kp_pair_l (ZF.modelsKP hZF)) B P ∧
       ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ It_project_d r i f := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ D, hd, P, hp, ps := ⟪i ∈ B ↦ f | It_project_d(r, i, f)⟫ using I
-  case unique => exact fun i _ f g hf hg => hf.unique_l hZF.1 hg
+  have unique i (_ : M.mem i B) f g (hf : It_project_d r i f) (hg : It_project_d r i g) : f = g :=
+    hf.unique_l hZF.1 hg
+  letₛ (via [total, unique]) D := ⟪i ∈ B ↦ f | It_project_d(r, i, f)⟫ using I
+  letₛ (via [total, unique, fun i hi f hf => (hD f).mpr ⟨i, hi, hf⟩]) P :=
+    ⟪i ∈ B ↦ f ∈ D | It_project_d(r, i, f)⟫ using I with hp, ps
   exact ⟨P, hp.1, hp.2.1, ps⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

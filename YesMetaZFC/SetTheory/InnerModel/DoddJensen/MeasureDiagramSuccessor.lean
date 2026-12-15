@@ -29,8 +29,7 @@ theoremₛ dj_successor_column_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b 
     have iξ := (dj_diagram_order_l k old).mpr ⟨hi, hα.predecessor_mem,
       ((hα i).mp hi).elim Or.inr (fun e => .inl (Z.1.eq_of_same_members _ _ e))⟩
     obtain_dep ⟨q, pair, hq⟩ := iξ
-    obtain_dep ⟨g, qg⟩ := (h.map_domain q).mp hq
-    exact ⟨g, q, pair, qg⟩
+    balance via [h.map_domain]
   have mapUnique {i g g'} (hg : It_map_d G i ξ g) (hg' : It_map_d G i ξ g') : g = g' := by
     obtain_dep ⟨p, ip, pg⟩ := hg
     obtain_dep ⟨q, iq, qg⟩ := hg'

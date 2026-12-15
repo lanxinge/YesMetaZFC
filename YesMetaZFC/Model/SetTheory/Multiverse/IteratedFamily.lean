@@ -47,14 +47,12 @@ theoremₛ gh_sg_fixed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     reverse_ultrapower := fun M hM => ?_
     strong_reverse_ultrapower := fun M hM D U hU => ?_
   }
-  · obtain_dep ⟨M,h,z,_,_⟩ := h.1
-    exact ⟨M,h,z⟩
+  · balance via [h.1]
   · obtain ⟨k,s⟩ := gh_sg_realizes_closed_l hw z hM.1 hN.1 hN.2.1 hN.2.2.1
     exact ⟨N,closed M N hM k s,B.iso_refl_l N⟩
   · obtain_dep ⟨z,s,c⟩ := gh_family_code_l M hM.1
     exact ⟨M,z,hM,gh_sg_countability_l hw M z s c⟩
-  · obtain_dep ⟨i,y,k,r,s⟩ := gh_sg_embedding_target_l hw M hM.1 N q a j h
-    exact_pack ⟨M,N,a,j,i,y,hM,h,k,r,s⟩
+  · balance via [gh_sg_embedding_target_l hw M hM.1 N q a j h]
   · obtain_dep ⟨G,N,k,e,s⟩ := gh_sg_forcing_l hw M hM.1 D R z O p
     exact ⟨G,N,closed M N hM k s,e⟩
   · obtain_dep ⟨G,N,k,g,e,s⟩ := gh_sg_class_forcing_l hw M hM.1 P hP
@@ -65,10 +63,8 @@ theoremₛ gh_sg_fixed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     have Z := B.models_l z
     obtainₛ ω, hω := ⟪ωₛ[M.native_l]⟫
     obtain_dep ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z hω
-    obtain_dep ⟨q,z,h,_⟩ := gh_sg_strong_reverse_ultrapower_l hw M hM.1 ω U hU
-    exact_pack ⟨M,z,ω,U,q,hM,hω,h⟩
-  · obtain_dep ⟨q,z,h,i⟩ := gh_sg_strong_reverse_ultrapower_l hw M hM.1 D U hU
-    exact_pack ⟨M,z,D,U,q,hM,h,i⟩
+    balance via [gh_sg_strong_reverse_ultrapower_l hw M hM.1 ω U hU]
+  · balance via [gh_sg_strong_reverse_ultrapower_l hw M hM.1 D U hU]
 
 theoremₛ mv_iso_fun_l {B : Mv_bg_m.{u}} {M N : B.world_m} (h : M.iso_d N) :
     ∃ e : M.native_l.Domain → N.native_l.Domain, Function.Injective e ∧ Function.Surjective e ∧

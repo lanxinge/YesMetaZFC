@@ -117,7 +117,6 @@ theoremₛ fi_push_free_l (h) {ω E f U V T} (hw)
     (fn : M.IsSetFunctionFromTo I f ω E) (fib push)
     (free : ∀ T, Finite_d I ω T → ¬ M.mem T U) (fin) : ¬ M.mem T V := by
   intro ht
-  obtain ⟨_, B, bu, pre⟩ := (push T).mp ht
-  balance [free, fi_finite_pull_l]
+  balance [free, fi_finite_pull_l] via [(push T).mp ht]
 
 end YesMetaZFC.SetTheory.FilterZF

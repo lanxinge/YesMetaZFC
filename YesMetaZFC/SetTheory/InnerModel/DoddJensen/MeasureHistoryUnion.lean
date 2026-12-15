@@ -55,8 +55,7 @@ theoremₛ dj_history_union_l (Z : M.Models ZF) {D X V α} (lim : M.IsLimitOrdin
   have part a i x : Rd_entry_d i x (F a) ↔ ∃ β v, M.mem β α ∧ H β v ∧ Rd_entry_d i x (v a.succ) := by
     constructor
     · rintro ⟨p, ix, pf⟩
-      obtain_dep ⟨β, v, hb, hv, pv⟩ := (fs a p).mp pf
-      exact ⟨β, v, hb, hv, p, ix, pv⟩
+      balance via [fs]
     · rintro ⟨β, v, hb, hv, p, ix, pv⟩
       exact ⟨p, ix, (fs a p).mpr ⟨β, v, hb, hv, pv⟩⟩
   have funAt {β v} (p : H β v) (a : Fin 4) : M.IsSetFunction I (v a.succ) :=

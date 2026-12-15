@@ -344,8 +344,7 @@ theoremₛ tree_pruned_branch_l (hZF : M.Models ZF) {ω A B T} (hB : Baire_d I �
     intro s hsT
     obtain_dep ⟨t, htT, hst⟩ := hs s hsT
     obtain_dep ⟨j, hj⟩ := nj_exists_l I hZF he.1 ⟨t, ht.1 t htT, (hr.2 s t).mpr ⟨hsT, htT, hst⟩, htT⟩
-    obtain_dep ⟨u, hu, _, huj⟩ := hj.1
-    exact ⟨u, ⟨hu, j, huj, hj⟩⟩
+    balance via [hj.1]
   case unique =>
     intro s _ t u ht' hu'
     obtain_dep ⟨_, j, htj, hj⟩ := ht'
@@ -411,7 +410,6 @@ theoremₛ tree_wf_of_no_branch_l (hZF) {ω A B T R} (hB hA ha ht)
 theoremₛ tree_wf_iff_l (hZF) .. (hB hA ha ht hr) :
     Wf_rel_d T R ↔ ∀ f, M.mem f B → ¬ Branch_d A T f := by
   refine ⟨fun hw f hf hb => ?_, by balance [tree_wf_of_no_branch_l]⟩
-  obtain_dep ⟨G, hg, desc⟩ := tree_branch_desc_l I hZF hB.1 hA ((hB.2 f).mp hf) hb hr
-  balance [wf_no_desc_l, hB.1]
+  balance [wf_no_desc_l, hB.1] via [tree_branch_desc_l I hZF hB.1 hA ((hB.2 f).mp hf) hb hr]
 
 end YesMetaZFC.SetTheory.Descriptive

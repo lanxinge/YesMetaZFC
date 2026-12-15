@@ -69,9 +69,7 @@ theoremₛ tg_recovered_graph_l (hE : Extensional M) {C} (ct : M.TransitiveSet C
     Formula.satisfies_disj_iff,kpair0_sat_l ext,Definitional.Term.eval_weaken] at ends
   have pair (p : (rt_model_l C nc).Domain) : KPair_d (rt_model_l C nc) p (ε.bound 9) (ε.bound 1) ↔
       KPair_d M p.val (ε.bound 9).val (ε.bound 1).val := by
-    let ρ : Env (rt_model_l C nc) 3 := ⟨fun i => [p,ε.bound 9,ε.bound 1].get i,fun _ => p⟩
-    exact (kpair0_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((rt_model_delta_l ct nc (kpair0_delta_l ..) ρ).trans (kpair0_sat_l hE ..))
+    transferₛ via ct
   refine ⟨entry,fun p => ⟨?_,?_⟩⟩
   · intro hp
     let p₀ : (rt_model_l C nc).Domain := ⟨p,ct _ (ε.bound 2).property p hp⟩
@@ -111,9 +109,7 @@ private theoremₛ tg_restart_source_l (hE : Extensional M) {Y} (yt : M.Transiti
     fun x hx => h ⟨x,yt A.val A.property x hx⟩ hx
   have pair (p : (rt_model_l Y ny).Domain) :
       KPair_d (rt_model_l Y ny) p (ρ.bound 1) (ρ.bound 8) ↔ KPair_d M p.val (ρ.bound 1).val (ρ.bound 8).val := by
-    let η : Env (rt_model_l Y ny) 3 := ⟨fun i => [p,ρ.bound 1,ρ.bound 8].get i,fun _ => p⟩
-    exact (kpair0_sat_l ext η (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((rt_model_delta_l yt ny (kpair0_delta_l ..) η).trans (kpair0_sat_l hE ..))
+    transferₛ via yt
   refine ⟨by balance [Iff.mp, rt_successor_l, ρ.bound] ,sub real,sub labels,entry,?_⟩
   intro p
   constructor

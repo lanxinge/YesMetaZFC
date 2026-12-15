@@ -16,26 +16,16 @@ include ei full
 
 private theoremₛ il_fn_image_l (l : Extensional L) (k : Extensional K) (a b f : L.Domain) :
     Fn0_d a b f ↔ Fn0_d (e a) (e b) (e f) := by
-  let ρ : Env L 3 := ⟨fun i => [a,b,f].get i,fun _ => f⟩
-  exact (fn0_sat_l l ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-    ((delta0_image_l e ei full (fn0_delta_l (.bound 0 : Term 3) (.bound 1) (.bound 2)) ρ).trans
-    (fn0_sat_l k _ (.bound 0) (.bound 1) (.bound 2)))
+  transferₛ via e
 
 private theoremₛ il_entry_image_l (l k a b f) :
     Rd_entry_d a b f ↔ Rd_entry_d (e a) (e b) (e f) := by
-  let ρ : Env L 3 := ⟨fun i => [a,b,f].get i,fun _ => f⟩
-  exact (rd_entry0_sat_l l ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-    ((delta0_image_l e ei full (rd_entry0_delta_l (.bound 0 : Term 3) (.bound 1) (.bound 2)) ρ).trans
-    (rd_entry0_sat_l k _ (.bound 0) (.bound 1) (.bound 2)))
+  transferₛ via e
 
 private theoremₛ il_union_image_l (l : L.Models KP) (k : K.Models KP) (a b) :
     L.IsUnionOf b a ↔ K.IsUnionOf (e b) (e a) := by
-  let ρ : Env L 2 := ⟨Fin.cases a (fun _ => b),fun _ => a⟩
-  let p : Term 2 := .bound 0
-  let q : Term 2 := .bound 1
-  exact (rd_graph_sat_l l ρ .union p p p q).symm.trans
-    ((delta0_image_l e ei full (rd_graph_delta_l .union p p p q) ρ).trans
-    (rd_graph_sat_l k _ .union p p p q))
+  change Rd_fun_d .union a a a b ↔ Rd_fun_d .union (e a) (e a) (e a) (e b)
+  transferₛ via e reading rd_graph_sat_l
 
 end Image
 

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.ActivityRead
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.CollapseAgreement
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawSetCopy
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 原关系活动边在同时坍塌下的实际施加证书 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -9,6 +10,18 @@ universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l kp
+
+private theoremₛ it_iso_inverse_l {B N s t}
+    (hsb : M.IsSetBijectionFromTo I s N B) (ht : M.IsSetFunctionFromTo I t B N)
+    (inv_raw : ∀ x y, Rd_entry_d x y t ↔ M.mem x B ∧ Rd_entry_d y x s) :
+    M.IsSetBijectionFromTo I t B N ∧ ∀ x y, Rd_entry_d x y t ↔ Rd_entry_d y x s := by
+  have inv x y : Rd_entry_d x y t ↔ Rd_entry_d y x s :=
+    (inv_raw x y).trans ⟨And.right, fun h => ⟨hsb.1.1.output_mem_of_pairMember h, h⟩⟩
+  refine ⟨⟨⟨ht, fun x₁ x₂ y h₁ h₂ =>
+    hsb.1.1.1.2 y x₁ x₂ ((inv x₁ y).mp h₁) ((inv x₂ y).mp h₂)⟩,
+    fun y hy => ?_⟩, inv⟩
+  obtain_dep ⟨x, hx, hyx⟩ := hsb.1.1.2.2 y hy
+  exact ⟨x, hx, (inv x y).mpr hyx⟩
 
 /-- 三个节点各换成其指定坍塌。扩展器载荷沿所属图搬运，商按同一
 有限支撑及源内代表复制，给出的常值图与原边及两端坍塌逐点交换。 -/
@@ -74,9 +87,11 @@ theoremₛ It_active_d.collapse_l
   obtain_dep ⟨u',hu',uu⟩ := fy.1.1.2.2 u (agreement.injection.1.output_mem_of_pairMember ku)
   have hκY : M.mem κ' Y' := (identity κ' u' ((chart κ' u').mpr ⟨κ,u,ku,kκ,uu⟩)).symm ▸ hu'
   have ord := (locality.ordinals_l kp cx.transitive ⟨c',mx'⟩).1
-  obtain_dep ⟨_,_,_,_,pre⟩ := (it_local_mem_l I ⟨c',mx'⟩).mp locality
-  simp only [ex_short_m,ex_pre_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at pre
-  obtain_dep ⟨K,source⟩ := parent.rebase_l hκY (ord.transitive ω pre.1.2.2.1)
+  have hN' := fx.native_models_l Z hw mx mx'.1 hx
+  have hωκ' : M.mem ω κ' := ((mx'.2 ω κ').mp
+    (locality.read_l I mx'.1.2.1 (kp_pair_l hN') hN'.1
+      ⟨ω, locality.1⟩ ⟨κ', locality.2.1⟩ ⟨ℓ', locality.2.2.1⟩ ⟨F', locality.2.2.2.1⟩).uncountable).2.2
+  obtain_dep ⟨K,source⟩ := parent.rebase_l hκY (ord.transitive ω hωκ')
     (sc_ordinal_small_l Z hw cy.transitive my' parent.theory hκY ord)
   have family := (locality.measures_l Z hw fs ⟨c',mx'⟩ owner.theory (fun _ D _ hD _ => power D hD)).transfer_l agree
   have coherent := (locality.coherent_l Z fs ⟨c',mx'⟩).transfer_l Z agree
@@ -93,7 +108,7 @@ theoremₛ It_active_d.collapse_l
     obtain_dep ⟨D',_,DD⟩ := fx.1.1.2.2 D (ds.elim fun h _ => h 0)
     obtain_dep ⟨y',hy',yy⟩ := fy.1.1.2.2 y (agreement.injection.1.output_mem_of_pairMember Dy)
     have ds' : Er_space_d I X' R' κ' n D' := Rr_truth_d.map_l I Z hw mx mx'.1 fx
-      (by simp -implicitDefEqProofs) ds (Fin.cases DD (Fin.cases (digits n m nm) (fun _ => kκ)))
+      (ep_space_m_freeClosed _ _ _ rfl rfl rfl) ds (Fin.cases DD (Fin.cases (digits n m nm) (fun _ => kκ)))
     have sp := ((er_space_mem_l I Z.1 fs mx' hκ' hn).mp ds').2
     have eq := identity D' y' ((chart D' y').mpr ⟨D,y,Dy,DD,yy⟩)
     subst y'
@@ -104,19 +119,24 @@ theoremₛ It_active_d.collapse_l
   let ρ : Env C 0 := ⟨Fin.elim0,fun _ => ⟨w,hwX⟩⟩
   let η : Env (rt_model_l X' n') 0 := ⟨Fin.elim0,fun _ => ⟨ω,owner.omega_mem⟩⟩
   have hasPower : Formula.satisfies ρ sc_power_m :=
-    (smap_source_l I Z hw mx mx'.1 fx sc_power_m (by simp -implicitDefEqProofs
-      [sc_power_m,Formula.isPowerSet,Definitional.Formula.FreeClosed]) ρ ⟨η.bound,η.free⟩
-      (fun i => Fin.elim0 i)).mpr
-      ((smem_formula_l I mx' n' sc_power_m η).mp ((sc_power_sat_l cx.transitive n' η).mpr power))
-  have hp : ∀ D : C.Domain, ∃ P, C.IsPowerSetOf P D := by
-    simpa only [sc_power_m,Formula.satisfies_forall_iff,Formula.satisfies_exists_iff,
-      Formula.satisfies_isPowerSet_iff,Definitional.Term.eval_newest,Definitional.Term.eval_weaken] using hasPower
+    by transferₛ from power via [(sc_power_sat_l cx.transitive n' η),
+      (smem_formula_l I mx' n' sc_power_m η), fx]
+  have hp : ∀ D : C.Domain, ∃ P, C.IsPowerSetOf P D := (sc_power_read_l ρ).mp hasPower
   obtain_dep ⟨s,_,u,es,_,eu,_,cu,_,_,square,_,_,_,onto⟩ :=
-    raw.copy_limit_l Z hw mx mx'.1 fx hx (fx.native_models_l Z hw mx mx'.1 hx)
+    raw.copy_limit_l Z hw mx mx'.1 fx hx hN'
       ⟨w,hwX⟩ ⟨κ,hκ⟩ ⟨ℓ,hℓ⟩ ⟨F,hF⟩ ⟨ω,owner.omega_mem⟩ ⟨κ',hκ'⟩ ⟨ℓ',hℓ'⟩ ⟨F',hF'⟩
       kκ lℓ fF numbers numbers' length length' loc (fun _ D _ _ => hp D) my my'.1 fy
       core.ext core.theory core.collection agreement agreement' maps small raw' diagram system.diagram limit mn lim mb
-  obtainₛ t, bt, inv := ⟪invₛ(s)⟫ via (onto bx by₀)
+  have hsb := onto bx by₀
+  letₛ t := ⟪x ∈ B ↦ y ∈ N | rd_entry0_sat_l(y, x, s)⟫ using I with ht, inv_raw
+  · intro x hx
+    obtain_dep ⟨y, _, hyx⟩ := hsb.2 x hx
+    exact ⟨y, hyx⟩
+  · intro x _ y₁ y₂ h₁ h₂
+    exact hsb.1.2 y₁ y₂ x h₁ h₂
+  · intro x _ y hxy
+    exact hsb.1.1.input_mem_of_pairMember hxy
+  obtain ⟨bt, inv⟩ := it_iso_inverse_l Z hsb ht inv_raw
   have et := smap_of_iso_l I Z hw mb mn bt (fun x y x₀ y₀ h₁ h₂ =>
     (es.relation_l I Z hw mn mb ((inv x x₀).mp h₁) ((inv y y₀).mp h₂)).symm)
   obtain_dep ⟨e,ee,ec⟩ := smap_comp_l I Z et fn
@@ -135,7 +155,7 @@ theoremₛ It_active_d.collapse_l
     (ic x y).trans ⟨And.right,fun h => ⟨h.elim fun v hv => eu.1.1.input_mem_of_pairMember hv.1,h⟩⟩⟩
   have ultra : It_ultra_d I ω κ' ℓ' F' d' b' i :=
     ⟨Y',S',N',T',J',O',Z',A',q',V',W',r',a,B,U,u,e,my',mn',system,lim,mb,
-      iso.graph_l,be,ee,eu,by balance [Er_constants_d.mem_l] ,ei,comp⟩
+      iso.graph_l,be,ee,eu,(fillₛ Er_constants_d.mem_l via [Z, cu]),ei,comp⟩
   obtain_dep ⟨p',pay',active'⟩ := ultra.active_l Z fs mx' owner.theory source my' locality agree family coherent
   refine_pack ⟨κ,ℓ,F,κ',ℓ',F',i,p',K,payload,kκ,lℓ,fF,pay',active',locality,agree,source,family,coherent,ultra,?_⟩
   intro x x' y y' xx xy yy

@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.ArithmeticClosure
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 单个 oracle 的有限跳跃及其向下闭包
 
@@ -100,8 +99,7 @@ theoremₛ stages_m .. (closed hx) (n : Nat) :
 theoremₛ hull_jump_iff_m (X : Nat → Bool) : JumpClosed_d (Hull_d X) ↔ ∀ n, ∃ J, Iter_d X n J := by
   constructor
   · intro closed n
-    obtain_dep ⟨J, h, _⟩ := stages_m closed (base_m X) n
-    exact ⟨J, h⟩
+    balance via [stages_m closed (base_m X) n]
   · rintro stages A ⟨n, Y, hn, red⟩
     obtain ⟨K, hk⟩ := stages (n+1)
     cases hk with

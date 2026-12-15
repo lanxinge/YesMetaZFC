@@ -14,13 +14,9 @@ variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
 theoremₛ enumerated_setlike_l (e : Nat → M.Domain) (he : Function.Surjective e) : Setlike_d.{u,0} M := by
   intro a
-  refine ⟨{n : Nat // M.mem (e n) a}, fun n => e n.1, fun x => ?_⟩
-  constructor
-  · intro hx
-    obtain ⟨n, rfl⟩ := he x
-    exact ⟨⟨n, hx⟩, rfl⟩
-  · rintro ⟨n, rfl⟩
-    exact n.2
+  refine ⟨{n : Nat // M.mem (e n) a}, fun n => e n.1, fun x => ⟨fun hx => ?_, fun ⟨n, h⟩ => h ▸ n.2⟩⟩
+  obtain ⟨n, rfl⟩ := he x
+  exact ⟨⟨n, hx⟩, rfl⟩
 
 theoremₛ internal_generic_l (O : Cond_order_d M B R z) (e he)
     {p} (hp : M.mem p B) (hn : p ≠ z) : ∃ U, Generic_d M B R z U ∧ U p := by
@@ -29,7 +25,7 @@ theoremₛ internal_generic_l (O : Cond_order_d M B R z) (e he)
   let Q : PO_pre P := {
     le := fun q r => Entry_d M q.1 r.1 R
     le_refl := fun q => O.refl q.1 q.2.1
-    le_trans := fun {q r s} hqr hrs => O.trans q.1 r.1 s.1 q.2.1 r.2.1 s.2.1 hqr hrs }
+    le_trans := fun {q r s} hqr hrs => fillₛ O.trans .. q.2.1 r.2.1 s.2.1 hqr hrs }
   let D (n : Nat) (q : P) := M.mem q.1 (e n) ∨ Neg_d M B R z (fun r => M.mem r (e n)) q.1
   have hd n : Q.Dense_l (D n) := by
     intro q
@@ -39,25 +35,19 @@ theoremₛ internal_generic_l (O : Cond_order_d M B R z) (e he)
     · exact ⟨q, Q.le_refl q, Or.inr (fun r hr hD => h ⟨r, hr, hD⟩)⟩
   obtain_dep ⟨G, hGp, hG⟩ := generic_countable_l Q D hd (⟨p, hp, hn⟩ : P)
   let U q := ∃ r : P, G.mem r ∧ r.1 = q
-  have hproper q (hq : U q) : M.mem q B ∧ q ≠ z := by
-    obtain ⟨r, _, rfl⟩ := hq
-    exact r.2
-  refine ⟨U, ⟨hproper, ?_, ?_, ?_, ?_⟩, ⟨⟨p, hp, hn⟩, hGp, rfl⟩⟩
-  · obtain ⟨q, hq⟩ := G.inhabited
-    exact ⟨q.1, q, hq, rfl⟩
-  · rintro q r ⟨s, hs, rfl⟩ hr hsr
-    have hrz : r ≠ z := fun heq => s.2.2 (O.zero s.1 s.2.1 (heq ▸ hsr))
-    exact ⟨⟨r, hr, hrz⟩, G.upward hs hsr, rfl⟩
+  refine_pack ⟨U, ⟨fun _ ⟨r, _, h⟩ => h ▸ r.2,
+    G.inhabited.elim fun q hq => ⟨q.1, q, hq, rfl⟩,
+    fun _ r ⟨s, hs, h⟩ hr hsr => ⟨⟨r, hr, fun heq => s.2.2 (O.zero s.1 s.2.1 (h ▸ heq ▸ hsr))⟩,
+      G.upward hs (h ▸ hsr), rfl⟩, ?_, ?_⟩, ⟨p, hp, hn⟩, hGp, rfl⟩
   · rintro q r ⟨s, hs, rfl⟩ ⟨t, ht, rfl⟩
     obtain_dep ⟨v, hv, hvs, hvt⟩ := G.directed hs ht
     exact ⟨v.1, ⟨v, hv, rfl⟩, hvs, hvt⟩
   · rintro q ⟨s, hs, rfl⟩ A hA
     obtain ⟨n, rfl⟩ := he A
     obtain_dep ⟨t, ht, hD⟩ := hG n
-    rcases hD with hD | hD
-    · exact ⟨t.1, ⟨t, ht, rfl⟩, hD⟩
-    · obtain_dep ⟨r, _, hrs, hrt⟩ := G.directed hs ht
-      obtain_dep ⟨v, hv, hve⟩ := hA r.1 ⟨r.2.1, r.2.2, hrs⟩
-      exact False.elim (hD v ⟨hv.1, hv.2.1, O.trans v r.1 t.1 hv.1 r.2.1 t.2.1 hv.2.2 hrt⟩ hve)
+    refine hD.elim (fun hD => ⟨t.1, ⟨t, ht, rfl⟩, hD⟩) (fun hD => False.elim ?_)
+    obtain_dep ⟨r, _, hrs, hrt⟩ := G.directed hs ht
+    obtain_dep ⟨v, hv, hve⟩ := hA r.1 ⟨r.2.1, r.2.2, hrs⟩
+    exact hD v ⟨hv.1, hv.2.1, fillₛ O.trans .. hv.1 r.2.1 t.2.1 hv.2.2 hrt⟩ hve
 
 end YesMetaZFC.Model.Forcing.Internal

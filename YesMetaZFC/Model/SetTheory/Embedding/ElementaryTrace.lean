@@ -72,7 +72,7 @@ theoremₛ selem_club_hull_l (hZFC : M.Models ZFC) {ω c X R C A} (hω : M.IsOme
   obtain_dep ⟨N, hN, hAN, hc⟩ := ZFC.fc_club_hull_l I hZFC hω hK.params hK.domain hK.graph ht hC hA ha
   obtain_dep ⟨d, Q, hQ, he⟩ := selem_of_skolem_l I hZF hω hM hK.codes (hC.members N hN).1
     (hK.point_mem_l I hZF hω hM hc) (hK.closed_l I (hC.members N hN).1 hc)
-  exact_pack ⟨N, d, Q, hQ, he, hAN, hN⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -101,6 +101,6 @@ theoremₛ selem_trace_club_l (hZFC : M.Models ZFC) {ω c H R A X} (hω : M.IsOm
   obtain_dep ⟨N, hn, hCount, he⟩ := (hc Y).mp hY
   obtain_dep ⟨d, S', hSub, hElem⟩ := selem_of_skolem_l I hZF hω hM hK.codes hn.2.2.1
     (hK.point_mem_l I hZF hω hM hn.2.2.2.1) (hK.closed_l I hn.2.2.1 hn.2.2.2.1)
-  exact_pack ⟨N, d, S', hSub, hElem, hn.1, hCount, he⟩
+  balance via [hn]
 
 end YesMetaZFC.SetTheory.Internal

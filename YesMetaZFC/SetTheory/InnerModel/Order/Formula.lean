@@ -39,7 +39,7 @@ theoremₛ rw_adjoin_exists_l (hKP) (U R : M.Domain) : ∃ V S, Rw_adjoin_d U R 
   obtainₛ Y, hy := ⟪{U, U}⟫
   obtainₛ E, he := ⟪∅[M]⟫
   obtain_dep ⟨V, S, hv, hs⟩ := rw_append_exists_l hKP U R Y E
-  exact_pack ⟨V, S, Y, E, hy, he, hv, hs⟩
+  balance via []
 
 theoremₛ rw_adjoin_unique_l (hE : Extensional M) {U R V S V' S'} (h : Rw_adjoin_d (M := M) U R V S)
     (g : Rw_adjoin_d U R V' S') : V = V' ∧ S = S' := by

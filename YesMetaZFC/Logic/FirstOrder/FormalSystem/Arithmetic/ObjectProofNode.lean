@@ -3,7 +3,6 @@ import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectLogicalAxiomAcc
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.LogicalAxiomCanonical
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProjection
 
-section _merged_0_ObjectLogicalAxiomSpec
 /-! # 逻辑公理模式与实际解码器的全自然数等价 -/
 namespace YesMetaZFC.Automation.ObjectLogicalAxiom
 open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
@@ -16,10 +15,9 @@ private theoremₛ extract {root} (h : Meaning root) (free packet output : Nat)
       treeValue (LogicalAxiomEncode.encode certificate) = packet ∧ treeValue (SyntaxEncode.formula formula) = output := by
   cases h with
   | logical source formula certificate =>
-    have h := (nodeValue_eq_iff _ _ _ _).mp hRoot
-    simp only [List.cons.injEq, and_true] at h
-    obtain rfl := h.2.1
-    exact ⟨formula, certificate, h.2.2⟩
+    simp only [nodeValue_eq_iff, List.cons.injEq, and_true, true_and] at hRoot
+    obtain ⟨rfl, he⟩ := hRoot
+    exact ⟨formula, certificate, he⟩
 
 theoremₛ checked_number_iff (free packet output) :
     checked (nodeValue 0 [free, packet, output]) = true ↔
@@ -48,9 +46,7 @@ theoremₛ checked_decode_iff (free packet output) :
     balance [treeValue_of_decode]
 
 end YesMetaZFC.Automation.ObjectLogicalAxiom
-end _merged_0_ObjectLogicalAxiomSpec
 
-section _merged_1_ObjectProofNode
 /-! # 六类证明节点的固定局部对象模式
 
 外壳与递归证明图共用规范编码。子证明在本层只读取头部；其有效性由递归图
@@ -155,21 +151,12 @@ theoremₛ localTest_checked {T} (C : CertificateCore T) (S : FiniteSequenceGrap
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (axiomTest : ObjectCheckedTrace.LocalTest T) :
     (localTest C S hSuccessor hPower hInfinity axiomTest).checked = checked axiomTest.checked := by
+  have test (k : Kind) :
+      (queryTest C S hSuccessor hPower hInfinity axiomTest k).checked = queryChecked axiomTest.checked k := by
+    cases k <;> simp only [queryTest, queryChecked, ObjectProjection.localTest,
+      ObjectSyntaxTransform.localTest, ObjectHorn.localTest, ObjectLogicalAxiom.localTest_checked]
   funext root
-  simp only [localTest, ObjectLocalDecision.localTest, ObjectLocalDecision.checked, List.any_map, checked]
-  apply List.any_congr rfl
-  intro shape
-  simp only [ObjectLocalDecision.Rule.checked]
-  apply List.any_congr rfl
-  intro values
-  congr 1
-  simp only [List.all_map]
-  apply List.all_congr rfl
-  intro query
-  rcases query with ⟨kind, expr⟩
-  dsimp only [Function.comp_def]
-  cases kind <;> simp only [queryTest, queryChecked, ObjectProjection.localTest, ObjectSyntaxTransform.localTest,
-    ObjectHorn.localTest, ObjectLogicalAxiom.localTest_checked]
+  simp only [localTest, ObjectLocalDecision.localTest, ObjectLocalDecision.checked, List.any_map,
+    Function.comp_def, ObjectLocalDecision.Rule.checked, List.all_map, test, checked]
 
 end YesMetaZFC.Automation.ObjectProofNode
-end _merged_1_ObjectProofNode

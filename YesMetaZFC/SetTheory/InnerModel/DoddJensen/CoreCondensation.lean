@@ -35,7 +35,7 @@ theoremₛ dj_parameter_hull_l (Φ : List Lr_formula) {T} (tr : M.TransitiveSet 
   obtain_dep ⟨δ, _, rt⟩ := cover θ ((r θ).mpr (.inl ((q θ).mpr (.inr rfl))))
   obtain_dep ⟨a, _, aa⟩ := cover A ((r A).mpr (.inr rfl))
   obtain_dep ⟨_, fix⟩ := h.fixed_l Z hw tr (fun y hy => (cover y (tt y ((t y).mpr (.inl hy)))).imp fun _ h => h.2)
-  exact ⟨B, j, δ, a, h, bound, rt, aa, fix⟩
+  balance via []
 
 theoremₛ Dj_core_d.condense_l (hk : M.IsHartogsNumber I κ μ)
     (small : Hmem_d I κ x) (hx : Dj_core_d k ω x) :

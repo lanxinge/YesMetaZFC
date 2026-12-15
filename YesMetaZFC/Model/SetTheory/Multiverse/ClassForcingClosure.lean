@@ -93,9 +93,7 @@ theoremₛ gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have check (p a t : K.native_l.Domain) :
       Check_d K.native_l p a t ↔ Check_d M.native_l (e p) (e a) (e t) := by
     let ρ : Env K.native_l 3 := ⟨fun i => [p,a,t].get i,fun _ => t⟩
-    let ψ : Formula 1 3 := check_m (.bound 0) (.bound 1) (.bound 2)
-    exact (check_sat_l K.native_l Z.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((formula_image_l e eo em ψ ρ).trans (check_sat_l M.native_l MZ.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)))
+    transferₛ via e
   let lval : L.native_l.Domain → V.model.Domain := Subtype.val
   have li : Function.Injective lval := fun _ _ h => Subtype.ext h
   have vl := smem_full_l J ev.smem ev.transitive

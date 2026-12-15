@@ -49,8 +49,7 @@ theoremₛ ec_all0_iff_l (hKP) {ω κ L K S P A B n c s}
     balance [Iff.mp, ec_ok0_iff_l, fn0_of_function_l,
       (h i hi a (fa.bound_l hia).2 E (fb.bound_l hiE).2 hia hiE)]
   · intro h i hi a _ E _ hia hiE
-    obtain_dep ⟨m, hm, ha⟩ := (supports a).mp (fa.bound_l hia).2
-    balance [Iff.mpr, ec_ok0_iff_l, fn0_of_function_l, (h i a E hi hia hiE)]
+    balance [Iff.mpr, ec_ok0_iff_l, fn0_of_function_l, (h i a E hi hia hiE)] via [(supports a).mp (fa.bound_l hia).2]
 
 set_predicate Ec_level_at_d / ec_level_at_m (ω κ L K S P A B f n s) in M :=
   ⟪esp_fn(n, κ, s) ∧ ∀ c ∈ S, esp_fn(n, L, c) → c ⊆ f → Ec_all0_d(ω, κ, L, K, S, P, A, B, n, c, s)⟫

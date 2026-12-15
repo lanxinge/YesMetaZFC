@@ -96,6 +96,6 @@ theoremₛ Smap_d.rank_image_l {ω c X R a A S π}
     (by simp -implicitDefEqProofs) (fun _ : Fin 1 => dη)
   have limit' := (KP.limit0_sat_l (ZF.modelsKP hZF) _ .newest).mp
     ((rr_truth_mem_l I trans ma (KP.limit0_m .newest) (KP.limit0_delta_l ..) (fun _ : Fin 1 => η)).mp moved).2
-  exact_pack ⟨η,W,dη,vW,hW,r,limit'⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

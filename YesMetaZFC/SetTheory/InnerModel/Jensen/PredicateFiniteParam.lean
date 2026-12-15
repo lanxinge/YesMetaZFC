@@ -57,8 +57,7 @@ private theoremₛ pr_s1_guard_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω
           (ssat_agree_l I Z hF bd hE (hT.1 q hq) hf gE (hg.agree_l I ir)).symm Iff.rfl))
     constructor
     · rintro ⟨x, g, hx, hg, sat⟩
-      obtain ⟨hq, hp⟩ := (val hx hg).mp sat
-      exact ⟨hq, ⟨x, hx⟩, hp⟩
+      balance via [(val hx hg).mp sat]
     · rintro ⟨hq, ⟨x, hx⟩, hp⟩
       obtain_dep ⟨g, hg, _⟩ := senv_update_exists_l I Z ((hE f).mp hf) hσ hx
       exact ⟨x, g, hx, hg, (val hx hg).mpr ⟨hq, hp⟩⟩

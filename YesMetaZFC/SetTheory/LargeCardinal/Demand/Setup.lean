@@ -71,14 +71,13 @@ theoremₛ td_query_packet_exists_l (hZF : M.Models ZF) {ω e δ X κ k s A}
       ∃ r, M.mem r X ∧ Rd_quad_d r a b c d := by
     obtain_dep ⟨p,hp,cp⟩ := pair c d hc hd
     obtain_dep ⟨q,hq,cq⟩ := pair b p hb hp
-    obtain_dep ⟨r,hr,cr⟩ := pair a q ha hq
-    exact_pack ⟨r,hr,p,cp,q,cq,cr⟩
+    balance via [pair a q ha hq]
   obtain_dep ⟨v,hv,cv⟩ := pair pb ph (trans Dw hDw pb bound.1) (trans Dw hDw ph height.1)
   obtain_dep ⟨u,hu,cu⟩ := pair pp v (trans Dw hDw pp pending.1) hv
   obtain_dep ⟨t,ht,ct⟩ := quad Dw pn pm u hDw (trans Du hDu pn node.1) (trans Du hDu pm max.1) hu
   obtain_dep ⟨c,hc,cc⟩ := quad B U Du t hB hU hDu ht
   exact_pack ⟨c,hc,d,q,n,m,B,U,Du,Dw,pn,pm,pp,pb,ph,t,u,arity,cc,ct,⟨v,cv,cu⟩,
-    base,constants,poolU,poolW,node,max,pending,bound,height,replyBase⟩
+    by balance via []⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

@@ -15,14 +15,8 @@ variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop
 theoremₛ check_image_l (hZF : M.Models ZF) {b} (hb : M.mem b B) (A : M.Domain) :
     ∃ S, (∀ t, M.mem t S ↔ ∃ a, M.mem a A ∧ Check_d M b a t) ∧
       ∀ t, M.mem t S → Name_d M B t := by
-  obtainₛ S, hS := ⟪a ∈ A ↦ t | Check_d(b, a, t)⟫
-  case total =>
-    intro a _
-    obtain_dep ⟨t, ht, _, _⟩ := zf_check_l M hZF hb a
-    exact ⟨t, ht⟩
-  case unique =>
-    exact fun a _ s t hs ht =>
-      check_unique_l M hZF.1 (check_ind_l M hZF) b a s t hs ht
+  obtainₛ (via [zf_check_l M hZF hb, check_unique_l M hZF.1 (check_ind_l M hZF) b]) S, hS :=
+    ⟪a ∈ A ↦ t | Check_d(b, a, t)⟫
   have hs t : M.mem t S ↔ ∃ a, M.mem a A ∧ Check_d M b a t :=
     hS t
   refine ⟨S, hs, fun t ht => ?_⟩
@@ -77,8 +71,7 @@ theoremₛ generic_function_l {X Y b} (hb : U b)
     · rintro ⟨q, hq, hqF⟩
       obtain_dep ⟨p, hp', a, hap, rfl⟩ := (hm q).mp hqF
       obtain_dep ⟨i, c, hic⟩ := (hp hp').1.1 a hap
-      obtain_dep ⟨hx, hy⟩ := kpair_injective_l E (image_kpair_l e he hic) hq
-      exact_pack ⟨p, hp', i, c, ⟨a, hic, hap⟩, hx, hy⟩
+      balance via [kpair_injective_l E (image_kpair_l e he hic) hq]
     · rintro ⟨p, hp', a, c, ⟨q, hq, hqp⟩, rfl, rfl⟩
       exact ⟨e q, image_kpair_l e he hq, (hm (e q)).mpr ⟨p, hp', q, hqp, rfl⟩⟩
   refine ⟨F, ⟨⟨?_, ?_⟩, ?_, ?_⟩, hf⟩

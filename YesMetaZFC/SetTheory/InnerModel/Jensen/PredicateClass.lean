@@ -69,11 +69,9 @@ theoremₛ jp_step_unique_l (K : M.Models KPi) {X Y W}
   obtainₛ Q, hq := ⟪z ∈ B | z ∈ V⟫
   obtainₛ C, hc := ⟪P ∪ Q⟫
   have cutA t (ht : M.mem t U) : M.mem t A ↔ φ.denote ρ t := by
-    obtain_dep ⟨x, hx, ht⟩ := (hu t).mp ht
-    balance [ha]
+    balance [ha] via [(hu t).mp ht]
   have cutB t (ht : M.mem t V) : M.mem t B ↔ φ.denote ρ t := by
-    obtain_dep ⟨x, hx, ht⟩ := (hv t).mp ht
-    balance [hb]
+    balance [hb] via [(hv t).mp ht]
   have left x (hx : M.mem x Y) t (ht : M.mem t x) : M.mem t A ↔ M.mem t C := by
     rw [hc t, hp t, hq t]
     exact ⟨fun h => Or.inl ⟨h, (hu t).mpr ⟨x, hx, ht⟩⟩,
@@ -246,7 +244,7 @@ theoremₛ jp_value_equation_l (K) {a Y} (oa hy t) : M.mem t Y ↔
     have e := jp_value_unique_l K (oa.mem hb) hx (prior hb hx'); subst X'
     obtain ⟨W', hw'⟩ := ja_step_exists_l K A X
     have e := jp_step_unique_l K hw (step hb hx' hw'); subst W'
-    exact ⟨b, hb, X, hx', W, hw', ht⟩
+    balance via []
 
 theoremₛ jp_successor_l (K) {a s X Y} (oa)
     (hs : M.SuccessorOf s a) (hx : Jp_value_d φ ρ a X) (hy : Jp_value_d φ ρ s Y) : Jp_step_d φ ρ X Y := by

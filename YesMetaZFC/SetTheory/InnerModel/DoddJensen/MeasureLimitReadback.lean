@@ -42,33 +42,24 @@ theoremₛ Dj_limit_raw_d.readback_l (Z : M.Models ZF)
   obtain_dep ⟨D,hQ⟩ := it_model_family_l k h.model_function h.model_domain
   have stage i (hi : M.mem i α) : ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d I c X R := by
     obtain_dep ⟨c,ic⟩ := (h.model_domain i).mp hi
-    obtain_dep ⟨X,R,m⟩ := h.models i c ic
-    exact ⟨c,X,R,ic,m⟩
+    balance via [h.models i c ic]
   have leg {i f} (if' : Rd_entry_d i f P) : ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d I c X R ∧
       M.IsSetInjectionFromTo I f X Y := by
     obtain_dep ⟨c,X,R,ic,m⟩ := stage i ((cone.domain i).mpr ⟨f,if'⟩)
     exact ⟨c,X,R,ic,m,(cone.projection i f c X R if' ic m).1⟩
-  obtainₛ e, ef, read := ⟪u ∈ A ↦ y ∈ Y | Dj_cone_val_d(P, u, y)⟫ using I
-  case total =>
+  obtainₛ (point) e, ef, read := ⟪u ∈ A ↦ y ∈ Y | Dj_cone_val_d(P, u, y)⟫ using I
+  case value =>
     intro u uA
     obtain_dep ⟨i,x,hi,ux,hx⟩ := (sys.tags.nodes u).mp uA
     obtain_dep ⟨f,if'⟩ := (cone.domain i).mp hi
     obtain_dep ⟨c,X,R,ic,m,j⟩ := leg if'
     obtain_dep ⟨y,_,xy⟩ := j.1.2.2 x ((ep_at_read_l hQ ic m.1).mp hx)
-    exact ⟨y,⟨i,x,f,ux,if',xy⟩⟩
-  case unique =>
-    intro u _ y z uy uz
-    obtain_dep ⟨i,x,f,ux,if',xy⟩ := uy
-    obtain_dep ⟨j,w,g,uw,jg,wz⟩ := uz
+    refine ⟨y, j.1.output_mem_of_pairMember xy, ⟨i,x,f,ux,if',xy⟩, ?_⟩
+    intro z uz
+    obtain_dep ⟨j',w,g,uw,jg,wz⟩ := uz
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ux uw
     obtain rfl := cone.function.2 i f g if' jg
-    obtain_dep ⟨_,_,_,_,_,m⟩ := leg if'
-    balance [m.1.1.2]
-  case bound =>
-    intro u y _ uy
-    obtain_dep ⟨i,x,f,ux,if',xy⟩ := uy
-    obtain_dep ⟨_,_,_,_,_,m⟩ := leg if'
-    exact m.1.output_mem_of_pairMember xy
+    exact j.1.1.2 x y z xy wz
   have respects {u v y z} (uv : Rd_entry_d u v H) (uy : Rd_entry_d u y e) (vz : Rd_entry_d v z e) : y = z := by
     obtain_dep ⟨_,i,x,f,ux,if',xy⟩ := (read u y).mp uy
     obtain_dep ⟨_,j,w,g,vw,jg,wz⟩ := (read v z).mp vz

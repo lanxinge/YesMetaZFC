@@ -98,8 +98,7 @@ theoremₛ er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R}
   have small {B D} (sub : M.MemberSubset B D) (cd : M.CardinalLessOrEqual I D ω) :
       M.CardinalLessOrEqual I B ω := by
     obtainₛ f, hf := ⟪B ↪ D⟫ using I via sub
-    obtain_dep ⟨g, hg⟩ := cd
-    balance [ZF.exists_compositionInjection]
+    balance [ZF.exists_compositionInjection] via [cd]
   obtain_dep ⟨P, ps, cp⟩ := ZF.fseq_countable_space_l I hZF hω cl
   have cj : M.CardinalLessOrEqual I J ω := small (fun a ha => by
     obtain_dep ⟨n, hn, fa, _⟩ := (h.indices a).mp ha

@@ -35,7 +35,7 @@ theoremₛ ob_relation_l (A) {n} (φ : BinarySchema n) (ρ : Env M n)
     constructor
     · rintro ⟨⟨a, ha, b, hb, hp⟩, c, d, hq, hcd⟩
       obtain ⟨rfl, rfl⟩ := (I).injective hp hq
-      exact_pack ⟨a, ha, b, hb, hp, hcd⟩
+      balance via []
     · exact fun ⟨a, ha, b, hb, hp, hab⟩ => ⟨⟨a, ha, b, hb, hp⟩, a, b, hp, hab⟩
   have entry a b : Rd_entry_d a b R ↔ M.mem a C ∧ M.mem b C ∧ φ.denote ρ a b := by
     constructor
@@ -48,7 +48,6 @@ theoremₛ ob_relation_l (A) {n} (φ : BinarySchema n) (ρ : Env M n)
       exact ⟨p, hp, (mem p).mpr ⟨a, ha, b, hb, hp, hab⟩⟩
   refine ⟨R, oa_bracket_l.mp hRo, ⟨?_, fun a b h => ⟨((entry a b).mp h).1, ((entry a b).mp h).2.1⟩⟩, entry⟩
   intro p hp
-  obtain_dep ⟨a, _, b, _, hab, _⟩ := (mem p).mp hp
-  exact ⟨a, b, hab⟩
+  balance via [mem]
 
 end YesMetaZFC.SetTheory.InnerModel

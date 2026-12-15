@@ -89,15 +89,13 @@ theoremₛ map_bound_l {k : M.Models KP} {α L Q G i j f : M.Domain}
 theoremₛ map_l {k} {α L Q G i j}
     (h) (ij : Rd_entry_d i j L) : ∃ f, It_map_d G i j f := by
   obtain_dep ⟨r, tag, hr⟩ := ij
-  obtain_dep ⟨f, rf⟩ := (h.map_domain r).mp hr
-  exact ⟨f, r, tag, rf⟩
+  balance via [h.map_domain]
 
 theoremₛ model_l {k} {α L Q G i}
     (h) (hi : M.mem i α) :
     ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d (kp_pair_l k) c X R := by
   obtain_dep ⟨c, hc⟩ := (h.model_domain i).mp hi
-  obtain_dep ⟨X, R, sm⟩ := h.models i c hc
-  exact ⟨c, X, R, hc, sm⟩
+  balance via [h.models i c hc]
 
 theoremₛ comp_graph_l {k} {α L Q G i j l f g r}
     (h) (ij : It_map_d G i j f) (jl : It_map_d G j l g) (il : It_map_d G i l r) :

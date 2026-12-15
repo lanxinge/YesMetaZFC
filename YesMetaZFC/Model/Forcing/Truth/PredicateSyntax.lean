@@ -55,19 +55,11 @@ theoremₛ pf_sat_image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain 
   case imp φ ψ ih jh => balance [imp_congr, ih, jh]
   case iff φ ψ ih jh => balance [iff_congr, ih, jh]
   case forallE φ ih =>
-    constructor
-    · intro h y
-      obtain ⟨x,rfl⟩ := onto y
-      simpa only [image_env_push_l] using (ih (ρ.push x)).mp (h x)
-    · intro h x
-      exact (ih (ρ.push x)).mpr (by simpa only [image_env_push_l] using h (e x))
+    exact ⟨fun h y => by obtain ⟨x,rfl⟩ := onto y; simpa only [image_env_push_l] using (ih (ρ.push x)).mp (h x),
+      fun h x => (ih (ρ.push x)).mpr (by simpa only [image_env_push_l] using h (e x))⟩
   case existsE φ ih =>
-    constructor
-    · rintro ⟨x,hx⟩
-      exact ⟨e x,by simpa only [image_env_push_l] using (ih (ρ.push x)).mp hx⟩
-    · rintro ⟨y,hy⟩
-      obtain ⟨x,rfl⟩ := onto y
-      exact ⟨x,(ih (ρ.push x)).mpr (by simpa only [image_env_push_l] using hy)⟩
+    exact ⟨fun ⟨x,hx⟩ => ⟨e x,by simpa only [image_env_push_l] using (ih (ρ.push x)).mp hx⟩,
+      fun ⟨y,hy⟩ => by obtain ⟨x,rfl⟩ := onto y; exact ⟨x,(ih (ρ.push x)).mpr (by simpa only [image_env_push_l] using hy)⟩⟩
 
 noncomputable def pf_pure_m {n} (φ : Formula 1 n) : Formula 1 n := spred_core_l (source_core_l φ)
 
@@ -79,7 +71,8 @@ noncomputable def pf_neg_m {n} (φ : Formula 1 (n+5)) : Formula 1 (n+5) :=
     (.neg (φ.rename (BoundEmbedding.unaryUnderOne (parameterCount := n+4)))))
 
 @[simp] theoremₛ pf_neg_closed_l {n} (φ : Formula 1 (n+5)) (h : φ.FreeClosed) : (pf_neg_m φ).FreeClosed :=
-  ⟨pf_pure_closed_l _ (by simp -implicitDefEqProofs), (Definitional.Formula.freeClosed_rename _ _).mpr h⟩
+  ⟨pf_pure_closed_l _ (below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl),
+    (Definitional.Formula.freeClosed_rename _ _).mpr h⟩
 
 noncomputable def pf_scope_l {n} : Fin (n+6) → Fin (n+6) :=
   Fin.cases 1 (Fin.cases 2 (Fin.cases 3 (Fin.cases 4 (Fin.cases 5 (Fin.cases 0
@@ -92,10 +85,10 @@ noncomputable def pf_some_m {n} (φ : Formula 1 (n+6)) : Formula 1 (n+5) :=
   .existsE (.conj (pf_pure_m (name_m (.bound 4) .newest)) (φ.rename pf_scope_l))
 
 @[simp] theoremₛ pf_all_closed_l {n} (φ : Formula 1 (n+6)) (h : φ.FreeClosed) : (pf_all_m φ).FreeClosed :=
-  ⟨pf_pure_closed_l _ (by simp -implicitDefEqProofs), (Definitional.Formula.freeClosed_rename _ _).mpr h⟩
+  ⟨pf_pure_closed_l _ (name_m_freeClosed _ _ rfl rfl), (Definitional.Formula.freeClosed_rename _ _).mpr h⟩
 
 @[simp] theoremₛ pf_some_closed_l .. (φ h) : (pf_some_m φ).FreeClosed :=
-  ⟨pf_pure_closed_l _ (by simp -implicitDefEqProofs), (Definitional.Formula.freeClosed_rename _ _).mpr h⟩
+  ⟨pf_pure_closed_l _ (name_m_freeClosed _ _ rfl rfl), (Definitional.Formula.freeClosed_rename _ _).mpr h⟩
 
 noncomputable def pf_tag_m {n} (t : Term n) : Formula 1 (n+5) :=
   wd_budget_m (.bound 4) (t.weaken.rename param_shift_l) .newest
@@ -128,7 +121,7 @@ theoremₛ pf_force_closed_l .. (φ) (h : φ.FreeClosed) : (pf_force_m φ).FreeC
   case mem s t =>
     have hs : s.weaken.freeSupport = [] := by simpa using h.1
     have ht : t.weaken.freeSupport = [] := by simpa using h.2
-    exact pf_neg_closed_l _ ⟨by balance [pf_neg_closed_l, pf_pure_closed_l, mem_code_m_freeClosed] ,
+    exact pf_neg_closed_l _ ⟨(by balance [pf_neg_closed_l, pf_pure_closed_l, mem_code_m_freeClosed]),
       pf_neg_closed_l _ ⟨pf_pure_closed_l _ (eq_code_m_freeClosed _ _ hs ht),
         by balance [pf_neg_closed_l, pf_tag_closed_l, h.1]⟩⟩
   case atom a _ ts =>

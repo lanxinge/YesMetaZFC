@@ -38,8 +38,7 @@ theoremₛ co_ad_native_code_l .. (k) (wf : WellFounded M.mem)
   have sub := height.1.transitive w wκ
   have xκ : L.MemberSubset x κ := fun r rx => sub r (xw r rx)
   obtain_dep ⟨Y,fn,rows⟩ := co_ad_norm_rows_l Z k wfL e ei full hw mw height.1 aκ xκ norm
-  obtain_dep ⟨X,C,grid,idx⟩ := co_ad_task_index_l Z k sep e ei full hw mw height
-  balance [co_ad_ma_code_l, height.1]
+  balance [co_ad_ma_code_l, height.1] via [co_ad_task_index_l Z k sep e ei full hw mw height]
 
 /-- 直接取原条件的实数见证。构造只用条件的 KP、分离和相对 Hartogs 条款。 -/
 theoremₛ Co_pmax_condition_d.ad_norm_l {ω Ω z p} (P : Co_pmax_condition_d Z ω Ω z p)
@@ -60,8 +59,7 @@ theoremₛ Co_pmax_condition_d.ad_norm_l {ω Ω z p} (P : Co_pmax_condition_d Z 
   have wκ := co_ad_height_omega_l P.kpD P.omega P.height
   have xκ : L.MemberSubset x P.k := fun r rx => P.height.1.transitive P.w wκ r (xw r rx)
   have mw : M.IsOmega (e P.w) := Eq.mpr (congrArg M.IsOmega P.omega_eq) hw
-  obtain_dep ⟨G,_,g⟩ := co_ad_norm_exists_l Z wf K e ei full sep P.omega mw ak xκ seed count
-  exact ⟨x,G,⟨ak,xw,S,seed,count⟩,g⟩
+  balance via [co_ad_norm_exists_l Z wf K e ei full sep P.omega mw ak xκ seed count]
 
 /-- 从原条件的 MA 及有界算术直接编码任意内部序数子集。 -/
 theoremₛ Co_pmax_condition_d.ad_code_l {ω Ω z p} (P wf hw)
@@ -133,10 +131,7 @@ theoremₛ Co_pmax_condition_d.ad_code_row_l {ω Ω z p d Y S j κ b g}
     ((move co_prepared_ma_m co_prepared_ma_closed_l).mp P.ma)
   have sub (i h : Fin 5) (in' : L.MemberSubset (ρ.bound i) (ρ.bound h)) :
       N.MemberSubset (η.bound i) (η.bound h) :=
-    (Formula.satisfies_subset_iff η (.bound i) (.bound h)).mp
-      ((smap_source_l I Z hw P.src.1 last.1 map (Formula.subset (.bound i) (.bound h))
-        (by simp -implicitDefEqProofs) ρ η rows).mp
-        ((Formula.satisfies_subset_iff ρ (.bound i) (.bound h)).mpr in'))
+    by transferₛ from in' via map using [P.src.1, last.1]
   exact_pack ⟨w.property,map.1.1.output_mem_of_pairMember xr,Co_zf_core_d.separates_l core,nw,height,ma,
     sub 2 1 wit.1,sub 3 0 wit.2.1,nat⟩
 

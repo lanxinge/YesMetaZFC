@@ -43,8 +43,7 @@ theoremₛ wc_value_equation_l {a x} (hx : Wc_value_d X R a x) y :
   obtain_dep ⟨F, hF, hax⟩ := hx
   constructor
   · intro hy
-    obtain_dep ⟨b, hb, hba, hby⟩ := ((hF.2 a x hax).2.2 y).mp hy
-    exact_pack ⟨b, hb, hba, F, hF, hby⟩
+    balance via [((hF.2 a x hax).2.2 y).mp hy]
   · rintro ⟨b, hb, hba, hy⟩
     obtain_dep ⟨z, hbz⟩ := (hF.2 a x hax).2.1 b hb hba
     exact wc_value_unique_l hE sep hw ⟨F, hF, hbz⟩ hy ▸
@@ -142,11 +141,7 @@ theoremₛ wc_value_exists_l (hw : Wf_rel_d X R) {a} (ha : M.mem a X) : ∃ x, W
   intro a ha ih
   apply (hφ a).mpr
   obtainₛ D, hD := ⟪b ∈ X | rd_entry0_sat_l(b, a, R)⟫ via₀ kp
-  obtainₛ C₀, hC₀ := ⟪∀ b ∈ D, ∃ F ∈ C₀, wc_graph0_sat_l(X, R, F) ∧ wc_row_sat_l(b, F)⟫
-  case total =>
-    intro b hb
-    obtain_dep ⟨x, F, hF, hbx⟩ := (hφ b).mp (ih b ((hD b).mp hb).1 ((hD b).mp hb).2)
-    exact ⟨F, ⟨hF, x, hbx⟩⟩
+  obtainₛ (via [hD, ih, hφ]) C₀, hC₀ := ⟪∀ b ∈ D, ∃ F ∈ C₀, wc_graph0_sat_l(X, R, F) ∧ wc_row_sat_l(b, F)⟫
   obtainₛ C, hC := ⟪F ∈ C₀ | wc_graph0_sat_l(X, R, F)⟫ via₀ kp
   obtainₛ F, hF := ⟪⋃C⟫
   have hg := wc_union_l kp.1 sep hw (fun G hG => ((hC G).mp hG).2) hF

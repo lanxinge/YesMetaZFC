@@ -705,9 +705,8 @@ theoremₛ Rr_layer_d.omega_pull_l (hZF) {Ω c X R d Y S q w v t}
       let η₁ : Env B 2 := ⟨Fin.cases ⟨b, hb⟩ (fun _ => ⟨y, hy⟩), fun _ => ⟨b, hb⟩⟩
       have valid : Formula.satisfies ρ₁ (Formula.isSuccessor .newest (.bound 1)) := by
         balance [Iff.mpr, Formula.satisfies_isSuccessor_iff]
-      have next : B.SuccessorOf ⟨b, hb⟩ ⟨y, hy⟩ := (Formula.satisfies_isSuccessor_iff η₁ .newest (.bound 1)).mp
-        ((smap_source_l I hZF hΩ mx my map (Formula.isSuccessor .newest (.bound 1))
-          (by simp -implicitDefEqProofs) ρ₁ η₁ (Fin.cases hab (fun _ => hxy))).mp valid)
+      have next : B.SuccessorOf ⟨b, hb⟩ ⟨y, hy⟩ := by
+        transferₛ from valid via map reading Formula.satisfies_isSuccessor_iff
       obtain_dep ⟨m₀, sm, hmΩ⟩ := hΩ.1.2 n hn
       have eq := sm.eq hZF.1 step
       subst m₀
@@ -715,15 +714,17 @@ theoremₛ Rr_layer_d.omega_pull_l (hZF) {Ω c X R d Y S q w v t}
       have eq : b = b' := congrArg Subtype.val
         (next.eq ey (numbers.successor_l I hZF.1 ey ⟨y, hy⟩ ⟨b', hb'⟩ hny hmb step))
       exact ⟨a.val, a.property, (read m a.val).mpr ⟨b', hb', hmb, eq ▸ hab⟩⟩
-  obtainₛ z, fn, spec := ⟪n ∈ Ω ↦ x ∈ X | read(n, x)⟫ using I
-  case total => exact fun n hn => (all n hn).imp fun x h => (read n x).mp h.2
-  case unique =>
-    intro n _ x x' hx hx'
-    obtain_dep ⟨y, _, hny, hxy⟩ := hx
+  obtainₛ (point) z, fn, spec := ⟪n ∈ Ω ↦ x ∈ X | read(n, x)⟫ using I
+  case value =>
+    intro n hn
+    obtain_dep ⟨x, hx, h⟩ := all n hn
+    have pair := (read n x).mp h
+    refine ⟨x, hx, pair, ?_⟩
+    intro x' hx'
+    obtain_dep ⟨y, _, hny, hxy⟩ := pair
     obtain_dep ⟨y', _, hny', hx'y'⟩ := hx'
     have eq := numbers.injection.1.1.2 n y y' hny hny'
     exact map.1.2 x x' y hxy (eq.symm ▸ hx'y')
-  case bound => exact fun n x _ hx => hx |>.elim fun _ h => map.1.1.input_mem_of_pairMember h.2.2
   have graph n x : M.PairMember I n x z ↔ ∃ y, M.PairMember I n y t ∧ M.PairMember I x y q := by
     rw [spec]
     exact ⟨fun ⟨_, hx⟩ => hx |>.elim fun y h => ⟨y, h.2⟩,
@@ -875,13 +876,9 @@ theoremₛ Rr_layer_d.omega_map_l (hZF) {ω c X R d Y S q w v z t}
   let B := smdl_structure_l I (R := S) my.2.1
   have ey := ext'.native_l I my.2.1
   obtain_dep ⟨v₀, hv₀, image⟩ := map.1.1.2.2 w source.member
-  let ρ : Env A 1 := ⟨fun _ => ⟨w, source.member⟩, fun _ => ⟨w, source.member⟩⟩
-  let η : Env B 1 := ⟨fun _ => ⟨v₀, hv₀⟩, fun _ => ⟨v₀, hv₀⟩⟩
-  have natural : B.IsOmega ⟨v₀, hv₀⟩ := (Formula.satisfies_isOmega_iff η .newest).mp
-    ((smap_source_l I hZF hω mx my map (Formula.isOmega .newest)
-      (by simp -implicitDefEqProofs [Formula.isOmega, Formula.isInductive, Definitional.Formula.FreeClosed])
-      ρ η (fun _ => image)).mp ((Formula.satisfies_isOmega_iff ρ .newest).mpr
-        (source.omega_l I (ZF.modelsKP hZF) hω (ext.native_l I mx.2.1))))
+  have natural : B.IsOmega ⟨v₀, hv₀⟩ := by
+    transferₛ from (source.omega_l I (ZF.modelsKP hZF) hω (ext.native_l I mx.2.1))
+      via map reading Formula.satisfies_isOmega_iff
   have native := target.omega_l I (ZF.modelsKP hZF) hω ey
   have eq : v₀ = v := congrArg Subtype.val (natural.eq_l ey native)
   have hw : M.PairMember I w v q := eq ▸ image

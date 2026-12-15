@@ -70,7 +70,6 @@ theoremₛ Td_game_d.reset_round_l
     (game.rules_l hZFC).start_l hZF control
   obtain_dep ⟨η,round,linked,free⟩ :=
     game.setup.reset_round_l hZFC woodin aux data tree alphabet chosen hχ separated
-  exact_pack ⟨R,a,h,j,ℓ,κ,u,η,control,ha,value,append,hj,succ,fn,hh,clock,aux,event,
-    round,linked,free⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

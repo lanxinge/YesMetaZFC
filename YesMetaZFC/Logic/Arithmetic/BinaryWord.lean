@@ -1,6 +1,6 @@
 import Init.Data.Nat.Bitwise.Lemmas
 import Lean.Elab.Tactic.Omega
-import YesMetaZFC.Tactic.ObtainDep
+import YesMetaZFC.Tactic.Core
 
 /-! # 有限二叉词的堆编码
 

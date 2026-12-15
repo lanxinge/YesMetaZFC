@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProjectQuotationAccept
 
-section _merged_0_ObjectProjectQuotationReject
 /-! # quotation 转换对任意自然数输出的拒绝证书 -/
 namespace YesMetaZFC.Automation.ObjectProjectQuotation
 open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofT NatPacket IntrinsicQuotation ProofCode
@@ -34,18 +33,14 @@ private theoremₛ unary_matched (tag) (input : Tree) (output : Nat) (values : F
     (ih : ∀ child out, sizeOf child < sizeOf input → (run child).map treeValue ≠ some out →
       Rejection rules (row child out)) :
     ∃ premise, premise ∈ (unaryRule tag).premises ∧ Rejection rules (premise.eval values) := by
-  have h := ((nodeValue_eq_iff 0 0 [treeValue input, output]
-    [nodeValue tag [values 0] , nodeValue tag [values 1]]).mp hHead).2
-  simp only [List.cons.injEq, and_true] at h
-  obtain ⟨body, rfl, hBody⟩ := treeValue_node_one h.1
-  refine ⟨node (n := 2) 0 [.var 0, .var 1] , List.mem_cons_self, ?_⟩
+  simp [row] at hHead
+  obtain ⟨body, rfl, he⟩ := treeValue_node_one hHead.1
+  refine ⟨_, List.mem_cons_self, ?_⟩
   change Rejection rules (nodeValue 0 [values 0, values 1])
-  rw [← hBody]
-  apply ih body (values 1) (by simp; omega)
-  intro hRun
-  apply hBad
-  rw [h.2]
-  balance [unary_result]
+  rw [← he]
+  apply ih body _ (by simp; omega)
+  rw [hHead.2] at hBad
+  exact fun h => hBad (unary_result tag body _ hTag h)
 
 private theoremₛ binary_matched (tag input output) (values : Fin 4 → Nat)
     (hTag : tag = 5 ∨ tag = 6 ∨ tag = 7 ∨ tag = 8)
@@ -53,21 +48,16 @@ private theoremₛ binary_matched (tag input output) (values : Fin 4 → Nat)
       [nodeValue tag [values 0, values 1] , nodeValue tag [values 2, values 3]])
     (hBad ih) :
     ∃ premise, premise ∈ (binaryRule tag).premises ∧ Rejection rules (premise.eval values) := by
-  classical
-  have h := ((nodeValue_eq_iff 0 0 [treeValue input, output]
-    [nodeValue tag [values 0, values 1] , nodeValue tag [values 2, values 3]]).mp hHead).2
-  simp only [List.cons.injEq, and_true] at h
-  obtain_dep ⟨left, right, rfl, hLeft, hRight⟩ := treeValue_node_two h.1
+  simp [row] at hHead
+  obtain ⟨left, right, rfl, hLeft, hRight⟩ := treeValue_node_two hHead.1
   by_cases hRunLeft : (run left).map treeValue = some (values 2)
-  · refine ⟨node (n := 4) 0 [.var 1, .var 3] , List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
+  · refine ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 0 [values 1, values 3])
     rw [← hRight]
-    apply ih right (values 3) (by simp; omega)
-    intro hRunRight
-    apply hBad
-    rw [h.2]
-    balance [binary_result]
-  · refine ⟨node (n := 4) 0 [.var 0, .var 2] , List.mem_cons_self, ?_⟩
+    apply ih right _ (by simp; omega)
+    rw [hHead.2] at hBad
+    exact fun h => hBad (binary_result tag left right _ _ hTag hRunLeft h)
+  · refine ⟨_, List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 0 [values 0, values 2])
     rw [← hLeft]
     exact ih left _ (by simp; omega) hRunLeft
@@ -88,10 +78,7 @@ private theoremₛ atom_matched (tag input output) (values : Fin 1 → Nat)
     have hOut : treeValue (atom actual children) = output := by
       rw [atom_value, h.2]
       congr 1
-      funext i
-      have hi : i = 0 := by apply Fin.ext; omega
-      subst i
-      exact hFields
+      exact funext (Fin.forall_fin_one.mpr hFields)
     rcases hTag with rfl | rfl | rfl
     all_goals exact congrArg some hOut
 
@@ -107,14 +94,10 @@ theoremₛ run_reject (input output hBad) :
   simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals dsimp only [constantRule, atomRule, unaryRule, binaryRule] at values hHead ⊢
-  · have h := ((nodeValue_eq_iff 0 0 [treeValue input, output]
-      [nodeValue 0 [] , nodeValue 0 []]).mp hHead).2
-    simp only [List.cons.injEq, and_true] at h
-    exact False.elim (hBad (by rw [treeValue_node_zero h.1, h.2]; rfl))
-  · have h := ((nodeValue_eq_iff 0 0 [treeValue input, output]
-      [nodeValue 1 [] , nodeValue 1 []]).mp hHead).2
-    simp only [List.cons.injEq, and_true] at h
-    exact False.elim (hBad (by rw [treeValue_node_zero h.1, h.2]; rfl))
+  · simp [node, Expr.eval] at hHead
+    exact False.elim (hBad (by rw [treeValue_node_zero hHead.1, hHead.2]; rfl))
+  · simp [node, Expr.eval] at hHead
+    exact False.elim (hBad (by rw [treeValue_node_zero hHead.1, hHead.2]; rfl))
   · exact False.elim (hBad (atom_matched 2 input output values (by simp) hHead))
   · exact False.elim (hBad (atom_matched 3 input output values (by simp) hHead))
   · balance [unary_matched 4 (hTag := by simp)]
@@ -128,9 +111,7 @@ theoremₛ run_reject (input output hBad) :
 termination_by sizeOf input
 
 end YesMetaZFC.Automation.ObjectProjectQuotation
-end _merged_0_ObjectProjectQuotationReject
 
-section _merged_1_ObjectProjectQuotationDerives
 /-! # 固定 quotation 转换图的普通正负推导 -/
 namespace YesMetaZFC.Automation.ObjectProjectQuotation
 open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem
@@ -144,22 +125,20 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (input output : Tree) (h : run input = some output) :
     Derives T [] (condition (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) := by
-  obtain_dep ⟨rows, hRoot, hRows⟩ := run_accept input output h
-  exact ObjectHorn.transport rules (FirstOrder.Derives.eq_symm (node_evaluate C 0 [treeValue input, treeValue output]))
-    (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)
+  exact ObjectHorn.node_positive C S hPower hInfinity 0 [treeValue input, treeValue output]
+    (run_accept input output h)
 
 theoremₛ negative .. (C) (A : ArithmeticSupport T)
     (input) (output : Nat) (h : (run input).map treeValue ≠ some output) :
     Derives T [] (¬ₘ condition (numₘ(treeValue input)) (numₘ(output) : Code)) :=
-  ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm (node_evaluate C 0 [treeValue input, output]))
-    (ObjectHorn.negative C A (run_reject input output h))
+  ObjectHorn.node_negative C A 0 [treeValue input, output]
+    (run_reject input output h)
 
 theoremₛ positive_at_tree .. (C S hPower hInfinity input output h) :
     Derives T [] (condition (IntrinsicQuotation.tree input) (IntrinsicQuotation.tree output)) :=
   ObjectHorn.transport rules (node_congr 0
-    (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C input))
-      (.cons (FirstOrder.Derives.eq_symm (tree_evaluate C output)) .nil)))
+    (.cons (.eq_symm (tree_evaluate C input))
+      (.cons (.eq_symm (tree_evaluate C output)) .nil)))
     (positive C S hPower hInfinity input output h)
 
 end YesMetaZFC.Automation.ObjectProjectQuotation
-end _merged_1_ObjectProjectQuotationDerives

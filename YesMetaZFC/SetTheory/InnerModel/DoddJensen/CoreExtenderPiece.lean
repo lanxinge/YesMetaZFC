@@ -63,7 +63,7 @@ theoremₛ piece_l (ca ta ka sp raw) : ∃ m, Dj_long_piece_d k ω κ j δ A T m
   have real := s.real_l C hw ca ta ka sp raw
   obtain_dep ⟨m,main⟩ := real.principal_map_l Z (fun _ xa => (s.stock_l C hw sp).constant_l Z ca
     (fun _ h => h) (ca.transitive_l Z xa) xa)
-  exact ⟨m,ca,ta,ka,G,F,sp,raw,main⟩
+  balance via []
 
 theoremₛ bounded_l (p : Dj_long_piece_d k ω κ j δ A T m) : Dj_bounded_map_d A T m := by
   obtain_dep ⟨ca,ta,ka,G,F,sp,raw,main⟩ := p

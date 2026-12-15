@@ -30,8 +30,7 @@ theoremₛ bp_initial_exists_l (hZF : M.Models ZF) {κ H e α}
     exact ⟨x, (range x).mpr ⟨i, hx⟩, hx⟩⟩
   refine_pack ⟨L, f, image, ?_, restrict, ⟨⟨fL, ?_⟩, ?_⟩, ?_⟩
   · intro x hx
-    obtain_dep ⟨i, _, hix⟩ := (image x).mp hx
-    exact he.output_mem_of_pairMember hix
+    balance [he.output_mem_of_pairMember] via [(image x).mp hx]
   · intro i j x hi hj
     have hie := ((restrict.2 i x).mp hi).2
     have hje := ((restrict.2 j x).mp hj).2

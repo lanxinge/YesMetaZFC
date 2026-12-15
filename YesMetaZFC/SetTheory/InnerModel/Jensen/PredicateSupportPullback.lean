@@ -69,8 +69,7 @@ theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
     obtain_dep ⟨pn,p⟩ := (image P P').mp pp
     obtain_dep ⟨on,t⟩ := (image O O').mp oo
     obtain_dep ⟨_,pf,pr,_⟩ := (names P).mp pn
-    obtain_dep ⟨_,ofin,orr,_⟩ := (names O).mp on
-    balance [h.pullback_query_l]
+    balance [h.pullback_query_l] via [(names O).mp on]
   have eq {P O P' O'} (pp : Rd_entry_d P P' j₀) (oo : Rd_entry_d O O' j₀) : Rd_entry_d P O E₀ ↔ Rd_entry_d P' O' E :=
     ((equality P O).trans ((and_iff_right (rfn.input_mem_of_pairMember pp)).trans (and_iff_right (rfn.input_mem_of_pairMember oo)))).trans
       ((read pp oo .eq).trans (((h.equality P' O').trans ((and_iff_right (name_image pp)).trans (and_iff_right (name_image oo)))).symm))
@@ -127,8 +126,7 @@ theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
     exact (h.atoms ux vy).trans (or_congr (((read pp oo .mem).trans (h.query pu' ov' ux vy .mem true)).symm)
       (and_congr (eqClass.trans valEq).symm (((read pp pp .mark).trans (h.query pu' pu' ux ux .mark true)).symm)))
   refine (edges U V).trans ⟨?_,?_⟩
-  · rintro ⟨_,_,P,_,O,_,pu,ov,h⟩
-    balance [Iff.mpr, edge_at]
+  · balance [Iff.mpr, edge_at] via []
   · intro edge
     obtain_dep ⟨P,pu⟩ := (classes.range U).mp (fg.bound_l uu).1
     obtain_dep ⟨O,ov⟩ := (classes.range V).mp (fg.bound_l vv).1

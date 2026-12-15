@@ -35,8 +35,7 @@ theoremₛ Smap_d.countable_factor_l {ω a c d D X R Y S j σ k ι T}
   have domain x (hx : M.mem x D) : ∃ y, Rd_entry_d y x j := by
     obtain_dep ⟨y, _, p, code, hp⟩ := hσ.1.1.2.2 x hx
     obtain_dep ⟨q, _, hqp⟩ := entries p hp
-    obtain_dep ⟨u, _, _, _, _, hu, _⟩ := hj.kpair_preimage_l hZF hω hX hY hm hn hqp code
-    exact ⟨u, hu⟩
+    balance via [hj.kpair_preimage_l hZF hω hX hY hm hn hqp code]
   obtain_dep ⟨hDX, dx⟩ := mem_embedding_fixed_l hZF hX hj.1 rel hD domain
   have hkX := hj.1.1.input_mem_of_pairMember hk
   have pairs p (hp : M.mem p k) : ∃ x, M.mem x D ∧ ∃ y, M.mem y X ∧ KPair_d M p x y := by

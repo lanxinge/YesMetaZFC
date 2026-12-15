@@ -81,7 +81,6 @@ theoremₛ reg_generic_l (O L hZF) (h : Reg_map_d M P R z Q S w F)
       exact ⟨j, hj, (hE j).mpr ⟨hj.1, b, c, hbD, hbc, hjc⟩⟩)
     exact ⟨r, hr, ((hD r).mp hrD).1.2.2, ((hD r).mp hrD).2⟩
   · rintro p ⟨q, hpq, hq⟩ D hd
-    obtain ⟨E, hE⟩ := image_down_set_l hZF F Q S D
-    balance [accept, image_down_dense_l]
+    balance [accept, image_down_dense_l] via [image_down_set_l hZF F Q S D]
 
 end YesMetaZFC.Model.Forcing.Internal

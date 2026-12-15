@@ -276,8 +276,7 @@ private theoremₛ cl_archive_column_sat_l (kp : M.Models KP) {d} (ρ : Env M d)
     exact and_congr (eq ▸ Iff.rfl) Iff.rfl
   constructor
   · rintro ⟨D,v,hD,s⟩
-    obtain_dep ⟨p,h,b,e⟩ := (sat D v).mp s
-    exact ⟨v,⟨D,p,hD,h,b⟩,e⟩
+    balance via [(sat D v).mp s]
   · rintro ⟨v,⟨D,p,hD,h,b⟩,e⟩
     exact ⟨D,v,hD,(sat D v).mpr ⟨p,h,b,e⟩⟩
 
@@ -319,8 +318,7 @@ theoremₛ cl_chain_archive_collect_l {ω z c κ J a A}
   case unique =>
     intro q qa x y hx hy
     obtain_dep ⟨v,av,ex⟩ := hx
-    obtain_dep ⟨w,aw,ey⟩ := hy
-    balance [ex.symm.trans, Eq.trans, unique]
+    balance [ex.symm.trans, Eq.trans, unique] via [hy]
   case bound =>
     intro q y qa h
     obtain_dep ⟨v,⟨D,code,own,_,_⟩,eq⟩ := h

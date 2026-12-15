@@ -41,14 +41,12 @@ theoremₛ nm_measured_round_l
   subst π'
   obtain_dep ⟨C,cfn,cd,table⟩ := copy.collapse_table_l hZFC tree mx.1 mv eπ rankV regκ.isLimitOrdinal ho
   obtain_dep ⟨F,H,ff,fd,_,lowRows,hH,rootH,outside,highRows⟩ :=
-    nm_branch_ranges_l hZFC tree root mx xt ho branch cone mv (v_transitive_l I rankV) ret oj square
-      cfn cd table mt rankU regU regκ mp pt top k u measure kκ uμ xV rank cut
+    fillₛ nm_branch_ranges_l via [(v_transitive_l I rankV)]
   have ut := v_transitive_l I rankU
   have present i A (ia : Rd_entry_d i A H) : ∃ c t, Nm_range_model_d Z ω e U A c t := by
     classical
     by_cases bi : M.mem i B
-    · obtain_dep ⟨_,_,c,X,R,t,_,_,_,_,mx,xt,em,ra,_⟩ := (highRows i bi A ia).1
-      exact_pack ⟨c,t,X,R,mx,xt,em,ra⟩
+    · balance via [(highRows i bi A ia).1]
     · have eq := outside i A ia bi
       subst A
       obtain_dep ⟨id,ei,is⟩ := smap_identity_l I Z (c := e) (X := U) hw
@@ -108,7 +106,7 @@ theoremₛ nm_measured_round_l
     exact_pack ⟨A₀,Y,c,P₂,R₂,n,f,τ₂,s,ic₁,mp₂,in₀,ig,yv,cy.bijection_l kp,nf,exactLeg⟩
   obtain_dep ⟨c,Y,S,r,m,yt,nY,er,tcut,NV,i,ei,tri,k₁,u₁,kr,ur,vr,nm⟩ :=
     ab_paired_limit_l Z hw diagram branch bo oq (it_source_mem_l Z mp up) mt mv mn nt cone ret
-    back row mp pt k u rank measure or₀ xV kκ uμ
+      back row mp pt k u rank measure or₀ xV kκ uμ
   have move x y (xy : Rd_entry_d x y j) : Rd_entry_d x y i := by
     obtain_dep ⟨z,_,yz⟩ := ret.1.1.2.2 y (leg.1.1.output_mem_of_pairMember xy)
     have xz := ((cut.2 x z).mp ((square.2 x z).mpr ⟨y,xy,yz⟩)).2
@@ -118,7 +116,7 @@ theoremₛ nm_measured_round_l
     ⟨fun xy => ⟨leg.1.1.input_mem_of_pairMember xy,move x y xy⟩,fun ⟨hx,xy⟩ => by
       obtain_dep ⟨z,_,xz⟩ := leg.1.1.2.2 x hx
       exact ei.1.1.1.2 x z y (move x z xz) xy ▸ xz⟩⟩
-  exact_pack ⟨c,Y,S,r,m,yt,nY,er,tcut,NV,i,ei,tri,rootCut,k₁,u₁,kr,ur,vr,nm⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasuredRound
@@ -157,9 +155,8 @@ theoremₛ Ab_queue_d.measured_step_l
   obtain_dep ⟨r,v',E',e',B',k',D',m',d',j,K,next,step,tuple,round⟩ := h.step_l hZFC hΩ rankV target fx
   obtain_dep ⟨o,T,Q,G,E₀,B₀,F,empty,tree,copy,branch,cone,leg⟩ := round
   exact_pack ⟨r,v',E',e',B',k',D',m',d',j,K,next,step,tuple,
-    nm_measured_round_l hZFC tree copy h.frame.theory h.frame.model h.frame.transitive empty branch cone
-      next.frame.model next.frame.transitive target rankV next.frame.returns leg step.square
-      mt rankU regU regκ mp pt top k₀ u₀ measure kκ uμ xV rank cut⟩
+    fillₛ nm_measured_round_l via [h.frame.theory, h.frame.model, h.frame.transitive,
+      next.frame.model, next.frame.transitive, next.frame.returns, step.square]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_MeasuredQueue

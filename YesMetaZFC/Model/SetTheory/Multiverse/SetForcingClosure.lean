@@ -201,20 +201,13 @@ theoremₛ gh_sg_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   -- 沿地同构运输名字和两条原子力迫公式，保持商的核与隶属关系。
   have name (t : K.native_l.Domain) : Name_d K.native_l d t ↔ Name_d M.native_l (e d) (e t) := by
     let ρ : Env K.native_l 2 := ⟨fun i => [d,t].get i,fun _ => t⟩
-    let ψ : Formula 1 2 := name_m (.bound 0) (.bound 1)
-    exact (name_sat_l _ KZ.1 ρ (.bound 0) (.bound 1)).symm.trans
-      ((formula_image_l e eo em ψ ρ).trans (name_sat_l _ Z.1 (image_env_l e ρ) (.bound 0) (.bound 1)))
+    transferₛ via e
   have atom (p s t : K.native_l.Domain) :
       (Eq_force_d K.native_l d r o p s t ↔ Eq_force_d M.native_l (e d) (e r) (e o) (e p) (e s) (e t)) ∧
       (Mem_force_d K.native_l d r o p s t ↔ Mem_force_d M.native_l (e d) (e r) (e o) (e p) (e s) (e t)) := by
-    let ρ : Env K.native_l 6 := ⟨fun i => [d,r,o,p,s,t].get i,fun _ => p⟩
-    let η := image_env_l e ρ
-    exact ⟨(eq_force_sat_l _ KZ.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).symm.trans
-      ((formula_image_l e eo em (eq_force_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)) ρ).trans
-        (eq_force_sat_l _ Z.1 η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5))),
-      (mem_force_sat_l _ KZ.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).symm.trans
-      ((formula_image_l e eo em (mem_force_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)) ρ).trans
-        (mem_force_sat_l _ Z.1 η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)))⟩
+    constructor
+    · transferₛ via e using [KZ.1, Z.1] reading eq_force_sat_l
+    · transferₛ via e using [KZ.1, Z.1] reading mem_force_sat_l
   have accept {A : K.native_l.Domain → Prop} {C : M.native_l.Domain → Prop}
       (h : ∀ p, A p ↔ C (e p)) :
       (∃ p, V.model.mem p.val H ∧ A p) ↔ (∃ p, B.model.mem p.val G ∧ C p) := by

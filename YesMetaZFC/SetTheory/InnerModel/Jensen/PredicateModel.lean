@@ -62,7 +62,6 @@ theoremₛ ja_model_zfc_l : N.Models ZFC := by
     apply rc_model_choice_l (Z := Z) (P := Ja_member_d F) (ord := fun _ => ja_member_ordinal_l Z F)
       (fun hx => hx.transitive_l Z)
     rintro A ⟨a, T, oa, lev, at'⟩ hn hd
-    obtain_dep ⟨C, ct, _, pick⟩ := ja_choice_set_l Z F oa lev at' hn hd
-    exact ⟨C, ⟨a, T, oa, lev, ct⟩, pick⟩
+    balance via [ja_choice_set_l Z F oa lev at' hn hd]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -794,7 +794,7 @@ theoremₛ Er_coord_d.native_l {ω L N T w z A B D E t}
   subst d'
   have eq := ext.eq_of_same_members e' e (fun x => (es' x).trans (es x).symm)
   subst e'
-  exact_pack ⟨dc, ec, ft, q, p, fq, factor, fp, ps, graph⟩
+  balance via []
 
 end NativeRead
 
@@ -950,7 +950,6 @@ theoremₛ Er_class_d.read_l
       target.unique_l hZF numbers' ey ξ' f' single' fk' ht
     exact ⟨assign, hB, hB', copy⟩
   · rintro ⟨assign, hB, hB', copy⟩
-    exact_pack ⟨o, o', n, m, b, d, u, D, i, t, y, V, G, p, C, W,
-      m', b', d', u', E, i', t', y', V', H, q, C', W', source, target, assign, hB, hB', copy⟩
+    exact_pack ⟨o, o', n, m, b, d, u, D, i, t, y, V, G, p, C, W, by balance via []⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

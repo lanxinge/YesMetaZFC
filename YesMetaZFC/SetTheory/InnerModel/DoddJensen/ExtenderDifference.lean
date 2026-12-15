@@ -88,7 +88,6 @@ theoremₛ Dj_stock_d.reindex_l {P : M.Domain → Prop} {T} (pool : Dj_stock_d �
     exact (ff.bound_l xy).2
   refine ⟨g,(pool.read g).mpr ⟨type,cg⟩,type,fun i ik => ?_⟩
   obtain_dep ⟨y,ya,iy⟩ := type.2.1 i ik
-  obtain_dep ⟨x,xk,ix,xy⟩ := (read i y).mp (pick i y iy)
-  exact ⟨x,xk,y,ya,ix,xy,iy⟩
+  balance via [(read i y).mp (pick i y iy)]
 
 end YesMetaZFC.SetTheory.InnerModel

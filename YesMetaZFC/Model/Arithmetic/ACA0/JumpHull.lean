@@ -20,8 +20,7 @@ theoremₛ generated_models_m (hF : ∃ X, F X) (h : Theory.Models (omega_l hF) 
     Theory.Models (generated_l X) theory_m := by
   apply (generated_iff_stages_m X).mpr
   intro n
-  obtain_dep ⟨J, e, _⟩ := Jump.stages_m ((omega_aca_iff_jump_m hF).mp h).2 hx n
-  exact ⟨J, e⟩
+  balance via [Jump.stages_m ((omega_aca_iff_jump_m hF).mp h).2 hx n]
 
 theoremₛ generated_least_m (hF h hx)
     (hy : Jump.Hull_d X Y) : F Y := by

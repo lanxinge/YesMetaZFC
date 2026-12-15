@@ -78,8 +78,7 @@ private theoremₛ table_l {f Q} (fx : M.mem f X) (fn : Fn0_d κ Y f)
     obtain_dep ⟨p, pv⟩ := (ran v).mp vt
     obtain_dep ⟨i, _, j, _, _, u, _, iu, jv⟩ := (val v p).mp (get p v pv)
     obtain_dep ⟨A, _, tr, gu, onto, _⟩ := (row u i).mp (choose i u iu)
-    obtain_dep ⟨_, _, jx⟩ := onto x (tr v (gu.bound_l jv).2 x xv)
-    exact put iu jx
+    balance [put] via [onto x (tr v (gu.bound_l jv).2 x xv)]
   · intro i x ix
     obtain_dep ⟨u, _, iu⟩ := rows.2.1 i (fn.bound_l ix).1
     obtain_dep ⟨_, _, _, _, onto, z, zt, iz⟩ := (row u i).mp (choose i u iu)

@@ -276,8 +276,7 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
   let ι' : Env (smdl_structure_l I (R := RH) mh.2.1) 47 :=
     ⟨fun i => ⟨vι i,(iι i).1⟩,fun _ => ⟨vι 0,(iι 0).1⟩⟩
   have issued' : Formula.satisfies ι' td_issued0_m :=
-    (smap_source_l I hZF tree.omega mn mh embed td_issued0_m td_issued0_closed_l
-      ι ι' (fun i => (iι i).2)).mp issued
+    by transferₛ from issued via embed using [tree.omega, td_issued0_closed_l]
   have sourceSeed := ((td_round0_sat_l ε).mp round).1
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at sourceSeed
   have language := sourceSeed.2.2.2.2.2.2.2.2.2.2.2.2.1

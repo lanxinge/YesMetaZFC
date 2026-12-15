@@ -35,9 +35,8 @@ theoremₛ pseq_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω B J C H : Term
 theoremₛ pseq_exists_l (hZF : M.Models ZF) {ω B J C} (hω : M.IsOmega ω) (hC : M.MemberSubset C B) :
     ∃ H, Pseq_d I ω B J C H := by
   obtainₛ P, hP := ⟪𝒫(B)⟫
-  obtainₛ F, hF, he := ⟪D ∈ P ↦ E ∈ P | Pstep_d(B, J, D, E)⟫ using I
-  case total => exact fun D _ => pstep_exists_l I hZF B J D
-  case unique => exact fun D _ E V h k => pstep_unique_l I hZF.1 h k
+  obtainₛ (via [pstep_exists_l I hZF B J, pstep_unique_l I hZF.1]) F, hF, he :=
+    ⟪D ∈ P ↦ E ∈ P | Pstep_d(B, J, D, E)⟫ using I
   case bound => exact fun D E _ h => (hP E).mpr (h.elim fun _ h => fun x hx => ((h.2 x).mp hx).1)
   obtain_dep ⟨H, hH, hz, hs⟩ := ZFC.iterate_l I hZF hω hF ((hP C).mpr hC)
   exact_pack ⟨H, hH.1, hH.2.1, fun n D h => (hP D).mp (hH.output_mem_of_pairMember h), hz,

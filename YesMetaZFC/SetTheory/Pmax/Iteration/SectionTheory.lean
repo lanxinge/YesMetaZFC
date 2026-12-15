@@ -75,11 +75,7 @@ theoremₛ il_cut_theory_l (wf : WellFounded M.mem) {ω D c R} (hw : M.IsOmega �
   let kL : L.Models KP := ⟨theory.1,fun s hs => theory.2 s (.kp_axiom s hs)⟩
   refine ⟨kL,by balance [sc_theory_of_schema_l] ,fun κ kD oκ => ?_⟩
   let q : L.Domain := ⟨κ,kD⟩
-  let ρ : Env L 1 := ⟨fun _ => q,fun _ => q⟩
-  let η := image_env_l (M := L) (N := M) Subtype.val ρ
-  have ord : L.IsOrdinal q := (KP.ord0_sat_l kL ρ .newest).mp
-    ((smem_delta_image_l I cut trD (KP.ord0_delta_l .newest) ρ).mpr
-      ((KP.ord0_sat_l (ZF.modelsKP Z) η .newest).mpr oκ))
+  have ord : L.IsOrdinal q := by transferₛ from oκ via cut
   exact sc_uniform_of_schema_l Z wf hw cut trD kD
     (co_ordinal_uniform_decode_l theory.1 ord (fun φ => theory.2 _ (.uniform φ)))
 

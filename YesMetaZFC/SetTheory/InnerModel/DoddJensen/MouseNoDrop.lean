@@ -93,6 +93,6 @@ theoremₛ Dj_key_d.no_parameter_l {Y V f u q}
   obtain_dep ⟨_, _, lb⟩ := (h.stages _ _ _ _ _ _ end').1.level
   have tb := ja_value_trans_l K₀ lb
   have rel := ((arrow.s0_l I).parameter_order_l k sy sb (ja_value_trans_l K₀ lev) tb qs pr').mp early
-  exact cp.parameter_progress_l Z hw src dst tb tb fin ord rs rel
+  balance [cp.parameter_progress_l]
 
 end YesMetaZFC.SetTheory.InnerModel

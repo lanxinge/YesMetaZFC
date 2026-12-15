@@ -37,7 +37,7 @@ end
 theoremₛ Dj_pass_d.end_l {r a b} (pass : Dj_pass_d k Λ κ L U δ V j r a b) :
     Dj_station_d k Λ κ L U δ b := by
   obtain_dep ⟨_, _, _, _, _, T, B, q, E, _, _, _, _, _, code, _, _, pres, _⟩ := pass
-  exact ⟨T, B, q, E, code, pres⟩
+  balance via []
 
 theoremₛ Dj_pass_d.code_l .. (pass) :
     ∃ c, Rd_triple_d r a b c := by
@@ -67,8 +67,7 @@ theoremₛ dj_log_l (C : M.Models ZFC) (hw : M.IsOmega ω)
     by_cases last : ∃ s, M.IsSuccessorLengthSequenceWithLast I S s
     · obtain_dep ⟨s, hs⟩ := last
       have ent : ∃ x, Rd_entry_d x s S := by
-        obtain_dep ⟨x, _, _, _, _, xs⟩ := hs
-        exact ⟨x, xs⟩
+        balance via [hs]
       obtain_dep ⟨x, xs⟩ := ent
       obtain_dep ⟨_, _, a, b, prev, _⟩ := data hist xs
       obtain_dep ⟨r, d, next⟩ := advance b (prev.end_l Z)
@@ -82,8 +81,7 @@ theoremₛ dj_log_l (C : M.Models ZFC) (hw : M.IsOmega ω)
   refine ⟨F, fun {i r s} ir is' => run.1.2.1.2 i r s ir is', ?_, ?_⟩
   · intro i iw
     obtain_dep ⟨r, ir⟩ := (run.1.2.2 i).mp iw
-    obtain_dep ⟨_, _, a, b, p, _⟩ := data run ir
-    exact ⟨r, a, b, ir, p⟩
+    balance via [data run ir]
   intro i l r s a b c d e f il ir ls hr hs
   obtain_dep ⟨R, res, x, y, p, eq⟩ := data run ls
   obtain_dep ⟨_, code⟩ := p.code_l Z

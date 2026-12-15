@@ -35,7 +35,7 @@ theoremₛ ra_box_local_l {S D} (sw : ∀ T, M.mem T w → M.MemberSubset T S)
 theoremₛ ra_box_sound_l (Z : M.Models ZF) (hw : M.IsOmega ω)
     (tr : M.TransitiveSet X) (wx : M.mem w X) (h : Ra_box_d A t w) : Ra_covered_d A X t := by
   obtain_dep ⟨_, _, _, B, bw, _, _, _, _, _, _, _, _, _, _, cut, gen⟩ := h
-  exact ra_generation_sound_l Z hw (tr w wx B bw) cut gen
+  balance [ra_generation_sound_l, tr]
 
 theoremₛ ra_box_exists_l (Z hw)
     (oa : M.IsOrdinal α) (lx : Ja_value_d A α X) (tx : M.mem t X) :

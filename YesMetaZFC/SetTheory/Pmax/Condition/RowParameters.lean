@@ -39,22 +39,11 @@ theoremₛ Co_row_d.image_l {ω c X R κ J P d Y S f}
   obtain_dep ⟨C,CY,pc⟩ := map.1.1.2.2 P src.power_mem
   have kp := map.native_models_l Z hw src.model.1 dst.1 src.kp
   have bound : Id_bounded_d a B := by
-    let φ : Formula 1 2 := id_bounded_m (.bound 0) (.bound 1)
-    let ρ : Env M 2 := ⟨Fin.cases κ (fun _ => J),fun _ => κ⟩
-    let η : Env M 2 := ⟨Fin.cases a (fun _ => B),fun _ => a⟩
-    exact (id_bounded_sat_l η (.bound 0) (.bound 1)).mp
-      ((smap_delta_l I Z hw src.transitive trans src.model dst map φ
-        (id_bounded_m_freeClosed _ _ rfl rfl) (id_bounded_delta_l ..) ρ η (Fin.cases ka (fun _ => jb))).mp
-        ((id_bounded_sat_l ρ (.bound 0) (.bound 1)).mpr src.bounded))
+    transferₛ from src.bounded via map using [src]
   have normal : Id_normal_d (M := smdl_structure_l I (R := S) dst.1.2.1) ⟨a,aY⟩ ⟨B,BY⟩ := by
     let L := smdl_structure_l I (R := R) src.model.1.2.1
     let N := smdl_structure_l I (R := S) dst.1.2.1
-    let ρ : Env L 2 := ⟨Fin.cases ⟨κ,src.kappa_mem⟩ (fun _ => ⟨J,src.ideal_mem⟩),fun _ => ⟨κ,src.kappa_mem⟩⟩
-    let η : Env N 2 := ⟨Fin.cases ⟨a,aY⟩ (fun _ => ⟨B,BY⟩),fun _ => ⟨a,aY⟩⟩
-    let φ : Formula 1 2 := id_normal_m (.bound 0) (.bound 1)
-    exact (id_normal_sat_l kp.1 η (.bound 0) (.bound 1)).mp
-      ((smap_source_l I Z hw src.model.1 dst.1 map φ (id_normal_m_freeClosed _ _ rfl rfl)
-        ρ η (Fin.cases ka (fun _ => jb))).mp ((id_normal_sat_l src.kp.1 ρ (.bound 0) (.bound 1)).mpr src.normal))
+    transferₛ from src.normal via map using [src, kp.1]
   exact_pack ⟨a,B,C,ka,jb,pc,trans,dst,aY,BY,CY,kp,
     (map.limit_l Z hw src.transitive trans src.model dst ka).mp src.limit,bound,
     src.theory.map_l I Z hw src.model.1 dst.1 map,

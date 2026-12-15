@@ -19,19 +19,16 @@ theoremₛ val_extension_zfc_l {B R z} (O : Cond_order_d M B R z) (h : M.Models 
   let F := ext_structure_l W U
   let Q := extension_l M Z B R z U
   have zfc : Q.Models ZFC := preserves_zfc_l O h g
-  obtain ⟨t,ht⟩ := id empty
-  obtain_dep ⟨x,hx,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B U ht
-  let x' : F.Domain := ⟨x,(ext_iff_l M wf (ground_setlike_l M) B empty U x).mpr ⟨t,hx⟩⟩
-  obtain ⟨y,_⟩ := name_value_l (R := R) (z := z) (U := U) ht
-  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => t⟩
-  let η : Env F 0 := ⟨Fin.elim0,fun _ => x'⟩
-  let ξ : Env Q 0 := ⟨Fin.elim0,fun _ => y⟩
-  have values : Val_env_d (E := F) (fun s v => Val_d M B U s v.val) ρ η := by
-    intro s
-    cases s with
-    | bound i => exact Fin.elim0 i
-    | free _ => exact hx
-  refine ⟨ext_extensional_l W U,fun s hs => (Structure.satisfiesSentence_iff F s).mpr fun free => ?_⟩
+  have ⟨t, ht⟩ := empty
+  obtain_dep ⟨x, hx, _⟩ := val_exists_unique_l M wf (ground_setlike_l M) B U ht
+  let x' : F.Domain := ⟨x, (ext_iff_l M wf (ground_setlike_l M) B empty U x).mpr ⟨t, hx⟩⟩
+  obtain_dep ⟨y, _⟩ := name_value_l (R := R) (z := z) (U := U) ht
+  let ρ : Env M 0 := ⟨Fin.elim0, fun _ => t⟩
+  let η : Env F 0 := ⟨Fin.elim0, fun _ => x'⟩
+  let ξ : Env Q 0 := ⟨Fin.elim0, fun _ => y⟩
+  have values : Val_env_d (E := F) (fun s v => Val_d M B U s v.val) ρ η :=
+    fun s => match s with | .bound i => Fin.elim0 i | .free _ => hx
+  refine ⟨ext_extensional_l W U, fun s hs => (Structure.satisfiesSentence_iff F s).mpr fun free => ?_⟩
   have hQ : Formula.satisfies ξ s.formula := (Structure.satisfiesSentence_iff Q s).mp (zfc.2 s hs) _
   have forced := (forcing_closed_truth_l Z O g s.formula s.freeClosed ρ ξ (fun i => Fin.elim0 i)).mpr hQ
   have actual := (val_formula_eval_l O (ZF.modelsKP Z) (ZF.separates_l Z) g

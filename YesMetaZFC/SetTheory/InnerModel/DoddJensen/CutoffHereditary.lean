@@ -34,7 +34,7 @@ theoremₛ enumeration_l {T} (tr : M.TransitiveSet T) (sm : Dj_small_d k ω d.va
   have ry := (cut.relation_l C hw wk card sq rq).mpr cr
   have coll : Ra_collect_d Y A := by
     intro X xy _ n φ η
-    exact cut.collect_l C hw wk xy φ η
+    balance [cut.collect_l]
   have graph := out.graph_l
   obtain ⟨ty, gy⟩ := coll.collapse_l Z cut.limit.1 cut.layer ay ry (wf_of_collapse_l Z out.function graph)
     out.function graph (fun x hx => (out.onto x hx).imp fun _ h => h.2)

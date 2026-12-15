@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Division
 import YesMetaZFC.Model.Arithmetic.PA.OrderedOperations
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 任意 PA 模型的带余除法
 

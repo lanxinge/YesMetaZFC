@@ -114,7 +114,6 @@ theoremₛ dj_key_injective_l (Z) {ω κ F D X U E Y V β ρ r}
   obtain_dep ⟨d',S',t₀⟩ := h'.root_at_l ⟨κ,s'.predecessor_mem⟩ zero'
   have agree w (hw : M.mem w A) : M.mem w B ↔ M.mem w B' :=
     ⟨fun h => cut'.2 w hw (cut.1 w h).2,fun h => cut.2 w hw (cut'.1 w h).2⟩
-  obtain ⟨de,xy,uv,_⟩ := dj_generator_unique_l Z hw h h' ij ij' s₀ sa t₀ sb std.1 std'.1 subU subV agree pr qr
-  exact ⟨de,xy,uv⟩
+  balance via [dj_generator_unique_l Z hw h h' ij ij' s₀ sa t₀ sb std.1 std'.1 subU subV agree pr qr]
 
 end YesMetaZFC.SetTheory.InnerModel

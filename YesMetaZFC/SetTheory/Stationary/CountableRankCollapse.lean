@@ -130,8 +130,7 @@ theoremₛ cr_rank_correspondence_l (hE : E.Models ZF)
       subst Q
       obtain_dep ⟨y,_,edgeq⟩ := quot.function.2.1 (e r.graph) ((quot.representatives _).mpr ⟨r,bounded,rfl⟩)
       have hy := (fe_stage_read_l Z hE.1 e inj full quot stage y).mpr ⟨r,bounded,hr,edgeq⟩
-      obtain_dep ⟨x,hx⟩ := (onto y).mpr ⟨Y,(range Y).mpr ⟨e s.index,edge⟩,hy⟩
-      exact_pack ⟨x,y,hx,r,bounded,eq,edgeq⟩
+      balance via [(onto y).mpr ⟨Y,(range Y).mpr ⟨e s.index,edge⟩,hy⟩]
     · rintro ⟨x,y,_,rel⟩
       exact (cr_to_high_member_l Z h.order h.generic ω η p b).mp
         (rel.source_l Z h.order h.generic h.carrier image)
@@ -141,8 +140,7 @@ theoremₛ cr_rank_correspondence_l (hE : E.Models ZF)
       obtain_dep ⟨y,_,edge⟩ := map.1.2.2 x hx
       obtain_dep ⟨r,bounded,hr⟩ := decode ⟨x,edge⟩
       exact_pack ⟨Quotient.mk (cr_setoid_l Z h.order h.generic ω η) r,y,edge,r.val,bounded,rfl,hr⟩
-    · rintro ⟨p,y,edge,_⟩
-      exact map.1.input_mem_of_pairMember edge
+    · balance [map.1.input_mem_of_pairMember] via []
   · intro p r x y hp hr
     obtain_dep ⟨B,xB,pB⟩ := hp
     obtain_dep ⟨D,yD,rD⟩ := hr
@@ -291,8 +289,7 @@ theoremₛ cr_rank_collapse_l (hE : E.Models ZF)
     constructor
     · intro hx
       obtain_dep ⟨y,hy,yx⟩ := collapse.onto x hx
-      obtain_dep ⟨p,py⟩ := (right y).mp hy
-      exact ⟨p,y,py,yx⟩
+      balance via [right]
     · rintro ⟨p,y,py,yx⟩
       exact (collapse.function.bound_l yx).2
   have compare' p r x y (px : Cr_rank_copy_d hZFC h e q j F p x)

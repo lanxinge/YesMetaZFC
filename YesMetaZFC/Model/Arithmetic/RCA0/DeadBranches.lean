@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.Arithmetic.RCA0.ScottCoding
-import YesMetaZFC.Tactic.ObtainDep
 
 section _merged_0_SeparatorTree
 /-! # Scott 路径给出相对可枚举分离

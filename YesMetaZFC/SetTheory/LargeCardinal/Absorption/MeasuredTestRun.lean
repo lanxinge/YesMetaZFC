@@ -71,7 +71,9 @@ theoremₛ ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W
     apply (Formula.satisfies_exists_iff η _).mpr
     refine ⟨q,(Formula.satisfies_bind (env := η.push q) _ _).mpr ?_⟩
     exact (Formula.closed_env_l _ ab_measured_next_m_freeClosed
-      (η := η.push q) (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => k.elim0))))))))))))))).mpr
+      (η := η.push q) (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+          (Fin.cases rfl (fun k => k.elim0))))))))))))))).mpr
       ((ab_measured_next_sat_l Z (ρ := η.push q)).mpr ⟨next,step⟩)
   have pulled := (test.formula_l Z hw ab_measured_exists_m ab_measured_exists_m_freeClosed
     (by simp [ab_measured_queries_l]) ρ η bs).mpr existsNext
@@ -82,10 +84,19 @@ theoremₛ ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W
   have body : Formula.satisfies (ρ.push q') ab_measured_next_m := by
     have h := (Formula.satisfies_bind (env := ρ.push q') _ _).mp next'
     exact (Formula.closed_env_l _ ab_measured_next_m_freeClosed
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => k.elim0))))))))))))))).mp h
+      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+          (Fin.cases rfl (fun k => k.elim0))))))))))))))).mp h
   have next := (test.formula_l Z hw ab_measured_next_m ab_measured_next_m_freeClosed
     (by simp [ab_measured_queries_l]) (ρ.push q') (η.push q) im).mp body
   exact ⟨q,⟨q'.val,qq⟩,(ab_measured_next_sat_l Z (ρ := η.push q)).mp next⟩
+
+private set_predicate Ab_hull_row_d / ab_hull_row_m (ω cV V W cU U κ μ E π i r) in M using Z,I,Z.1 :=
+  ⟪(∃ z, esp_entry(z, r, π)) ∧ ∃ x, esp_entry(i, x, E) ∧
+    Ab_measured_record_d(ω, cV, V, W, cU, U, κ, μ, i, x, r)⟫
+
+private set_predicate Ab_hull_step_d / ab_hull_step_m (ω E i r s) in M using Z,I,Z.1 :=
+  ⟪∃ j x, KP.succ0_sat_l(j, i) ∧ esp_entry(j, x, E) ∧ Ab_measured_step_d(ω, r, s, x)⟫
 
 /-- 对测试壳中全部实数的满枚举逐轮反射成对后继。所有实际背景记录
 始终有同一反坍塌图下的原像。 -/
@@ -102,25 +113,15 @@ theoremₛ ab_measured_hull_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W 
       ∀ i j r s x, M.SuccessorOf j i → Rd_entry_d i r F → Rd_entry_d j s F → Rd_entry_d j x E →
         Ab_measured_step_d Z ω r s x := by
   let ρ : Env M 10 := ⟨fun i => [ω,cV,V,W,cU,U,κ,μ,E,π].get i,fun _ => ω⟩
-  let A : BinarySchema 10 := { code := closedₛ (.conj
-    (.existsE (rd_entry0_m .newest (.bound 1) (.bound 12)))
-    (.existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 11))
-      (ab_measured_record_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
-        (.bound 9) (.bound 10) (.bound 2) .newest (.bound 1))))) }
-  let φ : UnarySchema 12 := { code := closedₛ (.existsE (.existsE
-    (.conj (KP.succ0_m (.bound 1) (.bound 4))
-      (.conj (rd_entry0_m (.bound 1) .newest (.bound 13))
-        (ab_measured_step_m (.bound 5) (.bound 3) (.bound 2) .newest))))) }
-  have row i r : A.denote ρ i r ↔ (∃ z, Rd_entry_d z r π) ∧ ∃ x, Rd_entry_d i x E ∧
-      Ab_measured_record_d Z ω cV V W cU U κ μ i x r := by
-    simp only [A,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      rd_entry0_sat_l Z.1,ab_measured_record_sat_l Z]
-    rfl
-  have move i r s : φ.denote ((ρ.push i).push r) s ↔ ∃ j x, M.SuccessorOf j i ∧
-      Rd_entry_d j x E ∧ Ab_measured_step_d Z ω r s x := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      KP.succ0_sat_l Z.1,rd_entry0_sat_l Z.1,ab_measured_step_sat_l Z]
-    rfl
+  let A : BinarySchema 10 := {
+    code := closedₛ ab_hull_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+      (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 1) .newest }
+  let φ : UnarySchema 12 := {
+    code := closedₛ ab_hull_step_m (.bound 3) (.bound 11) (.bound 2) (.bound 1) .newest }
+  have row i r : A.denote ρ i r ↔ Ab_hull_row_d hZFC ω cV V W cU U κ μ E π i r :=
+    readₛ ab_hull_row_sat_l hZFC ..
+  have move i r s : φ.denote ((ρ.push i).push r) s ↔ Ab_hull_step_d hZFC ω E i r s :=
+    readₛ ab_hull_step_sat_l hZFC ..
   obtain_dep ⟨D,F,fn,first,rows,steps⟩ := ZFC.class_indexed_choice_l I hZFC A φ ρ hw ho ((row o p).mpr ⟨hp,root⟩) (by
     intro i j r hi ij old
     obtain_dep ⟨j',sc,hj⟩ := hw.1.2 i hi
@@ -155,30 +156,24 @@ theoremₛ ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W c
       Ab_measured_step_d Z ω p q x) :
     ∃ H, Ab_run_d I P ω C.val Y.val S.val H ∧
       ∀ i r, Rd_entry_d i r H ↔ M.mem i ω ∧ Ab_measured_low_d F π i r := by
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => π),fun _ => ω⟩
   have vt := v_transitive_l I test.rank
   have pre {p q r s : M.Domain} (qp : Rd_entry_d q p π) (ps : KPair_d M p r s) :=
     test.map.kpair_preimage_l Z hw test.transitive vt test.model test.target qp ps
-  obtainₛ H, fnH, read := ⟪i ∈ ω ↦ r ∈ P | Ab_measured_low_d(F, π, i, r)⟫ using I
-  case total =>
+  letₛ (point) H := ⟪i ∈ ω ↦ r ∈ P | Ab_measured_low_d(F, π, i, r)⟫ using I with fnH, read
+  case value =>
     intro i hi
     obtain_dep ⟨p,_,ip⟩ := fn.2.2 i hi
     obtain_dep ⟨⟨q,qp⟩,_,_,r,s,ps,_⟩ := rows i p ip
     obtain_dep ⟨a,b,_,_,ab,_,_⟩ := pre qp ps
-    exact ⟨a,⟨p,q,b,ip,qp,ab⟩⟩
-  case unique =>
-    intro i _ r s hr hs
-    obtain_dep ⟨p,q,a,ip,qp,qa⟩ := hr
-    obtain_dep ⟨p',q',b,ip',qp',qb⟩ := hs
-    have ep := fn.1.2 i p p' ip ip'
-    subst p'
-    have eq := test.map.1.2 q q' p qp qp'
-    subst q'
-    exact (kpair_injective_l M qa qb).1
-  case bound =>
-    intro i r _ hr
-    obtain_dep ⟨p,q,_,_,qp,pair⟩ := hr
-    exact (pair.mem_l M test.transitive (test.map.1.1.input_mem_of_pairMember qp)).1
+    refine ⟨a, ?_, ⟨p,q,b,ip,qp,ab⟩, ?_⟩
+    · exact (ab.mem_l M test.transitive (test.map.1.1.input_mem_of_pairMember qp)).1
+    · intro s' hs
+      obtain_dep ⟨p',q',b,ip',qp',qb⟩ := hs
+      have ep := fn.1.2 i p p' ip ip'
+      subst p'
+      have eq := test.map.1.2 q q' p qp qp'
+      subst q'
+      exact (kpair_injective_l M ab qb).1
   let N := smdl_structure_l I (R := R₀) test.model.1.2.1
   let w : N.Domain := ⟨ω,hω⟩
   have fw := test.map.omega_l I Z hw test.transitive vt test.model test.target hω
@@ -221,7 +216,8 @@ theoremₛ ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W c
       (Fin.cases (test.real_fixed_l Z hw hω (real jx).1 (real jx).2) (fun k => k.elim0))))
     exact (ab_relative_step_read_l I test.model test.transitive _ _ _ _).mpr
       ((test.formula_l Z hw (ab_record_step_m (.bound 0) (.bound 1) (.bound 2) (.bound 3))
-        (by simp -implicitDefEqProofs) (by simp [ab_test_queries_l]) ρ η im).mpr
+        (ab_record_step_closed_l (.bound 0) (.bound 1) (.bound 2) (.bound 3) rfl rfl rfl rfl)
+        (by simp [ab_test_queries_l]) ρ η im).mpr
         ((ab_record_step_sat_l Z η _ _ _ _).mpr ⟨v,v',e,K,vr,vr',step⟩))
   have base : Rf_hull_d Z ω T (ab_test_queries_l φ hc) v β V₀ d₀ S₀ P c₀ R₀ π :=
     ⟨test.rank,test.limit,fun q hq => test.reflect q (List.mem_append_left _ hq),test.target,test.model,

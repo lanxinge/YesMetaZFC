@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Atomic.Equivalence
 import YesMetaZFC.Model.Forcing.Atomic.Truth
 import YesMetaZFC.SetTheory.MembershipInduction
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 内部名称的泛型商
 
@@ -122,7 +123,7 @@ theoremₛ qval_mem_l {t x y} (ht : Qval_d M B R z U t x) : y ∈ x ↔
 
 omit O hU in
 theoremₛ zf_name_exists_l : ∃ t, Name_d M B t := by
-  obtainₛ e, he := ⟪∅[M]⟫
+  letₛ e := ⟪∅[M]⟫
   exact ⟨e, by balance [name_empty_l, KP.exists_pair, ZF.modelsKP]⟩
 
 noncomputable abbrev extension_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF)
@@ -141,9 +142,7 @@ private theoremₛ qwit_mem_l (k : Bool) {s t x y}
     have heq : x = v := by
       refine_balance [Iff.mp, qval_eq_l]
       refine ⟨p, hp, ?_⟩
-      cases k
-      · exact he
-      · exact eq_force_symm_l hZF haN (qval_name_l hs) he
+      cases k <;> first | exact he | exact eq_force_symm_l hZF haN (qval_name_l hs) he
     exact (qval_mem_l O hZF hU ht).mpr ⟨a, b, ha,
       hU.upward p b hp (name_entry_l M (qval_name_l ht) ha).2 hpb, heq.symm ▸ hv⟩
   · intro h
@@ -152,9 +151,9 @@ private theoremₛ qwit_mem_l (k : Bool) {s t x y}
     intro q hq
     obtain_dep ⟨r, a, b, hr, ha, hrb, he⟩ := hm.2 q hq
     refine_pack ⟨r, hr, a, b, ha, hrb, ?_⟩
-    cases k
-    · exact he
-    · balance [eq_force_symm_l, qval_name_l, (name_entry_l M (qval_name_l ht) ha).1]
+    cases k <;> first
+      | exact he
+      | balance [eq_force_symm_l, qval_name_l, (name_entry_l M (qval_name_l ht) ha).1]
 
 /-- 原子等号的反例稠密集保证商中的外延性。 -/
 theoremₛ extension_ext_l : Extensional (extension_l M hZF B R z U) where
@@ -178,22 +177,23 @@ theoremₛ extension_ext_l : Extensional (extension_l M hZF B R z U) where
       apply hn r ⟨hr'.1, hr'.2, hrq⟩
       refine ⟨a, b, ha, O.trans r p b hr'.1 (hU.proper p hp).1
         (name_entry_l M hT ha).2 hrp hpb, ?_⟩
-      cases k
-      · exact eq_force_lower_l O hZF hD (name_entry_l M hT ha).1 p r
-          (hU.proper p hp).1 ⟨hr'.1, hr'.2, hrp⟩ he
-      · exact eq_force_lower_l O hZF (name_entry_l M hT ha).1 hD p r
-          (hU.proper p hp).1 ⟨hr'.1, hr'.2, hrp⟩ he
-    rcases hbad with ⟨d, b, hd, hqb, hn⟩ | ⟨d, b, hd, hqb, hn⟩
-    · have hdN := (name_entry_l M hs hd).1
-      obtain_dep ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) hdN
-      have hm := (qval_mem_l O hZF hU hsx).mpr
-        ⟨d, b, hd, hU.upward q b hq (name_entry_l M hs hd).2 hqb, hv⟩
-      exact no_wit false hdN ht hn ((qwit_mem_l O hZF hU false hv hty).mpr ((hxy v).mp hm))
-    · have hdN := (name_entry_l M ht hd).1
-      obtain_dep ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) hdN
-      have hm := (qval_mem_l O hZF hU hty).mpr
-        ⟨d, b, hd, hU.upward q b hq (name_entry_l M ht hd).2 hqb, hv⟩
-      exact no_wit true hdN hs hn ((qwit_mem_l O hZF hU true hv hsx).mpr ((hxy v).mpr hm))
+      have haN := (name_entry_l M hT ha).1
+      cases k <;> first
+        | exact eq_force_lower_l O hZF hD haN p r (hU.proper p hp).1 ⟨hr'.1, hr'.2, hrp⟩ he
+        | exact eq_force_lower_l O hZF haN hD p r (hU.proper p hp).1 ⟨hr'.1, hr'.2, hrp⟩ he
+    have contra (k : Bool) {a b u v} (ha : Name_d M B a) (hb : Name_d M B b)
+        (hau : Qval_d M B R z U a u) (hbv : Qval_d M B R z U b v)
+        (hmem : ∀ w, w ∈ u → w ∈ v)
+        (d c : M.Domain) (hd : Entry_d M d c a) (hqc : Entry_d M q c R)
+        (hn : Neg_d M B R z (fun p => Wit_d M k B R z p d b) q) : False := by
+      have hdN := (name_entry_l M ha hd).1
+      obtain_dep ⟨w, hw⟩ := name_value_l (R := R) (z := z) (U := U) hdN
+      have hm := (qval_mem_l O hZF hU hau).mpr
+        ⟨d, c, hd, hU.upward q c hq (name_entry_l M ha hd).2 hqc, hw⟩
+      exact no_wit k hdN hb hn ((qwit_mem_l O hZF hU k hw hbv).mpr (hmem w hm))
+    exact hbad.elim
+      (fun ⟨d, b, hd, hqb, hn⟩ => contra false hs ht hsx hty (fun w => (hxy w).mp) d b hd hqb hn)
+      (fun ⟨d, b, hd, hqb, hn⟩ => contra true ht hs hty hsx (fun w => (hxy w).mpr) d b hd hqb hn)
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -209,25 +209,24 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-private noncomputable def member_schema_m {n} (φ : UnarySchema n) : UnarySchema n where
-  code := closedₛ Formula.forallMem .newest (pred_m φ (fun i => .bound ⟨i.val + 2, by omega⟩) .newest)
+section
+variable {n : Nat} (φ : UnarySchema n)
 
-private theoremₛ member_schema_l {n} (φ : UnarySchema n) (ρ : Env M n) (x : M.Domain) :
-    (member_schema_m φ).denote ρ x ↔ ∀ y, M.mem y x → φ.denote ρ y := by
-  simp only [schema_eval, member_schema_m, Formula.satisfies_forallMem_iff,
-    pred_sat_l M]
-  rfl
+private set_predicate Mem_two_d / mem_two_m (ρ:assign[n] t) in M :=
+  ⟪pred_sat_l[φ] (ρ, t) ∧ (∀ a ∈ t, pred_sat_l[φ] (ρ, a)) ∧ ∀ a ∈ t, ∀ b ∈ a, pred_sat_l[φ] (ρ, b)⟫
+
+end
 
 /-- 将 P 加强为 P∧∀a∈x,P(a)∧∀a∈x,∀b∈a,P(b)，再消费原成员归纳模式。 -/
-theoremₛ entry_ind_l (hI : Mem_ind_d M) .. (φ ρ)
+theoremₛ entry_ind_l (hI : Mem_ind_d M) {n} (φ : UnarySchema n) (ρ : Env M n)
     (h : ∀ t, (∀ s b, Entry_d M s b t → φ.denote ρ s) → φ.denote ρ t) : ∀ t, φ.denote ρ t := by
-  let ψ : UnarySchema n := {
-    code := .conj φ.code (.conj (member_schema_m φ).code (member_schema_m (member_schema_m φ)).code) }
+  let ψ : UnarySchema n := { code := closedₛ mem_two_m φ (fun i => .bound i.succ) .newest }
   have he t : ψ.denote ρ t ↔ φ.denote ρ t ∧
       (∀ a, M.mem a t → φ.denote ρ a) ∧ ∀ a, M.mem a t → ∀ b, M.mem b a → φ.denote ρ b := by
-    change (φ.denote ρ t ∧ (member_schema_m φ).denote ρ t ∧
-      (member_schema_m (member_schema_m φ)).denote ρ t) ↔ _
-    simp only [member_schema_l]
+    have read : ψ.denote ρ t ↔ _ := readₛ mem_two_sat_l φ ..
+    have hρ : (⟨fun i => Definitional.Term.eval (ρ.push t) (.bound i.succ), (ρ.push t).free⟩ : Env M n) = ρ := by
+      cases ρ; rfl
+    exact hρ ▸ read
   have hall := hI ψ ρ (fun t ih => (he t).mpr (by
     refine ⟨h t (fun s b ⟨p, hp, hpt⟩ => ?_), ?_, ?_⟩
     · obtain_dep ⟨a, hap, hsa⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
@@ -236,17 +235,17 @@ theoremₛ entry_ind_l (hI : Mem_ind_d M) .. (φ ρ)
     · exact fun a ha b hb => ((he a).mp (ih a ha)).2.1 b hb))
   exact fun t => ((he t).mp (hall t)).1
 
+private set_predicate Not_mem_d / not_mem_m (D t) in M := ⟪t ∉ D⟫
+
 /-- 模型内非空集合对条目关系有极小元，无须该关系在宿主中良基。 -/
 theoremₛ entry_min_l (hZF : M.Models ZF) {D} (hn : ∃ t, M.mem t D) :
     ∃ t, M.mem t D ∧ ∀ s b, Entry_d M s b t → ¬ M.mem s D := by
   classical
   apply Classical.byContradiction
   intro h
-  let φ : UnarySchema 1 := { code := closedₛ .neg (.mem .newest (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ not_mem_m (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => D, fun _ => D⟩
-  have he t : φ.denote ρ t ↔ ¬ M.mem t D := by
-    simp only [schema_eval, φ, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff]
-    rfl
+  have he t : φ.denote ρ t ↔ ¬ M.mem t D := readₛ not_mem_sat_l ..
   have hall := entry_ind_l (ZF.mem_ind_l M hZF
     (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)))) φ ρ
     (fun t ih => (he t).mpr (fun ht => h ⟨t, ht, fun s b hs => (he s).mp (ih s b hs)⟩))
@@ -270,24 +269,19 @@ theoremₛ internal_foundation_l (X : (extension_l M hZF B R z U).Domain)
   obtain_dep ⟨t, ⟨S, htS, hS⟩, ht⟩ := value_name_l X
   obtain_dep ⟨x, hx⟩ := hn
   obtain_dep ⟨s, b, hs, hb, _⟩ := (qval_mem_l O hZF hU ht).mp hx
-  let δ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push t
-  let φ : UnarySchema 4 := {
-    code := closedₛ .existsE (min_name_m (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest (.bound 2)) }
-  have hd : Defined_d M (fun p => ∃ a, Min_name_d M B R z p a t) := by
-    refine ⟨4, φ, δ, fun p => ?_⟩
-    simp only [schema_eval, φ, Formula.satisfies_exists_iff, min_name_sat_l hZF.1]
-    rfl
-  obtain_dep ⟨p, hp, a, ha, ham, hmin⟩ := generic_pick_l hZF hU hd hb (by
+  letₛ K := ⟪p ∈ B | ∃ a, min_name_sat_l(B, R, z, p, a, t)⟫
+  obtain_dep ⟨p, hp, hpK⟩ := hU.meets b hb K (by
     intro q hq
-    obtainₛ D, hd := ⟪a ∈ S | ∃ r, Below_d(B, R, z, r, q) ∧ Mem_force_d(B, R, z, r, a, t)⟫
-    obtain_dep ⟨a, ha, hmin⟩ := entry_min_l hZF ⟨s, (hd s).mpr
+    letₛ D := ⟪a ∈ S | ∃ r, Below_d(B, R, z, r, q) ∧ Mem_force_d(B, R, z, r, a, t)⟫
+    obtain_dep ⟨a, ha, hmin⟩ := entry_min_l hZF ⟨s, (hD s).mpr
       ⟨(supp_entry_l M hS htS hs).1, q, below_refl_l O hq.1 hq.2.1,
         mem_force_entry_l O hZF hq.1 ⟨S, (supp_entry_l M hS htS hs).1, hS⟩
           (hU.proper b hb).1 hs hq.2.2⟩⟩
-    obtain_dep ⟨haS, r, hr, ham⟩ := (hd a).mp ha
-    refine_pack ⟨r, hr, a, ⟨S, haS, hS⟩, ham, fun c d hcd v hv hm => ?_⟩
-    exact hmin c d hcd ((hd c).mpr ⟨(supp_entry_l M hS haS hcd).1,
-      v, below_trans_l O hq.1 hv hr, hm⟩))
+    obtain_dep ⟨haS, r, hr, ham⟩ := (hD a).mp ha
+    exact ⟨r, hr, (hK r).mpr ⟨hr.1, a, ⟨S, haS, hS⟩, ham, fun c d hcd v hv hm =>
+      hmin c d hcd ((hD c).mpr ⟨(supp_entry_l M hS haS hcd).1,
+        v, below_trans_l O hq.1 hv hr, hm⟩)⟩⟩)
+  obtain_dep ⟨_, a, ha, ham, hmin⟩ := (hK p).mp hpK
   obtain_dep ⟨A, hA⟩ := name_value_l (R := R) (z := z) (U := U) ha
   refine ⟨A, (qval_mem_forcing_l O hZF hU hA ht).mp ⟨p, hp, ham⟩, fun y hy hya => ?_⟩
   obtain_dep ⟨c, d, hcd, _, hcy⟩ := (qval_mem_l O hZF hU hA).mp hya

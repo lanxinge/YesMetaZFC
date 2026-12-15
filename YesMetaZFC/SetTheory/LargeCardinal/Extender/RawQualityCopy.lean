@@ -74,8 +74,7 @@ private theoremₛ er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F}
       (ρ : Env A n) (η : Env B n)
       (params : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val σ) :
       Formula.satisfies ρ φ → Formula.satisfies (image_env_l (M := B) (N := M) Subtype.val η) φ :=
-    fun valid => (smem_delta_image_l I my work.transitive delta η).mp
-      ((smap_source_l I hZF work.omega mx my.1 map φ closed ρ η params).mp valid)
+    by transferₛ via [map, my] using [work.omega, work.transitive]
   -- 同一个有界公式同时搬运局部扩展器、不可达性和最大强度的实际见证。
   let ρ : Env A 7 := ⟨fun i => [H₀, K, e, V, ℓ, ξ, w].get i, fun _ => w⟩
   let η : Env B 7 := ⟨fun i => [H', K', e', V', ℓ', ξ', w'].get i, fun _ => w'⟩

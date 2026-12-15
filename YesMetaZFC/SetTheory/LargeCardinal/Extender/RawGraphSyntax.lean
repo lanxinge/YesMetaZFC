@@ -482,8 +482,7 @@ theoremₛ Er_graph_d.lift_l (ext : Extensional M) (h : Er_graph_d I ω L N T ξ
     balance [Iff.mp, kpair_sat_l, ((I.satisfies_code_iff ρ .newest (.bound 1) (.bound 2)).mpr hc)]
   have hj := (spec B C).mpr ⟨by balance [Iff.mp, ep_at_read_l, pair, m₀.1, h.at_l] ,
     by balance [Iff.mp, ep_at_read_l, pair, m₁.1, (h.at_l hvA hv)] , arrow⟩
-  obtain_dep ⟨f, hf, comp⟩ := any B C hj g hg
-  exact_pack ⟨D, E, t, f, coord, hf, comp⟩
+  balance via [any B C hj g hg]
 
 end Representatives
 
@@ -533,8 +532,7 @@ theoremₛ It_local_d.code_graphs_l {ω c X R c' Y S q Γ H k N T z}
   obtainₛ p, fp, ps := ⟪u ∈ A ↦ a ∈ J | ∃ B, KPair_d(u, a, B)⟫ using Kp
   case total =>
     intro u hu
-    obtain_dep ⟨a, B, hu, _⟩ := (node u).mp hu
-    exact ⟨a, ⟨B, hu⟩⟩
+    balance via [node]
   case unique =>
     intro u _ a b ha hb
     obtain_dep ⟨B, hu⟩ := ha
@@ -561,7 +559,7 @@ theoremₛ It_local_d.code_graphs_l {ω c X R c' Y S q Γ H k N T z}
   obtain_dep ⟨j, C₀, W₀, C₁, W₁, first, last, embed, spec, any⟩ :=
     loc.code_map_l hZFC hω ex mx theory collection model hq nx hN U w ξ ℓ f numbers finite powers products
       carrier ownerClosed fk image pred closed small hξ length edge inj ((codes a o₀).mp hao).2 ((codes b o₁).mp hbo).2
-  exact_pack ⟨j, o₀, C₀, W₀, o₁, C₁, W₁, hao, hbo, first, last, embed, spec, any⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

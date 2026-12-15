@@ -85,7 +85,7 @@ private theoremₛ cs_move_exists_l (hX hi hj) (hp : Fn_d I ω X Y p) :
     obtain_dep ⟨a, c, hv'⟩ := hp.1.1.1 v hv
     obtain_dep ⟨b, _, ab⟩ := cs_cell_total_l hZF hX hi hj (hp.1.2 a c ⟨v, hv', hv⟩).1
     obtain_dep ⟨w, hw⟩ := (I).total b c
-    exact_pack ⟨w, a, b, c, hv', hw, ab⟩
+    balance via []
   obtainₛ q, hq := ⟪v ∈ p ↦ w | Cs_pair_d(i, j, v, w)⟫
   case unique => exact fun v _ w t hw ht => hw.unique_l hZF.1 ht
   have f : Cs_move_d i j p q := hq
@@ -107,8 +107,7 @@ private theoremₛ cs_move_exists_l (hX hi hj) (hp : Fn_d I ω X Y p) :
   have hqf : Pfn_d I X Y q := by
     refine ⟨⟨?_, ?_⟩, ?_⟩
     · intro w wq
-      obtain_dep ⟨v, _, a, b, c, _, hw, _⟩ := (f w).mp wq
-      exact ⟨b, c, hw⟩
+      balance via [f]
     · intro b c d bc bd
       obtain_dep ⟨a, ac, ab⟩ := edge bc
       obtain_dep ⟨a', ad, ab'⟩ := edge bd
@@ -214,8 +213,7 @@ theoremₛ cs_fresh_l (hZFC : M.Models ZFC) {p} (hω : M.IsOmega ω)
     exact (kpair_injective_l M ha hb).1)
   refine ⟨j, hj, ?_, fun v hv h => hS' v (hpS v hv) ((hφ j v).mpr h)⟩
   intro hj
-  obtain_dep ⟨v, hv, hu⟩ := hL j hj
-  balance [hS', Iff.mpr, hφ]
+  balance [hS', Iff.mpr, hφ] via [hL j hj]
 
 /-- 若交换表中的目标行未被原条件使用，原条件与交换像有共同加强。 -/
 theoremₛ cs_common_l (hω)

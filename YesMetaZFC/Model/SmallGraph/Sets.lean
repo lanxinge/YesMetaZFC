@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.SmallGraph.RootSum
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 良基小图的双模拟商
 

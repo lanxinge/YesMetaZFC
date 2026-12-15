@@ -35,8 +35,7 @@ theoremₛ dj_core_iterable_l {κ} (it : Dj_iterable_d k κ Y V) :
   have eq : w.val = ω := KP.kp_omega_image_eq_l l k e im.inj im.full wo hw
   let t : D.Domain := ⟨s, dj_core_of_single_l Z (.inr ⟨s, cs, dj_mouse_construct_self_l Z s⟩)⟩
   have cw : Dj_mouse_code_d k w.val s := eq.symm ▸ cs
-  obtain_dep ⟨m, H, F, _, h⟩ := (im.dj_mouse_l W Z (s := t) wo (eq.symm ▸ hw)).mpr cw
-  exact ⟨m, H, F, h.2.1⟩
+  balance via [(im.dj_mouse_l W Z (s := t) wo (eq.symm ▸ hw)).mpr cw]
 
 theoremₛ Dj_cutoff_d.club_l {d t} (wk : M.mem ω d.val)
     (card : D.IsCardinal J d) (next : D.IsHartogsNumber J t d)

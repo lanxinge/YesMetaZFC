@@ -144,8 +144,7 @@ theoremₛ ol_tail_sentence_l (hZF) .. (hω hn) :
     have hgg := (hE g').mpr (up'.function_l I ((hE g).mp fg) hj hy)
     have ix := (up'.2 i x).mpr (Or.inr ⟨ne, (up.2 i x).mpr (Or.inl ⟨rfl, rfl⟩)⟩)
     have jy := (up'.2 j y).mpr (Or.inl ⟨rfl, rfl⟩)
-    obtain_dep ⟨sum, last⟩ := (both_read x y g' hx hy hgg ix jy).mp sat
-    exact_pack ⟨x, y, hx, last, hy, sum⟩
+    balance via [(both_read x y g' hx hy hgg ix jy).mp sat]
   · rintro ⟨x, y, hx, last, hy, sum⟩
     obtain_dep ⟨g, up, fg⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hx
     obtain_dep ⟨g', up', fg'⟩ := senv_update_exists_l I hZF fg hj hy
@@ -180,10 +179,7 @@ private theoremₛ ol_stage_image_l {N : Structure.{v}} (K : M.Models KP) (L : N
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) (ω b : M.Domain) :
     Ol_stage_d ω b ↔ Ol_stage_d (e ω) (e b) := by
-  let ρ : Env M 2 := ⟨Fin.cases b (fun _ => ω), fun _ => b⟩
-  exact (ol_stage_sat_l K ρ (.bound 1) .newest).symm.trans
-    ((delta0_image_l e inj full (ol_stage_delta_l (.bound 1) .newest) ρ).trans
-      (ol_stage_sat_l L (image_env_l e ρ) (.bound 1) .newest))
+  transferₛ via e
 
 private theoremₛ ol_ord_cases_l (K) {a b} (ha : M.IsOrdinal a) (hb : M.IsOrdinal b) :
     a = b ∨ M.mem a b ∨ M.mem b a :=

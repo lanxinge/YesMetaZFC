@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxCanonical
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 参数化支撑公理的 indexed 数据外壳
 

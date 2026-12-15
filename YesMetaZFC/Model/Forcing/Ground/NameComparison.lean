@@ -62,8 +62,7 @@ theoremₛ image_qval_agree_l {D : Structure.{w}} (hD : Extensional D)
         obtain_dep ⟨s,p,sp,hp,sw⟩ := (qval_mem_l O' ZN h ty).mp wy
         have graph q (hq : M.mem q t) : ∃ s p, KPair_d M q s p := by
           obtain_dep ⟨S,tS,hS⟩ := qval_name_l tx
-          obtain_dep ⟨s,p,pair,_,_⟩ := hS t tS q hq
-          exact ⟨s,p,pair⟩
+          balance via [hS t tS q hq]
         obtain_dep ⟨s,p,hsp,rfl,rfl⟩ := (image_entries_l e ef graph s p).mp sp
         obtain ⟨u,su⟩ := name_value_l (R := R) (z := z) (U := G) (name_entry_l M (qval_name_l tx) hsp).1
         exact ⟨u,(qval_mem_l O ZM g tx).mpr ⟨s,p,hsp,(same p).mpr hp,su⟩,sub hsp u w su sw⟩

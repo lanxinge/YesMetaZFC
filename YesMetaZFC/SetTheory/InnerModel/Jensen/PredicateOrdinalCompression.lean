@@ -197,8 +197,7 @@ theoremₛ ja_square_into_l (Z) .. (hw oa hY) (lim : M.IsLimitOrdinal ρ) (rY) :
   intro ry lr
   obtain_dep ⟨G,g⟩ := ja_en_square_cases_l Z hw oa hY lr ry
   rcases g.square with ⟨X,xY,hX,bf⟩ | ⟨t,X,tr',xY,hX,tf⟩
-  · obtain_dep ⟨F,fY,inv,_⟩ := ja_inverse_bij_l Z oa hY ry xY g.inside bf
-    exact ⟨X,F,xY,fY,hX,inv.1⟩
+  · balance via [ja_inverse_bij_l Z oa hY ry xY g.inside bf]
   · -- t 的有限尾给出包含它的最小限界。
     obtain_dep ⟨b,n,l,F,tail⟩ := oc_tail_exists_l Z hw lr tr'
     obtain_dep ⟨nw,base,add⟩ := tail.value_l Z hw
@@ -222,8 +221,7 @@ theoremₛ ja_square_into_l (Z) .. (hw oa hY) (lim : M.IsLimitOrdinal ρ) (rY) :
           have ip := (g.rows.entry_l k i p).mpr ⟨ir,t,t,kp,code⟩
           obtain_dep ⟨a,at',c,_,kp'⟩ := (hX p).mp (tf.1.output_mem_of_pairMember ip)
           exact (KP.mem_irrefl_d k t ((kpair_injective_l M kp' kp).1 ▸ at')).elim
-        · obtain_dep ⟨f,fY,hf⟩ := ja_tail_into_l Z hw oa hY bl ry bs
-          exact ⟨b,f,br,bl,fY,hf⟩
+        · balance via [ja_tail_into_l Z hw oa hY bl ry bs]
       · have sy := tr r ry s sr
         obtain_dep ⟨U,H,uY,hY',hU,hH⟩ := (sat s).mp (ih s sr) sy ls
         have box p (hp : M.mem p X) : M.mem p U := by

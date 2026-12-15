@@ -76,33 +76,27 @@ theoremₛ tg_join_exists_l (hZF : M.Models ZF) {k X Y Z s t g}
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff]
     rfl
-  obtainₛ q, fn, graph := ⟪i ∈ k ↦ p ∈ P | read(i, p)⟫ using I
-  case total =>
+  obtainₛ (point) q, fn, graph := ⟪i ∈ k ↦ p ∈ P | read(i, p)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨x, _, hx⟩ := hs.2.2 i hi
     obtain_dep ⟨y, _, hy⟩ := ht.2.2 i hi
     obtain_dep ⟨z, _, hz⟩ := hg.2.2 i hi
     obtain_dep ⟨v, cv⟩ := I.total y z
     obtain_dep ⟨p, cp⟩ := I.total x v
-    exact ⟨p, ⟨x, y, z, v, hx, hy, hz, cv, cp⟩⟩
-  case unique =>
-    intro i _ p q hp hq
-    obtain_dep ⟨x, y, z, v, hx, hy, hz, cv, cp⟩ := hp
-    obtain_dep ⟨x', y', z', v', hx', hy', hz', cv', cq⟩ := hq
-    have ex := hs.1.2 i x' x hx' hx
-    have ey := ht.1.2 i y' y hy' hy
-    have ez := hg.1.2 i z' z hz' hz
-    subst x' y' z'
-    exact I.unique cp (I.unique cv' cv ▸ cq)
-  case bound =>
-    intro i p _ h
-    obtain_dep ⟨x, y, z, v, hx, hy, hz, cv, cp⟩ := h
-    exact (hp p).mpr ⟨x, hs.output_mem_of_pairMember hx, v,
-      (hv v).mpr ⟨y, ht.output_mem_of_pairMember hy, z, hg.output_mem_of_pairMember hz, cv⟩, cp⟩
+    refine ⟨p, ?_, ⟨x, y, z, v, hx, hy, hz, cv, cp⟩, ?_⟩
+    · exact (hp p).mpr ⟨x, hs.output_mem_of_pairMember hx, v,
+        (hv v).mpr ⟨y, ht.output_mem_of_pairMember hy, z, hg.output_mem_of_pairMember hz, cv⟩, cp⟩
+    · intro q hq
+      obtain_dep ⟨x', y', z', v', hx', hy', hz', cv', cq⟩ := hq
+      have ex := hs.1.2 i x' x hx' hx
+      have ey := ht.1.2 i y' y hy' hy
+      have ez := hg.1.2 i z' z hz' hz
+      subst x' y' z'
+      exact I.unique cp (I.unique cv' cv ▸ cq)
   refine_pack ⟨V, P, q, hv, hp, fn, ⟨fn.1, fn.2.1⟩, fun i hi => ?_⟩
   obtain_dep ⟨p, _, hq⟩ := fn.2.2 i hi
-  obtain_dep ⟨x, y, z, v, hx, hy, hz, cv, cp⟩ := ((graph i p).mp hq).2
-  exact_pack ⟨x, y, z, v, p, hx, hy, hz, cv, cp, hq⟩
+  balance via [((graph i p).mp hq).2]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -347,8 +341,7 @@ theoremₛ tg_node_source_l .. (ρ) (k S s t g : Term d) :
     Formula.satisfies_existsMem_iff, tg_join_source_l hX nx hE hP,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   refine and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl ⟨?_, ?_⟩))
-  · rintro ⟨q, hq, h⟩
-    exact ⟨q.val, hq, h⟩
+  · balance via []
   · rintro ⟨q, hq, h⟩
     exact ⟨⟨q, hX _ (S.eval ρ).property q hq⟩, hq, h⟩
 
@@ -524,9 +517,8 @@ theoremₛ tt_root_query_l {ω e n U D} (hω : M.IsOmega ω)
   refine ⟨q, hq, fun c X R r δ T S model trans type rS => ?_⟩
   let a : (smdl_structure_l I (R := R) type.model.2.1).Domain := ⟨S, (type.tuple.bound_l rS).2⟩
   let ρ : Env (smdl_structure_l I (R := R) type.model.2.1) 1 := ⟨fun _ => a, fun _ => a⟩
-  exact (read c X R r δ T type ρ (fun _ => Or.inl rS)).trans
-    ((smem_delta_image_l I model trans (tg_root_delta_l .newest) ρ).trans
-      (tg_root_sat_l hZF.1 he (image_env_l Subtype.val ρ) .newest))
+  apply (read c X R r δ T type ρ (fun _ => Or.inl rS)).trans
+  transferₛ via model reading tg_root_sat_l
 
 end YesMetaZFC.SetTheory.Internal
 

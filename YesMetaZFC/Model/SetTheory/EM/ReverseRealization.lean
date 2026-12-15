@@ -72,8 +72,7 @@ theoremₛ bq_flat_def_l (z : M.Models ZF) {ω κ c X R B L V C S T D K C₀ T�
   have fs := fp.function_l I kp nk (fun j => (pv j).elim (bv _) (lv _))
   have hP := (flat.params p₀).mpr ⟨k,num_mem_l z.1 hw nk,fs⟩
   have iω : M.mem i ω := by
-    obtain_dep ⟨_,_,_,_,_,_,iN,_⟩ := code
-    balance [num_mem_l z.1]
+    balance via [code, num_mem_l z.1]
   have fC : M.mem f C₀ := (flat.codes f).mpr (by
     obtain_dep ⟨l,G,k,_,hf,_,_,_⟩ := code
     exact ⟨l,G,k,hf⟩)

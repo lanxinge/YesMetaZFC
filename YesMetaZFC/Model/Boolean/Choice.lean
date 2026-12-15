@@ -1,6 +1,5 @@
 import YesMetaZFC.Model.Boolean.Equality
 import YesMetaZFC.Model.Boolean.ChainFixedPoint
-import YesMetaZFC.Tactic.ObtainDep
 import YesMetaZFC.Model.Boolean.Closure
 
 section _merged_0_Selection

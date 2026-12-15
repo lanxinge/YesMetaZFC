@@ -23,7 +23,7 @@ theoremₛ bbasic_exists_l (hKP : M.Models KP) (s : M.Domain) : ∃ c, Bbasic_d 
   obtain_dep ⟨p, hp⟩ := I.total z s
   obtainₛ F, hF := ⟪{p}⟫
   obtain_dep ⟨c, hc⟩ := bpack_exists_l I T z z F
-  exact_pack ⟨c, z, T, p, F, hz, hT, hp, hF, hc⟩
+  balance via []
 
 theoremₛ bbasic_unique_l (hE : Extensional M) {s c d} (h : Bbasic_d I s c) (k : Bbasic_d I s d) : c = d := by
   obtain_dep ⟨z, T, p, F, hz, hT, hp, hF, hc⟩ := h
@@ -168,8 +168,7 @@ theoremₛ binf_exists_l (hZF) .. (hω hA hH) :
 theoremₛ bcode_countable_inter_l (hZF) .. (hω hA hH) :
     ∃ c, Bcode_d I ω A S c ∧ ∀ x, Bsat_d I ω A S c x ↔
       ∀ i d, M.PairMember I i d H → Bsat_d I ω A S d x := by
-  obtain_dep ⟨c, _, hc, hv⟩ := binf_exists_l I hZF hω hA hH
-  exact ⟨c, hc, hv⟩
+  balance via [binf_exists_l I hZF hω hA hH]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -191,9 +190,8 @@ theoremₛ bcode_open_l (hZF : M.Models ZF) {ω A S B U} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (hs : M.CardinalLessOrEqual I S ω) (ho : Open_d S B U) :
     ∃ c, Bcode_d I ω A S c ∧ Bden_d I ω A S B c U := by
   obtain_dep ⟨J, hJ⟩ := hs
-  obtainₛ C, hC := ⟪s ∈ S ↦ c | Bbasic_d(s, c)⟫
-  case total => exact fun s _ => bbasic_exists_l I (ZF.modelsKP hZF) s
-  case unique => exact fun s _ c d hc hd => bbasic_unique_l I hZF.1 hc hd
+  obtainₛ (via [bbasic_exists_l I (ZF.modelsKP hZF), bbasic_unique_l I hZF.1]) C, hC :=
+    ⟪s ∈ S ↦ c | Bbasic_d(s, c)⟫
   obtainₛ W, hW := ⟪ω ∪ C⟫
   obtainₛ H, hH, he := ⟪i, c ∈ W | ∃ s ∈ S, ⟨s, i⟩[_] ∈ J ∧ Bcover_d(B, U, s) ∧ Bbasic_d(s, c)⟫ using I
   have pair i c : M.PairMember I i c H ↔ ∃ s, M.mem s S ∧ M.PairMember I s i J ∧ Bcover_d B U s ∧ Bbasic_d I s c := by

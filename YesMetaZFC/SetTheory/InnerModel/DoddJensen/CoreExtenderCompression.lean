@@ -29,19 +29,16 @@ theoremₛ Dj_long_chain_d.relabel_l {r} (cb : Dj_core_d k ω β) (cr : Dj_core_
   obtain_dep ⟨tn,⟨L,fn⟩,rows,less⟩ := chain
   have type i f (h : Rd_entry_d i f F) := (rows i f h).2.retarget_l (C := A) (fun _ _ => cover h)
   obtainₛ S, sp := ⟪κ ⟶ β⟫ using I
-  obtainₛ G, gn, read := ⟪i ∈ ω ↦ g ∈ S | ∃ f, rd_entry0_sat_l(i,f,F) ∧ Cp0_d(κ,A,β,f,r,g)⟫ using I
-  case total =>
+  obtainₛ (point) G, gn, read := ⟪i ∈ ω ↦ g ∈ S | ∃ f, rd_entry0_sat_l(i,f,F) ∧ Cp0_d(κ,A,β,f,r,g)⟫ using I
+  case value =>
     intro i iw
     obtain_dep ⟨f,_,h⟩ := fn.2.1 i iw
     obtain_dep ⟨g,_,cmp⟩ := ck.comp_l Z hw ca cb (rows i f h).1 cr (type i f h) rank
-    exact ⟨g,f,h,cmp⟩
-  case unique =>
-    rintro i _ g h ⟨f,hf,p⟩ ⟨u,hu,q⟩
-    obtain rfl := (fn0_function_l k fn).1.2 i f u hf hu
-    exact cp0_unique_l Z.1 (type i f hf) rank p q
-  case bound =>
-    rintro _ g _ ⟨_,_,cmp⟩
-    exact (sp g).mpr (fn0_function_l k cmp.1)
+    refine ⟨g, (sp g).mpr (fn0_function_l k cmp.1), ⟨f, h, cmp⟩, ?_⟩
+    intro h' h₁
+    obtain_dep ⟨u,hu,q⟩ := h₁
+    obtain rfl := (fn0_function_l k fn).1.2 i f u h hu
+    exact cp0_unique_l Z.1 (type i f h) rank cmp q
   refine ⟨G,tn,⟨S,fn0_of_function_l k gn⟩,?_,?_⟩
   · intro i g ig
     obtain_dep ⟨_,f,h,p⟩ := (read i g).mp ig

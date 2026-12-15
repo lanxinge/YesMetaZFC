@@ -89,11 +89,8 @@ theoremₛ nm_joint_fiber_l (hZF) {κ σ U A J Q μ ν j a}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have function f (hf : M.mem f J) : Fn0_d κ A f :=
     fn0_of_function_l (ZF.modelsKP hZF) ((space f).mp (sub f hf))
-  obtainₛ C, hC, read := ⟪f ∈ J ↦ c ∈ A | Mf_value_d(κ, U, f, c)⟫ using I
-  case total =>
-    intro f hf
-    obtain_dep ⟨c, E, _, hEU, he, _⟩ := nm_small_fiber_l hZF hU complete hν smallA (function f hf)
-    exact ⟨c, ⟨E, hEU, he⟩⟩
+  obtainₛ (via [function, nm_small_fiber_l hZF hU complete hν smallA]) C, hC, read :=
+    ⟪f ∈ J ↦ c ∈ A | Mf_value_d(κ, U, f, c)⟫ using I
   case unique => exact fun f hf c d hc hd => hc.unique_l hU.1 hU.2.1 (function f hf) hd
   case bound =>
     intro f c hf hc
@@ -103,24 +100,19 @@ theoremₛ nm_joint_fiber_l (hZF) {κ σ U A J Q μ ν j a}
   have fc := fn0_of_function_l (ZF.modelsKP hZF) hC
   have value f c (hfc : Rd_entry_d f c C) : Mf_value_d κ U f c := ((read f c).mp hfc).2
   -- 由已构造的常值表读取精确纤维；纤维集合自身的唯一性再次免除选择。
-  obtainₛ T, hT, trace := ⟪f ∈ J ↦ B ∈ U | ∃ c, Rd_entry_d(f, c, C) ∧ Mf_fiber_d(κ, f, c, B)⟫ using I
-  case total =>
+  obtainₛ (point) T, hT, trace := ⟪f ∈ J ↦ B ∈ U | ∃ c, Rd_entry_d(f, c, C) ∧ Mf_fiber_d(κ, f, c, B)⟫ using I
+  case value =>
     intro f hf
     obtain_dep ⟨c, _, hfc⟩ := fc.2.1 f hf
     obtain_dep ⟨B, hb⟩ := mf_fiber_exists_l hZF κ f c
-    exact ⟨B, ⟨c, hfc, hb⟩⟩
-  case unique =>
-    intro f hf B D hb hd
-    obtain_dep ⟨c, hfc, hb⟩ := hb
-    obtain_dep ⟨d, hfd, hd⟩ := hd
-    have eq := fc.2.2 f hf d (fc.bound_l hfd).2 c (fc.bound_l hfc).2 hfd hfc
-    subst d
-    exact hZF.1.eq_of_same_members B D (fun x => (hb x).trans (hd x).symm)
-  case bound =>
-    intro f B _ hb
-    obtain_dep ⟨c, hfc, hb⟩ := hb
-    obtain_dep ⟨D, hDU, hd⟩ := value f c hfc
-    exact hZF.1.eq_of_same_members D B (fun x => (hd x).trans (hb x).symm) ▸ hDU
+    refine ⟨B, ?_, ⟨c, hfc, hb⟩, ?_⟩
+    · obtain_dep ⟨D, hDU, hd⟩ := value f c hfc
+      exact hZF.1.eq_of_same_members D B (fun x => (hd x).trans (hb x).symm) ▸ hDU
+    · intro D hd
+      obtain_dep ⟨d, hfd, hd⟩ := hd
+      have eq := fc.2.2 f hf d (fc.bound_l hfd).2 c (fc.bound_l hfc).2 hfd hfc
+      subst d
+      exact hZF.1.eq_of_same_members B D (fun x => (hb x).trans (hd x).symm)
   obtain_dep ⟨E, hEU, he⟩ := nm_indexed_intersection_l hZF hU.1.2.1 complete hμ smallJ
     (fn0_of_function_l (ZF.modelsKP hZF) hT)
   refine_pack ⟨C, E, fc, value, hEU, fun x => (he x).trans (and_congr_right fun hxκ => ?_)⟩
@@ -154,7 +146,6 @@ theoremₛ nm_source_fibers_l (hZF) {κ U A X μ ν j a}
   have smallJ : M.IsSetInjectionFromTo I d J μ :=
     ⟨hd.isSetFunctionFromTo smallX.1 subX,
       fun f g y hfy hgy => smallX.2 f g y ((hd.2 f y).mp hfy).2 ((hd.2 g y).mp hgy).2⟩
-  obtain_dep ⟨C, E, result⟩ := nm_joint_fiber_l hZF hU complete hμ hν smallJ smallA space subQ
-  exact_pack ⟨J, C, E, spec, ⟨d, smallJ⟩, result⟩
+  balance via [nm_joint_fiber_l hZF hU complete hμ hν smallJ smallA space subQ]
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -135,7 +135,7 @@ theoremₛ ev_block_index_l (h) .. (hw ha) :
     obtain ⟨u, uw, nu⟩ := ha.1.2.2 n nw
     have ux : Ev_ord_le_d u x := (o.compare_eq_l h.1 uw xw).elim Or.inr (fun e => e.elim Or.inl (fun xu =>
       (least n nj.predecessor_mem ((upper n).mpr ⟨u, nu, xu⟩)).elim))
-    exact ⟨n, ⟨j, u, v, nj, nu, jv, ux, xv⟩⟩
+    balance via []
   case unique =>
     intro x _ n m h₁ h₂
     obtain ⟨s, a₀, a₁, ns, na, sa, ax, xa⟩ := h₁

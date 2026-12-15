@@ -13,28 +13,20 @@ set_option autoImplicit false
 theoremₛ forest_cons_shape (input : List Tree) (head tail : Nat)
     (h : listValue (input.map treeValue) = godel_pair_value 1 (godel_pair_value head tail) + 1) :
     ∃ first rest, input = first :: rest ∧ treeValue first = head ∧ listValue (rest.map treeValue) = tail := by
-  cases input with
-  | nil =>
-    have hTag := (godel_pair_value_eq_iff.mp (Nat.add_right_cancel h)).1
-    cases hTag
-  | cons first rest =>
-    have hFields := godel_pair_value_eq_iff.mp
-      (godel_pair_value_eq_iff.mp (Nat.add_right_cancel h)).2
-    exact ⟨first, rest, rfl, hFields⟩
+  obtain ⟨xs, he, rfl⟩ := listValue_cons h
+  obtain ⟨x, ys, rfl, hx, rfl⟩ := List.map_eq_cons_iff.mp he
+  exact ⟨x, ys, rfl, hx, rfl⟩
 
 theoremₛ application_shape (input : Tree) (symbol fields : Nat)
     (h : treeValue input = godel_pair_value 2
       (godel_pair_value 1 (godel_pair_value (treeValue (leaf symbol)) fields) + 1) + 1) :
     ∃ children, input = .node 2 (leaf symbol :: children) ∧ listValue (children.map treeValue) = fields := by
-  cases input with
-  | node tag children =>
-    rw [treeValue_node] at h
-    have hPair := godel_pair_value_eq_iff.mp (Nat.add_right_cancel h)
-    rcases hPair with ⟨rfl, hFields⟩
-    obtain_dep ⟨first, rest, rfl, hFirst, hRest⟩ := forest_cons_shape children _ _ hFields
-    have hFirst := treeValue_injective hFirst
-    subst first
-    exact ⟨rest, rfl, hRest⟩
+  obtain ⟨tag, children⟩ := input
+  rw [treeValue_node] at h
+  obtain ⟨rfl, hs⟩ := godel_pair_value_eq_iff.mp (Nat.succ.inj h)
+  obtain ⟨x, xs, rfl, hx, he⟩ := forest_cons_shape children _ _ hs
+  obtain rfl := treeValue_injective hx
+  exact ⟨xs, rfl, he⟩
 
 /-- 若当前字段已读出，失败必然出在余下字段。 -/
 private theoremₛ read_none {α β : Type} {o : Option α} {a : α} {k : α → Option β}
@@ -77,7 +69,7 @@ theoremₛ term_reject (bound free input hBad) :
         (godel_pair_value 1 (godel_pair_value (treeValue (leaf symbol.ctorIdx)) (values 2)) + 1) + 1]).mp hHead).2
     simp only [List.cons.injEq, and_true] at h
     obtain ⟨children, rfl, hFields⟩ := application_shape input symbol.ctorIdx (values 2) h.2.2
-    refine ⟨node 1 [.var 0, .var 1, .literal (signature.funcDomain symbol).length, .var 2] , List.mem_cons_self, ?_⟩
+    refine ⟨_, List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 1 [values 0, values 1, (signature.funcDomain symbol).length, values 2])
     rw [← h.1, ← h.2.1, ← hFields]
     refine_balance [arguments_reject]
@@ -99,34 +91,29 @@ theoremₛ arguments_reject (bound free sorts : SetContext) (input)
       [values 0, values 1, 0, listValue []]).mp hHead).2
     simp only [List.cons.injEq, and_true] at h
     have hSorts := List.length_eq_zero_iff.mp h.2.2.1
-    have hInput : input = [] := by
-      have hMap := (listValue_eq_iff _ _).mp h.2.2.2
-      simpa using hMap
+    have hInput := List.map_eq_nil_iff.mp ((listValue_eq_iff _ _).mp h.2.2.2)
     subst sorts
     subst input
     cases hBad
-  · have hRule := List.mem_singleton.mp hRule
-    subst rule
+  · obtain rfl := List.mem_singleton.mp hRule
     dsimp only [consRule] at values hHead ⊢
     have h := ((nodeValue_eq_iff 1 1 [bound.length, free.length, sorts.length, listValue (input.map treeValue)]
       [values 0, values 1, values 2 + 1, godel_pair_value 1 (godel_pair_value (values 3) (values 4)) + 1]).mp hHead).2
     simp only [List.cons.injEq, and_true] at h
     obtain_dep ⟨head, tail, rfl, hHeadCode, hTailCode⟩ := forest_cons_shape input _ _ h.2.2.2
     cases sorts with
-    | nil =>
-        have hZero : (0 : Nat) = Nat.succ (values 2) := h.2.2.1
-        cases hZero
+    | nil => exact False.elim (Nat.zero_ne_add_one _ h.2.2.1)
     | cons sort sorts =>
       cases sort
       have hCount : sorts.length = values 2 := Nat.succ.inj h.2.2.1
       cases hTerm : SyntaxDecode.term bound free head with
       | none =>
-        refine ⟨node 0 [.var 0, .var 1, .var 3] , List.mem_cons_self, ?_⟩
+        refine ⟨_, List.mem_cons_self, ?_⟩
         change Rejection rules (nodeValue 0 [values 0, values 1, values 3])
         rw [← h.1, ← h.2.1, ← hHeadCode]
         balance [term_reject]
       | some headTerm =>
-        refine ⟨node 1 [.var 0, .var 1, .var 2, .var 4] , List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
+        refine ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
         change Rejection rules (nodeValue 1 [values 0, values 1, values 2, values 4])
         rw [← h.1, ← h.2.1, ← hCount, ← hTailCode]
         have hRest := read_none hTerm hBad

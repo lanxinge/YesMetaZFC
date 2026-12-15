@@ -46,25 +46,19 @@ theoremₛ rd_real_exhaust_l (Z : M.Models ZF) {ω z o Q R σ} (hω : M.IsOmega 
       exact ⟨fun ⟨yr,no⟩ => ⟨yr,fun h => no (Or.inl ⟨yr,h⟩),fun h => no (Or.inr ⟨yr,h⟩)⟩,
         fun ⟨yr,nl,nu⟩ => ⟨yr,fun h => h.elim (fun k => nl k.2) (fun k => nu k.2)⟩⟩
   obtainₛ P, pow := ⟪𝒫(R)⟫
-  obtainₛ B, fn, out := ⟪n ∈ ω ↦ S ∈ P | Rd_closed_band_d(z, o, Q, R, n, S)⟫ using I
-  case total =>
+  obtainₛ (point) B, fn, out := ⟪n ∈ ω ↦ S ∈ P | Rd_closed_band_d(z, o, Q, R, n, S)⟫ using I
+  case value =>
     intro n nw
     obtain ⟨l,u,lq,uq,ends⟩ := rd_dy_band_l I Z hω d.dyadic nw
     obtain ⟨S,_,hs⟩ := closed lq uq
-    exact ⟨S,⟨l,lq,u,uq,ends,hs⟩⟩
-  case unique =>
-    intro n _ S T hs ht
-    obtain ⟨l,lq,u,uq,b,s⟩ := hs
+    refine ⟨S, (pow S).mpr (fun x hx => ((hs x).mp hx).1), ⟨l,lq,u,uq,ends,hs⟩, ?_⟩
+    intro T ht
     obtain ⟨l',lq',u',uq',b',t⟩ := ht
-    have l := rd_dy_code_unique_l I b.1 b'.1
-    have u := rd_dy_code_unique_l I b.2 b'.2
+    have l := rd_dy_code_unique_l I ends.1 b'.1
+    have u := rd_dy_code_unique_l I ends.2 b'.2
     subst l'
     subst u'
-    exact Z.1.eq_of_same_members S T (fun y => (s y).trans (t y).symm)
-  case bound =>
-    intro n S _ ns
-    obtain ⟨_,_,_,_,_,s⟩ := ns
-    exact (pow S).mpr (fun x hx => ((s x).mp hx).1)
+    exact Z.1.eq_of_same_members S T (fun y => (hs y).trans (t y).symm)
   have band {n S} (ns : M.PairMember I n S B) := ((out n S).mp ns).2
   refine ⟨P,B,fn,⟨?_,?_,?_⟩,?_⟩
   · intro n S ns

@@ -54,7 +54,6 @@ theoremₛ reg_reduce_below_l (O L h) {x p y}
     (hx : M.mem x Q) (hxw : x ≠ w) (hy : Entry_d M p y F) (hxy) :
     ∃ r, Below_d M P R z r p ∧ Red_d M R Q S w F x r := by
   obtain_dep ⟨q, hq, hqz, hr⟩ := h.reduction x hx hxw p y hy hxy
-  obtain_dep ⟨r, hrq, hrp, hred⟩ := red_refine_l O L h hx hq hqz hr hy hxy
-  exact ⟨r, ⟨hrq.1, hrq.2.1, hrp⟩, hred⟩
+  balance via [red_refine_l O L h hx hq hqz hr hy hxy]
 
 end YesMetaZFC.Model.Forcing.Internal

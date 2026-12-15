@@ -67,8 +67,7 @@ theoremₛ ec_coordinates_l (hZF : M.Models ZF) {ω L S A} (hω : M.IsOmega ω)
   constructor
   · intro hx
     obtain_dep ⟨p, hp⟩ := (hC x).mp hx
-    obtain_dep ⟨n, i, a, _, hna, hix⟩ := ((spec p x).mp hp).2
-    exact ⟨n, a, i, hna, hix⟩
+    balance via [((spec p x).mp hp).2]
   · rintro ⟨n, a, i, hna, hix⟩
     obtain_dep ⟨m, hm, ha⟩ := (hS a).mp (hA.bound_l hna).2
     obtain_dep ⟨p, hp⟩ := I.total n i
@@ -132,19 +131,16 @@ theoremₛ ec_factor_l (hZF : M.Models ZF) {m n L a b} (ha : Fn0_d m L a)
     (hc : ∀ i x, Rd_entry_d i x a → ∃ j, Rd_entry_d j x b) :
     ∃ q, Fn0_d m n q ∧ Cp0_d m n L q b a := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ q, hq, spec := ⟪i ∈ m ↦ j ∈ n | ∃ x, Rd_entry_d(i, x, a) ∧ Rd_entry_d(j, x, b)⟫ using I
-  case total =>
+  obtainₛ (point) q, hq, spec := ⟪i ∈ m ↦ j ∈ n | ∃ x, Rd_entry_d(i, x, a) ∧ Rd_entry_d(j, x, b)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨x, _, hix⟩ := ha.2.1 i hi
     obtain_dep ⟨j, hjx⟩ := hc i x hix
-    exact ⟨j, ⟨x, hix, hjx⟩⟩
-  case unique =>
-    intro i _ j k hj hk
-    obtain_dep ⟨x, hix, hjx⟩ := hj
+    refine ⟨j, hb.1.input_mem_of_pairMember hjx, ⟨x, hix, hjx⟩, ?_⟩
+    intro k hk
     obtain_dep ⟨y, hiy, hky⟩ := hk
     have e := (fn0_function_l (ZF.modelsKP hZF) ha).1.2 i y x hiy hix
     exact hb.2 j k x hjx (e ▸ hky)
-  case bound => exact fun i j _ hj => hj.elim fun _ hh => hb.1.input_mem_of_pairMember hh.2
   refine ⟨q, by balance [fn0_of_function_l] , ha, fun i hi => ?_⟩
   obtain_dep ⟨j, hj, hij⟩ := hq.2.2 i hi
   obtain_dep ⟨x, hix, hjx⟩ := ((spec i j).mp hij).2
@@ -200,7 +196,7 @@ theoremₛ ec_join_l (hZF) {ω L m n a b} (hω hm) (hn : M.mem n ω)
   obtain_dep ⟨r, hr, hrb⟩ := ec_factor_l hZF hb hc (fun i x hi => by
     obtain_dep ⟨_, j, _, hjx⟩ := (hbd.2 i x).mp hi
     exact covered j x hjx)
-  exact_pack ⟨k, c, q, r, hk, hc, hq, hqa, hr, hrb⟩
+  balance via []
 
 noncomputable def Ei_d (ω L a : M.Domain) : Prop := ∃ n, M.mem n ω ∧ Fn0_d n L a ∧
   ∀ i j x, Rd_entry_d i x a → Rd_entry_d j x a → i = j
@@ -488,7 +484,7 @@ theoremₛ ec_eval_exists_l (hZF : M.Models ZF) {ω κ L m f g a} (ha : Fn0_d m 
     (cover : ∀ i x, Rd_entry_d i x a → ∃ j, Rd_entry_d j x f) : ∃ r, Ec_eval_d ω κ L f g a r := by
   obtain_dep ⟨q, hq, hqa⟩ := ec_factor_l hZF ha hf cover
   obtain_dep ⟨r, hr⟩ := cp0_exists_l (ZF.modelsKP hZF) hq hg
-  exact_pack ⟨r, m, q, hq, hqa, hr⟩
+  balance via []
 
 theoremₛ ec_eval_unique_l (hE : Extensional M) {ω κ L f g a r s}
     (hf : ∀ i j x, Rd_entry_d i x f → Rd_entry_d j x f → i = j) (hg)

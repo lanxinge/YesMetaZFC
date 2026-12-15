@@ -1,4 +1,4 @@
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornValues
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectFiniteJoin
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectCodeBounds
 
 /-! # Project 树到内在语法树的固定转换图
@@ -21,37 +21,19 @@ noncomputable def atom (tag : Nat) (children : List Tree) : Tree :=
 
 noncomputable def run (input : Tree) : Option Tree :=
   match input with
-  | .node 0 xs => do
-    let [] := xs | none
-    return leaf 0
-  | .node 1 xs => do
-    let [] := xs | none
-    return leaf 1
-  | .node 2 children => some (atom 2 children)
-  | .node 3 children => some (atom 3 children)
-  | .node 4 xs => do
-    let [body] := xs | none
-    return .node 4 [← run body]
-  | .node 5 xs => do
-    let [left, right] := xs | none
-    return .node 5 [← run left, ← run right]
-  | .node 6 xs => do
-    let [left, right] := xs | none
-    return .node 6 [← run left, ← run right]
-  | .node 7 xs => do
-    let [left, right] := xs | none
-    return .node 7 [← run left, ← run right]
-  | .node 8 xs => do
-    let [left, right] := xs | none
-    return .node 8 [← run left, ← run right]
-  | .node 9 xs => do
-    let [body] := xs | none
-    return .node 9 [← run body]
-  | .node 10 xs => do
-    let [body] := xs | none
-    return .node 10 [← run body]
-  | .node 11 children => some (atom 11 children)
-  | _ => none
+  | .node k xs =>
+    match k with
+    | 0 | 1 => match xs with
+      | [] => some (leaf k)
+      | _ => none
+    | 2 | 3 | 11 => some (atom k xs)
+    | 4 | 9 | 10 => do
+      let [body] := xs | none
+      return .node k [← run body]
+    | 5 | 6 | 7 | 8 => do
+      let [left, right] := xs | none
+      return .node k [← run left, ← run right]
+    | _ => none
 termination_by structural input
 
 noncomputable def node {n : Nat} (tag : Nat) (fields : List (Expr n)) : Expr n := .node (.literal tag) fields
@@ -105,12 +87,9 @@ theoremₛ accept_rule (rule h) (values : Fin rule.arity → Nat)
     Acceptance rules (rule.head.eval values) :=
   Acceptance.of_rule rule h values (fun i => rule.head.variable_le values (head_variables rule h i))
     (by
-      intro guard hGuard
-      have hEmpty : rule.guards = [] := by
-        simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at h
-        rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
-      rw [hEmpty] at hGuard
-      cases hGuard) hPremises
+      have hg := List.all_eq_true.mp (show rules.all (fun r => r.guards.isEmpty) = true from rfl) rule h
+      rw [List.isEmpty_iff.mp hg]
+      exact nofun) hPremises
 
 noncomputable def condition {bound free : SetContext} (input output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 0 [input, output])
@@ -119,8 +98,7 @@ noncomputable def condition {bound free : SetContext} (input output : SetTerm bo
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (condition input output).substituteMapped bs fs =
       condition (input.substituteMapped bs fs) (output.substituteMapped bs fs) := by
-  simp [condition, ObjectHorn.condition, IntrinsicQuotation.node, structural_list_code_term,
-    structural_raw_node_code_term, structural_code_tag, Term.substituteMapped, Arguments.substituteMapped]
+  simp [condition]
 
 noncomputable def template : FormulaTemplate.Binary where
   body := condition (.fvar .here) (.fvar (.there .here))

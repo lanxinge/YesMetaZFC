@@ -52,7 +52,7 @@ theoremₛ td_game_l {ω δ A S X} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal 
       p.ω = ω ∧ p.δ = δ ∧ p.A = A ∧ p.S = S ∧ Td_game_d hZFC p X F L G J B W O Z g := by
   obtain_dep ⟨p, hw, hd, ha, hs, setup⟩ := td_setup_l hZFC (S := S) hω hδ hwδ hX hA
   obtain_dep ⟨F, L, G, J, B, W, O, Z, g, game⟩ := td_assemble_l hZFC setup
-  exact_pack ⟨p, F, L, G, J, B, W, O, Z, g, hw, hd, ha, hs, game⟩
+  balance via []
 
 theoremₛ Td_game_d.empty_l {p} {X F L G J B W O Z g}
     (game : Td_game_d hZFC p X F L G J B W O Z g) : M.mem p.e G := by

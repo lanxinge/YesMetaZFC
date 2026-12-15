@@ -50,8 +50,7 @@ theoremₛ bound_l (xu : x.value F u) : M.mem u T := by
 theoremₛ onto_l (ut : M.mem u T) : ∃ x : Dj_term_m G δ, x.value F u := by
   obtain_dep ⟨_, _, prod, _, col⟩ := s.raw
   obtain_dep ⟨p, pd, pu⟩ := col.onto u ut
-  obtain_dep ⟨f, fg, ξ, xd, tag⟩ := (prod p).mp pd
-  exact ⟨⟨f, ξ, fg, xd⟩, p, tag, pu⟩
+  balance via [prod]
 
 theoremₛ member_l (xu) (yv : y.value F v) :
     M.mem u v ↔ x.test y κ j M.mem := by

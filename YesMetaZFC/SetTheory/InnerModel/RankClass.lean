@@ -62,7 +62,7 @@ private theoremₛ atomic_l {n d} (p : Formula 1 n) (cp : p.FreeClosed) (dp : p.
   refine ⟨p.bind w, (Definitional.Formula.freeClosed_bind_iff_of_closed w cw p).mpr cp, ?_⟩
   intro ρ η he
   rw [Formula.satisfies_bind]
-  exact (lr_env_congr_l p cp _ (image_env_l e η) he).trans (delta0_image_l e h.inj h.full dp η).symm
+  transferₛ via e using [h.inj, h.full, funext he]
 
 /-- 对每个原公式构造带类参数的背景公式，量词只搜索像中的对象。 -/
 theoremₛ relative_l .. (p cp a w) (ca : a.freeSupport = []) (cw) :

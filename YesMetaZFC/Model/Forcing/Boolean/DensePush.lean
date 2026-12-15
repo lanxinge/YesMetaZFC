@@ -118,7 +118,7 @@ theoremₛ Dmap_at_d.push_generic_l (ha : M.mem a Q) {G}
       obtain_dep ⟨t,ts,td⟩ := dense s ⟨hs.1,hs.2,sq⟩
       obtain_dep ⟨v,y,vr,vy,yt⟩ := h.lower_l L ha rs ts
       exact_pack ⟨v,vr,y,t,vy,ts.1,td,yt.2.2⟩)
-    exact ⟨t,⟨ht,r,y,hr,ry,yt⟩,td⟩
+    balance via []
 
 /-- 同一泛型先回拉、再取像的向上闭包，精确恢复全部原条件。 -/
 theoremₛ Dmap_at_d.push_pull_l {H} (generic : Generic_d M Q S w H) (ha : H a) :

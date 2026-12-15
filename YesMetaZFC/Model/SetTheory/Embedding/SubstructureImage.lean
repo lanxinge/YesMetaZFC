@@ -34,8 +34,7 @@ theoremₛ image_ssub_l (hM : M.Models KP) (hN : N.Models KP) {c d X R Y S}
   constructor
   · intro edge
     obtain_dep ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full sub.target.2.2.1 a b).mp edge
-    obtain_dep ⟨hx,hy,rel⟩ := (sub.relation x y).mp xy
-    exact ⟨(image_member_l e inj full).mpr hx,(image_member_l e inj full).mpr hy,(entry x y R).mp rel⟩
+    balance via [sub.relation, image_member_l e inj full, entry]
   · rintro ⟨ha,hb,rel⟩
     obtain ⟨x,hx,rfl⟩ := (full Y a).mp ha
     obtain ⟨y,hy,rfl⟩ := (full Y b).mp hb

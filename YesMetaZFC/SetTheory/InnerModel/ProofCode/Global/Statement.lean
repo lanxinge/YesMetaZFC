@@ -71,8 +71,7 @@ theoremₛ Lo_table_d.wellorder_l (hM) {X R} (hx hr) : M.IsSetCodedWellOrder (kp
   have entry x y : M.PairMember (kp_pair_l hKP) x y R ↔ M.mem x X ∧ M.mem y X ∧ Lo_lt_d x y := hr.entry_l hKP
   refine ⟨⟨?_, ⟨?_, ?_⟩, ?_⟩, ?_⟩
   · intro p hp
-    obtain_dep ⟨x, _, y, _, hp, _⟩ := (hr p).mp hp
-    exact ⟨x, y, hp⟩
+    balance via [hr]
   · intro x _ h; exact lo_irrefl_l hM x ((entry x x).mp h).2.2
   · intro x hxX y _ z hzX h g
     exact (entry x z).mpr ⟨hxX, hzX, lo_trans_l hM ((entry x y).mp h).2.2 ((entry y z).mp g).2.2⟩

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Truth.PredicateSyntax
 import YesMetaZFC.Model.SetTheory.EM.StandardDecode
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 标准根行的有限参数和实际等号 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -58,10 +59,7 @@ theoremₛ pf_ssat_standard_l (Z : M.Models ZF) {ω F n r} (hF : Sfm_d I ω n F)
         change M.PairMember I (v t) ((u t).eval (ρ.push y)).val g
         by_cases e : v t = i
         · exact (hg.2 _ _).mpr (.inl ⟨e,by simp [u,e,Definitional.Term.eval_newest]⟩)
-        · exact (hg.2 _ _).mpr (.inr ⟨e,by
-            simp only [u,ite_eq_right e]
-            change M.PairMember I (v t) (ρ.bound t).val f
-            exact read t⟩)
+        · exact (hg.2 _ _).mpr (.inr ⟨e,by simp only [u,ite_eq_right e]; exact read t⟩)
       have env (y : (smdl_structure_l I (R := R) s.2.1).Domain) g (hg : Senv_update_d I f i y.val g)
           (gE : M.mem g E) : Ssat_d I X R E F n j g ↔ Pf_sat_d (ρ.push y) (φ.bind u) :=
         (readφ s hE hH (Definitional.Env.substitute (ρ.push y) u) g gE (bound y g hg)).trans
@@ -82,9 +80,9 @@ theoremₛ pf_smap_l (Z) {ω c d X Y R S j} (hw : M.IsOmega ω)
     (el : ∀ {n} (φ : Pf_formula n), φ.FreeClosed → ∀ ρ : Env (smdl_structure_l I (R := R) s.2.1) n,
       Pf_sat_d ρ φ ↔ Pf_sat_d (image_env_l e ρ) φ) : Smap_d I ω c d X Y j := by
   obtain_dep ⟨C,cs⟩ := scode_exists_l I Z hw
-  obtainₛ A, a := ⟪ω ⟶ X⟫ using I
-  obtainₛ B, b := ⟪ω ⟶ Y⟫ using I
-  refine ⟨hj,C,cs,?_⟩
+  letₛ A := ⟪ω ⟶ X⟫ using I with a
+  letₛ B := ⟪ω ⟶ Y⟫ using I with b
+  refine_pack ⟨hj,C,cs,?_⟩
   intro r f g hr hf hg align
   obtain_dep ⟨n,F,k,code⟩ := (cs r).mp hr
   have kω := (hw.isOrdinal (ZF.modelsKP Z)).transitive n code.2.1.1 k code.2.2
@@ -93,8 +91,7 @@ theoremₛ pf_smap_l (Z) {ω c d X Y R S j} (hw : M.IsOmega ω)
   obtain_dep ⟨H,hH⟩ := seval_exists_l I Z X R A F code.2.1.2.1.1
   obtain_dep ⟨J,hJ⟩ := seval_exists_l I Z Y S B F code.2.1.2.1.1
   have total (i : Fin p) : ∃ x : (smdl_structure_l I (R := R) s.2.1).Domain, M.PairMember I (v i) x.val f := by
-    obtain_dep ⟨x,hx,fx⟩ := hf.2.2 _ (vm i)
-    exact ⟨⟨x,hx⟩,fx⟩
+    obtain_dep ⟨x,hx,fx⟩ := hf.2.2 _ (vm i); exact ⟨⟨x,hx⟩,fx⟩
   obtain_dep ⟨w,hw'⟩ := Classical.axiomOfChoice total
   obtain_dep ⟨x,hx⟩ := s.2.1
   let ρ : Env (smdl_structure_l I (R := R) s.2.1) p := ⟨w,fun _ => ⟨x,hx⟩⟩

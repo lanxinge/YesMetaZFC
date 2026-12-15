@@ -48,8 +48,7 @@ theoremₛ fs_lift_closed_l (hZFC : M.Models ZFC) {ω X Y S T A F}
       (fun x hx => hBE x ((hB x).mpr (Or.inl hx)))
       (fun x hx => hBE x ((hB x).mpr (Or.inr hx))) hEc
     obtainₛ j, hj := ⟪N ↪ E⟫ using I via hNE
-    obtain ⟨k, hk⟩ := (hC.members E hE).2
-    balance [ZF.exists_compositionInjection]
+    balance [ZF.exists_compositionInjection] via [(hC.members E hE).2]
   · -- 空支撑上的原点为空；以它为种子取得可数闭点。
     obtain ⟨a₀, ha₀⟩ := hA.2.2.1
     have ha : ∀ x, ¬M.mem x a₀ := fun x hx => nonempty ⟨x, hA.2.1 a₀ ha₀ x hx⟩

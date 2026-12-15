@@ -37,26 +37,20 @@ theoremₛ hr_run_exists_l {ω A X D K r f} (hw : M.IsOmega ω)
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
   have fk := fn0_function_l (ZF.modelsKP hZF) fn
-  obtainₛ L, lf, ls := ⟪q ∈ E ↦ t ∈ X | sat(q, t)⟫ using I
-  case total =>
+  obtainₛ (point) L, lf, ls := ⟪q ∈ E ↦ t ∈ X | sat(q, t)⟫ using I
+  case value =>
     intro q hq
     obtain_dep ⟨i,hi,s,hs,pair⟩ := (ep q).mp hq
     obtain_dep ⟨x,hx,inp⟩ := ff.2.1 i hi
     obtain_dep ⟨p,px⟩ := (I).total s x
     obtain_dep ⟨t,_,ht⟩ := fn.2.1 p ((prod p).mpr ⟨s,hs,x,hx,px⟩)
-    exact ⟨t,⟨i,s,x,p,pair,inp,px,ht⟩⟩
-  case unique =>
-    intro q _ t u ht hu
-    obtain_dep ⟨i,s,x,p,pair,inp,px,ht⟩ := ht
+    refine ⟨t, (fn.bound_l ht).2, ⟨i,s,x,p,pair,inp,px,ht⟩, ?_⟩
+    intro u hu
     obtain_dep ⟨j,z,y,q',pair',inp',py,hu⟩ := hu
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     have xy := (fn0_function_l (ZF.modelsKP hZF) ff).1.2 i x y inp inp'
     have pq := (I).unique px (xy.symm ▸ py)
     exact fk.1.2 p t u ht (pq.symm ▸ hu)
-  case bound =>
-    intro q t _ ht
-    obtain_dep ⟨_,_,_,p,_,_,_,ht⟩ := ht
-    exact (fn.bound_l ht).2
   obtain_dep ⟨H,hf,hz,steps⟩ := ZF.indexed_iteration_l I hZF hw ep lf hr
   refine ⟨H,by balance [fn0_of_function_l] ,hz,fun i j s t succ hs ht => ?_⟩
   obtain_dep ⟨q,pair,qt⟩ := steps i j s t succ hs ht
@@ -131,21 +125,16 @@ theoremₛ Hr_eval_d.unique_l (hw : M.IsOmega ω) (fk : M.IsSetFunction I K)
 theoremₛ hr_eval_table_l {F D a} (hw) (space : Fseq_space_d I ω A F)
     (product : M.IsCartesianProduct I D Q A) (fn : Fn0_d D Q K) (initial : M.mem r Q) (ha : M.mem a A) :
     ∃ π, Fn0_d F Q π ∧ ∀ s t, Rd_entry_d s t π ↔ M.mem s F ∧ Hr_eval_d hZF ω A Q K r s t := by
-  obtainₛ π, ff, values := ⟪s ∈ F ↦ t ∈ Q | Hr_eval_d(ω, A, Q, K, r, s, t)⟫ using I
-  case total =>
+  obtainₛ (point) π, ff, values := ⟪s ∈ F ↦ t ∈ Q | Hr_eval_d(ω, A, Q, K, r, s, t)⟫ using I
+  case value =>
     intro s hs
-    obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
-    obtain_dep ⟨f,ff,cut,_⟩ := ds_extend_l I hZF hw hn fs ha
-    obtain_dep ⟨H,run⟩ := hr_run_exists_l hZF hw product fn initial (fn0_of_function_l (ZF.modelsKP hZF) ff)
-    obtain_dep ⟨t,_,nt⟩ := run.1.2.1 n hn
-    exact ⟨t,⟨n,f,H,hn,by balance [fn0_of_function_l] ,cut,run,nt⟩⟩
-  case unique =>
-    intro s _ x y hx hy
-    balance [Hr_eval_d.unique_l, (fn0_function_l (ZF.modelsKP hZF) fn).1]
-  case bound =>
-    intro s t _ ht
-    obtain_dep ⟨_,_,_,_,_,_,run,nt⟩ := ht
-    exact (run.1.bound_l nt).2
+    obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
+    obtain_dep ⟨f, ff, cut, _⟩ := ds_extend_l I hZF hw hn fs ha
+    have fg := fn0_of_function_l (ZF.modelsKP hZF) ff
+    obtain_dep ⟨H, run⟩ := hr_run_exists_l hZF hw product fn initial fg
+    obtain_dep ⟨t, ht, nt⟩ := run.1.2.1 n hn
+    have row : Hr_eval_d hZF ω A Q K r s t := ⟨n, f, H, hn, fg, cut, run, nt⟩
+    exact ⟨t, ht, row, fun _ h => row.unique_l hZF hw (fn0_function_l (ZF.modelsKP hZF) fn).1 h⟩
   exact ⟨π,by balance [fn0_of_function_l] ,values⟩
 
 /-- 已知某次完整运行时，有限求值就是其在该长度的状态。 -/
@@ -160,8 +149,7 @@ theoremₛ Hr_eval_d.zero_l (hw) (empty : ∀ x, ¬ M.mem x s)
   obtain_dep ⟨n,f,H,hn,ff,cut,run,nt⟩ := h
   have fs := cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) ff) (hw.transitive (ZF.modelsKP hZF) n hn)
   have en i (hi : M.mem i n) : False := by
-    obtain_dep ⟨_,_,p,_,hp⟩ := fs.2.2 i hi
-    balance [empty]
+    balance [empty] via [fs.2.2 i hi]
   exact (fn0_function_l (ZF.modelsKP hZF) run.1).1.2 n t r nt (run.2.1 n en)
 
 theoremₛ Hr_eval_d.step_l (hw fk) {s' t' x}
@@ -346,8 +334,7 @@ theoremₛ tree_retraction_l {ω A F R e} (hw : M.IsOmega ω) (space : Fseq_spac
   have path {f H} (run : Hr_run_d ω R K e f H) :
       ∀ i j s t, M.SuccessorOf j i → Rd_entry_d i s H → Rd_entry_d j t H → Step_d I ω s t := by
     intro i j s t succ hs ht
-    obtain_dep ⟨x,p,_,pair,pt⟩ := run.2.2 i j s t succ hs ht
-    balance [step]
+    balance [step] via [run.2.2 i j s t succ hs ht]
   have typed s (hs : M.mem s R) := (space s).mp (tree.1 s hs)
   have length {n s t} (hn : M.mem n ω) (fs : Fn0_d n A s) (st : Rd_entry_d s t π) : Fn0_d n A t := by
     obtain_dep ⟨m,f,H,hm,ft,cut,run,mt⟩ := ((values s t).mp st).2
@@ -448,22 +435,15 @@ theoremₛ Tr_retract_d.branch_l (retract) (hw : M.IsOmega ω)
     ∃ y, Fn0_d ω A y ∧ Branch_d F R y ∧ Tr_path_d hZF ω π x y := by
   have ff := fn0_function_l (ZF.modelsKP hZF) fx
   have fp := (fn0_function_l (ZF.modelsKP hZF) retract.function).1
-  obtainₛ H, fh, values := ⟪n ∈ ω ↦ t ∈ R |
+  obtainₛ (point) H, fh, values := ⟪n ∈ ω ↦ t ∈ R |
     ∃ s, Formula.satisfies_isRestriction_iff(s, x, n) ∧ Rd_entry_d(s, t, π)⟫ using I
-  case total =>
+  case value =>
     intro n hn
-    obtain_dep ⟨s,fs,cut,_⟩ := ds_prefix_l I hZF hw ff hn
-    obtain_dep ⟨t,_,st⟩ := retract.function.2.1 s ((space s).mpr ⟨n,hn,fs⟩)
-    exact ⟨t,⟨s,cut,st⟩⟩
-  case unique =>
-    intro n _ u v hu hv
-    obtain_dep ⟨s,cut,su⟩ := hu
-    obtain_dep ⟨t,cut',tv⟩ := hv
-    exact fp.2 s u v su (cut'.eq hZF.1 cut ▸ tv)
-  case bound =>
-    intro n t _ ht
-    obtain_dep ⟨s,_,st⟩ := ht
-    exact (retract.function.bound_l st).2
+    obtain_dep ⟨s, fs, cut, _⟩ := ds_prefix_l I hZF hw ff hn
+    obtain_dep ⟨t, ht, st⟩ := retract.function.2.1 s ((space s).mpr ⟨n, hn, fs⟩)
+    refine ⟨t, ht, ⟨s, cut, st⟩, ?_⟩
+    rintro v ⟨s', cut', sv⟩
+    exact fp.2 s t v st (cut'.eq hZF.1 cut ▸ sv)
   have hz z (ez : ∀ a, ¬ M.mem a z) : Rd_entry_d z e H := by
     refine (values z e).mpr ⟨num_mem_l hZF.1 hw (show Num_d 0 z from ez),⟨e,?_,retract.fixed e root⟩⟩
     exact ⟨(ds_empty_fun_l I (X := A) empty).1.1,fun i a => iff_of_false
@@ -479,8 +459,7 @@ theoremₛ Tr_retract_d.branch_l (retract) (hw : M.IsOmega ω)
     have end' : Fseq_end_d I ω t s a := ⟨j,i,⟨hj,hw.members_areOrdinals (ZF.modelsKP hZF) j hj,ft.1,ft.2.1⟩,
       hi,succ,⟨hi,hw.members_areOrdinals (ZF.modelsKP hZF) i hi,fs.1,fs.2.1⟩,
       rt.trans rs (fun k hk => (succ k).mpr (Or.inl hk)),ia⟩
-    obtain_dep ⟨b,_,end'⟩ := retract.end_l hZF space su tv end'
-    exact ⟨b,end'⟩
+    balance via [retract.end_l hZF space su tv end']
   obtain_dep ⟨y,fy,actual⟩ := ds_path_run_l I hZF hw (fun t ht => (space t).mp (tree.1 t ht)) fh empty hz step
   refine ⟨y,by balance [fn0_of_function_l] ,?_,?_⟩
   · refine_balance [Iff.mpr, tree_branch_l]
@@ -684,8 +663,7 @@ theoremₛ Rs_sim_d.strategy_l {b} {ω A F R π σ e D K H}
     obtain_dep ⟨n,hn,fn⟩ := (space s).mp hs
     obtain_dep ⟨m,q,hm,fq,ending⟩ := ZF.fseq_end_exists_l I hZF hw hn fn ha
     obtain_dep ⟨t,_,qt⟩ := retract.function.2.1 q ((space q).mpr ⟨m,hm,fq⟩)
-    obtain_dep ⟨b,_,end'⟩ := retract.end_l hZF space (sim.image r s hr rs) qt ending
-    exact ⟨b,⟨s,a,q,t,rs,sa,ending,qt,end'⟩⟩
+    balance via [retract.end_l hZF space (sim.image r s hr rs) qt ending]
   case unique =>
     intro r _ x y hx hy
     obtain_dep ⟨s,a,q,t,rs,sa,ending,qt,end'⟩ := hx
@@ -779,8 +757,7 @@ theoremₛ Rs_sim_d.follows_l {b} {ω A F R π σ e D K H τ f G}
     obtain_dep ⟨v,_,nv⟩ := run.1.2.1 n hn
     have eq := (actual n v nv).2.eq hZF.1 sx
     subst v
-    obtain_dep ⟨hr,rs⟩ := finite hn rf nv
-    balance [sim.image]
+    balance [sim.image] via [finite hn rf nv]
 
 theoremₛ Tr_retract_d.strategy_l {b} {ω A F R π σ e a}
     (retract : Tr_retract_d I ω A F R π) (hw space)

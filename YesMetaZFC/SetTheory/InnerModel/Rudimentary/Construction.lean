@@ -192,8 +192,7 @@ theorem rd_triple0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p x y z : Term
   constructor
   · rintro ⟨s, _, q, _, hq, hp⟩; exact ⟨q, hq, hp⟩
   · rintro ⟨q, hq, hp⟩
-    obtain_dep ⟨s, hs, hqs⟩ := (kpair_union_l M hp q).mpr (Or.inr rfl)
-    exact_pack ⟨s, hs, q, hqs, hq, hp⟩
+    balance via [(kpair_union_l M hp q).mpr (Or.inr rfl)]
 
 /-- 纤维图的反向包含只量化关系码内的实际坐标。 -/
 set_predicate Rd_fiber_bounded_d / rd_fiber0_m (R y D) in M satisfies rd_fiber0_read_l :=
@@ -210,8 +209,7 @@ theorem rd_fiber0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (R y D : Term n)
   constructor
   · rintro ⟨h, g⟩ x
     refine ⟨h x, fun ⟨p, hp, hpR⟩ => ?_⟩
-    obtain_dep ⟨s, hs, hxs⟩ := (kpair_union_l M hp x).mpr (Or.inl rfl)
-    balance [g]
+    balance [g] via [(kpair_union_l M hp x).mpr (Or.inl rfl)]
   · intro h
     exact ⟨fun x => (h x).mp, fun p hp _ _ x _ hx => (h x).mpr ⟨p, hx, hp⟩⟩
 
@@ -249,8 +247,7 @@ theorem rd_triples_exists_l (hKP : M.Models KP) (A B C : M.Domain) :
   refine ⟨W, fun t => (hW t).trans ?_⟩
   constructor
   · rintro ⟨a, ha, p, hp, ht⟩
-    obtain_dep ⟨b, hb, c, hc, hp⟩ := (hP p).mp hp
-    exact_pack ⟨a, ha, b, hb, c, hc, p, hp, ht⟩
+    balance via [(hP p).mp hp]
   · rintro ⟨a, ha, b, hb, c, hc, p, hp, ht⟩
     exact ⟨a, ha, p, (hP p).mpr ⟨b, hb, c, hc, hp⟩, ht⟩
 

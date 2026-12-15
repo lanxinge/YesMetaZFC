@@ -51,23 +51,18 @@ theoremₛ tr_branch_antichain_l (Z : M.Models ZFC) {ω P κ D E S B T J} (hω :
         exact Or.inl (mono s t u v hsu htv (ds_prefix_mono_l I sf tf.1 sr tr (fun _ h => h)))
       · exact Or.inl (mono s t u v hsu htv (ds_prefix_mono_l I sf tf.1 sr tr ((o.mem hm).transitive n h)))
       · exact Or.inr (mono t s v u htv hsu (ds_prefix_mono_l I tf sf.1 tr sr ((o.mem hn).transitive m h)))
-    obtainₛ g, hg, hspec := ⟪n ∈ ω ↦ t ∈ C | Tr_path_at_d(D, J, b, n, t)⟫ using I
-    case total =>
+    obtainₛ (point) g, hg, hspec := ⟪n ∈ ω ↦ t ∈ C | Tr_path_at_d(D, J, b, n, t)⟫ using I
+    case value =>
       intro n hn
       obtain ⟨s, sf, sr, _⟩ := ds_prefix_l I z hω bf hn
       obtain ⟨t, _, ht⟩ := hJ.2.2 s ((hS s).mpr ⟨n, hn, sf⟩)
-      exact ⟨t, ⟨s, sf, sr, ht⟩⟩
-    case unique =>
-      intro n _ u v hu hv
-      obtain ⟨s, _, sr, hu⟩ := hu
-      obtain ⟨t, _, tr, hv⟩ := hv
-      have e := sr.eq z.1 tr
-      subst t
-      balance [hJ.1.2]
-    case bound =>
-      intro n u hn hu
-      obtain ⟨s, sf, sr, hu⟩ := hu
-      exact (mem u).mpr ⟨s, (hS s).mpr ⟨n, hn, sf⟩, (ds_restrict_iff_l I sf bf.1).mp sr, hu⟩
+      refine ⟨t, ?_, ⟨s, sf, sr, ht⟩, ?_⟩
+      · exact (mem t).mpr ⟨s, (hS s).mpr ⟨n, hn, sf⟩, (ds_restrict_iff_l I sf bf.1).mp sr, ht⟩
+      · intro v hv
+        obtain ⟨t, _, tr, hv⟩ := hv
+        have e := sr.eq z.1 tr
+        subst t
+        balance [hJ.1.2]
     have onto : M.IsSetSurjectiveOnto I g ω C := fun u hu => by
       obtain ⟨s, hs, hsb, hsu⟩ := (mem u).mp hu
       obtain ⟨n, hn, sf⟩ := (hS s).mp hs

@@ -24,9 +24,7 @@ theoremₛ co_code_real_image_l (k : L.Models KP) (l : M.Models KP)
     let ρ : Env L 3 := ⟨fun j => [ω,y,z₀].get j,fun _ => y⟩
     have read :
         Co_code_cofinal0_d ω y z₀ ↔ Co_code_cofinal0_d (e ω) (e y) (e z₀) :=
-      (co_code_cofinal0_sat_l ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-        ((delta0_image_l e ei ef (co_code_cofinal0_delta_l ..) ρ).trans
-          (co_code_cofinal0_sat_l (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)))
+      by transferₛ via e reading co_code_cofinal0_sat_l
     exact (image_member_l e ei ef).trans ((h.2 i₀ z₀ edge).trans read)
 
 variable (Z : M.Models ZF)

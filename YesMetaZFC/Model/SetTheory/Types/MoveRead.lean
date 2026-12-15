@@ -64,7 +64,7 @@ theoremₛ Li_type_d.realized_l .. (he : ∀ x, ¬ M.mem x e) (heω : M.mem e ω
   obtain_dep ⟨η, X, c, R, sum, hX, model, point, constants, truth⟩ := h
   have tuple : Fn0_d e X e := ⟨fun p hp => (he p hp).elim,
     fun i hi => (he i hi).elim, fun i hi => (he i hi).elim⟩
-  exact_pack ⟨η, X, c, R, sum, hX, model, model.1, heω, tuple, point, constants, pool, truth⟩
+  balance via [model]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -167,9 +167,7 @@ theoremₛ tm_type_source_l (C κ k n Z E δ e ν t : (N).Domain) {ξ β A B U D
   have mat (b V h : (N).Domain) : Formula.satisfies (((ρ.push b).push V).push h)
       (tm_assign0_m (.bound 4) (.bound 9) (.bound 1) (.bound 12) (.bound 3) (.bound 10) (.bound 8) .newest) ↔
       Tm_assign_d K Z.val V.val e.val ν.val E.val n.val h.val :=
-    (rt_model_delta_l T ny (tm_assign0_delta_l ..) _).trans
-      (tm_assign0_sat_l (ZF.models_kpi_l hZF) _ (.bound 4) (.bound 9) (.bound 1)
-        (.bound 12) (.bound 3) (.bound 10) (.bound 8) .newest hω)
+    by transferₛ via T reading tm_assign0_sat_l
   have query (b V h : (N).Domain) (eq : V.val = A) (agree : Sx_graph_d Q K s h.val) :=
     tf_lower_type_source_l hZF hω hY hωY (((ρ.push b).push V).push h)
       (.bound 4) (.bound 5) (.bound 6) (.bound 8) (.bound 1) .newest (.bound 11) (.bound 13) rfl

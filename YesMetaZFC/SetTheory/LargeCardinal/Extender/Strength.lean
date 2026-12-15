@@ -394,8 +394,7 @@ theoremₛ ep_strength_l {ω δ κ κ₀ K L X R A Y B j S F J O Z D p T V₀ q 
     exact left.trans ((or_congr (rel x y u v hx hy') (and_congr eq (predicate x u hx))).trans right.symm)
   have same y : (∃ E, Rd_entry_d E y g) ↔ ∃ x, Rd_entry_d x y k := by
     refine ⟨fun ⟨E, hEy⟩ => ?_, fun hy => ?_⟩
-    · obtain_dep ⟨hE, u, hu, hv⟩ := (gs E y).mp hEy
-      exact (range y).mpr ⟨E, u, hE, hu, hv⟩
+    · balance via [(gs E y).mp hEy, range]
     · obtain_dep ⟨E, u, hE, hu, hv⟩ := (range y).mp hy
       exact ⟨E, (gs E y).mpr ⟨hE, u, hu, hv⟩⟩
   have full' := smap_same_range_l hZF source.omega full hi.1.1 hg hk expanded pred.1 same

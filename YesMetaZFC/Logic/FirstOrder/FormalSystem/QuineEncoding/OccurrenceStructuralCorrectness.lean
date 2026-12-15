@@ -1,21 +1,35 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.QuineEncoding.FormulaStructuralCorrectness
+import YesMetaZFC.Tactic.Metatheory
+
+/-!
+# 自由变量出现性在 Quine 编码下的保持
+
+先按节点给出出现关系的见证，再沿项与参数列的相互递归、公式的结构归纳传递出现性。
+量词只增加约束变量上下文，自由变量的索引始终保持不变。
+-/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.QuineEncoding
+
 open Nonlogical.BasicSetTheory
 open scoped Nonlogical.BasicSetTheory.Symbols
 open scoped FormalSystem.Symbols
+
 set_option autoImplicit false
+
 mutual
+
 noncomputable def Term.free_index_occurs {σ : Signature} {bound free : SortContext σ}
     {sort : σ.SortSymbol} (index : Nat) : Term σ bound free sort → Prop
   | .bvar _ => False
   | .fvar entry => entry.index = index
   | .app _ arguments => Arguments.free_index_occurs index arguments
+
 noncomputable def Arguments.free_index_occurs {σ : Signature} {bound free : SortContext σ}
     {sorts : List σ.SortSymbol} (index : Nat) : Arguments σ bound free sorts → Prop
   | .nil => False
   | .cons head tail =>
       Term.free_index_occurs index head ∨
         Arguments.free_index_occurs index tail
+
 noncomputable def Formula.free_index_occurs {σ : Signature} {bound free : SortContext σ}
     (index : Nat) : Formula σ bound free → Prop
   | .falsum => False
@@ -39,643 +53,251 @@ noncomputable def Formula.free_index_occurs {σ : Signature} {bound free : SortC
         Formula.free_index_occurs index right
   | .forallE _ body => Formula.free_index_occurs index body
   | .existsE _ body => Formula.free_index_occurs index body
+
 end
-private theoremₛ finite_numeral_mem_expression_encoding {free} {Γ} (number : Nat) :
-    Γ ⊢ₘ[expression_encoding_theory] (numₘ(number) : SetOpenTerm free) ∈ₘ ωₘ :=
-  FirstOrder.Derives.theory_weaken
-    (T := formal_language_encoding_theory)
-    (U := expression_encoding_theory)
-    formal_language_encoding_theory_subset_expression_encoding_theory
-    (finite_numeral_mem_formal_language_encoding_theory
-      (Γ := Γ) number)
-private theoremₛ structural_node_mem_expression_encoding_leaf {free} {Γ}
-    (tag : StructuralCodeTag) (fields : List (SetOpenTerm free))
-    (hFields : ∀ field, field ∈ fields →
-      Γ ⊢ₘ[formal_language_encoding_theory] field ∈ₘ ωₘ) :
-    Γ ⊢ₘ[expression_encoding_theory]
-      structural_node_code_term tag fields ∈ₘ ωₘ :=
-    FirstOrder.Derives.theory_weaken
-    (T := formal_language_encoding_theory)
-    (U := expression_encoding_theory)
-    formal_language_encoding_theory_subset_expression_encoding_theory
-    (structural_node_code_mem_formal_language_encoding_theory
-      (Γ := Γ) tag fields hFields)
-private theoremₛ arguments_free_index_occurs_nil {σ}
-    {bound free}
-    (index : Nat)
-    (arguments : Arguments σ bound free []) :
-    ¬ Arguments.free_index_occurs index arguments := by
-  cases arguments
-  simp [Arguments.free_index_occurs]
-private theoremₛ arguments_free_index_occurs_cast {σ}
-    {bound free}
-    {sorts₁ sorts₂}
-    (index) (h : sorts₁ = sorts₂)
-    (arguments : Arguments σ bound free sorts₁) :
-    Arguments.free_index_occurs index (h ▸ arguments) ↔
-      Arguments.free_index_occurs index arguments := by
-  subst h
-  rfl
-private theoremₛ free_variable_occurs_term_leaf (index) :
-    ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      free_var_occursₘ(
-        syntax_code_kind_term .term,
-        numₘ(index),
-        (free_var_codeₘ(numₘ(index)) : SetOpenTerm [])) := by
-  apply FirstOrder.Derives.iff_elim_right
-    (free_variable_occurs_definition_instance_derives
-      (Γ := ([] : Context signature []))
-      (syntax_code_kind_term .term)
-      (numₘ(index))
-      (free_var_codeₘ(numₘ(index)) : SetOpenTerm []))
-  apply FirstOrder.Derives.conj_intro
-  · apply FirstOrder.Derives.conj_intro
-    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
-    · exact structural_node_mem_expression_encoding_leaf
-        (Γ := []) StructuralCodeTag.freeVariable [numₘ(index)] (by
-          intro field hField
-          simp only [List.mem_cons, List.not_mem_nil] at hField
-          rcases hField with rfl | hField
-          · balance [finite_numeral_mem_formal_language_encoding_theory]
-          · contradiction)
-  · apply FirstOrder.Derives.disj_intro_left
-    apply FirstOrder.Derives.conj_intro
-    · balance [Metatheory.Derives.equality_refl]
-    · apply FirstOrder.Derives.disj_intro_left
-      apply FirstOrder.Derives.exists_intro (numₘ(index) : SetOpenTerm [])
-      have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
-          (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
-            finite_numeral_term n := fun _ n =>
-        finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
-      have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
-          (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
-          (structural_node_code_term tag fields).substituteFree τ =
-            structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
-        fun _ tag fields =>
-          structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
-      simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
-        free_variable_occurs_definition_instance,
-        free_variable_occurs_condition, hNode, List.map, hNum,
-        term_weaken_free_two, term_weaken_free_three] using
-        FirstOrder.Derives.conj_intro
-        (finite_numeral_mem_expression_encoding (Γ := []) index)
-        (FirstOrder.Derives.conj_intro
-          (Metatheory.Derives.equality_refl
-            (free_var_codeₘ(numₘ(index)) : SetOpenTerm []))
-            (Metatheory.Derives.equality_refl
-            (numₘ(index) : SetOpenTerm [])))
-private theoremₛ free_variable_occurs_application_intro
-    (index code arity symbol arguments : SetOpenTerm [])
-    (hIndex :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        index ∈ₘ ωₘ)
-    (hCodeMem :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        code ∈ₘ ωₘ)
-    (hArity :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        arity ∈ₘ ωₘ)
-    (hSymbol :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        symbol ∈ₘ ωₘ)
-    (hOccurrence :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        free_var_occursₘ(
-          syntax_code_kind_term .termList, index, arguments))
-    (hCode :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        code ≐ₘ app_codeₘ(arity, symbol, arguments)) :
-    ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      free_var_occursₘ(syntax_code_kind_term .term, index, code) := by
-  apply FirstOrder.Derives.iff_elim_right
-    (free_variable_occurs_definition_instance_derives
-      (Γ := ([] : Context signature []))
-      (syntax_code_kind_term .term) index code)
-  apply FirstOrder.Derives.conj_intro
-  · apply FirstOrder.Derives.conj_intro
-    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
-    · exact hCodeMem
-  · apply FirstOrder.Derives.disj_intro_left
-    apply FirstOrder.Derives.conj_intro
-    · balance [Metatheory.Derives.equality_refl]
-    · apply FirstOrder.Derives.disj_intro_right
-      dsimp
-      apply FirstOrder.Derives.existsFreePrefix_intro
-        (.cons arguments (.cons symbol (.cons arity .nil)))
-      have hKind : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
-          (k : SyntaxCodeKind),
-          (syntax_code_kind_term k : SetOpenTerm sFree).substituteFree τ =
-            syntax_code_kind_term k := fun _ k => by
-        dsimp [syntax_code_kind_term]
-        balance [finite_numeral_term_substituteMapped]
-      have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
-          (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
-          (structural_node_code_term tag fields).substituteFree τ =
-            structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
-        fun _ tag fields =>
-          structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
-      simpa only [subst_free, hNode, List.map, hKind, term_weaken_free_three] using
-        FirstOrder.Derives.conj_intro
-          (FirstOrder.Derives.conj_intro hArity hSymbol)
-          (FirstOrder.Derives.conj_intro hCode hOccurrence)
 
-private theoremₛ free_variable_occurs_cons_intro
-    (index code head tail : SetOpenTerm [])
-    (hIndex hCodeMem)
-    (hCode :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        code ≐ₘ code_consₘ(head, tail))
-    (hBranch :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        (free_var_occursₘ(syntax_code_kind_term .term, index, head) ∨ₘ
-          free_var_occursₘ(syntax_code_kind_term .termList, index, tail))) :
-    ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      free_var_occursₘ(syntax_code_kind_term .termList, index, code) := by
-  apply FirstOrder.Derives.iff_elim_right
-    (free_variable_occurs_definition_instance_derives
-      (Γ := ([] : Context signature []))
-      (syntax_code_kind_term .termList) index code)
-  apply FirstOrder.Derives.conj_intro
-  · apply FirstOrder.Derives.conj_intro
-    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
-    · exact hCodeMem
-  · apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.disj_intro_left
-    apply FirstOrder.Derives.conj_intro
-    · balance [Metatheory.Derives.equality_refl]
-    · dsimp
-      apply FirstOrder.Derives.existsFreePrefix_intro
-        (.cons tail (.cons head .nil))
-      have hNum : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree) (n : Nat),
-          (finite_numeral_term n : SetOpenTerm sFree).substituteFree τ =
-            finite_numeral_term n := fun _ n =>
-        finite_numeral_term_substituteMapped VariableSubstitution.boundId _ n
-      simpa only [subst_free, hNum, term_weaken_free_two] using
-        FirstOrder.Derives.conj_intro hCode hBranch
+open FirstOrder.Derives (iff_elim_right exists_intro existsFreePrefix_intro)
 
-private theoremₛ free_variable_occurs_binary_formula_intro
-    (tag)
-    (hTag : tag = .equality ∨ tag = .membership)
-    (index code left right : SetOpenTerm [])
-    (hIndex hCodeMem)
-    (hCode :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        code ≐ₘ structural_node_code_term tag [left, right])
-    (hBranch :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        (free_var_occursₘ(syntax_code_kind_term .term, index, left) ∨ₘ
-          free_var_occursₘ(syntax_code_kind_term .term, index, right))) :
-    ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      free_var_occursₘ(syntax_code_kind_term .formula, index, code) := by
-  apply FirstOrder.Derives.iff_elim_right
-    (free_variable_occurs_definition_instance_derives
-      (Γ := ([] : Context signature []))
-      (syntax_code_kind_term .formula) index code)
-  apply FirstOrder.Derives.conj_intro
-  · apply FirstOrder.Derives.conj_intro
-    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
-    · exact hCodeMem
-  · apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.conj_intro
-    · balance [Metatheory.Derives.equality_refl]
-    · rcases hTag with hTag | hTag
-      all_goals
-        first
-        | have : tag = .equality := hTag
-          apply FirstOrder.Derives.disj_intro_left
-        | have : tag = .membership := hTag
-          apply FirstOrder.Derives.disj_intro_right
-          apply FirstOrder.Derives.disj_intro_left
-      all_goals
-        dsimp
-        apply FirstOrder.Derives.existsFreePrefix_intro
-          (.cons right (.cons left .nil))
-        have hKind : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
-            (k : SyntaxCodeKind),
-            (syntax_code_kind_term k : SetOpenTerm sFree).substituteFree τ =
-              syntax_code_kind_term k := fun _ k => by
-          dsimp [syntax_code_kind_term]
-          balance [finite_numeral_term_substituteMapped]
-        have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
-            (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
-            (structural_node_code_term tag fields).substituteFree τ =
-              structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
-          fun _ tag fields =>
-            structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
-        simpa only [subst_free, hNode, List.map, hKind, term_weaken_free_two, hTag] using
-          FirstOrder.Derives.conj_intro hCode hBranch
+local notation:40 "⊢ₑ " φ:40 => ([] : Context signature []) ⊢ₘ[expression_encoding_theory] φ
+local notation "Occₘ(" k ", " i ", " c ")" =>
+  free_var_occursₘ(syntax_code_kind_term k, numₘ(i), c)
 
-private theoremₛ free_variable_occurs_unary_formula_intro
-    (tag)
-    (hTag : tag = .negation ∨ tag = .universal)
-    (index code body : SetOpenTerm [])
-    (hIndex hCodeMem)
-    (hCode :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        code ≐ₘ structural_node_code_term tag [body])
-    (hBody :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        free_var_occursₘ(syntax_code_kind_term .formula, index, body)) :
-    ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      free_var_occursₘ(syntax_code_kind_term .formula, index, code) := by
-  apply FirstOrder.Derives.iff_elim_right
-    (free_variable_occurs_definition_instance_derives
-      (Γ := ([] : Context signature []))
-      (syntax_code_kind_term .formula) index code)
-  apply FirstOrder.Derives.conj_intro
-  · apply FirstOrder.Derives.conj_intro
-    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
-    · exact hCodeMem
-  · apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.conj_intro
-    · balance [Metatheory.Derives.equality_refl]
-    · rcases hTag with hTag | hTag
-      all_goals
-        first
-        | have : tag = .negation := hTag
-          apply FirstOrder.Derives.disj_intro_right
-          apply FirstOrder.Derives.disj_intro_right
-          apply FirstOrder.Derives.disj_intro_right
-          apply FirstOrder.Derives.disj_intro_left
-        | have : tag = .universal := hTag
-          apply FirstOrder.Derives.disj_intro_right
-          apply FirstOrder.Derives.disj_intro_right
-          apply FirstOrder.Derives.disj_intro_right
-          apply FirstOrder.Derives.disj_intro_right
-          apply FirstOrder.Derives.disj_intro_right
-      all_goals
-        dsimp
-        apply FirstOrder.Derives.existsFreePrefix_intro
-          (.cons body .nil)
-        have hKind : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
-            (k : SyntaxCodeKind),
-            (syntax_code_kind_term k : SetOpenTerm sFree).substituteFree τ =
-              syntax_code_kind_term k := fun _ k => by
-          dsimp [syntax_code_kind_term]
-          balance [finite_numeral_term_substituteMapped]
-        have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
-            (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
-            (structural_node_code_term tag fields).substituteFree τ =
-              structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
-          fun _ tag fields =>
-            structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
-        simpa only [subst_free, hNode, List.map, hKind, hTag] using
-          FirstOrder.Derives.conj_intro hCode hBody
+/-! ## 出现关系的节点见证 -/
 
-private theoremₛ free_variable_occurs_implication_formula_intro
-    (index code left right hIndex hCodeMem)
-    (hCode :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        code ≐ₘ imp_codeₘ(left, right))
-    (hBranch :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        (free_var_occursₘ(
-            syntax_code_kind_term .formula, index, left) ∨ₘ
-          free_var_occursₘ(
-            syntax_code_kind_term .formula, index, right))) :
-    ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      free_var_occursₘ(syntax_code_kind_term .formula, index, code) := by
-  apply FirstOrder.Derives.iff_elim_right
-    (free_variable_occurs_definition_instance_derives
-      (Γ := ([] : Context signature []))
-      (syntax_code_kind_term .formula) index code)
-  apply FirstOrder.Derives.conj_intro
-  · apply FirstOrder.Derives.conj_intro
-    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
-    · exact hCodeMem
-  · apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.conj_intro
-    · balance [Metatheory.Derives.equality_refl]
-    · apply FirstOrder.Derives.disj_intro_right
-      apply FirstOrder.Derives.disj_intro_right
-      apply FirstOrder.Derives.disj_intro_right
-      apply FirstOrder.Derives.disj_intro_right
-      apply FirstOrder.Derives.disj_intro_left
-      dsimp
-      apply FirstOrder.Derives.existsFreePrefix_intro
-        (.cons right (.cons left .nil))
-      have hKind : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
-          (k : SyntaxCodeKind),
-          (syntax_code_kind_term k : SetOpenTerm sFree).substituteFree τ =
-            syntax_code_kind_term k := fun _ k => by
-        dsimp [syntax_code_kind_term]
-        balance [finite_numeral_term_substituteMapped]
-      have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
-          (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
-          (structural_node_code_term tag fields).substituteFree τ =
-            structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
-        fun _ tag fields =>
-          structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
-      simpa only [subst_free, hNode, List.map, hKind, term_weaken_free_two] using
-        FirstOrder.Derives.conj_intro hCode hBranch
+private theorem occ_num_subst {s t : SetContext}
+    (τ : VariableSubstitution signature s [] t) (n : Nat) :
+    (numₘ(n) : SetOpenTerm s).substituteFree τ = numₘ(n) :=
+  finite_numeral_term_substituteMapped VariableSubstitution.boundId τ n
 
-private theoremₛ free_variable_occurs_predicate_formula_intro
-    (index code arity symbol arguments hIndex hCodeMem hArity hSymbol)
-    (hArguments :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        free_var_occursₘ(
-          syntax_code_kind_term .termList, index, arguments))
-    (hCode :
-      ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-        code ≐ₘ pred_codeₘ(arity, symbol, arguments)) :
-    ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      free_var_occursₘ(syntax_code_kind_term .formula, index, code) := by
-  apply FirstOrder.Derives.iff_elim_right
-    (free_variable_occurs_definition_instance_derives
-      (Γ := ([] : Context signature []))
-      (syntax_code_kind_term .formula) index code)
-  apply FirstOrder.Derives.conj_intro
-  · apply FirstOrder.Derives.conj_intro
-    · balance [FirstOrder.Derives.conj_intro, finite_numeral_mem_expression_encoding]
-    · exact hCodeMem
-  · apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.conj_intro
-    · balance [Metatheory.Derives.equality_refl]
-    · apply FirstOrder.Derives.disj_intro_right
-      apply FirstOrder.Derives.disj_intro_right
-      apply FirstOrder.Derives.disj_intro_left
-      dsimp
-      apply FirstOrder.Derives.existsFreePrefix_intro
-        (.cons arguments (.cons symbol (.cons arity .nil)))
-      have hKind : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
-          (k : SyntaxCodeKind),
-          (syntax_code_kind_term k : SetOpenTerm sFree).substituteFree τ =
-            syntax_code_kind_term k := fun _ k => by
-        dsimp [syntax_code_kind_term]
-        balance [finite_numeral_term_substituteMapped]
-      have hNode : ∀ {sFree tFree} (τ : VariableSubstitution signature sFree [] tFree)
-          (tag : StructuralCodeTag) (fields : List (SetOpenTerm sFree)),
-          (structural_node_code_term tag fields).substituteFree τ =
-            structural_node_code_term tag (fields.map fun f => f.substituteFree τ) :=
-        fun _ tag fields =>
-          structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
-      simpa only [subst_free, hNode, List.map, hKind, term_weaken_free_three] using
-        FirstOrder.Derives.conj_intro
-          (FirstOrder.Derives.conj_intro hArity hSymbol)
-          (FirstOrder.Derives.conj_intro hCode hArguments)
+private theorem occ_node_subst {s t : SetContext}
+    (τ : VariableSubstitution signature s [] t) (k : StructuralCodeTag)
+    (xs : List (SetOpenTerm s)) :
+    (structural_node_code_term k xs).substituteFree τ =
+      structural_node_code_term k (xs.map fun x => x.substituteFree τ) :=
+  structural_node_code_term_substituteMapped VariableSubstitution.boundId τ k xs
+
+/-- 二元节点由节点等式及任一子项的出现性作证。 -/
+private theorem occ_pair (c : Code) {p q : SetSentence}
+    (h : (⊢ₑ p) ∨ (⊢ₑ q)) : ⊢ₑ (c ≐ₘ c) ∧ₘ (p ∨ₘ q) := by
+  rcases h with h | h <;> deriveₘ
+
+/-- 节点的类别和索引、符号的元数和编号都用一对自然数作守卫。 -/
+private theorem occ_params (a b : Nat) {p : SetSentence} (h : ⊢ₑ p) :
+    ⊢ₑ ((numₘ(a) ∈ₘ ωₘ) ∧ₘ (numₘ(b) ∈ₘ ωₘ)) ∧ₘ p := by
+  deriveₘ [finite_numeral_mem_expression (free := []) (Γ := []) a,
+    finite_numeral_mem_expression (free := []) (Γ := []) b]
+
+private theorem occ_leaf (i : Nat) (hc : ⊢ₑ free_var_codeₘ(numₘ(i)) ∈ₘ ωₘ) :
+    ⊢ₑ Occₘ(.term, i, free_var_codeₘ(numₘ(i))) := by
+  apply iff_elim_right (free_variable_occurs_definition_instance_derives _ _ _)
+  refine .conj_intro (occ_params (syntax_code_kind .term) i hc)
+    (.disj_intro_left (.conj_intro (.eq_refl _) (.disj_intro_left ?_)))
+  apply exists_intro (numₘ(i) : Code)
+  simp only [subst_free, Formula.instantiateTop_abstractFreeTop, occ_node_subst, List.map]
+  exact .conj_intro (finite_numeral_mem_expression i) (.conj_intro (.eq_refl _) (.eq_refl _))
+
+private theorem occ_app (i a s : Nat) (xs : Code)
+    (hc : ⊢ₑ app_codeₘ(numₘ(a), numₘ(s), xs) ∈ₘ ωₘ)
+    (h : ⊢ₑ Occₘ(.termList, i, xs)) :
+    ⊢ₑ Occₘ(.term, i, app_codeₘ(numₘ(a), numₘ(s), xs)) := by
+  apply iff_elim_right (free_variable_occurs_definition_instance_derives _ _ _)
+  refine .conj_intro (occ_params (syntax_code_kind .term) i hc)
+    (.disj_intro_left (.conj_intro (.eq_refl _) (.disj_intro_right ?_)))
+  dsimp
+  apply existsFreePrefix_intro (.cons xs (.cons (numₘ(s)) (.cons (numₘ(a)) .nil)))
+  simp only [subst_free, occ_node_subst, List.map, syntax_code_kind_term, occ_num_subst,
+    term_weaken_free_three]
+  exact occ_params a s (.conj_intro (.eq_refl _) h)
+
+private theorem occ_cons (i : Nat) (x xs : Code)
+    (hc : ⊢ₑ code_consₘ(x, xs) ∈ₘ ωₘ)
+    (h : (⊢ₑ Occₘ(.term, i, x)) ∨ (⊢ₑ Occₘ(.termList, i, xs))) :
+    ⊢ₑ Occₘ(.termList, i, code_consₘ(x, xs)) := by
+  apply iff_elim_right (free_variable_occurs_definition_instance_derives _ _ _)
+  refine .conj_intro (occ_params (syntax_code_kind .termList) i hc)
+    (.disj_intro_right (.disj_intro_left (.conj_intro (.eq_refl _) ?_)))
+  dsimp
+  apply existsFreePrefix_intro (.cons xs (.cons x .nil))
+  simp only [subst_free, occ_num_subst, term_weaken_free_two]
+  exact occ_pair _ h
+
+/- 公式节点的分支顺序与出现关系的定义一致，依次为等号、隶属、谓词、否定、蕴含和全称量词。 -/
+private theorem occ_binary (k : StructuralCodeTag) (hk : k = .equality ∨ k = .membership)
+    (i : Nat) (x y : Code)
+    (hc : ⊢ₑ structural_node_code_term k [x, y] ∈ₘ ωₘ)
+    (h : (⊢ₑ Occₘ(.term, i, x)) ∨ (⊢ₑ Occₘ(.term, i, y))) :
+    ⊢ₑ Occₘ(.formula, i, structural_node_code_term k [x, y]) := by
+  apply iff_elim_right (free_variable_occurs_definition_instance_derives _ _ _)
+  refine .conj_intro (occ_params (syntax_code_kind .formula) i hc)
+    (.disj_intro_right (.disj_intro_right (.conj_intro (.eq_refl _) ?_)))
+  rcases hk with rfl | rfl
+  case' inl => refine .disj_intro_left ?_
+  case' inr => refine .disj_intro_right (.disj_intro_left ?_)
+  all_goals
+    dsimp
+    apply existsFreePrefix_intro (.cons y (.cons x .nil))
+    simp only [subst_free, occ_node_subst, List.map, syntax_code_kind_term, occ_num_subst,
+      term_weaken_free_two]
+    exact occ_pair _ h
+
+private theorem occ_pred (i a s : Nat) (xs : Code)
+    (hc : ⊢ₑ pred_codeₘ(numₘ(a), numₘ(s), xs) ∈ₘ ωₘ)
+    (h : ⊢ₑ Occₘ(.termList, i, xs)) :
+    ⊢ₑ Occₘ(.formula, i, pred_codeₘ(numₘ(a), numₘ(s), xs)) := by
+  apply iff_elim_right (free_variable_occurs_definition_instance_derives _ _ _)
+  refine .conj_intro (occ_params (syntax_code_kind .formula) i hc)
+    (.disj_intro_right (.disj_intro_right (.conj_intro (.eq_refl _) ?_)))
+  refine .disj_intro_right (.disj_intro_right (.disj_intro_left ?_))
+  dsimp
+  apply existsFreePrefix_intro (.cons xs (.cons (numₘ(s)) (.cons (numₘ(a)) .nil)))
+  simp only [subst_free, occ_node_subst, List.map, syntax_code_kind_term, occ_num_subst,
+    term_weaken_free_three]
+  exact occ_params a s (.conj_intro (.eq_refl _) h)
+
+private theorem occ_unary (k : StructuralCodeTag) (hk : k = .negation ∨ k = .universal)
+    (i : Nat) (x : Code)
+    (hc : ⊢ₑ structural_node_code_term k [x] ∈ₘ ωₘ)
+    (h : ⊢ₑ Occₘ(.formula, i, x)) :
+    ⊢ₑ Occₘ(.formula, i, structural_node_code_term k [x]) := by
+  apply iff_elim_right (free_variable_occurs_definition_instance_derives _ _ _)
+  refine .conj_intro (occ_params (syntax_code_kind .formula) i hc)
+    (.disj_intro_right (.disj_intro_right (.conj_intro (.eq_refl _) ?_)))
+  refine .disj_intro_right (.disj_intro_right (.disj_intro_right ?_))
+  rcases hk with rfl | rfl
+  case' inl => refine .disj_intro_left ?_
+  case' inr => refine .disj_intro_right (.disj_intro_right ?_)
+  all_goals
+    dsimp
+    apply existsFreePrefix_intro (.cons x .nil)
+    simp only [subst_free, occ_node_subst, List.map, syntax_code_kind_term, occ_num_subst]
+    exact .conj_intro (.eq_refl _) h
+
+private theorem occ_imp (i : Nat) (x y : Code)
+    (hc : ⊢ₑ imp_codeₘ(x, y) ∈ₘ ωₘ)
+    (h : (⊢ₑ Occₘ(.formula, i, x)) ∨ (⊢ₑ Occₘ(.formula, i, y))) :
+    ⊢ₑ Occₘ(.formula, i, imp_codeₘ(x, y)) := by
+  apply iff_elim_right (free_variable_occurs_definition_instance_derives _ _ _)
+  refine .conj_intro (occ_params (syntax_code_kind .formula) i hc)
+    (.disj_intro_right (.disj_intro_right (.conj_intro (.eq_refl _) ?_)))
+  refine .disj_intro_right (.disj_intro_right (.disj_intro_right ?_))
+  refine .disj_intro_right (.disj_intro_left ?_)
+  dsimp
+  apply existsFreePrefix_intro (.cons y (.cons x .nil))
+  simp only [subst_free, occ_node_subst, List.map, syntax_code_kind_term, occ_num_subst,
+    term_weaken_free_two]
+  exact occ_pair _ h
+
+/-! ## 项和异质参数列 -/
+
+private theorem occ_cast {σ : Signature} {bound free : SortContext σ}
+    {s t : List σ.SortSymbol} {i : Nat} (e : s = t) {xs : Arguments σ bound free s}
+    (h : Arguments.free_index_occurs i xs) : Arguments.free_index_occurs i (e ▸ xs) := by
+  subst e
+  exact h
 
 mutual
 
+/-- 项的出现性沿参数列递归传递到结构码。 -/
 theoremₛ quote_term_free_index_occurs
-    {σ} [QuotationNumbering σ]
-    {bound free} {sort}
-    (index) (term : Term σ bound free sort)
+    {σ} [QuotationNumbering σ] {bound free} {sort}
+    (index : Nat) (term : Term σ bound free sort)
     (h : Term.free_index_occurs index term) :
-    ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      free_var_occursₘ(
-        syntax_code_kind_term .term,
-        numₘ(index),
-        (quote_term term : SetOpenTerm [])) := by
+    ⊢ₑ Occₘ(.term, index, quote_term term) := by
   match term with
   | .bvar _ => exact False.elim h
-  | .fvar entry =>
-      have hIndex : entry.index = index := h
-      rw [← hIndex]
-      simpa [quote_term] using free_variable_occurs_term_leaf entry.index
-  | .app function arguments =>
-      have hArguments : Arguments.free_index_occurs index arguments := h
-      have hOccurs := quote_arguments_free_index_occurs index arguments hArguments
-      cases hDomain : σ.funcDomain function with
+  | .fvar x =>
+      have e : x.index = index := h
+      subst index
+      exact occ_leaf x.index (quote_term_code_mem_expression (.fvar (bound := bound) x))
+  | .app f xs =>
+      have hx : Arguments.free_index_occurs index xs := h
+      cases e : σ.funcDomain f with
       | nil =>
-          exact False.elim (arguments_free_index_occurs_nil index (hDomain ▸ arguments)
-            ((arguments_free_index_occurs_cast index hDomain arguments).2 hArguments))
-      | cons head tail =>
-          apply free_variable_occurs_application_intro
-            _ _ (numₘ(σ.funcArity function))
-            (numₘ(QuotationNumbering.function_number function))
-            (quote_arguments arguments)
-            (finite_numeral_mem_expression index)
-            (quote_term_code_mem_expression (.app function arguments))
-            (finite_numeral_mem_expression (σ.funcArity function))
-            (finite_numeral_mem_expression (QuotationNumbering.function_number function))
-            hOccurs
-          simpa [quote_term, hDomain] using
-            Metatheory.Derives.equality_refl (quote_term (.app function arguments))
+          -- 零元函数编码为常量，空参数列中不可能出现自由变量。
+          have hn := occ_cast e hx
+          generalize e ▸ xs = ys at hn
+          cases ys
+          exact False.elim hn
+      | cons _ _ =>
+          have hc := quote_term_code_mem_expression (.app f xs)
+          simp only [quote_term, e] at hc ⊢
+          exact occ_app index _ _ _ hc (quote_arguments_free_index_occurs index xs hx)
 
+/-- 参数列的出现性来自首项或余列。 -/
 theoremₛ quote_arguments_free_index_occurs
-    {σ} [QuotationNumbering σ]
-    {bound free} {sorts}
-    (index) (arguments : Arguments σ bound free sorts)
+    {σ} [QuotationNumbering σ] {bound free} {sorts}
+    (index : Nat) (arguments : Arguments σ bound free sorts)
     (h : Arguments.free_index_occurs index arguments) :
-    ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      free_var_occursₘ(
-        syntax_code_kind_term .termList,
-        numₘ(index),
-        (quote_arguments arguments : SetOpenTerm [])) := by
+    ⊢ₑ Occₘ(.termList, index, quote_arguments arguments) := by
   match arguments with
   | .nil => exact False.elim h
-  | .cons head tail =>
-      apply free_variable_occurs_cons_intro _ _ (quote_term head) (quote_arguments tail)
-        (finite_numeral_mem_expression index)
-        (quote_arguments_code_mem_expression (.cons head tail))
-        (Metatheory.Derives.equality_refl _)
-      exact h.elim
-        (fun hHead => FirstOrder.Derives.disj_intro_left
-          (quote_term_free_index_occurs index head hHead))
-        (fun hTail => FirstOrder.Derives.disj_intro_right
-          (quote_arguments_free_index_occurs index tail hTail))
+  | .cons x xs =>
+      apply occ_cons index (quote_term x) (quote_arguments xs)
+        (quote_arguments_code_mem_expression (.cons x xs))
+      exact h.imp (quote_term_free_index_occurs index x)
+        (quote_arguments_free_index_occurs index xs)
 
 end
 
-private theoremₛ formula_quote_code_mem_expression_encoding
-    {σ} [QuotationNumbering σ]
-    {bound free}
-    (formula : Formula σ bound free) :
-    ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      (quote formula : SetOpenTerm []) ∈ₘ ωₘ := by
-  exact FirstOrder.Derives.theory_weaken
-    (T := formal_language_encoding_theory)
-    (U := expression_encoding_theory)
-    formal_language_encoding_theory_subset_expression_encoding_theory
-    (formula_code_at_code_mem_of_derives
-      (numₘ(bound.length))
-      (quote formula : SetOpenTerm [])
-      (quote_formula_code_at formula))
-/-- 将宿主语法中的出现性沿三个 Hilbert 基础构造运输。 -/
-private noncomputable abbrev QuotedOccurs {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} (index : Nat) (formula : Formula σ bound free) :=
-  ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-    free_var_occursₘ(syntax_code_kind_term .formula, numₘ(index), quote formula)
-
-private theoremₛ quotedOccurs_neg {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {index : Nat} {body : Formula σ bound free}
-    (h : QuotedOccurs index body) : QuotedOccurs index (.neg body) := by
-  exact free_variable_occurs_unary_formula_intro .negation (Or.inl rfl)
-    _ _ _ (finite_numeral_mem_expression_encoding index)
-    (formula_quote_code_mem_expression_encoding (.neg body))
-    (Metatheory.Derives.equality_refl _) h
-
-private theoremₛ quotedOccurs_imp {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {index : Nat} {left right : Formula σ bound free}
-    (h : QuotedOccurs index left ∨ QuotedOccurs index right) :
-    QuotedOccurs index (.imp left right) := by
-  apply free_variable_occurs_implication_formula_intro _ _ _ _
-    (finite_numeral_mem_expression_encoding index)
-    (formula_quote_code_mem_expression_encoding (.imp left right))
-    (Metatheory.Derives.equality_refl _)
-  exact h.elim FirstOrder.Derives.disj_intro_left FirstOrder.Derives.disj_intro_right
-
-private theoremₛ quotedOccurs_all {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {index : Nat} {sort : σ.SortSymbol}
-    {body : Formula σ (sort :: bound) free} (h : QuotedOccurs index body) :
-    QuotedOccurs index (.forallE sort body) := by
-  exact free_variable_occurs_unary_formula_intro .universal (Or.inr rfl)
-    _ _ _ (finite_numeral_mem_expression_encoding index)
-    (formula_quote_code_mem_expression_encoding (.forallE sort body))
-    (Metatheory.Derives.equality_refl _) h
-
-theoremₛ quote_formula_free_index_occurs
-    .. [QuotationNumbering σ]
-    {bound free}
-    (index formula)
-    (h : Formula.free_index_occurs index formula) :
-    ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      free_var_occursₘ(
-        syntax_code_kind_term .formula,
-        numₘ(index),
-        (quote formula : SetOpenTerm [])) := by
-  refine Formula.rec
-    (motive := fun bound free formula =>
-      Formula.free_index_occurs index formula →
-        ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-          free_var_occursₘ(
-            syntax_code_kind_term .formula,
-            numₘ(index),
-            (quote formula : SetOpenTerm [])))
-    (fun h => by simp [Formula.free_index_occurs] at h)
-    (fun h => by simp [Formula.free_index_occurs] at h)
-    (fun {bound free} relation arguments h => by
-      have hArguments : Arguments.free_index_occurs index arguments := by
-        simpa [Formula.free_index_occurs] using h
-      generalize hKind : QuotationNumbering.relation_kind relation = kind
-      cases kind with
-      | membership =>
-          generalize hTypedArguments :
-            (QuotationNumbering.membership_domain relation hKind ▸ arguments) =
-              typedArguments
-          have hTypedOccurrence :
-              Arguments.free_index_occurs index typedArguments := by
-            rw [← hTypedArguments]
-            exact (arguments_free_index_occurs_cast index
-              (QuotationNumbering.membership_domain relation hKind)
-              arguments).2 hArguments
-          cases typedArguments with
-          | cons left rest =>
-              cases rest with
-              | cons right tail =>
-                  cases tail with
-                  | nil =>
-                      have hOccurrence :
-                          Term.free_index_occurs index left ∨
-                            Term.free_index_occurs index right := by
-                        simpa [Arguments.free_index_occurs] using
-                          hTypedOccurrence
-                      have hQuoteRelation :
-                          quote_relation relation arguments =
-                            mem_codeₘ(
-                              (quote_term left : SetOpenTerm []),
-                              (quote_term right : SetOpenTerm [])) := by
-                        rw [quote_relation_membership_eq
-                          relation arguments hKind]
-                        balance [quote_membership_arguments_cons_eq]
-                      have hQuote :
-                          quote (.rel relation arguments) =
-                            mem_codeₘ(
-                              (quote_term left : SetOpenTerm []),
-                              (quote_term right : SetOpenTerm [])) := by
-                        simpa [quote, Formula.hilbertize,
-                          quote_hilbert] using hQuoteRelation
-                      apply free_variable_occurs_binary_formula_intro
-                        .membership (Or.inr rfl) _ _ (quote_term left) (quote_term right)
-                        (finite_numeral_mem_expression index)
-                        (formula_quote_code_mem_expression_encoding (.rel relation arguments))
-                        (by rw [hQuote]; exact Metatheory.Derives.equality_refl _)
-                      exact hOccurrence.elim
-                        (fun hLeft => FirstOrder.Derives.disj_intro_left
-                          (quote_term_free_index_occurs index left hLeft))
-                        (fun hRight => FirstOrder.Derives.disj_intro_right
-                          (quote_term_free_index_occurs index right hRight))
-      | predicate =>
-          have hQuoteRelation :
-              quote_relation relation arguments =
-                pred_codeₘ(
-                  numₘ(σ.relArity relation),
-                  numₘ(QuotationNumbering.relation_number relation),
-                  (quote_arguments arguments : SetOpenTerm [])) := by
-            balance [quote_relation_predicate_eq]
-          have hQuote :
-              quote (.rel relation arguments) =
-                pred_codeₘ(
-                  numₘ(σ.relArity relation),
-                  numₘ(QuotationNumbering.relation_number relation),
-                  (quote_arguments arguments : SetOpenTerm [])) := by
-            simpa [quote, Formula.hilbertize,
-              quote_hilbert] using hQuoteRelation
-          apply free_variable_occurs_predicate_formula_intro
-            _ _ (numₘ(σ.relArity relation))
-            (numₘ(QuotationNumbering.relation_number relation))
-            (quote_arguments arguments)
-            (finite_numeral_mem_expression index)
-            (formula_quote_code_mem_expression_encoding (.rel relation arguments))
-            (finite_numeral_mem_expression (σ.relArity relation))
-            (finite_numeral_mem_expression (QuotationNumbering.relation_number relation))
-            (quote_arguments_free_index_occurs index arguments hArguments)
-          rw [hQuote]
-          exact Metatheory.Derives.equality_refl _)
-    (fun {bound free} {sort} left right h => by
-      apply free_variable_occurs_binary_formula_intro .equality (Or.inl rfl)
-        _ _ _ _ (finite_numeral_mem_expression_encoding index)
-        (formula_quote_code_mem_expression_encoding (.equal left right))
-        (Metatheory.Derives.equality_refl _)
-      exact h.elim
-        (fun hLeft => FirstOrder.Derives.disj_intro_left
-          (quote_term_free_index_occurs index left hLeft))
-        (fun hRight => FirstOrder.Derives.disj_intro_right
-          (quote_term_free_index_occurs index right hRight)))
-    (fun body ih h => by
-      simp only [Formula.free_index_occurs] at h
-      exact quotedOccurs_neg (ih h))
-    (fun left right ihLeft ihRight h => by
-      simp only [Formula.free_index_occurs] at h
-      exact quotedOccurs_neg (quotedOccurs_imp
-        (h.elim (fun h => Or.inl (ihLeft h))
-          (fun h => Or.inr (quotedOccurs_neg (ihRight h))))))
-    (fun left right ihLeft ihRight h => by
-      simp only [Formula.free_index_occurs] at h
-      exact quotedOccurs_imp (h.elim
-        (fun h => Or.inl (quotedOccurs_neg (ihLeft h)))
-        (fun h => Or.inr (ihRight h))))
-    (fun left right ihLeft ihRight h => by
-      simp only [Formula.free_index_occurs] at h
-      exact quotedOccurs_imp (h.elim (fun h => Or.inl (ihLeft h))
-        (fun h => Or.inr (ihRight h))))
-    (fun left right ihLeft ihRight h => by
-      simp only [Formula.free_index_occurs] at h
-      exact quotedOccurs_neg (quotedOccurs_imp (right := .neg (.imp right left)) (Or.inl
-        (quotedOccurs_imp (h.elim (fun h => Or.inl (ihLeft h))
-          (fun h => Or.inr (ihRight h)))))))
-    (fun sort body ih h => by
-      simp only [Formula.free_index_occurs] at h
-      exact quotedOccurs_all (ih h))
-    (fun sort body ih h => by
-      simp only [Formula.free_index_occurs] at h
-      simpa only [QuotedOccurs, quote, Formula.hilbertize, quote_hilbert] using
-        (quotedOccurs_neg (quotedOccurs_all (quotedOccurs_neg (ih h)))))
-    formula h
+/-- 自由变量在它自身的编码中出现。 -/
 theoremₛ quote_free_variable_term_occurs
     {σ : Signature} [QuotationNumbering σ]
-    {bound free : SortContext σ} {sort : σ.SortSymbol}
-    (entry : Variable free sort) :
-    ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
-      free_var_occursₘ(
-        syntax_code_kind_term .term,
-        numₘ(entry.index),
-        (quote_term
-          (bound := bound) (free := free) (sort := sort)
-          (Term.fvar entry) : SetOpenTerm [])) := by
-  simpa [quote_term] using free_variable_occurs_term_leaf entry.index
+    {bound free : SortContext σ} {sort : σ.SortSymbol} (entry : Variable free sort) :
+    ⊢ₑ Occₘ(.term, entry.index, quote_term (bound := bound) (.fvar entry)) :=
+  quote_term_free_index_occurs entry.index (.fvar entry) rfl
+
+/-! ## 公式的 Hilbert 编译像 -/
+
+/-- 双条件把两个分量各编码两次，但不改变出现的自由变量。 -/
+private theorem occ_hilbertize {σ : Signature} {bound free : SortContext σ}
+    (s : σ.SortSymbol) (i : Nat) (φ : Formula σ bound free) :
+    Formula.free_index_occurs i (Formula.hilbertize s φ) ↔ Formula.free_index_occurs i φ := by
+  induction φ <;>
+    simp [Formula.hilbertize, Formula.hilbert_truth, Formula.hilbert_falsum,
+      Formula.hilbert_conj, Formula.hilbert_iff, Formula.free_index_occurs, Term.free_index_occurs,
+      *, or_comm]
+
+/-- 隶属关系的两个参数直接编码为子项，普通谓词则保存整列参数。 -/
+private theorem occ_relation {σ : Signature} [QuotationNumbering σ]
+    {bound free : SortContext σ} (i : Nat) (r : σ.RelSymbol)
+    (xs : Arguments σ bound free (σ.relDomain r)) (h : Arguments.free_index_occurs i xs) :
+    ⊢ₑ Occₘ(.formula, i, quote_relation r xs) := by
+  have hc := quote_hilbert_code_mem_expression (.rel r xs)
+  change ⊢ₑ quote_relation r xs ∈ₘ ωₘ at hc
+  cases e : QuotationNumbering.relation_kind r with
+  | membership =>
+      have hy := occ_cast (QuotationNumbering.membership_domain r e) h
+      generalize he : QuotationNumbering.membership_domain r e ▸ xs = ys at hy
+      match ys with
+      | .cons x (.cons y .nil) =>
+          simp only [Arguments.free_index_occurs, or_false] at hy
+          rw [quote_relation_membership_eq r xs e,
+            quote_membership_arguments_cons_eq r xs e x y he] at hc ⊢
+          exact occ_binary .membership (Or.inr rfl) i (quote_term x) (quote_term y) hc
+            (hy.imp (quote_term_free_index_occurs i x) (quote_term_free_index_occurs i y))
+  | predicate =>
+      rw [quote_relation_predicate_eq r xs e] at hc ⊢
+      exact occ_pred i _ _ _ hc (quote_arguments_free_index_occurs i xs h)
+
+/-- 公式中出现的自由变量，在该公式的 Quine 码中也可证出现。 -/
+theoremₛ quote_formula_free_index_occurs
+    {σ : Signature} [QuotationNumbering σ] {bound free : SortContext σ}
+    (index : Nat) (formula : Formula σ bound free) (h : Formula.free_index_occurs index formula) :
+    ⊢ₑ Occₘ(.formula, index, quote formula) := by
+  have step := Formula.hilbertize_induction (σ := σ) QuotationNumbering.objectSort
+    (motive := fun {_ _} φ => Formula.free_index_occurs index φ →
+      ⊢ₑ Occₘ(.formula, index, quote_hilbert φ))
+    (fun r xs h => occ_relation index r xs h)
+    (fun x y h => occ_binary .equality (Or.inl rfl) index (quote_term x) (quote_term y)
+      (quote_hilbert_code_mem_expression (.equal x y))
+      (h.imp (quote_term_free_index_occurs index x) (quote_term_free_index_occurs index y)))
+    (fun φ ih h => occ_unary .negation (Or.inl rfl) index (quote_hilbert φ)
+      (quote_hilbert_code_mem_expression (.neg φ)) (ih h))
+    (fun φ ψ ih jh h => occ_imp index (quote_hilbert φ) (quote_hilbert ψ)
+      (quote_hilbert_code_mem_expression (.imp φ ψ)) (h.imp ih jh))
+    (fun s φ ih h => occ_unary .universal (Or.inr rfl) index (quote_hilbert φ)
+      (quote_hilbert_code_mem_expression (.forallE s φ)) (ih h))
+    formula
+  exact step ((occ_hilbertize _ index formula).mpr h)
+
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.QuineEncoding

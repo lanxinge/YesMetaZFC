@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Card.FiniteOrdinal
 import YesMetaZFC.Model.SetTheory.KPInduction
 import YesMetaZFC.SetTheory.Ord.OrderType
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 有限序数参数的良序
 
@@ -67,8 +68,7 @@ theoremₛ op_least_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞
   let K := ZF.models_kpi_l Z
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   let φ : UnarySchema 1 := { code := closedₛ op_minimum_m (𝒞 := 𝒞) (.bound 1) .newest }
-  have sat i : φ.denote ρ i ↔ Op_minimum_d I ω i := by
-    simp only [φ, schema_read, op_minimum_sat_l I k Z.1]; rfl
+  have sat i : φ.denote ρ i ↔ Op_minimum_d I ω i := readₛ op_minimum_sat_l I k Z.1 ..
   apply (sat δ).mp ((KPi.models_iff_l.mp K).2 φ ρ ?_ δ) od B hne fam
   intro δ ih
   apply (sat δ).mpr
@@ -79,29 +79,24 @@ theoremₛ op_least_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞
     by_cases hn : ∃ x, M.mem x q
     · obtain_dep ⟨b, hb⟩ := hn
       exact .inr ⟨b, hb, emp b, fun a ha => (emp a ha).elim⟩
-    · exact .inl (Z.1.eq_of_same_members p q (fun t => iff_of_false (emp t) (fun ht => hn ⟨t, ht⟩)))
+    · exact .inl (Z.1.eq_of_same_members p q fun t => iff_of_false (emp t) fun ht => hn ⟨t, ht⟩)
   have top p (hp : M.mem p B) : ∃ b, Op_top_d p b :=
     ZF.finite_max_l I Z hw od (fam p hp).1 (fam p hp).2
       (Classical.byContradiction fun no => he ⟨p, hp, fun x hx => no ⟨x, hx⟩⟩)
-  obtainₛ S, memS := ⟪i ∈ δ | Op_head_d(B, i)⟫
+  letₛ S := ⟪i ∈ δ | Op_head_d(B, i)⟫
   obtain_dep ⟨p₀, hp₀⟩ := hne
   obtain_dep ⟨b₀, t₀⟩ := top p₀ hp₀
-  obtain_dep ⟨a, ha, min⟩ := KP.mem_minimal_exists_d k ⟨b₀, (memS b₀).mpr ⟨(fam p₀ hp₀).2 b₀ t₀.1, p₀, hp₀, t₀⟩⟩
-  obtain_dep ⟨aδ, p₁, hp₁, t₁⟩ := (memS a).mp ha
-  obtainₛ P, hP := ⟪𝒫(a)⟫
-  obtainₛ T, hT := ⟪t ∈ P | Op_tail_d(B, a, t)⟫
-  have memT t : M.mem t T ↔ Op_tail_d B a t := by
-    refine ((hT t).trans (and_congr (hP t) Iff.rfl)).trans ⟨And.right, fun h => ⟨?_, h⟩⟩
+  obtain_dep ⟨a, ha, min⟩ := KP.mem_minimal_exists_d k ⟨b₀, (hS b₀).mpr ⟨(fam p₀ hp₀).2 b₀ t₀.1, p₀, hp₀, t₀⟩⟩
+  obtain_dep ⟨aδ, p₁, hp₁, t₁⟩ := (hS a).mp ha
+  letₛ T := ⟪t ∈ 𝒫(a) | Op_tail_d(B, a, t)⟫
+  have memT t : M.mem t T ↔ Op_tail_d B a t := (hT t).trans ⟨And.right, fun h => ⟨fun b hb => by
     obtain_dep ⟨p, _, tp, r⟩ := h
-    intro b hb
-    obtain ⟨bp, ne⟩ := (r b).mp hb
-    exact (tp.2 b bp).elim id (fun e => (ne e).elim)
+    exact (tp.2 b ((r b).mp hb).1).elim id fun e => (((r b).mp hb).2 e).elim, h⟩⟩
   obtain_dep ⟨t₁', ht₁'⟩ := ZF.erase_set_l Z a p₁
-  have tT : ∃ t, M.mem t T := ⟨t₁', (memT t₁').mpr ⟨p₁, hp₁, t₁, ht₁'⟩⟩
   have fT t (ht : M.mem t T) : Finite_d I ω t ∧ M.MemberSubset t a := by
     obtain_dep ⟨p, hp, _, r⟩ := (memT t).mp ht
-    exact ⟨ZF.finite_subset_l I Z (fam p hp).1 (fun b hb => ((r b).mp hb).1), (hP t).mp ((hT t).mp ht).1⟩
-  obtain_dep ⟨u, hu, least⟩ := (sat a).mp (ih a aδ) (od.mem aδ) T tT fT
+    exact ⟨ZF.finite_subset_l I Z (fam p hp).1 fun b hb => ((r b).mp hb).1, ((hT t).mp ht).1⟩
+  obtain_dep ⟨u, hu, least⟩ := (sat a).mp (ih a aδ) (od.mem aδ) T ⟨t₁', (memT t₁').mpr ⟨p₁, hp₁, t₁, ht₁'⟩⟩ fT
   obtain_dep ⟨p, hp, tp, pu⟩ := (memT u).mp hu
   refine ⟨p, hp, fun q hq => ?_⟩
   obtain_dep ⟨b, tq⟩ := top q hq
@@ -110,17 +105,17 @@ theoremₛ op_least_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞
   · subst b
     obtain_dep ⟨w, qw⟩ := ZF.erase_set_l Z a q
     rcases least w ((memT w).mpr ⟨q, hq, tq, qw⟩) with rfl | ⟨i, iw, iu, low⟩
-    · refine .inl (Z.1.eq_of_same_members p q (fun i => ?_))
+    · refine .inl (Z.1.eq_of_same_members p q fun i => ?_)
       by_cases e : i = a
       · exact e.symm ▸ iff_of_true tp.1 tq.1
       · exact ⟨fun h => ((qw i).mp ((pu i).mpr ⟨h, e⟩)).1, fun h => ((pu i).mp ((qw i).mpr ⟨h, e⟩)).1⟩
     · exact .inr ⟨i, ((qw i).mp iw).1, fun hp => iu ((pu i).mpr ⟨hp, ((qw i).mp iw).2⟩),
-        fun j jp jq => low j ((pu j).mpr ⟨jp, fun e => jq (e ▸ tq.1)⟩) (fun hw => jq ((qw j).mp hw).1)⟩
-  · exact (min b ((memS b).mpr ⟨bδ, q, hq, tq⟩) ba).elim
+        fun j jp jq => low j ((pu j).mpr ⟨jp, fun e => jq (e ▸ tq.1)⟩) fun hw => jq ((qw j).mp hw).1⟩
+  · exact (min b ((hS b).mpr ⟨bδ, q, hq, tq⟩) ba).elim
   · have ob := od.mem bδ
     exact .inr ⟨b, tq.1, fun bp => (tp.2 b bp).elim
       (fun ba => KP.mem_irrefl_d k b (ob.transitive a ab b ba)) (fun eq => KP.mem_irrefl_d k b (eq.symm ▸ ab)),
-      fun j jp _ => (tp.2 j jp).elim (ob.transitive a ab j) (fun e => e.symm ▸ ab)⟩
+      fun j jp _ => (tp.2 j jp).elim (ob.transitive a ab j) fun e => e.symm ▸ ab⟩
 
 /-- 反向隶属良序的坍塌给出实际的有限降序表。 -/
 theoremₛ op_decreasing_l (Z) .. (I)
@@ -128,38 +123,36 @@ theoremₛ op_decreasing_l (Z) .. (I)
     ∃ n f, M.mem n ω ∧ M.IsSetBijectionFromTo I f n P ∧
       ∀ i j a b, M.PairMember I i a f → M.PairMember I j b f → (M.mem i j ↔ M.mem b a) := by
   let k := ZF.modelsKP Z
-  obtainₛ R, rR, read := ⟪a, b ∈ P | b ∈ a⟫ using I
+  letₛ R := ⟪a, b ∈ P | b ∈ a⟫ using I with rR, read
   have order : M.IsSetCodedWellOrder I R P := by
     refine ⟨⟨rR.1, ⟨fun a _ aa => KP.mem_irrefl_d k a ((read a a).mp aa).2.2, ?_⟩, ?_⟩, ?_⟩
     · intro a ha b hb c hc ab bc
       exact (read a c).mpr ⟨ha, hc, (od.mem (sub a ha)).transitive b ((read a b).mp ab).2.2 c ((read b c).mp bc).2.2⟩
     · intro a ha b hb
       rcases od.compare_eq_l Z.1 (sub a ha) (sub b hb) with rfl | ab | ba
-      · exact .inl (fun _ => Iff.rfl)
+      · exact .inl fun _ => Iff.rfl
       · exact .inr (.inr ((read b a).mpr ⟨hb, ha, ab⟩))
       · exact .inr (.inl ((read a b).mpr ⟨ha, hb, ba⟩))
     · intro B bP hn
       obtain_dep ⟨a, ha, top⟩ := ZF.finite_max_l I Z hw od (ZF.finite_subset_l I Z fin bP)
         (fun b hb => sub b (bP b hb)) hn
       exact ⟨a, ha, fun b hb => (top b hb).elim (fun ba => .inr ((read a b).mpr ⟨bP a ha, bP b hb, ba⟩))
-        (fun e => .inl (e ▸ fun _ => Iff.rfl))⟩
+        fun e => .inl (e ▸ fun _ => Iff.rfl)⟩
   obtain_dep ⟨n, hn, _⟩ := ZF.wellOrderType_existsUnique Z I order
   have on := hn.isOrdinal Z I order
   obtain_dep ⟨g, hg, ran⟩ := hn
-  have funG : M.IsSetFunctionFromTo I g P n := ⟨hg.1, hg.2.1, fun a ha => by
-    obtain_dep ⟨b, ab⟩ := (hg.2.1 a).mp ha
-    exact ⟨b, (ran b).mpr ⟨a, ab⟩, ab⟩⟩
-  have bij : M.IsSetBijectionFromTo I g P n := ⟨⟨funG, hg.isSetInjective Z I order⟩, fun b hb => by
-    obtain_dep ⟨a, ab⟩ := (ran b).mp hb
-    exact ⟨a, funG.input_mem_of_pairMember ab, ab⟩⟩
-  obtainₛ f, hf, inv := ⟪invₛ(g)⟫ via bij
+  have funG : M.IsSetFunctionFromTo I g P n := ⟨hg.1, hg.2.1, fun a ha =>
+    ((hg.2.1 a).mp ha).imp fun b ab => ⟨(ran b).mpr ⟨a, ab⟩, ab⟩⟩
+  have bij : M.IsSetBijectionFromTo I g P n := ⟨⟨funG, hg.isSetInjective Z I order⟩, fun b hb =>
+    ((ran b).mp hb).imp fun a ab => ⟨funG.input_mem_of_pairMember ab, ab⟩⟩
+  obtain_dep ⟨f, hf, inv⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
   obtain_dep ⟨l, hl, p, hp⟩ := fin
-  obtainₛ q, hq := ⟪p ∘ f⟫ via hf.1, hp
+  obtain_dep ⟨q, hq⟩ := ZF.exists_compositionInjection Z I hf.1 hp
   have nw : M.mem n ω := by
     rcases KP.ordinal_trichotomy_l k on (hw.isOrdinal k) with eq | lt | gt
     · exact (ZF.omega_not_le_finite_l I Z hw l hl ⟨q, eq ▸ hq⟩).elim
     · exact lt
-    · obtainₛ j, hj := ⟪ω ↪ n⟫ using I via (on.transitive ω gt)
+    · letₛ j := ⟪ω ↪ n⟫ using I via (on.transitive ω gt)
       exact (ZF.omega_not_le_finite_l I Z hw l hl (ZF.exists_compositionInjection Z I hj hq)).elim
   refine ⟨n, f, nw, hf, fun i j a b ia jb => ?_⟩
   have ja := hg.relation_iff_mem Z I order ((inv i a).mp ia) ((inv j b).mp jb)

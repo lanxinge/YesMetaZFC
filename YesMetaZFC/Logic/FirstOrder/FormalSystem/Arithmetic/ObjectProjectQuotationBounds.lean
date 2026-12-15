@@ -1,7 +1,6 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectCodeBounds
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProjectQuotationDerives
 
-section _merged_0_ObjectCodeMonotone
 /-! # 结构配对与固定长度列表的单调性 -/
 namespace YesMetaZFC.Automation.ObjectCodeBounds
 open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofCode
@@ -13,23 +12,15 @@ theoremₛ pair_mono {a b c d} (ha : a ≤ c) (hb : b ≤ d) :
   by_cases hShell : max a b < max c d
   · exact Nat.le_trans (Nat.le_of_lt (godel_pair_value_lt_max_succ_square a b))
       (Nat.le_trans (Nat.pow_le_pow_left hShell 2) (max_square_le_godel_pair_value c d))
-  · have hEq : max a b = max c d := by omega
-    by_cases hLeft : a < b
-    · by_cases hRight : c < d
-      · have hSame : b = d := by omega
-        subst d
-        simp only [godel_pair_value, hLeft, hRight, ite_true]
-        omega
-      · have hSame : b = c := by omega
-        subst c
-        simp only [godel_pair_value, hLeft, hRight, ite_true, ite_false]
-        omega
-    · by_cases hRight : c < d
-      · omega
-      · have hSame : a = c := by omega
-        subst c
-        simp only [godel_pair_value, hLeft, hRight, ite_false]
-        omega
+  · -- 同一平方壳层中只需比较偏移量。
+    have offset (x y : Nat) : godel_pair_value x y =
+        max x y ^ 2 + x + (if x < y then 0 else y) := by
+      unfold godel_pair_value
+      split
+      · rw [Nat.max_eq_right (by omega), Nat.add_zero]
+      · rw [Nat.max_eq_left (by omega)]
+    rw [offset a b, offset c d, show max a b = max c d by omega]
+    split <;> split <;> omega
 
 inductive CoordinateLe : List Nat → List Nat → Prop where
   | nil : CoordinateLe [] []
@@ -47,9 +38,7 @@ theoremₛ node_mono (tag : Nat) .. (h) :
   Nat.add_le_add_right (pair_mono (Nat.le_refl tag) (list_mono h)) 1
 
 end YesMetaZFC.Automation.ObjectCodeBounds
-end _merged_0_ObjectCodeMonotone
 
-section _merged_1_ObjectProjectQuotationBounds
 /-! # quotation 转换的输入中间码可由最终输出界定 -/
 namespace YesMetaZFC.Automation.ObjectProjectQuotation
 open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofT NatPacket IntrinsicQuotation ProofCode
@@ -58,9 +47,8 @@ set_option autoImplicit false
 
 private theoremₛ cons_tail (head tail : Nat) :
     tail < godel_pair_value 1 (godel_pair_value head tail) + 1 := by
-  have h1 := right_le_godel_pair_value head tail
-  have h2 := right_le_godel_pair_value 1 (godel_pair_value head tail)
-  omega
+  exact Nat.lt_succ_of_le (Nat.le_trans (right_le_godel_pair_value head tail)
+    (right_le_godel_pair_value _ _))
 
 private theoremₛ atom_le (tag : Nat) (children : List Tree) :
     treeValue (.node tag children) ≤ treeValue (atom tag children) := by
@@ -74,12 +62,9 @@ private theoremₛ atom_le (tag : Nat) (children : List Tree) :
       let rest := listValue (children.map treeValue)
       let next := godel_pair_value 1 (godel_pair_value 4 rest) + 1
       have hTail : rest < next := cons_tail 4 rest
-      have hFour : 4 ≤ godel_pair_value 4 rest := left_le_godel_pair_value _ _
-      have hLarge : 16 ≤ next := by
-        have h := max_square_le_godel_pair_value 1 (godel_pair_value 4 rest)
-        have hSquare : 4 ^ 2 ≤ max 1 (godel_pair_value 4 rest) ^ 2 := Nat.pow_le_pow_left (by omega) 2
-        change 16 ≤ godel_pair_value 1 (godel_pair_value 4 rest) + 1
-        omega
+      have hLarge : 12 ≤ next :=
+        Nat.le_trans (by decide : 12 ≤ godel_pair_value 1 (godel_pair_value 4 0) + 1)
+          (Nat.succ_le_succ (pair_mono (Nat.le_refl 1) (pair_mono (Nat.le_refl 4) (Nat.zero_le rest))))
       change godel_pair_value 11 rest + 1 ≤ godel_pair_value 2 next + 1
       exact Nat.le_trans (godel_pair_value_lt_max_succ_square 11 rest)
         (Nat.le_trans (Nat.pow_le_pow_left (by omega : max 11 rest + 1 ≤ max 2 next) 2)
@@ -94,4 +79,3 @@ theoremₛ run_le (input : Tree) : ∀ output, run input = some output → treeV
   · exact fun k _ _ _ _ _ hl hr => node_mono k (.cons hl (.cons hr .nil))
 
 end YesMetaZFC.Automation.ObjectProjectQuotation
-end _merged_1_ObjectProjectQuotationBounds

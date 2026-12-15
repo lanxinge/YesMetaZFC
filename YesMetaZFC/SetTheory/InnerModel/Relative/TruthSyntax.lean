@@ -179,8 +179,7 @@ theoremₛ la_full_l (hM hS) (a : (la_model_l S hM).Domain) (y : M.Domain) :
 theoremₛ la_model_delta_l (hM hS) {n} {φ} (hφ : φ.IsDelta0)
     (ρ : Env (la_model_l S hM) n) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l (M := la_model_l S hM) (N := M) Subtype.val ρ) φ :=
-  delta0_image_l (M := la_model_l S hM) (N := M) Subtype.val (fun _ _ h => Subtype.ext h)
-    (la_full_l S hM hS) hφ ρ
+  by transferₛ via (delta0_image_l _ (fun _ _ e => Subtype.ext e) (la_full_l S hM hS))
 
 theoremₛ la_closed_l (hM) (k : Rd_sym) {a b c t}
     (ha : La_d S a) (hb : La_d S b) (hc : La_d S c) (ht : Rd_fun_d k a b c t) : La_d S t := by
@@ -616,8 +615,7 @@ omit S hS in
 theoremₛ lr_seed_exists_l : ∃ ω B T, Lr_seed_d hZF ω B T := by
   obtainₛ ω, hω := ⟪ωₛ[M]⟫
   obtain_dep ⟨B, hB⟩ := baire_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω
-  obtain_dep ⟨T, hT⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF B
-  exact ⟨ω, B, T, hB, hT⟩
+  balance via [ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF B]
 
 omit hS in
 /-- 无新实数等价只需在实际并类上成立，即可识别其中的完整 Baire 空间。 -/
@@ -851,11 +849,9 @@ theoremₛ rf_seed_l {D B U V S} (trans : M.TransitiveSet D)
   · intro A hA hB x hx
     have bsub y (hy : M.mem y B) := hA B hB y hy
     have usub y (hy : M.mem y U) : M.mem y A := by
-      obtain_dep ⟨r,hr,yr⟩ := (un y).mp hy
-      balance [hA, bsub]
+      balance [hA, bsub] via [(un y).mp hy]
     have vsub y (hy : M.mem y V) : M.mem y A := by
-      obtain_dep ⟨p,hp,yp⟩ := (un' y).mp hy
-      balance [hA, usub]
+      balance [hA, usub] via [(un' y).mp hy]
     rcases (seed x).mp hx with rfl | hx | hx | hx | hx
     · exact hB
     · balance [bsub]

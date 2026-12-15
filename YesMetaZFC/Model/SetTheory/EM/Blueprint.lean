@@ -88,7 +88,6 @@ theoremₛ bp_measurable_exists_l {𝒞 : OrderedPairConvention} (K : 𝒞.Inter
     hU nonprincipal complete hH
   obtain_dep ⟨C, Q, S, P, T, J, A, F, family⟩ := mc_family_exists_l (ZFDC.models_zf_l hM) hω κ c X B u
   obtain_dep ⟨D, blueprint⟩ := bp_exists_l I (ZFDC.models_zf_l hM) ω c X B u H J
-  exact_pack ⟨U, H, e, C, Q, S, P, T, J, A, F, D,
-    hU, nonprincipal, complete, normal, hH, he, increasing, ind, family, blueprint⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

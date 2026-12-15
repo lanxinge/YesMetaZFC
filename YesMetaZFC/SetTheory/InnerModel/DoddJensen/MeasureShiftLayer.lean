@@ -77,6 +77,6 @@ theoremₛ Dj_iterate_d.shift_l (hw : M.IsOmega ω) (wd : M.mem ω δ) (reg : M.
   obtain_dep ⟨j, oj⟩ := h.map_l oa da ((h.diagram.order.ordinal.compare_eq_l Z.1 oa da).imp_right
     (fun t => t.resolve_right (zero δ)))
   obtain_dep ⟨H,S,sys,move⟩ := h.shift_layer_l Z hw zero so top oj ux suc wd reg
-  exact ⟨j,H,S,⟨α,L,Q,G,K,V,o,δ,c,R,d,T,rec,zero,so,top,oj⟩,sys,move⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

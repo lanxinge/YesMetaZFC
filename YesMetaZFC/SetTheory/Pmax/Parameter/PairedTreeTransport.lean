@@ -38,8 +38,8 @@ theoremₛ Ka_rank_d.no_overlap_l {ω P Q F G T U D α H x}
     (pos : Tp_projection_d I ω ω P F T x) : ¬ Tp_projection_d I ω ω Q G U x := by
   rintro ⟨g,fg,bg,xg⟩
   obtain_dep ⟨f,ff,bf,xf⟩ := pos
-  obtainₛ J, fj, read := ⟪n ∈ ω ↦ p ∈ D | Ka_branch_node_d(P, Q, T, U, f, g, n, p)⟫ using I
-  case total =>
+  obtainₛ (point) J, fj, read := ⟪n ∈ ω ↦ p ∈ D | Ka_branch_node_d(P, Q, T, U, f, g, n, p)⟫ using I
+  case value =>
     intro n nw
     obtain_dep ⟨s,st,rs⟩ := (tree_branch_l I Z hw space ff).mp bf n nw
     obtain_dep ⟨t,tu,rt⟩ := (tree_branch_l I Z hw space' fg).mp bg n nw
@@ -47,23 +47,13 @@ theoremₛ Ka_rank_d.no_overlap_l {ω P Q F G T U D α H x}
     have ft := rt.isSetFunctionFromTo fg (hw.transitive kp n nw)
     have sf := (ds_restrict_iff_l I fs ff.1).mp rs
     have tg := (ds_restrict_iff_l I ft fg.1).mp rt
-    obtain_dep ⟨p,_,pq⟩ := rank.2.2.1 s st t tu n nw (ka_branch_prefix_l Z fs ft sf tg ff fg xf xg)
-    exact ⟨p,⟨s,st,t,tu,pq,fn0_of_function_l kp fs,fn0_of_function_l kp ft,sf,tg⟩⟩
-  case unique =>
-    intro n _ p q np nq
-    obtain_dep ⟨s,_,t,_,pq,fs,ft,sf,tg⟩ := np
-    obtain_dep ⟨v,_,w,_,qr,fv,fw,vf,wg⟩ := nq
-    have sv := ((ds_restrict_iff_l I (fn0_function_l kp fs) ff.1).mpr sf).eq Z.1
-      ((ds_restrict_iff_l I (fn0_function_l kp fv) ff.1).mpr vf)
-    have tw := ((ds_restrict_iff_l I (fn0_function_l kp ft) fg.1).mpr tg).eq Z.1
-      ((ds_restrict_iff_l I (fn0_function_l kp fw) fg.1).mpr wg)
+    obtain_dep ⟨p, pd, pq⟩ := rank.2.2.1 s st t tu n nw (ka_branch_prefix_l Z fs ft sf tg ff fg xf xg)
+    refine ⟨p, pd, ⟨s, st, t, tu, pq, fn0_of_function_l kp fs, fn0_of_function_l kp ft, sf, tg⟩, ?_⟩
+    intro q nq
+    obtain_dep ⟨v, _, w, _, qr, fv, fw, vf, wg⟩ := nq
+    have sv := rs.eq Z.1 ((ds_restrict_iff_l I (fn0_function_l kp fv) ff.1).mpr vf)
+    have tw := rt.eq Z.1 ((ds_restrict_iff_l I (fn0_function_l kp fw) fg.1).mpr wg)
     exact kpair_unique_l M Z.1 (sv ▸ tw ▸ pq) qr
-  case bound =>
-    intro n p nw np
-    obtain_dep ⟨s,st,t,tu,pair,fs,ft,sf,tg⟩ := np
-    obtain_dep ⟨q,qd,code⟩ := rank.2.2.1 s st t tu n nw
-      (ka_branch_prefix_l Z (fn0_function_l kp fs) (fn0_function_l kp ft) sf tg ff fg xf xg)
-    exact kpair_unique_l M Z.1 code pair ▸ qd
   obtain_dep ⟨R,fr,comp⟩ := ZF.fseq_compose_l I Z (fn0_function_l kp rank.2.1) fj
   obtain_dep ⟨E,wf,edges⟩ := wf_membership_l Z α
   refine_balance [wf_no_desc_l, fn0_of_function_l]
@@ -115,8 +105,7 @@ theoremₛ ka_rank_hmem_l {ω θ K P Q F G T U Γ}
   obtainₛ X, prod := ⟪T × U⟫ using I
   have small := ZF.h_product_limit_l Z hw lim wθ hK tK uK prod
   have dK := ZF.h_subsets_l I Z lim hK small D fun p pd => by
-    obtain_dep ⟨s,st,t,tu,_,_,pq,_⟩ := (nodes p).mp pd
-    exact (prod p).mpr ⟨s,st,t,tu,pq⟩
+    balance via [(nodes p).mp pd, prod]
   obtain_dep ⟨μ,μθ,dμ⟩ := ZF.hmem_size_l I Z ((hK D).mp dK)
   obtain_dep ⟨g,gg⟩ := ZF.ordinal_image_bound_l I Z (lim.1.mem μθ) dμ fn onto
   have aθ : M.mem α θ := by
@@ -143,14 +132,7 @@ theoremₛ ka_rank_move_l {ω X c R Y d S j P Q T U D α H P' Q' T' U' D' α' H'
     (tt : Rd_entry_d T T' j) (uu : Rd_entry_d U U' j) (dd : Rd_entry_d D D' j)
     (aa : Rd_entry_d α α' j) (hh : Rd_entry_d H H' j) :
     Ka_rank_d ω P Q T U D α H ↔ Ka_rank_d ω P' Q' T' U' D' α' H' := by
-  let ρ : Env M 8 := ⟨fun i => [ω,P,Q,T,U,D,α,H].get i,fun _ => ω⟩
-  let σ : Env M 8 := ⟨fun i => [ω,P',Q',T',U',D',α',H'].get i,fun _ => ω⟩
-  let φ := ka_rank_m (.bound (0 : Fin 8)) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
-  have move := smap_delta_l I Z hw trX trY src dst map φ
-    (ka_rank_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl) (ka_rank_delta_l ..) ρ σ
-    (Fin.cases ww (Fin.cases pp (Fin.cases qq (Fin.cases tt (Fin.cases uu (Fin.cases dd (Fin.cases aa
-      (Fin.cases hh (fun i => Fin.elim0 i)))))))))
-  exact (ka_rank_sat_l kp ρ ..).symm.trans (move.trans (ka_rank_sat_l kp σ ..))
+  transferₛ via map reading ka_rank_sat_l
 
 /-- 从 Hθ 中的实际秩证书反射存在。共用时钟与两个树的逆像取自同一个坍塌图。 -/
 theoremₛ ka_rank_collapse_l {ω θ N c R K d S j P Q T U P' Q' T' U' D α H}
@@ -180,8 +162,7 @@ theoremₛ ka_rank_collapse_l {ω θ N c R K d S j P Q T U P' Q' T' U' D α H}
     (Formula.satisfies_exists_iff ..).mpr ⟨⟨α,aK⟩,(Formula.satisfies_exists_iff ..).mpr ⟨⟨H,hH⟩,witness⟩⟩⟩)
   simp only [Formula.satisfies_exists_iff] at exists₀
   obtain_dep ⟨E,b,J,h⟩ := exists₀
-  exact_pack ⟨E.val,b.val,J.val,E.property,b.property,J.property,
-    (ka_rank_sat_l kp _ ..).mp ((smem_delta_image_l I src trN delta _).mp h)⟩
+  exact_pack ⟨E.val, b.val, J.val, E.property, b.property, J.property, by transferₛ from h via src⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_PairedTreeTransport

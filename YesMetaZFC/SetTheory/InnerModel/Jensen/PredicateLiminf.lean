@@ -165,8 +165,7 @@ theoremₛ ra_liminf_exists_l (Z) ..
   have od := KP.ordinal_of_transitive_l k trans fun β hβ => by
     obtain_dep ⟨_, _, p⟩ := (domain β).mp hβ
     exact p.ordinal_l
-  obtain_dep ⟨Y, lim⟩ := ra_stable_union_l Z o fn od domain pred
-  exact ⟨δ, Y, P, lim⟩
+  balance via [ra_stable_union_l Z o fn od domain pred]
 
 /-- 稳定初段完全确定极限的高度、载体和谓词。 -/
 theoremₛ Ra_liminf_d.unique_l (Z) {θ F δ Y P δ' Y' P' : M.Domain}

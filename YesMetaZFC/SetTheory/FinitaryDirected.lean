@@ -90,14 +90,12 @@ theoremₛ ZF.fc_seed_finite_l (hZF) {ω X T Q K A B N} (hω)
       exact (hp₃ x).mpr ⟨i, ((pr.2 i x).mp hix).2⟩
     · intro x hx
       obtain_dep ⟨i, hix⟩ := (hp₂ x).mp hx
-      obtain_dep ⟨_, j, _, hjx⟩ := (tl.2 i x).mp hix
-      exact (hp₃ x).mpr ⟨j, hjx⟩
+      balance via [(tl.2 i x).mp hix, hp₃]
   obtainₛ Y, union := ⟪⋃D⟫
   have closed : Fc_closed_d I ω T K Y := by
     apply fc_directed_union_l I hZF hω ⟨L₀, hL₀⟩ union directed
     intro L hl
-    obtain_dep ⟨n, s, P₁, _, _, _, seed⟩ := (spec L).mp hl
-    exact seed.2.2.2.1
+    balance via [(spec L).mp hl]
   have hAY : M.MemberSubset A Y := fun x hx => (union x).mpr ⟨L₀, hL₀, hl₀.1 x hx⟩
   have hBY : M.MemberSubset B Y := by
     intro x hx

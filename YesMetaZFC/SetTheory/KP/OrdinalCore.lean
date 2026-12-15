@@ -2,7 +2,6 @@ import YesMetaZFC.SetTheory.Foundation
 import YesMetaZFC.SetTheory.Ord.Basic
 import YesMetaZFC.SetTheory.Definitional.Project.Ord.Syntax
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # KP 序数的有界语法核
 

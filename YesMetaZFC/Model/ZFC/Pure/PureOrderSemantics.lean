@@ -91,8 +91,7 @@ theoremₛ bijection_correct (hℳ function source target) :
       rw [range_correct]
       constructor
       · intro hOutput
-        obtain_dep ⟨input,_,hPair⟩ := hSurject output hOutput
-        exact ⟨input,hPair⟩
+        balance via [hSurject output hOutput]
       · rintro ⟨input,hPair⟩
         obtain_dep ⟨other,hOther,hOtherPair⟩ := hMap.2.2 input ((hMap.2.1 input).mpr ⟨output,hPair⟩)
         exact (hMap.1.2 input other output hOtherPair hPair) ▸ hOther
@@ -185,8 +184,7 @@ theoremₛ epsilon_linear (hℳ) {carrier ordinal : Carrier ℳ}
     (hSubset : ∀ input, membership ℳ input carrier → membership ℳ input ordinal) : Linear (epsilon hℳ carrier) carrier := by
   refine ⟨?_,fun left right h => ⟨((epsilon_correct hℳ carrier left right).mp h).1,((epsilon_correct hℳ carrier left right).mp h).2.1⟩,?_,?_,?_⟩
   · intro pair hPair
-    obtain_dep ⟨left,right,_,_,hCode,_⟩ := (epsilon_members hℳ carrier pair).mp hPair
-    exact ⟨left,right,hCode⟩
+    balance via [(epsilon_members hℳ carrier pair).mp hPair]
   · intro input hInput hEdge
     exact hOrdinal.wellOrder.linear.irrefl input (hSubset input hInput) ((epsilon_correct hℳ carrier input input).mp hEdge).2.2
   · intro left middle right hLeft hMiddle hRight hLM hMR

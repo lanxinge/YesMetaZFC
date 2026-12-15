@@ -70,6 +70,6 @@ theoremₛ Tg_setup_d.level_reply_l .. {X n h h₁ a b ℓ t κ u k l α g}
   obtain_dep ⟨η, Y, d, H, r', β, hY, lower, real, root', last', set', bound, gap, below⟩ :=
     reply.descend_l hZF setup.omega setup.empty hel program source target rank height model full first root notOrd set labels
   exact_pack ⟨τ, C, V, W, w, N, ⟨r₀, q₀, f⟩, η, Y, d, H, r', β, pair, hτ, hN, target,
-    hY, lower, real, root', last', set', bound, gap, below⟩
+    by balance via []⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

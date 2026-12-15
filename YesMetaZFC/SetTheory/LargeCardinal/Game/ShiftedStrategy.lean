@@ -258,8 +258,7 @@ theoremₛ Tg_sequence_d.wf_projection_l {ω c o C γ Z A D H X R w S x Y F b : 
     (sn.algebra_l (ZF.modelsKP hZF)).pair (sn.algebra_l (ZF.modelsKP hZF)).union
     iw iY iF iS space closed
   have projection := cofinal.projection_l hZF hw targetSpace targetTree ft fu join
-  exact_pack ⟨d, N, W, P, j, Y', F', S', mn, ready, cone, hj, iY, iF, iS,
-    targetSpace, targetTree, projection⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

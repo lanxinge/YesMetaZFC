@@ -63,10 +63,10 @@ theoremₛ los_l (d : φ.IsDelta0) (c : φ.FreeClosed) : Dj_los_d δ j G F φ :=
   | iff _ _ p q => exact s.bool_l Z Iff (p c.1) (q c.2) fun _ => Formula.satisfies_iff_iff ..
   | forallMem t d ih =>
     obtain ⟨ht, hc⟩ := (Formula.forallMem_freeClosed ..).mp c
-    exact s.forall_l Z choice t ht d hc (ih hc)
+    balance [s.forall_l, ih]
   | existsMem t d ih =>
     obtain ⟨ht, hc⟩ := (Formula.existsMem_freeClosed ..).mp c
-    exact s.exists_l Z choice t ht d hc (ih hc)
+    balance [s.exists_l, ih]
 
 end Dj_real_d
 

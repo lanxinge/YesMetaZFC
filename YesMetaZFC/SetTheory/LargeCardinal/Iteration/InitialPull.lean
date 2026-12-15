@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Reflection
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Coherence
 import YesMetaZFC.Model.SetTheory.Source.CollectionBasis
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawCoherence
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 下降历史的实际模型行及全前驱公式
 
@@ -24,7 +25,7 @@ end
 
 theoremₛ pn_rank_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X α V : Term d) :
     Formula.satisfies ρ (pn_rank_m X α V) ↔ Vr_d (X.eval ρ) (α.eval ρ) (V.eval ρ) := by
-  simp (disch := assumption) only [pn_rank_read_l, Pn_rank_native_d]
+  rw [pn_rank_read_l hKP]
   exact ⟨fun ⟨B, hB, F, hF, h⟩ => ⟨B, F, hB, hF, h⟩,
     fun ⟨B, F, hB, hF, h⟩ => ⟨B, hB, F, hF, h⟩⟩
 
@@ -44,7 +45,7 @@ end
 theoremₛ pn_agree_sat_l (hKP) {d} (η : Env M d) (X Y π N Z σ ρ φ : Term d) :
     Formula.satisfies η (pn_agree_m X Y π N Z σ ρ φ) ↔
       Pn_agree_d (X.eval η) (Y.eval η) (π.eval η) (N.eval η) (Z.eval η) (σ.eval η) (ρ.eval η) (φ.eval η) := by
-  simp (disch := first | assumption | exact hKP.1) only [pn_agree_read_l, Pn_agree_native_d]
+  rw [pn_agree_read_l hKP]
   constructor
   · rintro ⟨a, b, c, d, l, m, ⟨W, wx, wn, w, w', p⟩, q, r, s⟩
     exact_pack ⟨a, b, c, d, l, m, ⟨W, wx, wn, w, w', fun x y hx => p x hx y⟩, q, r, s⟩
@@ -91,7 +92,7 @@ theoremₛ pn_initial_row_l {ω β P a X R b S π η}
     exact ⟨x, xu x hx, i, wu i hi, pair⟩)
   obtain_dep ⟨ι, hι, index⟩ := sc_graph_numbering_l hZF hω model.source.transitive code model.source.theory
     model.source.omega_mem hXP hC hη hπ countable (fn0_of_function_l (ZF.modelsKP hZF) fn)
-  exact_pack ⟨ι, hX, R, S', b', ω, K, hm, code, model, hπ, hι, embed, index⟩
+  exact ⟨ι, hX, R, _, _, _, K, hm, hn, model, hπ, hι, embed, index⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -119,11 +120,11 @@ theoremₛ pn_initial_pull_l {ω B R b K U S u J π a d β V P}
   obtain ⟨rfl, rfl⟩ := smem_unique_l I hZF.1 md' md
   obtain_dep ⟨X, Q, _, p, mx, sx, hXV, restriction, hp⟩ := ep_set_source_pull_l hZF source target mb mu hj had md child
   obtain ⟨η, inj⟩ := count
-  obtainₛ η', res := ⟪η ↾ X⟫ using I
+  letₛ η' := ⟪η ↾ X⟫ using I with res
   have index : M.IsSetInjectionFromTo I η' X ω :=
     ⟨res.isSetFunctionFromTo inj.1 (source.transitive X (hj.1.1.input_mem_of_pairMember hXV)),
       fun x y n hx hy => inj.2 x y n ((res.2 x n).mp hx).2 ((res.2 y n).mp hy).2⟩
-  obtain ⟨ι, row⟩ := pn_initial_row_l hZFC source.omega above regular rank sx.transitive mx md hp index
-  exact_pack ⟨X, Q, p, ι, mx, hXV, restriction, row⟩
+  obtain_dep ⟨ι, hι⟩ := pn_initial_row_l hZFC source.omega above regular rank sx.transitive mx md hp index
+  exact ⟨X, Q, p, ι, mx, hXV, restriction, hι⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

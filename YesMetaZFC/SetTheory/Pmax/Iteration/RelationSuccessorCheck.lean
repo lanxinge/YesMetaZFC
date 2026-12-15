@@ -90,8 +90,7 @@ theoremₛ il_succ0_delta_l {n} (ω L C X R κ J H a₀ B₀ T₀ j₀ : Term n)
 private theoremₛ il_comp0_read_l {X B Y j i k : M.Domain} (j₀ : Fn0_d X B j) (i₀ : Fn0_d B Y i)
     (h : Cp0_d X B Y j i k) : It_comp_d j i k := by
   refine ⟨fun p hp => ?_,fun x z => ⟨?_,?_⟩⟩
-  · obtain_dep ⟨a,_,b,_,pair⟩ := h.1.1 p hp
-    exact ⟨a,b,pair⟩
+  · balance via [h.1.1 p hp]
   · intro xz
     obtain_dep ⟨y,_,xy⟩ := j₀.2.1 x (h.1.bound_l xz).1
     exact ⟨y,xy,(h.value_l j₀ i₀ xy).mp xz⟩
@@ -122,8 +121,7 @@ theoremₛ il_succ0_archive_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Dom
       Il_succ0_d kp ω L C X R κ J H a₀ B₀ T₀ j₀ u v := by
   obtain_dep ⟨data,map⟩ := (il_rel_data0_iff_l Z src ext).mpr power
   have ht : Rp_model_d I (u 1) X (u 4) R (u 5) (u 6) (u 7) (u 8) (u 9) := by
-    obtain_dep ⟨_,_,_,_,_,_,_,model,_,_⟩ := data
-    balance [Iff.mp, rp_model0_iff_l]
+    balance [Iff.mp, rp_model0_iff_l] via [data]
   have sizeB := data.countable_l Z hw sizeX
   have sizeY := ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp) sizeB bij.1.1 bij.2
   obtain_dep ⟨J₁,K₁,T₁,U₁,j₁,k₁,t₁,u₁,chart⟩ := (smap_chart_iff_l Z hw prod ops codes src ht.code sizeX sizeB).mp map

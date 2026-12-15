@@ -79,8 +79,7 @@ theoremₛ kc_digits_l {ω f i} (ff : Fn0_d ω ω f) :
   constructor
   · intro iw
     obtain_dep ⟨y,_,p,code,pf⟩ := ff.2.1 i iw
-    obtain_dep ⟨t,tp,it⟩ := (kpair_union_l M code i).mpr (.inl rfl)
-    exact ⟨p,pf,t,tp,it⟩
+    balance via [(kpair_union_l M code i).mpr (.inl rfl)]
   · rintro ⟨p,pf,t,tp,it⟩
     obtain_dep ⟨a,aw,b,bw,ab⟩ := ff.1 p pf
     exact ((kpair_union_l M ab i).mp ⟨t,tp,it⟩).elim (fun e => e.symm ▸ aw) (fun e => e.symm ▸ bw)
@@ -166,13 +165,12 @@ theoremₛ kc_bit_rows_l {f g b i j} :
     Kc_bit_d f g b i j ↔ ∃ k, Rd_entry_d k i f ∧ Rd_entry_d k j g ∧
       ∃ v, M.SuccessorOf v k ∧ Rd_entry_d k v b := by
   constructor
-  · rintro ⟨_,_,_,_,k,_,ki,kj,q,qb,s,sq,v,vs,pair,succ⟩
-    exact_pack ⟨k,ki,kj,v,succ,q,pair,qb⟩
+  · balance via []
   · rintro ⟨k,ki,kj,v,succ,q,pair,qb⟩
     obtain_dep ⟨p,pair',pf⟩ := ki
     obtain_dep ⟨t,tp,kt⟩ := (kpair_union_l M pair' k).mpr (.inl rfl)
     obtain_dep ⟨s,sq,vs⟩ := (kpair_union_l M pair v).mpr (.inr rfl)
-    exact_pack ⟨p,pf,t,tp,k,kt,⟨p,pair',pf⟩,kj,q,qb,s,sq,v,vs,pair,succ⟩
+    balance via []
 
 theoremₛ kc_bit_read_l {I} {ω f g b U}
     (index : Kc_index_d I ω f g) (real : Fn0_d ω ω b) (read : Bc_edges_d I ω b U) (i j : M.Domain) :
@@ -183,8 +181,7 @@ theoremₛ kc_bit_read_l {I} {ω f g b U}
     obtain_dep ⟨iw,jw,code⟩ := (index.read k i j).mp ⟨ki,kj⟩
     exact_pack ⟨iw,jw,k,(real.bound_l kv).1,v,(real.bound_l kv).2,code,sv,kv⟩
   · rintro ⟨iw,jw,k,_,v,_,code,sv,kv⟩
-    obtain_dep ⟨ki,kj⟩ := (index.read k i j).mpr ⟨iw,jw,code⟩
-    exact_pack ⟨k,ki,kj,v,sv,kv⟩
+    balance via [(index.read k i j).mpr ⟨iw,jw,code⟩]
 
 /-- 对角线给出载体，非对角线给出带端点检查的实际边。 -/
 set_predicate Kc_edge_d / kc_edge_m (f g b i j) in M :=

@@ -116,7 +116,6 @@ theoremₛ ft_exists_l (hZF ω V) : ∃ P R,
     (∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b) ∧
     Cond_order_d M P R P ∧ M.IsSetRelationOn (kp_pair_l (ZF.modelsKP hZF)) R P := by
   obtain_dep ⟨P, hP⟩ := ft_carrier_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF ω V
-  obtain_dep ⟨R, read, order, rel⟩ := ft_order_exists_l hZF hP
-  exact_pack ⟨P, R, hP, read, order, rel⟩
+  balance via [ft_order_exists_l hZF hP]
 
 end YesMetaZFC.SetTheory.Stationary

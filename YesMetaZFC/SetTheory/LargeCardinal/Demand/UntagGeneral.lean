@@ -109,13 +109,7 @@ theoremₛ Td_alphabet_d.native_map_l {Ω c d X R Y S j : M.Domain}
     {w : Fin 3 → (smdl_structure_l I (R := S) target.2.1).Domain}
     (alphabet : Td_alphabet_d (v 0) (v 1) (v 2))
     (points : ∀ i, Rd_entry_d (v i).val (w i).val j) : Td_alphabet_d (w 0) (w 1) (w 2) := by
-  let φ : Formula 1 3 := td_alphabet_m (.bound 0) (.bound 1) (.bound 2)
-  let ρ := (⟨v,fun _ => v 0⟩ : Env _ 3)
-  let η := (⟨w,fun _ => w 0⟩ : Env _ 3)
-  exact (td_alphabet_sat_l hY η ..).mp
-    ((smap_source_l I hZF hw source target map φ
-      (td_alphabet_m_freeClosed _ _ _ rfl rfl rfl) ρ η points).mp
-      ((td_alphabet_sat_l hX ρ ..).mpr alphabet))
+  transferₛ from alphabet via map
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -202,12 +196,7 @@ theoremₛ Td_fixed_gp_d.untag_l {Ω c X R z f C} {μ} (hΩ : M.IsOmega Ω)
   have iw0 : Rd_entry_d ω.val (w 0).val j := iw 0
   have eq0 : (w 0).val = Ω := map.1.1.1.2 Ω (w 0).val Ω (eqω ▸ iw0) omega
   have targetω : (smdl_structure_l I (R := W) target.1.2.1).IsOmega (w 0) := by
-    let η := (⟨fun _ => ω,fun _ => ω⟩ : Env _ 1)
-    let θ := (⟨fun _ => w 0,fun _ => w 0⟩ : Env _ 1)
-    exact (Formula.satisfies_isOmega_iff θ .newest).mp
-      ((smap_source_l I hZF hΩ source.1 target.1 map (Formula.isOmega .newest)
-        (by simp -implicitDefEqProofs) η θ (fun _ => iw 0)).mp
-          ((Formula.satisfies_isOmega_iff η .newest).mpr hw))
+    transferₛ from hw via map using [source.1, target.1] reading Formula.satisfies_isOmega_iff
   obtain ⟨r⟩ := frame.native_map_l hZF hΩ source.1 target.1 map native native' iw
   let old : Fin 3 → Fin 10 := fun i => [2,3,4].get i
   let tag : Fin 3 → Fin 10 := fun i => [7,8,9].get i

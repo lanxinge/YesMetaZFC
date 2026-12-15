@@ -109,20 +109,14 @@ theoremₛ il_min_original_image_l {ω c X R d Y S q}
     (hw src dst map kp a b graph)
     (min : Il_min_original_d kp (a 0) (a 1) (a 2) (a 3)) :
     Il_min_original_d (map.native_models_l Z hw src dst kp) (b 0) (b 1) (b 2) (b 3) := by
-  let ρ : Env (smdl_structure_l I (R := R) src.2.1) 4 := ⟨a,fun _ => a 0⟩
-  let η : Env (smdl_structure_l I (R := S) dst.2.1) 4 := ⟨b,fun _ => b 0⟩
-  let φ := il_min_original_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
-  have move := smap_source_l I Z hw src dst map φ (il_min_original_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ η graph
-  balance [Iff.mp, il_min_original_sat_l, (move.mp ((il_min_original_sat_l kp ρ ..).mpr min))]
+  transferₛ from min via map reading il_min_original_sat_l
 
 /-- 母背景改变时，原生集合行的成员同构保持同一个四参数最小公式。 -/
 theoremₛ il_min_original_iso_l {B : Structure.{v}} (ka : M.Models KP) (kb : B.Models KP)
     (f : M.Domain → B.Domain) (onto : Function.Surjective f) (mem : ∀ x y, M.mem x y ↔ B.mem (f x) (f y))
     (a : Fin 4 → M.Domain) (min : Il_min_original_d ka (a 0) (a 1) (a 2) (a 3)) :
     Il_min_original_d kb (f (a 0)) (f (a 1)) (f (a 2)) (f (a 3)) := by
-  let α : Env M 4 := ⟨a,fun _ => a 0⟩
-  exact (il_min_original_sat_l kb (image_env_l f α) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-    ((formula_image_l f onto mem _ α).mp ((il_min_original_sat_l ka α (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr min))
+  transferₛ from min via f
 
 /-- 原生集合行的成员同构逐槽搬运规范种子，保留共同预算。 -/
 theoremₛ il_window_seed_iso_l .. (ka kb f onto mem a) (s : Fin 10 → M.Domain) (seed : Il_window_seed_d ka (a 0) (a 1) (a 2) (a 3) s) :

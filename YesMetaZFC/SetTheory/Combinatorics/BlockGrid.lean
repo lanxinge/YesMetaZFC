@@ -129,8 +129,7 @@ theoremₛ bg_layout_l (Z : M.Models ZFC) {ω W B Q} (hω : M.IsOmega ω)
       ∃ p f j b u, M.PairMember I n p F ∧ I.Codes p V f ∧ M.SuccessorOf j n ∧
         M.PairMember I n b H ∧ M.PairMember I j u H ∧ Bg_row_d I ω Q B n b u p := by
     obtain ⟨p, f, hp, hpf⟩ := hv
-    obtain ⟨j, b, u, hj, hb, hu, h⟩ := read n p hp
-    exact ⟨p, f, j, b, u, hp, hpf, hj, hb, hu, h⟩
+    balance via [read n p hp]
   obtain ⟨C, hC, hc⟩ := ZFC.uniformize_formula_l I Z χ η (X := ω) (Y := B) (by
     intro n hn
     obtain ⟨p, _, hp⟩ := hF.2.2 n hn
@@ -193,21 +192,15 @@ theoremₛ bg_cell_l (Z : M.Models ZF) {ω Q B F C n V i} (h hV) (hi : M.mem i n
       have eq := h.graph.2 n q p hq hp
       have e := (I.injective (eq ▸ hg) hv).2
       exact hf.1.output_mem_of_pairMember (e ▸ hx), h⟩⟩
-  obtainₛ g, hg, read := ⟪j ∈ n ↦ x ∈ T | Bg_value_d(f, i, j, x)⟫ using I
-  case total =>
+  obtainₛ (point) g, hg, read := ⟪j ∈ n ↦ x ∈ T | Bg_value_d(f, i, j, x)⟫ using I
+  case value =>
     intro j hj
     obtain ⟨y, hy⟩ := I.total i j
     obtain ⟨x, _, hx⟩ := hf.1.2.2 y ((hA y).mpr ⟨i, hi, j, hj, hy⟩)
-    exact ⟨x, ⟨y, hy, hx⟩⟩
-  case unique =>
-    intro j _ x y hx hy
-    obtain ⟨a, ha, hax⟩ := hx
-    obtain ⟨b, hb, hby⟩ := hy
-    exact hf.1.1.2 a x y hax (I.unique hb ha ▸ hby)
-  case bound =>
-    intro j x hj h
-    obtain ⟨y, hy, hx⟩ := h
-    exact (tt x).mpr ⟨p, V, f, j, y, hp, hv, hj, hy, hx⟩
+    refine ⟨x, (tt x).mpr ⟨p, V, f, j, y, hp, hv, hj, hy, hx⟩, ⟨y, hy, hx⟩, ?_⟩
+    intro y' hy'
+    obtain ⟨b, hb, hby⟩ := hy'
+    exact hf.1.1.2 y x y' hx (I.unique hb hy ▸ hby)
   refine ⟨T, ⟨g, ⟨hg, ?_⟩, ?_⟩, tt⟩
   · intro j k x hj hk
     obtain ⟨a, ha, hax⟩ := ((read j x).mp hj).2

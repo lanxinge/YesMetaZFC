@@ -67,8 +67,7 @@ theoremₛ ct_height_l {ω δ V P R} (hw : M.IsOmega ω)
   subst w
   have ord := image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z generic) reg.isCardinal.1
   have points a (ha : G a) : ∃ x, M.mem x a := by
-    obtain_dep ⟨_,_,_,_,stat⟩ := ref.valid a (generic.proper a ha).1
-    exact stat.2.2.1
+    balance via [ref.valid a (generic.proper a ha).1]
   have mem {a b : N.Domain} : E.mem (π a) (π b) ↔ N.mem a b :=
     image_member_l (M := N) (N := E) π pi pf
   have transport {a f : N.Domain} (fn : N.IsSetInjectionFromTo K f a u) :

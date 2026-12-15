@@ -43,17 +43,11 @@ theoremₛ it_short_apply_l (hZFC : M.Models ZFC)
     it_apply_l hZF active tree hα hc hd next
   exact_pack ⟨β, U, Q', G', E', b, j, p, built, extension, hb, edge, ultra, payload, move⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 迭代树后继与所属模型超幂之间的一致性
 
 树前驱与所属模型分别施加同一个扩展器。两张实际超幂边的坍塌目标在
 包含支撑端点的全部有限幂子集上一致；自动入口绑定新加入树中的同一个模型。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 theoremₛ it_ultra_agree_l (hZFC : M.Models ZFC)
     {ω κ L F K K' X R Y S c c' d d' j j' N V N' V'}
@@ -85,7 +79,8 @@ theoremₛ it_ultra_agree_l (hZFC : M.Models ZFC)
     fun ⟨_, hx⟩ => bij.1.1.output_mem_of_pairMember hx⟩
   have range' : M.IsRangeOf I N' e' := fun x => ⟨fun hx => (bij'.2 x hx).imp fun _ hh => hh.2,
     fun ⟨_, hx⟩ => bij'.1.1.output_mem_of_pairMember hx⟩
-  balance [ep_successor_agree_l]
+  exact ep_successor_agree_l hZFC source source' agree family coherent atoms normal hκ hL
+    hs limit model hN nx he range wc hs' limit' model' hN' ny he' range' wc'
 
 theoremₛ it_short_apply_agree_l (hZFC)
     {ω c₀ α ξ T Q G E k c d X R Y S κ L F}
@@ -94,7 +89,7 @@ theoremₛ it_short_apply_agree_l (hZFC)
     (owner : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c X R)
     (parent : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d Y S)
     (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
-    (localExt : It_local_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω X R κ L F) (agree) (hκY : M.mem κ Y)
+    (localExt : It_local_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω X R κ L F) (agree : Ea_agree_d ω κ X Y) (hκY : M.mem κ Y)
     (ex : Ex_short_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L F) :
     ∃ β U Q' G' E' b j b' j' N V N' V', It_tree_d (ZFC.models_zf_l hZFC) ω c₀ β U Q' G' E' ∧
       It_extension_d α ξ k T Q G E β U Q' G' E' ∧ Rd_entry_d α b Q' ∧ It_map_d G' k α j ∧
@@ -136,17 +131,11 @@ theoremₛ it_short_apply_agree_l (hZFC)
   obtain_dep ⟨K', hk'⟩ := next'.rebase_l hm' hωμ (sc_ordinal_small_l hZF next'.omega next'.transitive code' next'.theory hm' ho)
   exact ⟨K, K', hk, hk'⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 真正分叉的三结点迭代树
 
 先用 pad 建立 0→1，再把结点 1 所属的扩展器施加到结点 0，建立 0→2。
 两个后继在树序中不可比较；第二条边保留实际超幂与操作图证书。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 theoremₛ it_fork_l (hZFC : M.Models ZFC) {ω κ K L F X R c}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
@@ -175,12 +164,12 @@ theoremₛ it_fork_l (hZFC : M.Models ZFC) {ω κ K L F X R c}
     · exact no (eq ▸ hb.predecessor_mem)
     · rcases tree.diagram.order.forward a z h with eq | haz
       · exact hz z (eq ▸ ha.predecessor_mem)
-      · balance [hz]
+      · exact hz a haz
   have ba : ¬ Rd_entry_d b a T := by
     intro h
     rcases result.diagram.order.forward b a h with eq | hba
     · exact no (eq.symm ▸ hb.predecessor_mem)
-    · balance [no, tree.diagram.order.ordinal.transitive, hb.predecessor_mem]
+    · exact no (tree.diagram.order.ordinal.transitive a hb.predecessor_mem b hba)
   exact_pack ⟨z, a, b, α, T, Q, G, E, d, j, p, hz, ha, hb, extension.1, result, za, zb, ab, ba, hd, edge, ultra, payload, record⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

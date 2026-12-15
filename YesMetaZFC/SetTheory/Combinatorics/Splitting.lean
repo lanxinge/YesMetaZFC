@@ -65,10 +65,11 @@ private theoremₛ sp_row_l (Z) {ω P a} (hP : M.IsCartesianProduct I P ω ω) (
   let φ := BinarySchema.orderedPairWithLeft 𝒞
   let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
   have r i p : φ.denote ρ i p ↔ I.Codes p a i := Formula.denote_orderedPairWithLeft_iff I ρ i p
-  obtainₛ f, hf, h := ⟪i ∈ ω ↦ p ∈ P | r(i, p)⟫ using I
-  case total => exact fun i _ => (I.total a i).imp (fun p hp => hp)
-  case unique => exact fun i _ p q hp hq => I.unique hp hq
-  case bound => exact fun i p hi hp => (hP p).mpr ⟨a, ha, i, hi, hp⟩
+  obtainₛ (point) f, hf, h := ⟪i ∈ ω ↦ p ∈ P | r(i, p)⟫ using I
+  case value =>
+    intro i hi
+    obtain_dep ⟨p, hy₀⟩ := (I.total a i).imp (fun p hp => hp)
+    exact ⟨p, (hP p).mpr ⟨a, ha, i, hi, hy₀⟩, hy₀, fun q hq => I.unique hy₀ hq⟩
   have hp i p (hp : M.PairMember I i p f) : I.Codes p a i := ((h i p).mp hp).2
   exact ⟨f, ⟨hf, fun i j p hi hj => (I.injective (hp i p hi) (hp j p hj)).2⟩, hp⟩
 

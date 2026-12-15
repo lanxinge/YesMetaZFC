@@ -18,9 +18,9 @@ theoremₛ il_weak_ns_l (kp : M.Models KP) (sep : Sep_schema_d M)
     ∀ a : E.Domain, a.val = ground_map_l M wf A → ∃ J : E.Domain, Ns_ideal_d a J := by
   intro W E a ha
   have empty : ∃ t, Name_d M Q t := by
-    obtainₛ t, ht := ⟪∅[M]⟫
-    exact ⟨t,name_empty_l M (KP.exists_pair kp) Q t ht⟩
-  obtain_dep ⟨a₀,P,h₀,hP⟩ := il_weak_ground_power_l kp sep power wf O g pu A
+    letₛ t := ⟪∅[M]⟫
+    exact ⟨t, name_empty_l M (KP.exists_pair kp) Q t ht⟩
+  obtain_dep ⟨a₀, P, h₀, hP⟩ := il_weak_ground_power_l kp sep power wf O g pu A
   have eq : a₀ = a := Subtype.ext (h₀.trans ha.symm)
   exact ns_ideal_of_power_l (val_separation_l kp sep wf (ground_setlike_l M) empty O g) (eq ▸ hP)
 
@@ -34,23 +34,23 @@ theoremₛ il_ns_image_l {E F : Structure.{u}}
     (small : Ns_ideal_d a J) (big : Ns_ideal_d (k a) I) : k J = I := by
   have mem {x y} : F.mem (k x) (k y) ↔ E.mem x y := image_member_l k ki kf
   have sub {X} : F.MemberSubset (k X) (k a) ↔ E.MemberSubset X a := by
-    refine ⟨fun h y hy => mem.mp (h (k y) (mem.mpr hy)),fun h z hz => ?_⟩
-    obtain ⟨y,hy,rfl⟩ := (kf X z).mp hz
+    refine ⟨fun h y hy => mem.mp (h (k y) (mem.mpr hy)), fun h z hz => ?_⟩
+    obtain_dep ⟨y, hy, rfl⟩ := (kf X z).mp hz
     balance [mem.mpr, h]
   have isNS {L : Structure.{u}} {a J : L.Domain} (ns : Ns_ideal_d a J) (X : L.Domain) :
       L.mem X J ↔ L.MemberSubset X a ∧ ¬ Oc_stationary_d a X :=
-    ⟨fun h => ⟨((ns X).mp h).1,fun st => ((ns_pos_iff_stationary_l ns X).mpr st).2 h⟩,
-      fun ⟨s,h⟩ => Classical.byContradiction fun n => h ((ns_pos_iff_stationary_l ns X).mp ⟨s,n⟩)⟩
+    ⟨fun h => ⟨((ns X).mp h).1, fun st => ((ns_pos_iff_stationary_l ns X).mpr st).2 h⟩,
+      fun ⟨s, h⟩ => Classical.byContradiction fun n => h ((ns_pos_iff_stationary_l ns X).mp ⟨s, n⟩)⟩
   have same X : E.mem X J ↔ F.mem (k X) I := (isNS small X).trans
     ((and_congr sub.symm (not_congr (stat X))).trans (isNS big (k X)).symm)
   apply ext.eq_of_same_members
   intro X
   constructor
   · intro h
-    obtain ⟨Y,hY,rfl⟩ := (kf J X).mp h
+    obtain_dep ⟨Y, hY, rfl⟩ := (kf J X).mp h
     exact (same Y).mp hY
   · intro h
-    obtain ⟨Y,rfl⟩ := cover X ((big X).mp h).1
+    obtain_dep ⟨Y, rfl⟩ := cover X ((big X).mp h).1
     exact mem.mpr ((same Y).mpr h)
 
 end YesMetaZFC.SetTheory.Ideal

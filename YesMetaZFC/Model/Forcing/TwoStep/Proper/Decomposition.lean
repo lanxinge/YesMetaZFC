@@ -43,7 +43,7 @@ theoremₛ two_step_master_first_l (O : Cond_order_d M B R z) (hZF : M.Models ZF
   obtain_dep ⟨a, u, hja, _, _, _⟩ := (h.conditions j).mp hjw.1
   have har := ((two_step_le_l h hjw.1 hwv.1 hja hwr).mp hjw.2.2).1
   have hap := ((two_step_le_l h hjw.1 (hF.1 x hxF) hja hxp).mp hjx).1
-  exact_pack ⟨p, hpD, hpN, a, har, hap.2.2⟩
+  balance via [hap]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Projection

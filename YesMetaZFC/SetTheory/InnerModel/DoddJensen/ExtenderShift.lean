@@ -30,24 +30,22 @@ include s m fix
 
 theoremₛ lift_l : ∃ p, Dj_shift_graph_d δ G T F g p := by
   have fn := (m.inject_l Z).1
-  obtainₛ p, fp, read := ⟪x ∈ T ↦ y ∈ T | Dj_coordinate_d(δ,G,F,g,x,y)⟫ using I
-  case total =>
+  obtainₛ (point) p, fp, read := ⟪x ∈ T ↦ y ∈ T | Dj_coordinate_d(δ,G,F,g,x,y)⟫ using I
+  case value =>
     intro x xt
     obtain_dep ⟨r,rx⟩ := s.onto_l Z xt
     obtain_dep ⟨η,_,xy⟩ := fn.2.2 r.pt (m.trans δ (fn.input_mem_of_pairMember m.move) _ r.index)
     have yd := (m.mem_iff_l Z xy m.move).mp r.index
     obtain_dep ⟨y,_,ry⟩ := s.value_l Z ⟨r.fn,η,r.member,yd⟩
-    exact ⟨y,r.fn,r.member,r.pt,r.index,η,yd,xy,rx,ry⟩
-  case unique =>
-    rintro x _ y z ⟨a,ag,ξ,xd,η,yd,xy,ax,ay⟩ ⟨b,bg,ρ,rd,σ,sd,rs,bx,bz⟩
-    have eq := (s.eq_l Z (x := ⟨a,ξ,ag,xd⟩) (y := ⟨b,ρ,bg,rd⟩) ax bx).mp rfl
-    obtain_dep ⟨P,Q,pq,hit,test⟩ := eq
-    obtain_dep ⟨_,_,_,_,src,dst,h⟩ := m.graph
-    exact (s.eq_l Z (x := ⟨a,η,ag,yd⟩) (y := ⟨b,σ,bg,sd⟩) ay bz).mpr
-      ⟨P,Q,pq,(h.entry_l k src dst m.trans m.trans xy rs (fix P Q pq)).mp hit,test⟩
-  case bound =>
-    rintro _ _ _ ⟨a,ag,_,_,η,yd,_,_,ay⟩
-    exact s.bound_l Z (x := ⟨a,η,ag,yd⟩) ay
+    refine ⟨y, ?_, ⟨r.fn, r.member, r.pt, r.index, η, yd, xy, rx, ry⟩, ?_⟩
+    · exact s.bound_l Z (x := ⟨r.fn,η,r.member,yd⟩) ry
+    · intro z h₁
+      obtain_dep ⟨b,bg,ρ,rd,σ,sd,rs,bx,bz⟩ := h₁
+      have eq := (s.eq_l Z (x := ⟨r.fn,r.pt,r.member,r.index⟩) (y := ⟨b,ρ,bg,rd⟩) rx bx).mp rfl
+      obtain_dep ⟨P,Q,pq,hit,test⟩ := eq
+      obtain_dep ⟨_,_,_,_,src,dst,h⟩ := m.graph
+      exact (s.eq_l Z (x := ⟨r.fn,η,r.member,yd⟩) (y := ⟨b,σ,bg,sd⟩) ry bz).mpr
+        ⟨P,Q,pq,(h.entry_l k src dst m.trans m.trans xy rs (fix P Q pq)).mp hit,test⟩
   refine ⟨p,fn0_of_function_l k fp,fun x y => (read x y).trans ⟨And.right, fun v => ⟨?_,v⟩⟩⟩
   obtain_dep ⟨a,ag,ξ,xd,_,_,_,ax,_⟩ := v
   exact s.bound_l Z (x := ⟨a,ξ,ag,xd⟩) ax

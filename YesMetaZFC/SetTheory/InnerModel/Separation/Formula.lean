@@ -112,6 +112,6 @@ theoremₛ rt_delta_l (hKP) .. (hC hU hu hn)
     ∃ R, M.mem R C ∧ Rt_table_d U
       (fun e => Formula.satisfies (⟨fun i => (e (f i)).val, fun _ => (e 0).val⟩ : Env M m) φ) R := by
   obtain_dep ⟨R, hRC, hR⟩ := rt_formula_l hKP hC hU hu hn φ hφ f
-  exact ⟨R, hRC, hR.congr_l fun e => rt_model_delta_l hu hn hd (rt_env_l hn f e)⟩
+  exact ⟨R, hRC, hR.congr_l fun e => by transferₛ via hu⟩
 
 end YesMetaZFC.SetTheory.InnerModel

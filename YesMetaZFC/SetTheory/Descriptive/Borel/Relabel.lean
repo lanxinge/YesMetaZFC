@@ -440,8 +440,7 @@ theoremₛ bgraft_valid_l (hZF) ..
     obtain_dep ⟨i, U, V, hc, hs, ht⟩ := hs
     obtain_dep ⟨_, hvS, hn, he⟩ := (bsub_valid_l I hH hc).2.leaf s v hv
     refine ⟨htT, hvS, fun h => hn (hneg.mp h), fun b _ hb => ?_⟩
-    obtain_dep ⟨r, hr, _, hrs⟩ := (bgraft_child_l I hZF hω hA hz hH hG hc hs ht b).mp hb
-    balance [he]
+    balance [he] via [(bgraft_child_l I hZF hω hA hz hH hG hc hs ht b).mp hb]
   · intro t htN
     rcases (hG.negs t).mp htN with ⟨e, he⟩ | ⟨s, Q, G, hs, hsQ⟩
     · subst t
@@ -772,8 +771,7 @@ theoremₛ bcode_relabel_l (hZF : M.Models ZF) {ω A S Q c H}
   have dom a : (∃ t, M.PairMember I a t G) ↔ ∃ s, M.PairMember I a s F := by
     constructor
     · rintro ⟨t, ht⟩
-      obtain_dep ⟨s, hs, _⟩ := (pair a t).mp ht
-      exact ⟨s, hs⟩
+      balance via [pair]
     · rintro ⟨s, hs⟩
       obtain_dep ⟨t, _, ht⟩ := hH.2.2 s (hc.leaf a s hs).2.1
       exact ⟨t, (pair a t).mpr ⟨s, hs, ht⟩⟩

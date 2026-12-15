@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.NatPacketRoundtrip
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 版本一传输包的规范性：成功解码后精确恢复原自然数 -/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket

@@ -1,7 +1,7 @@
 import YesMetaZFC.Model.SetTheory.ProjectBounded
 import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy.Levy
 
-/-! # 成员满嵌入下的原生 Σ₁ 向上绝对性 -/
+/-! # 成员满嵌入下的原生 Σ₁ 向上与 Π₁ 向下绝对性 -/
 namespace YesMetaZFC.SetTheory
 open Definitional.Project
 universe u v
@@ -72,5 +72,16 @@ theoremₛ sigma1_image_up_l (e ei ef)
     .. {φ} (h : φ.IsSigma1) (ρ) :
     Formula.satisfies ρ φ → Formula.satisfies (image_env_l e ρ) φ :=
   levy1_image_dir_l e ei ef h rfl ρ
+
+/-- 对否定用 Σ₁ 向上绝对性，在命题中反证即可。 -/
+theoremₛ pi1_image_down_l (e ei ef)
+    .. {φ} (h : φ.IsPi1) (ρ) :
+    Formula.satisfies (image_env_l e ρ) φ → Formula.satisfies ρ φ := by
+  intro hv
+  apply Classical.byContradiction
+  intro ha
+  have hn : Formula.IsSigma1 (.neg φ) := Formula.IsLevy.neg (p := true) h
+  exact (Formula.satisfies_neg_iff _ _).mp
+    (sigma1_image_up_l e ei ef hn ρ ((Formula.satisfies_neg_iff _ _).mpr ha)) hv
 
 end YesMetaZFC.SetTheory

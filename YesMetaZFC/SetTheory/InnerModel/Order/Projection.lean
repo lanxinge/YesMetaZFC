@@ -42,8 +42,7 @@ theoremₛ rp_proj_sat_l (hE : Extensional M) .. (ρ : Env M n) (i p x) :
       cases i
       · exact (kpair_union_l M h y).mpr (Or.inr rfl)
       · exact (kpair_union_l M h y).mpr (Or.inl rfl)
-    obtain_dep ⟨s, hs, hy⟩ := hy
-    exact ⟨s, hs, y, hy, h⟩
+    balance via [hy]
 
 noncomputable def rp_proj_s (i : Bool) : Delta0BinarySchema 0 where
   code := closedₛ[by simp -implicitDefEqProofs] rp_proj_m i (.bound 1) .newest

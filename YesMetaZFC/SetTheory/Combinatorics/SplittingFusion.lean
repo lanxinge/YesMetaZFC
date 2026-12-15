@@ -138,8 +138,7 @@ theoremₛ sp_s_no_omega_cofinal_l (Z : M.Models ZFC) {ω P κ} (hω hP hs) : ¬
   obtain ⟨X, hX, hiX, unsplit⟩ := sp_countable_union_unsplit_l I Z hω hP hL.1.1 hs hC
     (fun i B h => (small i B h).2)
   obtain ⟨A, hA, h⟩ := hsplit X hX hiX
-  obtain ⟨i, B, hiB, hAB⟩ := cover A hA
-  balance [unsplit]
+  balance [unsplit] via [cover A hA]
 
 /-- 分裂数的任一共尾度见证严格大于 ω。 -/
 theoremₛ sp_s_cf_gt_omega_l (Z : M.Models ZFC) {ω P κ cf} (hω hP hs) (hc : M.IsCofinality I cf κ) : M.mem ω cf := by

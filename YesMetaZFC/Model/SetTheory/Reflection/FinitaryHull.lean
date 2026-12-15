@@ -26,11 +26,7 @@ theoremₛ rt_fc_hull_l {N} (tr : M.TransitiveSet N)
   obtain_dep ⟨P,Q,Y,_,fq,zero,step,union,hull⟩ := ZF.fc_hull_chain_l J ZN wn fn seed
   have value {B x : U.Domain} (v : Fc_value_d J w T F B x) : Fc_value_d I w.val T.val F.val B.val x.val := by
     obtain_dep ⟨n,s,t,p,hn,hs,ht,hp,hx⟩ := v
-    let ρ : Env U 3 := ⟨Fin.cases p (Fin.cases s (fun _ => t)),fun _ => p⟩
-    have pair : KPair_d M p.val t.val s.val :=
-      (kpair0_sat_l Z.1 ⟨fun k => (ρ.bound k).val,fun k => (ρ.free k).val⟩ .newest (.bound 2) (.bound 1)).mp
-        ((rt_model_delta_l tr nn (kpair0_delta_l .newest (.bound 2) (.bound 1)) ρ).mp
-          ((kpair0_sat_l ZN.1 ρ .newest (.bound 2) (.bound 1)).mpr hp))
+    have pair : KPair_d M p.val t.val s.val := by transferₛ from hp via tr
     exact_pack ⟨n.val,s.val,t.val,p.val,hn,
       fn0_function_l K ((rt_fn_l tr nn Z.1 n B s).mp (fn0_of_function_l (ZF.modelsKP ZN) hs)),
       ht,pair,(rt_entry_l tr nn Z.1 p x F).mp hx⟩

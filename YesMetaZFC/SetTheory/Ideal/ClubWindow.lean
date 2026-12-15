@@ -90,14 +90,15 @@ theoremₛ oc_window_hull_l (Z : M.Models ZFC) {ω κ α A μ} (hw : M.IsOmega �
     refine ZFC.regular_small_union_l I Z hw wk reg mk rs bu (fun S sr => ⟨ω,wk,?_⟩)
     obtain ⟨x,xs⟩ := (rr S).mp sr
     obtain ⟨j,jo,xj,ss⟩ := row x S xs
-    obtainₛ g, gf, gr := ⟪y ∈ S ↦ n ∈ ω | Oc_window_index_d(ω, j, y, n)⟫ using I
-    case total => exact fun y ys => ((ss y).mp ys).2
-    case unique =>
-      intro y ys n n' hn hn'
+    obtainₛ (point) g, gf, gr := ⟪y ∈ S ↦ n ∈ ω | Oc_window_index_d(ω, j, y, n)⟫ using I
+    case value =>
+      intro y ys
+      obtain_dep ⟨n, hn⟩ := ((ss y).mp ys).2
+      refine ⟨n, hn.1, hn, ?_⟩
+      intro n' hn'
       obtain ⟨nw,p,pj,yp⟩ := hn
       obtain ⟨nw',p',pj',yp'⟩ := hn'
       exact (ZF.ordinalMultiplication_block_coordinates_unique h I wo ⟨z,zw⟩ jo jo pj pj' nw nw' yp yp').2
-    case bound => exact fun y n _ hn => hn.1
     refine ⟨g,gf,fun y v n yn vn => ?_⟩
     obtain ⟨nw,p,pj,yp⟩ := ((gr y n).mp yn).2
     obtain ⟨_,p',pj',vp⟩ := ((gr v n).mp vn).2

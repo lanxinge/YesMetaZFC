@@ -110,9 +110,7 @@ theoremₛ Prod_d.right_map_l {Q T P U C R b} (product : Prod_d hZF Q T P U C R)
     (top : ∀ q, M.mem q Q → Entry_d M q b T) :
     ∃ F, M.IsSetFunctionFromTo I F P C ∧
       (∀ p c, Entry_d M p c F ↔ M.mem p P ∧ KPair_d M c b p) ∧ Reg_map_d M P U P C R C F := by
-  obtainₛ F, fn, graph := ⟪p ∈ P ↦ c ∈ C | KPair_d(c, b, p)⟫ using I
-  case total => exact fun p _ => (I).total b p
-  case unique => exact fun p _ c d hc hd => (I).unique hc hd
+  obtainₛ (via [I.total b, I.unique]) F, fn, graph := ⟪p ∈ P ↦ c ∈ C | KPair_d(c, b, p)⟫ using I
   case bound => exact fun p c hp hc => (product.pair c).mpr ⟨b,hb,p,hp,hc⟩
   have nz {x A : M.Domain} (hx : M.mem x A) : x ≠ A := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) A (eq ▸ hx)
   refine ⟨F,fn,graph,⟨fun p hp _ => (fn.2.2 p hp).imp fun _ h => h.2,?_,?_,?_,?_⟩⟩

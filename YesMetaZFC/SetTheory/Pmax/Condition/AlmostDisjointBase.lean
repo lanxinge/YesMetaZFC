@@ -138,8 +138,7 @@ theoremₛ co_ad_pair_sat_l (K : M.Models KP) (ω p n : M.Domain) :
     balance [co_ad_pair0_sat_l]
   constructor
   · rintro ⟨W,h⟩
-    obtain_dep ⟨t,_,D,_,a,_,G,_,ht,h,d,p⟩ := (read W).mp h
-    exact_pack ⟨t,D,a,G,ht,h,d,p⟩
+    balance via [(read W).mp h]
   · rintro ⟨t,D,a,G,ht,h,d,p⟩
     obtain_dep ⟨W,cover⟩ := kp_finite_cover_l K [t,D,a,G]
     exact ⟨W,(read W).mpr ⟨t,(cover t (by simp)).2,D,(cover D (by simp)).2,
@@ -256,8 +255,7 @@ theoremₛ co_ad_base_image_l (k) (l : M.Models KP) (e ei ef)
   obtain_dep ⟨X,C,Y,grid,fn,b,codes,cells⟩ := base
   have push {A R T : N.Domain} (fn : Fn0_d A R T) : Fn0_d (e A) (e R) (e T) := by
     let ρ : Env N 3 := ⟨fun i => [A,R,T].get i,fun _ => T⟩
-    exact (fn0_sat_l l.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e ei ef (fn0_delta_l ..) ρ).mp ((fn0_sat_l k.1 ρ ..).mpr fn))
+    transferₛ from fn via e
   let ρ : Env N 2 := ⟨fun i => [w,X].get i,fun _ => w⟩
   have g := (oc_grid_sat_l (hE := l.1) (image_env_l e ρ) (.bound 0) (.bound 1)).mp
     ((delta0_image_l e ei ef (oc_grid_delta_l ..) ρ).mp ((oc_grid_sat_l (hE := k.1) ρ ..).mpr grid))
@@ -267,15 +265,12 @@ theoremₛ co_ad_base_image_l (k) (l : M.Models KP) (e ei ef)
     obtain ⟨a,ha,rfl⟩ := (ef w n).mp hn
     obtain_dep ⟨W,hW⟩ := codes q hq a ha ((image_entry_iff_l e ei ef (KP.exists_pair k) l.1 q a C).mpr pn)
     let τ : Env N 4 := ⟨fun i => [w,q,a,W].get i,fun _ => w⟩
-    exact ⟨e W,(co_ad_pair0_sat_l l (image_env_l e τ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-      ((delta0_image_l e ei ef (co_ad_pair0_delta_l ..) τ).mp ((co_ad_pair0_sat_l k τ ..).mpr hW))⟩
+    exact ⟨e W, by transferₛ from hW via e⟩
   · intro i iw r ry ir
     obtain ⟨j,jw,rfl⟩ := (ef w i).mp iw
     obtain ⟨s,sy,rfl⟩ := (ef Y r).mp ry
     have h := cells j jw s sy ((image_entry_iff_l e ei ef (KP.exists_pair k) l.1 j s B).mpr ir)
-    let τ : Env N 5 := ⟨fun i => [w,X,C,j,s].get i,fun _ => w⟩
-    exact (co_ad_cell0_sat_l (hE := l.1) (image_env_l e τ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
-      ((delta0_image_l e ei ef (co_ad_cell0_delta_l ..) τ).mp ((co_ad_cell0_sat_l (hE := k.1) τ ..).mpr h))
+    transferₛ from h via e reading co_ad_cell0_sat_l
 
 /-- 纤维成员关系由环境中的实际自然数配对确定。 -/
 theoremₛ co_ad_base_cell_l (Z k e ei ef)

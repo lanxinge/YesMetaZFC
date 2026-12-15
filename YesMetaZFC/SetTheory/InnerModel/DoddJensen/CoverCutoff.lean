@@ -93,7 +93,7 @@ theoremₛ Dj_iterable_d.cutoff_l (esc : ∀ T, Dj_small_d k ω κ T → ∃ x, 
       · exact (nx (ja_value_unique_l K ly (eq ▸ lt) ▸ vy x xv)).elim
       · exact lt'
       · exact (nx (ja_value_mono_l K (oc.transitive b gt) ly lt x (vy x xv))).elim
-    exact ⟨c, T, cb, lt, small, kt, pt⟩
+    balance via []
   have later c (cb : M.mem c b) : ∃ d T, M.mem d b ∧ M.mem c d ∧ Ja_value_d U d T ∧ Dj_small_d k ω κ T := by
     obtain_dep ⟨S, ls⟩ := ja_value_exists_l K U c
     have miss : ∃ x, M.mem x V ∧ ¬ M.mem x S := Classical.byContradiction fun no =>
@@ -110,8 +110,7 @@ theoremₛ Dj_iterable_d.cutoff_l (esc : ∀ T, Dj_small_d k ω κ T → ∃ x, 
   have lim : M.IsLimitOrdinal b := by
     refine ⟨ob, ⟨i, ib⟩, ?_⟩
     intro c cb
-    obtain_dep ⟨d, _, db, cd, _⟩ := later c cb
-    exact ⟨d, db, cd⟩
+    balance via [later c cb]
   have cut : Ra_cut_d U Y V := ⟨fun x xv => ⟨vy x xv, (tr.1 x xv).2⟩,
     fun x xy => tr.2 x (ja_value_mono_l K ba ly lx x xy)⟩
   have ky := ja_value_mono_l K (ob.transitive i ib) lp ly κ kp

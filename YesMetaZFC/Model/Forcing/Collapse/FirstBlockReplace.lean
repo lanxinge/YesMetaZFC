@@ -1,4 +1,6 @@
 import YesMetaZFC.Model.Forcing.Collapse.FirstBlockAbsorb
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 在原乘积的条件图中只替换首块 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -13,22 +15,12 @@ noncomputable def Fr_step_d (o n C F d p v : M.Domain) : Prop :=
     M.mem x C ∧ M.IsRestrictionOf I x p n ∧ KPair_d M y q s ∧
       Entry_d M x y F ∧ KPair_d M v q r ∧ Ft_join_d n s p r
 
-private noncomputable def fr_step_s : BinarySchema 5 := {code := closedₛ set[7] ⟪
-      (⌜(.bound 1 : Term 7)⌝ₛ = ⌜(.bound 2 : Term 7)⌝ₛ ∧
-        ⌜(.newest : Term 7)⌝ₛ = ⌜(.bound 3 : Term 7)⌝ₛ) ∨
-      (∃ x y q s r,
-        x ∈ ⌜(.bound 5 : Term 7)⌝ₛ ∧
-        ⌜(Formula.isRestriction kpair_convention_l)⌝ₚ(x,⌜(.bound 1 : Term 7)⌝ₛ,⌜(.bound 4 : Term 7)⌝ₛ) ∧
-        ⌜kpair0_m⌝ₚ(y,q,s) ∧ ⌜entry_m⌝ₚ(x,y,⌜(.bound 6 : Term 7)⌝ₛ) ∧
-        ⌜kpair0_m⌝ₚ(⌜(.newest : Term 7)⌝ₛ,q,r) ∧
-        ⌜ft_join_m⌝ₚ(⌜(.bound 4 : Term 7)⌝ₛ,s,⌜(.bound 1 : Term 7)⌝ₛ,r))⟫}
-private theoremₛ fr_step_sat_l {o n C F d} (p v : M.Domain) :
-    fr_step_s.denote ⟨fun i => [o,d,n,C,F].get i,fun _ => o⟩ p v ↔ Fr_step_d Z o n C F d p v := by
-  simp only [fr_step_s,schema_eval,Fr_step_d,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_extensionalEq_iff_eq Z.1,Formula.satisfies_exists_iff,Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken,
-    Formula.satisfies_isRestriction_iff I,kpair0_sat_l Z.1,entry_sat_l M Z.1,ft_join_sat_l Z.1]
-  rfl
+private set_predicate existing Fr_step_d / fr_step_m (o n C F d p v) in M using Z, I, Z.1 :=
+  ⟪(Formula.satisfies_extensionalEq_iff_eq(p, o) ∧ Formula.satisfies_extensionalEq_iff_eq(v, d)) ∨
+    ∃ x y q s r,
+    x ∈ C ∧ Formula.satisfies_isRestriction_iff(x, p, n) ∧
+    kpair0_sat_l(y, q, s) ∧ entry_sat_l(x, y, F) ∧
+    kpair0_sat_l(v, q, r) ∧ ft_join_sat_l(n, s, p, r)⟫
 
 noncomputable def Fr_tail_d (n p q : M.Domain) : Prop :=
   ∀ i s, ¬ M.mem i n → Entry_d M i s q →
@@ -47,7 +39,7 @@ theoremₛ fr_order_l {n p q x y}
     by_cases hi : M.mem i n
     · obtain_dep ⟨t,it,st⟩ := front i s ((yq.2 i s).mpr ⟨hi,is⟩)
       exact ⟨t,((xp.2 i t).mp it).2,st⟩
-    · balance [tail]
+    · exact tail i s hi is
 
 theoremₛ fr_join_tail_l {n p q x}
     (hx : M.IsDomainOf I n x) (j : Ft_join_d n x p q) :
@@ -62,13 +54,14 @@ private theoremₛ fr_tail_move_l {n p q r s x y}
     Fr_tail_d n p q ↔ Fr_tail_d n r s := by
   have e := fr_join_tail_l Z hx j
   have f := fr_join_tail_l Z hy k
-  constructor
-  · intro h i a hi ha
-    obtain_dep ⟨b,hb,ab⟩ := h i a hi ((f i a hi).mpr ha)
-    exact ⟨b,(e i b hi).mp hb,ab⟩
-  · intro h i a hi ha
-    obtain_dep ⟨b,hb,ab⟩ := h i a hi ((f i a hi).mp ha)
-    exact ⟨b,(e i b hi).mpr hb,ab⟩
+  have move {a b c d}
+      (h₁ : ∀ i u, ¬ M.mem i n → (Entry_d M i u a ↔ Entry_d M i u b))
+      (h₂ : ∀ i u, ¬ M.mem i n → (Entry_d M i u d ↔ Entry_d M i u c))
+      (h : Fr_tail_d n a c) : Fr_tail_d n b d := fun i u hi hu => by
+    obtain_dep ⟨v,hv,uv⟩ := h i u hi ((h₂ i u hi).mp hu)
+    exact ⟨v,(h₁ i v hi).mp hv,uv⟩
+  exact ⟨move e (fun i u hi => (f i u hi).symm),
+    move (fun i u hi => (e i u hi).symm) f⟩
 
 /-- 同一首块图直接作用于全乘积或定长前缀。正长度条件的原尾行和长度逐字保持。 -/
 theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s₀}
@@ -93,20 +86,27 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
     · exact (h.conditions s).mpr ⟨m,hm,fs⟩
     · have eq := Z.1.eq_of_same_members m l fun i => (fp.domain i).trans (((h.conditions p).mp hp).domain i).symm
       exact (h.conditions s).mpr (eq ▸ fs)
-  have ord p q (hp : M.mem p P) (hq : M.mem q P) : Entry_d M p q R ↔ Fp_le_d I p q := by
-    have pr : Entry_d M p q R ↔ M.mem p P ∧ M.mem q P ∧ Fp_le_d I p q := by
-      rcases presentation with h | ⟨_,_,h⟩
-      · exact h.order p q
-      · exact h.order p q
-    exact pr.trans ⟨fun h => h.2.2,fun h => ⟨hp,hq,h⟩⟩
+  have ord p q (hp : M.mem p P) (hq : M.mem q P) : Entry_d M p q R ↔ Fp_le_d I p q :=
+    (by rcases presentation with h | ⟨_,_,h⟩ <;> exact h.order p q :
+      Entry_d M p q R ↔ M.mem p P ∧ M.mem q P ∧ Fp_le_d I p q).trans
+      ⟨fun h => h.2.2,fun h => ⟨hp,hq,h⟩⟩
   have nz {x X} (hx : M.mem x X) : x ≠ X := fun h =>
     KP.mem_irrefl_d (ZF.modelsKP Z) X (h ▸ hx)
   have domain {x} (hx : M.mem x C) : M.IsDomainOf I n x := ((first.conditions x).mp hx).domain
-  have active {x p} (hx : M.mem x C) (cut : M.IsRestrictionOf I x p n) : p ≠ o := by
+  have joinPrefix {x p r} (hx : M.mem x C) (j : Ft_join_d n x p r) : M.IsRestrictionOf I x r n :=
+    j.prefix_l Z ((first.conditions x).mp hx).function.1 (domain hx)
+  have tailJoin {x p q r} (hx : M.mem x C) (j : Ft_join_d n x p q)
+      (tail : Fr_tail_d n p r) : Fr_tail_d n q r := fun i u hi hu => by
+    obtain_dep ⟨t,ht,ut⟩ := tail i u hi hu
+    exact ⟨t,(fr_join_tail_l Z (domain hx) j i t hi).mp ht,ut⟩
+  have extend {p p' x} (hx : M.mem x C)
+      (cut : M.IsRestrictionOf I x p' n) (le : Fp_le_d I p p') : p ≠ o := by
     obtain_dep ⟨s,os⟩ := (domain hx o).mp succ.predecessor_mem
-    intro e
-    obtain_dep ⟨u,_,hu⟩ := ((cut.2 o s).mp os).2
-    exact ho u (e ▸ hu)
+    obtain_dep ⟨t,ot,_⟩ := le o s ((cut.2 o s).mp os).2
+    obtain_dep ⟨a,_,ha⟩ := ot
+    exact fun e => ho a (e ▸ ha)
+  have active {x p} (hx : M.mem x C) (cut : M.IsRestrictionOf I x p n) : p ≠ o :=
+    extend hx cut (Fp_le_d.refl_l I p)
   have polar {p} (hp : M.mem p P) (pt : p ≠ o) :
       ∃ x, M.mem x C ∧ M.IsRestrictionOf I x p n := by
     obtain_dep ⟨m,hm,fp⟩ := shape p hp
@@ -131,6 +131,8 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
       exact (fp.domain i).mpr ⟨s,((cut.2 i s).mp is).2⟩
     obtain_dep ⟨r,fr,_,_,read⟩ := fp.splice_l Z ((first.conditions y).mp hy) sub
     exact ⟨r,closed hp fp hm fr,fr.function.1,read⟩
+  have sc {a q s} (ha : M.mem a A) (p : KPair_d M a q s) := (small.components_l Z ha p).2
+  have jc {v q r} (hv : M.mem v U) (p : KPair_d M v q r) := (joint.components_l Z hv p).2
   obtain ⟨hq₀,hs₀⟩ := small.components_l Z ha ad
   have hd := (joint.pair d).mpr ⟨q₀,hq₀,r₀,hr₀,dd⟩
   have total p (hp : M.mem p P) : ∃ v, M.mem v U ∧ Fr_step_d Z o n C F d p v := by
@@ -143,23 +145,19 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
     obtain_dep ⟨v,pair⟩ := (I).total q r
     exact ⟨v,(joint.pair v).mpr ⟨q,hq,r,hr,pair⟩,Or.inr ⟨x,y,q,s,r,hx,cut,ys,xy,pair,j⟩⟩
   have unique p v w (hv : Fr_step_d Z o n C F d p v) (hw' : Fr_step_d Z o n C F d p w) : v = w := by
-    rcases hv with ⟨ep,ev⟩ | ⟨x,y,q,s,r,hx,cut,ys,xy,vr,j⟩
-    · rcases hw' with ⟨_,ew⟩ | ⟨x,_,_,_,_,hx,cut,_⟩
-      · exact ev.trans ew.symm
-      · exact (active hx cut ep).elim
-    rcases hw' with ⟨ep,_⟩ | ⟨x',y',q',s',r',hx',cut',ys',xy',wr',j'⟩
-    · exact (active hx cut ep).elim
-    have eq := entry_ext_l M Z.1 cut.1 cut'.1 fun i t => (cut.2 i t).trans (cut'.2 i t).symm
-    subst x'
-    have e := map.functional x y y' xy xy'
-    subst y'
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ys ys'
-    exact (I).unique vr ((j.unique_l Z.1 j').symm ▸ wr')
-  let ρ : Env M 5 := ⟨fun i => [o,d,n,C,F].get i,fun _ => o⟩
-  have sat p v : fr_step_s.denote ρ p v ↔ Fr_step_d Z o n C F d p v := fr_step_sat_l Z p v
-  obtainₛ g, fn, read := ⟪p ∈ P ↦ v ∈ U | sat(p, v)⟫ using I
+    rcases hv with ⟨ep,ev⟩ | ⟨x,y,q,s,r,hx,cut,ys,xy,vr,j⟩ <;>
+      rcases hw' with ⟨ep',ew⟩ | ⟨x',y',q',s',r',hx',cut',ys',xy',wr',j'⟩
+    · exact ev.trans ew.symm
+    · exact (active hx' cut' ep).elim
+    · exact (active hx cut ep').elim
+    · have eq := entry_ext_l M Z.1 cut.1 cut'.1 fun i t => (cut.2 i t).trans (cut'.2 i t).symm
+      subst x'
+      have e := map.functional x y y' xy xy'
+      subst y'
+      obtain ⟨rfl,rfl⟩ := kpair_injective_l M ys ys'
+      exact (I).unique vr ((j.unique_l Z.1 j').symm ▸ wr')
+  letₛ g := ⟪p ∈ P ↦ v ∈ U | fr_step_sat_l(o, n, C, F, d, p, v)⟫ using I with fn, graph
   case bound => exact fun p v hp hv => (total p hp).elim fun w h => unique p w v h.2 hv ▸ h.1
-  have graph p v := read p v
   have proper {p v} (pv : Entry_d M p v g) : M.mem p P ∧ M.mem v U :=
     ⟨fn.input_mem_of_pairMember pv,fn.output_mem_of_pairMember pv⟩
   have moveOrder {a b x y q r s t p p' v w : M.Domain}
@@ -167,16 +165,12 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
       (xy : KPair_d M x q s) (yy : KPair_d M y r t)
       (vq : KPair_d M v q a) (wr : KPair_d M w r b)
       (hx : M.mem x A) (hy : M.mem y A) (j : Ft_join_d n s p a) (k : Ft_join_d n t p' b) :
-      Entry_d M v w V ↔ Entry_d M x y B ∧ Fr_tail_d n p p' := by
-    have hs := domain (small.components_l Z hx xy).2
-    have ht := domain (small.components_l Z hy yy).2
-    exact (joint.pair_order_l Z hv hw' vq wr).trans ((and_congr_right fun _ =>
-      (ord a b ha hb).trans ((fr_order_l Z
-        (j.prefix_l Z ((first.conditions _).mp (small.components_l Z hx xy).2).function.1 hs)
-        (k.prefix_l Z ((first.conditions _).mp (small.components_l Z hy yy).2).function.1 ht)).trans
-        (and_congr_right fun _ => (fr_tail_move_l Z hs ht j k).symm))).trans
+      Entry_d M v w V ↔ Entry_d M x y B ∧ Fr_tail_d n p p' :=
+    (joint.pair_order_l Z hv hw' vq wr).trans ((and_congr_right fun _ =>
+      (ord a b ha hb).trans ((fr_order_l Z (joinPrefix (sc hx xy) j) (joinPrefix (sc hy yy) k)).trans
+        (and_congr_right fun _ => (fr_tail_move_l Z (domain (sc hx xy)) (domain (sc hy yy)) j k).symm))).trans
       ⟨fun ⟨h,hs',ue⟩ => ⟨(small.pair_order_l Z hx hy xy yy).mpr
-        ⟨h,(first.order s t).mpr ⟨(small.components_l Z hx xy).2,(small.components_l Z hy yy).2,hs'⟩⟩,ue⟩,
+        ⟨h,(first.order s t).mpr ⟨sc hx xy,sc hy yy,hs'⟩⟩,ue⟩,
        fun ⟨h,ue⟩ => let b := (small.pair_order_l Z hx hy xy yy).mp h
          ⟨b.1,((first.order s t).mp b.2).2.2,ue⟩⟩)
   have range p v (pv : Entry_d M p v g) : Below_d M U V U v d := by
@@ -186,13 +180,10 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
     rcases h with ⟨e,ev⟩ | ⟨x,y,q,s,r,hx,cut,ys,xy,vr,j⟩
     · exact ev.symm ▸ OU.refl d hd
     have hy := (map.domain x y xy).2.2.1
-    have hr := (joint.components_l Z hv vr).2
-    have hs := domain (small.components_l Z hy ys).2
+    have hr := jc hv vr
     have read := (small.pair_order_l Z hy ha ys ad).mp (map.range x y xy).2.2
-    have le := (fr_order_l Z (j.prefix_l Z ((first.conditions _).mp (small.components_l Z hy ys).2).function.1 hs) cut₀).mpr
-      ⟨((first.order s s₀).mp read.2).2.2,fun i u hi hu => by
-        obtain_dep ⟨t,ht,ut⟩ := tailTop p hp i u hi hu
-        exact ⟨t,(fr_join_tail_l Z hs j i t hi).mp ht,ut⟩⟩
+    have le := (fr_order_l Z (joinPrefix (sc hy ys) j) cut₀).mpr
+      ⟨((first.order s s₀).mp read.2).2.2,tailJoin (sc hy ys) j (tailTop p hp)⟩
     exact (joint.pair_order_l Z hv hd vr dd).mpr ⟨read.1,(ord r r₀ hr hr₀).mpr le⟩
   have mono p p' v w (pv : Entry_d M p v g) (qw : Entry_d M p' w g) (le : Entry_d M p p' R) :
       Entry_d M v w V := by
@@ -201,32 +192,20 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
     rcases ((graph p' w).mp qw).2 with ⟨ep',ew⟩ | ⟨x',y',q',s',r',hx',cut',ys',xy',wr',j'⟩
     · exact ew.symm ▸ (range p v pv).2.2
     rcases ((graph p v).mp pv).2 with ⟨ep,ev⟩ | ⟨x,y,q,s,r,hx,cut,ys,xy,vr,j⟩
-    · obtain_dep ⟨u,ou⟩ := (domain hx' o).mp succ.predecessor_mem
-      obtain_dep ⟨t,ot,_⟩ := (ord p p' pp pp').mp le o u ((cut'.2 o u).mp ou).2
-      obtain_dep ⟨b,_,hb⟩ := ot
-      exact (ho b (ep ▸ hb)).elim
+    · exact (extend hx' cut' ((ord p p' pp pp').mp le) ep).elim
     have hy := (map.domain x y xy).2.2.1
     have hy' := (map.domain x' y' xy').2.2.1
     have hv := (proper pv).2
     have hw' := (proper qw).2
     obtain_dep ⟨l,u⟩ := (fr_order_l Z cut cut').mp ((ord p p' pp pp').mp le)
-    exact (moveOrder (joint.components_l Z hv vr).2 (joint.components_l Z hw' wr').2
-      hv hw' ys ys' vr wr' hy hy' j j').mpr ⟨
-        map.mono _ _ _ _ xy xy' ((first.order x x').mpr ⟨hx,hx',l⟩),u⟩
+    exact (moveOrder (jc hv vr) (jc hw' wr') hv hw' ys ys' vr wr' hy hy' j j').mpr
+      ⟨map.mono _ _ _ _ xy xy' ((first.order x x').mpr ⟨hx,hx',l⟩),u⟩
   have self {x p} (hp : M.mem p P) (cut : M.IsRestrictionOf I x p n) : Ft_join_d n x p p := by
     obtain_dep ⟨_,_,fp⟩ := shape p hp
-    refine ⟨fp.function.1,fun i s => ⟨?_,?_⟩⟩
-    · intro is
+    exact ⟨fp.function.1,fun i s => ⟨fun is => by
       by_cases hi : M.mem i n
       · exact Or.inl ((cut.2 i s).mpr ⟨hi,is⟩)
-      · exact Or.inr ⟨hi,is⟩
-    · exact fun h => h.elim (fun hx => ((cut.2 i s).mp hx).2) And.right
-  have extend {p p' x} (hx : M.mem x C)
-      (cut : M.IsRestrictionOf I x p' n) (le : Fp_le_d I p p') : p ≠ o := by
-    obtain_dep ⟨s,os⟩ := (domain hx o).mp succ.predecessor_mem
-    obtain_dep ⟨t,ot,_⟩ := le o s ((cut.2 o s).mp os).2
-    obtain_dep ⟨a,_,ha⟩ := ot
-    exact fun e => ho a (e ▸ ha)
+      · exact Or.inr ⟨hi,is⟩,fun h => h.elim (fun hx => ((cut.2 i s).mp hx).2) And.right⟩⟩
   have anyZero {p t} (hp : M.mem p P) (ht : M.mem t P) (e : t = o) :
       Entry_d M p t R :=
     (ord p t hp ht).mpr fun _ _ ⟨a,_,ha⟩ => (ho a (e ▸ ha)).elim
@@ -242,27 +221,24 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
     have hw' := (proper qw).2
     have hy := (map.domain x y xy).2.2.1
     have hy' := (map.domain x' y' xy').2.2.1
-    have hr := (joint.components_l Z hv vr).2
-    have hr' := (joint.components_l Z hw' wr').2
+    have hr := jc hv vr
+    have hr' := jc hw' wr'
     obtain_dep ⟨w₁,hv₁,hw₁⟩ := cmp
     obtain_dep ⟨q₁,hq₁,t,ht,wt⟩ := (joint.pair w₁).mp hv₁.1
-    have hs := (small.components_l Z hy ys).2
+    have hs := sc hy ys
     have rt := ((joint.pair_order_l Z hv₁.1 hv wt vr).mp hv₁.2.2).2
-    obtain_dep ⟨s₁,hs₁,cut₁⟩ := polar ht (extend hs
-      (j.prefix_l Z ((first.conditions s).mp hs).function.1 (domain hs)) ((ord t r ht hr).mp rt))
+    obtain_dep ⟨s₁,hs₁,cut₁⟩ := polar ht (extend hs (joinPrefix hs j) ((ord t r ht hr).mp rt))
     obtain ⟨y₁,ys₁⟩ := (I).total q₁ s₁
     have hy₁ := (small.pair y₁).mpr ⟨q₁,hq₁,s₁,hs₁,ys₁⟩
     obtain_dep ⟨yx,tx⟩ := (moveOrder ht hr hv₁.1 hv ys₁ ys wt vr hy₁ hy (self ht cut₁) j).mp hv₁.2.2
     obtain_dep ⟨yx',tx'⟩ := (moveOrder ht hr' hv₁.1 hw' ys₁ ys' wt wr' hy₁ hy' (self ht cut₁) j').mp hw₁
     obtain_dep ⟨x₁,le,le'⟩ := map.compat _ _ _ _ xy xy' ⟨y₁,⟨hy₁,nz hy₁,yx⟩,yx'⟩
     obtain_dep ⟨u,hu,ju⟩ := join ht hs₁ cut₁ le.1
-    have cu := ju.prefix_l Z ((first.conditions x₁).mp le.1).function.1 (domain le.1)
     have lower {p x} (hp : M.mem p P) (cx : M.IsRestrictionOf I x p n) (xl : Entry_d M x₁ x S)
         (tail : Fr_tail_d n t p) : Entry_d M u p R :=
-      (ord u p hu hp).mpr ((fr_order_l Z cu cx).mpr ⟨((first.order x₁ x).mp xl).2.2,fun i a hi ia => by
-        obtain_dep ⟨b,ib,ab⟩ := tail i a hi ia
-        exact ⟨b,(fr_join_tail_l Z (domain le.1) ju i b hi).mp ib,ab⟩⟩)
-    exact ⟨u,⟨hu,nz hu,lower pp cut le.2.2 tx⟩,by balance [lower]⟩
+      (ord u p hu hp).mpr ((fr_order_l Z (joinPrefix le.1 ju) cx).mpr
+        ⟨((first.order x₁ x).mp xl).2.2,tailJoin le.1 ju tail⟩)
+    exact ⟨u,⟨hu,nz hu,lower pp cut le.2.2 tx⟩,lower pp' cut' le' tx'⟩
   have dense v (hv : Below_d M U V U v d) :
       ∃ p w, Entry_d M p w g ∧ Entry_d M w v V := by
     obtain_dep ⟨q,hq,r,hr,vr⟩ := (joint.pair v).mp hv.1
@@ -277,13 +253,13 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
     have hy' := (map.domain x y' xy').2.2.1
     obtain_dep ⟨q',hq',s',hs',ys'⟩ := (small.pair y').mp hy'
     obtain_dep ⟨p,hp,pj⟩ := join hr hs cut hx
-    have cp := pj.prefix_l Z ((first.conditions x).mp hx).function.1 (domain hx)
+    have cp := joinPrefix hx pj
     obtain_dep ⟨t,ht,tj⟩ := join hp hx cp hs'
     obtain_dep ⟨w,wt⟩ := (I).total q' t
     have hw' := (joint.pair w).mpr ⟨q',hq',t,ht,wt⟩
     have pw := (graph p w).mpr ⟨hp,Or.inr ⟨x,y',q',s',t,hx,cp,ys',xy',wt,tj⟩⟩
     have tail : Fr_tail_d n p r := fun i a hi ia =>
-      ⟨a,by balance [Iff.mp, fr_join_tail_l, domain] ,fun _ h => h⟩
+      ⟨a,(fr_join_tail_l Z (domain hx) pj i a hi).mp ia,fun _ h => h⟩
     exact ⟨p,w,pw,(moveOrder ht hr hw' hv.1 ys' ys wt vr hy' hy tj (self hr cut)).mpr ⟨yle,tail⟩⟩
   exact ⟨g,dmap_local_l OU hd (fun p hp _ => (fn.2.2 p hp).imp fun _ h => h.2)
     (fun p v pv => ⟨(proper pv).1,nz (proper pv).1,(proper pv).2,nz (proper pv).2⟩)

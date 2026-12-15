@@ -55,14 +55,19 @@ set_predicate Pn_structure_native_d / pn_structure_m (X) in M :=
 @[simp] theoremₛ pn_structure_closed_l .. (X) (hx : X.freeSupport = []) : (pn_structure_m X).FreeClosed :=
   pn_structure_m_freeClosed X hx
 
+private theoremₛ pn_closure0_closed_l :
+    (.conj (sh_source_m .newest) (sc_inaccessible_closure_m .newest) : Formula 1 1).FreeClosed :=
+  ⟨sh_source_m_freeClosed _ rfl, sc_inaccessible_closure_m_freeClosed _ rfl⟩
+
 set_predicate Pn_closure_native_d / pn_closure_m (ω X) in M :=
   ⟪lr_rel_anchor_sat_l[⟨(.conj (sh_source_m .newest) (sc_inaccessible_closure_m .newest) : Formula 1 1),
-    by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]⟩] (X,constₛ(1,ω))⟫
+    pn_closure0_closed_l⟩] (X,constₛ(1,ω))⟫
 
 variable (hKP : M.Models KP) in
 set_predicate Pn_model_native_d / pn_model_m (ω κ K X R) in M using hKP, hKP.1 satisfies pn_model_native_read_l :=
   ⟪ep_source_sat_l(ω,κ,K,X,R) ∧ Pn_branch_d(ω,X) ∧ Pn_structure_native_d(X) ∧ Pn_closure_native_d(ω,X)⟫
 
+section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -77,7 +82,7 @@ theoremₛ pn_model_sat_l .. (ρ) (ω κ K X R : Term d) :
     let θ : Env (rt_model_l (X.eval ρ) nx) 1 := ⟨fun _ => ⟨ω.eval ρ, source.omega_mem⟩, η.free⟩
     have base := sc_relative_sat_l source.transitive nx pn_base_m pn_base_closed_l η ρ X Fin.elim0 rfl (fun i => Fin.elim0 i)
     have closure := sc_relative_sat_l source.transitive nx
-      (.conj (sh_source_m .newest) (sc_inaccessible_closure_m .newest)) (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed])
+      (.conj (sh_source_m .newest) (sc_inaccessible_closure_m .newest)) pn_closure0_closed_l
       θ ρ X (fun _ => ω) rfl (fun _ => rfl)
     simp only [pn_base_m, Formula.satisfies_conj_iff, Formula.satisfies_rename, sc_hierarchy_sat_l (ZF.modelsKP hZF) source.transitive nx,
       sc_power_sat_l source.transitive nx, sc_cover_sat_l source.transitive nx] at base
@@ -102,11 +107,12 @@ theoremₛ pn_regular_model_l (hZFC : M.Models ZFC) {ω δ V} (hω : M.IsOmega �
   obtain_dep ⟨K, seq⟩ := ZF.fseq_space_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω ω
   obtain_dep ⟨R, s⟩ := ep_regular_source_l hZFC hω above regular rank above (fun _ h => h) seq
   exact_pack ⟨K, R, s, sc_v_branch_l hZF regular.isLimitOrdinal rank s.omega_mem,
-    sc_v_hierarchy_l hZF regular.isLimitOrdinal rank, by balance [sc_v_power_l, regular.isLimitOrdinal] ,
-    sc_v_cover_l hZF rank, by balance [sh_source_of_v_l, regular.isLimitOrdinal] ,
+    sc_v_hierarchy_l hZF regular.isLimitOrdinal rank,
+    sc_v_power_l (ZF.modelsKP hZF) regular.isLimitOrdinal rank,
+    sc_v_cover_l hZF rank, sh_source_of_v_l hZFC hω regular.isLimitOrdinal above rank,
     sc_v_inaccessible_closure_l hZFC hω regular.isLimitOrdinal rank⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 整树复制中的可数闭工作模型
 
@@ -114,10 +120,7 @@ end YesMetaZFC.SetTheory.LargeCardinal
 沿实际初等图搬运，覆盖新参数。正规秩层仍给出原初值；源数据和外部可数闭性
 保持既有条件，不从这份有限核推断工作模型满足完整 ZFC。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
+section
 
 variable (I₀ : kpair_convention_l.Interpretation M) (hKP : M.Models KP) in
 /-- 秩层、幂集、小覆盖及不可达闭包组成同一有限全称核。 -/
@@ -132,7 +135,8 @@ set_predicate Ic_core_d / ic_core_m (ω X R) in M using I, ic_core0_closed_l sat
 
 @[simp] theoremₛ ic_core_closed_l {d} (ω X R : Term d)
     (hw : ω.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
-    (ic_core_m ω X R).FreeClosed := by balance [ic_core_m_freeClosed]
+    (ic_core_m ω X R).FreeClosed :=
+  ic_core_m_freeClosed ω X R hw hX hR
 
 theoremₛ ic_core_sat_l (I : kpair_convention_l.Interpretation M) .. (ρ : Env M d) (ω X R) :
     Formula.satisfies ρ (ic_core_m ω X R) ↔
@@ -160,6 +164,7 @@ structure Ic_model_d (hZF : M.Models ZF) (ω κ K X R : M.Domain) : Prop where
   closed : Sc_omega_closed_d (kp_pair_l (ZF.modelsKP hZF)) ω X R
   core : Rr_truth_d (kp_pair_l (ZF.modelsKP hZF)) X R ic_core0_m (fun _ : Fin 1 => ω)
 
+section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -177,13 +182,14 @@ theoremₛ ic_model_sat_l .. (ρ) (ω κ K X R : Term d) :
 theoremₛ Ic_model_d.read_l {ω κ K X R} (h : Ic_model_d hZF ω κ K X R) :
     Sc_hierarchy_d X ∧ Sc_power_d X ∧ Sc_cover_d X ∧ Sc_inaccessible_closure_d I ω X := by
   obtain_dep ⟨c, model⟩ := h.source.code
-  balance [Iff.mp, ic_core_mem_l, h.source.transitive, h.source.omega_mem, (h.source.algebra_l (ZF.modelsKP hZF)).pair, h.core]
+  exact (ic_core_mem_l I (ZF.modelsKP hZF) model h.source.transitive h.source.omega_mem
+    (h.source.algebra_l (ZF.modelsKP hZF)).pair).mp h.core
 
 theoremₛ Ic_model_d.rebase_l {ω κ K X R μ} (h)
     (hμ : M.mem μ X) (above : M.MemberSubset ω μ) (small : Rf_small_d (kp_pair_l (ZF.modelsKP hZF)) X R μ) :
     ∃ K', Ic_model_d hZF ω μ K' X R := by
   obtain_dep ⟨K', s⟩ := h.source.rebase_l hμ above small
-  exact ⟨K', s, h.closed, h.core⟩
+  exact_pack ⟨K', s, h.closed, h.core⟩
 
 variable (hZFC : M.Models ZFC)
 
@@ -195,9 +201,9 @@ theoremₛ ic_regular_model_l {ω δ V} (hω : M.IsOmega ω) (above : M.mem ω �
   obtain_dep ⟨K, seq⟩ := ZF.fseq_space_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω ω
   obtain_dep ⟨R, s⟩ := ep_regular_source_l hZFC hω above regular rank above (fun _ h => h) seq
   obtain_dep ⟨c, model⟩ := s.code
-  exact ⟨K, R, s, sc_v_omega_closed_l hZF hω regular above rank s.omega_mem model,
+  exact_pack ⟨K, R, s, sc_v_omega_closed_l hZF hω regular above rank s.omega_mem model,
     (ic_core_mem_l (kp_pair_l (ZF.modelsKP hZF)) (ZF.modelsKP hZF) model s.transitive s.omega_mem (s.algebra_l (ZF.modelsKP hZF)).pair).mpr
-      ⟨sc_v_hierarchy_l hZF regular.isLimitOrdinal rank, by balance [sc_v_power_l, regular.isLimitOrdinal] ,
+      ⟨sc_v_hierarchy_l hZF regular.isLimitOrdinal rank, sc_v_power_l (ZF.modelsKP hZF) regular.isLimitOrdinal rank,
         sc_v_cover_l hZF rank, sc_v_inaccessible_closure_l hZFC hω regular.isLimitOrdinal rank⟩⟩
 
 /-- 所属源只须对有界值域可数闭；工作源的完整闭性由同一个超幂保持。 -/
@@ -215,23 +221,22 @@ theoremₛ Ic_model_d.ultra_l {ω κ K X R K' Y R' L F c d N S j}
   have hN := ultra.transitive_l hZF hn.1
   have hj := ultra.elementary_l hZF hm.1 hn.1
   have hw := hj.omega_l (kp_pair_l (ZF.modelsKP hZF)) hZF h.source.omega h.source.transitive hN hm hn h.source.omega_mem
-  obtain ⟨K₀, s⟩ := h.source.successor_l hZF hm hn hN hj (hj.1.1.output_mem_of_pairMember hw) (fun _ h => h)
+  obtain_dep ⟨K₀, s⟩ := h.source.successor_l hZF hm hn hN hj (hj.1.1.output_mem_of_pairMember hw) (fun _ h => h)
     ((hj.small_l (kp_pair_l (ZF.modelsKP hZF)) hZF h.source.omega hm.1 hn.1 hw).mp (h.source.cardinal_small.mono_mem_l (kp_pair_l (ZF.modelsKP hZF)) hm h.source.omega_mem h.source.below))
   obtain_dep ⟨hierarchy, power, _, _⟩ := h.read_l hZF
-  exact ⟨K₀, s, by balance [ultra.closed_l, h.source, h.closed] ,
+  exact_pack ⟨K₀, s, ultra.closed_l hZFC h.source owner agree h.closed closed hierarchy power op oc bound sizes hL loc strength hm hn,
     Rr_truth_d.map_l (kp_pair_l (ZF.modelsKP hZF)) hZF h.source.omega hm.1 hn.1 hj ic_core0_closed_l h.core (fun _ => hw)⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
+end
 
 /-! ## 可数闭工作模型的实际 nice 后继
 
 所属模型可以不同于施加源。原内部共同纤维产生良基超幂，最大强度识别
 两侧共同秩段。扩展器来自拥有秩段时，先逐项向上读取原公式，再施加同一扩展器。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+section
+variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -245,8 +250,7 @@ theoremₛ Ic_model_d.apply_l {ω κ K X R K' Y S L F c}
       Ic_model_d hZF ω L K₀ N V ∧ M.mem W Y ∧ Vr_d Y L W ∧ Er_level_d N L W ∧
       Sc_rank_size_d I N L ∧ Es_strength_d Y L N ∧ ∀ μ, M.mem μ L → Ea_agree_d ω μ Y N := by
   obtain_dep ⟨co, mo⟩ := owner.code
-  have data := loc
-  obtain_dep ⟨_, _, _, _, pre⟩ := (it_local_mem_l I owner.code).mp data
+  obtain_dep ⟨_, _, _, _, pre⟩ := (it_local_mem_l I owner.code).mp loc
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
   have hwL := hL.1.transitive κ pre.1.2.2.2.2.1 ω pre.1.2.2.1
   have below := hL.1.transitive ω hwL
@@ -259,7 +263,7 @@ theoremₛ Ic_model_d.apply_l {ω κ K X R K' Y S L F c}
   have ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j := ⟨X, R, N, V, J, O, Z, A, p, T, U, q, b, C, W, i, e,
     hm, hn, system, limit, model, wc, bij, he, hi, constants, hj, hj.1.1.1.1,
     fun x y => (js x y).trans ⟨And.right, fun ⟨z, hxz, hzy⟩ => ⟨hi.1.1.input_mem_of_pairMember hxz, z, hxz, hzy⟩⟩⟩
-  obtain ⟨K₁, next⟩ := h.ultra_l hZFC owner agree closed op oc bound sizes hL loc strength hm hn ultra
+  obtain_dep ⟨K₁, next⟩ := h.ultra_l hZFC owner agree closed op oc bound sizes hL loc strength hm hn ultra
   have reverse : Ea_agree_d ω κ Y X := fun n D B hn hd sub => (agree n D B hn hd sub).symm
   have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
     (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hP ps)).transfer_l reverse
@@ -269,7 +273,7 @@ theoremₛ Ic_model_d.apply_l {ω κ K X R K' Y S L F c}
     (loc.atoms_l hZF (owner.read_source_l hZF) owner.code) ((loc.normal_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF owner h.source agree.subset_l)
     system limit wc (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1)).2
   have hLN := ep_support_mem_l hZFC h.source family coherent system limit model ht hn he seed ord.1 hL.1
-  obtain ⟨K₀, ready⟩ := next.rebase_l hZF hLN below
+  obtain_dep ⟨K₀, ready⟩ := next.rebase_l hZF hLN below
     (sc_ordinal_small_l hZF h.source.omega ht hn next.source.theory hLN hL.1)
   have successor : Ep_successor_d hZF ω κ L X R F N V :=
     ⟨J, O, Z, A, p, T, U, q, b, C, W, d, e, system, limit, model, hn, ht, wc, bij, he⟩
@@ -292,9 +296,9 @@ theoremₛ Ic_model_d.rank_apply_l {ω κ K X R K' Y S δ A R₀ L F c}
   have strong := strength.of_rank_l hZF owner.transitive hA rank hδ
   have card := inaccessible.of_rank_l hZF owner.transitive (owner.algebra_l (ZF.modelsKP hZF)).pair hA rank hδ
   have hL := card.limit_l (ZF.modelsKP hZF) owner.transitive (owner.algebra_l (ZF.modelsKP hZF)).pair
-  exact ⟨up, strong, card, by balance [h.apply_l]⟩
+  exact_pack ⟨up, strong, card, h.apply_l hZFC owner closed op oc bound sizes agree hm up strong hL⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 有限原公式族的两层反射上下文
 
@@ -302,11 +306,6 @@ end YesMetaZFC.SetTheory.LargeCardinal
 正则秩包络。相对秩历史和有限读写闭包保存在这同一个外层中，供不同
 迭代构造读取各自的有限规则，不把某个游戏的全称核写进通用工厂。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
-
 /-- 同一实际隶属模型中的相对秩、极限高度和有限闭包进入原关系真值。 -/
 theoremₛ ir_context_data_l (I : kpair_convention_l.Interpretation M) (hKP : M.Models KP)
     {ω c X R η C} (trans : M.TransitiveSet X) (model : Smem_d I c X R)
@@ -345,12 +344,12 @@ theoremₛ ir_context_l (hZFC : M.Models ZFC) {ω}
       Fs_read_d ω C ∧ M.mem A C ∧ ∀ q ∈ Φ, Lr_reflect_d q.2.val C := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ P, pair := ⟪{ω, A}⟫
+  letₛ P := ⟪{ω, A}⟫ with pair
   obtain_dep ⟨η,C,rank,limit,hP,reflect⟩ := ZF.lr_finite_l I hZF Φ P
   have trans := v_transitive_l I rank
   have hωC := trans P hP ω ((pair ω).mpr (Or.inl rfl))
   have hAC := trans P hP A ((pair A).mpr (Or.inr rfl))
-  obtainₛ B, pair' := ⟪{η, C}⟫
+  letₛ B := ⟪{η, C}⟫ with pair'
   obtain_dep ⟨θ,X,regular,above,outer,hB⟩ := ZFC.v_regular_cover_l I hZFC hω B
   obtain_dep ⟨K,R,source⟩ := ic_regular_model_l hZFC hω above regular outer
   obtain_dep ⟨c,code⟩ := source.source.code
@@ -360,6 +359,6 @@ theoremₛ ir_context_l (hZFC : M.Models ZFC) {ω}
     (ZF.v_ordinal_height_l hZF outer limit.1 hηX) rank
   have relative : Vr_d X η C := ⟨D,F,hD,hF,fun t _ => cert t⟩
   exact_pack ⟨θ,X,R,c,K,η,C,regular,outer,code,source,hηX,hCX,relative,limit,
-    by balance [source.source.rank_read_source_l] ,hAC,reflect⟩
+    source.source.rank_read_source_l hZF hCX relative limit hωC,hAC,reflect⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

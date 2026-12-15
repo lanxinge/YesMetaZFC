@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.Arithmetic.PA.PairingBounds
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # IΔ₀ 全数域反配对的关系接口
 
@@ -29,8 +28,7 @@ theoremₛ right_sat_m .. (η s t) :
 
 theoremₛ total_m (hD : Theory.Models ℳ Logic.Arithmetic.ISigma1.delta_theory_m) (z : num_l ℳ) :
     ∃ m n, Arithmetic.Pairing.graph_l m n z ∧ left_l z m ∧ right_l z n := by
-  obtain_dep ⟨m, n, h⟩ := Pairing.surjective_m hD z
-  exact ⟨m, n, h, ⟨n, h⟩, ⟨m, h⟩⟩
+  balance via [Pairing.surjective_m hD z]
 
 theoremₛ left_unique_m (hD)
     {z m n : num_l ℳ} (hm : left_l z m) (hn : left_l z n) : m = n := by

@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.Arithmetic.PrimitiveRecursive.Finite
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 用原始递归证书表示可枚举关系和可计算函数 -/
 namespace YesMetaZFC.Logic.Arithmetic.Recursive

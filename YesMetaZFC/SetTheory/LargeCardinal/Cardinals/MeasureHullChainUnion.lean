@@ -21,8 +21,7 @@ theoremₛ mh_skolem_closed_l (hZF : M.Models ZF) {ω c H u C N}
   obtain_dep ⟨x, hx, witness⟩ := existsWitness
   obtain_dep ⟨g, update, _⟩ := senv_update_exists_l I hZF (hf.mono_target_l I hNH) hi hx
   have truth := (ssk_wit_decode_l I hZF.1 hn hsH fill update).mp witness
-  obtain_dep ⟨y, q, hy, hyq, truth⟩ := tv a i f ha hi hf ⟨x, g, hx, update, truth⟩
-  exact_pack ⟨y, hy, n, f, q, hn, hsH, fill, hyq, truth⟩
+  balance via [tv a i f ha hi hf ⟨x, g, hx, update, truth⟩]
 
 /-- 实际有向初等子结构族的并仍是完整内部初等子结构。 -/
 theoremₛ mh_elementary_union_l (hZF) {ω c H R D N}

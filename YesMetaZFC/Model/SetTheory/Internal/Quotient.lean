@@ -114,8 +114,7 @@ theoremₛ qt_map_exists_kp_l (K : M.Models KP) (A E : M.Domain) : ∃ q C, Qt_m
     refine ⟨⟨fun p hp => ?_,fun x b c xb xc => unique x b c ((read x b).mp xb).2 ((read x c).mp xc).2⟩,
       fun x => ⟨fun hx => (total x hx).imp fun b hb => (read x b).mpr ⟨hx,(sat x b).mp hb⟩,
         fun ⟨b,xb⟩ => ((read x b).mp xb).1⟩,?_⟩
-    · obtain_dep ⟨x,_,b,_,tag⟩ := (hq p).mp hp
-      exact ⟨x,b,tag⟩
+    · balance via [(hq p).mp hp]
     · intro x hx
       obtain_dep ⟨b,hb⟩ := total x hx
       have xb := (read x b).mpr ⟨hx,(sat x b).mp hb⟩
@@ -144,18 +143,15 @@ theoremₛ qt_descend_l (hZF) {A q C Y f} (hq : Fn0_d A C q)
     ∃ g, Fn0_d C Y g ∧ (∀ x B y, Rd_entry_d x B q → Rd_entry_d x y f → Rd_entry_d B y g) ∧
       ∀ k, Fn0_d C Y k → (∀ x B y, Rd_entry_d x B q → Rd_entry_d x y f → Rd_entry_d B y k) → k = g := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ g, hg, spec := ⟪B ∈ C ↦ y ∈ Y | ∃ x, Rd_entry_d(x, B, q) ∧ Rd_entry_d(x, y, f)⟫ using I
-  case total =>
+  obtainₛ (point) g, hg, spec := ⟪B ∈ C ↦ y ∈ Y | ∃ x, Rd_entry_d(x, B, q) ∧ Rd_entry_d(x, y, f)⟫ using I
+  case value =>
     intro B hB
     obtain_dep ⟨x, hx⟩ := hr B hB
     obtain_dep ⟨y, _, hxy⟩ := hf.2.1 x (hq.bound_l hx).1
-    exact ⟨y, ⟨x, hx, hxy⟩⟩
-  case unique =>
-    intro B _ u v hu hv
-    obtain_dep ⟨x, hx, hxu⟩ := hu
+    refine ⟨y, (hf.bound_l hxy).2, ⟨x, hx, hxy⟩, ?_⟩
+    intro v hv
     obtain_dep ⟨y, hy, hyv⟩ := hv
     balance [hc]
-  case bound => exact fun B y _ hy => hy.elim fun _ hx => (hf.bound_l hx.2).2
   have fn := fn0_of_function_l (ZF.modelsKP hZF) hg
   have law x B y (hx : Rd_entry_d x B q) (hy : Rd_entry_d x y f) : Rd_entry_d B y g :=
     (spec B y).mpr ⟨(hq.bound_l hx).2, ⟨x, hx, hy⟩⟩

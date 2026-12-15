@@ -53,26 +53,20 @@ theoremₛ gi_exists_l {ω A X D K r a f} (hw : M.IsOmega ω)
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1,gi_input_sat_l hZF b,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
   have fk := fn0_function_l (ZF.modelsKP hZF) fn
-  obtainₛ L, lf, ls := ⟪q ∈ E ↦ t ∈ X | sat(q, t)⟫ using I
-  case total =>
+  obtainₛ (point) L, lf, ls := ⟪q ∈ E ↦ t ∈ X | sat(q, t)⟫ using I
+  case value =>
     intro q hq
     obtain_dep ⟨i,_,s,hs,pair⟩ := (ep q).mp hq
     obtain_dep ⟨x,hx,inp⟩ := input i
     obtain_dep ⟨p,px⟩ := (I).total s x
     obtain_dep ⟨t,_,ht⟩ := fn.2.1 p ((prod p).mpr ⟨s,hs,x,hx,px⟩)
-    exact ⟨t,⟨i,s,x,p,pair,inp,px,ht⟩⟩
-  case unique =>
-    intro q _ t u ht hu
-    obtain_dep ⟨i,s,x,p,pair,inp,px,ht⟩ := ht
+    refine ⟨t, (fn.bound_l ht).2, ⟨i,s,x,p,pair,inp,px,ht⟩, ?_⟩
+    intro u hu
     obtain_dep ⟨j,z,y,q',pair',inp',py,hu⟩ := hu
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     have xy := inp.unique_l hZF ff inp'
     have pq := (I).unique px (xy.symm ▸ py)
     exact fk.1.2 p t u ht (pq.symm ▸ hu)
-  case bound =>
-    intro q t _ ht
-    obtain_dep ⟨_,_,_,p,_,_,_,ht⟩ := ht
-    exact (fn.bound_l ht).2
   obtain_dep ⟨H,hf,hz,steps⟩ := ZF.indexed_iteration_l I hZF hw ep lf hr
   refine ⟨H,by balance [fn0_of_function_l] ,hz,fun i j s t succ hs ht => ?_⟩
   obtain_dep ⟨q,pair,qt⟩ := steps i j s t succ hs ht

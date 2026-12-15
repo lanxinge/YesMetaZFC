@@ -129,11 +129,9 @@ theoremₛ Sg_bset_d.read_l (Z) {ω D t n m F V j g r} (hw tw nw) (jt : M.mem j 
   refine (sb_and_read_l I Z hF hH both hf).trans (and_congr ?_ ?_)
   · refine (sg_ball_read_l I Z hF hH all₁ hs tr hE hf jf).trans ⟨?_, fun h x xp s upd => (read₁ x xp s upd).mpr (h x xp)⟩
     intro h x xp
-    obtain_dep ⟨s, upd, _⟩ := senv_update_exists_l I Z ff tw (pc x xp)
-    balance [Iff.mp, read₁, h]
+    balance [Iff.mp, read₁, h] via [senv_update_exists_l I Z ff tw (pc x xp)]
   · refine (sg_ball_read_l I Z hF hH all₂ hs tr hE hf gf).trans ⟨?_, fun h x xb s upd => (read₂ x xb s upd).mpr (h x xb)⟩
     intro h x xb
-    obtain_dep ⟨s, upd, _⟩ := senv_update_exists_l I Z ff tw (bc x xb)
-    balance [Iff.mp, read₂, h]
+    balance via [senv_update_exists_l I Z ff tw (bc x xb), read₂, h]
 
 end YesMetaZFC.SetTheory.Internal

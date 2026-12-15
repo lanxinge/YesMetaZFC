@@ -1,7 +1,4 @@
-import YesMetaZFC.Tactic.TableMem
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornLocal
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornValues
-import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectCodeProjection
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectExpressionIteration
 
 /-! # 当前内核中自然数项的 quotation 图
 
@@ -44,43 +41,24 @@ noncomputable abbrev successorRule : Rule where
 noncomputable def rules : List Rule := [zeroRule, successorRule]
 noncomputable def rank (row : Nat) : Nat := field row 0
 
-theoremₛ descending : Descending rules rank := by
-  intro rule hRule values _ _ premise hPremise
-  simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
-  rcases hRule with rfl | rfl
-  · cases hPremise
-  · obtain rfl := List.mem_singleton.mp hPremise
-    simp [rank, Expr.eval]
+/- 数码图是固定表达式迭代的特例。后继节点保留上一步的值，故仍有行码界。 -/
+local notation "succExpr" => (node 2 [Expr.literal successorSymbol, Expr.var 1] : Expr 2)
 
-private theoremₛ accept (number) : Acceptance rules (nodeValue 0 [number, value number]) := by
-  induction number with
-  | zero =>
-    exact Acceptance.of_rule zeroRule (by table_mem) Fin.elim0 (fun i => Fin.elim0 i)
-      (by intro g hg; cases hg) (by intro p hp; cases hp)
-  | succ number ih =>
-    exact Acceptance.of_rule successorRule (by table_mem)
-      (fun i : Fin 2 => [number, value number][i])
-      (fun i => successorRule.head.variable_le _ (by exact (show ∀ j : Fin 2, j ∈ successorRule.head.variables from by decide) i))
-      (by intro g hg; cases hg) (by intro p hp; obtain rfl := List.mem_singleton.mp hp; exact ih)
+private theorem value_iteration (n : Nat) :
+    ObjectExpressionIteration.value_m zeroCode succExpr n = value n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [ObjectExpressionIteration.value_m, ih]
+    rfl
 
-private noncomputable def Meaning (row : Nat) : Prop := value (field row 0) = field row 1
-private theoremₛ sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule.arity → Nat)
-    (hPremises : ∀ p, p ∈ rule.premises → Meaning (p.eval values)) : Meaning (rule.head.eval values) := by
-  simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
-  rcases hRule with rfl | rfl
-  · simp [Meaning, Expr.eval, value]
-  · simpa [Meaning, Expr.eval, value] using congrArg (fun n => nodeValue 2 [successorSymbol, n])
-      (hPremises _ List.mem_cons_self)
+theoremₛ descending : Descending rules rank :=
+  ObjectExpressionIteration.descending_m zeroCode succExpr
 
 noncomputable def checked (number output : Nat) : Bool := check rules rank (nodeValue 0 [number, output])
 theoremₛ checked_iff (number output : Nat) : checked number output = true ↔ value number = output := by
-  constructor
-  · intro h
-    have h := check_sound rules rank descending Meaning (fun r hr values _ _ hp => sound r hr values hp) _ h
-    simpa [Meaning] using h
-  · intro h
-    rw [← h]
-    exact acceptance_check rules rank descending _ (accept number)
+  rw [← value_iteration]
+  exact ObjectExpressionIteration.checked_iff_m zeroCode succExpr (by decide) number output
 
 noncomputable def condition {bound free : SetContext} (number output : SetTerm bound free) : SetFormula bound free :=
   ObjectHorn.condition rules (IntrinsicQuotation.node 0 [number, output])
@@ -93,15 +71,13 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ) (number) :
     Derives T [] (condition (numₘ(number)) (numₘ(value number) : Code)) := by
-  obtain_dep ⟨rows, hRoot, hRows⟩ := accept number
-  exact ObjectHorn.transport rules (FirstOrder.Derives.eq_symm (node_evaluate C 0 [number, value number]))
-    (ObjectHorn.positive C S hPower hInfinity rules _ rows hRoot hRows)
+  rw [← value_iteration]
+  exact ObjectExpressionIteration.positive_m C S hPower hInfinity zeroCode succExpr (by decide) number
 
 theoremₛ negative {T} (C) (A : ArithmeticSupport T)
     (number output) (h : value number ≠ output) :
     Derives T [] (¬ₘ condition (numₘ(number)) (numₘ(output) : Code)) := by
-  have hCheck : checked number output = false := Bool.eq_false_iff.mpr (fun hTrue => h ((checked_iff _ _).mp hTrue))
-  exact ObjectHorn.transport_negative rules (FirstOrder.Derives.eq_symm (node_evaluate C 0 [number, output]))
-    (ObjectHorn.negative C A (check_rejection rules rank descending _ hCheck))
+  rw [← value_iteration] at h
+  exact ObjectExpressionIteration.negative_m C A zeroCode succExpr (by decide) number output h
 
 end YesMetaZFC.Automation.ObjectNumeralSyntax

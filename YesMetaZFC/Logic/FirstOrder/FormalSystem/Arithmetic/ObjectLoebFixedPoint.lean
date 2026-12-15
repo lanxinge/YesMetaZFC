@@ -13,26 +13,12 @@ noncomputable def reflectionTemplate_m (G : Delta0ProofGraph) (φ : SetSentence)
 
 theoremₛ reflection_apply_m (G : Delta0ProofGraph) (φ : SetSentence) (s : SetOpenTerm []) :
     reflectionTemplate_m G φ s = (G.provability s ⟶ₘ φ) := by
-  unfold reflectionTemplate_m FormulaTemplate.apply_one FormulaTemplate.instantiate
-  simp only [Formula.substituteMapped]
-  congr 1
-  · simp only [Delta0ProofGraph.provability, Formula.substituteMapped,
-      FormulaTemplate.apply_two_substituteMapped, Term.substituteMapped,
-      Term.substituteMapped_weakenBound, VariableSubstitution.liftBound,
-      VariableSubstitution.cons]
-  · have h₁ : (VariableSubstitution.empty : VariableSubstitution signature [] [] []) =
-        (fun {τ} => VariableSubstitution.boundId (sort := τ)) := by
-      funext τ x
-      cases x
-    have h₂ : (VariableSubstitution.cons s VariableSubstitution.empty :
-        VariableSubstitution signature [SetSort.set] [] []) =
-        (fun {τ} => VariableSubstitution.instantiateFreeTop s (sort := τ)) := by
-      funext τ x
-      cases x with
-      | here => rfl
-      | there x => cases x
-    rw [h₂, h₁]
-    exact Formula.substituteMapped_weakenFree_instantiateFreeTop SetSort.set s φ
+  rw [ObjectDiagonal.apply_unary_m, reflectionTemplate_m, Formula.instantiateFreeTop_imp,
+    Formula.instantiateFreeTop_weakenFree]
+  simp only [Delta0ProofGraph.provability, Formula.instantiateFreeTop, Formula.substitute,
+    Substitution.instantiateFreeTop, Formula.substituteMapped, FormulaTemplate.apply_two_substituteMapped,
+    Term.substituteMapped, Term.substituteMapped_weakenBound, VariableSubstitution.liftBound,
+    VariableSubstitution.instantiateFreeTop]
 
 /-- 具体固定点，保持原码域及结构 quotation。 -/
 noncomputable def fixedPoint_m (D : Delta0CodeDomain) (G : Delta0ProofGraph) (φ : SetSentence) : SetSentence :=

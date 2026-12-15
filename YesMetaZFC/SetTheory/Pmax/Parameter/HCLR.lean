@@ -36,9 +36,7 @@ theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
   obtain ⟨D₀,hD⟩ := ZF.separation_exists_d Z φ ρ ω
   have bit k : Kc_bit_d f₀ g₀ b₀ k k ↔ Kc_bit_d (e f₀) (e g₀) (e b₀) (e k) (e k) := by
     let η := ρ.push k
-    exact (kc_bit_sat_l Z.1 η (.bound 1) (.bound 2) (.bound 3) .newest .newest).symm.trans
-      ((delta0_image_l e ei ef (kc_bit_delta_l ..) η).trans
-        (kc_bit_sat_l W.1 (image_env_l e η) (.bound 1) (.bound 2) (.bound 3) .newest .newest))
+    transferₛ via e
   have dom k : M.mem k D₀ ↔ N.mem (e k) D := by
     refine (hD k).trans ⟨fun ⟨kw,h⟩ => (code.2.1 (e k) (mem.mpr kw)).mpr ((bit k).mp ?_),fun h => ?_⟩
     · exact (kc_bit_sat_l Z.1 (ρ.push k) (.bound 1) (.bound 2) (.bound 3) .newest .newest).mp h
@@ -59,9 +57,10 @@ theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
   have edge i j (iD : M.mem i D₀) (jD : M.mem j D₀) :
       Rd_entry_d i j R₀ ↔ Kc_edge_d (e f₀) (e g₀) (e b₀) (e i) (e j) := by
     let η := (ρ.push i).push j
-    exact (hR i j).trans ((and_iff_right iD).trans ((and_iff_right jD).trans
-      ((delta0_image_l e ei ef (kc_edge_delta_l ..) η).trans
-        (kc_edge_sat_l W.1 (image_env_l e η) (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest))))
+    apply (hR i j).trans
+    rw [and_iff_right iD, and_iff_right jD]
+    change Formula.satisfies η (kc_edge_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest) ↔ _
+    transferₛ via e using [W.1]
   have read i j (iD : N.mem i D) (jD : N.mem j D) :
       Rd_entry_d i j (e R₀) ↔ Kc_edge_d (e f₀) (e g₀) (e b₀) i j := by
     obtain ⟨i₀,hi,rfl⟩ := (ef D₀ i).mp (de.symm ▸ iD)
@@ -94,9 +93,7 @@ theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
   obtain_dep ⟨a,_,za⟩ := fn.2.1 z zD
   let η : Env M 3 := ⟨fun i => [D₀,R₀,F₀].get i,fun _ => D₀⟩
   have moved : Wc_graph_d (e D₀) (e R₀) (e F₀) :=
-    (wc_graph0_sat_l W.1 (image_env_l e η) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e ei ef (wc_graph0_delta_l (.bound 0) (.bound 1) (.bound 2)) η).mp
-        ((wc_graph0_sat_l Z.1 η (.bound 0) (.bound 1) (.bound 2)).mpr collapse))
+    by transferₛ from collapse via e using [W.1] reading wc_graph0_sat_l
   exact ⟨a,wc_value_unique_l W.1 (ZF.separates_l W) well
     ⟨e F₀,de ▸ moved,(entry z a F₀).mp za⟩ ⟨F,graph,code.root_l⟩⟩
 
@@ -157,12 +154,8 @@ theoremₛ lr_hc_agreement_l {ω Ω} (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumbe
   have injection {a b : (L).Domain} {f : M.Domain} (fa : Hmem_d I Ω f)
       (inj : M.IsSetInjectionFromTo I f (e a) (e b)) : (L).CardinalLessOrEqual J a b := by
     obtain ⟨f₀,rfl⟩ := inside fa
-    let ρ : Env L 3 := ⟨fun i => [a,b,f₀].get i,fun _ => a⟩
-    have old := (co_inj0_sat_l Z.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr
-      ((co_inj0_iff_l K).mpr inj)
-    exact ⟨f₀,(co_inj0_iff_l (ZF.modelsKP W)).mp
-      ((co_inj0_sat_l W.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-        ((delta0_image_l e ei ef (co_inj0_delta_l (.bound 0) (.bound 1) (.bound 2)) ρ).mpr old))⟩
+    refine ⟨f₀, ?_⟩
+    transferₛ from inj via e using [W.1, (co_inj0_iff_l K), (co_inj0_iff_l (ZF.modelsKP W))]
   let k : (L).Domain := ⟨Ω,lr_ordinal_l Z hΩ.1⟩
   have ko : (L).IsOrdinal k := image_ordinal_reflect_l e ei ef Z.1 hΩ.1
   have hartogs : (L).IsHartogsNumber J k w := by

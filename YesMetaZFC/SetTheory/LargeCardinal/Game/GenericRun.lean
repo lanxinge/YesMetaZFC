@@ -216,8 +216,7 @@ theoremₛ Tg_ready_d.generic_step_l {p} {X F L G O σ R n m h}
       · exact KP.mem_irrefl_d (ZF.modelsKP hM) p.a (eq ▸ setup.two.predecessor_mem)
       · exact odd ((image_even_l hM hN e hi he setup.omega).mp even.2)
     exact own.elim (fun h => (notOwn h.1).elim) And.right
-  · obtain_dep ⟨_, _, fs₁⟩ := (histories.1 s₁).mp hs₁
-    exact fs₁.1
+  · balance via [(histories.1 s₁).mp hs₁]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

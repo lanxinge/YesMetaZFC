@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.FirstOrder.SubstitutionSemantics
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 有限自由参数的合并与重命名 -/
 namespace YesMetaZFC.Logic.FirstOrder.Env

@@ -246,8 +246,7 @@ theoremₛ representation_correct (hℳ) :
     obtain_dep ⟨omega, positive, negative, hParameters⟩ := parameters_exists hℳ ReducedRosser.sentence
     exact ⟨omega, positive, negative, hParameters,
       by balance [Iff.mp, sentence_iff_matrix]⟩
-  · rintro ⟨omega, positive, negative, hParameters, hMatrix⟩
-    balance [Iff.mpr, sentence_iff_matrix]
+  · balance [Iff.mpr, sentence_iff_matrix] via []
 
 /-- 参数存在性及精确语义经已配置的纯公平调度给出裸 ZFC 普通推导等价。 -/
 theoremₛ representation_derives : Derives theory []

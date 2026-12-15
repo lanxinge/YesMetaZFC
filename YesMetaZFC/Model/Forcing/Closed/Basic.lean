@@ -112,23 +112,17 @@ private theoremₛ closed_family_l (hDC : Dc_d I ω) (hω)
     obtain_dep ⟨a, b, hab, _, hbp, hφ⟩ := (hk s).mp (hg.output_mem_of_pairMember his)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hab hs
     exact ⟨hbp, hφ⟩
-  obtainₛ f, hf, hfe := ⟪i ∈ ω ↦ q ∈ B | ∃ s, Entry_d(i, s, g) ∧ KPair_d(s, i, q)⟫ using J
-  case total =>
+  obtainₛ (point) f, hf, hfe := ⟪i ∈ ω ↦ q ∈ B | ∃ s, Entry_d(i, s, g) ∧ KPair_d(s, i, q)⟫ using J
+  case value =>
     intro i hi
     obtain_dep ⟨s, _, his⟩ := hg.2.2 i hi
     obtain_dep ⟨q, hs⟩ := index i hi s his
-    exact ⟨q, ⟨s, his, hs⟩⟩
-  case unique =>
-    intro i _ q r hq hr
-    obtain_dep ⟨s, his, hsq⟩ := hq
+    refine ⟨q, (info his hs).1.1, ⟨s, his, hs⟩, ?_⟩
+    intro r hr
     obtain_dep ⟨t, hit, htr⟩ := hr
     have heq := hg.1.2 i s t his hit
     subst t
-    exact (kpair_injective_l M hsq htr).2
-  case bound =>
-    intro i q _ hq
-    obtain_dep ⟨s, his, hsq⟩ := hq
-    exact (info his hsq).1.1
+    exact (kpair_injective_l M hs htr).2
   have pair {i q} (hi : Entry_d M i q f) := ((hfe i q).mp hi).2
   have hchain : Chain_d J B R z ω f := by
     refine ⟨hf, fun i q hi => ?_, fun i j q r hji hi hj => ?_⟩

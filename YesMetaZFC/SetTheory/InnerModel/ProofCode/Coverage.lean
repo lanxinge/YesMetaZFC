@@ -22,8 +22,7 @@ theoremₛ pc_closed_l (hM : M.Models KPi) (k : Rd_sym) {a b c x : M.Domain}
   obtain ⟨p, hp⟩ := ha
   obtain ⟨q, hq⟩ := hb
   obtain ⟨r, hr⟩ := hc
-  obtain_dep ⟨d, _, _, hd⟩ := pc_apply_exists_l hM k hp hq hr hx
-  exact ⟨d, hd⟩
+  balance via [pc_apply_exists_l hM k hp hq hr hx]
 
 theoremₛ pc_rd_iter_l (hM) {U a Y}
     (hu : ∀ x, M.mem x U → Pc_coded_d x) (hy : Rd_iter_d U a Y) : ∀ x, M.mem x Y → Pc_coded_d x := by

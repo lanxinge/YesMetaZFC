@@ -103,18 +103,14 @@ theoremₛ td_tag_map_l {n A B P X Y t}
     (words : M.IsFunctionSpace I X n B) (words' : M.IsFunctionSpace I Y n P) :
     ∃ f, Td_tag_map_d t n P X Y f := by
   let kp := ZF.modelsKP Z
-  obtainₛ f, ff, read := ⟪a ∈ X ↦ b ∈ Y | Fn0_d(n, P, b) ∧ Td_zip_d(t, a, b)⟫ using I
-  case total =>
-    intro a ha
-    obtain_dep ⟨b,hb,h⟩ := td_zip_exists_l Z pair tag (fn0_of_function_l kp ((words a).mp ha))
-    exact ⟨b,⟨hb,h⟩⟩
+  obtainₛ (via [words, fn0_of_function_l kp, td_zip_exists_l Z pair tag, words', fn0_function_l kp]) f, ff, read :=
+    ⟪a ∈ X ↦ b ∈ Y | Fn0_d(n, P, b) ∧ Td_zip_d(t, a, b)⟫ using I
   case unique =>
     intro a ha b c hb hc
     obtain_dep ⟨fb,ab⟩ := hb
     obtain_dep ⟨fc,ac⟩ := hc
     exact (fn0_function_l kp fb).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l kp fc).1.1
       (fun i x => (ab i x).trans (ac i x).symm)
-  case bound => exact fun a b _ hb => (words' b).mpr (fn0_function_l kp hb.1)
   exact ⟨f,read,fn0_of_function_l kp ff⟩
 
 /-- 标签相容时，带标签的前缀逆像和未标记的前缀逆像交换。 -/

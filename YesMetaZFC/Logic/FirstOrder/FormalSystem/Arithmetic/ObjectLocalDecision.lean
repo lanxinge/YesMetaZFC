@@ -20,13 +20,6 @@ private theoremₛ transport {T : SetTheory} (condition : FormulaTemplate.Unary)
     (by rw [FormulaTemplate.apply_one_instantiateTop_bvar]; exact h)
   rwa [FormulaTemplate.apply_one_instantiateTop_bvar] at result
 
-private theoremₛ transport_negative .. (condition)
-    (hEq) (h : Derives T Γ (¬ₘ condition left)) :
-    Derives T Γ (¬ₘ condition right) := by
-  have result := FirstOrder.Derives.eq_subst (body := .neg (condition (.bvar .here))) hEq
-    (by rw [Formula.instantiateTop_neg, FormulaTemplate.apply_one_instantiateTop_bvar]; exact h)
-  rwa [Formula.instantiateTop_neg, FormulaTemplate.apply_one_instantiateTop_bvar] at result
-
 structure Rule (T : SetTheory) where
   arity : Nat
   head : Expr arity
@@ -54,22 +47,8 @@ noncomputable def matrix {T : SetTheory} (rule : Rule T) {bound free : SetContex
     (bs : VariableSubstitution signature sb tb tf) (fs : VariableSubstitution signature sf tb tf) :
     (rule.matrix env root).substituteMapped bs fs =
       rule.matrix (fun i => (env i).substituteMapped bs fs) (root.substituteMapped bs fs) := by
-  have hQueries : ∀ queries : List (ObjectCheckedTrace.LocalTest T × Expr rule.arity),
-      (allOf (queries.map (fun query => query.1.condition (query.2.term env)))).substituteMapped bs fs =
-        allOf (queries.map (fun query => query.1.condition
-          (query.2.term (fun i => (env i).substituteMapped bs fs)))) := by
-    intro queries
-    induction queries with
-    | nil => rfl
-    | cons query _ ih =>
-        exact congr (congrArg Formula.conj
-          ((FormulaTemplate.apply_one_substituteMapped query.1.condition
-            (query.2.term env) bs fs).trans
-            (congrArg (fun term => query.1.condition term)
-              (query.2.term_substituteMapped env bs fs)))) ih
-  exact congr (congrArg Formula.conj
-    (congrArg (fun term => root.substituteMapped bs fs ≐ₘ term)
-      (rule.head.term_substituteMapped env bs fs))) (hQueries rule.queries)
+  simp only [matrix, Formula.substituteMapped, allOf_substituteMapped, List.map_map,
+    Function.comp_def, FormulaTemplate.apply_one_substituteMapped, Expr.term_substituteMapped]
 
 noncomputable def template {T : SetTheory} (rule : Rule T) : FormulaTemplate.Unary where
   body := quantify rule.arity (Sₘ(.fvar .here))
@@ -79,11 +58,9 @@ theoremₛ delta0 .. (rule) :
     Formula.IsDelta0 set_levy_bound rule.template.body := by
   apply quantify_delta0
   apply Formula.IsDelta0.conj (.equal _ _)
-  generalize rule.queries = queries
-  induction queries with
-  | nil => exact .truth
-  | cons query _ ih =>
-      exact .conj (query.1.condition.instantiate_delta0 query.1.delta0 _) ih
+  apply allOf_delta0
+  rw [List.forall_mem_map]
+  exact fun q _ => q.1.condition.instantiate_delta0 q.1.delta0 _
 
 theoremₛ positive {T} (C : CertificateCore T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
@@ -91,14 +68,12 @@ theoremₛ positive {T} (C : CertificateCore T)
     Derives T [] (rule.template (numₘ(root) : Code)) := by
   obtain_dep ⟨values, hBound, hHead, hQueries⟩ := (rule.checked_iff root).mp h
   have hMatrix : Derives T [] (rule.matrix (fun i => (numₘ(values i) : Code)) (numₘ(root))) := by
-    apply FirstOrder.Derives.conj_intro
+    refine .conj_intro ?_ (allOf_intro _ ?_)
     · rw [hHead]
-      balance [FirstOrder.Derives.eq_symm, rule.head.evaluate]
-    · apply allOf_intro
-      intro φ hφ
-      obtain ⟨query, hQuery, rfl⟩ := List.mem_map.mp hφ
-      exact transport query.1.condition (FirstOrder.Derives.eq_symm (query.2.evaluate C values))
-        (query.1.positive _ (hQueries query hQuery))
+      exact .eq_symm (rule.head.evaluate C values)
+    · rw [List.forall_mem_map]
+      exact fun q hq => transport q.1.condition (.eq_symm (q.2.evaluate C values))
+        (q.1.positive _ (hQueries q hq))
   unfold template FormulaTemplate.apply_one FormulaTemplate.instantiate
   apply quantify_positive (values := values)
   · intro i
@@ -113,24 +88,16 @@ theoremₛ negative {T} (C rule root) (h : rule.checked root = false) :
     intro values hBound
     apply FirstOrder.Derives.neg_intro
     let body := rule.matrix (fun i => (numₘ(values i) : Code)) (numₘ(root))
-    have hBody : Derives T [body] body := FirstOrder.Derives.assumption List.mem_cons_self
-    by_cases hHead : root = rule.head.eval values
-    · have hFailure : ∃ query, query ∈ rule.queries ∧ query.1.checked (query.2.eval values) = false := by
-        apply exists_check_failure rule.queries (fun query => query.1.checked (query.2.eval values))
-        intro hQueries
-        have hTrue := (rule.checked_iff root).mpr ⟨values, hBound, hHead, hQueries⟩
-        rw [h] at hTrue
-        cases hTrue
-      obtain_dep ⟨query, hQuery, hFalse⟩ := hFailure
-      have hMember := allOf_elim (FirstOrder.Derives.conj_elim_right hBody)
-        (List.mem_map.mpr ⟨query, hQuery, rfl⟩)
-      have hNeg := transport_negative query.1.condition
-        (FirstOrder.Derives.eq_symm (query.2.evaluate C values)) (query.1.negative _ hFalse)
-      balance [FirstOrder.Derives.neg_elim, FirstOrder.Derives.context_weaken_cons]
-    · exact FirstOrder.Derives.neg_elim
-        (Metatheory.Derives.equality_trans (FirstOrder.Derives.conj_elim_left hBody)
-          (rule.head.evaluate_open C values))
-        (FirstOrder.Derives.context_weaken_cons (C.numeral_ne hHead))
+    have hm : Derives T [body] body := .assumption List.mem_cons_self
+    by_cases he : root = rule.head.eval values
+    · obtain ⟨q, hq, hf⟩ := exists_check_failure rule.queries
+        (fun q => q.1.checked (q.2.eval values)) (fun hall =>
+          Bool.false_ne_true <| h.symm.trans ((rule.checked_iff root).mpr ⟨values, hBound, he, hall⟩))
+      have hq' := allOf_elim hm.conj_elim_right (List.mem_map.mpr ⟨q, hq, rfl⟩)
+      exact .neg_elim (transport q.1.condition (q.2.evaluate_open C values) hq')
+        (.of_provable (q.1.negative _ hf))
+    · exact .neg_elim (.eq_trans hm.conj_elim_left (rule.head.evaluate_open C values))
+        (.of_provable (C.numeral_ne he))
   unfold template FormulaTemplate.apply_one FormulaTemplate.instantiate
   apply quantify_negative C.toFiniteCore (limit := root + 1)
   · rfl
@@ -158,9 +125,8 @@ noncomputable def localTest {T : SetTheory} (C : CertificateCore T)
   condition := template rules
   delta0 := by
     apply anyOf_delta0
-    intro φ hφ
-    obtain ⟨rule, _, rfl⟩ := List.mem_map.mp hφ
-    exact rule.delta0
+    rw [List.forall_mem_map]
+    exact fun r _ => r.delta0
   checked := checked rules
   positive root h := by
     obtain_dep ⟨rule, hRule, h⟩ := List.any_eq_true.mp h
@@ -169,8 +135,7 @@ noncomputable def localTest {T : SetTheory} (C : CertificateCore T)
   negative root h := by
     rw [template_apply]
     apply anyOf_negative
-    intro φ hφ
-    obtain ⟨rule, hRule, rfl⟩ := List.mem_map.mp hφ
-    balance [rule.negative, (Bool.eq_false_iff.mpr (List.any_eq_false.mp h rule hRule))]
+    rw [List.forall_mem_map]
+    exact fun r hr => r.negative C root (Bool.eq_false_iff.mpr (List.any_eq_false.mp h r hr))
 
 end YesMetaZFC.Automation.ObjectLocalDecision

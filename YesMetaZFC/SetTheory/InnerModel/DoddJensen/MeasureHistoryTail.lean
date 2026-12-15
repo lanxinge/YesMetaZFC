@@ -129,7 +129,6 @@ theoremₛ Dj_history_d.tail_l (Z)
       (r.successor_l Z hist.diagram.order.ordinal ij ix jy) ((m.at_l ix).mp si) ((m.at_l jy).mp sj)
     exact ⟨f,by balance [Iff.mpr, m.maps] ,next⟩
   · intro j a Y W d S lim sj
-    obtain_dep ⟨y,jy⟩ := read sj
-    balance [m.limit_l]
+    balance [m.limit_l] via [read sj]
 
 end YesMetaZFC.SetTheory.InnerModel

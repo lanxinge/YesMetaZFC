@@ -61,8 +61,7 @@ theoremₛ step_index_l (hZF : M.Models ZF) (h : Two_step_d M B R z b A T W C S)
     intro x hxD
     obtain_dep ⟨p, s, hxp, _⟩ := (h.conditions x).mp (hd x hxD)
     obtain_dep ⟨c, hc, _, _⟩ := zf_check_l M hZF h.base x
-    obtain_dep ⟨a, ha⟩ := nkpair_l M hZF B c s
-    exact ⟨a, ⟨p, s, c, hxp, hc, ha⟩⟩
+    balance via [nkpair_l M hZF B c s]
   case unique =>
     intro x _ a a' ha ha'
     obtain_dep ⟨p, s, c, hxp, hc, ha⟩ := ha
@@ -179,8 +178,7 @@ theoremₛ step_index_countable_l (h : Two_step_d M B R z b A T W C S) (L : Cond
         obtain_dep ⟨v, hsv⟩ := name_value_l (R := R) (z := z) (U := U) (hsn ha hap)
         exact ⟨v, (edge _ _).mpr ⟨a, p, s, ha, hap, hp, rfl, hsv⟩⟩
       · rintro ⟨v, hxv⟩
-        obtain_dep ⟨a, p, s, ha, hap, hp, hax, _⟩ := (edge x v).mp hxv
-        exact (member x).mpr ⟨a, p, s, ha, hap, hp, hax⟩
+        balance via [(edge x v).mp hxv, member]
     · intro x hx
       obtain_dep ⟨a, p, s, ha, hap, hp, rfl⟩ := (member x).mp hx
       obtain_dep ⟨v, hsv⟩ := name_value_l (R := R) (z := z) (U := U) (hsn ha hap)
@@ -210,8 +208,7 @@ theoremₛ step_index_countable_l (h : Two_step_d M B R z b A T W C S) (L : Cond
       have heq := (kpair_injective_l M hap hbq).2
       subst t
       balance [qval_unique_l]
-  obtain_dep ⟨f, hf⟩ := hc K ha
-  balance [ZF.exists_compositionInjection hE J]
+  balance [ZF.exists_compositionInjection hE J] via [hc K ha]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_2_IndexCountable

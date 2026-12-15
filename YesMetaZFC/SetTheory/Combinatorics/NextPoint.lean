@@ -41,15 +41,16 @@ theoremₛ bg_next_function_l (h : M.Models ZF) {ω S} (hw)
     ∃ f, M.IsSetFunctionFromTo I f ω ω ∧ ∀ i j, M.PairMember I i j f ↔ Bg_next_d S i j := by
   let K := ZF.modelsKP h
   let o := hw.isOrdinal K
-  obtainₛ f, hf, read := ⟪i ∈ ω ↦ j ∈ ω | Bg_next_d(S, i, j)⟫ using I
-  case total => exact fun i hi => bg_next_l I h hw sw si i hi
-  case unique =>
-    intro i _ j k hj hk
+  obtainₛ (point) f, hf, read := ⟪i ∈ ω ↦ j ∈ ω | Bg_next_d(S, i, j)⟫ using I
+  case value =>
+    intro i hi
+    obtain_dep ⟨j, hj⟩ := bg_next_l I h hw sw si i hi
+    refine ⟨j, sw j hj.1, hj, ?_⟩
+    intro k hk
     obtain ⟨hj, ij, jm⟩ := hj
     obtain ⟨hk, ik, km⟩ := hk
     exact (o.compare_eq_l h.1 (sw j hj) (sw k hk)).elim id
       (fun e => (e.elim (fun jk => km j hj ij jk) (fun kj => jm k hk ik kj)).elim)
-  case bound => exact fun i j _ hj => sw j hj.1
   exact ⟨f, hf, fun i j => (read i j).trans ⟨fun h => h.2, fun h =>
     ⟨o.transitive j (sw j h.1) i h.2.1, h⟩⟩⟩
 

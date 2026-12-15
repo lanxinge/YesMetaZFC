@@ -1,7 +1,6 @@
 import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectPacketGraph
 
-section _merged_0_ObjectPacketArithmetic
 /-! # 有界数字与固定进位基数的接受和拒绝证书 -/
 namespace YesMetaZFC.Automation.ObjectPacket
 open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofT NatPacket IntrinsicQuotation
@@ -28,19 +27,14 @@ theoremₛ affine_accept (wide) (digit tail : Nat) (hDigit : digit < radix wide)
     Acceptance rules (nodeValue (relation wide) [digit, tail, digit + radix wide * tail]) := by
   induction tail with
   | zero =>
-    have h := accept_head (affineBase (relation wide) (radix wide))
+    exact accept_head (affineBase (relation wide) (radix wide))
       (by cases wide <;> dsimp [relation, radix] <;> table_mem) (fun _ => digit)
-      (by cases wide <;> decide)
-      (by intro guard h; have h := List.mem_singleton.mp h; subst guard; exact hDigit)
-      (by intro premise h; exact False.elim (List.not_mem_nil h))
-    exact h
+      (by cases wide <;> decide) (List.forall_mem_singleton.mpr hDigit) nofun
   | succ tail ih =>
     have h := accept_head (affineStep (relation wide) (radix wide))
       (by cases wide <;> dsimp [relation, radix] <;> table_mem)
-      (fun i => if i.val = 0 then digit else if i.val = 1 then tail else digit + radix wide * tail)
-      (by cases wide <;> decide)
-      (by intro guard h; exact False.elim (List.not_mem_nil h))
-      (by intro premise h; have h := List.mem_singleton.mp h; subst premise; exact ih)
+      (fun i : Fin 3 => [digit, tail, digit + radix wide * tail][i])
+      (by cases wide <;> decide) nofun (List.forall_mem_singleton.mpr ih)
     simp only [affineStep, node, Expr.node_eval, Expr.addConst_eval, Expr.eval, List.map_cons, List.map_nil] at h
     change Acceptance rules (nodeValue (relation wide) [digit, tail + 1, (digit + radix wide * tail) + radix wide]) at h
     simpa [Nat.mul_succ, Nat.add_assoc] using h
@@ -77,28 +71,16 @@ theoremₛ affine_reject (wide) (digit tail output : Nat)
       refine ⟨hGood.1, ?_⟩
       rw [h.2.1, h.2.2, Nat.mul_succ, ← Nat.add_assoc, hGood.2]
 
-end YesMetaZFC.Automation.ObjectPacket
-end _merged_0_ObjectPacketArithmetic
-
-section _merged_1_ObjectPacketToken
-/-! # 规范 varint 前缀的正负规则证书 -/
-namespace YesMetaZFC.Automation.ObjectPacket
-open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofT NatPacket IntrinsicQuotation
-open ObjectHorn
-set_option autoImplicit false
+/-! ## 规范 varint 前缀的正负规则证书 -/
 
 theoremₛ list_bounds (values : List Nat) (upper : Nat) (h : ∀ v ∈ values, v ≤ upper) :
     ∀ i : Fin values.length, values[i] ≤ upper := fun i => h (values[i]) (List.mem_of_getElem rfl)
 
 theoremₛ token_small_accept (n tail : Nat) (hn : n < 128) :
     Acceptance rules (nodeValue 2 [n, tail, n + 256 * tail]) := by
-  have h := accept_head tokenSmall (by table_mem)
-    (fun i : Fin 3 => [n, tail, n + 256 * tail][i])
-    (by decide)
-    (by intro guard h; have h := List.mem_singleton.mp h; subst guard; exact hn)
-    (by intro premise h; have h := List.mem_singleton.mp h; subst premise
-        exact affine_accept true n tail (by dsimp [radix]; omega))
-  exact h
+  exact accept_head tokenSmall (by table_mem) (fun i : Fin 3 => [n, tail, n + 256 * tail][i])
+    (by decide) (List.forall_mem_singleton.mpr hn)
+    (List.forall_mem_singleton.mpr (affine_accept true n tail (by dsimp [radix]; omega)))
 
 theoremₛ token_large_accept (digit rest tail : Nat) (hDigit : digit < 128) (hRest : 0 < rest)
     (hRec : Acceptance rules (nodeValue 2 [rest, tail, token rest tail])) :
@@ -109,31 +91,15 @@ theoremₛ token_large_accept (digit rest tail : Nat) (hDigit : digit < 128) (hR
   have hTail : tail ≤ root := field_le 2 (by simp)
   have hOut : output ≤ root := field_le 2 (by simp)
   have hMid : token rest tail ≤ root := by dsimp [output] at hOut; omega
-  have h := Acceptance.of_rule (rules := rules) tokenLarge (by table_mem)
+  exact Acceptance.of_rule tokenLarge (by table_mem)
     (fun i : Fin 6 => [digit + 128 * rest, tail, output, digit, rest, token rest tail][i])
-    (by
-      change ∀ i : Fin 6, [digit + 128 * rest, tail, output, digit, rest, token rest tail][i] ≤ root
-      apply list_bounds [digit + 128 * rest, tail, output, digit, rest, token rest tail] root
-      intro v hv
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-      rcases hv with rfl | rfl | rfl | rfl | rfl | rfl <;> omega)
-    (by
-      intro guard hGuard
-      dsimp only [tokenLarge] at hGuard
-      rcases List.mem_cons.mp hGuard with rfl | hGuard
-      · exact hRest
-      · have hGuard := List.mem_singleton.mp hGuard; subst guard; exact hDigit)
-    (by
-      intro premise hPremise
-      dsimp only [tokenLarge] at hPremise
-      rcases List.mem_cons.mp hPremise with rfl | hPremise
-      · exact affine_accept false digit rest hDigit
-      · rcases List.mem_cons.mp hPremise with rfl | hPremise
-        · exact hRec
-        · have hPremise := List.mem_singleton.mp hPremise
-          subst premise
-          exact affine_accept true (digit + 128) (token rest tail) (by dsimp [radix]; omega))
-  exact h
+    (list_bounds [digit + 128 * rest, tail, output, digit, rest, token rest tail] root (by
+      simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+      exact ⟨hN, hTail, hOut, by omega, by omega, hMid⟩))
+    (List.forall_mem_cons.mpr ⟨hRest, List.forall_mem_singleton.mpr hDigit⟩)
+    (List.forall_mem_cons.mpr ⟨affine_accept false digit rest hDigit, List.forall_mem_cons.mpr
+      ⟨hRec, List.forall_mem_singleton.mpr
+        (affine_accept true (digit + 128) (token rest tail) (by dsimp [radix]; omega))⟩⟩)
 
 theoremₛ token_accept (n tail) : Acceptance rules (nodeValue 2 [n, tail, token n tail]) := by
   induction n using Nat.strongRecOn with
@@ -155,42 +121,24 @@ theoremₛ token_reject (n tail output : Nat) (hBad : token n tail ≠ output) :
     refine_balance [Rejection.of_tagged heads_tagged]
     intro rule hRule values _ hHead hGuards
     rw [rulesFor_two] at hRule
-    rcases List.mem_cons.mp hRule with rfl | hRule
-    · dsimp only [tokenSmall] at values hHead hGuards ⊢
-      have h := ((nodeValue_eq_iff 2 2 [n, tail, output] [values 0, values 1, values 2]).mp hHead).2
-      simp only [List.cons.injEq, and_true] at h
-      have hn := hGuards (.var 0, .literal 128) List.mem_cons_self
-      change values 0 < 128 at hn
-      refine ⟨node (n := 3) 1 [.var 0, .var 1, .var 2] , List.mem_cons_self, ?_⟩
-      apply affine_reject true
-      intro hGood
-      apply hBad
-      rw [h.1, h.2.1, h.2.2, token_small _ _ hn]
-      exact hGood.2
-    · have hRule := List.mem_singleton.mp hRule
-      subst rule
-      dsimp only [tokenLarge] at values hHead hGuards ⊢
-      have h := ((nodeValue_eq_iff 2 2 [n, tail, output] [values 0, values 1, values 2]).mp hHead).2
-      simp only [List.cons.injEq, and_true] at h
-      have hRest := hGuards (.literal 0, .var 4) List.mem_cons_self
-      have hDigit := hGuards (.var 3, .literal 128) (List.mem_cons_of_mem _ List.mem_cons_self)
-      change 0 < values 4 at hRest
-      change values 3 < 128 at hDigit
-      by_cases hAffine : values 3 + 128 * values 4 = values 0
-      · by_cases hToken : token (values 4) (values 1) = values 5
-        · refine ⟨node (n := 6) 1 [Expr.addConst 128 (.var 3), .var 5, .var 2] ,
-            by balance [List.mem_cons_of_mem, List.mem_cons_self] , ?_⟩
-          change Rejection rules (nodeValue 1 [values 3 + 128, values 5, values 2])
-          apply affine_reject true
-          intro hGood
-          apply hBad
-          rw [h.1, h.2.1, h.2.2, ← hAffine, token_large _ _ _ hDigit hRest, hToken]
-          exact hGood.2
-        · refine ⟨node (n := 6) 2 [.var 4, .var 1, .var 5] ,
-            List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
-          exact ih (values 4) (by omega) (values 1) (values 5) hToken
-      · refine ⟨node (n := 6) 0 [.var 3, .var 4, .var 0] , List.mem_cons_self, ?_⟩
-        exact affine_reject false _ _ _ (fun hGood => hAffine hGood.2)
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hRule
+    rcases hRule with rfl | rfl
+    all_goals
+      dsimp only [tokenSmall, tokenLarge] at values hHead hGuards ⊢
+      simp only [node, Expr.node_eval, Expr.eval, List.map_cons, List.map_nil, nodeValue_eq_iff,
+        List.cons.injEq, and_true, true_and] at hHead
+      obtain ⟨rfl, rfl, rfl⟩ := hHead
+    · have hn : values 0 < 128 := hGuards _ List.mem_cons_self
+      rw [token_small _ _ hn] at hBad
+      exact ⟨_, List.mem_cons_self, affine_reject true _ _ _ (fun h => hBad h.2)⟩
+    · have hr : 0 < values 4 := hGuards _ List.mem_cons_self
+      have hd : values 3 < 128 := hGuards _ (List.mem_cons_of_mem _ List.mem_cons_self)
+      by_cases ha : values 3 + 128 * values 4 = values 0
+      · by_cases ht : token (values 4) (values 1) = values 5
+        · refine ⟨_, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self), ?_⟩
+          rw [← ha, token_large _ _ _ hd hr, ht] at hBad
+          exact affine_reject true (values 3 + 128) (values 5) (values 2) (fun h => hBad h.2)
+        · exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, ih (values 4) (by omega) _ _ ht⟩
+      · exact ⟨_, List.mem_cons_self, affine_reject false _ _ _ (fun h => ha h.2)⟩
 
 end YesMetaZFC.Automation.ObjectPacket
-end _merged_1_ObjectPacketToken

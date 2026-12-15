@@ -152,8 +152,7 @@ theoremₛ cr_small_top_l {ω η P R W o κ Q T b σ δ r}
   let targets : Fin 6 → M.Domain := fun j => [ω,η,P,R,δ,r].get j
   have hbQ := (g.proper b hb).1
   have names j : ∃ t, Check_d M b (targets j) t := by
-    obtain_dep ⟨t,ht,_,_⟩ := zf_check_l M Z hbQ (targets j)
-    exact ⟨t,ht⟩
+    balance via [zf_check_l M Z hbQ (targets j)]
   obtain ⟨τ,ck⟩ := Classical.axiomOfChoice names
   let ρ : Env M 19 := ⟨fun j => ([ω,η,W,o,κ,P,R,σ,δ,r,Q,T,b] ++ List.ofFn τ).get j,fun _ => b⟩
   have facts (j : Fin 6) : Check_d M b ((cr_checked_m j).eval ρ) ((cr_names_m j).eval ρ) := by

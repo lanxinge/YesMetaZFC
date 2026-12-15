@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredTailRangeRecursion
+import YesMetaZFC.Tactic.Transfer
 
 section _merged_0_MeasuredTailRangeCopy
 /-! # 正规后继复制的末模型取值方程 -/
@@ -15,18 +16,14 @@ theoremₛ nm_range_factor_l {ω c d e X Y W r j H}
     ∃ p, Smap_d I ω c d X Y p ∧
       (∀ x y z, Rd_entry_d x y p → Rd_entry_d y z j → Rd_entry_d x z r) ∧
       ∀ z, M.mem z H ↔ ∃ x y, Rd_entry_d x y p ∧ Rd_entry_d y z j := by
-  obtainₛ p, fp, table := ⟪x ∈ X ↦ y ∈ Y | ∃ z, Rd_entry_d(x, z, r) ∧ Rd_entry_d(y, z, j)⟫ using I
-  case total =>
+  letₛ (point) p := ⟪x ∈ X ↦ y ∈ Y | ∃ z, Rd_entry_d(x, z, r) ∧ Rd_entry_d(y, z, j)⟫ using I with fp, table
+  case value =>
     intro x hx
-    obtain_dep ⟨z,_,xz⟩ := ret.1.1.2.2 x hx
-    obtain_dep ⟨y,yz⟩ := sub z ((range z).mpr ⟨x,xz⟩)
-    exact ⟨y,⟨z,xz,yz⟩⟩
-  case unique =>
-    intro x _ y w xy xw
-    obtain_dep ⟨z,xz,yz⟩ := xy
-    obtain_dep ⟨v,xv,wv⟩ := xw
+    obtain_dep ⟨z, _, xz⟩ := ret.1.1.2.2 x hx
+    obtain_dep ⟨y, yz⟩ := sub z ((range z).mpr ⟨x, xz⟩)
+    refine ⟨y, into.1.1.input_mem_of_pairMember yz, ⟨z, xz, yz⟩, ?_⟩
+    rintro w ⟨v, xv, wv⟩
     exact into.1.2 y w z yz ((ret.1.1.1.2 x z v xz xv).symm ▸ wv)
-  case bound => exact fun x y _ xy => into.1.1.input_mem_of_pairMember xy.choose_spec.2
   have commute x y z (xy : Rd_entry_d x y p) (yz : Rd_entry_d y z j) : Rd_entry_d x z r := by
     obtain_dep ⟨_,w,xw,yw⟩ := (table x y).mp xy
     exact into.1.1.1.2 y w z yw yz ▸ xw
@@ -36,35 +33,25 @@ theoremₛ nm_range_factor_l {ω c d e X Y W r j H}
     exact ⟨x,y,(table x y).mpr ⟨ret.1.1.input_mem_of_pairMember xz,z,xz,yz⟩,yz⟩
   · exact fun ⟨x,y,xy,yz⟩ => ⟨x,commute x y z xy yz⟩
 
+private set_predicate Nm_sfun_in_d / nm_sfun_in_m (D f) in M :=
+  ⟪∃ B, fn0_sat_l(D, B, f)⟫
+
 /-- “在模型内是定义域为指定集合的函数”随完整初等图双向搬运。 -/
 theoremₛ nm_tail_sfun_l {ω c d X R Y S j D D' f f'}
     (hw : M.IsOmega ω) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (src : Smem_d I c X R) (dst : Smem_d I d Y S) (j₀ : Smap_d I ω c d X Y j)
     (dd : Rd_entry_d D D' j) (ff : Rd_entry_d f f' j) : Sfun_d X D f ↔ Sfun_d Y D' f' := by
-  let ρ : Env (smdl_structure_l I (R := R) src.1.2.1) 2 :=
-    ⟨Fin.cases ⟨D,j₀.1.1.input_mem_of_pairMember dd⟩ (fun _ => ⟨f,j₀.1.1.input_mem_of_pairMember ff⟩),
-      fun _ => ⟨f,j₀.1.1.input_mem_of_pairMember ff⟩⟩
-  let η : Env (smdl_structure_l I (R := S) dst.1.2.1) 2 :=
-    ⟨Fin.cases ⟨D',j₀.1.1.output_mem_of_pairMember dd⟩ (fun _ => ⟨f',j₀.1.1.output_mem_of_pairMember ff⟩),
-      fun _ => ⟨f',j₀.1.1.output_mem_of_pairMember ff⟩⟩
-  let φ : Formula 1 2 := .existsE (fn0_m (.bound 1) .newest (.bound 2))
-  have cl : φ.FreeClosed := fn0_m_freeClosed _ _ _ rfl rfl rfl
-  have move := smap_source_l I Z hw src.1 dst.1 j₀ φ cl ρ η (Fin.cases dd (fun _ => ff))
   have read {b X R D f : M.Domain} (tx : M.TransitiveSet X) (src : Smem_d I b X R)
       (dX : M.mem D X) (fX : M.mem f X) :
-      Formula.satisfies (⟨Fin.cases ⟨D,dX⟩ (fun _ => ⟨f,fX⟩),fun _ => ⟨f,fX⟩⟩ :
-        Env (smdl_structure_l I (R := R) src.1.2.1) 2) φ ↔ Sfun_d X D f := by
-    let N := smdl_structure_l I (R := R) src.1.2.1
-    let d : N.Domain := ⟨D,dX⟩
-    let v : N.Domain := ⟨f,fX⟩
-    let ζ : Env N 2 := ⟨Fin.cases d (fun _ => v),fun _ => v⟩
-    have ex := smem_ext_l I src.1 src.2 tx Z.1
-    have native : Formula.satisfies ζ φ ↔ ∃ B : N.Domain, Fn0_d d B v := by
-      simp only [φ,Formula.satisfies_exists_iff]
-      exact exists_congr fun B => fn0_sat_l ex (ζ.push B) (.bound 1) .newest (.bound 2)
-    exact native.trans ((rf_fun_native_l I src.1.2.1 ex d v).symm.trans (rf_fun_mem_l I Z.1 tx src dX))
-  exact (read tx src (j₀.1.1.input_mem_of_pairMember dd) (j₀.1.1.input_mem_of_pairMember ff)).symm.trans
-    (move.trans (read ty dst (j₀.1.1.output_mem_of_pairMember dd) (j₀.1.1.output_mem_of_pairMember ff)))
+      Nm_sfun_in_d (M := smdl_structure_l I (R := R) src.1.2.1) ⟨D,dX⟩ ⟨f,fX⟩ ↔ Sfun_d X D f :=
+    (rf_fun_native_l I src.1.2.1 (smem_ext_l I src.1 src.2 tx Z.1) ⟨D,dX⟩ ⟨f,fX⟩).symm.trans
+      (rf_fun_mem_l I Z.1 tx src dX)
+  have move : Nm_sfun_in_d (M := smdl_structure_l I (R := R) src.1.2.1)
+        ⟨D,j₀.1.1.input_mem_of_pairMember dd⟩ ⟨f,j₀.1.1.input_mem_of_pairMember ff⟩ ↔
+      Nm_sfun_in_d (M := smdl_structure_l I (R := S) dst.1.2.1)
+        ⟨D',j₀.1.1.output_mem_of_pairMember dd⟩ ⟨f',j₀.1.1.output_mem_of_pairMember ff⟩ := by
+    transferₛ via j₀ using [dd, ff]
+  exact (read tx src _ _).symm.trans (move.trans (read ty dst _ _))
 
 /-- 同一正规后继的源侧复制像，由末模型中旧像函数在该种子处求值精确给出。 -/
 theoremₛ nm_tail_copy_eval_l {ω c d e b X R Y S Y' T W V π j l l' D D' u U a K z H H'}
@@ -85,11 +72,11 @@ theoremₛ nm_tail_copy_eval_l {ω c d e b X R Y S Y' T W V π j l l' D D' u U a
       M.MemberSubset H H' := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨b',X',R',i,π',F,c₀,p,C,Q,s,m',tx',ei,er,ecomm,owned,model,wf,wc,bj,ci,range⟩ :=
-    nm_tail_copy_l Z hw tx ty ty' src dst next ret step dd uu ord theory collect target
+    fillₛ nm_tail_copy_l via [Z, hw, ret, step, dd, uu, ord, target]
   obtain_dep ⟨r,rr,rs⟩ := smap_comp_l I Z er cone'
   have thy := theory.map_l I Z hw src.1 dst.1 ret
   have ⟨trace,E,de,ae,_⟩ := target
-  obtainₛ o, empty := ⟪∅[M]⟫
+  letₛ o := ⟪∅[M]⟫ with empty
   have emb : Spred_emb_d I ω Y o Y' o j := ⟨d,S,e,T,dst.empty_pred_l I empty,next.empty_pred_l I empty,step⟩
   have dec {g f v w : M.Domain} (lfg : Rd_entry_d g f l)
       (ev : Ee_value_d j a g v) (vw : Rd_entry_d v w l') : Rd_entry_d z w f := by
@@ -160,8 +147,7 @@ theoremₛ nm_target_edge_l {ω κ ℓ U c Y R₀ L B p F V g W R A d J i j K M�
   have node a (ha : M.mem a ℓ) : ∃ d A R, Di_stage_d I B p V a d A R := by
     obtain_dep ⟨t,tt,_⟩ := nm_ground_term_l Z (ℓ := a) hw funs κY
     obtain_dep ⟨x,_,tx⟩ := quot.projection.function.2.1 t ((terms t).mpr (nm_term_mono_l Z tt (ol.transitive a ha)))
-    obtain_dep ⟨b,ba,_⟩ := (row a x).mpr ⟨ha,t,tt,tx⟩
-    balance [di_stage_exists_l]
+    balance [di_stage_exists_l] via [(row a x).mpr ⟨ha,t,tt,tx⟩]
   obtain_dep ⟨c₀,B₀,T₀,s₀⟩ := node i hi
   obtain_dep ⟨c₁,B₁,T₁,s₁⟩ := node j hj
   obtain_dep ⟨d₀,Y₀,R₀,d₁,Y₁,R₁,h₀,h₁,k,J₀,a,m₀,D,u,eJ,κD,Uu,native,m₁,t₀,t₁,bh₀,bh₁,eh₀,eh₁,ek,nm,ar,seed,root⟩ :=
@@ -197,7 +183,7 @@ theoremₛ nm_target_edge_l {ω κ ℓ U c Y R₀ L B p F V g W R A d J i j K M�
       exact ⟨x,(Js x z).mpr ⟨eJ.1.1.input_mem_of_pairMember xy,y,xy,
         (ls₀ y z).mpr ⟨eh₀.1.1.input_mem_of_pairMember yb,b,yb,
           (rs₀ b z).mpr ⟨eh₀.1.1.output_mem_of_pairMember yb,bz⟩⟩⟩⟩
-  obtainₛ H, hr := ⟪ranₛ(J)⟫ via target.origin.1.1
+  letₛ H := ⟪ranₛ(J)⟫ via target.origin.1.1 with hr
   have same := (nm_range_return_unique_l Z hw src src target.terminal ty ty target.origin eJ' hr
     (fun z => (hr z).trans ((zero z).trans (jr z).symm))).2
   have leg {x y z} (xy : Rd_entry_d x y J₀) (xz : Rd_entry_d x z J) : Rd_entry_d y z l₀ := by

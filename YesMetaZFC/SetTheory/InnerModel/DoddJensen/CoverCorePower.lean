@@ -46,7 +46,7 @@ theoremₛ dj_core_power_exists_l (ck cx)
   have fg := (space f.val).mpr ⟨f.property,
     fn0_of_function_l k (KP.kp_function_from_to_image_l l k Subtype.val im.inj im.full fn)⟩
   obtain_dep ⟨c, p, B, S, m⟩ := rp_model_exists_l I Z base (fun t ht => ((space t).mp ht).2) ⟨_, fg⟩ R
-  exact ⟨c, G, p, B, S, space, m⟩
+  balance via []
 
 theoremₛ dj_core_field_l {P} (ck) (pow : Dj_power_d k ω κ P) : Field_d κ P := by
   have form (T : M.Domain) (ct : Dj_core_d k ω T) (sub : M.MemberSubset T κ) :=

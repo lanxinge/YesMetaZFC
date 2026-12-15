@@ -79,7 +79,7 @@ theoremₛ Tg_context_d.raw_image_l {ω c₁ N S₀} (hω : M.IsOmega ω) (nx : 
     source rank regular.isLimitOrdinal mx my ultra card strong crit.image bound
   exact_pack ⟨X', K', R', L, F, cN, dN, N', T', jN, θ, U', D', u',
     rank, source, hLδ, hκL, hτL, loc, card, strong, mx, my, ultra, crit, bound, limit, hU, hD, hu,
-    hLC, ⟨W, queryRank, hWC, queryLow⟩, pool, reply, step⟩
+    by balance via []⟩
 
 
 end YesMetaZFC.SetTheory.LargeCardinal

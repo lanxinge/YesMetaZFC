@@ -24,22 +24,18 @@ theoremₛ gh_model_exists_l (h : Consistent ZFC) :
     countability := fun M hM => ?_
     reverse_embedding := gh_sg_reverse_embedding_l hw
     forcing := fun M hM D R z O p => by
-      obtain_dep ⟨G,N,hN,h,_⟩ := gh_sg_forcing_l hw M hM D R z O p
-      exact ⟨G,N,hN,h⟩
+      balance via [gh_sg_forcing_l hw M hM D R z O p]
     class_forcing := fun M hM P pres => by
-      obtain_dep ⟨G,N,hN,g,h,_⟩ := gh_sg_class_forcing_l hw M hM P pres
-      exact ⟨G,N,hN,g,h⟩
+      balance via [gh_sg_class_forcing_l hw M hM P pres]
     mirage := fun M hM =>
       let z := (gh_family_code_l M hM).1
       ⟨M,z,hM,gh_sg_mirage_l hw M z hM⟩
     reverse_ultrapower := gh_sg_reverse_ultrapower_l hw
     strong_reverse_ultrapower := fun M hM D U hU => ?_
   }⟩
-  · obtain_dep ⟨M,hm,z,_,_⟩ := hc
-    exact ⟨M,hm,z⟩
+  · balance via [hc]
   · obtain_dep ⟨z,s,c⟩ := gh_family_code_l M hM
     exact ⟨M,z,hM,gh_sg_countability_l hw M z s c⟩
-  · obtain_dep ⟨q,z,h,hu⟩ := gh_sg_strong_reverse_ultrapower_l hw M hM D U hU
-    exact_pack ⟨M,z,D,U,q,hM,h,hu⟩
+  · balance via [gh_sg_strong_reverse_ultrapower_l hw M hM D U hU]
 
 end YesMetaZFC.SetTheory.Multiverse

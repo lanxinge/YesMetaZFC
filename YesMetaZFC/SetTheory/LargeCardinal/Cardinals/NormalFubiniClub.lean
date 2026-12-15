@@ -47,8 +47,7 @@ private theoremₛ nm_club_column_l {ω κ F n R B γ}
   refine ⟨C, (club C).mpr ⟨hC.1.1, C, hC, fun _ h => h⟩, hC, δ, dκ, gd, ?_⟩
   intro s sb fs a ac
   obtain_dep ⟨D, _, sd⟩ := fp.2.2 s ((row s).mpr ⟨sb, fs⟩)
-  obtain_dep ⟨_, t, app, tr⟩ := ((sat s D).mp (fibers s D sd) a).mp (meet s D sd a ac)
-  exact ⟨t, tr, app⟩
+  balance via [((sat s D).mp (fibers s D sd) a).mp (meet s D sd a ac)]
 
 /-- 非空前缀以末值为界，空前缀可任取界。 -/
 private theoremₛ nm_prefix_bound_l (K : M.Models KP) {ω n H s o} (hw hn)

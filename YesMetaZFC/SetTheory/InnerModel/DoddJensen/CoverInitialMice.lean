@@ -62,7 +62,7 @@ private theoremₛ shrink_l {b Y x} (ob : M.IsOrdinal b) (ly ky) (xy : M.mem x Y
   obtain_dep ⟨_, size⟩ := h.size
   obtain_dep ⟨d, T, od, db, lt, kt, xt, _, r, kr, gen⟩ := ja_subset_hull_l C hw inf br.stage.ordinal
     (ZF.exists_compositionInjection Z I inc size) (fun y hy => .inl ((u y).mp hy).1) ob ly ky xy (.inl xk)
-  exact ⟨d, T, r, od, db, lt, kt, xt, kr, gen⟩
+  balance via []
 
 theoremₛ proper_l .. (ba ly xy xk) : Dj_lower_d k x := by
   have ob := br.ordinal.mem ba

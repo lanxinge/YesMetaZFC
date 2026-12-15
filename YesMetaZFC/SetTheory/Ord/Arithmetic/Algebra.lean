@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Normal
+import YesMetaZFC.Tactic.Witness.Let
 /-!
 # 序数算术的代数律
 本文件证明序数加法结合律、乘法对右侧加法的左分配律，以及序数乘法结合律。
@@ -7,142 +8,80 @@ import YesMetaZFC.SetTheory.Ord.Arithmetic.Normal
 namespace YesMetaZFC
 namespace SetTheory
 universe u
-namespace Definitional
-namespace Project
-namespace BinarySchema
-/-- `right ↦ left + (middle + right)` 的类关系。 -/
-private noncomputable def ordinalAdditionLeftAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  code := closedₛ .existsE <| .conj (Formula.isOrdinalAddition 𝒞
-      Term.newest (.bound 4) (.bound 2)) (Formula.isOrdinalAddition 𝒞 (.bound 1) (.bound 3) Term.newest)
-/-- `right ↦ (left + middle) + right` 的类关系。 -/
-private noncomputable def ordinalAdditionRightAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  code := closedₛ .existsE <| .conj (Formula.isOrdinalAddition 𝒞
-      Term.newest (.bound 3) (.bound 4)) (Formula.isOrdinalAddition 𝒞 (.bound 1) Term.newest (.bound 2))
-private theoremₛ denote_ordinalAdditionLeftAssociated_iff
-    {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right result : ℳ.Domain) :
-    (ordinalAdditionLeftAssociated 𝒞).denote env right result ↔
-      ∃ middleRight,
-        ℳ.IsOrdinalAddition 𝕀
-          middleRight (env.bound 1) right ∧
-        ℳ.IsOrdinalAddition 𝕀
-          result (env.bound 0) middleRight := by
-  simp only [schema_read, ordinalAdditionLeftAssociated,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isOrdinalAddition_iff 𝕀 hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Term.eval_bound_four_push, Definitional.Term.eval_newest]
-  rfl
-private theoremₛ denote_ordinalAdditionRightAssociated_iff
-    .. (𝕀 hExt env right result) :
-    (ordinalAdditionRightAssociated 𝒞).denote env right result ↔
-      ∃ leftMiddle,
-        ℳ.IsOrdinalAddition 𝕀
-          leftMiddle (env.bound 0) (env.bound 1) ∧
-        ℳ.IsOrdinalAddition 𝕀
-          result leftMiddle right := by
-  simp only [schema_read, ordinalAdditionRightAssociated,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isOrdinalAddition_iff 𝕀 hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Term.eval_bound_four_push, Definitional.Term.eval_newest]
-  rfl
-/-- `right ↦ left * (middle + right)` 的类关系。 -/
-private noncomputable def ordinalMultiplicationAdditionLeft (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  code := closedₛ .existsE <| .conj (Formula.isOrdinalAddition 𝒞
-      Term.newest (.bound 4) (.bound 2)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) (.bound 3) Term.newest)
-/-- `right ↦ left * middle + left * right` 的类关系。 -/
-private noncomputable def ordinalMultiplicationAdditionRight (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  code := closedₛ .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
-      Term.newest (.bound 3) (.bound 4)) <|
-    .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
-        Term.newest (.bound 4) (.bound 3)) (Formula.isOrdinalAddition 𝒞 (.bound 2) (.bound 1) Term.newest)
-private theoremₛ denote_ordinalMultiplicationAdditionLeft_iff
-    .. (𝕀 hExt env right result) :
-    (ordinalMultiplicationAdditionLeft 𝒞).denote
-        env right result ↔
-      ∃ middleRight,
-        ℳ.IsOrdinalAddition 𝕀
-          middleRight (env.bound 1) right ∧
-        ℳ.IsOrdinalMultiplication 𝕀
-          result (env.bound 0) middleRight := by
-  simp only [schema_read, ordinalMultiplicationAdditionLeft,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isOrdinalAddition_iff 𝕀 hExt,
-    Formula.satisfies_isOrdinalMultiplication_iff
-      𝕀 hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Term.eval_bound_four_push, Definitional.Term.eval_newest]
-  rfl
-private theoremₛ denote_ordinalMultiplicationAdditionRight_iff
-    .. (𝕀 hExt env right result) :
-    (ordinalMultiplicationAdditionRight 𝒞).denote
-        env right result ↔
-      ∃ leftMiddle,
-        ℳ.IsOrdinalMultiplication 𝕀
-          leftMiddle (env.bound 0) (env.bound 1) ∧
-        ∃ leftRight,
-          ℳ.IsOrdinalMultiplication 𝕀
-            leftRight (env.bound 0) right ∧
-          ℳ.IsOrdinalAddition 𝕀
-            result leftMiddle leftRight := by
-  simp only [schema_read, ordinalMultiplicationAdditionRight,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isOrdinalAddition_iff 𝕀 hExt,
-    Formula.satisfies_isOrdinalMultiplication_iff
-      𝕀 hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Term.eval_bound_four_push, Definitional.Term.eval_newest]
-  rfl
-/-- `right ↦ left * (middle * right)` 的类关系。 -/
-private noncomputable def ordinalMultiplicationLeftAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  code := closedₛ .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
-      Term.newest (.bound 4) (.bound 2)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) (.bound 3) Term.newest)
-/-- `right ↦ (left * middle) * right` 的类关系。 -/
-private noncomputable def ordinalMultiplicationRightAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  code := closedₛ .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
-      Term.newest (.bound 3) (.bound 4)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) Term.newest (.bound 2))
-private theoremₛ denote_ordinalMultiplicationLeftAssociated_iff
-    .. (𝕀 hExt env right result) :
-    (ordinalMultiplicationLeftAssociated 𝒞).denote
-        env right result ↔
-      ∃ middleRight,
-        ℳ.IsOrdinalMultiplication 𝕀
-          middleRight (env.bound 1) right ∧
-        ℳ.IsOrdinalMultiplication 𝕀
-          result (env.bound 0) middleRight := by
-  simp only [schema_read, ordinalMultiplicationLeftAssociated,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isOrdinalMultiplication_iff
-      𝕀 hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Term.eval_bound_four_push, Definitional.Term.eval_newest]
-  rfl
-private theoremₛ denote_ordinalMultiplicationRightAssociated_iff
-    .. (𝕀 hExt env right result) :
-    (ordinalMultiplicationRightAssociated 𝒞).denote
-        env right result ↔
-      ∃ leftMiddle,
-        ℳ.IsOrdinalMultiplication 𝕀
-          leftMiddle (env.bound 0) (env.bound 1) ∧
-        ℳ.IsOrdinalMultiplication 𝕀
-          result leftMiddle right := by
-  simp only [schema_read, ordinalMultiplicationRightAssociated,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isOrdinalMultiplication_iff
-      𝕀 hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Term.eval_bound_four_push, Definitional.Term.eval_newest]
-  rfl
-end BinarySchema
-end Project
-end Definitional
+
+local_alias "OPC" => YesMetaZFC.SetTheory.Definitional.Project.OrderedPairConvention
+local_alias "BinSchema" => YesMetaZFC.SetTheory.Definitional.Project.BinarySchema
+
+section ArithmeticSchemas
+open Definitional.Project
+variable {ℳ : Structure.{u}} {𝒞 : OPC} (𝕀 : 𝒞.Interpretation ℳ)
+
+private set_predicate AddLeftAssoc_d / addLeftAssoc_m[𝒞] (result right left middle) bound in ℳ using 𝕀 :=
+  ⟪∃ mr, ordAdd(mr, middle, right) ∧ ordAdd(result, left, mr)⟫
+
+private set_predicate AddRightAssoc_d / addRightAssoc_m[𝒞] (result right left middle) bound in ℳ using 𝕀 :=
+  ⟪∃ lm, ordAdd(lm, left, middle) ∧ ordAdd(result, lm, right)⟫
+
+private set_predicate MulAddLeft_d / mulAddLeft_m[𝒞] (result right left middle) bound in ℳ using 𝕀 :=
+  ⟪∃ mr, ordAdd(mr, middle, right) ∧ ordMul(result, left, mr)⟫
+
+private set_predicate MulAddRight_d / mulAddRight_m[𝒞] (result right left middle) bound in ℳ using 𝕀 :=
+  ⟪∃ lm, ordMul(lm, left, middle) ∧ ∃ lr, ordMul(lr, left, right) ∧ ordAdd(result, lm, lr)⟫
+
+private set_predicate MulLeftAssoc_d / mulLeftAssoc_m[𝒞] (result right left middle) bound in ℳ using 𝕀 :=
+  ⟪∃ mr, ordMul(mr, middle, right) ∧ ordMul(result, left, mr)⟫
+
+private set_predicate MulRightAssoc_d / mulRightAssoc_m[𝒞] (result right left middle) bound in ℳ using 𝕀 :=
+  ⟪∃ lm, ordMul(lm, left, middle) ∧ ordMul(result, lm, right)⟫
+
+end ArithmeticSchemas
+
 namespace ZF
+open Definitional.Project (BinarySchema)
+
+/-- 从双参数 `left, middle` 构造用于算术归纳的二元赋值环境。 -/
+private noncomputable abbrev pairEnv (ℳ : Structure.{u}) (left middle : ℳ.Domain) : Env ℳ 2 := {
+  bound := fun
+    | 0 => left
+    | 1 => middle
+  free := fun _ => Classical.choice ℳ.nonempty
+}
+
+/-- 复合极限共尾通用引理：若内、外正规函数在极限于处的值与右侧关系逐点一致，则两者在极限处相等。 -/
+private theorem compose_limit_union_eq_of_agree
+    {ℳ : Structure.{u}} (hExt : Extensional ℳ)
+    {outer inner rightRel : ℳ.Domain → ℳ.Domain → Prop}
+    (hOuterNormal : ℳ.IsNormalOrdinalFunction outer)
+    (hInnerNormal : ℳ.IsNormalOrdinalFunction inner)
+    {α middleValue firstValue secondValue range : ℳ.Domain}
+    (hLimit : ℳ.IsLimitOrdinal α)
+    (hMiddleValue : inner α middleValue)
+    (hFirstValue : outer middleValue firstValue)
+    (hRange : ∀ member, ℳ.mem member range ↔
+      ∃ index, ℳ.mem index α ∧ rightRel index member)
+    (hUnion : ℳ.IsUnionOf secondValue range)
+    (hRightTot : ∀ index, ℳ.mem index α → ∃ value, rightRel index value)
+    (hPointwise : ∀ index, ℳ.mem index α → ∀ firstV secondV,
+      (∃ mid, inner index mid ∧ outer mid firstV) → rightRel index secondV → firstV = secondV) :
+    firstValue = secondValue := by
+  symm
+  refine hOuterNormal.compose_limit_union_eq hExt hInnerNormal hLimit hMiddleValue hFirstValue ?_ hUnion
+  intro member
+  constructor
+  · intro hMember
+    obtain_dep ⟨index, hIndex, hRightV⟩ := (hRange member).mp hMember
+    obtain_dep ⟨innerV, hInnerV, _⟩ := hInnerNormal.1.1 index (hLimit.1.mem hIndex)
+    obtain_dep ⟨outerV, hOuterV, _⟩ :=
+      hOuterNormal.1.1 innerV (hInnerNormal.1.2 index innerV (hLimit.1.mem hIndex) hInnerV)
+    have hEq := hPointwise index hIndex outerV member ⟨innerV, hInnerV, hOuterV⟩ hRightV
+    subst outerV
+    exact_pack ⟨index, hIndex, innerV, hInnerV, hOuterV⟩
+  · rintro ⟨index, hIndex, innerV, hInnerV, hOuterV⟩
+    obtain_dep ⟨rightV, hRightV⟩ := hRightTot index hIndex
+    have hEq := hPointwise index hIndex member rightV ⟨innerV, hInnerV, hOuterV⟩ hRightV
+    subst rightV
+    exact (hRange member).mpr ⟨index, hIndex, hRightV⟩
+
 /-- 空序数作为左因子时，任意序数乘法值仍为空。 -/
 theoremₛ ordinalMultiplication_empty_left
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -156,507 +95,259 @@ theoremₛ ordinalMultiplication_empty_left
     bound := fun _ => left
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  have hRelation : (Definitional.Project.BinarySchema.ordinalMultiplication 𝒞).denote env =
-        fun right product =>
-          ℳ.IsOrdinalMultiplication 𝕀 product left right := by
+  have hRelation : (BinarySchema.ordinalMultiplication 𝒞).denote env =
+      fun right product => ℳ.IsOrdinalMultiplication 𝕀 product left right := by
     funext right product
     apply propext
-    simpa [env] using
-      Definitional.Project.BinarySchema.denote_ordinalMultiplication_iff
-        𝕀 hZF.1 env right product
-  have hLeftOrdinal : ℳ.IsOrdinal left :=
-    Structure.IsOrdinal.of_no_members hLeftEmpty
-  have hEmptyValues :=
-    emptyValuesOnOrdinals_of_progressive hZF env (Definitional.Project.BinarySchema.ordinalMultiplication 𝒞) (fun α hα hPrevious product hProduct => by
-        rw [hRelation] at hPrevious hProduct
-        rcases hα.classify hZF.1 with
-          hEmpty | hSuccessor | hLimit
-        · balance [Iff.mp, ordinalMultiplication_zero_iff]
-        · rcases hSuccessor with
-            ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
-          rcases (ordinalMultiplication_successor_iff
-              hZF 𝕀
-              hLeftOrdinal
-              hPredecessorOrdinal hSuccessor).mp hProduct with
-            ⟨previous, hPreviousValue, hProductAddition⟩
-          have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-          have hProductEq : product = previous := by balance [Iff.mp, ordinalAddition_zero_iff]
-          simpa [hProductEq] using
-            hPrevious predecessor hPredecessorMem
-              previous hPreviousValue
-        · rcases (ordinalMultiplication_limit_iff
-              hZF 𝕀
-              hLeftOrdinal
-              hLimit).mp hProduct with
-            ⟨range, hRange, hUnion⟩
-          intro value hValue
-          rcases (hUnion value).mp hValue with
-            ⟨member, hMemberRange, hValueMember⟩
-          rcases (hRange member).mp hMemberRange with
-            ⟨index, hIndex, hMemberValue⟩
-          balance [hPrevious])
+    simpa [env] using BinarySchema.denote_ordinalMultiplication_iff 𝕀 hZF.1 env right product
+  have hLeftOrdinal : ℳ.IsOrdinal left := Structure.IsOrdinal.of_no_members hLeftEmpty
+  have hEmptyValues := emptyValuesOnOrdinals_of_progressive hZF env (BinarySchema.ordinalMultiplication 𝒞)
+    fun α hα hPrevious product hProduct => by
+      rw [hRelation] at hPrevious hProduct
+      rcases hα.classify hZF.1 with hEmpty | hSuccessor | hLimit
+      · balance [Iff.mp, ordinalMultiplication_zero_iff]
+      · obtain_dep ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩ := hSuccessor
+        obtain_dep ⟨previous, hPreviousValue, hProductAddition⟩ :=
+          (ordinalMultiplication_successor_iff hZF 𝕀 hLeftOrdinal hPredecessorOrdinal hSuccessor).mp hProduct
+        have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
+        have hProductEq : product = previous := by balance [Iff.mp, ordinalAddition_zero_iff]
+        simpa [hProductEq] using hPrevious predecessor hPredecessorMem previous hPreviousValue
+      · obtain_dep ⟨range, hRange, hUnion⟩ :=
+          (ordinalMultiplication_limit_iff hZF 𝕀 hLeftOrdinal hLimit).mp hProduct
+        intro value hValue
+        obtain_dep ⟨member, hMemberRange, hValueMember⟩ := (hUnion value).mp hValue
+        obtain_dep ⟨index, hIndex, hMemberValue⟩ := (hRange member).mp hMemberRange
+        balance [hPrevious]
   intro right hRight product hProduct
   rw [hRelation] at hEmptyValues
   balance [hEmptyValues]
+
 /-- 序数加法满足结合律。 -/
 theoremₛ ordinalAddition_assoc
     .. (hZF)
     {𝒞} (𝕀)
-    {left middle right leftMiddle middleRight leftAssociated rightAssociated} (hLeft : ℳ.IsOrdinal left) (hMiddle : ℳ.IsOrdinal middle) (hRight : ℳ.IsOrdinal right) (hLeftMiddle :
-      ℳ.IsOrdinalAddition 𝕀 leftMiddle left middle) (hMiddleRight :
-      ℳ.IsOrdinalAddition 𝕀 middleRight middle right) (hLeftAssociated :
-      ℳ.IsOrdinalAddition 𝕀
-        leftAssociated left middleRight) (hRightAssociated :
-      ℳ.IsOrdinalAddition 𝕀
-        rightAssociated leftMiddle right) :
+    {left middle right leftMiddle middleRight leftAssociated rightAssociated}
+    (hLeft : ℳ.IsOrdinal left) (hMiddle : ℳ.IsOrdinal middle) (hRight : ℳ.IsOrdinal right)
+    (hLeftMiddle : ℳ.IsOrdinalAddition 𝕀 leftMiddle left middle)
+    (hMiddleRight : ℳ.IsOrdinalAddition 𝕀 middleRight middle right)
+    (hLeftAssociated : ℳ.IsOrdinalAddition 𝕀 leftAssociated left middleRight)
+    (hRightAssociated : ℳ.IsOrdinalAddition 𝕀 rightAssociated leftMiddle right) :
     leftAssociated = rightAssociated := by
-  let env : Env ℳ 2 := {
-    bound := fun
-      | 0 => left
-      | 1 => middle
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  have hAgreement :=
-    agreeOnOrdinals_of_progressive hZF env (Definitional.Project.BinarySchema.ordinalAdditionLeftAssociated 𝒞)
-      (Definitional.Project.BinarySchema.ordinalAdditionRightAssociated 𝒞) (fun α hα hPrevious firstValue secondValue
-          hFirstValue hSecondValue => by
-        rw [Definitional.Project.BinarySchema.denote_ordinalAdditionLeftAssociated_iff
-          𝕀 hZF.1] at hFirstValue
-        rw [Definitional.Project.BinarySchema.denote_ordinalAdditionRightAssociated_iff
-          𝕀 hZF.1] at hSecondValue
-        rcases hFirstValue with
-          ⟨middleValue, hMiddleValue, hFirstValue⟩
-        rcases hSecondValue with
-          ⟨leftMiddleValue, hLeftMiddleValue, hSecondValue⟩
-        rcases hα.classify hZF.1 with
-          hEmpty | hSuccessor | hLimit
-        · have hMiddleValueEq := (ordinalAddition_zero_iff
-              hZF 𝕀 hEmpty).mp hMiddleValue
-          have hSecondValueEq := (ordinalAddition_zero_iff
-              hZF 𝕀 hEmpty).mp hSecondValue
-          subst middleValue
-          subst secondValue
-          rcases ordinalAddition_existsUnique hZF 𝕀 (env.bound 0) hMiddle with
-            ⟨_, _, hUnique⟩
-          balance [Eq.trans, hUnique, (hUnique leftMiddleValue hLeftMiddleValue).symm]
-        · rcases hSuccessor with
-            ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
-          rcases (ordinalAddition_successor_iff
-              hZF 𝕀
-              hPredecessorOrdinal hSuccessor).mp hMiddleValue with
-            ⟨middlePredecessor, hMiddlePredecessor,
-              hMiddleValueSuccessor⟩
-          have hMiddlePredecessorOrdinal :=
-            ordinalAddition_isOrdinal hZF 𝕀
-              hMiddle hPredecessorOrdinal hMiddlePredecessor
-          rcases (ordinalAddition_successor_iff
-              hZF 𝕀 hMiddlePredecessorOrdinal
-              hMiddleValueSuccessor).mp hFirstValue with
-            ⟨firstPredecessor, hFirstPredecessor,
-              hFirstSuccessor⟩
-          rcases (ordinalAddition_successor_iff
-              hZF 𝕀 hPredecessorOrdinal
-              hSuccessor).mp hSecondValue with
-            ⟨secondPredecessor, hSecondPredecessor,
-              hSecondSuccessor⟩
-          have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-          have hPredecessorEq :=
-            hPrevious predecessor hPredecessorMem
-              firstPredecessor secondPredecessor ((Definitional.Project.BinarySchema.denote_ordinalAdditionLeftAssociated_iff
-                𝕀 hZF.1 env predecessor
-                firstPredecessor).mpr
-                ⟨middlePredecessor, hMiddlePredecessor,
-                  hFirstPredecessor⟩) ((Definitional.Project.BinarySchema.denote_ordinalAdditionRightAssociated_iff
-                𝕀 hZF.1 env predecessor
-                secondPredecessor).mpr
-                ⟨leftMiddleValue, hLeftMiddleValue,
-                  hSecondPredecessor⟩)
-          subst secondPredecessor
-          balance [Structure.SuccessorOf.eq, hZF.1]
-        · rcases (ordinalAddition_limit_iff
-              hZF 𝕀 hLimit).mp hSecondValue with
-            ⟨range, hRange, hUnion⟩
-          have hOuterNormal :=
-            ordinalAddition_isNormalOrdinalFunction
-              hZF 𝕀 hLeft
-          have hInnerNormal :=
-            ordinalAddition_isNormalOrdinalFunction
-              hZF 𝕀 hMiddle
-          apply Eq.symm
-          apply hOuterNormal.compose_limit_union_eq
-            hZF.1 hInnerNormal hLimit
-            hMiddleValue hFirstValue
-          · intro member
-            constructor
-            · intro hMember
-              rcases (hRange member).mp hMember with
-                ⟨index, hIndex, hRightValue⟩
-              rcases ordinalAddition_existsUnique hZF
-                  𝕀 middle (hLimit.1.mem hIndex) with
-                ⟨innerValue, hInnerValue, _⟩
-              rcases ordinalAddition_existsUnique hZF
-                  𝕀 left (ordinalAddition_isOrdinal hZF 𝕀
-                    hMiddle (hLimit.1.mem hIndex) hInnerValue) with
-                ⟨outerValue, hOuterValue, _⟩
-              have hValueEq :=
-                hPrevious index hIndex outerValue member ((Definitional.Project.BinarySchema.denote_ordinalAdditionLeftAssociated_iff
-                    𝕀 hZF.1 env index outerValue).mpr
-                    ⟨innerValue, hInnerValue, hOuterValue⟩) ((Definitional.Project.BinarySchema.denote_ordinalAdditionRightAssociated_iff
-                    𝕀 hZF.1 env index member).mpr
-                    ⟨leftMiddleValue, hLeftMiddleValue,
-                      hRightValue⟩)
-              subst outerValue
-              exact ⟨index, hIndex, innerValue,
-                hInnerValue, hOuterValue⟩
-            · rintro ⟨index, hIndex, innerValue,
-                hInnerValue, hOuterValue⟩
-              rcases ordinalAddition_existsUnique hZF
-                  𝕀 leftMiddleValue (hLimit.1.mem hIndex) with
-                ⟨rightValue, hRightValue, _⟩
-              have hValueEq :=
-                hPrevious index hIndex member rightValue ((Definitional.Project.BinarySchema.denote_ordinalAdditionLeftAssociated_iff
-                    𝕀 hZF.1 env index member).mpr
-                    ⟨innerValue, hInnerValue, hOuterValue⟩) ((Definitional.Project.BinarySchema.denote_ordinalAdditionRightAssociated_iff
-                    𝕀 hZF.1 env index rightValue).mpr
-                    ⟨leftMiddleValue, hLeftMiddleValue,
-                      hRightValue⟩)
-              subst rightValue
-              exact (hRange member).mpr
-                ⟨index, hIndex, hRightValue⟩
-          · exact hUnion)
-  exact hAgreement right hRight leftAssociated rightAssociated ((Definitional.Project.BinarySchema.denote_ordinalAdditionLeftAssociated_iff
-      𝕀 hZF.1 env right leftAssociated).mpr
-      ⟨middleRight, hMiddleRight, hLeftAssociated⟩) ((Definitional.Project.BinarySchema.denote_ordinalAdditionRightAssociated_iff
-      𝕀 hZF.1 env right rightAssociated).mpr
-      ⟨leftMiddle, hLeftMiddle, hRightAssociated⟩)
+  let env := pairEnv ℳ left middle
+  let sL : BinSchema 2 := ⟨closedₛ (addLeftAssoc_m 𝒞)⟩
+  let sR : BinSchema 2 := ⟨closedₛ (addRightAssoc_m 𝒞)⟩
+  have readL x y : sL.denote env x y ↔
+      ∃ mr, ℳ.IsOrdinalAddition 𝕀 mr middle x ∧ ℳ.IsOrdinalAddition 𝕀 y left mr :=
+    readₛ (addLeftAssoc_sat_l 𝕀 hZF.1 _)
+  have readR x y : sR.denote env x y ↔
+      ∃ lm, ℳ.IsOrdinalAddition 𝕀 lm left middle ∧ ℳ.IsOrdinalAddition 𝕀 y lm x :=
+    readₛ (addRightAssoc_sat_l 𝕀 hZF.1 _)
+  have hAgreement := agreeOnOrdinals_of_progressive hZF env sL sR
+    fun α hα hPrevious firstValue secondValue hFirstValue hSecondValue => by
+      obtain_dep ⟨middleValue, hMiddleValue, hFirstValue⟩ := (readL α firstValue).mp hFirstValue
+      obtain_dep ⟨leftMiddleValue, hLeftMiddleValue, hSecondValue⟩ := (readR α secondValue).mp hSecondValue
+      rcases hα.classify hZF.1 with hEmpty | hSuccessor | hLimit
+      · have hMiddleValueEq := (ordinalAddition_zero_iff hZF 𝕀 hEmpty).mp hMiddleValue
+        have hSecondValueEq := (ordinalAddition_zero_iff hZF 𝕀 hEmpty).mp hSecondValue
+        subst middleValue secondValue
+        obtain_dep ⟨_, _, hUnique⟩ := ordinalAddition_existsUnique hZF 𝕀 left hMiddle
+        balance [Eq.trans, hUnique, (hUnique leftMiddleValue hLeftMiddleValue).symm]
+      · obtain_dep ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩ := hSuccessor
+        obtain_dep ⟨middlePredecessor, hMiddlePredecessor, hMiddleValueSuccessor⟩ :=
+          (ordinalAddition_successor_iff hZF 𝕀 hPredecessorOrdinal hSuccessor).mp hMiddleValue
+        have hMiddlePredecessorOrdinal :=
+          ordinalAddition_isOrdinal hZF 𝕀 hMiddle hPredecessorOrdinal hMiddlePredecessor
+        obtain_dep ⟨firstPredecessor, hFirstPredecessor, hFirstSuccessor⟩ :=
+          (ordinalAddition_successor_iff hZF 𝕀 hMiddlePredecessorOrdinal hMiddleValueSuccessor).mp hFirstValue
+        obtain_dep ⟨secondPredecessor, hSecondPredecessor, hSecondSuccessor⟩ :=
+          (ordinalAddition_successor_iff hZF 𝕀 hPredecessorOrdinal hSuccessor).mp hSecondValue
+        have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
+        have hPredecessorEq := hPrevious predecessor hPredecessorMem firstPredecessor secondPredecessor
+          ((readL predecessor firstPredecessor).mpr ⟨middlePredecessor, hMiddlePredecessor, hFirstPredecessor⟩)
+          ((readR predecessor secondPredecessor).mpr ⟨leftMiddleValue, hLeftMiddleValue, hSecondPredecessor⟩)
+        subst secondPredecessor
+        balance [Structure.SuccessorOf.eq, hZF.1]
+      · obtain_dep ⟨range, hRange, hUnion⟩ := (ordinalAddition_limit_iff hZF 𝕀 hLimit).mp hSecondValue
+        exact compose_limit_union_eq_of_agree hZF.1
+          (ordinalAddition_isNormalOrdinalFunction hZF 𝕀 hLeft)
+          (ordinalAddition_isNormalOrdinalFunction hZF 𝕀 hMiddle)
+          hLimit hMiddleValue hFirstValue hRange hUnion
+          (fun index hIndex =>
+            let ⟨v, hv, _⟩ := ordinalAddition_existsUnique hZF 𝕀 leftMiddleValue (hLimit.1.mem hIndex)
+            ⟨v, hv⟩)
+          fun index hIndex firstV secondV hF hS =>
+            hPrevious index hIndex firstV secondV
+              ((readL index firstV).mpr hF)
+              ((readR index secondV).mpr ⟨leftMiddleValue, hLeftMiddleValue, hS⟩)
+  exact hAgreement right hRight leftAssociated rightAssociated
+    ((readL right leftAssociated).mpr ⟨middleRight, hMiddleRight, hLeftAssociated⟩)
+    ((readR right rightAssociated).mpr ⟨leftMiddle, hLeftMiddle, hRightAssociated⟩)
+
 /-- 序数乘法对右侧序数加法满足左分配律。 -/
 theoremₛ ordinalMultiplication_add
     .. (hZF)
     {𝒞} (𝕀)
-    {left middle right middleRight leftMiddle leftRight leftResult rightResult} (hLeft hMiddle hRight hMiddleRight) (hLeftResult :
-      ℳ.IsOrdinalMultiplication 𝕀
-        leftResult left middleRight) (hLeftMiddle :
-      ℳ.IsOrdinalMultiplication 𝕀
-        leftMiddle left middle) (hLeftRight :
-      ℳ.IsOrdinalMultiplication 𝕀
-        leftRight left right) (hRightResult :
-      ℳ.IsOrdinalAddition 𝕀
-        rightResult leftMiddle leftRight) :
+    {left middle right middleRight leftMiddle leftRight leftResult rightResult}
+    (hLeft hMiddle hRight hMiddleRight)
+    (hLeftResult : ℳ.IsOrdinalMultiplication 𝕀 leftResult left middleRight)
+    (hLeftMiddle : ℳ.IsOrdinalMultiplication 𝕀 leftMiddle left middle)
+    (hLeftRight : ℳ.IsOrdinalMultiplication 𝕀 leftRight left right)
+    (hRightResult : ℳ.IsOrdinalAddition 𝕀 rightResult leftMiddle leftRight) :
     leftResult = rightResult := by
   classical
   by_cases hLeftNonempty : ∃ value, ℳ.mem value left
-  · let env : Env ℳ 2 := {
-      bound := fun
-        | 0 => left
-        | 1 => middle
-      free := fun _ => Classical.choice ℳ.nonempty
-    }
-    have hAgreement :=
-      agreeOnOrdinals_of_progressive hZF env (Definitional.Project.BinarySchema.ordinalMultiplicationAdditionLeft 𝒞)
-        (Definitional.Project.BinarySchema.ordinalMultiplicationAdditionRight 𝒞) (fun α hα hPrevious firstValue secondValue
-            hFirstValue hSecondValue => by
-          rw [Definitional.Project.BinarySchema.denote_ordinalMultiplicationAdditionLeft_iff
-            𝕀 hZF.1] at hFirstValue
-          rw [Definitional.Project.BinarySchema.denote_ordinalMultiplicationAdditionRight_iff
-            𝕀 hZF.1] at hSecondValue
-          rcases hFirstValue with
-            ⟨middleValue, hMiddleValue, hFirstValue⟩
-          rcases hSecondValue with
-            ⟨leftMiddleValue, hLeftMiddleValue,
-              leftRightValue, hLeftRightValue, hSecondValue⟩
-          rcases hα.classify hZF.1 with
-            hEmpty | hSuccessor | hLimit
-          · have hMiddleValueEq := (ordinalAddition_zero_iff
-                hZF 𝕀 hEmpty).mp hMiddleValue
-            have hLeftRightEmpty := (ordinalMultiplication_zero_iff
-                hZF 𝕀 hLeft hEmpty).mp
-                hLeftRightValue
-            have hSecondValueEq := (ordinalAddition_zero_iff
-                hZF 𝕀 hLeftRightEmpty).mp
-                hSecondValue
-            subst middleValue
-            subst secondValue
-            rcases ordinalMultiplication_existsUnique hZF
-                𝕀 (env.bound 0) hMiddle with
-              ⟨_, _, hUnique⟩
-            balance [Eq.trans, hUnique, (hUnique leftMiddleValue hLeftMiddleValue).symm]
-          · rcases hSuccessor with
-              ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
-            rcases (ordinalAddition_successor_iff
-                hZF 𝕀
-                hPredecessorOrdinal hSuccessor).mp hMiddleValue with
-              ⟨middlePredecessor, hMiddlePredecessor,
-                hMiddleValueSuccessor⟩
-            have hMiddlePredecessorOrdinal :=
-              ordinalAddition_isOrdinal hZF 𝕀
-                hMiddle hPredecessorOrdinal hMiddlePredecessor
-            rcases (ordinalMultiplication_successor_iff
-                hZF 𝕀 hLeft
-                hMiddlePredecessorOrdinal hMiddleValueSuccessor).mp
-                hFirstValue with
-              ⟨firstPredecessor, hFirstPredecessor,
-                hFirstAddition⟩
-            rcases (ordinalMultiplication_successor_iff
-                hZF 𝕀 hLeft
-                hPredecessorOrdinal hSuccessor).mp
-                hLeftRightValue with
-              ⟨rightPredecessor, hRightPredecessor,
-                hRightAddition⟩
-            have hLeftMiddleValueOrdinal :=
-              ordinalMultiplication_isOrdinal hZF 𝕀
-                hLeft hMiddle hLeftMiddleValue
-            have hRightPredecessorOrdinal :=
-              ordinalMultiplication_isOrdinal hZF 𝕀
-                hLeft hPredecessorOrdinal hRightPredecessor
-            rcases ordinalAddition_existsUnique hZF 𝕀
-                leftMiddleValue hRightPredecessorOrdinal with
-              ⟨secondPredecessor, hSecondPredecessor, _⟩
-            have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-            have hPredecessorEq :=
-              hPrevious predecessor hPredecessorMem
-                firstPredecessor secondPredecessor ((Definitional.Project.BinarySchema.denote_ordinalMultiplicationAdditionLeft_iff
-                  𝕀 hZF.1 env predecessor
-                  firstPredecessor).mpr
-                  ⟨middlePredecessor, hMiddlePredecessor,
-                    hFirstPredecessor⟩) ((Definitional.Project.BinarySchema.denote_ordinalMultiplicationAdditionRight_iff
-                  𝕀 hZF.1 env predecessor
-                  secondPredecessor).mpr
-                  ⟨leftMiddleValue, hLeftMiddleValue,
-                    rightPredecessor, hRightPredecessor,
-                    hSecondPredecessor⟩)
-            subst secondPredecessor
-            balance [Eq.symm, ordinalAddition_assoc]
-          · have hFirstOuter :=
-              ordinalMultiplication_isNormalOrdinalFunction
-                hZF 𝕀 hLeft hLeftNonempty
-            have hFirstInner :=
-              ordinalAddition_isNormalOrdinalFunction
-                hZF 𝕀 hMiddle
-            have hSecondOuter :=
-              ordinalAddition_isNormalOrdinalFunction
-                hZF 𝕀 (ordinalMultiplication_isOrdinal hZF 𝕀
-                  hLeft hMiddle hLeftMiddleValue)
-            have hSecondInner :=
-              ordinalMultiplication_isNormalOrdinalFunction
-                hZF 𝕀 hLeft hLeftNonempty
-            apply hFirstOuter.compose_limit_eq_of_pointwise_eq
-              hZF.1 hFirstInner hSecondOuter hSecondInner
-              hLimit hMiddleValue hFirstValue
-              hLeftRightValue hSecondValue
-            intro index hIndex firstInnerValue
-              firstComposedValue secondInnerValue
-              secondComposedValue hFirstInnerValue
-              hFirstComposedValue hSecondInnerValue
-              hSecondComposedValue
-            exact hPrevious index hIndex
-              firstComposedValue secondComposedValue ((Definitional.Project.BinarySchema.denote_ordinalMultiplicationAdditionLeft_iff
-                𝕀 hZF.1 env index
-                firstComposedValue).mpr
-                ⟨firstInnerValue, hFirstInnerValue,
-                  hFirstComposedValue⟩) ((Definitional.Project.BinarySchema.denote_ordinalMultiplicationAdditionRight_iff
-                𝕀 hZF.1 env index
-                secondComposedValue).mpr
-                ⟨leftMiddleValue, hLeftMiddleValue,
-                  secondInnerValue, hSecondInnerValue,
-                  hSecondComposedValue⟩))
-    exact hAgreement right hRight leftResult rightResult ((Definitional.Project.BinarySchema.denote_ordinalMultiplicationAdditionLeft_iff
-        𝕀 hZF.1 env right leftResult).mpr
-        ⟨middleRight, hMiddleRight, hLeftResult⟩) ((Definitional.Project.BinarySchema.denote_ordinalMultiplicationAdditionRight_iff
-        𝕀 hZF.1 env right rightResult).mpr
-        ⟨leftMiddle, hLeftMiddle, leftRight,
-          hLeftRight, hRightResult⟩)
-  · have hLeftEmpty : ∀ value, ¬ ℳ.mem value left := by
-      simpa only [not_exists] using hLeftNonempty
-    have hLeftResultEmpty :=
-      ordinalMultiplication_empty_left hZF 𝕀
-        hLeftEmpty middleRight (ordinalAddition_isOrdinal hZF 𝕀
-          hMiddle hRight hMiddleRight)
-        leftResult hLeftResult
-    have hLeftMiddleEmpty :=
-      ordinalMultiplication_empty_left hZF 𝕀
-        hLeftEmpty middle hMiddle leftMiddle hLeftMiddle
-    have hLeftRightEmpty :=
-      ordinalMultiplication_empty_left hZF 𝕀
-        hLeftEmpty right hRight leftRight hLeftRight
-    have hRightResultEq := (ordinalAddition_zero_iff
-        hZF 𝕀 hLeftRightEmpty).mp hRightResult
+  · let env := pairEnv ℳ left middle
+    let sL : BinSchema 2 := ⟨closedₛ (mulAddLeft_m 𝒞)⟩
+    let sR : BinSchema 2 := ⟨closedₛ (mulAddRight_m 𝒞)⟩
+    have readL x y : sL.denote env x y ↔
+        ∃ mr, ℳ.IsOrdinalAddition 𝕀 mr middle x ∧ ℳ.IsOrdinalMultiplication 𝕀 y left mr :=
+      readₛ (mulAddLeft_sat_l 𝕀 hZF.1 _)
+    have readR x y : sR.denote env x y ↔
+        ∃ lm, ℳ.IsOrdinalMultiplication 𝕀 lm left middle ∧
+          ∃ lr, ℳ.IsOrdinalMultiplication 𝕀 lr left x ∧ ℳ.IsOrdinalAddition 𝕀 y lm lr :=
+      readₛ (mulAddRight_sat_l 𝕀 hZF.1 _)
+    have hAgreement := agreeOnOrdinals_of_progressive hZF env sL sR
+      fun α hα hPrevious firstValue secondValue hFirstValue hSecondValue => by
+        obtain_dep ⟨middleValue, hMiddleValue, hFirstValue⟩ := (readL α firstValue).mp hFirstValue
+        obtain_dep ⟨leftMiddleValue, hLeftMiddleValue, leftRightValue, hLeftRightValue, hSecondValue⟩ :=
+          (readR α secondValue).mp hSecondValue
+        rcases hα.classify hZF.1 with hEmpty | hSuccessor | hLimit
+        · have hMiddleValueEq := (ordinalAddition_zero_iff hZF 𝕀 hEmpty).mp hMiddleValue
+          have hLeftRightEmpty := (ordinalMultiplication_zero_iff hZF 𝕀 hLeft hEmpty).mp hLeftRightValue
+          have hSecondValueEq := (ordinalAddition_zero_iff hZF 𝕀 hLeftRightEmpty).mp hSecondValue
+          subst middleValue secondValue
+          obtain_dep ⟨_, _, hUnique⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left hMiddle
+          balance [Eq.trans, hUnique, (hUnique leftMiddleValue hLeftMiddleValue).symm]
+        · obtain_dep ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩ := hSuccessor
+          obtain_dep ⟨middlePredecessor, hMiddlePredecessor, hMiddleValueSuccessor⟩ :=
+            (ordinalAddition_successor_iff hZF 𝕀 hPredecessorOrdinal hSuccessor).mp hMiddleValue
+          have hMiddlePredecessorOrdinal :=
+            ordinalAddition_isOrdinal hZF 𝕀 hMiddle hPredecessorOrdinal hMiddlePredecessor
+          obtain_dep ⟨firstPredecessor, hFirstPredecessor, hFirstAddition⟩ :=
+            (ordinalMultiplication_successor_iff hZF 𝕀 hLeft hMiddlePredecessorOrdinal hMiddleValueSuccessor).mp
+              hFirstValue
+          obtain_dep ⟨rightPredecessor, hRightPredecessor, hRightAddition⟩ :=
+            (ordinalMultiplication_successor_iff hZF 𝕀 hLeft hPredecessorOrdinal hSuccessor).mp
+              hLeftRightValue
+          have hLeftMiddleValueOrdinal :=
+            ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hMiddle hLeftMiddleValue
+          have hRightPredecessorOrdinal :=
+            ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hPredecessorOrdinal hRightPredecessor
+          obtain_dep ⟨secondPredecessor, hSecondPredecessor, _⟩ :=
+            ordinalAddition_existsUnique hZF 𝕀 leftMiddleValue hRightPredecessorOrdinal
+          have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
+          have hPredecessorEq := hPrevious predecessor hPredecessorMem firstPredecessor secondPredecessor
+            ((readL predecessor firstPredecessor).mpr ⟨middlePredecessor, hMiddlePredecessor, hFirstPredecessor⟩)
+            ((readR predecessor secondPredecessor).mpr
+              ⟨leftMiddleValue, hLeftMiddleValue, rightPredecessor, hRightPredecessor, hSecondPredecessor⟩)
+          subst secondPredecessor
+          balance [Eq.symm, ordinalAddition_assoc]
+        · have hFirstOuter := ordinalMultiplication_isNormalOrdinalFunction hZF 𝕀 hLeft hLeftNonempty
+          have hFirstInner := ordinalAddition_isNormalOrdinalFunction hZF 𝕀 hMiddle
+          have hSecondOuter := ordinalAddition_isNormalOrdinalFunction hZF 𝕀
+            (ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hMiddle hLeftMiddleValue)
+          have hSecondInner := ordinalMultiplication_isNormalOrdinalFunction hZF 𝕀 hLeft hLeftNonempty
+          refine hFirstOuter.compose_limit_eq_of_pointwise_eq hZF.1 hFirstInner hSecondOuter hSecondInner
+            hLimit hMiddleValue hFirstValue hLeftRightValue hSecondValue ?_
+          intro index hIndex firstInnerValue firstComposedValue secondInnerValue secondComposedValue
+            hFirstInnerValue hFirstComposedValue hSecondInnerValue hSecondComposedValue
+          exact hPrevious index hIndex firstComposedValue secondComposedValue
+            ((readL index firstComposedValue).mpr ⟨firstInnerValue, hFirstInnerValue, hFirstComposedValue⟩)
+            ((readR index secondComposedValue).mpr
+              ⟨leftMiddleValue, hLeftMiddleValue, secondInnerValue, hSecondInnerValue, hSecondComposedValue⟩)
+    exact hAgreement right hRight leftResult rightResult
+      ((readL right leftResult).mpr ⟨middleRight, hMiddleRight, hLeftResult⟩)
+      ((readR right rightResult).mpr ⟨leftMiddle, hLeftMiddle, leftRight, hLeftRight, hRightResult⟩)
+  · have hLeftEmpty : ∀ value, ¬ ℳ.mem value left := by simpa only [not_exists] using hLeftNonempty
+    have hLeftResultEmpty := ordinalMultiplication_empty_left hZF 𝕀 hLeftEmpty middleRight
+      (ordinalAddition_isOrdinal hZF 𝕀 hMiddle hRight hMiddleRight) leftResult hLeftResult
+    have hLeftMiddleEmpty := ordinalMultiplication_empty_left hZF 𝕀 hLeftEmpty middle hMiddle leftMiddle hLeftMiddle
+    have hLeftRightEmpty := ordinalMultiplication_empty_left hZF 𝕀 hLeftEmpty right hRight leftRight hLeftRight
+    have hRightResultEq := (ordinalAddition_zero_iff hZF 𝕀 hLeftRightEmpty).mp hRightResult
     subst rightResult
     balance [hZF.1.eq_of_empty_l]
+
 /-- 序数乘法满足结合律。 -/
 theoremₛ ordinalMultiplication_assoc
     .. (hZF)
     {𝒞} (𝕀)
-    {left middle right leftMiddle middleRight leftAssociated rightAssociated} (hLeft hMiddle hRight) (hLeftMiddle :
-      ℳ.IsOrdinalMultiplication 𝕀
-        leftMiddle left middle) (hMiddleRight :
-      ℳ.IsOrdinalMultiplication 𝕀
-        middleRight middle right) (hLeftAssociated :
-      ℳ.IsOrdinalMultiplication 𝕀
-        leftAssociated left middleRight) (hRightAssociated :
-      ℳ.IsOrdinalMultiplication 𝕀
-        rightAssociated leftMiddle right) :
+    {left middle right leftMiddle middleRight leftAssociated rightAssociated}
+    (hLeft hMiddle hRight)
+    (hLeftMiddle : ℳ.IsOrdinalMultiplication 𝕀 leftMiddle left middle)
+    (hMiddleRight : ℳ.IsOrdinalMultiplication 𝕀 middleRight middle right)
+    (hLeftAssociated : ℳ.IsOrdinalMultiplication 𝕀 leftAssociated left middleRight)
+    (hRightAssociated : ℳ.IsOrdinalMultiplication 𝕀 rightAssociated leftMiddle right) :
     leftAssociated = rightAssociated := by
   classical
   by_cases hLeftNonempty : ∃ value, ℳ.mem value left
   · by_cases hMiddleNonempty : ∃ value, ℳ.mem value middle
-    · let env : Env ℳ 2 := {
-        bound := fun
-          | 0 => left
-          | 1 => middle
-        free := fun _ => Classical.choice ℳ.nonempty
-      }
-      have hAgreement :=
-        agreeOnOrdinals_of_progressive hZF env (Definitional.Project.BinarySchema.ordinalMultiplicationLeftAssociated 𝒞)
-          (Definitional.Project.BinarySchema.ordinalMultiplicationRightAssociated 𝒞) (fun α hα hPrevious firstValue secondValue
-              hFirstValue hSecondValue => by
-            rw [Definitional.Project.BinarySchema.denote_ordinalMultiplicationLeftAssociated_iff
-              𝕀 hZF.1] at hFirstValue
-            rw [Definitional.Project.BinarySchema.denote_ordinalMultiplicationRightAssociated_iff
-              𝕀 hZF.1] at hSecondValue
-            rcases hFirstValue with
-              ⟨middleValue, hMiddleValue, hFirstValue⟩
-            rcases hSecondValue with
-              ⟨leftMiddleValue, hLeftMiddleValue, hSecondValue⟩
-            rcases hα.classify hZF.1 with
-              hEmpty | hSuccessor | hLimit
-            · have hMiddleValueEmpty := (ordinalMultiplication_zero_iff
-                  hZF 𝕀 hMiddle hEmpty).mp
-                  hMiddleValue
-              have hFirstValueEmpty := (ordinalMultiplication_zero_iff
-                  hZF 𝕀 hLeft hMiddleValueEmpty).mp
-                  hFirstValue
-              have hSecondValueEmpty := (ordinalMultiplication_zero_iff
-                  hZF 𝕀 (ordinalMultiplication_isOrdinal hZF
-                    𝕀 hLeft hMiddle hLeftMiddleValue)
-                  hEmpty).mp hSecondValue
-              exact hZF.1.eq_of_empty_l hFirstValueEmpty hSecondValueEmpty
-            · rcases hSuccessor with
-                ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
-              rcases (ordinalMultiplication_successor_iff
-                  hZF 𝕀 hMiddle
-                  hPredecessorOrdinal hSuccessor).mp hMiddleValue with
-                ⟨middlePredecessor, hMiddlePredecessor,
-                  hMiddleAddition⟩
-              have hMiddlePredecessorOrdinal :=
-                ordinalMultiplication_isOrdinal hZF 𝕀
-                  hMiddle hPredecessorOrdinal hMiddlePredecessor
-              rcases ordinalMultiplication_existsUnique hZF
-                  𝕀 left hMiddlePredecessorOrdinal with
-                ⟨firstPredecessor, hFirstPredecessor, _⟩
-              have hLeftMiddleValueOrdinal :=
-                ordinalMultiplication_isOrdinal hZF 𝕀
-                  hLeft hMiddle hLeftMiddleValue
-              rcases ordinalAddition_existsUnique hZF 𝕀
-                  firstPredecessor hLeftMiddleValueOrdinal with
-                ⟨firstAddition, hFirstAddition, _⟩
-              have hFirstValueEq :=
-                ordinalMultiplication_add hZF 𝕀
-                  hLeft hMiddlePredecessorOrdinal hMiddle
-                  hMiddleAddition hFirstValue
-                  hFirstPredecessor hLeftMiddleValue hFirstAddition
-              rcases (ordinalMultiplication_successor_iff
-                  hZF 𝕀 hLeftMiddleValueOrdinal
-                  hPredecessorOrdinal hSuccessor).mp hSecondValue with
-                ⟨secondPredecessor, hSecondPredecessor,
-                  hSecondAddition⟩
-              have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-              have hPredecessorEq :=
-                hPrevious predecessor hPredecessorMem
-                  firstPredecessor secondPredecessor ((Definitional.Project.BinarySchema.denote_ordinalMultiplicationLeftAssociated_iff
-                    𝕀 hZF.1 env predecessor
-                    firstPredecessor).mpr
-                    ⟨middlePredecessor, hMiddlePredecessor,
-                      hFirstPredecessor⟩) ((
-                    Definitional.Project.BinarySchema.denote_ordinalMultiplicationRightAssociated_iff
-                    𝕀 hZF.1 env predecessor
-                    secondPredecessor).mpr
-                    ⟨leftMiddleValue, hLeftMiddleValue,
-                      hSecondPredecessor⟩)
-              subst secondPredecessor
-              rcases ordinalAddition_existsUnique hZF 𝕀
-                  firstPredecessor hLeftMiddleValueOrdinal with
-                ⟨_, _, hUnique⟩
-              balance [hFirstValueEq.trans, Eq.trans, hUnique, (hUnique secondValue hSecondAddition).symm]
-            · rcases (ordinalMultiplication_limit_iff
-                  hZF 𝕀 (ordinalMultiplication_isOrdinal hZF
-                    𝕀 hLeft hMiddle hLeftMiddleValue)
-                  hLimit).mp hSecondValue with
-                ⟨range, hRange, hUnion⟩
-              have hOuterNormal :=
-                ordinalMultiplication_isNormalOrdinalFunction
-                  hZF 𝕀 hLeft hLeftNonempty
-              have hInnerNormal :=
-                ordinalMultiplication_isNormalOrdinalFunction
-                  hZF 𝕀 hMiddle hMiddleNonempty
-              apply Eq.symm
-              apply hOuterNormal.compose_limit_union_eq
-                hZF.1 hInnerNormal hLimit
-                hMiddleValue hFirstValue
-              · intro member
-                constructor
-                · intro hMember
-                  rcases (hRange member).mp hMember with
-                    ⟨index, hIndex, hRightValue⟩
-                  rcases ordinalMultiplication_existsUnique hZF
-                      𝕀 middle (hLimit.1.mem hIndex) with
-                    ⟨innerValue, hInnerValue, _⟩
-                  rcases ordinalMultiplication_existsUnique hZF
-                      𝕀 left (ordinalMultiplication_isOrdinal hZF
-                        𝕀 hMiddle (hLimit.1.mem hIndex) hInnerValue) with
-                    ⟨outerValue, hOuterValue, _⟩
-                  have hValueEq :=
-                    hPrevious index hIndex outerValue member ((
-                        Definitional.Project.BinarySchema.denote_ordinalMultiplicationLeftAssociated_iff
-                        𝕀 hZF.1 env index
-                        outerValue).mpr
-                        ⟨innerValue, hInnerValue, hOuterValue⟩) ((
-                        Definitional.Project.BinarySchema.denote_ordinalMultiplicationRightAssociated_iff
-                        𝕀 hZF.1 env index member).mpr
-                        ⟨leftMiddleValue, hLeftMiddleValue,
-                          hRightValue⟩)
-                  subst outerValue
-                  exact ⟨index, hIndex, innerValue,
-                    hInnerValue, hOuterValue⟩
-                · rintro ⟨index, hIndex, innerValue,
-                    hInnerValue, hOuterValue⟩
-                  rcases ordinalMultiplication_existsUnique hZF
-                      𝕀 leftMiddleValue (hLimit.1.mem hIndex) with
-                    ⟨rightValue, hRightValue, _⟩
-                  have hValueEq :=
-                    hPrevious index hIndex member rightValue ((
-                        Definitional.Project.BinarySchema.denote_ordinalMultiplicationLeftAssociated_iff
-                        𝕀 hZF.1 env index member).mpr
-                        ⟨innerValue, hInnerValue, hOuterValue⟩) ((
-                        Definitional.Project.BinarySchema.denote_ordinalMultiplicationRightAssociated_iff
-                        𝕀 hZF.1 env index rightValue).mpr
-                        ⟨leftMiddleValue, hLeftMiddleValue,
-                          hRightValue⟩)
-                  subst rightValue
-                  exact (hRange member).mpr
-                    ⟨index, hIndex, hRightValue⟩
-              · exact hUnion)
-      exact hAgreement right hRight leftAssociated rightAssociated ((Definitional.Project.BinarySchema.denote_ordinalMultiplicationLeftAssociated_iff
-          𝕀 hZF.1 env right leftAssociated).mpr
-          ⟨middleRight, hMiddleRight, hLeftAssociated⟩) ((Definitional.Project.BinarySchema.denote_ordinalMultiplicationRightAssociated_iff
-          𝕀 hZF.1 env right rightAssociated).mpr
-          ⟨leftMiddle, hLeftMiddle, hRightAssociated⟩)
-    · have hMiddleEmpty : ∀ value, ¬ ℳ.mem value middle := by
-        simpa only [not_exists] using hMiddleNonempty
-      have hMiddleRightEmpty :=
-        ordinalMultiplication_empty_left hZF 𝕀
-          hMiddleEmpty right hRight middleRight hMiddleRight
-      have hLeftAssociatedEmpty := (ordinalMultiplication_zero_iff
-          hZF 𝕀 hLeft hMiddleRightEmpty).mp
-          hLeftAssociated
-      have hLeftMiddleEmpty := (ordinalMultiplication_zero_iff
-          hZF 𝕀 hLeft hMiddleEmpty).mp hLeftMiddle
-      have hRightAssociatedEmpty :=
-        ordinalMultiplication_empty_left hZF 𝕀
-          hLeftMiddleEmpty right hRight
-          rightAssociated hRightAssociated
+    · let env := pairEnv ℳ left middle
+      let sL : BinSchema 2 := ⟨closedₛ (mulLeftAssoc_m 𝒞)⟩
+      let sR : BinSchema 2 := ⟨closedₛ (mulRightAssoc_m 𝒞)⟩
+      have readL x y : sL.denote env x y ↔
+          ∃ mr, ℳ.IsOrdinalMultiplication 𝕀 mr middle x ∧ ℳ.IsOrdinalMultiplication 𝕀 y left mr :=
+        readₛ (mulLeftAssoc_sat_l 𝕀 hZF.1 _)
+      have readR x y : sR.denote env x y ↔
+          ∃ lm, ℳ.IsOrdinalMultiplication 𝕀 lm left middle ∧ ℳ.IsOrdinalMultiplication 𝕀 y lm x :=
+        readₛ (mulRightAssoc_sat_l 𝕀 hZF.1 _)
+      have hAgreement := agreeOnOrdinals_of_progressive hZF env sL sR
+        fun α hα hPrevious firstValue secondValue hFirstValue hSecondValue => by
+          obtain_dep ⟨middleValue, hMiddleValue, hFirstValue⟩ := (readL α firstValue).mp hFirstValue
+          obtain_dep ⟨leftMiddleValue, hLeftMiddleValue, hSecondValue⟩ := (readR α secondValue).mp hSecondValue
+          rcases hα.classify hZF.1 with hEmpty | hSuccessor | hLimit
+          · have hMiddleValueEmpty := (ordinalMultiplication_zero_iff hZF 𝕀 hMiddle hEmpty).mp hMiddleValue
+            have hFirstValueEmpty := (ordinalMultiplication_zero_iff hZF 𝕀 hLeft hMiddleValueEmpty).mp hFirstValue
+            have hSecondValueEmpty := (ordinalMultiplication_zero_iff hZF 𝕀
+              (ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hMiddle hLeftMiddleValue) hEmpty).mp hSecondValue
+            exact hZF.1.eq_of_empty_l hFirstValueEmpty hSecondValueEmpty
+          · obtain_dep ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩ := hSuccessor
+            obtain_dep ⟨middlePredecessor, hMiddlePredecessor, hMiddleAddition⟩ :=
+              (ordinalMultiplication_successor_iff hZF 𝕀 hMiddle hPredecessorOrdinal hSuccessor).mp hMiddleValue
+            have hMiddlePredecessorOrdinal :=
+              ordinalMultiplication_isOrdinal hZF 𝕀 hMiddle hPredecessorOrdinal hMiddlePredecessor
+            obtain_dep ⟨firstPredecessor, hFirstPredecessor, _⟩ :=
+              ordinalMultiplication_existsUnique hZF 𝕀 left hMiddlePredecessorOrdinal
+            have hLeftMiddleValueOrdinal :=
+              ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hMiddle hLeftMiddleValue
+            obtain_dep ⟨firstAddition, hFirstAddition, _⟩ :=
+              ordinalAddition_existsUnique hZF 𝕀 firstPredecessor hLeftMiddleValueOrdinal
+            have hFirstValueEq := ordinalMultiplication_add hZF 𝕀
+              hLeft hMiddlePredecessorOrdinal hMiddle
+              hMiddleAddition hFirstValue hFirstPredecessor hLeftMiddleValue hFirstAddition
+            obtain_dep ⟨secondPredecessor, hSecondPredecessor, hSecondAddition⟩ :=
+              (ordinalMultiplication_successor_iff hZF 𝕀 hLeftMiddleValueOrdinal hPredecessorOrdinal hSuccessor).mp
+                hSecondValue
+            have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
+            have hPredecessorEq := hPrevious predecessor hPredecessorMem firstPredecessor secondPredecessor
+              ((readL predecessor firstPredecessor).mpr ⟨middlePredecessor, hMiddlePredecessor, hFirstPredecessor⟩)
+              ((readR predecessor secondPredecessor).mpr ⟨leftMiddleValue, hLeftMiddleValue, hSecondPredecessor⟩)
+            subst secondPredecessor
+            obtain_dep ⟨_, _, hUnique⟩ := ordinalAddition_existsUnique hZF 𝕀 firstPredecessor hLeftMiddleValueOrdinal
+            balance [hFirstValueEq.trans, Eq.trans, hUnique, (hUnique secondValue hSecondAddition).symm]
+          · obtain_dep ⟨range, hRange, hUnion⟩ := (ordinalMultiplication_limit_iff hZF 𝕀
+              (ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hMiddle hLeftMiddleValue) hLimit).mp hSecondValue
+            exact compose_limit_union_eq_of_agree hZF.1
+              (ordinalMultiplication_isNormalOrdinalFunction hZF 𝕀 hLeft hLeftNonempty)
+              (ordinalMultiplication_isNormalOrdinalFunction hZF 𝕀 hMiddle hMiddleNonempty)
+              hLimit hMiddleValue hFirstValue hRange hUnion
+              (fun index hIndex =>
+                let ⟨v, hv, _⟩ := ordinalMultiplication_existsUnique hZF 𝕀 leftMiddleValue (hLimit.1.mem hIndex)
+                ⟨v, hv⟩)
+              fun index hIndex firstV secondV hF hS =>
+                hPrevious index hIndex firstV secondV
+                  ((readL index firstV).mpr hF)
+                  ((readR index secondV).mpr ⟨leftMiddleValue, hLeftMiddleValue, hS⟩)
+      exact hAgreement right hRight leftAssociated rightAssociated
+        ((readL right leftAssociated).mpr ⟨middleRight, hMiddleRight, hLeftAssociated⟩)
+        ((readR right rightAssociated).mpr ⟨leftMiddle, hLeftMiddle, hRightAssociated⟩)
+    · have hMiddleEmpty : ∀ value, ¬ ℳ.mem value middle := by simpa only [not_exists] using hMiddleNonempty
+      have hMiddleRightEmpty := ordinalMultiplication_empty_left hZF 𝕀 hMiddleEmpty right hRight middleRight hMiddleRight
+      have hLeftAssociatedEmpty := (ordinalMultiplication_zero_iff hZF 𝕀 hLeft hMiddleRightEmpty).mp hLeftAssociated
+      have hLeftMiddleEmpty := (ordinalMultiplication_zero_iff hZF 𝕀 hLeft hMiddleEmpty).mp hLeftMiddle
+      have hRightAssociatedEmpty := ordinalMultiplication_empty_left hZF 𝕀
+        hLeftMiddleEmpty right hRight rightAssociated hRightAssociated
       exact hZF.1.eq_of_empty_l hLeftAssociatedEmpty hRightAssociatedEmpty
-  · have hLeftEmpty : ∀ value, ¬ ℳ.mem value left := by
-      simpa only [not_exists] using hLeftNonempty
+  · have hLeftEmpty : ∀ value, ¬ ℳ.mem value left := by simpa only [not_exists] using hLeftNonempty
     balance [hZF.1.eq_of_empty_l, ordinalMultiplication_empty_left, ordinalMultiplication_isOrdinal]
 end ZF
 end SetTheory

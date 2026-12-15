@@ -20,9 +20,7 @@ theoremₛ gh_mem_ssy_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain �
     (o : Function.Surjective e) (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) (P : Nat → Prop) :
     Mv_ssy_d M P ↔ Mv_ssy_d N P := by
   have num (n : Nat) (x : M.Domain) : Num_d n x ↔ Num_d n (e x) := by
-    let ρ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
-    exact (num_sat_l n ρ .newest).symm.trans ((formula_image_l e o m (num_m n .newest) ρ).trans
-      (num_sat_l n (image_env_l e ρ) .newest))
+    transferₛ via e
   have trace (a : M.Domain) (n : Nat) : Mv_trace_d a n ↔ Mv_trace_d (e a) n := by
     refine ⟨fun ⟨x,nx,h⟩ => ⟨e x,(num n x).mp nx,(m x a).mp h⟩,?_⟩
     rintro ⟨x,nx,h⟩

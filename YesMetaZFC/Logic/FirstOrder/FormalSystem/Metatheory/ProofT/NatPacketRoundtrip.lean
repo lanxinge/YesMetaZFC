@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.NatPacket
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 版本一自然数传输格式的往返定理 -/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket

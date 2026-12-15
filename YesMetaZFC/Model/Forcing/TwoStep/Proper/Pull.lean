@@ -158,7 +158,7 @@ theoremₛ two_step_master_meet_l (h : Two_step_d M B R z b A T W C S) (L : Cond
     obtain_dep ⟨a, u, hja, _, _, _⟩ := (h.conditions j).mp hjy.1
     have had := ((two_step_le_l h hjy.1 hyr.1 hja hyd).mp hjy.2.2).1
     exact_pack ⟨a, had, x, j, u, hxD, hxN, below_trans_l L hr.1 hjy hyr, hjx, hja⟩)
-  exact_pack ⟨x, j, a, u, hxD, hxN, hja, ha, hjr, hjx⟩
+  balance via []
 
 /-- 后阶段稠密集在每个首坐标被接受的二步条件以下均能实际命中。 -/
 theoremₛ two_step_hits_possible_l (h L)
@@ -180,8 +180,7 @@ theoremₛ two_step_hits_possible_l (h L)
   have hd : Stage_dense_d E Q V Y a := by
     intro t ht
     have htne : t ≠ Q := fun he => KP.mem_irrefl_d (ZF.modelsKP (preserves_zf_l O hZF hU)) Q (he ▸ ht.1)
-    obtain_dep ⟨u, hu, huY⟩ := hY.2 t ht.1 htne
-    exact ⟨u, hu.1, hu.2.2, huY⟩
+    balance via [hY.2 t ht.1 htne]
   obtain_dep ⟨c, hc, hforce⟩ := (forcing_truth_l O hZF hU φ hφ ρ η hρ).mpr
     ((stage_dense_sat_l E (extension_ext_l O hZF hU) η _ _ _ _).mpr hd)
   obtain_dep ⟨d, hdU, hdp, hdc⟩ := hU.directed p c hp hc

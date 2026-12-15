@@ -32,15 +32,14 @@ theoremₛ image_smdl_l (hM : M.Models KP) (hN : N.Models KP) {c A R}
     exact ⟨e a,e b,image_kpair_l e full ab⟩
   · intro a b ab
     obtain_dep ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full h.2.2.1 a b).mp ab
-    exact ⟨(image_member_l e inj full).mpr (h.2.2.2 x y xy).1,(image_member_l e inj full).mpr (h.2.2.2 x y xy).2⟩
+    balance via [h.2.2.2, image_member_l e inj full]
 
 theoremₛ image_smem_l (hM hN) {c A R}
     (h : Smem_d (kp_pair_l hM) c A R) : Smem_d (kp_pair_l hN) (e c) (e A) (e R) := by
   refine ⟨by balance [image_smdl_l, h.1] ,fun a b => ⟨?_,?_⟩⟩
   · intro ab
     obtain_dep ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full h.1.2.2.1 a b).mp ab
-    obtain_dep ⟨hx,hy,mem⟩ := (h.2 x y).mp xy
-    exact ⟨(image_member_l e inj full).mpr hx,(image_member_l e inj full).mpr hy,(image_member_l e inj full).mpr mem⟩
+    balance via [h.2, image_member_l e inj full]
   · rintro ⟨ha,hb,mem⟩
     obtain ⟨x,hx,rfl⟩ := (full A a).mp ha
     obtain ⟨y,hy,rfl⟩ := (full A b).mp hb
@@ -194,11 +193,7 @@ theoremₛ reflect_smap_l {ω c d X R Y S j} (hw : M.IsOmega ω) (hw' : N.IsOmeg
     (map : Smap_d J (e ω) (e c) (e d) (e X) (e Y) (e j)) : Smap_d I ω c d X Y j := by
   have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
   have mem {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e inj full
-  let ρ : Env M 3 := ⟨fun i => [X,Y,j].get i,fun _ => X⟩
-  have fn : Fn0_d X Y j := (fn0_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-    ((delta0_image_l e inj full (fn0_delta_l ..) ρ).mpr
-      ((fn0_sat_l hN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr
-        (fn0_of_function_l (ZF.modelsKP hN) map.1.1)))
+  have fn : Fn0_d X Y j := by transferₛ from (fn0_of_function_l (ZF.modelsKP hN) map.1.1) via e
   have ji : M.IsSetInjectionFromTo I j X Y := ⟨by balance [fn0_function_l] ,
     fun a b z az bz => inj (map.1.2 (e a) (e b) (e z) ((entry a z j).mp az) ((entry b z j).mp bz))⟩
   obtain_dep ⟨C,codes⟩ := scode_exists_l I hM hw

@@ -17,13 +17,7 @@ theoremₛ co_map_move_l {ω c d X Y R S j G G' i i' k k' f f'}
     (mx : Smem_d I c X R) (my : Smem_d I d Y S) (map : Smap_d I ω c d X Y j)
     (gg : Rd_entry_d G G' j) (ii : Rd_entry_d i i' j) (kk : Rd_entry_d k k' j) (ff : Rd_entry_d f f' j) :
     It_map_d G i k f ↔ It_map_d G' i' k' f' := by
-  let ρ : Env M 4 := ⟨fun n => [G,i,k,f].get n,fun _ => G⟩
-  let η : Env M 4 := ⟨fun n => [G',i',k',f'].get n,fun _ => G'⟩
-  let φ := it_map0_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
-  have h := smap_delta_l I Z hw xt yt mx my map φ (it_map0_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
-    (it_map0_delta_l ..) ρ η (Fin.cases gg (Fin.cases ii (Fin.cases kk (Fin.cases ff (fun n => Fin.elim0 n)))))
-  have read (ξ : Env M 4) := it_map0_sat_l Z.1 ξ (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-  exact it_map0_iff_l.symm.trans ((read ρ).symm.trans (h.trans ((read η).trans it_map0_iff_l)))
+  transferₛ via map using [it_map0_iff_l]
 
 /-- 对上方模型内部可数的旧行，档案运输保留原模型码、所有入边与原滤子。 -/
 theoremₛ co_transport_counted_prefix_l {ω c d X Y R S e α T N G H B z κ J l N' G' H'}

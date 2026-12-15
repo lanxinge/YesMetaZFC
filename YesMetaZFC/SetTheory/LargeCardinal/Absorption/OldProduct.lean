@@ -4,6 +4,7 @@ import YesMetaZFC.Model.SetTheory.Relations.RankImage
 import YesMetaZFC.Model.Forcing.Collapse.ProductRealCollapse
 import YesMetaZFC.Model.Forcing.Collapse.ProductTruthPrefix
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
+import YesMetaZFC.Tactic.Transfer
 
 /-! # 原吸收返回枝实际生产共同低秩层
 
@@ -46,7 +47,7 @@ theoremₛ Ag_branch_d.common_rank_l {Ω c X R z Q G b f : M.Domain} (hΩ : M.Is
   have old := (rr_rank_native_l I source.1.2.1 (ZF.modelsKP native) κ V).mpr rank
   have moved := ((rr_rank_truth_l I).mp old).map_l I hZF hΩ source.1 r.target.1 r.map
     (w := Fin.cases V.val (fun _ : Fin 1 => κ.val))
-    (by simp -implicitDefEqProofs) (Fin.cases fixedV (fun _ => fixedκ))
+    (v_sigma_m_freeClosed (.bound 1 : Term 2) .newest rfl rfl) (Fin.cases fixedV (fun _ => fixedκ))
   have hV' := r.map.1.1.output_mem_of_pairMember fixedV
   exact_pack ⟨by balance [Iff.mp, rr_rank_mem_l, ZF.modelsKP, κ.property, V.property] ,hV',
     (rr_rank_mem_l I (ZF.modelsKP hZF) r.target r.transitive
@@ -100,27 +101,17 @@ theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Smap_d.old_product_l
   have fixed a (ha : M.mem a.val V.val) : (e a).val = a.val :=
     map.1.1.1.2 _ _ _ (values a) (points a.val ha)
   have eP : (e P).val = P.val := fixed P (low P (by simp))
-  have predicate : Em_generic_d e U = (fun q : N'.Domain => M.mem q.val H) := by
-    funext q
-    apply propext
-    exact (same q).trans ⟨fun ⟨a,ha,eq⟩ => eq ▸ ha,fun hq =>
-      ⟨⟨q.val,trans P.val P.property q.val (sub q.val hq)⟩,hq,rfl⟩⟩
+  have predicate : Em_generic_d e U = (fun q : N'.Domain => M.mem q.val H) :=
+    funext fun q => propext ((same q).trans ⟨fun ⟨a,ha,eq⟩ => eq ▸ ha,fun hq =>
+      ⟨⟨q.val,trans P.val P.property q.val (sub q.val hq)⟩,hq,rfl⟩⟩)
   have coded : Gset_d (e P).val (e T).val (e P).val Y H :=
     (target.generic_code_l I hZF.1 trans' (ZF.modelsKP native') (e P) (e T) (e P) H).mpr
       ⟨fun q hq => eP.symm ▸ sub q hq,predicate ▸ g'⟩
-  have product' := fp_product_image_l native native' e elem product
-  have name' := rp_name_image_l native native' e elem name
-  have hw' : N'.IsOmega (e ω) := by
-    let ρ : Env N 1 := ⟨fun _ => ω,fun _ => ω⟩
-    exact (Formula.satisfies_isOmega_iff (image_env_l e ρ) .newest).mp
-      ((elem (Formula.isOmega .newest) (by simp -implicitDefEqProofs) ρ).mp
-        ((Formula.satisfies_isOmega_iff ρ .newest).mpr hw))
+  haveₛ product' := fp_product_image_l .. native native' e elem product
+        name' := rp_name_image_l .. native native' e elem name
+  have hw' : N'.IsOmega (e ω) := by transferₛ from hw via elem reading Formula.satisfies_isOmega_iff
   have fa' : N'.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native')) (e A₀) (e ω) (e W) := by
-    let ρ : Env N 3 := ⟨fun i => [A₀,ω,W].get i,fun _ => ω⟩
-    let φ := Formula.isFunctionFromTo kpair_convention_l (.bound 0 : Term 3) (.bound 1) (.bound 2)
-    exact (Formula.satisfies_isFunctionFromTo_iff (kp_pair_l (ZF.modelsKP native')) native'.1 (image_env_l e ρ) _ _ _).mp
-      ((elem φ (by simp -implicitDefEqProofs [φ]) ρ).mp
-        ((Formula.satisfies_isFunctionFromTo_iff (kp_pair_l (ZF.modelsKP native)) native.1 ρ _ _ _).mpr fa))
+    transferₛ from fa via elem reading Formula.satisfies_isFunctionFromTo_iff
   let E := extension_l N native P T P U
   let E' := extension_l N' native' (e P) (e T) (e P) (Em_generic_d e U)
   have O' := product'.order_l native'
@@ -151,24 +142,24 @@ theoremₛ _root_.YesMetaZFC.SetTheory.Internal.Smap_d.old_product_l
       (fun p hp => ⟨p,hp,rfl⟩) numbers
     have eqk : k₀ = k := funext fun a => (base₀ a).unique_l O' native' g' (base a)
     have eqy : y' = l y := qval_unique_l vy' (names τ y vy)
-    simpa only [eqk,eqy] using decoded'
+    exact eqk ▸ eqy ▸ decoded'
+  have same {D₁ D₂ x x' y} (hx : Fn0_d D₁ D₁ x) (hx' : Fn0_d D₂ D₂ x')
+      (d₁ : Fn_read_d (N := N') (M := M) (E := E') Subtype.val k y x)
+      (d₂ : Fn_read_d (N := N') (M := M) (E := E') Subtype.val k y x') : x = x' :=
+    d₁.unique_l (ZF.modelsKP hZF) d₂
+      (fn0_function_l (ZF.modelsKP hZF) hx).1.1 (fn0_function_l (ZF.modelsKP hZF) hx').1.1
   refine_pack ⟨e,elem,values,fixed,product',name',fa',coded,fun x => ⟨?_,?_⟩⟩
   · intro hx
     obtain_dep ⟨y,⟨hy,decoded⟩,_⟩ := backward x hx
     have hy' : Rp_value_d native' (e ω) (e A₀) (e P) (e T) (Em_generic_d e U) (l y) :=
       (members' (l y)).mp ((em_member_l l elementary y Z).mp ((members y).mpr hy))
     obtain_dep ⟨_,x',⟨hx',decoded'⟩,_⟩ := forward' (l y) hy'
-    have eq := (read y hy decoded).unique_l (ZF.modelsKP hZF) decoded'
-      (fn0_function_l (ZF.modelsKP hZF) hx.1).1.1 (fn0_function_l (ZF.modelsKP hZF) hx'.1).1.1
-    exact eq.symm ▸ hx'
+    exact (same hx.1 hx'.1 (read y hy decoded) decoded').symm ▸ hx'
   · intro hx
     obtain_dep ⟨y,⟨hy,decoded⟩,_⟩ := backward' x hx
     obtain_dep ⟨t,ht,eq⟩ := (full σ (low σ (by simp)) Z vZ y).mp ((members' y).mpr hy)
     have ht := (members t).mp ht
     obtain_dep ⟨_,x',⟨hx',decoded'⟩,_⟩ := forward t ht
-    have sameRead : Fn_read_d (N := N') (M := M) (E := E') Subtype.val k y x' := eq ▸ read t ht decoded'
-    have eqx := decoded.unique_l (ZF.modelsKP hZF) sameRead
-      (fn0_function_l (ZF.modelsKP hZF) hx.1).1.1 (fn0_function_l (ZF.modelsKP hZF) hx'.1).1.1
-    exact eqx.symm ▸ hx'
+    exact (same hx.1 hx'.1 decoded (eq ▸ read t ht decoded')).symm ▸ hx'
 
 end YesMetaZFC.SetTheory.LargeCardinal

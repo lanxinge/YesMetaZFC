@@ -26,9 +26,9 @@ theoremₛ dj_const_graph_l (Z) ..
     ∃ j, M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) j X C ∧
       ∀ x B, Rd_entry_d x B j ↔ M.mem x X ∧ Dj_const_class_d D p x B := by
   let k := ZF.modelsKP Z
-  obtainₛ j, hj, spec := ⟪x ∈ X ↦ B ∈ C | Dj_const_class_d(D, p, x, B)⟫ using (kp_pair_l k)
+  obtainₛ (via [dj_const_class_unique_l Z hU.base h]) j, hj, spec :=
+    ⟪x ∈ X ↦ B ∈ C | Dj_const_class_d(D, p, x, B)⟫ using (kp_pair_l k)
   case total => exact fun x hx => (dj_const_class_exists_l Z cl hD hG h hx).imp fun B h => h.2
-  case unique => exact fun x hx B E hB hE => dj_const_class_unique_l Z hU.base h hx hB hE
   case bound =>
     intro x B _ hx
     obtain_dep ⟨f, hf, _⟩ := hx
@@ -59,7 +59,7 @@ theoremₛ dj_const_delta_l (Z) {U a X D R c G p C T j}
   let K := ZF.models_kpi_l Z
   let ξ : Env M n := ⟨fun i => (ρ.bound i).val, fun i => (ρ.free i).val⟩
   have absol : Formula.satisfies ρ φ ↔ Formula.satisfies ξ φ :=
-    rt_model_delta_l (ja_value_trans_l K hX) ⟨⟨D, hD⟩⟩ hd ρ
+    by transferₛ via (ja_value_trans_l K hX)
   have ex i := ((graph _ _).mp (rep i)).2
   let f : Fin n → M.Domain := fun i => Classical.choose (ex i)
   have link i : Rd_entry_d (f i) (η.bound i).val p := (Classical.choose_spec (ex i)).1

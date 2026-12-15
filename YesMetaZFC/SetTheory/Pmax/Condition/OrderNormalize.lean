@@ -21,60 +21,42 @@ theoremₛ co_strength_normalize_l {ω α T Q G H z c X R κ J P l d W V j}
       (∀ i, M.mem i α → ∃ b Y S, Rd_entry_d i b N ∧ M.TransitiveSet Y ∧ Smem_d I b Y S) ∧
       Il_input_successors_d Z ω α N K z κ J H' ∧ Il_input_limits_d Z α N K ∧
       ∀ i U, Rd_entry_d i U H' → M.mem i α ∧ ∃ k, M.SuccessorOf i k := by
-  have lα := hα.predecessor_mem
-  have zα := (diag.model_domain z).mpr ⟨c,zc⟩
-  have toLast i (iα : M.mem i α) : Rd_entry_d i l T := by
-    rcases (hα i).mp iα with il | eq
-    · balance [linear]
-    · exact (Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l lα
+  -- 两个端点的原模型已是传递呈示。行码与模型解码的唯一性只用一次。
   have endRow i b Y S (endpt : i = z ∨ i = l) (ib : Rd_entry_d i b Q) (old : Smdl_d I b Y S) :
       M.TransitiveSet Y ∧ Smem_d I b Y S := by
-    rcases endpt with eq | eq
-    · subst i
-      have eq := diag.model_function.2 z b c ib zc
-      subst b
-      obtain ⟨rfl,rfl⟩ := smdl_unique_l I old root.model.1
-      exact ⟨root.transitive,root.model⟩
-    · subst i
-      have eq := diag.model_function.2 l b d ib ld
-      subst b
-      obtain ⟨rfl,rfl⟩ := smdl_unique_l I old last.1
-      exact ⟨trW,last⟩
+    have coded : ∃ a D V, Rd_entry_d i a Q ∧ M.TransitiveSet D ∧ Smem_d I a D V := by
+      rcases endpt with rfl | rfl
+      · exact ⟨_,_,_,zc,root.transitive,root.model⟩
+      · exact ⟨_,_,_,ld,trW,last⟩
+    obtain_dep ⟨a,D,U,ia,tr,sm⟩ := coded
+    have eq := diag.model_function.2 i a b ia ib
+    subst a
+    obtain ⟨rfl,rfl⟩ := smdl_unique_l I old sm.1
+    exact ⟨tr,sm⟩
   obtain_dep ⟨E,N,rows,stage,fixed⟩ := il_history_transitive_rows_l CM hw diag endRow (fun i b Y S iα ib old => by
     obtain_dep ⟨A,a,U,h,_,_,tr,sm,_,bij,map,_,_⟩ := co_strength_row_collapse_l Z hw diag linear zero zc
-      root.transitive root.model ib old ld last (toLast i iα)
+      root.transitive root.model ib old ld last (co_stage_last_l Z.1 diag.order hα linear iα)
     exact_pack ⟨a,A,U,h,tr,sm,bij,map⟩)
-  have endpoint {i b Y S} (endpt : i = z ∨ i = l) (iα : M.mem i α) (ib : Rd_entry_d i b Q)
-      (old : Smdl_d I b Y S) :
+  have endpoint {i b Y S} (endpt : i = z ∨ i = l) (ib : Rd_entry_d i b Q) (old : Smdl_d I b Y S) :
       ∃ p π, Rd_entry_d i p E ∧ KPair_d M p b π ∧ Rd_entry_d i b N ∧
-        ∀ x y, Rd_entry_d x y π ↔ M.mem x Y ∧ x = y := by
-    obtain_dep ⟨p,ip⟩ := (rows.archive_domain i).mp iα
+        ∀ x, M.mem x Y → Rd_entry_d x x π := by
+    obtain_dep ⟨p,ip⟩ := (rows.archive_domain i).mp ((diag.model_domain i).mpr ⟨b,ib⟩)
     obtain_dep ⟨π,pc,id⟩ := fixed i p b Y S endpt ip ib old
-    obtain_dep ⟨a,Y',S',σ,code,_,bij,_⟩ := rows.read i p b Y S ip ib old
-    have eq := (kpair_injective_l M code pc).2
-    subst σ
-    refine_pack ⟨p,π,ip,pc,(rows.read_model i b).mpr ⟨p,π,ip,pc⟩,fun x y => ⟨?_,?_⟩⟩
-    · intro xy
-      have xY := bij.1.1.input_mem_of_pairMember xy
-      exact ⟨xY,bij.1.1.1.2 x x y (id x xY) xy⟩
-    · rintro ⟨xY,rfl⟩
-      exact id x xY
-  obtain_dep ⟨p,π,zp,pc,zc',idπ⟩ := endpoint (.inl rfl) zα zc root.model.1
-  obtain_dep ⟨q,σ,lq,qd,ld',idσ⟩ := endpoint (.inr rfl) lα ld last.1
+    exact_pack ⟨p,π,ip,pc,(rows.read_model i b).mpr ⟨p,π,ip,pc⟩,id⟩
+  obtain_dep ⟨p,π,zp,pc,zc',idπ⟩ := endpoint (.inl rfl) zc root.model.1
+  obtain_dep ⟨q,σ,lq,qd,ld',idσ⟩ := endpoint (.inr rfl) ld last.1
   obtain_dep ⟨K,arrows⟩ := il_history_recode_arrows_l CM hw diag rows
   have new := il_recode_diagram_l Z hw diag rows arrows
+  -- 两端换码逐点固定，原箭头的每个值仍是新箭头的值。同域函数外延性给出图相等。
   obtain_dep ⟨u,zu⟩ := arrows.image_edge_l Z diag.map_domain zj
-  have original := diag.elementary z l j c X R d W V zj zc ld root.model.1 last.1
-  have copy : Il_arrow_copy_d π j σ j :=
-    ⟨original.1.1.1.1,fun x y => ⟨fun xy =>
-      ⟨x,y,(idπ x x).mpr ⟨original.1.1.input_mem_of_pairMember xy,rfl⟩,xy,
-        (idσ y y).mpr ⟨original.1.1.output_mem_of_pairMember xy,rfl⟩⟩,
-      fun ⟨v,w,vx,vw,wy⟩ => ((idπ v x).mp vx).2 ▸ ((idσ w y).mp wy).2 ▸ vw⟩⟩
-  have eu := (arrows.read z l j p q c d π σ u zj zp lq pc qd zu).unique_l Z copy
+  have copy := arrows.read z l j p q c d π σ u zj zp lq pc qd zu
+  have old := (diag.elementary z l j c X R d W V zj zc ld root.model.1 last.1).1.1
+  have recoded := (new.elementary z l u c X R d W V zu zc' ld' root.model.1 last.1).1.1
+  have eu : u = j := (fn0_of_function_l kp recoded).ext_l Z.1 (fn0_of_function_l kp old) fun x hx =>
+    (old.2.2 x hx).imp fun y hy => ⟨(copy.2 x y).mpr ⟨x,y,idπ x hx,hy.2,idσ y hy.1⟩,hy.2⟩
   obtain_dep ⟨H',_,succ,filterRead⟩ := il_recode_successors_l CM hw diag rows arrows zc root.model.1 root.model.1 zp pc
-    root.kappa_mem root.ideal_mem ((idπ κ κ).mpr ⟨root.kappa_mem,rfl⟩)
-    ((idπ J J).mpr ⟨root.ideal_mem,rfl⟩) root.kp root.theory root.uniform steps
-  exact_pack ⟨N,K,H',new,zc',ld',eu ▸ zu,stage,succ,by balance [il_recode_limits_l] ,
+    root.kappa_mem root.ideal_mem (idπ κ root.kappa_mem) (idπ J root.ideal_mem) root.kp root.theory root.uniform steps
+  exact_pack ⟨N,K,H',new,zc',ld',eu ▸ zu,stage,succ,il_recode_limits_l Z diag rows arrows limits,
     fun i U iu => (filterRead i U iu).imp_right (fun ⟨k,_,_,_,_,sk,_⟩ => ⟨k,sk⟩)⟩
 
 /-- 对任意严格加强，在实际加强条件内取得完整传递图、泛型表和共同的有界检查。
@@ -117,8 +99,10 @@ theoremₛ co_strength_normalized_inside_l {ω Ω z p q P₀}
     zj' height Q.transitive Q.src Q.kpD aQ yQ fQ AQ Q.k.property joint reads filters
   obtain_dep ⟨C,cQ,checked⟩ := co_history_eval_archive_l Z hw new linear zero zc' row stage succ lim
     shape Q.transitive Q.src Q.kpD nQ kQ hQ
+  -- 整张箭头表已在传递的加强模型内，逐项归属直接从表中读出。
+  have owned : ∀ h k f, It_map_d K h k f → M.mem f Q.D := fun _ _ _ ⟨_,_,pf⟩ =>
+    (rd_entry_transitive_l Q.transitive kQ pf).2
   exact_pack ⟨α,T,N,K,H',i,d,Y,S,j,J',A,F,C,hα,new,linear,zc',succ,lim,id',trY,last,zj',jQ,yQ,ab,jJ,trace,aQ,AQ,
-    reads,stage,keep,filters,tQ,nQ,kQ,hQ,fQ,fn,dom,joint,
-    co_strength_edge_inside_l Z new hα linear id' last.1 Q.transitive Q.src Q.kpD yQ fQ joint,cQ,checked⟩
+    reads,stage,keep,filters,tQ,nQ,kQ,hQ,fQ,fn,dom,joint,owned,cQ,checked⟩
 
 end YesMetaZFC.SetTheory.Pmax

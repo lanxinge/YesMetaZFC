@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchOrdinalLimit
+import YesMetaZFC.Tactic.Witness.Let
 
-section _merged_0_BranchOrdinalCut
 /-! # 原序数商的良基初段与最小坏序数 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
@@ -23,7 +23,7 @@ structure It_ordinal_cut_d (O V W D : M.Domain) : Prop where
 private theoremₛ it_cut_min_l {O V A x} (lin : M.IsSetCodedLinearOrder I V O)
     (sub : M.MemberSubset A O) (hx : M.mem x A) (good : It_wp_d O V x) :
     ∃ y, M.mem y A ∧ ∀ a, M.mem a A → ¬ Rd_entry_d a y V := by
-  obtainₛ B, read := ⟪a ∈ A | rd_entry0_sat_l(a, x, V)⟫
+  letₛ B := ⟪a ∈ A | rd_entry0_sat_l(a, x, V)⟫ with read
   by_cases nonempty : ∃ a, M.mem a B
   · obtain_dep ⟨y,hy,least⟩ := good B nonempty (fun a ha =>
       ⟨sub a ((read a).mp ha).1,((read a).mp ha).2⟩)
@@ -36,16 +36,13 @@ private theoremₛ it_cut_min_l {O V A x} (lin : M.IsSetCodedLinearOrder I V O)
 theoremₛ It_ordinal_trace_d.cut_l {ω B Q G f q O V} (hw : M.IsOmega ω)
     (trace : It_ordinal_trace_d ω B Q G f) (lim : It_ordinal_limit_d Z B Q G q O V) :
     ∃ W D, It_ordinal_cut_d O V W D := by
-  let ρ : Env M 2 := ⟨Fin.cases V (fun _ => O),fun _ => O⟩
-  let φ : UnarySchema 2 := {code := closedₛ it_wp_m (.bound 2) (.bound 1) .newest}
-  have sat x : φ.denote ρ x ↔ It_wp_d O V x := readₛ it_wp_sat_l Z (ρ.push x) ..
-  obtainₛ W, ws := ⟪x ∈ O | sat(x)⟫
-  obtainₛ D, read := ⟪x ∈ O | ¬ It_wp_d(O, V, x)⟫
+  letₛ W := ⟪x ∈ O | It_wp_d(O, V, x)⟫ with ws
+  letₛ D := ⟪x ∈ O | ¬ It_wp_d(O, V, x)⟫ with read
   obtain_dep ⟨A,sub,⟨a,ha⟩,descending⟩ := trace.bad_range_l Z hw lim
   have no : ¬ It_wp_d O V a := fun p => by
     obtain_dep ⟨b,hb,least⟩ := it_cut_min_l Z lim.linear sub ha p
-    obtain_dep ⟨c,hc,cb⟩ := descending b hb
-    balance [least]
+    obtain_dep ⟨c,hc,bc⟩ := descending b hb
+    exact least c hc bc
   refine_pack ⟨W,D,ws,read,
     ⟨a,(read a).mpr ⟨sub a ha,no⟩⟩,?_,?_⟩
   · intro a b aD bO ab
@@ -73,6 +70,15 @@ set_predicate It_ob_d / it_ob_m (B Q q D i x) in M using Z.1 :=
 set_predicate It_omin_d / it_omin_m (B Q q D i x) in M using Z.1 :=
   ⟪it_ob_sat_l(B,Q,q,D,i,x) ∧ ∀ y ∈ x, ¬ it_ob_sat_l(B,Q,q,D,i,y)⟫
 
+private theoremₛ it_ord_min_unique_l (hKP : M.Models KP) {P : M.Domain → Prop}
+    (ord : ∀ x, P x → M.IsOrdinal x) {a b}
+    (ha : P a ∧ ∀ z, M.mem z a → ¬ P z) (hb : P b ∧ ∀ z, M.mem z b → ¬ P z) : a = b := by
+  rcases (ord a ha.1).trichotomy hKP.1 (ord b hb.1) (KP.difference_exists_d hKP)
+    (KP.intersection_exists_d hKP a b) with eq | lt | gt
+  · exact hKP.1.eq_of_same_members a b eq
+  · exact (hb.2 a lt ha.1).elim
+  · exact (ha.2 b gt hb.1).elim
+
 /-- 全部实际结点的最小坏序数构成同一个地面图。选择在各结点的序数内进行。 -/
 theoremₛ It_ordinal_cut_d.minima_l {B Q G q O V W D}
     (lim) (cut : It_ordinal_cut_d O V W D) :
@@ -80,9 +86,7 @@ theoremₛ It_ordinal_cut_d.minima_l {B Q G q O V W D}
       ∀ i x, Rd_entry_d i x F ↔ M.mem i B ∧ It_omin_d B Q q D i x := by
   let ρ : Env M 4 := ⟨fun i => [D,q,Q,B].get i,fun _ => B⟩
   have ordinal {i x} (bad : It_ob_d B Q q D i x) : M.IsOrdinal x := bad.elim fun _ h => h.2.2.1
-  obtainₛ A, range, F, ff, fs := ⟪i ∈ B ↦ x | It_omin_d(B, Q, q, D, i, x)⟫ using I
-  case total =>
-    intro i hi
+  have total i (hi : M.mem i B) : ∃ x, It_omin_d B Q q D i x := by
     obtain_dep ⟨a,ha⟩ := cut.nonempty
     obtain_dep ⟨x,b,xb,ab⟩ := lim.cofinal i hi a ((cut.bad a).mp ha).1
     have hit : It_ob_d B Q q D i x := ⟨b,cut.up a b ha ((lim.carrier b).mpr ⟨i,x,xb⟩) ab,xb⟩
@@ -90,27 +94,14 @@ theoremₛ It_ordinal_cut_d.minima_l {B Q G q O V W D}
     have read y : ψ.denote (ρ.push i) y ↔ It_ob_d B Q q D i y := readₛ it_ob_sat_l Z ((ρ.push i).push y) ..
     obtain_dep ⟨y,_,hy,my⟩ := ZF.ordinal_min_l Z ψ (ρ.push i) (ordinal hit) ((read x).mpr hit)
     exact ⟨y,⟨(read y).mp hy,fun z hz zr => my z hz ((read z).mpr zr)⟩⟩
-  case unique =>
-    intro i _ a b ha hb
-    obtain_dep ⟨aD,amin⟩ := ha
-    obtain_dep ⟨bD,bmin⟩ := hb
-    rcases (ordinal aD).trichotomy Z.1 (ordinal bD) (KP.difference_exists_d (ZF.modelsKP Z))
-      (KP.intersection_exists_d (ZF.modelsKP Z) a b) with eq | lt | gt
-    · exact Z.1.eq_of_same_members a b eq
-    · exact (bmin a lt aD).elim
-    · exact (amin b gt bD).elim
+  have unique i (_ : M.mem i B) a b (ha : It_omin_d B Q q D i a) (hb : It_omin_d B Q q D i b) : a = b :=
+    it_ord_min_unique_l (ZF.modelsKP Z) (fun _ h => ordinal h) ha hb
+  letₛ A := ⟪i ∈ B ↦ x | It_omin_d(B, Q, q, D, i, x)⟫ using I with range
+  letₛ F := ⟪i ∈ B ↦ x ∈ A | It_omin_d(B, Q, q, D, i, x)⟫ using I with ff, fs
+  · exact fun i x hi hx => (range x).mpr ⟨i,hi,hx⟩
   exact ⟨A,F,ff,fs⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-end _merged_0_BranchOrdinalCut
-
-section _merged_1_BranchOrdinalDescent
-/-! # 最小坏序数在原枝上持续出现严格下降 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (Z : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+/-! ## 最小坏序数在原枝上持续出现严格下降 -/
 
 /-- 两个原结点之间的实际严格下降。 -/
 set_predicate It_od_drop_d / it_od_drop_m (B G F i j) in M using Z.1 :=
@@ -163,7 +154,7 @@ theoremₛ It_ordinal_cut_d.progress_l {ω T Q G B q O V W D}
   have mono i j g x y t (hx : Rd_entry_d i x F) (hy : Rd_entry_d j y F) (hg : It_map_d G i j g)
       (xt : Rd_entry_d x t g) : y = t ∨ M.mem y t := by
     obtain_dep ⟨_,⟨a,aD,xa⟩,_⟩ := (first i x).mp hx
-    exact minimum hy ⟨a,aD,by balance [lim.move, ((first j y).mp hy).1]⟩
+    exact minimum hy ⟨a,aD,lim.move i j g x t a ((first j y).mp hy).1 hg xt xa⟩
   have limits i x (ix : Rd_entry_d i x F) : M.IsLimitOrdinal x := by
     obtain_dep ⟨hi,⟨a,aD,xa⟩,least⟩ := (first i x).mp ix
     obtain_dep ⟨b,bD,ba⟩ := cut.down a aD
@@ -179,20 +170,21 @@ theoremₛ It_ordinal_cut_d.progress_l {ω T Q G B q O V W D}
     have map := d.elementary i j g c X R e Y S hg hc he mc.1 me.1
     rcases xa.2.1.classify Z.1 with empty | ⟨p,op,su⟩ | ol
     · have tr := smap_delta_l I Z hw tr tr' mc me map (n := 1) (Formula.forallMem .newest .falsum)
-        (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]) (.forallMem _ .falsum)
+        ⟨⟨rfl,rfl⟩,trivial⟩ (.forallMem _ .falsum)
         ⟨fun _ => x,fun _ => x⟩ ⟨fun _ => t,fun _ => t⟩ (fun _ => xt)
-      simp only [Formula.satisfies_forallMem_iff,Formula.satisfies_falsum_iff] at tr
-      exact (tr.mp empty u ut).elim
+      have empty' := tr.mp ((Formula.satisfies_forallMem_iff ..).mpr fun y hy =>
+        (Formula.satisfies_falsum_iff ..).mpr (empty y hy))
+      exact ((Formula.satisfies_falsum_iff ..).mp ((Formula.satisfies_forallMem_iff ..).mp empty' u ut)).elim
     · have pX := tr x (map.1.1.input_mem_of_pairMember xt) p su.predecessor_mem
       obtain_dep ⟨p',_,pp'⟩ := map.1.1.2.2 p pX
       have tr := smap_delta_l I Z hw tr tr' mc me map (n := 2) (KP.succ0_m .newest (.bound 1))
-        (by simp -implicitDefEqProofs) (KP.succ0_delta_l ..)
+        (KP.succ0_m_freeClosed _ _ rfl rfl) (KP.succ0_delta_l ..)
         ⟨Fin.cases x (fun _ => p),fun _ => p⟩ ⟨Fin.cases t (fun _ => p'),fun _ => p'⟩ (Fin.cases xt (fun _ => pp'))
-      simp only [KP.succ0_sat_l Z.1] at tr
+      have su' : M.SuccessorOf t p' := (KP.succ0_sat_l Z.1 ..).mp (tr.mp ((KP.succ0_sat_l Z.1 ..).mpr su))
       obtain_dep ⟨v,pv⟩ := lim.value i p hi op ⟨c,X,R,hc,mc.1.1,pX⟩
       have pv' := lim.move i j g p p' v hj hg pp' pv
       have vD : M.mem v D := by
-        rcases (tr.mp su u).mp ut with lt | eq
+        rcases (su' u).mp ut with lt | eq
         · exact cut.up b v bD ((lim.carrier v).mpr ⟨i,p,pv⟩) ((lim.same j u p' b v ub pv').2.mpr lt)
         · exact ((lim.same j u p' b v ub pv').1.mpr (Z.1.eq_of_same_members u p' eq)) ▸ bD
       exact (least p su.predecessor_mem ⟨v,vD,pv⟩).elim
@@ -217,24 +209,17 @@ theoremₛ It_ordinal_cut_d.progress_l {ω T Q G B q O V W D}
       exact (KP.mem_irrefl_d (ZF.modelsKP Z) x yt).elim
     · exact_pack ⟨j,lt,hj,x,y,g,t,ix,jy,hg,xt,yt⟩
   let ρ : Env M 3 := ⟨fun i => [F,G,B].get i,fun _ => B⟩
-  obtainₛ N, nf, next := ⟪i ∈ B ↦ j ∈ B | It_od_next_d(B, G, F, i, j)⟫ using I
-  case total =>
-    intro i hi
+  letₛ N := ⟪i ∈ B ↦ j ∈ B | It_od_next_d(B, G, F, i, j)⟫ using I with nf, next
+  · intro i hi
     obtain_dep ⟨j,hj⟩ := future i hi
     let ψ : UnarySchema 4 := {code := closedₛ it_od_drop_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
     have read j : ψ.denote (ρ.push i) j ↔ It_od_drop_d B G F i j := readₛ it_od_drop_sat_l Z ((ρ.push i).push j) ..
     obtain_dep ⟨k,_,hk,least⟩ := ZF.ordinal_min_l Z ψ (ρ.push i) (d.order.ordinal.mem (br.subset j hj.2.1)) ((read j).mpr hj)
     exact ⟨k,⟨(read k).mp hk,fun l lk ld => least l lk ((read l).mpr ld)⟩⟩
-  case unique =>
-    intro i _ j k hj hk
-    obtain_dep ⟨jd,least⟩ := hj
-    obtain_dep ⟨kd,least'⟩ := hk
-    rcases (d.order.ordinal.mem (br.subset j jd.2.1)).trichotomy Z.1 (d.order.ordinal.mem (br.subset k kd.2.1))
-      (KP.difference_exists_d (ZF.modelsKP Z)) (KP.intersection_exists_d (ZF.modelsKP Z) j k) with eq | lt | gt
-    · exact Z.1.eq_of_same_members j k eq
-    · exact (least' j lt jd).elim
-    · exact (least k gt kd).elim
-  case bound => exact fun i j _ h => h.1.2.1
+  · intro i _ j k hj hk
+    exact it_ord_min_unique_l (ZF.modelsKP Z) (P := It_od_drop_d B G F i)
+      (fun _ jd => d.order.ordinal.mem (br.subset _ jd.2.1)) hj hk
+  · exact fun i j _ h => h.1.2.1
   have drop {i j x y a b} (ix : Rd_entry_d i x F) (jy : Rd_entry_d j y F) (ij : M.mem i j)
       (xa : It_ov_d B Q q i x a) (yb : It_ov_d B Q q j y b) :
       It_od_drop_d B G F i j ↔ Rd_entry_d b a V := by
@@ -284,4 +269,3 @@ theoremₛ It_ordinal_cut_d.progress_l {ω T Q G B q O V W D}
   · exact (kmin l gt ld).elim
 
 end YesMetaZFC.SetTheory.LargeCardinal
-end _merged_1_BranchOrdinalDescent

@@ -23,19 +23,16 @@ omit hw left right h kn ab in
 theoremₛ dj_preimage_rows_l {L} (fn : Fn0_d ω L F)
     (hit : ∀ i f, Rd_entry_d i f F → ∃ g, Rd_entry_d g f j) :
     ∃ G, Fn0_d ω B G ∧ ∀ i g, Rd_entry_d i g G → ∃ f, Rd_entry_d i f F ∧ Rd_entry_d g f j := by
-  obtainₛ G,gn,read := ⟪i ∈ ω ↦ g ∈ B | ∃ f, rd_entry0_sat_l(i,f,F) ∧ rd_entry0_sat_l(g,f,j)⟫ using I
-  case total =>
+  obtainₛ (point) G,gn,read := ⟪i ∈ ω ↦ g ∈ B | ∃ f, rd_entry0_sat_l(i,f,F) ∧ rd_entry0_sat_l(g,f,j)⟫ using I
+  case value =>
     intro i iw
     obtain_dep ⟨f,_,if'⟩ := fn.2.1 i iw
     obtain_dep ⟨g,gf⟩ := hit i f if'
-    exact ⟨g,f,if',gf⟩
-  case unique =>
-    rintro i _ x y ⟨f,if',xf⟩ ⟨g,ig,yg⟩
+    refine ⟨g, m.src_l gf, ⟨f, if', gf⟩, ?_⟩
+    intro y h₁
+    obtain_dep ⟨g,ig,yg⟩ := h₁
     obtain rfl := (fn0_function_l k fn).1.2 _ _ _ if' ig
-    exact m.inj_l xf yg
-  case bound =>
-    rintro _ _ _ ⟨_,_,gf⟩
-    exact m.src_l gf
+    exact m.inj_l gf yg
   exact ⟨G,fn0_of_function_l k gn,fun i g ig => ((read i g).mp ig).2⟩
 
 theoremₛ Dj_compatible_d.pull_l

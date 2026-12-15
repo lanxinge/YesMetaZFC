@@ -111,9 +111,7 @@ theoremₛ bc_edges_image_l {ω b R} (hw : M.IsOrdinal ω)
   obtain_dep ⟨η,F,square⟩ := oc_square_exists_l hM hw product
   have square' := (oc_square_image_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN)).mp square
   have entry a d : Bc_entry_d ω X F b a d ↔ Bc_entry_d (e ω) (e X) (e F) (e b) (e a) (e d) := by
-    let ρ : Env M 6 := ⟨fun i => [ω,X,F,b,a,d].get i,fun _ => ω⟩
-    exact (bc_entry_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).symm.trans
-      ((delta0_image_l e inj full (bc_entry_delta_l ..) ρ).trans (bc_entry_sat_l hN.1 _ _ _ _ _ _ _))
+    transferₛ via e
   intro a d
   constructor
   · intro ad

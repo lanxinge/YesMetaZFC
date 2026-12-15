@@ -254,8 +254,7 @@ theoremₛ il_history_lift_l
       rw [syntax_eq] at hs ⊢
       balance [step])
   rw [syntax_eq] at h
-  obtain_dep ⟨Q',G',A,F,cert⟩ := il_lift_assemble_l Z fixed zγ h
-  exact_pack ⟨H,Q',G',A,F,h,cert⟩
+  balance via [il_lift_assemble_l Z fixed zγ h]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_2_RelationHistoryRecursion

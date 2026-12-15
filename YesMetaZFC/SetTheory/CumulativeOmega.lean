@@ -102,8 +102,7 @@ theoremₛ v_finite_stage_l (z) {ω n W} (hw) (nw : M.mem n ω)
 theoremₛ v_omega_member_finite_l (z) {ω V x} (hw)
     (rank : V_d (kp_pair_l (ZF.modelsKP z)) ω V) (hx : M.mem x V) : Finite_d (kp_pair_l (ZF.modelsKP z)) ω x := by
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨n,W,nw,rW,sub⟩ := (ZF.v_unfold_l I z rank x).mp hx
-  balance [ZF.finite_subset_l, v_finite_stage_l]
+  balance [ZF.finite_subset_l, v_finite_stage_l] via [(ZF.v_unfold_l I z rank x).mp hx]
 
 end ZF
 

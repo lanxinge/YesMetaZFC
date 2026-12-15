@@ -194,7 +194,6 @@ theoremₛ nm_quotient_collapse_l {ω κ ℓ U S G X A R D E q C T} (hw hκ wκ 
           (both.trans (right p plK (cov 2) (cov 1) _ _ (eval 2).2 (eval 1).2))
       exact ((xe ▸ diff : (M.mem (x 2) (x 0) ∧ ¬ M.mem (x 2) (x 1)) ∨
         (M.mem (x 2) (x 1) ∧ ¬ M.mem (x 2) (x 0))).elim (fun h => h.2 (eq.mp h.1)) (fun h => h.2 (eq.mpr h.1))).elim
-  obtain_dep ⟨Y,f,yt,_,bij,read⟩ := wc_iso_l (ZF.modelsKP Z) (ZF.separates_l Z) quot.wf ext
-  exact ⟨Y,f,yt,bij,read⟩
+  balance via [wc_iso_l (ZF.modelsKP Z) (ZF.separates_l Z) quot.wf ext]
 
 end YesMetaZFC.SetTheory.LargeCardinal

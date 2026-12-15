@@ -178,8 +178,7 @@ theoremₛ ja_is_exists_l (Z) {ω A α B ρ n F} (hw oa hB lim nat sub) (nw : M.
   have code b : M.mem b P ↔ ∃ i w V, Rd_entry_d i w R ∧ KPair_d M w V b := by
     refine ⟨fun h => ?_,fun ⟨i,w,V,iw,pair⟩ => (proj b).mpr ⟨V,w,pair,(ran w).mpr ⟨i,iw⟩⟩⟩
     obtain_dep ⟨V,w,pair,wD⟩ := (proj b).mp h
-    obtain_dep ⟨i,iw⟩ := (ran w).mp wD
-    exact ⟨i,w,V,iw,pair⟩
+    balance via [ran]
   have small b (bP : M.mem b P) : M.mem b ρ := by
     obtain_dep ⟨i,w,V,iw,pair⟩ := (code b).mp bP
     obtain_dep ⟨a,c,W,_,cr,pair',_⟩ := row iw

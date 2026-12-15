@@ -61,8 +61,7 @@ theoremₛ nu_seed_member_l {κ U X A e}
     have total ξ (hξ : M.mem ξ B) : ∃ x β, Rd_entry_d ξ x f.graph ∧
         M.mem x A ∧ Rd_entry_d x β e ∧ M.mem β ξ := by
       obtain_dep ⟨x, y, hx, hy, hxy⟩ := all ξ hξ
-      obtain_dep ⟨hxA, β, hβ, hβξ⟩ := (seed ξ y hy x).mp hxy
-      exact_pack ⟨x, β, hx, hxA, hβ, hβξ⟩
+      balance via [(seed ξ y hy x).mp hxy]
     obtainₛ g, hg, graph := ⟪ξ ∈ κ ↦ β ∈ κ |
       (ξ ∈ B ∧ ∃ x, Rd_entry_d(ξ, x, ⌜f.graph⌝ₛ) ∧ Rd_entry_d(x, β, e)) ∨ (ξ ∉ B ∧ β = ξ)⟫ using I
     case total =>

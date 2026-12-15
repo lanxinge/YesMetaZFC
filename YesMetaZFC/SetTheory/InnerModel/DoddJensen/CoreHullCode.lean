@@ -25,8 +25,7 @@ local_alias "e" => (Subtype.val : D.Domain → M.Domain)
 theoremₛ Dj_core_d.collapse_l (cx : Dj_core_d k ω X) (tr : M.TransitiveSet U)
     (iso : Mc_iso_d X U f) : Dj_core_d k ω U ∧ Dj_core_d k ω f := by
   obtain_dep ⟨r,A,h,T,tc,build⟩ := cx
-  obtain ⟨cu,cf⟩ := Relative.la_mostowski_l Z tc.1 build tr iso
-  exact ⟨⟨r,A,h,T,tc,cu⟩,⟨r,A,h,T,tc,cf⟩⟩
+  balance via [Relative.la_mostowski_l Z tc.1 build tr iso]
 
 theoremₛ Dj_core_d.reverse_l {g} (cx : Dj_core_d k ω X) (cu : Dj_core_d k ω U)
     (cf : Dj_core_d k ω f) (gn : Fn0_d U X g)

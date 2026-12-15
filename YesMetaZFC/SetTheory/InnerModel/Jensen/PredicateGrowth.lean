@@ -113,12 +113,10 @@ theoremₛ ra_succ_trans_l (h : Extensional M) {X S} (hx : M.TransitiveSet X)
   exact ((hs x).mp hxS).elim (fun h => hx x h t ht) (fun e => h.eq_of_same_members x X e ▸ ht)
 
 theoremₛ ra_micro_trans_l (h : M.Models KP) {A X Y} (hx hy) : M.TransitiveSet Y := by
-  obtain_dep ⟨S, hs, hy⟩ := (ra_micro_iff_l h).mp hy
-  balance [ra_step_trans_l, ra_succ_trans_l, h.1]
+  balance [ra_step_trans_l, ra_succ_trans_l, h.1] via [(ra_micro_iff_l h).mp hy]
 
 theoremₛ ra_micro_closed_l (h : M.Models KP) {A C X Y} (hc)
     (hX : M.mem X C) (hx hy) : M.mem Y C := by
-  obtain_dep ⟨S, hs, hy⟩ := (ra_micro_iff_l h).mp hy
-  balance [ra_step_closed_l, rd_succ_closed_l, ra_succ_trans_l, hc.1, h.1]
+  balance [ra_step_closed_l, rd_succ_closed_l, ra_succ_trans_l, hc.1, h.1] via [(ra_micro_iff_l h).mp hy]
 
 end YesMetaZFC.SetTheory.InnerModel

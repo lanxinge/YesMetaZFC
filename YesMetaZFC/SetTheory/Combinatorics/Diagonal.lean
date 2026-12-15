@@ -58,8 +58,7 @@ private theoremₛ fe_cut_row_l (Z) {ω C e} (hω) :
   case unique =>
     intro i _ k l hk hl
     obtain ⟨hkω, hk⟩ := hk
-    obtain ⟨hlω, hl⟩ := hl
-    balance [fe_cut_unique_l]
+    balance [fe_cut_unique_l] via [hl]
   exact ⟨f, hf, fun i _ k hik => (((hread i k).mp hik).2).2⟩
 
 /-- 内部自然数值列的任一内部有限前缀具有统一上界。 -/
@@ -95,13 +94,12 @@ private theoremₛ fe_diag_cut_l (Z) {ω N C E κ a} (hω)
     simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_isFunctionFromTo_iff I Z.1,
       cut_row_sat_l I]
     rfl
-  obtainₛ G, hG, hGspec := ⟪e ∈ E ↦ f ∈ F | read(e, f)⟫ using I
-  case total =>
-    intro e _
+  obtainₛ (point) G, hG, hGspec := ⟪e ∈ E ↦ f ∈ F | read(e, f)⟫ using I
+  case value =>
+    intro e he
     obtain ⟨f, ff, h⟩ := fe_cut_row_l I Z (C := C) (e := e) hω
-    exact ⟨f, ⟨ff, h⟩⟩
-  case unique =>
-    intro e _ f g hfg hgg
+    refine ⟨f, (hf f).mpr ⟨(hN f).mpr ff, e, he, h⟩, ⟨ff, h⟩, ?_⟩
+    intro g hgg
     have unique {f g} (hf : M.IsSetFunctionFromTo I f ω ω) (hg : M.IsSetFunctionFromTo I g ω ω)
         (hf' : Cut_row_d I ω C e f) (hg' : Cut_row_d I ω C e g) {i k} (hik : M.PairMember I i k f) :
         M.PairMember I i k g := by
@@ -109,14 +107,9 @@ private theoremₛ fe_diag_cut_l (Z) {ω N C E κ a} (hω)
       obtain ⟨l, hl, hil⟩ := hg.2.2 i hi
       have eq := fe_cut_unique_l I Z hω (hf.output_mem_of_pairMember hik) hl (hf' i hi k hik) (hg' i hi l hil)
       exact eq.symm ▸ hil
-    obtain ⟨ff, frow⟩ := hfg
     obtain ⟨gf, grow⟩ := hgg
     exact ff.1.1.eq_of_pairMember_iff Z.1 gf.1.1 (fun _ _ =>
       ⟨by balance [unique] , by balance [unique]⟩)
-  case bound =>
-    intro e f he h
-    obtain ⟨ff, fr⟩ := h
-    exact (hf f).mpr ⟨(hN f).mpr ff, e, he, fr⟩
   have onto f (hm : M.mem f F) : ∃ e, M.mem e E ∧ M.PairMember I e f G := by
     obtain ⟨hn, e, he, hr⟩ := (hf f).mp hm
     exact ⟨e, he, (hGspec e f).mpr ⟨he, ⟨(hN f).mp hn, hr⟩⟩⟩

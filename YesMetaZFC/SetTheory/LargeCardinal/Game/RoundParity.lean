@@ -39,8 +39,7 @@ theoremₛ tg_round_index_l (hKP : M.Models KP) {Ω X R z}
   refine_pack ⟨m,numbers,hΩ,hm,mn,?_,?_⟩
   · intro H seq k hk
     obtain_dep ⟨l,hl,lk⟩ := (numbers.predecessors m n.val mn k).mp hk
-    obtain_dep ⟨r,lr⟩ := (seq.2.2 l).mp hl
-    exact ⟨l,r,hl,lk,lr⟩
+    balance via [seq.2.2]
   · intro n' step
     obtain_dep ⟨m',next,hm'⟩ := hΩ.1.2 m hm
     obtain_dep ⟨p,hp,mp⟩ := numbers.injection.1.2.2 m' hm'

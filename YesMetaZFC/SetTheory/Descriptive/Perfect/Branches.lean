@@ -219,8 +219,8 @@ theoremₛ thin_exists_l (hZF) {ω A B J T K α U x} (hB hA) (hT : Atree_d I A B
 theoremₛ sd_empty_countable_l (hZF) .. (hB hA) (hc : M.CardinalLessOrEqual I A ω) (hJ hT hu he) :
     M.CardinalLessOrEqual I K ω := by
   obtainₛ D, hd := ⟪s ∈ A | ∃ x, x ∈ K ∧ Thin_d(ω, A, B, J, T, s, x)⟫
-  obtainₛ F, hf, ef := ⟪s ∈ D ↦ x ∈ K | x ∈ K ∧ Thin_d(ω, A, B, J, T, s, x)⟫ using I
-  case unique => exact fun s hs x y hx hy => thin_unique_l I hZF hB hA hJ ((hd s).mp hs).1 hx.2 hy.2
+  obtainₛ (via [hd, thin_unique_l I hZF hB hA hJ]) F, hf, ef :=
+    ⟪s ∈ D ↦ x ∈ K | x ∈ K ∧ Thin_d(ω, A, B, J, T, s, x)⟫ using I
   obtain_dep ⟨E, hE⟩ := hc
   obtainₛ G, hg := ⟪D ↪ A⟫ using I via (fun s hs => ((hd s).mp hs).1)
   apply ZF.ordinal_image_bound_l I hZF (hB.1.isOrdinal (ZF.modelsKP hZF)) (ZF.exists_compositionInjection hZF I hg hE) hf
@@ -286,8 +286,7 @@ theoremₛ splitting_l (hZF : M.Models ZF) {ω A J U} (hω : M.IsOmega ω)
     have hpP := (hp p).mpr ⟨b, hb, c, hc, pair⟩
     obtain_dep ⟨i, hi⟩ := nj_exists_l I hZF hei.1 ⟨p, hpP,
       (eqn p a).mpr ⟨(hw p).mpr (Or.inl hpP), (hw a).mpr (Or.inr ha), ⟨b, c, pair, hb, hc, hab, hac, pin⟩⟩, hpP⟩
-    obtain_dep ⟨q, hq, _, hqi⟩ := hi.1
-    exact ⟨q, ⟨hq, i, hqi, hi⟩⟩
+    balance via [hi.1]
   case unique =>
     intro a _ p q ha hb
     obtain_dep ⟨_, i, hpi, hi⟩ := ha

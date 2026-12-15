@@ -67,8 +67,7 @@ theoremₛ fe_collapse_backward_l ..
     {jV} (image) {x} (hx : E.mem x U) :
     ∃ p, (N).mem p jV ∧ Fe_collapse_d hZF order generic e V q f p x := by
   obtain_dep ⟨B,hB,Bx⟩ := iso.onto x hx
-  obtain_dep ⟨p,hp,pB⟩ := fe_corresponds_backward_l hZF order generic quot carrier image hB
-  exact ⟨p,hp,B,pB,Bx⟩
+  balance via [fe_corresponds_backward_l hZF order generic quot carrier image hB]
 
 /-- 坍塌后仍精确穷尽每个对象的全部前驱；这里只需要地面的 ZF。 -/
 theoremₛ Fe_collapse_d.predecessors_l ..
@@ -108,8 +107,7 @@ include hω above regular strong rank carrier order generic quot iso
 theoremₛ fe_collapse_forward_l {jV p} (image : Ft_image_d Z order generic V jV)
     (hp : (N).mem p jV) : ∃ x, E.mem x U ∧ Fe_collapse_d Z order generic e V q f p x := by
   obtain_dep ⟨B,hB,pB⟩ := fe_corresponds_forward_l hZFC hω above regular strong rank carrier order generic quot image hp
-  obtain_dep ⟨x,hx,Bx⟩ := iso.function.2.1 B hB
-  exact ⟨x,hx,B,pB,Bx⟩
+  balance via [iso.function.2.1 B hB]
 
 /-- 任意原公式在两个实际秩模型之间双向保持；量词没有省略任何元素。 -/
 theoremₛ fe_collapse_truth_l .. (image)

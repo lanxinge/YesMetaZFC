@@ -65,8 +65,7 @@ theoremₛ Di_system_d.common_l {x y} (hx) (hy : M.mem y A) :
   obtain_dep ⟨j, hj, hyj⟩ := h.index.2.1 y hy
   obtain_dep ⟨k, _, hik, hjk⟩ := h.order.directed i j hi hj
   obtain_dep ⟨u, hu, hxu⟩ := h.total x i k hxi hik
-  obtain_dep ⟨v, hv, hyv⟩ := h.total y j k hyj hjk
-  exact_pack ⟨k, u, v, hu, hv, hxu, hyv⟩
+  balance via [h.total y j k hyj hjk]
 
 theoremₛ Di_system_d.eq_trans_l {x y z} (he : Di_eq_d T x y) (hf : Di_eq_d T y z) : Di_eq_d T x z := by
   obtain_dep ⟨a, hxa, hya⟩ := he

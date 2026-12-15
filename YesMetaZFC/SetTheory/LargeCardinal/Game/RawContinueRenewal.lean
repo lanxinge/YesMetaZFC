@@ -231,14 +231,10 @@ theoremₛ Ic_common_d.continue_renewal_l
     exact realized
   obtain_dep ⟨εr,eqr,recovered⟩ := tg_recover_read_l native nd ρₛ ζ omega fs'
     (target.kernel_l mp.2.1 nd) oldRound queryTruth (Subtype.ext qw) eqe eqn hwU scopeTarget qnode qmax witness
-  let ιl : Env (rt_model_l (M := Nn) ⟨C,context.member⟩ nc) 3 :=
-    ⟨fun i => [ι.bound 26,ι.bound 0,ι.bound 23].get i,ι.free⟩
   have state := (tg_issued_sat_l (rt_pair_l fs.transitive nc hN.1 fs.pair)
     (rt_model_ext_l hN.1 fs.transitive nc) ι).mp issued
-  have labels₀ : Fn0_d (M := Nn) (ι.bound 26).val (ι.bound 0).val (ι.bound 23).val :=
-    (fn0_sat_l hN.1 _ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((rt_model_delta_l fs.transitive nc (fn0_delta_l (.bound 0) (.bound 1) (.bound 2)) ιl).mp
-        ((fn0_sat_l (rt_model_ext_l hN.1 fs.transitive nc) ιl (.bound 0) (.bound 1) (.bound 2)).mpr state.labels))
+  have labels₀ : Fn0_d (M := Nn) (ι.bound 26).val (ι.bound 0).val (ι.bound 23).val := by
+    transferₛ from state.labels via fs.transitive
   have labels₁ := (rr_native_function_l I mn.2.1 mp.2.1 hN.1 native.1 Un
     (v_transitive_l (kp_pair_l hN) rankU) common.carrier common.injection common.pred
     (ι.bound 26).val (ι.bound 0).val (ι.bound 23).val (ζ.bound 4).val (ζ.bound 0).val (ζ.bound 6).val
@@ -342,6 +338,6 @@ theoremₛ Ic_common_d.continue_renewal_l
       targetNumbers point above
   exact_pack ⟨W,ν,εr,eqr,recovered,label_domain,πp,eqp,v₂,a₂,seed₂,round₂,newω,request,point,short,lower,
     Lr,Wr,qr,saved,code,above,base,newCofinal,name,X,K,R',F,c',d',Y,T,j,κ',A',D',u',image,
-    α,β,hα,hβ,hκ,limitα,rankβ,B,k,carrier,function,back,pred,inverse,result⟩
+    by balance via []⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

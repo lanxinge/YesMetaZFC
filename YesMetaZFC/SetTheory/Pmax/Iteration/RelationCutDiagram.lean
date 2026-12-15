@@ -157,7 +157,7 @@ theoremₛ il_cut_diagram_l {ω α T Q G z c N R H}
     obtain_dep ⟨i',j',f,a,b,X,R',Y,S,p,rf,ia,jb,left,right,h,g⟩ := (sat r l).mp (read r l rl)
     obtain_dep ⟨ei,ej⟩ := kpair_injective_l M p ij
     subst i' j'
-    exact_pack ⟨f,a,b,X,R',Y,S,⟨r,ij,rf⟩,ia,jb,left,right,h,g⟩
+    balance via []
   have graph i j f l d D S (edge : It_map_d G i j f) (leg : It_map_d K i j l)
       (id : Rd_entry_d i d C) (m : Smdl_d I d D S) :
       ∀ x y, Rd_entry_d x y l ↔ M.mem x D ∧ Rd_entry_d x y f := by

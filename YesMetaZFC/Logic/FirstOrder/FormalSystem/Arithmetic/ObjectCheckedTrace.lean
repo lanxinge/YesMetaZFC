@@ -20,50 +20,11 @@ structure LocalTest (T : SetTheory) where
   positive : ∀ n, checked n = true → Derives T [] (condition (numₘ(n) : Code))
   negative : ∀ n, checked n = false → Derives T [] (¬ₘ condition (numₘ(n) : Code))
 
-noncomputable def check (localCheck : Nat → Bool) (rules : List Rule) (rank : Nat → Nat) (root : Nat) : Bool :=
-  localCheck root && rules.any fun rule => (environments root rule.arity).any fun values =>
-    (root == rule.head.eval values) &&
-    rule.guards.all (fun guard => decide (guard.1.eval values < guard.2.eval values)) &&
-    rule.premises.all (fun premise =>
-      if _h : rank (premise.eval values) < rank root then
-        check localCheck rules rank (premise.eval values)
-      else false)
-termination_by rank root
-
-theoremₛ check_eq_true_iff (localCheck : Nat → Bool) (rules : List Rule) (rank : Nat → Nat)
-    (descending : Descending rules rank) (root : Nat) :
-    check localCheck rules rank root = true ↔ localCheck root = true ∧
-      ∃ rule, rule ∈ rules ∧ ∃ values : Fin rule.arity → Nat,
-        (∀ i, values i ≤ root) ∧ root = rule.head.eval values ∧
-        (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) ∧
-        (∀ premise, premise ∈ rule.premises → check localCheck rules rank (premise.eval values) = true) := by
-  rw [check]
-  simp only [List.any_eq_true, Bool.and_eq_true, Nat.beq_eq_true_eq, List.all_eq_true,
-    decide_eq_true_eq, mem_environments]
-  apply and_congr_right
-  intro _
-  constructor
-  · rintro ⟨rule, hRule, values, hBound, ⟨hHead, hGuards⟩, hPremises⟩
-    refine_pack ⟨rule, hRule, values, hBound, hHead, hGuards, ?_⟩
-    intro premise hPremise
-    have h := hPremises premise hPremise
-    split at h
-    · exact h
-    · cases h
-  · rintro ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩
-    refine_pack ⟨rule, hRule, values, hBound, ⟨hHead, hGuards⟩, ?_⟩
-    intro premise hPremise
-    have hRank : rank (premise.eval values) < rank root := by
-      rw [hHead]
-      exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
-    simp only [dite_eq_left hRank]
-    balance [hPremises]
-
 noncomputable def step (rules : List Rule) (localCondition : FormulaTemplate.Unary) : FormulaTemplate.Binary where
   body := (ObjectHorn.step rules).body ∧ₘ
     localCondition (.fvar .here)
 
-@[simp] theoremₛ step_apply (rules) (localCondition : FormulaTemplate.Unary)
+@[simp] theoremₛ step_apply (rules : List Rule) (localCondition : FormulaTemplate.Unary)
     {bound free} (row trace : SetTerm bound free) :
     step rules localCondition row trace = (ObjectHorn.step rules row trace) ∧ₘ localCondition row := by
   change Formula.substituteMapped _ _ (_ ∧ₘ _) = _
@@ -104,87 +65,13 @@ theoremₛ delta0 (rules localCondition)
   exact .conj (ObjectHorn.step_delta0 rules) (localCondition.instantiate_delta0 hLocal _)
 
 /-- 实际接受的递归检查给出所有行都通过局部测试的有限闭合轨迹。 -/
-theoremₛ accepted_rows (localCheck rules rank descending root)
+theoremₛ accepted_rows (localCheck : Nat → Bool) (rules) (rank : Nat → Nat)
+    (descending : Descending rules rank) (root : Nat)
     (h : check localCheck rules rank root = true) :
     ∃ rows, root ∈ rows ∧ ClosedRows rules rows ∧ ∀ row, row ∈ rows → localCheck row = true := by
-  obtain_dep ⟨hLocal, rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ :=
-    (check_eq_true_iff localCheck rules rank descending root).mp h
-  have children : ∀ premise, premise ∈ rule.premises → ∃ rows,
-      premise.eval values ∈ rows ∧ ClosedRows rules rows ∧ ∀ row, row ∈ rows → localCheck row = true := by
-    intro premise hPremise
-    have smaller : rank (premise.eval values) < rank root := by
-      rw [hHead]
-      exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
-    balance [accepted_rows, hPremises]
-  have gather : ∀ premises : List (Expr rule.arity),
-      (∀ premise, premise ∈ premises → ∃ rows,
-        premise.eval values ∈ rows ∧ ClosedRows rules rows ∧
-          ∀ row, row ∈ rows → localCheck row = true) →
-      ∃ parts : List (List Nat),
-        (∀ part, part ∈ parts → ClosedRows rules part ∧
-          ∀ row, row ∈ part → localCheck row = true) ∧
-        ∀ premise, premise ∈ premises → premise.eval values ∈ parts.flatten := by
-    intro premises
-    induction premises with
-    | nil =>
-      intro _
-      refine ⟨(List.nil : List (List Nat)), ?_, ?_⟩
-      · intro _ h
-        cases h
-      · intro _ h
-        cases h
-    | cons premise premises ih =>
-      intro h
-      obtain_dep ⟨head, hHead, hClosedHead⟩ := h premise List.mem_cons_self
-      obtain_dep ⟨tail, hTail, hMembers⟩ := ih (fun p hp => h p (List.mem_cons_of_mem _ hp))
-      refine ⟨head :: tail, ?_, ?_⟩
-      · intro part hPart
-        rcases List.mem_cons.mp hPart with rfl | hPart
-        · exact hClosedHead
-        · balance [hTail]
-      · intro p hp
-        rcases List.mem_cons.mp hp with rfl | hp
-        · exact List.mem_flatten.mpr ⟨head, List.mem_cons_self, hHead⟩
-        · obtain_dep ⟨part, hPart, hMember⟩ := List.mem_flatten.mp (hMembers p hp)
-          exact List.mem_flatten.mpr ⟨part, List.mem_cons_of_mem _ hPart, hMember⟩
-  obtain_dep ⟨parts, hParts, hMembers⟩ := gather rule.premises children
-  refine ⟨root :: parts.flatten, List.mem_cons_self, ?_, ?_⟩
-  · intro row hRow
-    rcases List.mem_cons.mp hRow with rfl | hRow
-    · exact_pack ⟨rule, hRule, values, hBound, hHead, hGuards,
-        fun p hp => List.mem_cons_of_mem _ (hMembers p hp)⟩
-    · obtain_dep ⟨other, hOther, env, hBound, hHead, hGuards, hPremises⟩ :=
-        ClosedRows.flatten parts (fun part hp => (hParts part hp).1) row hRow
-      exact_pack ⟨other, hOther, env, hBound, hHead, hGuards,
-        fun p hp => List.mem_cons_of_mem _ (hPremises p hp)⟩
-  · intro row hRow
-    rcases List.mem_cons.mp hRow with rfl | hRow
-    · exact hLocal
-    · obtain_dep ⟨part, hPart, hRow⟩ := List.mem_flatten.mp hRow
-      exact (hParts part hPart).2 row hRow
-termination_by rank root
-decreasing_by assumption
-
-/-- 局部重放的正确性沿所有子证明传播到完整检查结果。 -/
-theoremₛ check_sound (localCheck rules rank descending) (meaning : Nat → Prop)
-    (sound : ∀ rule, rule ∈ rules → ∀ values : Fin rule.arity → Nat,
-      (∀ i, values i ≤ rule.head.eval values) →
-      (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) →
-      localCheck (rule.head.eval values) = true →
-      (∀ premise, premise ∈ rule.premises → meaning (premise.eval values)) →
-      meaning (rule.head.eval values))
-    (root h) : meaning root := by
-  obtain_dep ⟨hLocal, rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ :=
-    (check_eq_true_iff localCheck rules rank descending root).mp h
-  rw [hHead]
-  apply sound rule hRule values (by rwa [← hHead]) hGuards (by rwa [← hHead])
-  intro premise hPremise
-  have smaller : rank (premise.eval values) < rank root := by
-    rw [hHead]
-    exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
-  balance [check_sound, hPremises]
-termination_by rank root
-decreasing_by assumption
+  exact check_sound localCheck rules rank descending
+    (fun n => ∃ rows, n ∈ rows ∧ ClosedRows rules rows ∧ ∀ x ∈ rows, localCheck x = true)
+    (ClosedRows.of_rule (fun x => localCheck x = true)) root h
 
 theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
@@ -200,15 +87,7 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
   · intro row hRow
     obtain ⟨n, hn, rfl⟩ := List.mem_map.mp hRow
     rw [step_apply]
-    apply FirstOrder.Derives.conj_intro
-    · obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows n hn
-      rw [ObjectHorn.step_apply]
-      apply anyOf_intro (List.mem_map.mpr ⟨rule, hRule, rfl⟩)
-      refine_balance [rule.positive C S.contains_successor]
-      intro premise hPremise
-      exact ObjectFiniteSet.member_intro S (List.mem_map.mpr
-        ⟨premise.eval values, hPremises premise hPremise, rfl⟩)
-    · balance [localTest.positive, hLocal]
+    exact .conj_intro (hRows.step_derives C S hn) (localTest.positive n (hLocal n hn))
 
 /-- 负向递归直接排除任意对象轨迹中的该行，允许轨迹含非标准对象。 -/
 theoremₛ not_member {T} (C) (A : ArithmeticSupport T)
@@ -216,46 +95,38 @@ theoremₛ not_member {T} (C) (A : ArithmeticSupport T)
     {free} {Γ} (trace : SetOpenTerm free)
     (hClosed : Derives T Γ (ObjectTrace.closed (step rules localTest.condition) trace)) :
     Derives T Γ (¬ₘ ((numₘ(root)) ∈ₘ trace)) := by
-  apply FirstOrder.Derives.neg_intro
-  have hStep := ObjectTrace.closed_elim (step rules localTest.condition) trace (numₘ(root))
-    (FirstOrder.Derives.context_weaken_cons hClosed)
-    (FirstOrder.Derives.assumption List.mem_cons_self)
-  rw [step_apply] at hStep
-  by_cases hLocal : localTest.checked root = true
-  · have hHornNeg : Derives T Γ (¬ₘ ObjectHorn.step rules (numₘ(root)) trace) := by
-      rw [ObjectHorn.step_apply]
-      apply anyOf_negative
-      intro formula hFormula
-      obtain ⟨rule, hRule, rfl⟩ := List.mem_map.mp hFormula
-      refine_balance [rule.negative]
-      intro values hBound hHead hGuards
-      have hExists : ∃ premise, premise ∈ rule.premises ∧
-          check localTest.checked rules rank (premise.eval values) = false := by
-        apply exists_check_failure rule.premises
-          (fun premise => check localTest.checked rules rank (premise.eval values))
-        intro hPremises
-        have hTrue := (check_eq_true_iff localTest.checked rules rank descending root).mpr
-          ⟨hLocal, rule, hRule, values, hBound, hHead, hGuards, hPremises⟩
-        rw [h] at hTrue
-        cases hTrue
-      obtain ⟨premise, hPremise, hFalse⟩ := hExists
-      exact ⟨premise, hPremise,
-        by balance [not_member]⟩
-    balance [FirstOrder.Derives.neg_elim, FirstOrder.Derives.conj_elim_left,
-      FirstOrder.Derives.context_weaken_cons]
-  · have hNegative := localTest.negative root (Bool.eq_false_iff.mpr hLocal)
-    have hNegative' : Derives T Γ (¬ₘ localTest.condition (numₘ(root) : SetOpenTerm free)) := by
-      have hOpen := FirstOrder.Derives.free_substitution
-        (VariableSubstitution.empty : VariableSubstitution signature [] [] free) hNegative
-      apply FirstOrder.Derives.context_weaken (Γ := []) (by simp)
-      simpa [Formula.substituteFree, Formula.substitute, Substitution.free_map, Context.substituteFree,
-        Formula.substituteMapped, Term.substituteMapped, Arguments.substituteMapped] using hOpen
-    balance [FirstOrder.Derives.neg_elim, FirstOrder.Derives.conj_elim_right,
-      FirstOrder.Derives.context_weaken_cons]
-termination_by rank root
-decreasing_by
-  rw [hHead]
-  exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
+  induction root using (measure rank).wf.induction with
+  | h root ih =>
+    apply FirstOrder.Derives.neg_intro
+    have hs := ObjectTrace.closed_elim (step rules localTest.condition) trace (numₘ(root))
+      hClosed.context_weaken_cons (.assumption List.mem_cons_self)
+    rw [step_apply] at hs
+    cases e : localTest.checked root with
+    | false =>
+      -- 局部测试失败。空替换把闭反驳带到轨迹所在的自由上下文。
+      have hn : Derives T [] (¬ₘ localTest.condition (numₘ(root) : SetOpenTerm free)) := by
+        simpa [Formula.substituteFree, Formula.substitute, Substitution.free_map, Context.substituteFree,
+          Formula.substituteMapped, Term.substituteMapped, Arguments.substituteMapped] using
+          FirstOrder.Derives.free_substitution
+            (VariableSubstitution.empty : VariableSubstitution signature [] [] free)
+            (localTest.negative root e)
+      exact .neg_elim hs.conj_elim_right (.of_provable hn)
+    | true =>
+      -- 局部测试成功。每个匹配规则都必须有一个更低秩的失败前提。
+      have hn : Derives T Γ (¬ₘ ObjectHorn.step rules (numₘ(root)) trace) := by
+        rw [ObjectHorn.step_apply]
+        apply anyOf_negative
+        rw [List.forall_mem_map]
+        intro r hr
+        apply r.negative C A
+        intro v hb he hg
+        obtain ⟨p, hp, hf⟩ := exists_check_failure r.premises
+          (fun p => check localTest.checked rules rank (p.eval v)) (fun hall =>
+            Bool.false_ne_true <| h.symm.trans
+              ((check_eq_true_iff _ _ _ descending root).mpr ⟨e, r, hr, v, hb, he, hg, hall⟩))
+        subst root
+        exact ⟨p, hp, ih _ (descending r hr v hb hg p hp) hf⟩
+      exact .neg_elim hs.conj_elim_left hn.context_weaken_cons
 
 theoremₛ negative {T} (C A localTest rules rank descending root) (h : check localTest.checked rules rank root = false) :
     Derives T [] (¬ₘ condition rules localTest.condition (numₘ(root) : Code)) :=

@@ -319,18 +319,14 @@ private theoremₛ tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ}
   -- 三个有界矩阵直接穿过 Y；原名字列的域随后由外延性唯一恢复。
   have cp (z b e : (N).Domain) : Formula.satisfies (((ρ.push z).push b).push e)
       (kpair0_m (.bound 3) (.bound 2) .newest) ↔ (Q).Codes p.val z.val e.val := by
-    exact (rt_model_delta_l T nz (kpair0_delta_l ..) _).trans
-      (kpair0_sat_l hZF.1 _ (.bound 3) (.bound 2) .newest)
+    transferₛ via T
   have domain (z b e : (N).Domain) : Formula.satisfies (((ρ.push z).push b).push e)
       (tf_dom0_m (.bound 9) (.bound 7) (.bound 1) .newest) ↔ Tf_dom_d ω B.val b.val e.val := by
-    exact (rt_model_delta_l T nz (tf_dom0_delta_l ..) _).trans
-      (tf_dom0_sat_l hZF.1 _ (.bound 9) (.bound 7) (.bound 1) .newest)
+    transferₛ via T using [hZF.1] reading tf_dom0_sat_l
   have matrix (z b e g : (N).Domain) : Formula.satisfies ((((ρ.push z).push b).push e).push g)
       (tf_fill0_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 2) (.bound 1) .newest) ↔
         Tf_fill_d K ω A.val B.val n.val h.val δ.val b.val e.val g.val := by
-    exact (rt_model_delta_l T nz (tf_fill0_delta_l ..) _).trans
-      (tf_fill0_sat_l (ZF.models_kpi_l hZF) _ (.bound 10) (.bound 9) (.bound 8) (.bound 7)
-        (.bound 6) (.bound 5) (.bound 2) (.bound 1) .newest hω)
+    transferₛ via T reading tf_fill0_sat_l
   have prev (z b e g : (N).Domain) (hz : M.mem z.val ω) (hg : M.IsSetFunctionFromTo K g.val ω A.val)
       (fg : Sx_graph_d Q K f₀ g.val) :
       Formula.satisfies ((((ρ.push z).push b).push e).push g)

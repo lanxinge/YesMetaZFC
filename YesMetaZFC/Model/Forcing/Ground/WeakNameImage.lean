@@ -34,8 +34,7 @@ theoremₛ weak_val_image_l {B t : M.Domain} {G : N.Domain → Prop} {x : SG_set
           obtain_dep ⟨s,p,sp,hp,sz⟩ := (val_mem_l N ty).mp hz
           have rows q (hq : M.mem q t) : ∃ s p, KPair_d M q s p := by
             obtain_dep ⟨S,tS,hS⟩ := nt
-            obtain_dep ⟨s,p,c,_,_⟩ := hS t tS q hq
-            exact ⟨s,p,c⟩
+            balance via [hS t tS q hq]
           obtain_dep ⟨s,p,hsp,rfl,rfl⟩ := (image_entries_l e full rows s p).mp sp
           obtain_dep ⟨w,sw,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ e) (name_entry_l M nt hsp).1
           have a := ih s (entry_descent_l M hsp) w sw

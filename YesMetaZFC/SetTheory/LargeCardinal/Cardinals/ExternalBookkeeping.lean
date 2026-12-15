@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.Arithmetic.PrimitiveRecursive.NatPairing
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 外部代码的相容 bookkeeping
 

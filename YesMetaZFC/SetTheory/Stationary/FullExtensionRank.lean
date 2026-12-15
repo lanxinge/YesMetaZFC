@@ -61,14 +61,13 @@ theoremₛ Fo_code_d.rank_l {m V β f} (code)
 theoremₛ fo_table_exists_l .. (limit rank) :
     ∃ T, M.IsSetFunctionFromTo I T m V ∧ ∀ β f,
       M.PairMember I β f T ↔ M.mem β m ∧ Fo_code_d hZF β f := by
-  obtainₛ T, fn, graph := ⟪β ∈ m ↦ f ∈ V | Fo_code_d(β, f)⟫ using I
+  obtainₛ (via [Fo_code_d.unique_l hZF, Fo_code_d.rank_l hZF]) T, fn, graph :=
+    ⟪β ∈ m ↦ f ∈ V | Fo_code_d(β, f)⟫ using I
   case total =>
     intro β hβ
     obtain_dep ⟨A, power⟩ := ZF.exists_powerSet hZF β
     obtain_dep ⟨f, _, code⟩ := fo_code_exists_l hZF (limit.1.mem hβ) power
     exact ⟨f, code⟩
-  case unique => exact fun _ _ _ _ h k => h.unique_l hZF k
-  case bound => exact fun _ _ hβ h => h.rank_l hZF limit rank hβ
   exact ⟨T, fn, graph⟩
 
 end YesMetaZFC.SetTheory.Stationary
@@ -285,24 +284,11 @@ theoremₛ fe_rank_function_l (above regular strong cofinal) : ∃ K,
     Fn0_d C (e m) K ∧
     (∀ B y, Rd_entry_d B y K ↔ E.mem B C ∧ Fe_rank_value_d (e F) (e T) q B y) ∧
     ∀ B D x y, Rd_entry_d B D L → Rd_entry_d B x K → Rd_entry_d D y K → E.mem x y := by
-  obtainₛ K, fn, graph := ⟪B ∈ C ↦ y ∈ (e m) |
+  obtainₛ (point [fe_rank_value_total_l, fe_rank_value_unique_l]) K, fn, graph := ⟪B ∈ C ↦ y ∈ (e m) |
     fe_rank_value_sat_l(⌜e F⌝ₛ, ⌜e T⌝ₛ, q, B, y)⟫ using (kp_pair_l (ZF.modelsKP hE))
-  case total =>
-    intro B hB
-    obtain_dep ⟨y,_,val⟩ := fe_rank_value_total_l hZFC hω limit rank carrier order generic hE e inj full
-      quot rankFn rankRead ordFn ordRead above regular strong cofinal hB
-    exact ⟨y,val⟩
-  case unique =>
-    exact fun B _ x y hx hy => fe_rank_value_unique_l hZFC hω limit rank carrier order generic hE e inj full
-      quot rankFn rankRead ordFn ordRead hx hy
-  case bound =>
-    intro B y _ hy
-    obtain_dep ⟨_,_,_,β,_,hβ,eq,_,_⟩ := fe_rank_value_sound_l hZFC hω limit rank carrier order generic hE e inj full
-      quot rankFn rankRead ordFn ordRead hy
-    exact eq ▸ (image_member_l e inj full).mpr hβ
-  exact ⟨K,by balance [fn0_of_function_l] ,graph,fun B D x y bd bx dy =>
-    fe_rank_value_decrease_l hZFC hω limit rank carrier order generic hE e inj full quot rankFn rankRead
-      ordFn ordRead bd ((graph B x).mp bx).2 ((graph D y).mp dy).2⟩
+  refine ⟨K, ?_, graph, ?_⟩
+  · balance [fn0_of_function_l]
+  · balance [fe_rank_value_decrease_l] via [graph]
 
 /-- 良基性沿真实秩函数回拉；使用的是扩张内基础公理，未假设地模型外部良基。 -/
 theoremₛ fe_quotient_wf_l (above regular strong cofinal) : Wf_rel_d C L := by

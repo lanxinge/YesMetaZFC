@@ -43,12 +43,7 @@ theoremₛ nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
     obtain ⟨p, f, np, pp⟩ := ni
     obtain ⟨i', _, A, _, pp', ia, _⟩ := tree.row n p np
     exact (I.injective pp pp').1.symm ▸ (mat.sequence.2.2 i').mpr ⟨A, ia⟩
-  obtainₛ e, ef, ee := ⟪n ∈ ω ↦ i ∈ κ | Nv_row_index_d(H, n, i)⟫ using I
-  case total =>
-    intro n nw
-    obtain ⟨p, np⟩ := (tree.sequence.2.2 n).mp nw
-    obtain ⟨i, f, _, _, pp, _⟩ := tree.row n p np
-    exact ⟨i, ⟨p, f, np, pp⟩⟩
+  obtainₛ (via [tree.sequence.2.2, tree.row]) e, ef, ee := ⟪n ∈ ω ↦ i ∈ κ | Nv_row_index_d(H, n, i)⟫ using I
   case unique =>
     intro n _ i j ni nj
     obtain ⟨p, f, np, pp⟩ := ni
@@ -65,8 +60,7 @@ theoremₛ nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
     obtain ⟨p, np⟩ := (tree.sequence.2.2 n).mp nw
     obtain ⟨i, f, A, S, pp, ia, ss, ff, hit⟩ := tree.row n p np
     obtain ⟨s, sf, sb, _⟩ := ds_prefix_l I h hw ((gg b).mp bg) nw
-    obtain ⟨B, _, sB⟩ := ff.1.2.2 s ((ss s).mpr sf)
-    exact ⟨i, B, p, f, s, np, pp, sb, sB⟩
+    balance via [ff.1.2.2 s ((ss s).mpr sf)]
   have hit {b n i B} (at' : Nv_branch_at_d I H b n i B) :
       ∃ A, M.PairMember I i A T ∧ M.mem B A ∧ ¬ Fe_orth_d I ω X B ∧ M.mem i j := by
     obtain ⟨p, f, s, np, pp, _, sb⟩ := at'
@@ -94,23 +88,17 @@ theoremₛ nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
     obtain ⟨_, rfl⟩ := I.injective qq' qq
     exact lower s B t C sf tg (tb.trans sb ((wo.mem ((tree.sequence.2.2 m).mpr ⟨q, mq⟩)).transitive n nm))
   have endpoint b (bg : M.mem b G) : ∃ C, M.mem C L ∧ Nv_branch_end_d I ω H X b C := by
-    obtainₛ f, ff, fr := ⟪n ∈ ω ↦ U ∈ P | Nv_branch_trace_d(H, X, b, n, U)⟫ using I
-    case total =>
+    obtainₛ (point) f, ff, fr := ⟪n ∈ ω ↦ U ∈ P | Nv_branch_trace_d(H, X, b, n, U)⟫ using I
+    case value =>
       intro n nw
       obtain ⟨i, B, nb⟩ := branch bg nw
       obtain ⟨U, uu⟩ := KP.intersection_exists_d K X B
-      exact ⟨U, ⟨i, B, nb, uu⟩⟩
-    case unique =>
-      intro n _ U V nu nv
-      obtain ⟨_, B, nb, uu⟩ := nu
+      refine ⟨U, (hP U).mpr (fun x xu => xi.1 x ((uu x).mp xu).1), ⟨i, B, nb, uu⟩, ?_⟩
+      intro V nv
       obtain ⟨_, C, nc, vv⟩ := nv
       have eq := unique nb nc
       subst C
       exact h.1.eq_of_same_members U V (fun x => (uu x).trans (vv x).symm)
-    case bound =>
-      intro n U _ nu
-      obtain ⟨_, _, _, u⟩ := nu
-      exact (hP U).mpr (fun x xu => xi.1 x ((u x).mp xu).1)
     have read n U (nu : M.PairMember I n U f) := ((fr n U).mp nu).2
     obtainₛ S, sr := ⟪ranₛ(f)⟫
     have size := ZF.ordinal_image_bound_l I h wo (ZF.exists_inclusionInjection h I (fun _ => id))

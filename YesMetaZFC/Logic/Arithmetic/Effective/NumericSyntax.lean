@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Effective.Syntax
 import YesMetaZFC.Logic.Arithmetic.Recursive.Call
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 算术语法读码的数值计算证书 -/
 namespace YesMetaZFC.Logic.Arithmetic.Effective

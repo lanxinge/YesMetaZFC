@@ -49,9 +49,10 @@ theoremₛ oc_two_step_preservation_l {ω κ B R z b A T W C S}
     (ord_env_l M A T) (ord_env_l N Q D) (Fin.cases hQ (fun _ => hD))).mp ⟨b,bg,ccc⟩
   obtain_dep ⟨w,wo,cd⟩ := (ccc_exists_sat_l In cn.1 (ord_env_l N Q D) (.bound 0) (.bound 1)).mp cccD
   have eq : w = j ω := wo.eq_l cn.1 wN
+  subst w
   have cj : Ccc_d N In (j ω) Q J Q := by
     intro A aA
-    apply (eq ▸ cd) A
+    apply cd A
     refine ⟨aA.1,fun x y hx hy cmp => aA.2 x y hx hy ?_⟩
     obtain_dep ⟨p,px,py⟩ := cmp
     exact ⟨p,⟨px.1,px.2.1,(hJ p x).mpr ⟨px.1,(aA.1 x hx).1,px.2.2⟩⟩,
@@ -63,29 +64,18 @@ theoremₛ oc_two_step_preservation_l {ω κ B R z b A T W C S}
   have κF := proper_omega_one_l K cn g₁ wN pr rg k ki kf kv κN
   have same a : f (e a) = k (j a) := ((gval_check_map_l K zn g₁ rg k kv (j a) (f (e a))).mp
     ((over a (e a)).mp ((gval_check_map_l L Z g pg e value a (e a)).mpr rfl))).symm
-  have move {n} (φ : Formula 1 n) (v : Fin n → M.Domain) (a : M.Domain) :
-      Formula.satisfies (⟨e ∘ v,fun _ => e a⟩ : Env E n) φ ↔
-      Formula.satisfies (⟨fun i => k (j (v i)),fun _ => k (j a)⟩ : Env F n) φ := by
-    have eq : image_env_l f (⟨e ∘ v,fun _ => e a⟩ : Env E n) =
-        (⟨fun i => k (j (v i)),fun _ => k (j a)⟩ : Env F n) := by
-      rw [Env.mk.injEq]
-      exact ⟨funext fun i => same (v i),funext fun _ => same a⟩
-    exact (formula_image_l f fo mem φ _).trans (eq ▸ Iff.rfl)
-  let v₀ : Fin 1 → M.Domain := fun _ => ω
-  let v : Fin 2 → M.Domain := Fin.cases κ (fun _ => ω)
-  let η : Env E 2 := ⟨e ∘ v,fun _ => e ω⟩
-  let ξ : Env F 2 := ⟨fun i => k (j (v i)),fun _ => k (j ω)⟩
   let Jₑ := kpair_interpretation_l E (extension_ext_l L Z g) (internal_pair_l L Z g)
-  exact ⟨(Formula.satisfies_isOmega_iff (⟨e ∘ v₀,fun _ => e ω⟩ : Env E 1) (.bound 0)).mp
-      ((move (Formula.isOmega (.bound 0)) v₀ ω).mpr ((Formula.satisfies_isOmega_iff _ (.bound 0)).mpr wF)),
-    (hartogs_sat_l Jₑ (extension_ext_l L Z g) η (.bound 0) (.bound 1)).mp
-      ((move (hartogs_m kpair_convention_l (.bound 0) (.bound 1)) v ω).mpr
-        ((hartogs_sat_l If cf.1 ξ (.bound 0) (.bound 1)).mpr κF)),fun X => by
-    let w : Fin 2 → M.Domain := Fin.cases κ (fun _ => X)
-    let Y := oc_stationary_m (.bound (0 : Fin 2)) (.bound 1)
-    exact (oc_stationary_sat_l (⟨e ∘ w,fun _ => e ω⟩ : Env E 2) ..).symm.trans
-      ((move Y w ω).trans ((oc_stationary_sat_l (⟨fun i => k (j (w i)),fun _ => k (j ω)⟩ : Env F 2) ..).trans
-        ((proper_stationary_l K cn g₁ wN κN pr rg k ki kf kv (j X)).trans
-          (proper_stationary_l O CM g₀ hw hκ proper bg j ji jf jv X))))⟩
+  have wE : E.IsOmega (e ω) := by
+    rw [← same ω] at wF
+    transferₛ from wF via f reading Formula.satisfies_isOmega_iff
+  have κE : E.IsHartogsNumber Jₑ (e κ) (e ω) := by
+    rw [← same κ, ← same ω] at κF
+    transferₛ from κF via f using [extension_ext_l L Z g, cf.1] reading hartogs_sat_l
+  refine ⟨wE, κE, fun X => ?_⟩
+  have hst : Oc_stationary_d (e κ) (e X) ↔ Oc_stationary_d (f (e κ)) (f (e X)) := by
+    transferₛ via f
+  rw [same κ, same X] at hst
+  exact hst.trans ((proper_stationary_l K cn g₁ wN κN pr rg k ki kf kv (j X)).trans
+    (proper_stationary_l O CM g₀ hw hκ proper bg j ji jf jv X))
 
 end YesMetaZFC.SetTheory.Ideal

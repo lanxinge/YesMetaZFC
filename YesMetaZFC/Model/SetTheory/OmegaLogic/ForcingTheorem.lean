@@ -40,8 +40,7 @@ private theoremₛ ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Fun
   obtain_dep ⟨B,R,v,L,H,h,b,hb,j,jc,α,oα,hT,ha⟩ := ol_invalid_generic_l Z d onto fail
   obtain_dep ⟨i,ic,ifull,inj⟩ := check_map_l L Z h hb
   have eq x : j x = i x := by
-    obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M Z (h.proper b hb).1 x
-    balance [qval_unique_l, jc, ic]
+    balance [qval_unique_l, jc, ic] via [zf_check_l M Z (h.proper b hb).1 x]
   simp only [eq] at hT ha
   obtain_dep ⟨K,rK⟩ := ZF.v_exists_l I Z (hw.isOrdinal (ZF.modelsKP Z))
   obtainₛ S, pow := ⟪𝒫(K)⟫
@@ -54,8 +53,7 @@ private theoremₛ ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Fun
     have eu := scode_unique_l _ ZH.1 cU (image_scode_l Z ZH i inj ifull hw hwH cF)
     intro x hx
     have xF := (image_member_l i inj ifull).mp (eu ▸ sub (i x) ((image_member_l i inj ifull).mpr hx))
-    obtain_dep ⟨_,_,_,h⟩ := (cF x).mp xF
-    balance [sformula_finite_rank_l Z]
+    balance [sformula_finite_rank_l Z] via [(cF x).mp xF]
   obtain_dep ⟨_,_,_,aCode⟩ := code
   have aK := sformula_finite_rank_l Z hw rK aCode
   have trK := v_transitive_l I rK

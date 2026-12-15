@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchVectorDescent
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchDescentReflect
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyContinuum
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.EmbeddingSetImage
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 同枝的复制极限与原极限的整层因子 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -58,7 +59,7 @@ theoremₛ Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B
   obtain_dep ⟨A₂,aN,ag₀⟩ := g₀map.1.1.2.2 A hA
   have αW : M.mem α W := by
     obtain_dep ⟨_,_,_,hF,cert⟩ := rank
-    balance [sc_function_domain_mem_l, full.source.transitive, full.source.theory, (cert A hA).2.1]
+    exact sc_function_domain_mem_l Z hw full.source.transitive mW full.source.theory hF (cert A hA).2.1
   obtain_dep ⟨α₂,_,αg₀⟩ := g₀map.1.1.2.2 α αW
   have rank₂ := (g₀map.hierarchy_l Z hw full.source.transitive t₂ mW m₂ αg₀ ag₀).mp rank
   obtain_dep ⟨x,hx⟩ := ma.1.2.1
@@ -84,7 +85,7 @@ theoremₛ Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B
     have haᵢ := vA ▸ av
     obtain_dep ⟨p,res,elem⟩ := ep_set_restriction_l Z epᵢ.source ep₂ mwᵢ m₂ gm maᵢ.1 ma₂.1 haᵢ
       (ep_set_membership_l Z epᵢ.source ep₂ mwᵢ m₂ gm maᵢ ma₂ haᵢ)
-    exact_pack ⟨cᵢ,Rᵢ,aᵢ,Sᵢ,p,hcᵢ,mxᵢ,πmap,maᵢ,haᵢ,res,elem⟩
+    exact ⟨cᵢ,Rᵢ,aᵢ,Sᵢ,p,hcᵢ,mxᵢ,πmap,maᵢ,haᵢ,res,elem⟩
   have compose {i Xᵢ Aᵢ πᵢ zᵢ Wᵢ αᵢ g} (atᵢ : Ic_at_d H i Xᵢ Aᵢ πᵢ zᵢ Wᵢ αᵢ)
       (hg : Rd_entry_d i g P₂) : ∃ f cᵢ Rᵢ, Rd_entry_d i cᵢ Q ∧ Smdl_d I cᵢ Xᵢ Rᵢ ∧
       Smap_d I ω cᵢ a₂ Xᵢ A₂ f ∧ It_comp_d πᵢ g f := by
@@ -93,19 +94,19 @@ theoremₛ Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B
     refine_pack ⟨f,cᵢ,Rᵢ,hcᵢ,mxᵢ,fe,fe.1.1.1.1,fun x v => ?_⟩
     exact (values.2 x v).trans ⟨fun ⟨t,xt,tv⟩ => ⟨t,xt,((res.2 t v).mp tv).2⟩,
       fun ⟨t,xt,tv⟩ => ⟨t,xt,(res.2 t v).mpr ⟨pm.1.1.output_mem_of_pairMember xt,tv⟩⟩⟩
-  obtainₛ J, js, P', fn, values := ⟪i ∈ B ↦ f | Ic_branch_leg_d(H, P₂, i, f)⟫ using I
-  case total =>
-    intro i hi
+  have total i (hi : M.mem i B) : ∃ f, Ic_branch_leg_d H P₂ i f := by
     obtain_dep ⟨_,Xᵢ,Aᵢ,πᵢ,zᵢ,Wᵢ,αᵢ,atᵢ,_⟩ := hist.at_l Z (branch.subset i hi)
     obtain_dep ⟨g,hg⟩ := (cone₂.domain i).mp hi
-    obtain_dep ⟨f,_,_,_,_,_,cmp⟩ := compose atᵢ hg
-    exact ⟨f,⟨Xᵢ,Aᵢ,πᵢ,zᵢ,Wᵢ,αᵢ,g,atᵢ,hg,cmp⟩⟩
-  case unique =>
-    intro i _ f f' hf hf'
+    obtain_dep ⟨f,_,_,_,_,_,comp⟩ := compose atᵢ hg
+    exact ⟨f,Xᵢ,Aᵢ,πᵢ,zᵢ,Wᵢ,αᵢ,g,atᵢ,hg,comp⟩
+  have unique i (_ : M.mem i B) f f' (hf : Ic_branch_leg_d H P₂ i f) (hf' : Ic_branch_leg_d H P₂ i f') : f = f' := by
     obtain_dep ⟨_,_,_,_,_,_,g,atᵢ,hg,h⟩ := hf
     obtain_dep ⟨_,_,_,_,_,_,g',atᵢ',hg',h'⟩ := hf'
     obtain_dep ⟨_,_,eq,_,_,_⟩ := atᵢ.unique_l (ZF.modelsKP Z) hist.function atᵢ'
     exact h.unique_l Z.1 ((cone₂.function.2 i g' g hg' hg) ▸ eq.symm ▸ h')
+  letₛ J := ⟪i ∈ B ↦ f | Ic_branch_leg_d(H, P₂, i, f)⟫ using I with js
+  letₛ P' := ⟪i ∈ B ↦ f ∈ J | Ic_branch_leg_d(H, P₂, i, f)⟫ using I with fn, values
+  · exact fun i f hi hf => (js f).mpr ⟨i,hi,hf⟩
   have typed i f (hit : Rd_entry_d i f P') : ∀ c X R, Rd_entry_d i c Q → Smdl_d I c X R → Smap_d I ω c a₂ X A₂ f := by
     intro c X R hc mx
     obtain_dep ⟨_,Y,A,π,z,W,α,g,here,hg,h⟩ := (values i f).mp hit
@@ -199,7 +200,7 @@ theoremₛ ic_rank_budget_l (CM : M.Models ZFC) {ω P τ D}
   have τW := v_transitive_l I rW D dW τ h
   have τη := ZF.v_ordinal_height_l Z rW card.1.1 τW
   have close := ec_closed_rank_l Z reg τη rW
-  exact ⟨η,W,⟨power,card,rW,reg,wη,τη,close,κ,Pκ,μ,kinf,τκ,powκ,minf,mc,har⟩,dW⟩
+  exact ⟨η,W,⟨power,card,rW,reg,wη,τη,close,⟨κ,Pκ,μ,kinf,τκ,powκ,minf,mc,har⟩⟩,dW⟩
 
 /-- 固定复制历史上的序数下降检验、良基枝与同枝极限因子。 -/
 noncomputable def Ic_rank_analysis_d (ω T Q G H Q' G' o A π α z W η : M.Domain) : Prop :=
@@ -292,7 +293,7 @@ theoremₛ Ic_history_d.rank_analysis_l (CM)
   have closed i X A π z W α hi row :=
     (hist.continuum_l Z CM tree ho first τclose power pc i X A π z W α hi row).1
   have sub b (hb : M.mem b B₀) := ((vectors.bad b).mp hb).1.subset
-  obtainₛ a, ai := ⟪B₀ ↪ P⟫ using J via (fun b hb => (power b).mpr (sub b hb))
+  letₛ a := ⟪B₀ ↪ P⟫ using J via (fun b hb => (power b).mpr (sub b hb)) with ai
   obtain_dep ⟨b,bi⟩ := Peq
   have bW₀ := τclose.small_set_l Z tree.omega workW.source.omega_mem workW.source.transitive mW workW.source.theory
     (ZF.exists_compositionInjection Z J ai bi.1) (fun b hb => τclose.real_l Z workW.source mW power size (sub b hb))
@@ -304,7 +305,7 @@ theoremₛ Ic_history_d.rank_analysis_l (CM)
     subst z₀
     obtain_dep ⟨_,_,S₁,_,_,K,_,_,m₁,_,work,_,_,_,_⟩ := row
     obtain ⟨rfl,rfl⟩ := smdl_unique_l J m₁.1 m.1
-    exact ⟨K,work.source,by balance [closed]⟩
+    exact ⟨K,work.source,closed i X₀ A₀ π₀ c W₀ α₀ iw here⟩
   have capture i u c X R (iu : Rd_entry_d i u U) (ic : Rd_entry_d i c Q') (m : Smem_d J c X R) :
       ∃ D f, KPair_d M u D f ∧ M.mem f X := by
     obtain_dep ⟨_,src,cl⟩ := node i c X R ic m
@@ -326,15 +327,15 @@ theoremₛ Ic_history_d.rank_analysis_l (CM)
     obtain_dep ⟨_,src,cl⟩ := node i c X R ic mx
     obtain_dep ⟨D₁,f₁,pu₁,fX⟩ := capture i u c X R iu ic mx
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pu pu₁
-    obtain_dep ⟨dd,sub,f',A',_,_,ff,fn,lt⟩ := vectors.transport_l Z hist.diagram ic jd mx my
+    obtain_dep ⟨dd,sub,f',A',_,_,jf,fn,lt⟩ := vectors.transport_l Z hist.diagram ic jd mx my
       ty.source.transitive src cl power size ij hg iu jv pu pv fX
-    exact_pack ⟨dd,sub,f',A',ff,fn,lt⟩
+    exact ⟨dd,sub,f',A',jf,fn,lt⟩
   · apply Classical.byContradiction
     intro no
     have branch b : M.mem b B₀ ↔ It_branch_d ω T b :=
       (vectors.bad b).trans ⟨And.left,fun h => ⟨h,fun good => no ⟨b,good⟩⟩⟩
-    obtainₛ t, ti := ⟪τ ↪ κ⟫ using J via (kinf.1.1.transitive.memberSubset τκ)
-    obtainₛ r, ri := ⟪b ∘ a⟫ via ai, bi.1
+    letₛ t := ⟪τ ↪ κ⟫ using J via (kinf.1.1.transitive.memberSubset τκ) with ti
+    obtain_dep ⟨r,ri⟩ := ZF.exists_compositionInjection Z J ai bi.1
     obtain_dep ⟨V,R,θ,F,vW,hRW,θW,fW,cs,rs,ord,fn,strict⟩ :=
       it_vector_rank_mem_l Z CM tree.omega hist.diagram.order branch kinf powκ minf mc har
       reg rW workW.source.omega_mem bW₀ γη (ZF.exists_compositionInjection Z J ri ti)
@@ -344,10 +345,10 @@ theoremₛ Ic_history_d.rank_analysis_l (CM)
         obtain_dep ⟨X,R,_,m,_,_⟩ := model i c ic
         obtain_dep ⟨K,s,cl⟩ := node i c X R ic m
         exact_pack ⟨X,R,K,m,s,cl⟩) bounds
-    refine_balance [it_pnice_no_ordinal_descent_l, workW.source]
-    intro i c ic
-    obtain_dep ⟨X,R,K,m,s,_⟩ := model i c ic
-    exact ⟨X,R,K,m,s⟩
+    exact it_pnice_no_ordinal_descent_l Z CM nice ho workW.source mW rW
+      (fun i c ic => by
+        obtain_dep ⟨X,R,K,m,s,_⟩ := model i c ic
+        exact ⟨X,R,K,m,s⟩) drop
 
 /-- 可自由抬高根秩的实际复制。 -/
 noncomputable def Ic_rank_copy_d (ω X A π α T Q G E o D : M.Domain) : Prop :=
@@ -369,7 +370,7 @@ theoremₛ It_copyable_d.rank_copy_l (CM)
     Ic_rank_copy_d (ZFC.models_zf_l CM) ω X A π α T Q G E o D := by
   let Z := ZFC.models_zf_l CM
   let J := kp_pair_l (ZF.modelsKP Z)
-  obtainₛ P, power := ⟪𝒫(ω)⟫
+  letₛ P := ⟪𝒫(ω)⟫ with power
   obtain ⟨τ,pc⟩ := ZFC.cardinal_rep_l J CM P
   obtain_dep ⟨B,_,members⟩ := ZF.finite_params_l J Z tree.omega (fun i : Fin 5 => [D,A,α,τ,T].get i)
   obtain_dep ⟨η,W,budget,bW⟩ := ic_rank_budget_l Z CM tree.omega power pc ((members τ).mpr ⟨3,rfl⟩)
@@ -384,6 +385,6 @@ theoremₛ It_copyable_d.rank_copy_l (CM)
   obtain_dep ⟨L,_,levels,build⟩ := copy
   obtain_dep ⟨H,Q',G',hist,first⟩ := build o X A π z W α ho row
   exact_pack ⟨η,W,z,L,H,Q',G',own 0,own 4,αη,reg,rW,hist,first,
-    by balance [hist.rank_analysis_l]⟩
+    hist.rank_analysis_l Z CM tree first levels ho budget⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

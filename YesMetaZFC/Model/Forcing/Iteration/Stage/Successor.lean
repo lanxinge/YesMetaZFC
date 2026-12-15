@@ -63,13 +63,11 @@ theoremₛ two_step_rows_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
     exact ⟨p, s, ((two_step_mem_l h hcp).mp hc).2.1.1, hpq⟩
   refine_pack ⟨D, V, F, hD, hF, hBij, hGraph, hV, K, hReg, ?_, ?_, ?_⟩
   · intro q hq
-    obtain_dep ⟨p, s, hp, hpq⟩ := pre q hq
-    balance [row_append_row_l, hrow]
+    balance [row_append_row_l, hrow] via [pre q hq]
   · intro q hq
     obtain_dep ⟨p, s, hp, hpq⟩ := pre q hq
     exact ⟨p, hp, (hrow p hp).graph, row_append_prefix_l hα (hrow p hp) hpq⟩
   · intro 𝒞 I k ω hω hs q hq
-    obtain_dep ⟨p, s, hp, hpq⟩ := pre q hq
-    balance [row_append_supp_l, hs]
+    balance [row_append_supp_l, hs] via [pre q hq]
 
 end YesMetaZFC.Model.Forcing.Internal

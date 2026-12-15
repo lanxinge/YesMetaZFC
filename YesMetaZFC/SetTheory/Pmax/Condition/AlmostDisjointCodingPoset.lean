@@ -40,8 +40,7 @@ theoremₛ co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y
   have point p : M.mem p P ↔ ∃ s F, KPair_d M p s F ∧ Co_code_cond_d K ω κ B s F := by
     refine (hP p).trans ⟨?_,?_⟩
     · intro h
-      obtain_dep ⟨s,_,F,_,tag,c⟩ := h.2
-      exact ⟨s,F,tag,c⟩
+      balance via [h.2]
     · rintro ⟨s,F,tag,c⟩
       have sV := (pow s).mpr (fun a as => wκ a (c.1 a as))
       have fV := (pow F).mpr (fun i iF => (c.2.2.1 i iF).1)

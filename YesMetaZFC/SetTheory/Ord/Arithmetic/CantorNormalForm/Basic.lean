@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Comparison
 import YesMetaZFC.SetTheory.Ord.Natural
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 /-!
 # Cantor 正规形的公式与基础语义
 固定有限展开的索引、系数、部分值及首指数上界，给出对象公式与结构语义的对应。
@@ -153,47 +154,15 @@ theoremₛ satisfies_isCantorNormalFormStep_iff
     satisfies_extensionalEq_iff_eq hExt,
     satisfies_isOrdinalMultiplication_iff 𝕀 hExt,
     satisfies_isOrdinalAddition_iff 𝕀 hExt,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Term.eval_bound_two_push, Term.eval_bound_three_push,
-    Term.eval_bound_four_push,
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    and_imp]
-  constructor
-  · intro hStep exponent coefficient previous
-      hExponent hCoefficient hPrevious
-    rcases hStep exponent coefficient previous
-        hExponent hCoefficient hPrevious with
-      ⟨hCoefficientNonempty,
-        next, hNext, power, hPower, hPreviousPower,
-        hPowerLe, monomial, hMonomial,
-        output, hOutput, hPowerOutput, hPair⟩
-    have hCoefficientNonempty' :
-        ∃ member, ℳ.mem member coefficient := by
-      apply Classical.byContradiction
-      intro hNoMember
-      apply hCoefficientNonempty
-      intro member hMember
-      exact hNoMember ⟨member, hMember⟩
-    exact
-      ⟨hCoefficientNonempty',
-        next, power, monomial, output,
-        hNext, hPower, hPreviousPower, hPowerLe,
-        hMonomial, hOutput, hPowerOutput, hPair⟩
-  · intro hStep exponent coefficient previous
-      hExponent hCoefficient hPrevious
-    rcases hStep exponent coefficient previous
-        hExponent hCoefficient hPrevious with
-      ⟨hCoefficientNonempty,
-        next, power, monomial, output,
-        hNext, hPower, hPreviousPower, hPowerLe,
-        hMonomial, hOutput, hPowerOutput, hPair⟩
-    refine
-      ⟨?_, next, hNext, power, hPower, hPreviousPower,
-        hPowerLe, monomial, hMonomial,
-        output, hOutput, hPowerOutput, hPair⟩
-    intro hEmpty
-    rcases hCoefficientNonempty with ⟨member, hMember⟩
-    balance [hEmpty]
+    and_imp, Classical.not_forall_not]
+  exact forall₃_congr fun _ _ _ =>
+    imp_congr_right fun _ => imp_congr_right fun _ => imp_congr_right fun _ =>
+      and_congr_right fun _ =>
+        ⟨fun ⟨n, hn, p, hp, m1, m2, k, hk, a, ha, m3, m4⟩ =>
+          ⟨n, p, k, a, hn, hp, m1, m2, hk, ha, m3, m4⟩,
+         fun ⟨n, p, k, a, hn, hp, m1, m2, hk, ha, m3, m4⟩ =>
+          ⟨n, hn, p, hp, m1, m2, k, hk, a, ha, m3, m4⟩⟩
 /-- 带环境上界的有限 Cantor 正规形公式与纸面结构一致。 -/
 
 theoremₛ satisfies_isCantorNormalFormBelow_iff
@@ -227,5 +196,8 @@ theoremₛ satisfies_isCantorNormalForm_iff
 end Formula
 end Project
 end Definitional
+/-! ## Cantor 正规形谓词规则登记 -/
+set_predicate_rule cnfForm := Definitional.Project.Formula.satisfies_isCantorNormalForm_iff
+set_predicate_rule cnfBelow := Definitional.Project.Formula.satisfies_isCantorNormalFormBelow_iff
 end SetTheory
 end YesMetaZFC

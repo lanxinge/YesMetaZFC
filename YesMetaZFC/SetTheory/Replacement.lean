@@ -82,8 +82,7 @@ theorem exists_functionalImageOn {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheo
     Definitional.Project.Formula.satisfies_imageMembership_iff
       env schema source output]
   constructor
-  · rintro ⟨_, input, hInput, hOutput⟩
-    exact ⟨input, hInput, hOutput⟩
+  · balance via []
   · rintro ⟨input, hInput, hOutput⟩
     rcases hCollection input hInput with
       ⟨selected, hSelectedMem, hSelected⟩

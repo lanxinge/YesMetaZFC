@@ -103,9 +103,13 @@ theoremₛ nm_counterexample_run_l {Ω A κ} (hw : M.IsOmega Ω)
   let B := y 2
   have fx := old.machine.queue.frame.real
   have hx : M.mem (v 13) B := (reals _).mpr ⟨subX _ (ev₁ ▸ old.real_inside),fx⟩
-  obtainₛ f, jf := ⟪B ↪ P₀⟫ using I via (fun t h => ((reals t).mp h).1)
+  letₛ f := ⟪B ↪ P₀⟫ using I via (fun t h => ((reals t).mp h).1) with jf
   obtain_dep ⟨l,jl⟩ := test.count
-  obtainₛ g, jg := ⟪l ∘ f⟫ via jf, jl
+  letₛ g := ⟪l ∘ f⟫ via jf, jl with fg, ge
+  have jg : M.IsSetInjectionFromTo I g B Ω := ⟨fg, fun x₁ x₂ z hx₁ hx₂ => by
+    obtain ⟨_, y₁, xy₁, yz₁⟩ := (ge x₁ z).mp hx₁
+    obtain ⟨_, y₂, xy₂, yz₂⟩ := (ge x₂ z).mp hx₂
+    exact jf.2 x₁ x₂ y₁ xy₁ ((jl.2 y₁ y₂ z yz₁ yz₂).symm ▸ xy₂)⟩
   obtain_dep ⟨E',fe,onto⟩ := countable_surjection_zf_l Z ⟨g,jg⟩ ⟨v 13,hx⟩
   have succ : M.SuccessorOf (v 7) i := vi ▸ old.machine.queue.stage
   obtain_dep ⟨E,enum,first,tail⟩ := ce_prefix_l Z hw old.machine.queue.frame.index hx fe onto

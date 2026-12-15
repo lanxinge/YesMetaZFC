@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Card.Cofinality.Syntax
 import YesMetaZFC.SetTheory.Card.Basic
 import YesMetaZFC.SetTheory.Ord.Normal
 import YesMetaZFC.SetTheory.SetConstruction
+import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 /-!
 # 共尾度的基础语义
 本层把共尾度公式解释为模型内部的集合论关系，并给出最小见证唯一性和值域共尾性。
@@ -89,20 +90,14 @@ theoremₛ range_isCofinalSubset {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {𝕀 : 𝒞.Interpretation ℳ}
     {sequence length α range : ℳ.Domain} (hCofinal) (hRange : ℳ.IsRangeOf 𝕀 range sequence) :
     ℳ.IsCofinalSubset range α := by
-  rcases hCofinal.isLimit.2.2 with
-    ⟨canonicalRange, hCanonicalRange, hUnion⟩
-  have hRangeEq : range = canonicalRange := by
-    exact hExt.eq_of_same_members range canonicalRange
+  obtain_dep ⟨canonicalRange, hCanonicalRange, hUnion⟩ := hCofinal.isLimit.2.2
+  have hRangeEq : range = canonicalRange :=
+    hExt.eq_of_same_members range canonicalRange
       (fun x => (hRange x).trans (hCanonicalRange x).symm)
   subst canonicalRange
-  refine ⟨hCofinal.isLimitOrdinal, ?_, hUnion⟩
-  intro value hValue
-  rcases (hRange value).mp hValue with ⟨index, hPair⟩
-  have hSequence :
-      ℳ.IsSequenceOfLength 𝕀 sequence length :=
-    hCofinal.isIncreasing.1.1
-  have hIndex : ℳ.mem index length := (hSequence.2.2 index).mpr
-      ⟨value, hPair⟩
+  refine ⟨hCofinal.isLimitOrdinal, fun value hValue => ?_, hUnion⟩
+  obtain_dep ⟨index, hPair⟩ := (hRange value).mp hValue
+  have hIndex : ℳ.mem index length := (hCofinal.isIncreasing.1.1.2.2 index).mpr ⟨value, hPair⟩
   balance [hCofinal.value_mem]
 end IsCofinalOrdinalSequence
 namespace IsCofinalNondecreasingOrdinalSequence
@@ -142,13 +137,9 @@ theoremₛ isSetFunctionFromTo
     {𝕀}
     {sequence length α} (hCofinal) :
     ℳ.IsSetFunctionFromTo 𝕀 sequence length α := by
-  have hSequence :
-      ℳ.IsSequenceOfLength 𝕀 sequence length :=
-    hCofinal.isNondecreasing.1.1
-  refine ⟨hSequence.2.1, hSequence.2.2, ?_⟩
-  intro index hIndex
-  rcases (hSequence.2.2 index).mp hIndex with
-    ⟨value, hValue⟩
+  have hSequence := hCofinal.isNondecreasing.1.1
+  refine ⟨hSequence.2.1, hSequence.2.2, fun index hIndex => ?_⟩
+  obtain_dep ⟨value, hValue⟩ := (hSequence.2.2 index).mp hIndex
   exact ⟨value, hCofinal.value_mem hIndex hValue, hValue⟩
 /-- 非递减共尾序列的任意精确值域都是目标序数的共尾子集。 -/
 theoremₛ range_isCofinalSubset
@@ -157,15 +148,13 @@ theoremₛ range_isCofinalSubset
     {𝕀 : 𝒞.Interpretation ℳ}
     {sequence length α range : ℳ.Domain} (hCofinal) (hRange : ℳ.IsRangeOf 𝕀 range sequence) :
     ℳ.IsCofinalSubset range α := by
-  rcases hCofinal.isLimit.2.2 with
-    ⟨canonicalRange, hCanonicalRange, hUnion⟩
-  have hRangeEq : range = canonicalRange := by
-    exact hExt.eq_of_same_members range canonicalRange
+  obtain_dep ⟨canonicalRange, hCanonicalRange, hUnion⟩ := hCofinal.isLimit.2.2
+  have hRangeEq : range = canonicalRange :=
+    hExt.eq_of_same_members range canonicalRange
       (fun x => (hRange x).trans (hCanonicalRange x).symm)
   subst canonicalRange
-  refine ⟨hCofinal.isLimitOrdinal, ?_, hUnion⟩
-  intro value hValue
-  rcases (hRange value).mp hValue with ⟨index, hPair⟩
+  refine ⟨hCofinal.isLimitOrdinal, fun value hValue => ?_, hUnion⟩
+  obtain_dep ⟨index, hPair⟩ := (hRange value).mp hValue
   balance [hCofinal.isSetFunctionFromTo.output_mem_of_pairMember]
 end IsCofinalNondecreasingOrdinalSequence
 namespace IsCofinality
@@ -199,15 +188,18 @@ theoremₛ eq {ℳ : Structure.{u}}
   · exact hEq
   rcases hμ.minimal hκ.hasCofinalSequence with hEq | hμκ
   · exact hEq.symm
-  have hSelf : ℳ.mem κ κ :=
-    hκ.isCardinal.1.transitive μ hμκ κ hκμ
-  exact False.elim <|
-    hκ.isCardinal.1.wellOrder.linear.irrefl κ hSelf hSelf
+  have hSelf : ℳ.mem κ κ := hκ.isCardinal.1.transitive μ hμκ κ hκμ
+  exact (hκ.isCardinal.1.wellOrder.linear.irrefl κ hSelf hSelf).elim
 end IsCofinality
 end Structure
 namespace Definitional
 namespace Project
 namespace Formula
+derive_free_closed isCofinalNondecreasingOrdinalSequence
+derive_free_closed hasCofinalNondecreasingOrdinalSequence
+derive_free_closed isCofinalSubset
+derive_free_closed isBoundedSubsetOfOrdinal
+
 /-- 共尾序列公式与模型内部的序数序列语义一致。 -/
 
 theoremₛ satisfies_isCofinalOrdinalSequence_iff
@@ -223,9 +215,8 @@ theoremₛ satisfies_isCofinalOrdinalSequence_iff
     satisfies_isOrdinalSequenceLimit_iff 𝕀 hExt,
     satisfies_forallMem_iff, satisfies_forall_iff,
     satisfies_imp_iff, satisfies_orderedPairMem_iff 𝕀,
-    satisfies_mem_iff,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+    satisfies_mem_iff, Definitional.Term.eval_weaken]
+  rfl
 /-- 非递减共尾序列公式与模型内部序列语义一致。 -/
 
 theoremₛ satisfies_isCofinalNondecreasingOrdinalSequence_iff
@@ -241,9 +232,8 @@ theoremₛ satisfies_isCofinalNondecreasingOrdinalSequence_iff
     satisfies_isOrdinalSequenceLimit_iff 𝕀 hExt,
     satisfies_forallMem_iff, satisfies_forall_iff,
     satisfies_imp_iff, satisfies_orderedPairMem_iff 𝕀,
-    satisfies_mem_iff,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+    satisfies_mem_iff, Definitional.Term.eval_weaken]
+  rfl
 /-- 共尾序列存在公式与模型内部存在量词语义一致。 -/
 
 theoremₛ satisfies_hasCofinalOrdinalSequence_iff
@@ -293,5 +283,13 @@ theoremₛ satisfies_isCofinality_iff
 end Formula
 end Project
 end Definitional
+
+set_predicate_rule cofSeq := Definitional.Project.Formula.satisfies_isCofinalOrdinalSequence_iff
+set_predicate_rule cofNondecrSeq := Definitional.Project.Formula.satisfies_isCofinalNondecreasingOrdinalSequence_iff
+set_predicate_rule hasCofSeq := Definitional.Project.Formula.satisfies_hasCofinalOrdinalSequence_iff
+set_predicate_rule hasCofNondecrSeq := Definitional.Project.Formula.satisfies_hasCofinalNondecreasingOrdinalSequence_iff
+set_predicate_rule cofSub := Definitional.Project.Formula.satisfies_isCofinalSubset_iff
+set_predicate_rule isCof := Definitional.Project.Formula.satisfies_isCofinality_iff
+
 end SetTheory
 end YesMetaZFC

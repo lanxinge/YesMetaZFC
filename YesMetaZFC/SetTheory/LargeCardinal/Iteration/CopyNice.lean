@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
 import YesMetaZFC.Model.SetTheory.Relations.Parity
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.ActivityRead
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.FrameUnion
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 已实施复制步的原生支撑证据
 
@@ -12,7 +13,9 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.FrameUnion
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+variable {M : Structure.{u}}
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 只读取已进入历史的实际后继，不要求历史已经具有长度 ω。 -/
@@ -32,7 +35,7 @@ theoremₛ Ic_history_d.quality_l {ω T Q G E L m H S Q' G' i j p κ ρ F X A π
   obtain_dep ⟨κ',ρ',F',hκ,hρ,hF,_,_,good⟩ :=
     hist.steps i j k X A π z Z α Y B σ u U β P C τ v V γ p κ ρ F g
       succ pred here parent next hp pay hg
-  exact_pack ⟨κ',ρ',F',hκ,hρ,hF,good⟩
+  exact ⟨κ', ρ', F', hκ, hρ, hF, good⟩
 
 /-- 工作环境中的真实不可达性经秩限制和同一复制图返回原模型。 -/
 theoremₛ Ic_row_d.inaccessible_l {ω c X A π z Z α R w s L φ}
@@ -51,10 +54,10 @@ theoremₛ Ic_row_d.inaccessible_l {ω c X A π z Z α R w s L φ}
   let ψ : Formula 1 2 := sc_inaccessible_m (.bound 1) .newest
   let η : Env (rt_model_l A ⟨⟨ω,hw⟩⟩) 2 :=
     ⟨Fin.cases ⟨φ,hφ⟩ (fun _ => ⟨ω,hw⟩),fun _ => ⟨ω,hw⟩⟩
-  have closed : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ]
+  have closed : ψ.FreeClosed := sc_inaccessible_m_freeClosed _ _ rfl rfl
   let ε : Env (smdl_structure_l I (R := S) ma.1.2.1) 2 := ⟨η.bound,η.free⟩
   let ε₀ : Env (smdl_structure_l I (R := S) ma.1.2.1) 2 := ⟨η.bound,fun _ => η.bound 0⟩
-  have native : Formula.satisfies ε ψ := by balance [Iff.mp, smem_formula_l]
+  have native : Formula.satisfies ε ψ := (smem_formula_l I ma ⟨⟨ω, hw⟩⟩ ψ η).mp truth
   have coords : (fun i => (η.bound i).val) = Fin.cases φ (fun _ : Fin 1 => ω) :=
     funext (Fin.cases rfl (fun _ => rfl))
   have fact : Rr_truth_d I A S ψ (Fin.cases φ (fun _ : Fin 1 => ω)) :=
@@ -62,7 +65,7 @@ theoremₛ Ic_row_d.inaccessible_l {ω c X A π z Z α R w s L φ}
       ((Formula.closed_env_l ψ closed (ρ := ε) (η := ε₀) rfl).mp native)
   exact fact.pull_l I hZF source.omega mx ma.1 copy closed (Fin.cases image (fun _ => iw))
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 完整复制树仍为 nice 树
 
@@ -70,10 +73,6 @@ end YesMetaZFC.SetTheory.LargeCardinal
 实际质量和施加一致性；历史的支撑次序保证严格递增。原节点只用原关系
 模型，不要求原树另有字面 nice 判断。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 set_predicate Ic_move_d / ic_move_m (H E i q) in M :=
   ⟪∃ X A π z Z α p κ ρ F κ' ρ' F', Ic_at_d(H, i, X, A, π, z, Z, α) ∧
@@ -91,6 +90,7 @@ theoremₛ Ic_operation_d.active_l {H E i q κ ρ F : M.Domain}
     exact (empty u ((pair u).mpr (Or.inl rfl))).elim
   · exact h
 
+section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -103,8 +103,8 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
   classical
   have hω := original.omega
   have payload (κ ρ F : M.Domain) : ∃ p, It_payload_d p κ ρ F := by
-    obtain_dep ⟨r, hr⟩ := (I).total ρ F
-    obtain_dep ⟨p, hp⟩ := (I).total κ r
+    obtain_dep ⟨r, hr⟩ := I.total ρ F
+    obtain_dep ⟨p, hp⟩ := I.total κ r
     exact ⟨p, r, hp, hr⟩
   have code_unique {p q κ ρ F : M.Domain} (h : It_payload_d p κ ρ F) (g : It_payload_d q κ ρ F) : p = q := by
     obtain_dep ⟨r, hp, hr⟩ := h
@@ -115,8 +115,8 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
       ∃ κ' ρ' F', Rd_entry_d κ κ' π ∧ Rd_entry_d ρ ρ' π ∧ Rd_entry_d F F' π ∧
         Ic_quality_d hZF ω κ' ρ' F' z Z := by
     have hi := (hist.domain i).mpr (here.imp fun _ h => h.1)
-    obtain_dep ⟨j, succ, hj⟩ := hω.1.2 i hi
-    balance [hist.quality_l, original.steps]
+    obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hi
+    exact hist.quality_l hZF here hp pay hjω hj (original.steps i j hjω hj)
   have total i (hi : M.mem i ω) : ∃ q, Ic_operation_d H E i q := by
     obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hi
     obtain_dep ⟨p, hp⟩ := (original.move_domain i).mpr ⟨j, hjω, hj⟩
@@ -150,7 +150,7 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
   have unique i p q (hp : Ic_operation_d H E i p) (hq : Ic_operation_d H E i q) : p = q := by
     rcases hp with ⟨hp, empty⟩ | hp
     · rcases hq with ⟨hq, _⟩ | ⟨_, _, _, _, _, _, r, κ, ρ, F, _, _, _, _, hr, pay, _⟩
-      · balance [original.move_function.2]
+      · exact original.move_function.2 i p q hp hq
       · have eq := original.move_function.2 i r p hr hp
         obtain_dep ⟨t, ⟨u, v, _, _, pair⟩, _⟩ := eq ▸ pay
         exact (empty u ((pair u).mpr (Or.inl rfl))).elim
@@ -159,7 +159,9 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
     obtain_dep ⟨_, _, _, row⟩ := hist.row_l hZF here
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, hπ⟩ := row
     exact code_unique hp' (hπ.1.1.1.2 κ _ κ' hκ' hκ ▸ hπ.1.1.1.2 ρ _ ρ' hρ' hρ ▸ hπ.1.1.1.2 F _ F' hF' hF ▸ hq')
-  obtainₛ B, bs, E', ef, es := ⟪i ∈ ω ↦ p | Ic_operation_d(H, E, i, p)⟫ using I
+  letₛ (via [total, unique]) B := ⟪i ∈ ω ↦ p | Ic_operation_d(H, E, i, p)⟫ using I with bs
+  letₛ (via [total, unique, fun i hi p hp => (bs p).mpr ⟨i, hi, hp⟩]) E' :=
+    ⟪i ∈ ω ↦ p ∈ B | Ic_operation_d(H, E, i, p)⟫ using I with ef, es
   have moves i p : Rd_entry_d i p E' ↔ Ic_operation_d H E i p := (es i p).trans
     ⟨fun h => h.2, fun h => ⟨by
       rcases h with ⟨hp, _⟩ | ⟨_, _, _, _, _, _, p, _, _, _, _, _, _, _, hp, _⟩
@@ -175,7 +177,7 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
     have eq := hist.diagram.model_function.2 i a z ha hz
     subst a
     obtain_dep ⟨_, _, V, _, _, _, _, _, mz, _, full, _⟩ := row
-    balance [it_source_mem_l, full.source]
+    exact it_source_mem_l hZF mz full.source
   have tree : It_tree_d hZF ω c' ω T Q' G' E' := by
     refine {
       omega := hω
@@ -220,7 +222,8 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
         have ord' := (up.ordinals_l (ZF.modelsKP hZF) full.source.transitive ⟨u, mu⟩).1
         have data := up
         obtain_dep ⟨hwU, hkU, _, _, pre⟩ := (it_local_mem_l I ⟨u, mu⟩).mp data
-        simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
+        rw [ex_short_m, Formula.satisfies_conj_iff, ex_pre_m, Formula.satisfies_conj_iff,
+          Formula.satisfies_conj_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
         have low := ord'.transitive ω pre.1.2.2.1
         obtain_dep ⟨K, owner⟩ := full.source.rebase_l hkU low
           (sc_ordinal_small_l hZF hω full.source.transitive mu full.source.theory hkU ord')
@@ -257,13 +260,19 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
       obtain_dep ⟨i, hi, succ⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hδ limit.2.1
       exact (it_successor_not_limit_l hZF.1 (hω.members_areOrdinals (ZF.modelsKP hZF) i hi) succ limit).elim
   -- 支撑列按新操作码读取；函数性由实际三元组唯一性保证。
-  obtainₛ D, ds := ⟪i ∈ ω | ∃ a p κ F, Rd_entry_d(i, p, E') ∧ It_payload_d(p, κ, a, F)⟫
-  obtainₛ C, _cs, L', lf, level := ⟪i ∈ D ↦ a | ∃ p κ F, Rd_entry_d(i, p, E') ∧ It_payload_d(p, κ, a, F)⟫ using I
-  case unique =>
-    intro i _ a b ha hb
+  letₛ D := ⟪i ∈ ω | ∃ a p κ F, Rd_entry_d(i, p, E') ∧ It_payload_d(p, κ, a, F)⟫ with ds
+  have l_total i (hi : M.mem i D) : ∃ a p κ F, Rd_entry_d i p E' ∧ It_payload_d p κ a F :=
+    ((ds i).mp hi).2
+  have l_unique i (_ : M.mem i D) a b
+      (ha : ∃ p κ F, Rd_entry_d i p E' ∧ It_payload_d p κ a F)
+      (hb : ∃ p κ F, Rd_entry_d i p E' ∧ It_payload_d p κ b F) : a = b := by
     obtain_dep ⟨p, κ, F, hp, pay⟩ := ha
     obtain_dep ⟨q, μ, G, hq, pay'⟩ := hb
     exact (pay.unique_l (ef.1.2 i q p hq hp ▸ pay')).2.1
+  letₛ (via [l_total, l_unique]) C :=
+    ⟪i ∈ D ↦ a | ∃ p κ F, Rd_entry_d(i, p, E') ∧ It_payload_d(p, κ, a, F)⟫ using I with cs
+  letₛ (via [l_total, l_unique, fun i hi a ha => (cs a).mpr ⟨i, hi, ha⟩]) L' :=
+    ⟪i ∈ D ↦ a ∈ C | ∃ p κ F, Rd_entry_d(i, p, E') ∧ It_payload_d(p, κ, a, F)⟫ using I with lf, level
   have levels i a : Rd_entry_d i a L' ↔ ∃ p κ F, Rd_entry_d i p E' ∧ It_payload_d p κ a F := by
     refine (level i a).trans ⟨And.right, fun h => ⟨(ds i).mpr ⟨?_, a, h⟩, h⟩⟩
     obtain_dep ⟨p, _, _, hp, _⟩ := h
@@ -280,8 +289,8 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
     have eρ := map.1.1.1.2 ρ ρ₀ ρ' hρ₀ hρ
     have eF := map.1.1.1.2 F F₀ F' hF₀ hF
     subst κ₀ ρ₀ F₀
-    obtain_dep ⟨Rᵤ, _, trans, model, _, strength, card⟩ := good
-    exact_pack ⟨z, Z, Rᵤ, hz, model, trans, strength, card⟩
+    obtain_dep ⟨R, _, trans, mz, _, strong, card⟩ := good
+    exact ⟨z, Z, R, hz, mz, trans, strong, card⟩
   · intro i j a b hi hj hij
     obtain_dep ⟨p', κ', F', hp', pp'⟩ := (levels i a).mp hi
     obtain_dep ⟨q', μ', G', hq', qq'⟩ := (levels j b).mp hj
@@ -295,4 +304,5 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
     exact hist.increasing i j r X A π z Z α Y B σ u U β ρ ψ a b ai aj succ hr hρL
       ((levels₀ j ψ).mpr ⟨q, μ, F₀, hq, qq⟩) hρ hψ hij
 
+end
 end YesMetaZFC.SetTheory.LargeCardinal

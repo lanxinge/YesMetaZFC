@@ -230,7 +230,7 @@ theoremₛ co_lcoll_bad_hull_factor_l {ω κ δ θ γ V Vγ B R C S} (hw : M.IsO
   have b₁G := g.upward p b₁ pg b₁C (top₁ p (g.proper p pg).1)
   obtain_dep ⟨τ,nτ,τV,τT⟩ := lcoll_nice_sub_from_ext_l CM hw wγ hκ
     κγ rγ sγ rankγ whole OF em₁ b₁C g b₁G pg d di df dv proj'.2.1.1
-  exact_pack ⟨b₁,τ,em₁,b₁C,b₁G,nτ,τV,τT⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_2_PreparationBadHullFactor

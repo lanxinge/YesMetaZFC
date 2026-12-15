@@ -200,7 +200,7 @@ private theoremₛ cc_accept_dense_l (z) ..
   have dC := (large.stage.conditions d).mpr fd
   obtain_dep ⟨q,H',qp,pair',gd⟩ := cc_extend_l hZFC h z ei ef hits inc product poset hp pair
     stage pow gH low large sub hn hl dC cut hc
-  exact_pack ⟨q,H',d,l,C',R',b',qp,pair',large,dC,dD,gd⟩
+  balance via []
 
 /-- 任何已接受前缀的较短限制本身仍是共同偏序的条件，且保留同一个低塔来源。 -/
 private theoremₛ cc_project_condition_l (z) ..

@@ -44,15 +44,21 @@ noncomputable def ck_force_at_m {n d} (φ : Formula 1 n) (a : Fin n → Term d)
   rt_exists_m n (.conj (ck_args_m (rt_lift_m n b) (fun i => rt_lift_m n (a i)) t (List.finRange n))
     (force_at_m φ t (rt_lift_m n B) (rt_lift_m n R) (rt_lift_m n z) (rt_lift_m n p)))
 
+private theoremₛ rt_lift_free_l {d} (n : Nat) {t : Term d} (h : t.freeSupport = []) :
+    (rt_lift_m n t).freeSupport = [] := by
+  simpa [rt_lift_m] using h
+
+private theoremₛ mem_ind_of_wf_l (wf : _root_.WellFounded M.mem) : Mem_ind_d M :=
+  fun _ _ hs a => wf.induction a hs
+
 theoremₛ ck_force_at_closed_l .. (φ : Formula 1 n) (a) (B R z b p : Term d)
     (fc : φ.FreeClosed) (ha) (hB : B.freeSupport = [])
     (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hb) (hp : p.freeSupport = []) :
     (ck_force_at_m φ a B R z b p).FreeClosed := by
-  have lift {t : Term d} (h : t.freeSupport = []) : (rt_lift_m n t).freeSupport = [] := by
-    simpa [rt_lift_m] using h
   apply (rt_exists_closed_l _).mpr
-  exact ⟨ck_args_closed_l _ _ _ (lift hb) (fun i => lift (ha i)) (fun _ => rfl) _,
-    force_at_closed_l _ _ _ _ _ _ fc (fun _ => rfl) (lift hB) (lift hR) (lift hz) (lift hp)⟩
+  exact ⟨ck_args_closed_l _ _ _ (rt_lift_free_l n hb) (fun i => rt_lift_free_l n (ha i)) (fun _ => rfl) _,
+    force_at_closed_l _ _ _ _ _ _ fc (fun _ => rfl) (rt_lift_free_l n hB) (rt_lift_free_l n hR)
+      (rt_lift_free_l n hz) (rt_lift_free_l n hp)⟩
 
 noncomputable def some_check_forces_m {n d} (φ : Formula 1 n) (a : Fin n → Term d) (B R z : Term d) : Formula 1 d :=
   rt_bexists_m 3 B (.conj
@@ -64,12 +70,12 @@ noncomputable def some_check_forces_m {n d} (φ : Formula 1 n) (a : Fin n → Te
 
 theoremₛ some_check_forces_closed_l .. (φ a B R z fc ha) (hb : B.freeSupport = [])
     (hr : R.freeSupport = []) (hz) : (some_check_forces_m φ a B R z).FreeClosed := by
-  have lift {d n} {t : Term d} (h : t.freeSupport = []) : (rt_lift_m n t).freeSupport = [] := by
-    simpa [rt_lift_m] using h
   apply rt_bexists_closed_l _ _ hb
-  refine ⟨(Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,lift hz⟩,
-    entry_m_freeClosed _ _ _ rfl rfl (lift hr),entry_m_freeClosed _ _ _ rfl rfl (lift hr),?_⟩
-  exact ck_force_at_closed_l _ _ _ _ _ _ _ fc (fun i => lift (ha i)) (lift hb) (lift hr) (lift hz) rfl rfl
+  refine ⟨(Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl, rt_lift_free_l 3 hz⟩,
+    entry_m_freeClosed _ _ _ rfl rfl (rt_lift_free_l 3 hr),
+    entry_m_freeClosed _ _ _ rfl rfl (rt_lift_free_l 3 hr), ?_⟩
+  exact ck_force_at_closed_l _ _ _ _ _ _ _ fc (fun i => rt_lift_free_l 3 (ha i))
+    (rt_lift_free_l 3 hb) (rt_lift_free_l 3 hr) (rt_lift_free_l 3 hz) rfl rfl
 
 theoremₛ ck_force_at_sat_l (ext) .. (ρ φ fc a B R z b p) :
     Formula.satisfies ρ (ck_force_at_m φ a B R z b p) ↔
@@ -103,14 +109,9 @@ theoremₛ some_check_forces_sat_l (ext) .. (ρ φ fc a B R z) :
     simp only [Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq ext,
       entry_sat_l M ext,ck_force_at_sat_l ext _ φ fc,rt_lift_eval_l]
     rfl
-  constructor
-  · rintro ⟨v,hv,h⟩
-    obtain_dep ⟨qn,qb,qp,h⟩ := (body v).mp h
-    exact_pack ⟨v 0,hv 0,qn,v 1,v 2,hv 1,hv 2,qb,qp,h⟩
-  · rintro ⟨q,hq,qn,b,p,hb,hp,qb,qp,h⟩
-    let v (i : Fin 3) : M.Domain := [q,b,p].get i
-    exact ⟨v,fun i => Fin.cases hq (Fin.cases hb (Fin.cases hp (fun i => Fin.elim0 i))) i,
-      (body v).mpr ⟨qn,qb,qp,h⟩⟩
+  exact ⟨fun ⟨v,hv,h⟩ => by obtain_dep ⟨qn,qb,qp,h⟩ := (body v).mp h; exact_pack ⟨v 0,hv 0,qn,v 1,v 2,hv 1,hv 2,qb,qp,h⟩,
+    fun ⟨q,hq,qn,b,p,hb,hp,qb,qp,h⟩ => let v (i : Fin 3) : M.Domain := [q,b,p].get i
+      ⟨v, Fin.cases hq (Fin.cases hb (Fin.cases hp (fun i => Fin.elim0 i))), (body v).mpr ⟨qn,qb,qp,h⟩⟩⟩
 
 /-- 在同一个真实泛型内，检查参数正文的真值对应滤子实际接受的公共加强。 -/
 theoremₛ check_forces_generic_l {B R z} (O : Cond_order_d M B R z)
@@ -122,19 +123,18 @@ theoremₛ check_forces_generic_l {B R z} (O : Cond_order_d M B R z)
     (emap : ∀ a, (e a).val = ground_map_l M wf a) :
     (∃ q, U q ∧ Check_forces_at_d B R z q φ v) ↔ Formula.satisfies ⟨e ∘ v,fun _ => e B⟩ φ := by
   let N := name_domain_l M wf (ground_setlike_l M) B empty
-  have ind : Mem_ind_d M := fun _ _ hs a => wf.induction a hs
   have read {b : M.Domain} (hb : M.mem b B) (gb : U b) (t : Fin n → M.Domain)
       (checks : ∀ i, Check_d M b (v i) (t i)) :
       (∃ p, U p ∧ Forces_d M B R z φ ⟨t,fun _ => B⟩ p) ↔
         Formula.satisfies ⟨e ∘ v,fun _ => e B⟩ φ := by
-    obtain_dep ⟨s,hs,_,_⟩ := check_weak_l M kp sep ind hb B
+    obtain_dep ⟨s,hs,_,_⟩ := check_weak_l M kp sep (mem_ind_of_wf_l wf) hb B
     let σ : Env M n := ⟨t,fun _ => s⟩
     let η : Env (ext_structure_l N U) n := ⟨e ∘ v,fun _ => e B⟩
     have values : Val_env_d (E := ext_structure_l N U) (fun t x => Val_d M B U t x.val) σ η := by
       intro a
       cases a with
       | bound i => exact (emap (v i)).symm ▸ check_ground_val_l M kp sep wf hb gb (checks i)
-      | free i => exact (emap B).symm ▸ check_ground_val_l M kp sep wf hb gb hs
+      | free _ => exact (emap B).symm ▸ check_ground_val_l M kp sep wf hb gb hs
     refine (exists_congr fun p => and_congr_right fun _ => forces_env_l kp.1 φ fc
       ⟨t,fun _ => B⟩ σ (fun _ => rfl) p).trans ?_
     exact (val_formula_eval_l O kp sep g wf (ground_setlike_l M) empty φ fc σ η values).2
@@ -147,7 +147,7 @@ theoremₛ check_forces_generic_l {B R z} (O : Cond_order_d M B R z)
     obtain_dep ⟨b,bU⟩ := g.inhabited
     have hb := (g.proper b bU).1
     obtain_dep ⟨t,checks⟩ := Classical.axiomOfChoice (fun i : Fin n =>
-      (check_weak_l M kp sep ind hb (v i)).imp fun _ h => h.1)
+      (check_weak_l M kp sep (mem_ind_of_wf_l wf) hb (v i)).imp fun _ h => h.1)
     obtain_dep ⟨p,pU,forced⟩ := (read hb bU t checks).mpr truth
     obtain_dep ⟨q,qU,qb,qp⟩ := g.directed b p bU pU
     have hq := g.proper q qU
@@ -168,16 +168,13 @@ theoremₛ some_check_forces_l .. (O)
   constructor
   · rintro ⟨q,hq⟩
     obtain_dep ⟨U,g,qU⟩ := internal_generic_l O enumerate onto hq.1 hq.2.1
-    have ind : Mem_ind_d M := fun _ _ hs a => wf.induction a hs
     have old a : Ext_l N U (ground_map_l M wf a) := by
-      obtain_dep ⟨s,hs,_,_⟩ := check_weak_l M kp sep ind hq.1 a
+      obtain_dep ⟨s,hs,_,_⟩ := check_weak_l M kp sep (mem_ind_of_wf_l wf) hq.1 a
       exact (ext_iff_l M wf (ground_setlike_l M) B empty U _).mpr
         ⟨s,by balance [check_ground_val_l, hq.1]⟩
     let e (a : M.Domain) : (ext_structure_l N U).Domain := ⟨ground_map_l M wf a,old a⟩
-    exact ⟨U,g,e,fun _ => rfl,(check_forces_generic_l O kp sep wf empty φ fc v g e (fun _ => rfl)).mp
-      ⟨q,qU,hq⟩⟩
+    exact ⟨U,g,e,fun _ => rfl,(check_forces_generic_l O kp sep wf empty φ fc v g e (fun _ => rfl)).mp ⟨q,qU,hq⟩⟩
   · rintro ⟨U,g,e,emap,truth⟩
-    obtain_dep ⟨q,_,hq⟩ := (check_forces_generic_l O kp sep wf empty φ fc v g e emap).mpr truth
-    exact ⟨q,hq⟩
+    balance via [(check_forces_generic_l O kp sep wf empty φ fc v g e emap).mpr truth]
 
 end YesMetaZFC.Model.Forcing.Internal

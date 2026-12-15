@@ -15,7 +15,10 @@ import YesMetaZFC.SetTheory.TransitiveClosure
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+variable {M : Structure.{u}}
+
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Wi_state_d.extend_l {ω α ξ T Q G a A S P c X R d N W π j σ}
@@ -37,7 +40,7 @@ theoremₛ Wi_state_d.extend_l {ω α ξ T Q G a A S P c X R d N W π j σ}
     apply (us i α).mpr
     refine Or.inr ⟨rfl,Or.inr ?_⟩
     rcases (hα i).mp hi with hi | eq
-    · balance [h.linear, hα.predecessor_mem]
+    · exact h.linear i ξ hα.predecessor_mem hi
     · exact (hZF.1.eq_of_same_members i ξ eq).symm ▸ h.diagram.order.refl ξ hα.predecessor_mem
   have squares i f k (hf : Rd_entry_d i f P) (hk : It_map_d G' i α k) : It_comp_d k σ f := by
     rcases (gs i α k).mp hk with hk | ⟨_,⟨eq,_⟩ | ⟨g,hg,comp⟩⟩
@@ -49,17 +52,15 @@ theoremₛ Wi_state_d.extend_l {ω α ξ T Q G a A S P c X R d N W π j σ}
   exact_pack ⟨β,U,Q',G',P',state,
     ⟨hβ,fun i b hb => (qs i b).mpr (Or.inl hb),old,fun i f hf => (ps i f).mpr (Or.inl hf)⟩,qs,ps,edge⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 弱迭代在可数极限处的完整延长
 
 旧返回列证明原直接极限良基，并产生与全部旧腿交换的同一返回因子。
 可数性和完整源由实际极限构造保持，随后追加原规范腿及新返回值。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+section
+variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -90,7 +91,7 @@ theoremₛ Wi_state_d.limit_l {ω α T Q G a A S P}
     rcases (gs i α j).mp hj with hj | ⟨_, ⟨eq, _⟩ | hj⟩
     · exact (no (h.diagram.order.bound i α (h.diagram.map_bound_l hZF hj)).2).elim
     · exact (no (eq ▸ (h.returns.domain i).mpr ⟨f, hf⟩)).elim
-    · balance [squares]
+    · exact squares i f j hf hj
   obtain_dep ⟨P', state, ps⟩ := h.append_l hZF hβ diagram (fun i j hij => (us i j).mpr (Or.inl hij))
     (fun i hi => (us i α).mpr (Or.inr ⟨rfl, Or.inr hi⟩)) qs old mn ready cn hs square
   refine_pack ⟨β, U, Q', G', P', c, N, W, H, σ, state,
@@ -103,19 +104,11 @@ theoremₛ Wi_state_d.limit_l {ω α T Q G a A S P}
     (fun hh => (no (h.diagram.order.bound i α (h.diagram.map_bound_l hZF hh)).2).elim)
     (fun hh => hh.2.elim (fun hh => (no (hh.1 ▸ hi)).elim) id), fun hh => Or.inr ⟨rfl, Or.inr hh⟩⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 弱迭代后继步由可复制原关系树的返回定理自动产生
 
 选择同一棵 ω 树的共尾枝和实际极限，再把根腿接到原线性列。
 新模型可数，返回因子满足原根复合式，故全部旧返回三角形继续交换。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local_alias "hZF" => ZFC.models_zf_l hZFC
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Wi_state_d.successor_l {ω α ξ T Q G a A S P θ c T₀ Q₀ G₀ E₀}
     (h : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P) (rank : V_d I θ A) (ma : Smem_d I a A S)
@@ -146,17 +139,13 @@ theoremₛ Wi_state_d.successor_l {ω α ξ T Q G a A S P θ c T₀ Q₀ G₀ E�
   intro o' ho'
   exact (hZF.1.eq_of_same_members o o' (fun x => iff_of_false (ho x) (ho' x))) ▸ hj
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 任意极限长度的相容弱迭代历史取并
 
 模型、箭头和返回三列逐项取并；函数性在两个旧行的共同后继验证。
 含给定指标的旧行给出并图的精确限制，所有有限元条件因而回到原状态。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 private noncomputable def wi_pick {A : Type u} (Q G P : A) (k : Fin 3) : A :=
   if k == 0 then Q else if k == 1 then G else P
 
@@ -165,6 +154,7 @@ private set_predicate Wi_union_d / wi_union_m (H x) in M using hE :=
   ⟪∃ i s T Q G P, Rd_entry_d(i, s, H) ∧ Rd_quad_d(s, T, Q, G, P) ∧
     x ∈ (if (k == 0) then Q else (if (k == 1) then G else P))⟫
 
+section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -199,7 +189,7 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
     exact kpair_unique_l M hZF.1 pair' pair ▸ hr'
   obtain_dep ⟨Z, zt, hD, _⟩ := ZF.tc_exists_l I hZF D
   have collect (k : Fin 3) : ∃ C, ∀ x, M.mem x C ↔ Wi_union_d k H x := by
-    obtainₛ C, cs := ⟪x ∈ Z | Wi_union_d[k] (H, x)⟫
+    letₛ C := ⟪x ∈ Z | Wi_union_d[k] (H, x)⟫ with cs
     refine ⟨C, fun x => (cs x).trans ?_⟩
     refine ⟨And.right, fun h => ⟨?_, h⟩⟩
     obtain_dep ⟨i, s, T, Q, G, P, hs, pack, hx⟩ := h
@@ -209,13 +199,13 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
       · exact owned.2.1
       · exact owned.2.2.1
       · exact owned.2.2.2
-    balance [zt _ hk]
+    exact zt _ hk x hx
   have graphs (k : Fin 3) {C} (cs : ∀ x, M.mem x C ↔ Wi_union_d k H x) : M.IsSetFunction I C ∧
       ∀ x y, Rd_entry_d x y C ↔ ∃ i s T Q G P, Rd_entry_d i s H ∧ Rd_quad_d s T Q G P ∧ Rd_entry_d x y (wi_pick Q G P k) := by
     have entries x y : Rd_entry_d x y C ↔ ∃ i s T Q G P, Rd_entry_d i s H ∧ Rd_quad_d s T Q G P ∧ Rd_entry_d x y (wi_pick Q G P k) := by
       refine ⟨fun ⟨r, pair, hr⟩ => ?_, fun ⟨i, s, T, Q, G, P, hs, pack, r, pair, hr⟩ => ?_⟩
       · obtain_dep ⟨i, s, T, Q, G, P, hs, pack, hr⟩ := (cs r).mp hr
-        exact_pack ⟨i, s, T, Q, G, P, hs, pack, r, pair, hr⟩
+        exact ⟨i, s, T, Q, G, P, hs, pack, r, pair, hr⟩
       · exact ⟨r, pair, (cs r).mpr ⟨i, s, T, Q, G, P, hs, pack, hr⟩⟩
     refine ⟨⟨fun r hr => ?_, fun x y z hy hz => ?_⟩, entries⟩
     · obtain_dep ⟨i, s, T, Q, G, P, hs, pack, hr⟩ := (cs r).mp hr
@@ -238,7 +228,7 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
       Rd_entry_d k s H ∧ Rd_quad_d s T Q G' P ∧ It_map_d G' i j f := by
     refine ⟨fun ⟨r, pair, hr⟩ => ?_, fun ⟨k, s, T, Q, G', P, hs, pack, r, pair, hr⟩ => ?_⟩
     · obtain_dep ⟨k, s, T, Q, G', P, hs, pack, hr⟩ := (ge r f).mp hr
-      exact_pack ⟨k, s, T, Q, G', P, hs, pack, r, pair, hr⟩
+      exact ⟨k, s, T, Q, G', P, hs, pack, r, pair, hr⟩
     · exact ⟨r, pair, (ge r f).mpr ⟨k, s, T, Q, G', P, hs, pack, hr⟩⟩
   have keep {i U Q' G' P'} (hi : Wi_at_d H i U Q' G' P') : Wi_keep_d Q' G' P' Q G P := by
     obtain_dep ⟨s, hs, pack⟩ := hi
@@ -247,8 +237,8 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
       fun j f hf => (pe j f).mpr ⟨i, s, U, Q', G', P', hs, pack, hf⟩⟩
   have stage i (hi : M.mem i α) : ∃ β U Q' G' P', M.SuccessorOf β i ∧ Wi_at_d H i U Q' G' P' ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' a A S P' := by
     obtain_dep ⟨s, _, hs⟩ := hist.function.2.1 i hi
-    obtain_dep ⟨β, U, Q', G', P', hβ, pack, state⟩ := hist.rows i s hs
-    exact_pack ⟨β, U, Q', G', P', hβ, ⟨s, hs, pack⟩, state⟩
+    obtain_dep ⟨β, U, Q', G', P', hβ, pack, st⟩ := hist.rows i s hs
+    exact ⟨β, U, Q', G', P', hβ, ⟨s, hs, pack⟩, st⟩
   have below {i β j} (hi : M.mem i α) (hβ : M.SuccessorOf β i) (hj : M.mem j β) : M.mem j α :=
     ((hβ j).mp hj).elim (limit.1.transitive i hi j) (fun eq => (hZF.1.eq_of_same_members j i eq).symm ▸ hi)
   have qold {i β U Q' G' P'} (hi : Wi_at_d H i U Q' G' P') (st : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' a A S P')
@@ -312,7 +302,7 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
   have sources i c (hc : Rd_entry_d i c Q) : ∃ X R K, Smem_d I c X R ∧ Ep_source_d I ω ω K X R := by
     obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hc⟩ := (qe i c).mp hc
     obtain_dep ⟨_, _, st⟩ := read hs pack
-    balance [st.sources]
+    exact st.sources i c hc
   have diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G := by
     refine_pack ⟨order, qf, qdom, fun i c hc => ?_, gf, gdom, ?_, ?_, ?_⟩
     · obtain_dep ⟨X, R, _, mx, _⟩ := sources i c hc
@@ -321,16 +311,17 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
       obtain_dep ⟨β, U, Q', G', P', hβ, hj', st⟩ := stage j (bounds hf).2.1
       have edge := gold hj' st hβ.predecessor_mem hf
       have hi := (st.diagram.order.bound i j (st.diagram.map_bound_l hZF edge)).1
-      balance [st.diagram.elementary, Iff.mp, qold, hβ.predecessor_mem]
+      exact st.diagram.elementary i j f c X R d Y W edge
+        ((qold hj' st hi).mp hc) ((qold hj' st hβ.predecessor_mem).mp hd) mx my
     · intro i f hf x y hxy
       obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hf⟩ := (edge i i f).mp hf
       obtain_dep ⟨_, _, st⟩ := read hs pack
-      balance [st.diagram.identity]
+      exact st.diagram.identity i f hf x y hxy
     · intro i j k f g h hf hg hh x y z hxy hyz
       obtain_dep ⟨β, U, Q', G', P', hβ, hk', st⟩ := stage k (bounds hg).2.1
       have g' := gold hk' st hβ.predecessor_mem hg
       have hj := (st.diagram.order.bound j k (st.diagram.map_bound_l hZF g')).1
-      balance [st.diagram.comp, gold, hβ.predecessor_mem]
+      exact st.diagram.comp i j k f g h (gold hk' st hj hf) g' (gold hk' st hβ.predecessor_mem hh) x y z hxy hyz
   obtain_dep ⟨o, ho⟩ := limit.2.1
   obtain_dep ⟨_, _, _, _, _, _, _, first⟩ := stage o ho
   refine_pack ⟨T, Q, G, P, ⟨⟨diagram, fun i j hj hij => (ts i j).mpr ⟨limit.1.transitive j hj i hij, hj, Or.inr hij⟩,
@@ -338,27 +329,26 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
   · intro i c X R hc pair
     obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hc⟩ := (qe i c).mp hc
     obtain_dep ⟨_, _, st⟩ := read hs pack
-    balance [st.count]
+    exact st.count i c X R hc pair
   · intro i f c X R hf hc mx
-    obtain_dep ⟨β, U, Q', G', P', hβ, hi', st⟩ := stage i ((pdom i).mpr ⟨f, hf⟩)
-    balance [st.returns.elementary, Iff.mp, pold, hβ.predecessor_mem, qold]
+    have hi := (pdom i).mpr ⟨f, hf⟩
+    obtain_dep ⟨β, U, Q', G', P', hβ, hi', st⟩ := stage i hi
+    exact st.returns.elementary i f c X R ((pold hi' st hβ.predecessor_mem).mp hf)
+      ((qold hi' st hβ.predecessor_mem).mp hc) mx
   · intro i j f u v hf hu hv x y z hxy hyz
     obtain_dep ⟨β, U, Q', G', P', hβ, hj', st⟩ := stage j (bounds hf).2.1
     have edge := gold hj' st hβ.predecessor_mem hf
     have hi := (st.diagram.order.bound i j (st.diagram.map_bound_l hZF edge)).1
-    balance [st.returns.commute i j, Iff.mp, pold, hβ.predecessor_mem]
+    exact st.returns.commute i j f u v edge ((pold hj' st hi).mp hu)
+      ((pold hj' st hβ.predecessor_mem).mp hv) x y z hxy hyz
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 弱迭代的实际应答及其三种延拓
 
 应答记录所选枝和下一行状态。后继步保留该枝的原商投影与根腿；
 极限步保留整段历史的规范腿。合法性只用于证明这些实际应答存在。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 noncomputable def Wi_tree_d (t T Q G E L : M.Domain) : Prop := ∃ p, KPair_d M p E L ∧ Rd_quad_d t T Q G p
 noncomputable def Wi_past_d (H Q G P : M.Domain) : Prop :=
@@ -384,13 +374,13 @@ noncomputable def Wi_success_tree_d (hZF : M.Models ZF) (ω α t B Q G : M.Domai
     Wi_limit_d hZF ω B Q₀ G₀ c N W F ∧ Wi_limit_tree_d hZF ω B T₀ Q₀ G₀ c N W F ∧
     It_map_d G ξ α j ∧ ∀ o, (∀ x, ¬ M.mem x o) → Rd_entry_d o j F
 
+section
 variable (hZF : M.Models ZF)
 
 theoremₛ Wi_success_tree_d.to_success_d {ω α t B Q G}
     (h : Wi_success_tree_d hZF ω α t B Q G) : Wi_success_d hZF ω α t B Q G := by
   obtain_dep ⟨ξ, T₀, Q₀, G₀, E₀, L₀, c, N, W, F, j, hs, tree, hc, branch, _, limit, _, edge, root⟩ := h
-  exact_pack ⟨ξ, T₀, Q₀, G₀, E₀, L₀, c, N, W, F, j, hs, tree, hc, branch,
-    limit, edge, root⟩
+  exact_pack ⟨ξ, T₀, Q₀, G₀, E₀, L₀, c, N, W, F, j, hs, tree, hc, branch, limit, edge, root⟩
 noncomputable def Wi_continuous_tree_d (hZF : M.Models ZF) (ω a A S α H Q' G' : M.Domain) : Prop :=
   ∃ T Q G P c N W F, Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P ∧ Wi_past_d H Q G P ∧
     Rd_entry_d α c Q' ∧ Wi_limit_d hZF ω α Q G c N W F ∧ Wi_limit_tree_d hZF ω α T Q G c N W F ∧
@@ -426,7 +416,6 @@ theoremₛ Wi_answer_tree_d.to_answer_d
       Or.inr (Or.inl success.to_success_d)⟩
   · exact_pack ⟨β, T, Q, G, P, succ, pack, state, past,
       Or.inr (Or.inr ⟨continuous.1, continuous.2.1, continuous.2.2.to_continuous_d⟩)⟩
-variable (hZF : M.Models ZF)
 
 theoremₛ Wi_history_d.last_keep_l {ω a A S α D H ξ T Q G P}
     (hist : Wi_history_d hZF ω a A S α D H) (hα : M.SuccessorOf α ξ) (last : Wi_at_d H ξ T Q G P) :
@@ -440,7 +429,7 @@ theoremₛ Wi_history_d.last_keep_l {ω a A S α D H ξ T Q G P}
     obtain_dep ⟨t, ht, pt⟩ := last
     have eq := (fn0_function_l (ZF.modelsKP hZF) hist.function).1.2 ξ s t hs ht
     obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := (eq ▸ ps).unique_l pt
-    balance [Wi_keep_d.refl_l]
+    exact Wi_keep_d.refl_l Q' G' P'
 
 theoremₛ wi_answer_root_l {ω a A S o s₀ α D H t T Q G P}
     (ho : ∀ x, ¬ M.mem x o) (hα : M.SuccessorOf α o) (pack : Rd_quad_d s₀ T Q G P)
@@ -532,13 +521,10 @@ theoremₛ wi_answer_tree_limit_l {ω a A S o s₀ α D H t}
       strong, wfBranch, edges⟩)⟩
 theoremₛ wi_answer_limit_l {ω a A S o s₀ α D H t}
     (hist : Wi_history_d hZF' ω a A S α D H) (limit count ma) :
-    ∃ s, Wi_answer_d hZF' ω a A S o s₀ α H t o s := by
-  obtain_dep ⟨T, Q, G, P, state, past⟩ := hist.union_l hZF' limit
-  obtain_dep ⟨β, U, Q', G', P', c, N, W, F, σ, next, extension, hc, _, lim, _, _, _, edges, _⟩ :=
-    state.limit_l hZFC ma limit count
-  obtain_dep ⟨s, ps⟩ := rd_quad_exists_l (ZF.modelsKP hZF') U Q' G' P'
-  exact_pack ⟨s, β, U, Q', G', P', extension.1, ps, next,
-    fun i V Q₁ G₁ P₁ hi => (past i V Q₁ G₁ P₁ hi).trans_l (extension.keep_l hZF' state),
-    Or.inr (Or.inr ⟨limit, rfl, T, Q, G, P, c, N, W, F, state, past, hc, lim, edges⟩)⟩
+    ∃ s, Wi_answer_d hZF' ω a A S o s₀ α H t o s :=
+  let ⟨s, hs⟩ := wi_answer_tree_limit_l hZFC hist limit count ma
+  ⟨s, hs.to_answer_d hZF'⟩
+
+end
 
 end YesMetaZFC.SetTheory.LargeCardinal

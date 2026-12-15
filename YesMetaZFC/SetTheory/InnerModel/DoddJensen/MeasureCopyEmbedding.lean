@@ -104,8 +104,7 @@ theoremₛ Dj_succ_d.copy_l (Z)
     refine ⟨p₀,F₀,p,F,⟨r₀,c₀,G₀,C₀,T₀,raw₀,iso₀⟩,⟨r,c₁,G,C,T,raw,iso⟩,inj.1.1.1,fun x y => ?_⟩
     refine (route x y).trans ⟨?_,?_⟩
     · rintro ⟨u,v,ux,uv,vy⟩
-      obtain_dep ⟨f,g,fu,fg,gv⟩ := (qrep u v).mp uv
-      exact ⟨f,g,⟨u,fu,ux⟩,fg,⟨v,gv,vy⟩⟩
+      balance via [qrep]
     · rintro ⟨f,g,⟨u,fu,ux⟩,fg,v,gv,vy⟩
       exact ⟨u,v,ux,(qrep u v).mpr ⟨f,g,fu,fg,gv⟩,vy⟩
   have copies {f f' x y} (rep : Dj_real_rep_d p₀ F₀ f x) (ff : Rd_entry_d f f' j) (xy : Rd_entry_d x y q) :

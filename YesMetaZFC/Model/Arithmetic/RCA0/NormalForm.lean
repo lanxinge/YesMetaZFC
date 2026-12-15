@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.RCA0.Collection
 import YesMetaZFC.Model.Arithmetic.RCA0.InternalOrder
-import YesMetaZFC.Tactic.ObtainDep
 import YesMetaZFC.Model.Arithmetic.RCA0.OmegaInduction
 import YesMetaZFC.Model.Arithmetic.RCA0.Bounded
 

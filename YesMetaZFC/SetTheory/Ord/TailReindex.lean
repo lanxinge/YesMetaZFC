@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Ord.OrderType
 import YesMetaZFC.SetTheory.KP.Ordinal
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 序数尾段的实际重新编号
 
@@ -22,35 +23,35 @@ structure Ot_reindex_d (I : 𝒞.Interpretation M) (α δ β f : M.Domain) : Pro
 theoremₛ ot_reindex_exists_l (Z : M.Models ZF) (I : 𝒞.Interpretation M) {α δ}
     (oa : M.IsOrdinal α) : ∃ β f, Ot_reindex_d I α δ β f := by
   let k := ZF.modelsKP Z
-  obtainₛ B, mem := ⟪x ∈ α | (δ = x ∨ δ ∈ x)⟫ via₀ k
-  obtainₛ R, rR, rel := ⟪i, j ∈ B | i ∈ j⟫ using I
-  have sub x (xB : M.mem x B) := ((mem x).mp xB).1
+  letₛ B := ⟪x ∈ α | (δ = x ∨ δ ∈ x)⟫ via₀ k
+  letₛ R := ⟪i, j ∈ B | i ∈ j⟫ using I with rR, rel
+  have sub x (xB : M.mem x B) := ((hB x).mp xB).1
   have order : M.IsSetCodedWellOrder I R B := by
-    refine ⟨⟨rR.1,⟨fun x _ xx => KP.mem_irrefl_d k x ((rel x x).mp xx).2.2,?_⟩,?_⟩,?_⟩
+    refine ⟨⟨rR.1, ⟨fun x _ xx => KP.mem_irrefl_d k x ((rel x x).mp xx).2.2, ?_⟩, ?_⟩, ?_⟩
     · intro x hx y hy z hz xy yz
-      exact (rel x z).mpr ⟨hx,hz,(oa.mem (sub z hz)).transitive y ((rel y z).mp yz).2.2 x ((rel x y).mp xy).2.2⟩
+      exact (rel x z).mpr ⟨hx, hz, (oa.mem (sub z hz)).transitive y ((rel y z).mp yz).2.2 x ((rel x y).mp xy).2.2⟩
     · intro x hx y hy
       rcases oa.compare_eq_l Z.1 (sub x hx) (sub y hy) with rfl | xy | yx
-      · exact .inl (fun _ => Iff.rfl)
-      · exact .inr (.inl ((rel x y).mpr ⟨hx,hy,xy⟩))
-      · exact .inr (.inr ((rel y x).mpr ⟨hy,hx,yx⟩))
+      · exact .inl fun _ => Iff.rfl
+      · exact .inr (.inl ((rel x y).mpr ⟨hx, hy, xy⟩))
+      · exact .inr (.inr ((rel y x).mpr ⟨hy, hx, yx⟩))
     · intro C hC hn
-      obtain_dep ⟨x,hx,least⟩ := oa.least_eq_l Z.1 (fun y hy => sub y (hC y hy)) hn
-      exact ⟨x,hx,fun y hy => (least y hy).elim (fun e => .inl (e ▸ fun _ => Iff.rfl))
-        (fun xy => .inr ((rel x y).mpr ⟨hC x hx,hC y hy,xy⟩))⟩
-  obtain_dep ⟨β,hβ,_⟩ := ZF.wellOrderType_existsUnique Z I order
+      obtain_dep ⟨x, hx, least⟩ := oa.least_eq_l Z.1 (fun y hy => sub y (hC y hy)) hn
+      exact ⟨x, hx, fun y hy => (least y hy).elim (fun e => .inl (e ▸ fun _ => Iff.rfl))
+        fun xy => .inr ((rel x y).mpr ⟨hC x hx, hC y hy, xy⟩)⟩
+  obtain_dep ⟨β, hβ, _⟩ := ZF.wellOrderType_existsUnique Z I order
   have ob := hβ.isOrdinal Z I order
-  obtain_dep ⟨g,hg,ran⟩ := hβ
+  obtain_dep ⟨g, hg, ran⟩ := hβ
   have fn : M.IsSetFunctionFromTo I g B β :=
-    ⟨hg.1,hg.2.1,fun x hx => ((hg.2.1 x).mp hx).imp fun i xi => ⟨(ran i).mpr ⟨x,xi⟩,xi⟩⟩
+    ⟨hg.1, hg.2.1, fun x hx => ((hg.2.1 x).mp hx).imp fun i xi => ⟨(ran i).mpr ⟨x, xi⟩, xi⟩⟩
   have bij : M.IsSetBijectionFromTo I g B β :=
-    ⟨⟨fn,hg.isSetInjective Z I order⟩,fun i hi => ((ran i).mp hi).imp fun x xi => ⟨fn.input_mem_of_pairMember xi,xi⟩⟩
-  obtainₛ f, hf, rev := ⟪invₛ(g)⟫ via bij
+    ⟨⟨fn, hg.isSetInjective Z I order⟩, fun i hi => ((ran i).mp hi).imp fun x xi => ⟨fn.input_mem_of_pairMember xi, xi⟩⟩
+  obtain_dep ⟨f, hf, rev⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
   have range x : (∃ i, M.PairMember I i x f) ↔ M.mem x B :=
-    ⟨fun ⟨i,ix⟩ => hf.1.1.output_mem_of_pairMember ix,fun hx => (hf.2 x hx).imp fun _ h => h.2⟩
+    ⟨fun ⟨i, ix⟩ => hf.1.1.output_mem_of_pairMember ix, fun hx => (hf.2 x hx).imp fun _ h => h.2⟩
   have ff : M.IsSetFunctionFromTo I f β α :=
-    ⟨hf.1.1.1,hf.1.1.2.1,fun i hi => (hf.1.1.2.2 i hi).imp fun x hx => ⟨sub x hx.1,hx.2⟩⟩
-  exact ⟨β,f,ob,⟨ff,hf.1.2⟩,fun x => (range x).trans (mem x),fun i j x y ix jy =>
+    ⟨hf.1.1.1, hf.1.1.2.1, fun i hi => (hf.1.1.2.2 i hi).imp fun x hx => ⟨sub x hx.1, hx.2⟩⟩
+  exact ⟨β, f, ob, ⟨ff, hf.1.2⟩, fun x => (range x).trans (hB x), fun i j x y ix jy =>
     (hg.relation_iff_mem Z I order ((rev i x).mp ix) ((rev j y).mp jy)).symm.trans
       ((rel x y).trans ((and_iff_right (hf.1.1.output_mem_of_pairMember ix)).trans
         (and_iff_right (hf.1.1.output_mem_of_pairMember jy))))⟩

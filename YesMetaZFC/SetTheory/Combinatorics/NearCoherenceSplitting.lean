@@ -12,9 +12,9 @@ private theoremₛ ev_shift_index_l (h : M.Models ZF) {ω p} (hw : M.IsOmega ω)
     (pf : M.IsSetFunctionFromTo I p ω ω) (finite : Fi_finite_to_one_d I ω p) :
     ∃ q, M.IsSetFunctionFromTo I q ω ω ∧ Fi_finite_to_one_d I ω q ∧
       ∀ x m, M.PairMember I x m q ↔ ∃ n, M.PairMember I x n p ∧ M.SuccessorOf m n := by
-  obtainₛ s, sf, sr := ⟪n ∈ ω ↦ m ∈ ω | Formula.satisfies_isSuccessor_iff(m, n)⟫ using I
+  obtainₛ (via [Structure.SuccessorOf.eq h.1]) s, sf, sr :=
+    ⟪n ∈ ω ↦ m ∈ ω | Formula.satisfies_isSuccessor_iff(m, n)⟫ using I
   case total => exact fun n nw => (hw.1.2 n nw).imp fun m hm => hm.1
-  case unique => exact fun n _ a b ha hb => Structure.SuccessorOf.eq h.1 ha hb
   case bound => exact fun n m nw hm => (hw.1.2 n nw).elim fun b ⟨hb, bw⟩ => (hb.eq h.1 hm) ▸ bw
   have st : Fi_finite_to_one_d I ω s := by
     intro y A ha
@@ -46,8 +46,7 @@ private theoremₛ ev_noncoherent_separate_l (h) {ω P U V f g} (hw)
   obtain ⟨R, gr, hv'⟩ := fi_push_ultra_l I h gf hv
   have ne : Q ≠ R := by
     intro eq
-    obtain ⟨t, common⟩ := ev_common_of_two_l I h hw hP hu hv ff gf ft gt fq (eq.symm ▸ gr)
-    balance [no]
+    balance [no] via [ev_common_of_two_l I h hw hP hu hv ff gf ft gt fq (eq.symm ▸ gr)]
   balance [ev_push_separate_l]
 
 private set_predicate Ev_window_part_d / ev_window_part_m (p D x) in M using I :=

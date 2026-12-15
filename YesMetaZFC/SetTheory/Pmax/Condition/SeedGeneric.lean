@@ -144,9 +144,7 @@ theoremₛ co_pos_generic_props_l {κ D c R P J q H}
   intro A r ah rD rf reg
   let a := v A ah
   let s : L.Domain := ⟨r,rD⟩
-  let ρ : Env L 3 := ⟨fun i => [a,k,s].get i,fun _ => a⟩
-  have f₀ : Fn0_d a k s := (fn0_sat_l kD.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-    ((smem_delta_image_l I src tr (fn0_delta_l ..) ρ).mpr ((fn0_sat_l Z.1 (image_env_l e ρ) ..).mpr rf))
+  have f₀ : Fn0_d a k s := by transferₛ from rf via src
   obtain_dep ⟨b,B,bk,bh,ba,br⟩ := id_generic_normal_kp_l kD normal positive order₀ native (show M.mem a.val H from ah) f₀
     (fun x y xa xy => (mem y x).mpr (reg x.val y.val ((mem x a).mp xa) ((ent x y s).mp xy)))
   exact_pack ⟨b.val,B.val,(mem b k).mp bk,bh,(co_native_subset_l Z tr src B a).mp ba,

@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.SetTheory.ProjectBounded
 import YesMetaZFC.SetTheory.KP.Ordinal
 import YesMetaZFC.SetTheory.Ideal.Syntax
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
@@ -58,7 +59,7 @@ theoremₛ Oc_acc_d.not_successor_l (hKP : M.Models KP) {C α γ}
 theoremₛ Oc_club_d.mem_of_limit_subset_l {κ C α} (hC : Oc_club_d κ C)
     (hα : M.IsLimitOrdinal α) (hακ : M.mem α κ)
     (h : ∀ β, M.mem β α → ∃ ξ, M.mem ξ α ∧ M.mem β ξ ∧ M.mem ξ C) : M.mem α C := by
-  obtain ⟨β, hβ⟩ := hα.2.1
+  obtain_dep ⟨β, hβ⟩ := hα.2.1
   obtain_dep ⟨ξ, hξα, _, hξC⟩ := h β hβ
   exact hC.1.2 α hακ ⟨⟨ξ, hξα, hξC⟩, h⟩
 
@@ -70,57 +71,20 @@ include hi he
 
 theoremₛ oc_acc_transfer_l (C α : M.Domain) :
     Oc_acc_d (M := E) (e C) (e α) ↔ Oc_acc_d (M := M) C α := by
-  constructor
-  · rintro ⟨⟨y, hyα, hyC⟩, h⟩
-    obtain ⟨ξ, hξα, rfl⟩ := (he α y).mp hyα
-    obtain_dep ⟨ξ', hξ'C, hξeq⟩ := (he C (e ξ)).mp hyC
-    refine ⟨⟨ξ, hξα, hi hξeq ▸ hξ'C⟩, fun β hβ => ?_⟩
-    obtain_dep ⟨z, hzα, hβz, hzC⟩ := h (e β) ((he α (e β)).mpr ⟨β, hβ, rfl⟩)
-    obtain ⟨η, hηα, rfl⟩ := (he α z).mp hzα
-    obtain_dep ⟨η', hη'C, hηeq⟩ := (he C (e η)).mp hzC
-    obtain_dep ⟨β', hβ'η, hβeq⟩ := (he η (e β)).mp hβz
-    exact ⟨η, hηα, hi hβeq ▸ hβ'η, hi hηeq ▸ hη'C⟩
-  · rintro ⟨⟨ξ, hξα, hξC⟩, h⟩
-    refine ⟨⟨e ξ, (he α (e ξ)).mpr ⟨ξ, hξα, rfl⟩, (he C (e ξ)).mpr ⟨ξ, hξC, rfl⟩⟩, fun y hy => ?_⟩
-    obtain ⟨β, hβ, rfl⟩ := (he α y).mp hy
-    obtain_dep ⟨ξ, hξα, hβξ, hξC⟩ := h β hβ
-    exact ⟨e ξ, (he α (e ξ)).mpr ⟨ξ, hξα, rfl⟩, (he ξ (e β)).mpr ⟨β, hβξ, rfl⟩,
-      (he C (e ξ)).mpr ⟨ξ, hξC, rfl⟩⟩
+  transferₛ via e using [oc_acc_delta_l ..]
 
 theoremₛ oc_closed_transfer_l (κ C : M.Domain) :
     Oc_closed_d (M := E) (e κ) (e C) ↔ Oc_closed_d (M := M) κ C := by
-  constructor
-  · rintro ⟨hsub, hcl⟩
-    refine ⟨fun x hx => ?_, fun α hα hacc => ?_⟩
-    · obtain_dep ⟨y, hy, hyx⟩ := (he κ (e x)).mp (hsub (e x) ((he C (e x)).mpr ⟨x, hx, rfl⟩))
-      exact hi hyx ▸ hy
-    · obtain_dep ⟨y, hy, hyα⟩ := (he C (e α)).mp
-        (hcl (e α) ((he κ (e α)).mpr ⟨α, hα, rfl⟩) ((oc_acc_transfer_l e hi he C α).mpr hacc))
-      exact hi hyα ▸ hy
-  · rintro ⟨hsub, hcl⟩
-    refine ⟨fun y hy => ?_, fun y hy hacc => ?_⟩
-    · obtain ⟨x, hx, rfl⟩ := (he C y).mp hy
-      exact (he κ (e x)).mpr ⟨x, hsub x hx, rfl⟩
-    · obtain ⟨α, hα, rfl⟩ := (he κ y).mp hy
-      exact (he C (e α)).mpr ⟨α, by balance [hcl, Iff.mp, oc_acc_transfer_l] , rfl⟩
+  transferₛ via e using [oc_closed_delta_l ..]
 
 theoremₛ oc_unbounded_transfer_l (κ C) :
     Oc_unbounded_d (M := E) (e κ) (e C) ↔ Oc_unbounded_d (M := M) κ C := by
-  constructor
-  · intro hunb β hβ
-    obtain_dep ⟨y, hyC, hβy⟩ := hunb (e β) ((he κ (e β)).mpr ⟨β, hβ, rfl⟩)
-    obtain ⟨α, hαC, rfl⟩ := (he C y).mp hyC
-    obtain_dep ⟨β', hβ'α, hβeq⟩ := (he α (e β)).mp hβy
-    exact ⟨α, hαC, hi hβeq ▸ hβ'α⟩
-  · intro hunb y hy
-    obtain ⟨β, hβ, rfl⟩ := (he κ y).mp hy
-    obtain_dep ⟨α, hαC, hβα⟩ := hunb β hβ
-    exact ⟨e α, (he C (e α)).mpr ⟨α, hαC, rfl⟩, (he α (e β)).mpr ⟨β, hβα, rfl⟩⟩
+  transferₛ via e using [oc_unbounded_delta_l ..]
 
 /-- 闭无界性沿任意成员满单射绝对保持与反射。 -/
 theoremₛ oc_club_transfer_l (κ C) :
-    Oc_club_d (M := E) (e κ) (e C) ↔ Oc_club_d (M := M) κ C :=
-  and_congr (oc_closed_transfer_l e hi he κ C) (oc_unbounded_transfer_l e hi he κ C)
+    Oc_club_d (M := E) (e κ) (e C) ↔ Oc_club_d (M := M) κ C := by
+  transferₛ via e using [oc_club_delta_l ..]
 
 end Transfer
 
@@ -138,15 +102,15 @@ theoremₛ oc_stationary_self_l .. (hκ) : Oc_stationary_d κ κ :=
 theoremₛ oc_tail_club_l (hKP) {κ γ}
     (hκ) (hγ : M.mem γ κ) :
     ∃ C, Oc_club_d κ C ∧ ∀ α, M.mem α C ↔ M.mem α κ ∧ M.mem γ α := by
-  obtainₛ C, spec := ⟪α ∈ κ | γ ∈ α⟫ via₀ hKP
-  refine ⟨C, ⟨⟨fun α hα => ((spec α).mp hα).1, fun α hακ ⟨⟨ξ, hξα, hξC⟩, _⟩ => ?_⟩, fun β hβ => ?_⟩, spec⟩
-  · exact (spec α).mpr ⟨hακ, (hκ.1.mem hακ).transitive ξ hξα γ ((spec ξ).mp hξC).2⟩
+  letₛ C := ⟪α ∈ κ | γ ∈ α⟫ via₀ hKP
+  refine ⟨C, ⟨⟨fun α hα => ((hC α).mp hα).1, fun α hακ ⟨⟨ξ, hξα, hξC⟩, _⟩ => ?_⟩, fun β hβ => ?_⟩, hC⟩
+  · exact (hC α).mpr ⟨hακ, (hκ.1.mem hακ).transitive ξ hξα γ ((hC ξ).mp hξC).2⟩
   · rcases hκ.1.wellOrder.linear.compare β hβ γ hγ with hsame | hβγ | hγβ
     · obtain_dep ⟨α, hακ, hβα⟩ := hκ.2.2 β hβ
-      exact ⟨α, (spec α).mpr ⟨hακ, hKP.1.eq_of_same_members β γ hsame ▸ hβα⟩, hβα⟩
+      exact ⟨α, (hC α).mpr ⟨hακ, hKP.1.eq_of_same_members β γ hsame ▸ hβα⟩, hβα⟩
     · obtain_dep ⟨α, hακ, hγα⟩ := hκ.2.2 γ hγ
-      exact ⟨α, (spec α).mpr ⟨hακ, hγα⟩, (hκ.1.mem hακ).transitive γ hγα β hβγ⟩
+      exact ⟨α, (hC α).mpr ⟨hακ, hγα⟩, (hκ.1.mem hακ).transitive γ hγα β hβγ⟩
     · obtain_dep ⟨α, hακ, hβα⟩ := hκ.2.2 β hβ
-      exact ⟨α, (spec α).mpr ⟨hακ, (hκ.1.mem hακ).transitive β hβα γ hγβ⟩, hβα⟩
+      exact ⟨α, (hC α).mpr ⟨hακ, (hκ.1.mem hακ).transitive β hβα γ hγβ⟩, hβα⟩
 
 end YesMetaZFC.SetTheory.Ideal

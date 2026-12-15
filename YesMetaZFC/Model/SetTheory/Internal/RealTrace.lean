@@ -36,10 +36,7 @@ theoremₛ smem_fn0_l (I : kpair_convention_l.Interpretation M) (hE : Extensiona
     (A B f : (smdl_structure_l I (R := R) model.1.2.1).Domain) :
     Fn0_d A B f ↔ Fn0_d A.val B.val f.val := by
   let N := smdl_structure_l I (R := R) model.1.2.1
-  let ρ : Env N 3 := ⟨fun k => [A,B,f].get k,fun _ => f⟩
-  exact (fn0_sat_l (smem_ext_l I model.1 model.2 trans hE) ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-    ((smem_delta_image_l I model trans (fn0_delta_l ..) ρ).trans
-      (fn0_sat_l hE (image_env_l (M := N) (N := M) Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2)))
+  transferₛ via model
 
 noncomputable def Rb_reals_d (P ω B : M.Domain) : Prop :=
   ∀ x, M.mem x B ↔ M.mem x P ∧ Fn0_d ω ω x

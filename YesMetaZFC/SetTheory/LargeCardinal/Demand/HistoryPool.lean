@@ -31,8 +31,7 @@ theoremₛ td_history_table_l (CM : M.Models ZFC) {ω A r X D K a F}
     obtain_dep ⟨n, hn, fn⟩ := (space f).mp hf
     obtain_dep ⟨H, run⟩ := gi_exists_l Z (b := true) hw prod response root ha fn.1
       (fun _ _ e => fn.output_mem_of_pairMember e)
-    obtain_dep ⟨s, _, ns⟩ := run.1.2.1 n hn
-    exact ⟨s, ⟨n, H, hn, fn.2.1, run, ns⟩⟩
+    balance via [run.1.2.1 n hn, fn.2.1]
   case unique =>
     intro f hf s t hs ht
     obtain_dep ⟨_, _, fn⟩ := (space f).mp hf
@@ -47,8 +46,7 @@ theoremₛ td_history_table_l (CM : M.Models ZFC) {ω A r X D K a F}
     exact ⟨f, hf, (values f s).mpr ⟨hf, fs⟩⟩
   refine_pack ⟨S, L, space, fn, values, onto, fun count => ?_⟩
   obtain_dep ⟨i, hi⟩ := ZFC.surjection_bound_l I CM fn onto
-  obtain_dep ⟨j, hj⟩ := ZF.countable_fseq_l I Z hw count space
-  balance [ZF.exists_compositionInjection]
+  balance [ZF.exists_compositionInjection] via [ZF.countable_fseq_l I Z hw count space]
 
 /-- 延长输入时，原轮号对应的状态逐字等于有限输入表中的值。 -/
 theoremₛ Td_history_table_d.prefix_l {ω X K r a A F S L f H n s p}
@@ -158,8 +156,7 @@ theoremₛ Td_choice_d.history_models_l (CM) {g} {A r X D K a F S L}
     obtain_dep ⟨Q,⟨v,t,eq⟩,c,Y,R,ic,pair,xy⟩ := hx
     have qU := eq ▸ td_tuple_member_l tr (tr S sU s hs) t (8 : Fin 66)
     have cU := (rd_entry_transitive_l tr qU ic).2
-    obtain_dep ⟨p,pc,yp⟩ := (kpair_union_l M pair Y).mpr (.inl rfl)
-    balance [tr]
+    balance [tr] via [(kpair_union_l M pair Y).mpr (.inl rfl)]
   obtainₛ V, sep := ⟪x ∈ U | Td_pool_member_d(S, x)⟫
   have mem x : M.mem x V ↔ ∃ s, M.mem s S ∧ ∃ i, Td_state_model_d s i x :=
     (sep x).trans ⟨fun h => h.2,fun ⟨s,hs,i,h⟩ => ⟨inside s i x hs h,⟨s,hs,i,h⟩⟩⟩

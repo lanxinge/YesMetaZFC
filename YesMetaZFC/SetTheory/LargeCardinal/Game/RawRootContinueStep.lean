@@ -149,7 +149,7 @@ theoremₛ Tg_root_slice_d.step_l
         exact function.2 a v x av ax ▸ vy⟩
   obtain_dep ⟨γ',Vg',tg',iγ,iV,comp,next,bound⟩ := slice.common_step_l hZF common mn mp hN hP highγ roots
     ((root.2 C₀ C').mpr ⟨C,slice.context,context⟩)
-  exact_pack ⟨γ',Vg',tg',iγ,iV,comp,next,bound,roots⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -213,7 +213,7 @@ theoremₛ Tg_root_slice_d.reset_l
     obtain_dep ⟨v,av,va⟩ := (root.2 a₀ a').mp rootLetter
     exact source.1.2 a₀ v a av alphabet ▸ va
   obtain_dep ⟨B,f,range,bij,rest⟩ := cut.alphabet_l hZF h₀ next target rootLetter
-  exact_pack ⟨γ',Vg',tg',iγ,iV,comp,next,high,below',roots,a',B,f,iA,rootLetter,range,bij,rest⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -276,6 +276,6 @@ theoremₛ Tg_root_slice_d.continue_step_l
         exact parent.1.2 a z y az ay ▸ zE⟩
   obtain_dep ⟨γ',Vg',tg',iγ,iV,comp,next,bound⟩ :=
     slice.common_step_l hZF common mn mp hN hP highγ roots context
-  exact_pack ⟨γ',Vg',tg',iγ,iV,comp,next,bound,roots⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -42,9 +42,7 @@ theoremₛ Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C 
   subst H'
   let ρ : Env (smdl_structure_l I (R := R) mx.1.2.1) 1 := ⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩
   let η : Env (smdl_structure_l I (R := W) model.2.1) 1 := ⟨fun _ => ⟨H, hH'⟩, fun _ => ⟨H, hH'⟩⟩
-  have truth : Formula.satisfies ρ (Formula.isTransitive .newest) :=
-    (smem_delta_image_l I mx source.transitive (Formula.isTransitive_delta0 _) ρ).mpr
-      ((Formula.satisfies_isTransitive_iff ..).mpr trans)
+  have truth : Formula.satisfies ρ (Formula.isTransitive .newest) := by transferₛ from trans via mx using [source.transitive]
   have moved := (smap_source_l I hZF source.omega mx.1 model hi (Formula.isTransitive .newest)
     (by simp -implicitDefEqProofs) ρ η (fun _ => hBH)).mp truth
   have down E P (hEH : Rd_entry_d E H W) (hPE : Rd_entry_d P E W) : Rd_entry_d P H W :=
@@ -66,7 +64,6 @@ theoremₛ Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C 
       obtain_dep ⟨x, hx, hux⟩ := map.function.2.1 u hu
       exact ⟨x, hx, (spec x E).mpr ⟨u, hu, hux, huE⟩⟩
     · rintro ⟨x, _, hxE⟩
-      obtain_dep ⟨u, hu, _, huE⟩ := (spec x E).mp hxE
-      exact ⟨u, hu, huE⟩
+      balance via [spec]
 
 end YesMetaZFC.SetTheory.LargeCardinal

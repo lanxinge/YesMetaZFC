@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredBranch
+import YesMetaZFC.Tactic.Transfer
 
 /-! # 固定高层目标中的返回像递推 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -14,6 +15,9 @@ set_predicate Nm_target_value_d / nm_target_value_m (ω κ L U H η y) in M :=
     (∀ i j x, esp_entry(i,x,a) → esp_entry(j,x,a) → esp_eq(i,j)) ∧ Ep_space_d(κ,n,D) ∧
     f ∈ H ∧ esp_fn(D,U,f) ∧ esp_entry(a,a',η) ∧ esp_entry(a',y,f)⟫
 
+private set_predicate Nm_fun_in_d / nm_fun_in_m (D f) in M :=
+  ⟪∃ B, fn0_sat_l(D, B, f)⟫
+
 /-- 内部函数性可沿同一初等图反向读取，值域界由源模型自己见证。 -/
 private theoremₛ nm_fun_pull_l {ω c d X R Y S σ D D' f f'}
     (hw : M.IsOmega ω) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
@@ -24,16 +28,14 @@ private theoremₛ nm_fun_pull_l {ω c d X R Y S σ D D' f f'}
   let f₀ : (smdl_structure_l I (R := R) mx.1.2.1).Domain := ⟨f,map.1.1.input_mem_of_pairMember ff⟩
   let d₁ : (smdl_structure_l I (R := S) my.1.2.1).Domain := ⟨D',map.1.1.output_mem_of_pairMember dd⟩
   let f₁ : (smdl_structure_l I (R := S) my.1.2.1).Domain := ⟨f',map.1.1.output_mem_of_pairMember ff⟩
-  let ρ : Env (smdl_structure_l I (R := R) mx.1.2.1) 2 := ⟨Fin.cases d₀ (fun _ => f₀),fun _ => d₀⟩
-  let η : Env (smdl_structure_l I (R := S) my.1.2.1) 2 := ⟨Fin.cases d₁ (fun _ => f₁),fun _ => d₁⟩
   have ex := (rf_ext_mem_l I Z.1 xt mx).native_l I mx.1.2.1
   have ey := (rf_ext_mem_l I Z.1 yt my).native_l I my.1.2.1
-  let φ : Formula 1 2 := .existsE (fn0_m (.bound 1) .newest (.bound 2))
-  have tr := smap_source_l I Z hw mx.1 my.1 map φ (by exact fn0_m_freeClosed _ _ _ rfl rfl rfl)
-    ρ η (Fin.cases dd (fun _ => ff))
-  simp only [φ,Formula.satisfies_exists_iff,fn0_sat_l ex,fn0_sat_l ey] at tr
-  exact fun h => (rf_fun_native_l I mx.1.2.1 ex d₀ f₀).mpr
-    (tr.mpr ((rf_fun_native_l I my.1.2.1 ey d₁ f₁).mp h))
+  intro h
+  have h₁ : Nm_fun_in_d (M := smdl_structure_l I (R := S) my.1.2.1) d₁ f₁ :=
+    (rf_fun_native_l I my.1.2.1 ey d₁ f₁).mp h
+  have h₀ : Nm_fun_in_d (M := smdl_structure_l I (R := R) mx.1.2.1) d₀ f₀ := by
+    transferₛ from h₁ via map using [dd, ff]
+  exact (rf_fun_native_l I mx.1.2.1 ex d₀ f₀).mpr h₀
 
 /-- 旧高层返回像已知后，下一像的运算完全在固定目标里进行。
 临界点的目标值和种子图来自低层，源高层图只用于证明两种取值相同。 -/
@@ -99,7 +101,7 @@ theoremₛ nm_range_table_l {ω B T E C F U H₀} (hw) :
   have op : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     intro P hP
     obtain_dep ⟨i,_,_,dom⟩ := hP
-    obtainₛ A, chart := ⟪y ∈ U | Nm_branch_value_d(ω, B, T, E, C, F, U, H₀, i, P, y)⟫
+    letₛ A := ⟪y ∈ U | Nm_branch_value_d(ω, B, T, E, C, F, U, H₀, i, P, y)⟫ with chart
     refine ⟨A,(sat P A).mpr ⟨i,dom,chart⟩,?_⟩
     intro D hd
     obtain_dep ⟨j,dj,ds⟩ := (sat P D).mp hd
@@ -178,6 +180,6 @@ theoremₛ nm_active_value_read_l {ω C F U ξ k i p A y κ ℓ f σ κ₁ L r K
     subst κ₁' L'
     exact rf.2 κ₁ K' K kK' kK ▸ val
   · intro val
-    exact_pack ⟨κ,ℓ,f,σ,κ₁,L,r,K,η,payload,cs,kk,ll,kr,kK,iη,val⟩
+    balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

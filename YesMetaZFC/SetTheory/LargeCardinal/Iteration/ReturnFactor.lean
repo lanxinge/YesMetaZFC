@@ -17,7 +17,19 @@ import YesMetaZFC.Model.SetTheory.Internal.Isomorphism
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+variable {M : Structure.{u}}
+
+section
+variable (hE : Extensional M)
+
+private set_predicate It_branch_step_d / it_branch_step_m (F T p y) in M using hE satisfies it_branch_step_read_l :=
+  ⟪∃ n x, kpair_sat_l(p, n, x) ∧ rd_entry_sat_l(x, y, T) ∧
+    ∀ k, rd_entry_sat_l(n, k, F) → esp_eq(k, y) ∨ k ∈ y⟫
+
+end
+
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ it_cofinal_branch_l {ω α T F a} (hω : M.IsOmega ω) (h : It_order_d α T)
@@ -28,18 +40,12 @@ theoremₛ it_cofinal_branch_l {ω α T F a} (hω : M.IsOmega ω) (h : It_order_
   have ff : M.IsSetFunctionFromTo I F ω α := ⟨seq.2.1, seq.2.2, fun n hn => by
     obtain_dep ⟨k, hk⟩ := (seq.2.2 n).mp hn
     exact ⟨k, cf.value_mem hn hk, hk⟩⟩
-  obtainₛ D, hd := ⟪ω × α⟫ using I
-  let φ : BinarySchema 2 := { code := closedₛ .existsE (.existsE (.conj
-    (kpair_m (.bound 3) (.bound 1) .newest) (.conj (rd_entry_m .newest (.bound 2) (.bound 5))
-      (.forallE (.imp (rd_entry_m (.bound 2) .newest (.bound 5))
-        (.disj (Formula.extensionalEq .newest (.bound 3)) (.mem .newest (.bound 3)))))))) }
+  letₛ D := ⟪ω × α⟫ using I with hd
+  let φ : BinarySchema 2 := {
+    code := closedₛ[it_branch_step_m_freeClosed (.bound 2) (.bound 3) (.bound 1) .newest rfl rfl rfl rfl]
+      it_branch_step_m (.bound 2) (.bound 3) (.bound 1) .newest }
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => T), fun _ => a⟩
-  have sat p y : φ.denote ρ p y ↔ ∃ n x, KPair_d M p n x ∧ Rd_entry_d x y T ∧
-      ∀ k, Rd_entry_d n k F → k = y ∨ M.mem k y := by
-    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      kpair_sat_l M hZF.1, rd_entry_sat_l hZF.1, Formula.satisfies_forall_iff,
-      Formula.satisfies_imp_iff, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-      Formula.satisfies_mem_iff]; rfl
+  have sat p y : φ.denote ρ p y ↔ It_branch_step_d F T p y := readₛ it_branch_step_read_l hZF.1 ..
   obtain_dep ⟨K, hk, ks⟩ := ZF.ordinal_uniformize_l hZF φ ρ (D := D) h.ordinal (by
     intro p hp
     obtain_dep ⟨n, hn, x, hx, hp⟩ := (hd p).mp hp
@@ -56,28 +62,32 @@ theoremₛ it_cofinal_branch_l {ω α T F a} (hω : M.IsOmega ω) (h : It_order_
     obtain_dep ⟨n', x', hp', hxy, above⟩ := (sat p y).mp (ks p y hpy)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     exact ⟨hxy, above⟩
-  let ψ : BinarySchema 1 := { code := closedₛ rd_entry_m (.bound 1) .newest (.bound 2) }
+  let ψ : BinarySchema 1 := {
+    code := closedₛ[rd_entry_m_freeClosed (.bound 1) .newest (.bound 2) rfl rfl rfl]
+      rd_entry_m (.bound 1) .newest (.bound 2) }
   let η : Env M 1 := ⟨fun _ => T, fun _ => T⟩
   have psat x y : ψ.denote η x y ↔ Rd_entry_d x y T := readₛ rd_entry_sat_l hZF.1 ..
   have chain n m x y (hnm : M.mem n m) (hx : Rd_entry_d n x g) (hy : Rd_entry_d m y g) : Rd_entry_d x y T :=
     (psat x y).mp (ZF.rel_chain_l I hZF ψ η hω hg
       (fun x y z _ _ _ hx hy => (psat x z).mpr (h.trans x y z ((psat x y).mp hx) ((psat y z).mp hy)))
       (fun n m x y hm hx hy => (psat x y).mpr (advance n m x y hm hx hy).1) n m x y hnm hx hy)
-  obtainₛ B, read := ⟪i ∈ α | ∃ n x, Rd_entry_d(n, x, g) ∧ Rd_entry_d(i, x, T)⟫
+  letₛ B := ⟪i ∈ α | ∃ n x, Rd_entry_d(n, x, g) ∧ Rd_entry_d(i, x, T)⟫ with read
   have points n x (hx : Rd_entry_d n x g) : M.mem x B :=
     (read x).mpr ⟨hg.output_mem_of_pairMember hx, n, x, hx, h.refl x (hg.output_mem_of_pairMember hx)⟩
   have comparable i j (hi : M.mem i B) (hj : M.mem j B) : Rd_entry_d i j T ∨ Rd_entry_d j i T := by
     obtain_dep ⟨_, n, x, hx, hix⟩ := (read i).mp hi
     obtain_dep ⟨_, m, y, hy, hjy⟩ := (read j).mp hj
+    have cmp {i j n m x y} (hnm : M.mem n m) (hx : Rd_entry_d n x g) (hy : Rd_entry_d m y g)
+        (hix : Rd_entry_d i x T) (hjy : Rd_entry_d j y T) : Rd_entry_d i j T ∨ Rd_entry_d j i T :=
+      h.chain i j y (h.trans i x y hix (chain n m x y hnm hx hy)) hjy
     rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n (hg.input_mem_of_pairMember hx) m (hg.input_mem_of_pairMember hy) with eq | hnm | hmn
     · have eq := hZF.1.eq_of_same_members n m eq
       subst m
-      have eq := hg.1.2 n x y hx hy
-      exact h.chain i j y (eq ▸ hix) hjy
-    · balance [h.chain, h.trans, chain]
-    · balance [h.chain, h.trans, chain]
+      exact h.chain i j y (hg.1.2 n x y hx hy ▸ hix) hjy
+    · exact cmp hnm hx hy hix hjy
+    · exact (cmp hmn hy hx hjy hix).symm
   have cofinal i (hi : M.mem i α) : ∃ j, M.mem j B ∧ (i = j ∨ M.mem i j) := by
-    obtainₛ D, hd := ⟪ranₛ(F)⟫
+    letₛ D := ⟪ranₛ(F)⟫ with hd
     obtain_dep ⟨k, hk, hik⟩ := ((cf.range_isCofinalSubset hZF.1 hd).2.2 i).mp hi
     obtain_dep ⟨n, hnk⟩ := (hd k).mp hk
     have hn := ff.input_mem_of_pairMember hnk
@@ -91,10 +101,10 @@ theoremₛ it_cofinal_branch_l {ω α T F a} (hω : M.IsOmega ω) (h : It_order_
   obtain_dep ⟨z, hz, _⟩ := hω.1.1
   exact ⟨B, ⟨fun i hi => ((read i).mp hi).1, comparable, fun i j hij hj => by
     obtain_dep ⟨_, n, x, hx, hjx⟩ := (read j).mp hj
-    exact (read i).mpr ⟨(h.bound i j hij).1, n, x, hx, by balance [h.trans]⟩, cofinal⟩,
+    exact (read i).mpr ⟨(h.bound i j hij).1, n, x, hx, h.trans i j x hij hjx⟩, cofinal⟩,
     points z a (start z hz)⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 由实际相容实现证明树枝良基
 
@@ -102,10 +112,6 @@ end YesMetaZFC.SetTheory.LargeCardinal
 不要求它满射、单射或初等。将整列腿装配成带标号载体上的映射，
 直接极限的泛性质把良基目标上的最小元性质回拉到商。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 structure It_realizer_d (hZF : M.Models ZF) (B Q G Y V P : M.Domain) : Prop where
   function : M.IsSetFunction (kp_pair_l (ZF.modelsKP hZF)) P
@@ -131,7 +137,7 @@ theoremₛ It_embedding_d.realizer_l {ω B Q G d Y V P} (hω : M.IsOmega ω)
 theoremₛ It_realizer_d.restrict_l {B D Q G Y V P} (h : It_realizer_d hZF B Q G Y V P)
     (sub : M.MemberSubset D B) : ∃ P', It_realizer_d hZF D Q G Y V P' ∧
       ∀ i f, Rd_entry_d i f P' ↔ M.mem i D ∧ Rd_entry_d i f P := by
-  obtainₛ P', hp := ⟪P ↾ D⟫ using I
+  letₛ P' := ⟪P ↾ D⟫ using I with hp
   refine ⟨P', ⟨hp.isSetFunction h.function, ?_, fun i f c X R hi hc mx => h.maps i f c X R ((hp.2 i f).mp hi).2 hc mx,
     fun i j f u v hf hu hv => h.commute i j f u v hf ((hp.2 i u).mp hu).2 ((hp.2 j v).mp hv).2⟩, hp.2⟩
   intro i
@@ -148,35 +154,26 @@ theoremₛ It_realizer_d.map_l {ω α T Q G B L A p H R Y V P}
   have map i f (hf : Rd_entry_d i f P) : ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d I c X R ∧ Fn0_d X Y f := by
     obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i ((realizer.domain i).mpr ⟨f, hf⟩))
     exact_pack ⟨c, X, R, hc, mx, (realizer.maps i f c X R hf hc mx).1⟩
-  obtainₛ r, hr, rs := ⟪a ∈ A ↦ y ∈ Y | It_value_d(P, a, y)⟫ using I
-  case total =>
+  letₛ (point) r := ⟪a ∈ A ↦ y ∈ Y | It_value_d(P, a, y)⟫ using I with hr, rs
+  case value =>
     intro a ha
     obtain_dep ⟨i, x, hi, hp, hx⟩ := (s.tags.nodes a).mp ha
     obtain_dep ⟨f, hf⟩ := (realizer.domain i).mp hi
     obtain_dep ⟨c, X, R, hc, mx, ff⟩ := map i f hf
     obtain_dep ⟨y, _, hxy⟩ := ff.2.1 x ((ep_at_read_l hq hc mx.1).mp hx)
-    exact ⟨y, ⟨i, x, f, hp, hf, hxy⟩⟩
-  case unique =>
-    intro a _ u v hu hv
-    obtain_dep ⟨i, x, f, hp, hf, hxu⟩ := hu
+    refine ⟨y, (ff.bound_l hxy).2, ⟨i, x, f, hp, hf, hxy⟩, ?_⟩
+    intro v hv
     obtain_dep ⟨j, y, g, hp', hg, hyv⟩ := hv
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     have eq := realizer.function.2 i g f hg hf
-    obtain_dep ⟨_, _, _, _, _, ff⟩ := map i f hf
-    exact (fn0_function_l (ZF.modelsKP hZF) ff).1.2 x u v hxu (eq ▸ hyv)
-  case bound =>
-    intro a y _ hy
-    obtain_dep ⟨i, x, f, _, hf, hxy⟩ := hy
-    obtain_dep ⟨_, _, _, _, _, ff⟩ := map i f hf
-    exact (ff.bound_l hxy).2
+    exact (fn0_function_l (ZF.modelsKP hZF) ff).1.2 x y v hxy (eq ▸ hyv)
   have compatible a b u v (hab : Rd_entry_d a b H) (hau : Rd_entry_d a u r) (hbv : Rd_entry_d b v r) : u = v := by
     obtain_dep ⟨i, x, f, hp, hf, hxu⟩ := ((rs a u).mp hau).2
     obtain_dep ⟨j, y, g, hp', hg, hyv⟩ := ((rs b v).mp hbv).2
     obtain_dep ⟨k, hk, hxy⟩ := ((s.arrows a b i j x y hp hp').mp hab).2.2
     obtain_dep ⟨_, _, _, _, _, ff⟩ := map i f hf
     exact (fn0_function_l (ZF.modelsKP hZF) ff).1.2 x u v hxu (realizer.commute i j k f g hk hf hg x y v hxy hyv)
-  exact ⟨r, by balance [fn0_of_function_l] ,
-    rs, compatible⟩
+  exact ⟨r, fn0_of_function_l (ZF.modelsKP hZF) hr, rs, compatible⟩
 
 theoremₛ it_realizer_wf_l {ω α T Q G B L A p H R q C S Y V P}
     (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside s)
@@ -203,7 +200,7 @@ theoremₛ it_realized_branch_l {ω α T Q G B Y V P} (hω)
     (realizer wf) : It_wf_branch_d hZF ω α T Q G B := by
   obtain_dep ⟨L, A, p, H, R, q, c, C, S, ls, s, elem, limit, model⟩ := it_branch_data_l hZF hω h b ne
   exact_pack ⟨b, L, A, p, H, R, q, c, C, S, ls, s, elem, limit, model,
-    by balance [it_realizer_wf_l, b.subset]⟩
+    it_realizer_wf_l hZF h b.subset s limit realizer wf⟩
 
 /-- 共尾枝由最小后继递归构造，良基性由实际相容腿证明；两步都只用 ZF。 -/
 theoremₛ it_pruned_wf_branch_l {ω α T Q G F a Y V P} (hω h) (cf : M.IsCofinalOrdinalSequence I F ω α) (ha : M.mem a α)
@@ -232,18 +229,11 @@ theoremₛ it_pruned_wf_branch_choice_l {ω α T Q G F Y V P} (hω h cf pruned r
   rw [dite_eq_left ha]
   exact Classical.choose_spec (total a ha)
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 共尾枝的完整初等因子与实际传递极限
 
 相容初等嵌入列通过同一个带标号系统下降到直接极限。目标不要求由像覆盖。
 目标是实际隶属结构时，先证明良基，再坍塌，并保留根嵌入的精确复合式。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ it_embedding_factor_l {ω α T Q G B L A p H R q c C V d Y W P}
     (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside : M.MemberSubset B α)
@@ -286,6 +276,14 @@ noncomputable def It_return_at_d (ω z T Q G d Y π B : M.Domain) : Prop := ∃ 
 /-- 不指定分支的返回存在性。 -/
 noncomputable def It_return_d (ω z T Q G d Y π : M.Domain) : Prop := ∃ B, It_return_at_d hZF ω z T Q G d Y π B
 
+private theoremₛ it_factor_point_l {P₀ P r e i j₀ j B x v y}
+    (law : ∀ a t u g z w, KPair_d M a t u → Rd_entry_d t g P → Rd_entry_d a z r → Rd_entry_d u w g → Rd_entry_d z w e)
+    (proj : Rd_entry_d i j₀ P₀ → M.mem i B ∧ It_project_d r i j₀)
+    (hj₀ : Rd_entry_d i j₀ P₀) (hj : Rd_entry_d i j P)
+    (hxv : Rd_entry_d x v j₀) (hxy : Rd_entry_d x y j) : Rd_entry_d v y e := by
+  obtain_dep ⟨t, pair, tv⟩ := ((proj hj₀).2.2 x v).mp hxv
+  exact law t i x j v y pair hj tv hxy
+
 /-- 任意长度的相容初等列都有实际传递极限，返回因子与每一条腿交换。 -/
 theoremₛ it_embedding_limit_l {ω α T Q G B z c₀ d Y W P}
     (hω h) (b : It_branch_d α T B)
@@ -315,9 +313,7 @@ theoremₛ it_embedding_limit_l {ω α T Q G B z c₀ d Y W P}
   obtain_dep ⟨a, X, U, ha, mdl⟩ := h.model_l hZF (b.subset i ((cone.domain i).mpr ⟨j, hj⟩))
   have pi := maps.elementary i π a X U root ha mdl
   have jj := cone.elementary i j a X U hj ha mdl
-  have factor x v y (hxv : Rd_entry_d x v j) (hxy : Rd_entry_d x y π) : Rd_entry_d v y σ := by
-    obtain_dep ⟨a, hp, hav⟩ := (((ps i j).mp hj).2.2 x v).mp hxv
-    balance [law]
+  have factor x v y := it_factor_point_l law (ps i j).mp hj root (x := x) (v := v) (y := y)
   refine ⟨pi.1.1.1.1, fun x y => ⟨?_, ?_⟩⟩
   · intro hxy
     obtain_dep ⟨v, _, hxv⟩ := jj.1.1.2.2 x (pi.1.1.input_mem_of_pairMember hxy)
@@ -336,18 +332,11 @@ theoremₛ it_embedding_return_l {ω T Q G B z c₀ d Y W P π}
   obtain_dep ⟨j, hj⟩ := (cone.domain z).mp hz
   exact_pack ⟨B, L, A, p, H, R, r, c, N, V, P', σ, b, s, limit, mn, cone, ready, hs, ps, j, hj, law z π j root hj, ls, wfN⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 返回因子落实到同枝的指定实际极限
 
 直接极限的泛性质给出两份极限之间的初等图。指定锥的覆盖性证明它满射，
 实际逆图再把返回因子搬到指定目标；根图的复合式逐点保持。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ It_return_at_d.factor_l {ω o T Q G d Y π b c N R P j}
     (returned : It_return_at_d hZF ω o T Q G d Y π b)
@@ -367,8 +356,7 @@ theoremₛ It_return_at_d.factor_l {ω o T Q G d Y π b c N R P j}
     have left := old.elementary i g a X W hg ha mx
     have right := cone.elementary i f a X W hf ha mx
     obtain_dep ⟨v,hv,xv⟩ := left.1.1.2.2 x (right.1.1.input_mem_of_pairMember xy)
-    obtain_dep ⟨t,pair,tv⟩ := (((projects i g).mp hg).2.2 x v).mp xv
-    exact ⟨v,hv,by balance [law]⟩
+    exact ⟨v, hv, it_factor_point_l law (projects i g).mp hg hf xv xy⟩
   obtain_dep ⟨inv,bij,inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I ⟨map.1,onto⟩
   have backMap : Smap_d I ω c c₀ N N₀ inv := smap_of_iso_l I hZF hω cone.model model.1 bij
     (fun x y a b xa yb => (map.relation_l I hZF hω model.1 cone.model
@@ -378,9 +366,7 @@ theoremₛ It_return_at_d.factor_l {ω o T Q G d Y π b c N R P j}
   obtain_dep ⟨a,X,W,ha,mx⟩ := diagram.model_l hZF (branch.subset o ho)
   have left := old.elementary o j₀ a X W leg₀ ha mx
   have right := cone.elementary o j a X W leg ha mx
-  have point x v y (xv : Rd_entry_d x v j₀) (xy : Rd_entry_d x y j) : Rd_entry_d v y e := by
-    obtain_dep ⟨t,pair,tv⟩ := (((projects o j₀).mp leg₀).2.2 x v).mp xv
-    balance [law]
+  have point x v y := it_factor_point_l law (projects o j₀).mp leg₀ leg (x := x) (v := v) (y := y)
   have back x y : Rd_entry_d x y j₀ ↔ ∃ v, Rd_entry_d x v j ∧ Rd_entry_d v y inv := by
     constructor
     · intro xy

@@ -29,15 +29,11 @@ noncomputable def field (input index : Nat) : Nat := get (payload input) index
 
 @[simp] theoremₛ head_cons (first : Nat) (rest : List Nat) :
     head (listValue (first :: rest)) = first := by
-  exact (congrArg (fun pair : Nat × Nat => (godel_unpair_value pair.2).1)
-    (godel_unpair_value_pair 1 (godel_pair_value first (listValue rest)))).trans
-      (congrArg Prod.fst (godel_unpair_value_pair first (listValue rest)))
+  simp [head, payload, listValue, godel_unpair_value_pair]
 
 @[simp] theoremₛ tail_cons (first rest) :
     tail (listValue (first :: rest)) = listValue rest := by
-  exact (congrArg (fun pair : Nat × Nat => (godel_unpair_value pair.2).2)
-    (godel_unpair_value_pair 1 (godel_pair_value first (listValue rest)))).trans
-      (congrArg Prod.snd (godel_unpair_value_pair first (listValue rest)))
+  simp [tail, payload, listValue, godel_unpair_value_pair]
 
 @[simp] theoremₛ get_zero (first rest) :
     get (listValue (first :: rest)) 0 = first := by balance [head_cons]

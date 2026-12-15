@@ -45,8 +45,7 @@ theoremₛ descent_bound_l {α} (no : ¬ Im_measurable_d Z)
   obtain_dep ⟨_, _, _, _, _, tr, src, dst, map, _⟩ := m.graph
   have ub : M.MemberSubset U B := by
     intro x xu
-    obtain_dep ⟨_, y, xy, _⟩ := (g.filter x).mp xu
-    exact g.toLr_map_d.src_l xy
+    balance [g.toLr_map_d.src_l] via [(g.filter x).mp xu]
   have sub := (map.subset_l Z hw m.trans tr src dst uu q.small).mpr ub
   have fix := map.fixed_subset_l Z hw m.trans tr src dst q.small q.point (m.src_l uu) sub
   have eq := m.unique_l fix uu

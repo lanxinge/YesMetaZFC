@@ -108,8 +108,7 @@ theoremₛ cp0_exists_l (hKP : M.Models KP) {m n K q s} (hq hs) :
     (fun i _ x hx => ((sat i x).mp hx).elim fun _ hr => (hs.bound_l hr.2.2).2)
   refine ⟨t, ht, fun i hi => ?_⟩
   obtain_dep ⟨x, hx, hix⟩ := ht.2.1 i hi
-  obtain_dep ⟨r, hr, hir, hrx⟩ := (sat i x).mp ((hp i x).mp hix).2
-  exact_pack ⟨r, hr, x, hx, hir, hrx, hix⟩
+  balance via [(sat i x).mp ((hp i x).mp hix).2]
 
 /-- KP 内部直接生成恒等图，同时返回逐点读取方程。 -/
 theoremₛ fn0_identity_l (hKP) (X : M.Domain) :

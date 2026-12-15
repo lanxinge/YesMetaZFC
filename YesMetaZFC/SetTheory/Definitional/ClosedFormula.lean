@@ -1,5 +1,4 @@
 import YesMetaZFC.SetTheory.Definitional.Language
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 仅含有限坐标的集合论模式 -/
 namespace YesMetaZFC.SetTheory.Definitional

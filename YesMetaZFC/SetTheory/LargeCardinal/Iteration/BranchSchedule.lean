@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchTail
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.ExternalFunctionSection
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CountableLimit
 import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 内部共尾枝序列的 host 读取
 
@@ -17,7 +18,8 @@ noncomputable def internal_num_l {hKP : M.Models KP} (k : Nat) : M.Domain :=
   Classical.choose (num_exists_l hKP k)
 
 theoremₛ internal_num_spec_l {hKP} (k : Nat) :
-    Num_d k (internal_num_l (M := M) (hKP := hKP) k) := by balance [Classical.choose_spec]
+    Num_d k (internal_num_l (M := M) (hKP := hKP) k) :=
+  Classical.choose_spec (num_exists_l hKP k)
 
 /-! 在外部良基模型中，内部 ω 的任意成员都来自某个标准数码。 -/
 theoremₛ standard_num_eq_internal_l {hZF0}
@@ -25,9 +27,7 @@ theoremₛ standard_num_eq_internal_l {hZF0}
     (x : M.Domain) (hx : M.mem x ω) :
     ∃ k, internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k = x := by
   obtain ⟨k, hk⟩ := std_of_acc_l (ZF.modelsKP hZF0) hω (wf.apply x) hx
-  have heq : x = internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k := by
-    balance [num_unique_l, internal_num_spec_l, hZF0.1]
-  exact ⟨k, heq.symm⟩
+  exact ⟨k, (num_unique_l hZF0.1 hk (internal_num_spec_l (M := M) (hKP := ZF.modelsKP hZF0) k)).symm⟩
 
 /-! 内部 ω 共尾列在外部良基模型中可读成真正的 `Nat` 共尾列。 -/
 theoremₛ host_cofinal_sequence_l {hZF0}
@@ -53,7 +53,7 @@ theoremₛ host_cofinal_sequence_l {hZF0}
     exact (ext_eval_spec_l ff _ _).1
   refine ⟨s, smem, ?_⟩
   intro i hi
-  obtainₛ D, hD := ⟪ranₛ(F)⟫
+  letₛ D := ⟪ranₛ(F)⟫ with hD
   obtain_dep ⟨k, hk, hik⟩ := ((cf.range_isCofinalSubset hZF0.1 hD).2.2 i).mp hi
   obtain ⟨n, hnk⟩ := (hD k).mp hk
   have hnω := ff.input_mem_of_pairMember hnk
@@ -61,13 +61,8 @@ theoremₛ host_cofinal_sequence_l {hZF0}
     (hZF0 := hZF0) hω wf n hnω
   have hnumω := num_mem_l hZF0.1 hω (internal_num_spec_l
     (M := M) (hKP := ZF.modelsKP hZF0) m)
-  have hsk : s m = k := by
-    dsimp [s]
-    apply ext_eval_unique_l ff hnumω
-    exact hmn.symm ▸ hnk
-  refine ⟨m, ?_⟩
-  rw [hsk]
-  exact Or.inr hik
+  have hsk : s m = k := ext_eval_unique_l ff hnumω (hmn.symm ▸ hnk)
+  exact ⟨m, Or.inr (hsk ▸ hik)⟩
 
 /-! 外部良基的 `ω` 现在具有真正的外部 `Nat` 枚举。 -/
 noncomputable def Bk_countable.omega_l {M : Structure} (hZF : M.Models ZF)
@@ -99,25 +94,17 @@ theoremₛ It_branch_d.host_successor_sequence_l
         (hKP := ZF.modelsKP hZF) k))
   refine ⟨F, hF, s, ?_, hpred⟩
   intro k
-  have hn : Num_d k (internal_num_l (M := M) (hKP := ZF.modelsKP hZF) k) := by
-    balance [internal_num_spec_l]
+  have hn := internal_num_spec_l (M := M) (hKP := ZF.modelsKP hZF) k
   have hnk := num_mem_l hZF.1 hw hn
   have hs := ext_eval_spec_l fn
     (internal_num_l (M := M) (hKP := ZF.modelsKP hZF) k) hnk
   exact ⟨hs.1, ⟨internal_num_l (M := M) (hKP := ZF.modelsKP hZF) k, hn, hs.2⟩⟩
-
-end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! ## 内部 ω 的外部可数枚举
 
 外部良基性先把内部 `ω` 标准化，再把内部的满射读成 host 满射。
 这一步只负责把一个已有的内部可数证书接到 `Bk_countable`，不制造新的
 可数模型或阶段覆盖假设。 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 /-! 外部可数地模型中的任意非空内部阶段域可直接取得 `Bk_countable`。 -/
 noncomputable def Bk_countable.model_subtype_l {α : M.Domain}
@@ -177,9 +164,7 @@ noncomputable def Bk_countable.of_internal_surjection_l
       rw [ek]
       exact hnx
     have hval := ext_eval_unique_l fn hωk hgraph
-    apply Subtype.ext
-    dsimp
-    exact hval
+    exact Subtype.ext hval
 
 /-! 直接消费内部基数不超过 ω 的证书。 -/
 noncomputable def Bk_countable.of_internal_countable_l
@@ -244,20 +229,12 @@ theoremₛ It_cone_d.owner_code_front_of_internal_countable_l
               (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l m).1).1) e n := by
   let codeCount := Bk_countable.of_internal_countable_l
     hZF0 hω wf count nonempty
-  refine ⟨codeCount, ?_⟩
-  balance [It_cone_d.owner_code_front_auto_l]
-
-end YesMetaZFC.SetTheory.LargeCardinal
+  exact ⟨codeCount, It_cone_d.owner_code_front_auto_l hZF0 diagram inside en cone transitive hA branch codeCount⟩
 
 /-! ## 外部单调共尾分支序列
 
 有限定向前端律可以在外部 `Nat` 枚举上递归，得到真正单调的分支节点列。
 它仍只负责树几何，不伪造阶段模型的早期代表或 transport/embed family。 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
 
 noncomputable def It_branch_d.front_choose_l
     {α T B : M.Domain} (hZF0 : M.Models ZF) (order : It_order_d α T)
@@ -274,7 +251,7 @@ theoremₛ It_branch_d.front_choose_spec_l
     It_front_d α B i.1 (It_branch_d.front_choose_l hZF0 order branch i j).1 ∧
       It_front_d α B j.1 (It_branch_d.front_choose_l hZF0 order branch i j).1 := by
   let h := branch.front_directed_l hZF0 order i.1 j.1 i.2 j.2
-  simpa [It_branch_d.front_choose_l] using Classical.choose_spec h
+  exact Classical.choose_spec h
 
 noncomputable def It_branch_d.chain_l
     {α T B : M.Domain} (hZF0 : M.Models ZF) (order : It_order_d α T)
@@ -287,7 +264,7 @@ noncomputable def It_branch_d.chain_l
       (count.enum (n + 1)) ⟨prev.1, branch.subset prev.1 prev.2⟩)
 
 theoremₛ It_branch_d.chain_front_l
-    .. (hZF0 order branch)
+    {α T B} (hZF0 : M.Models ZF) (order : It_order_d α T) (branch : It_branch_d α T B)
     (count : Bk_countable {x : M.Domain // M.mem x α}) (n : Nat) :
     It_front_d α B (count.enum n).1
       ((It_branch_d.chain_l hZF0 order branch count n).1) := by
@@ -300,7 +277,8 @@ theoremₛ It_branch_d.chain_front_l
           branch.subset _ (It_branch_d.chain_l hZF0 order branch count n).2⟩).1
 
 theoremₛ It_branch_d.chain_mono_l
-    .. (hZF0 order branch count n) :
+    {α T B} (hZF0 : M.Models ZF) (order : It_order_d α T) (branch : It_branch_d α T B)
+    (count : Bk_countable {x : M.Domain // M.mem x α}) (n : Nat) :
     (It_branch_d.chain_l hZF0 order branch count n).1 =
         (It_branch_d.chain_l hZF0 order branch count (n + 1)).1 ∨
       M.mem (It_branch_d.chain_l hZF0 order branch count n).1
@@ -308,10 +286,11 @@ theoremₛ It_branch_d.chain_mono_l
   have h := It_branch_d.front_choose_spec_l hZF0 order branch (count.enum (n + 1))
     ⟨(It_branch_d.chain_l hZF0 order branch count n).1,
       branch.subset _ (It_branch_d.chain_l hZF0 order branch count n).2⟩
-  simpa [It_branch_d.chain_l] using h.2.2.2
+  exact h.2.2.2
 
 theoremₛ It_branch_d.chain_le_l
-    .. (hZF0 order branch count)
+    {α T B} (hZF0 : M.Models ZF) (order : It_order_d α T) (branch : It_branch_d α T B)
+    (count : Bk_countable {x : M.Domain // M.mem x α})
     {m n} (h : m ≤ n) :
     (It_branch_d.chain_l hZF0 order branch count m).1 =
         (It_branch_d.chain_l hZF0 order branch count n).1 ∨
@@ -332,7 +311,8 @@ theoremₛ It_branch_d.chain_le_l
               _ hnext _ hmem)
 
 theoremₛ It_branch_d.chain_cofinal_l
-    .. (hZF0 order branch count) :
+    {α T B} (hZF0 : M.Models ZF) (order : It_order_d α T) (branch : It_branch_d α T B)
+    (count : Bk_countable {x : M.Domain // M.mem x α}) :
     ∀ i, M.mem i α → ∃ n,
       i = (It_branch_d.chain_l hZF0 order branch count n).1 ∨
         M.mem i (It_branch_d.chain_l hZF0 order branch count n).1 := by

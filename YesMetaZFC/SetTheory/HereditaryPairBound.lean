@@ -27,25 +27,20 @@ theoremₛ h_pair_container_l {ω ν S} (hw : M.IsOmega ω)
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,pair0_sat_l Z.1]
     rfl
-  obtainₛ g, gf, gg := ⟪p ∈ P ↦ t ∈ U | read(p, t)⟫ using I
-  case total =>
+  obtainₛ (point) g, gf, gg := ⟪p ∈ P ↦ t ∈ U | read(p, t)⟫ using I
+  case value =>
     intro p hp
     obtain_dep ⟨a,_,b,_,code⟩ := (prod p).mp hp
     have code₀ := code
     obtain_dep ⟨s,t,_,ab,_⟩ := code
-    exact ⟨t,⟨a,b,code₀,ab⟩⟩
-  case unique =>
-    intro p _ t u ht hu
-    obtain_dep ⟨a,b,pt,ab⟩ := ht
-    obtain_dep ⟨a',b',pu,ab'⟩ := hu
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pt pu
-    exact Z.1.eq_of_same_members t u fun x => (ab x).trans (ab' x).symm
-  case bound =>
-    intro p t hp ht
-    obtain_dep ⟨a,b,code,ab⟩ := ht
-    obtain_dep ⟨s,u,_,ab',pu⟩ := code
-    have eq := Z.1.eq_of_same_members u t fun x => (ab' x).trans (ab x).symm
-    exact (un t).mpr ⟨p,hp,(pu t).mpr (.inr eq.symm)⟩
+    refine ⟨t, ?_, ⟨a,b,code₀,ab⟩, ?_⟩
+    · obtain_dep ⟨s,u,_,ab',pu⟩ := code₀
+      have eq := Z.1.eq_of_same_members u t fun x => (ab' x).trans (ab x).symm
+      exact (un t).mpr ⟨p,hp,(pu t).mpr (.inr eq.symm)⟩
+    · intro u hu
+      obtain_dep ⟨a',b',pu,ab'⟩ := hu
+      obtain ⟨rfl,rfl⟩ := kpair_injective_l M code₀ pu
+      exact Z.1.eq_of_same_members t u fun x => (ab x).trans (ab' x).symm
   have onto t (ht : M.mem t U) : ∃ p, M.mem p P ∧ M.PairMember I p t g := by
     obtain_dep ⟨p,hp,htp⟩ := (un t).mp ht
     obtain_dep ⟨a,ha,b,hb,code⟩ := (prod p).mp hp

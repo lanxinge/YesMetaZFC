@@ -60,7 +60,7 @@ private theoremₛ dj_pull_l
   obtain_dep ⟨θ, rt⟩ := h.value_l r.property
   obtain_dep ⟨A, aj⟩ := h.value_l a.property
   have ext := dj_basis_image_l C hw h (r := r) (a := a) aj rt n basis
-  exact ex.core_l C hw h lim ext aj
+  balance [ex.core_l]
 
 /-- 把 K 中单射的存在性反射到传递载体。对见证再用一次核心模型谓词的反射，
     只需把它的像认作 K 集合，即可经凝聚把见证本身拉回 K。 -/

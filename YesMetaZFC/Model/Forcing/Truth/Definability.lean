@@ -1,4 +1,5 @@
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+import YesMetaZFC.Tactic.Witness.Let
 import YesMetaZFC.Model.Forcing.Atomic.Recursion
 import YesMetaZFC.Model.Forcing.Boolean.Internal
 import YesMetaZFC.SetTheory.Foundation
@@ -89,13 +90,11 @@ theoremₛ subset_order_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) (B :
     (∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p) ∧ Cond_order_d M B R B ∧
       (∀ v, M.mem v R → ∃ p q, KPair_d M v p q) := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ R, hGraph, hr := ⟪p, q ∈ B | q ⊆ p⟫ using I
-  refine ⟨R, hr, ?_, hGraph.1⟩
-  exact {
-    refl := fun p hp => (hr p p).mpr ⟨hp, hp, fun _ h => h⟩
-    trans := fun p q r hp _ hr' hpq hqr => (hr p r).mpr
-      ⟨hp, hr', fun x hx => ((hr p q).mp hpq).2.2 x (((hr q r).mp hqr).2.2 x hx)⟩
-    zero := fun p _ hp => False.elim (KP.mem_irrefl_d (ZF.modelsKP hZF) B ((hr p B).mp hp).2.1) }
+  letₛ R := ⟪p, q ∈ B | q ⊆ p⟫ using I with hGraph, hr
+  exact ⟨R, hr, ⟨fun p hp => (hr p p).mpr ⟨hp, hp, fun _ h => h⟩,
+    fun p q r hp _ hr' hpq hqr => (hr p r).mpr
+      ⟨hp, hr', fun x hx => ((hr p q).mp hpq).2.2 x (((hr q r).mp hqr).2.2 x hx)⟩,
+    fun p _ hp => False.elim (KP.mem_irrefl_d (ZF.modelsKP hZF) B ((hr p B).mp hp).2.1)⟩, hGraph.1⟩
 
 omit O in
 theoremₛ subset_below_l (hZF) {B R p q}
@@ -111,8 +110,8 @@ theoremₛ eq_force_lower_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
   intro p q hp hq h
   obtain_dep ⟨_, hl, hr⟩ := (eq_force_unfold_weak_l M kp sep hs ht).mp h
   refine_balance [Iff.mpr, eq_force_unfold_weak_l]
-  exact ⟨hq.1, fun a b hab r hr' hrb => hl a b hab r (below_trans_l O hp hr' hq) hrb,
-    fun a b hab r hr' hrb => hr a b hab r (below_trans_l O hp hr' hq) hrb⟩
+  exact ⟨hq.1, fun a b hab r hr' => hl a b hab r (below_trans_l O hp hr' hq),
+    fun a b hab r hr' => hr a b hab r (below_trans_l O hp hr' hq)⟩
 
 theoremₛ eq_force_lower_l (hZF) ..
     (hs ht) : Lower_d M B R z (fun p => Eq_force_d M B R z p s t) := by
@@ -125,24 +124,16 @@ theoremₛ eq_force_dense_weak_l (kp sep)
     (h : Dense_d M B R z (fun q => Eq_force_d M B R z q s t) p) :
     Eq_force_d M B R z p s t := by
   refine_balance [Iff.mpr, eq_force_unfold_weak_l]
-  have hm (k : Bool) {s t} (hs : Name_d M B s)
-      (h : ∀ q, Below_d M B R z q p → ∃ r, Below_d M B R z r q ∧ Eq_match_d M k B R z r s t) :
-      Eq_match_d M k B R z p s t := by
-    intro a b hab q hq hqb
+  have hm (k : Bool) {a b} (ha : Name_d M B a)
+      (pick : ∀ {r}, Eq_force_d M B R z r s t → Eq_match_d M k B R z r a b) :
+      Eq_match_d M k B R z p a b := by
+    intro u v huv q hq hqb
     obtain_dep ⟨r, hr, he⟩ := h q hq
-    have hb := (name_entry_l M hs hab).2
-    obtain_dep ⟨v, d, c, hv, hd, hvc, he⟩ := he a b hab r (below_refl_l O hr.1 hr.2.1)
-      (O.trans r q b hr.1 hq.1 hb hr.2.2 hqb)
-    exact_pack ⟨v, d, c, below_trans_l O hq.1 hv hr, hd, hvc, he⟩
-  refine ⟨hp, ?_, ?_⟩
-  · apply hm false hs
-    intro q hq
-    obtain_dep ⟨r, hr, he⟩ := h q hq
-    exact ⟨r, hr, ((eq_force_unfold_weak_l M kp sep hs ht).mp he).2.1⟩
-  · apply hm true ht
-    intro q hq
-    obtain_dep ⟨r, hr, he⟩ := h q hq
-    exact ⟨r, hr, ((eq_force_unfold_weak_l M kp sep hs ht).mp he).2.2⟩
+    obtain_dep ⟨w, d, c, hv, hd, hvc, he⟩ := (pick he) u v huv r (below_refl_l O hr.1 hr.2.1)
+      (O.trans r q v hr.1 hq.1 (name_entry_l M ha huv).2 hr.2.2 hqb)
+    exact_pack ⟨w, d, c, below_trans_l O hq.1 hv hr, hd, hvc, he⟩
+  exact ⟨hp, hm false hs fun he => ((eq_force_unfold_weak_l M kp sep hs ht).mp he).2.1,
+    hm true ht fun he => ((eq_force_unfold_weak_l M kp sep hs ht).mp he).2.2⟩
 
 theoremₛ eq_force_dense_l (hZF) ..
     (hs ht hp h) :
@@ -165,22 +156,22 @@ noncomputable def Defined_d (P : M.Domain → Prop) : Prop :=
   ∃ n, ∃ φ : UnarySchema n, ∃ ρ : Env M n, ∀ p, φ.denote ρ p ↔ P p
 
 section
-variable {M : YesMetaZFC.SetTheory.Structure} {n : Nat} (φ : UnarySchema n)
+variable {M : SetTheory.Structure.{u}} {n : Nat} (φ : UnarySchema n)
 
-set_predicate neg_pred_native_d / neg_pred_m (e:assign[n] B R z p) in M satisfies neg_pred_shape_l :=
-  ⟪∀ q, below_sat_l(B, R, z, q, p) → ¬ pred_sat_l[φ] (e, q)⟫
+private set_predicate Decide_pred_d / decide_pred_m (e:assign[n] B R z p) in M :=
+  ⟪pred_sat_l[φ] (e, p) ∨ ∀ q, below_sat_l(B, R, z, q, p) → ¬ pred_sat_l[φ] (e, q)⟫
 
 end
 
-theoremₛ neg_pred_sat_l (hE : Extensional M) {k n} (φ : UnarySchema k) (ρ : Env M n)
-    (e : Fin k → Term n) (B R z p : Term n) :
-    Formula.satisfies ρ (neg_pred_m φ e B R z p) ↔
-      Neg_d M (B.eval ρ) (R.eval ρ) (z.eval ρ)
-        (φ.denote (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M k)) (p.eval ρ) := by
-  simp only [neg_pred_m, Neg_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_neg_iff, below_sat_l M hE, pred_sat_l M,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
-  rfl
+private theoremₛ defined_force5_l
+    {P : M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → Prop}
+    (φ : Formula 1 6) (hc : φ.FreeClosed)
+    (hsat : ∀ ρ : Env M 6, Formula.satisfies ρ φ ↔
+      P ((.bound 5 : Term 6).eval ρ) ((.bound 4 : Term 6).eval ρ) ((.bound 3 : Term 6).eval ρ)
+        ((.bound 0 : Term 6).eval ρ) ((.bound 2 : Term 6).eval ρ) ((.bound 1 : Term 6).eval ρ))
+    (B R z s t : M.Domain) : Defined_d M (fun p => P B R z p s t) :=
+  let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
+  ⟨5, { code := closedₛ[hc] φ }, ρ, fun p => readₛ (hsat (ρ.push p))⟩
 
 theoremₛ defined_set_sep_l (sep : Sep_schema_d M) {P} (h : Defined_d M P) (B : M.Domain) :
     ∃ D, ∀ p, M.mem p D ↔ M.mem p B ∧ P p := by
@@ -193,38 +184,31 @@ theoremₛ defined_set_l (hZF : M.Models ZF) {P} (h B) :
   defined_set_sep_l M (ZF.separates_l hZF) h B
 
 /-- 判定集使用同一正文与其加强否定，三项条件参数显式加入原参数环境。 -/
-theoremₛ defined_decide_l (hE) ..
+theoremₛ defined_decide_l (hE : Extensional M) ..
     (h) (B R z : M.Domain) :
     Defined_d M (fun p => P p ∨ Neg_d M B R z P p) := by
   obtain_dep ⟨n, φ, ρ, hφ⟩ := h
   let e : Fin n → Term (n + 4) := fun i => .bound ⟨i.val + 4, by omega⟩
-  let ψ : UnarySchema (n + 3) := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e]] .disj (pred_m φ e (.bound 0))
-      (neg_pred_m φ e (.bound 3) (.bound 2) (.bound 1) (.bound 0)) }
   let η := ((ρ.push B).push R).push z
-  refine ⟨n + 3, ψ, η, fun p => ?_⟩
+  refine ⟨n + 3, { code := closedₛ[(decide_pred_m_freeClosed φ e (.bound 3) (.bound 2) (.bound 1) (.bound 0)
+      (fun _ => rfl) rfl rfl rfl rfl)]
+      (decide_pred_m φ e (.bound 3) (.bound 2) (.bound 1) (.bound 0)) }, η, fun p => ?_⟩
   have he : (⟨fun i => (e i).eval (η.push p), (η.push p).free⟩ : Env M n) = ρ := by
     cases ρ; rfl
-  simp only [schema_read, ψ, Formula.satisfies_disj_iff, pred_sat_l M,
-    neg_pred_sat_l M hE, he]
-  change (φ.denote ρ p ∨ Neg_d M B R z (φ.denote ρ) p) ↔ _
+  simp only [schema_read, decide_pred_sat_l φ hE, he]
   exact or_congr (hφ p) (forall_congr' fun q => imp_congr_right fun _ => not_congr (hφ q))
 
 theoremₛ eq_force_defined_l (hE) (B R z s t : M.Domain) :
-    Defined_d M (fun p => Eq_force_d M B R z p s t) := by
-  let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
-  let φ : UnarySchema 5 :=
-    { code := closedₛ eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1) }
-  exact ⟨5, φ, ρ, fun p => eq_force_sat_l M hE (ρ.push p)
-    (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1)⟩
+    Defined_d M (fun p => Eq_force_d M B R z p s t) :=
+  defined_force5_l M (eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1))
+    (eq_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl)
+    (fun ρ => eq_force_sat_l M hE ρ _ _ _ _ _ _) B R z s t
 
 theoremₛ mem_force_defined_l (hE B R z s t) :
-    Defined_d M (fun p => Mem_force_d M B R z p s t) := by
-  let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
-  let φ : UnarySchema 5 :=
-    { code := closedₛ mem_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1) }
-  exact ⟨5, φ, ρ, fun p => mem_force_sat_l M hE (ρ.push p)
-    (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1)⟩
+    Defined_d M (fun p => Mem_force_d M B R z p s t) :=
+  defined_force5_l M (mem_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1))
+    (mem_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl)
+    (fun ρ => mem_force_sat_l M hE ρ _ _ _ _ _ _) B R z s t
 
 variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
 
@@ -264,8 +248,7 @@ theoremₛ generic_neg_sep_l (O hE sep hU) ..
     obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
     have hr' := hU.proper r hr
     exact hn r ⟨hr'.1, hr'.2, hrp⟩ (hl q r (hU.proper q hq).1 ⟨hr'.1, hr'.2, hrq⟩ hP)
-  · intro h
-    exact (generic_decide_sep_l O hE sep hU hP).elim (fun k => False.elim (h k)) id
+  · exact fun h => (generic_decide_sep_l O hE sep hU hP).elim (False.elim ∘ h) id
 
 theoremₛ generic_neg_l (O hZF hU) .. (hP hl) :
     (∃ p, U p ∧ Neg_d M B R z P p) ↔ ¬ ∃ p, U p ∧ P p := by

@@ -110,9 +110,9 @@ theoremₛ cr_rank_height_l (hE : E.Models ZF)
   have topBound {x y} (hx : E.mem x O) (xy : Rd_entry_d x y I₁) : E.mem y (e m) := by
     obtain_dep ⟨p,px⟩ := (rel.right x).mp ((ord x).mp hx).1
     exact (height y).mp ⟨(comp₁.1.bound_l xy).2,(topOrd px xy).mp ((ord x).mp hx).2⟩
-  obtainₛ F₁, fn₁, read₁ := ⟪x ∈ O ↦ y ∈ (e m) | Rd_entry_d(x, y, I₁)⟫ using J
+  obtainₛ (via [(fn0_function_l u comp₁.1).1.2]) F₁, fn₁, read₁ :=
+    ⟪x ∈ O ↦ y ∈ (e m) | Rd_entry_d(x, y, I₁)⟫ using J
   case total => exact fun x hx => (comp₁.1.2.1 x ((ord x).mp hx).1).imp fun y h => h.2
-  case unique => exact fun x _ y z xy xz => (fn0_function_l u comp₁.1).1.2 x y z xy xz
   have sub := cr_ord_le_l hE ho hm (fn0_of_function_l u fn₁) (fun x y s t xy xs yt => by
     have hx := ((ord x).mp ((fn0_of_function_l u fn₁).bound_l xs).1).1
     have hy := ((ord y).mp ((fn0_of_function_l u fn₁).bound_l yt).1).1

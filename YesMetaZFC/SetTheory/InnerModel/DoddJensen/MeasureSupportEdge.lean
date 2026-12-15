@@ -115,8 +115,7 @@ theoremₛ dj_merge_eval_l (z : M.Models ZF)
     refine ⟨⟨⟨inc.1.1.1, funw.1, funw.2.1⟩, fun _ _ _ ia => ok.mem (fw.bound_l ia).2⟩, ?_⟩
     intro i hi j hj ij a b ia jb
     obtain_dep ⟨c, ic, ca⟩ := (val i a).mp ia
-    obtain_dep ⟨d, jd, db⟩ := (val j b).mp jb
-    balance [ip, inc.2]
+    balance [ip, inc.2] via [(val j b).mp jb]
   obtain_dep ⟨w₁, w₂, x', y', cq, cr, wx, wy, xy⟩ :=
     pos w comp.1 iw
   have eqx := dj_project_value_l z sp ff ts fq fe cs fw val cq wx ex
@@ -177,7 +176,6 @@ theoremₛ Dj_history_d.measure_edge_l
   refine ⟨H, hc, dj_merge_eval_l z st.ordinal (st.ultra.base.bounds H hc) sp sd ff fj ts uv
     fe inc fq fr cs cv cover ?_⟩
   intro w fw iw
-  obtain_dep ⟨w₁, _, w₂, _, x, _, y, _, edge⟩ := (sat κ P D F J A B w).mp (pos w fw iw)
-  exact ⟨w₁, w₂, x, y, edge⟩
+  balance via [(sat κ P D F J A B w).mp (pos w fw iw)]
 
 end YesMetaZFC.SetTheory.InnerModel

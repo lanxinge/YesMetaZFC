@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Ord.Code.SquareCertificate
 import YesMetaZFC.SetTheory.Collapse.RelationIso
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.SetTheory.InnerModel.Order.Relation
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 传递弱模型中的典范序数配对方块 -/
 namespace YesMetaZFC.SetTheory
@@ -59,24 +60,24 @@ theoremₛ oc_admissible_square_l (Z : M.Models ZF) (K sep)
     ∃ X η F, Oc_square_d t X η F ∧ L.IsSetBijectionFromTo (kp_pair_l K) F X η := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtainₛ X, pr := ⟪t ×ₖ t⟫
-  have g := (oc_grid_read_l K.1 (KP.exists_pair K)).mpr pr
-  let ρ : Env L 1 := ⟨fun _ => t,fun _ => t⟩
+  letₛ X := ⟪t ×ₖ t⟫
+  have g := (oc_grid_read_l K.1 (KP.exists_pair K)).mpr hX
+  let ρ : Env L 1 := ⟨fun _ => t, fun _ => t⟩
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ oc_less_m (.bound 2) (.bound 1) .newest
     delta0 := deltaₛ oc_less_delta_l .. }
-  obtain ⟨R,rel⟩ := rw_rel_exists_l K φ ρ X
-  let τ : Env L 2 := ⟨fun i => [t,X].get i,fun _ => t⟩
+  obtain_dep ⟨R, rel⟩ := rw_rel_exists_l K φ ρ X
+  let τ : Env L 2 := ⟨fun i => [t, X].get i, fun _ => t⟩
   have g' := (oc_grid_sat_l (hE := k.1) (image_env_l e τ) (.bound 0) (.bound 1)).mp
     ((delta0_image_l e ei ef (oc_grid_delta_l ..) τ).mp ((oc_grid_sat_l (hE := K.1) τ ..).mpr g))
   have pr' := (oc_grid_read_l k.1 (KP.exists_pair k)).mp g'
   have ot' := image_ordinal_l e ei ef K.1 (fun _ => KP.mem_minimal_exists_d k) ot
-  obtain_dep ⟨R',spec,wo⟩ := ZF.exists_canonicalOrdinalPairWellOrder Z I ot' pr'
+  obtain_dep ⟨R', spec, wo⟩ := ZF.exists_canonicalOrdinalPairWellOrder Z I ot' pr'
   have mem {x A} := @image_member_l L M e ei ef x A
   have read a b (aX : L.mem a X) (bX : L.mem b X) :
       Rd_entry_d a b R ↔ Rd_entry_d (e a) (e b) R' := by
     have move := delta0_image_l e ei ef φ.delta0 ((ρ.push a).push b)
-    rw [image_env_push_l,image_env_push_l] at move
+    rw [image_env_push_l, image_env_push_l] at move
     have l : φ.toBinarySchema.denote ρ a b ↔ Oc_less_d (e t) (e a) (e b) :=
       move.trans (oc_less_sat_l (hE := k.1) (((image_env_l e ρ).push (e a)).push (e b))
         (.bound 2) (.bound 1) .newest)
@@ -85,28 +86,27 @@ theoremₛ oc_admissible_square_l (Z : M.Models ZF) (K sep)
         (((spec.2.2 (e a) (e b)).trans ((and_iff_right (mem.mpr aX)).trans
           (and_iff_right (mem.mpr bX)))).symm)))))
   have w : L.IsSetCodedWellOrder (kp_pair_l K) R X := by
-    refine ⟨⟨?_,⟨fun a aX ar => wo.linear.2.1.1 (e a) (mem.mpr aX) ((read a a aX aX).mp ar),?_⟩,?_⟩,?_⟩
+    refine ⟨⟨?_, ⟨fun a aX ar => wo.linear.2.1.1 (e a) (mem.mpr aX) ((read a a aX aX).mp ar), ?_⟩, ?_⟩, ?_⟩
     · intro p pR
-      obtain_dep ⟨a,_,b,_,tag,_⟩ := (rel p).mp pR
-      exact ⟨a,b,tag⟩
+      balance via [rel]
     · intro a aX b bX c cX ab bc
       exact (read a c aX cX).mpr (wo.linear.2.1.2 (e a) (mem.mpr aX) (e b) (mem.mpr bX) (e c) (mem.mpr cX)
         ((read a b aX bX).mp ab) ((read b c bX cX).mp bc))
     · intro a aX b bX
       rcases wo.linear.2.2 (e a) (mem.mpr aX) (e b) (mem.mpr bX) with eq | ab | ba
       · have h := ei (k.1.eq_of_same_members (e a) (e b) eq)
-        exact .inl (fun _ => h ▸ Iff.rfl)
+        exact .inl fun _ => h ▸ Iff.rfl
       · exact .inr (.inl ((read a b aX bX).mpr ab))
       · exact .inr (.inr ((read b a bX aX).mpr ba))
-    · intro A AX ⟨a,aA⟩
+    · intro A AX ⟨a, aA⟩
       have sub v (vA : M.mem v (e A)) : M.mem v (e X) := by
-        obtain ⟨x,xA,rfl⟩ := (ef A v).mp vA
+        obtain_dep ⟨x, xA, rfl⟩ := (ef A v).mp vA
         balance [mem.mpr, AX]
-      obtain_dep ⟨v,vA,min⟩ := wo.least (e A) sub ⟨e a,mem.mpr aA⟩
-      obtain ⟨x,xA,rfl⟩ := (ef A v).mp vA
-      exact ⟨x,xA,fun b bA => (min (e b) (mem.mpr bA)).imp
-        (fun h _ => ei (k.1.eq_of_same_members (e x) (e b) h) ▸ Iff.rfl) (fun h =>
-          (read x b (AX x xA) (AX b bA)).mpr h)⟩
+      obtain_dep ⟨v, vA, min⟩ := wo.least (e A) sub ⟨e a, mem.mpr aA⟩
+      obtain_dep ⟨x, xA, rfl⟩ := (ef A v).mp vA
+      exact ⟨x, xA, fun b bA => (min (e b) (mem.mpr bA)).imp
+        (fun h _ => ei (k.1.eq_of_same_members (e x) (e b) h) ▸ Iff.rfl) fun h =>
+          (read x b (AX x xA) (AX b bA)).mpr h⟩
   obtain_dep ⟨η,F,o,fn,lt⟩ := wc_wellorder_l K sep w
   refine ⟨X,η,F,⟨ot,g,o,fn0_of_function_l K fn.1.1,fn.2,?_⟩,fn⟩
   intro a aX b bX x _ y _ ax by'

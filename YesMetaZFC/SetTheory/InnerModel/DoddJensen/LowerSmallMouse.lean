@@ -79,7 +79,7 @@ theoremₛ Dj_key_d.inside_l (sm : Hmem_d I ζ s) (part : Ra_part_d k κ B H)
   obtain_dep ⟨T, A, lt, cut, move, rt, _, orig⟩ := key.origin_l Z code m
   have tb := ja_value_mem_l K ab lt upper.level
   have pb := (ja_value_closed_l K upper.limit.1 upper.level).2 T tb A cut
-  exact orig.inside_l C hw inf next' zt sm upper.toRa_high_d part move.stage_l tb pb rt
+  balance [orig.inside_l, upper.toRa_high_d, move.stage_l]
 
 theoremₛ Dj_high_level_d.mouse_l (strict : Dj_strict_d k ω θ F b) (part)
     (reg : M.IsRegularCardinal I θ) (club : Oc_club_filter_d θ F)

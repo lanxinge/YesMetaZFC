@@ -1,7 +1,7 @@
 import YesMetaZFC.Tactic.TableMem
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.IntrinsicQuotationDecode
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectPacketToken
 
-section _merged_0_ObjectPacketTree
 /-! # 任意有限树与子树列表的传输前缀证书 -/
 namespace YesMetaZFC.Automation.ObjectPacket
 open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofT NatPacket IntrinsicQuotation ProofCode
@@ -40,30 +40,18 @@ theoremₛ tree_rule_accept (tag children) (tail : Nat)
   have hMid : mid ≤ root := by balance [Nat.le_trans, token_tail_le]
   have h := Acceptance.of_rule (rules := rules) treeRule (by table_mem)
     (fun i : Fin 7 => [tag, forestCode children, tail, output, children.length, mid, payload][i])
-    (by
-      change ∀ i : Fin 7, [tag, forestCode children, tail, output, children.length, mid, payload][i] ≤ root
-      apply list_bounds [tag, forestCode children, tail, output, children.length, mid, payload] root
-      intro v hv
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-      rcases hv with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-    (by intro guard h; exact False.elim (List.not_mem_nil h))
-    (by
-      intro premise hPremise
-      dsimp only [treeRule] at hPremise
-      rcases List.mem_cons.mp hPremise with rfl | hPremise
-      · exact hForest
-      · rcases List.mem_cons.mp hPremise with rfl | hPremise
-        · exact token_accept children.length mid
-        · have hPremise := List.mem_singleton.mp hPremise
-          subst premise
-          exact token_accept tag payload)
+    (list_bounds [tag, forestCode children, tail, output, children.length, mid, payload] root (by
+      simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+      exact ⟨hTag, hChildren, hTail, hOut, hCount, hMid, hPayload⟩)) nofun
+    (List.forall_mem_cons.mpr ⟨hForest, List.forall_mem_cons.mpr
+      ⟨token_accept children.length mid, List.forall_mem_singleton.mpr (token_accept tag payload)⟩⟩)
   rw [tree_code, tree_node]
   exact h
 
 theoremₛ forest_nil_accept (tail) : Acceptance rules (nodeValue 4 [forestCode [] , 0, tail, tail]) :=
   accept_head forestNil (by table_mem) (fun _ => tail) (by decide)
-    (by intro guard h; exact False.elim (List.not_mem_nil h))
-    (by intro premise h; exact False.elim (List.not_mem_nil h))
+    nofun
+    nofun
 
 theoremₛ forest_cons_accept (head rest tail)
     (hRest : Acceptance rules (nodeValue 4 [forestCode rest, rest.length, tail, forest rest tail]))
@@ -81,21 +69,10 @@ theoremₛ forest_cons_accept (head rest tail)
   have hMid : mid ≤ root := by balance [Nat.le_trans, tree_tail_le]
   have h := Acceptance.of_rule (rules := rules) forestCons (by table_mem)
     (fun i : Fin 6 => [treeValue head, forestCode rest, rest.length, tail, output, mid][i])
-    (by
-      change ∀ i : Fin 6, [treeValue head, forestCode rest, rest.length, tail, output, mid][i] ≤ root
-      apply list_bounds [treeValue head, forestCode rest, rest.length, tail, output, mid] root
-      intro v hv
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-      rcases hv with rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
-    (by intro guard h; exact False.elim (List.not_mem_nil h))
-    (by
-      intro premise hPremise
-      dsimp only [forestCons] at hPremise
-      rcases List.mem_cons.mp hPremise with rfl | hPremise
-      · exact hRest
-      · have hPremise := List.mem_singleton.mp hPremise
-        subst premise
-        exact hHead)
+    (list_bounds [treeValue head, forestCode rest, rest.length, tail, output, mid] root (by
+      simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+      exact ⟨hHeadCode, hRestCode, hCount, hTail, hOut, hMid⟩)) nofun
+    (List.forall_mem_cons.mpr ⟨hRest, List.forall_mem_singleton.mpr hHead⟩)
   rw [forest_cons]
   exact h
 
@@ -115,100 +92,82 @@ theoremₛ forest_accept (input : List Tree) (tail) :
 termination_by sizeOf input
 end
 
-end YesMetaZFC.Automation.ObjectPacket
-end _merged_0_ObjectPacketTree
+/-! ## 按原始数码下降的拒绝证书
 
-section _merged_1_ObjectPacketReject
-/-! # 树与子树列表对任意错误传输前缀的拒绝证书 -/
-namespace YesMetaZFC.Automation.ObjectPacket
-open Logic Logic.FirstOrder Logic.FirstOrder.FormalSystem ProofT NatPacket IntrinsicQuotation ProofCode
-open ObjectHorn
-set_option autoImplicit false
+给定码不必来自树。归纳命题排除所有能同时解释该码和输出的输入，
+因此同一次归纳既处理非规范码，也处理合法输入的错误输出。
+-/
+theorem reject_prefix (code : Nat) :
+    (∀ tail output, (∀ x : Tree, treeValue x = code → tree x tail ≠ output) →
+      Rejection rules (nodeValue 3 [code, tail, output])) ∧
+    (∀ count tail output, (∀ xs : List Tree, forestCode xs = code →
+      ¬ (count = xs.length ∧ forest xs tail = output)) →
+      Rejection rules (nodeValue 4 [code, count, tail, output])) := by
+  induction code using Nat.strongRecOn with
+  | ind code ih =>
+    constructor
+    · intro tail output bad
+      apply Rejection.of_tagged heads_tagged
+      intro r hr v _ he _
+      rw [rulesFor_three, List.mem_singleton] at hr
+      subst r
+      dsimp only [treeRule] at v he ⊢
+      simp only [node, rawNode, Expr.node_eval, List.map_cons, List.map_nil, Expr.eval,
+        nodeValue_eq_iff, List.cons.injEq, and_true, true_and] at he
+      obtain ⟨rfl, rfl, rfl⟩ := he
+      -- 外层依次读出标签和子树个数。两个前缀都正确时，失败只能在子树列。
+      by_cases ht : token (v 0) (v 6) = v 3
+      · by_cases hn : token (v 4) (v 5) = v 6
+        · refine ⟨_, List.mem_cons_self, ?_⟩
+          apply (ih (v 1) (Nat.lt_succ_of_le (right_le_godel_pair_value _ _))).2 (v 4) (v 2) (v 5)
+          rintro xs hx ⟨hc, hf⟩
+          apply bad (.node (v 0) xs) (by rw [tree_code, hx])
+          rw [tree_node, ← hc, hf, hn, ht]
+        · exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, token_reject _ _ _ hn⟩
+      · exact ⟨_, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self),
+          token_reject _ _ _ ht⟩
+    · intro count tail output bad
+      apply Rejection.of_tagged heads_tagged
+      intro r hr v _ he _
+      rw [rulesFor_four] at hr
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+      rcases hr with rfl | rfl
+      · dsimp only [forestNil] at v he
+        have h := ((nodeValue_eq_iff 4 4 [code, count, tail, output]
+          [listValue [] , 0, v 0, v 0]).mp he).2
+        simp only [List.cons.injEq, and_true] at h
+        exact False.elim (bad [] h.1.symm ⟨h.2.1, h.2.2.1.trans h.2.2.2.symm⟩)
+      · dsimp only [forestCons] at v he ⊢
+        simp only [node, cons, Expr.node_eval, List.map_cons, List.map_nil, Expr.eval,
+          nodeValue_eq_iff, List.cons.injEq, and_true, true_and] at he
+        obtain ⟨rfl, rfl, rfl, rfl⟩ := he
+        have hp := Nat.lt_succ_of_le (right_le_godel_pair_value 1 (godel_pair_value (v 0) (v 1)))
+        -- 只在首项解码成功且生成正确前缀时，继续反驳余列。
+        by_cases h : (decodeTree (v 0)).map (fun x => tree x (v 5)) = some (v 4)
+        · obtain ⟨x, hx, ht⟩ := Option.map_eq_some_iff.mp h
+          refine ⟨_, List.mem_cons_self, ?_⟩
+          apply (ih (v 1) (Nat.lt_of_le_of_lt (right_le_godel_pair_value _ _) hp)).2
+            (v 2) (v 3) (v 5)
+          rintro xs hs ⟨hc, hf⟩
+          apply bad (x :: xs) (by rw [forestCode_cons, treeValue_of_decode hx, hs])
+          exact ⟨congrArg Nat.succ hc, by rw [forest_cons, hf, ht]⟩
+        · refine ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
+          apply (ih (v 0) (Nat.lt_of_le_of_lt (left_le_godel_pair_value _ _) hp)).1 (v 5) (v 4)
+          intro x hx ht
+          exact h (by rw [← hx, decode_treeValue, Option.map_some, ht])
 
-mutual
 theoremₛ tree_reject (input : Tree) (tail output : Nat) (hBad : tree input tail ≠ output) :
     Rejection rules (nodeValue 3 [treeValue input, tail, output]) := by
-  cases input with
-  | node tag children =>
-    refine_balance [Rejection.of_tagged heads_tagged]
-    intro rule hRule values _ hHead _
-    rw [rulesFor_three] at hRule
-    have hRule := List.mem_singleton.mp hRule
-    subst rule
-    dsimp only [treeRule] at values hHead ⊢
-    have h := ((nodeValue_eq_iff 3 3 [treeValue (.node tag children), tail, output]
-      [godel_pair_value (values 0) (values 1) + 1, values 2, values 3]).mp hHead).2
-    simp only [List.cons.injEq, and_true] at h
-    have hCode := h.1
-    rw [tree_code] at hCode
-    have hData := godel_pair_value_eq_iff.mp (Nat.add_right_cancel hCode)
-    by_cases hForest : values 4 = children.length ∧ forest children (values 2) = values 5
-    · by_cases hToken : token (values 4) (values 5) = values 6
-      · refine ⟨node (n := 7) 2 [.var 0, .var 6, .var 3] ,
-          by balance [List.mem_cons_of_mem, List.mem_cons_self] , ?_⟩
-        apply token_reject
-        intro hGood
-        apply hBad
-        rw [tree_node, hData.1, h.2.1, h.2.2, ← hForest.1, hForest.2, hToken]
-        exact hGood
-      · refine ⟨node (n := 7) 2 [.var 4, .var 5, .var 6] , List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
-        balance [token_reject]
-    · refine ⟨node (n := 7) 4 [.var 1, .var 4, .var 2, .var 5] , List.mem_cons_self, ?_⟩
-      change Rejection rules (nodeValue 4 [values 1, values 4, values 2, values 5])
-      rw [← hData.2]
-      balance [forest_reject]
-termination_by sizeOf input
+  apply (reject_prefix _).1
+  intro x hx
+  rwa [treeValue_injective hx]
 
 theoremₛ forest_reject (input : List Tree) (count tail output : Nat)
     (hBad : ¬ (count = input.length ∧ forest input tail = output)) :
     Rejection rules (nodeValue 4 [forestCode input, count, tail, output]) := by
-  refine_balance [Rejection.of_tagged heads_tagged]
-  intro rule hRule values _ hHead _
-  rw [rulesFor_four] at hRule
-  rcases List.mem_cons.mp hRule with rfl | hRule
-  · dsimp only [forestNil] at values hHead ⊢
-    have h := ((nodeValue_eq_iff 4 4 [forestCode input, count, tail, output]
-      [listValue [] , 0, values 0, values 0]).mp hHead).2
-    simp only [List.cons.injEq, and_true] at h
-    cases input with
-    | nil => exact False.elim (hBad ⟨h.2.1, h.2.2.1.trans h.2.2.2.symm⟩)
-    | cons head rest =>
-      have hCode := h.1
-      have hTag := (godel_pair_value_eq_iff.mp (Nat.add_right_cancel hCode)).1
-      cases hTag
-  · have hRule := List.mem_singleton.mp hRule
-    subst rule
-    dsimp only [forestCons] at values hHead ⊢
-    have h := ((nodeValue_eq_iff 4 4 [forestCode input, count, tail, output]
-      [godel_pair_value 1 (godel_pair_value (values 0) (values 1)) + 1,
-        values 2 + 1, values 3, values 4]).mp hHead).2
-    simp only [List.cons.injEq, and_true] at h
-    cases input with
-    | nil =>
-      have hCode := h.1
-      have hTag := (godel_pair_value_eq_iff.mp (Nat.add_right_cancel hCode)).1
-      cases hTag
-    | cons head rest =>
-      have hCode := h.1
-      have hData := godel_pair_value_eq_iff.mp
-        (godel_pair_value_eq_iff.mp (Nat.add_right_cancel hCode)).2
-      by_cases hRest : values 2 = rest.length ∧ forest rest (values 3) = values 5
-      · refine ⟨node (n := 6) 3 [.var 0, .var 5, .var 4] , List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
-        change Rejection rules (nodeValue 3 [values 0, values 5, values 4])
-        rw [← hData.1]
-        apply tree_reject head
-        intro hGood
-        apply hBad
-        constructor
-        · simpa only [List.length_cons, hRest.1] using h.2.1
-        · rw [forest_cons, h.2.2.1, h.2.2.2, hRest.2]
-          exact hGood
-      · refine ⟨node (n := 6) 4 [.var 1, .var 2, .var 3, .var 5] , List.mem_cons_self, ?_⟩
-        change Rejection rules (nodeValue 4 [values 1, values 2, values 3, values 5])
-        rw [← hData.2]
-        balance [forest_reject]
-termination_by sizeOf input
-end
+  apply (reject_prefix _).2
+  intro xs hx
+  have he : xs = input := by simpa [forestCode] using congrArg decodeForest hx
+  rwa [he]
 
 end YesMetaZFC.Automation.ObjectPacket
-end _merged_1_ObjectPacketReject

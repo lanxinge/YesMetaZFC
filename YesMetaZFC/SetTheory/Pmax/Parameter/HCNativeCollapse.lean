@@ -99,16 +99,12 @@ private theoremₛ kc_collapse_decoded_native_l {X c R ω o f g b D S}
   have bit (i : N.Domain) : Kc_bit_d f₀ g₀ b₀ i i ↔ Kc_bit_d f g b i.val i.val := by
     let ρ : Env N 4 := ⟨fun k => [f₀,g₀,b₀,i].get k,fun _ => i⟩
     let η : Env M 4 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
-    exact (kc_bit_sat_l kpX.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 3)).symm.trans
-      ((smem_delta_image_l I src tr (kc_bit_delta_l ..) ρ).trans
-        (kc_bit_sat_l Z.1 η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 3)))
+    transferₛ via src
   have e (i j : N.Domain) : Kc_edge_d f₀ g₀ b₀ i j ↔ Rd_entry_d i j s := by
     let ρ : Env N 5 := ⟨fun k => [f₀,g₀,b₀,i,j].get k,fun _ => i⟩
     let η : Env M 5 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
-    exact (kc_edge_sat_l kpX.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
-      ((smem_delta_image_l I src tr (kc_edge_delta_l ..) ρ).trans
-        ((kc_edge_sat_l Z.1 η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).trans
-          ((decode.edges _ _).symm.trans (edge i j).symm)))
+    refine Iff.trans ?_ ((decode.edges _ _).symm.trans (edge i j).symm)
+    transferₛ via src using [kpX.1]
   have cert : Kc_iso_d w z f₀ g₀ b₀ d T F x :=
     ⟨fun i hi => (mem i w).mpr (sub i.val ((mem i d).mp hi)),
       fun i _ => (mem i d).trans ((decode.carrier i.val).trans (bit i).symm),
@@ -119,7 +115,7 @@ private theoremₛ kc_collapse_decoded_native_l {X c R ω o f g b D S}
   have h := (kc_iso_sat_l kpX.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8)).mpr cert
   have actual : Kc_iso_d ω o f g b D T.val F.val x.val := by
-    balance [Iff.mp, kc_iso_sat_l, Z.1, ((smem_delta_image_l I src tr (kc_iso_delta_l ..) ρ).mp h)]
+    transferₛ from h via src
   exact_pack ⟨T.val,F.val,x.val,T.property,F.property,x.property,actual⟩
 
 /-- 合法码的良基性和外延性下传到真实关系，实际 KP 与分离产生全坍塌图。 -/
@@ -132,7 +128,7 @@ theoremₛ kc_collapse_native_l {X c R ω L o A B f g b}
   obtain_dep ⟨D,S,dX,sX,sub,decode⟩ := kc_relation_native_l Z src tr sep wX lX fX gX bX prod ff fg
   have good := (kc_valid_truth_l Z hw dc hz ow Breal ff sub decode).mp valid
   obtain_dep ⟨T,F,x,tX,FX,xX,iso⟩ := kc_collapse_decoded_native_l Z src tr kpX sep ow wX fX gX bX dX sX sub decode good
-  exact_pack ⟨D,T,F,x,dX,tX,FX,xX,iso⟩
+  balance via []
 
 /-- 同一实数的两份实际坍塌逐值一致，特别是根值一致。 -/
 theoremₛ Kc_iso_d.root_eq_l (ext : Extensional M) (wf : WellFounded M.mem)

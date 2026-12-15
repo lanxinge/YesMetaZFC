@@ -86,8 +86,7 @@ theoremₛ nr_unpack_l (ext sep pair)
     obtain_dep ⟨x,xw,ix⟩ := fn.2.1 i (ew i iE)
     exact ⟨x,xw,(read i c x cC ic).mpr ix⟩
   · intro c cC x xw y yw cx cy
-    obtain_dep ⟨i,iE,ic⟩ := ref.onto c (sub c cC)
-    balance [fn.2.2, ew, Iff.mp, read]
+    balance [fn.2.2, ew, Iff.mp, read] via [ref.onto c (sub c cC)]
 
 end YesMetaZFC.SetTheory.Internal
 end _merged_0_NumericPacking
@@ -126,8 +125,7 @@ theoremₛ nr_tag_value_exists_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
   obtain_dep ⟨r,c⟩ := pair t p
   have rA := bound r c
   obtain_dep ⟨i,iE,ir⟩ := ref.onto r rA
-  obtain_dep ⟨v,_,iv⟩ := fn.2.1 i (ew i iE)
-  exact ⟨v,i,⟨r,rA,c,ir⟩,iv⟩
+  balance via [fn.2.1 i (ew i iE)]
 
 noncomputable def Nr_exists_pass_d (ω A X Y k t w s one f : M.Domain) : Prop :=
   ∀ p, M.mem p X → ∀ x, M.mem x ω → ∀ q, M.mem q Y → KPair_d M q x p →

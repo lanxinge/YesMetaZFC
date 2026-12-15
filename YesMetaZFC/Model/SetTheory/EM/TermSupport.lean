@@ -34,8 +34,7 @@ theoremₛ Et_flat_d.support_l (z : M.Models ZF)
   have support i : M.mem i A ↔ ∃ x j, Rd_entry_d i x e ∧ Rd_entry_d j x s := by
     refine (sep i).trans ⟨?_,?_⟩
     · rintro ⟨_,x,hx,ix⟩
-      obtain ⟨j,jx⟩ := (range x).mp hx
-      exact ⟨x,j,ix,jx⟩
+      balance via [(range x).mp hx]
     · rintro ⟨x,j,ix,jx⟩
       exact ⟨enum.1.1.input_mem_of_pairMember ix,x,(range x).mpr ⟨j,jx⟩,ix⟩
   have sub : M.MemberSubset A κ := fun i hi => ((sep i).mp hi).1

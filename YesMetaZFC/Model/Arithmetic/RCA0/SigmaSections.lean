@@ -1,7 +1,6 @@
 import YesMetaZFC.Logic.Arithmetic.RCA0.Pairing
 import YesMetaZFC.Model.Arithmetic.Z2.Pairing
 import YesMetaZFC.Model.Arithmetic.PA.PairingBounds
-import YesMetaZFC.Tactic.ObtainDep
 import YesMetaZFC.Model.Arithmetic.RCA0.NormalForm
 import YesMetaZFC.Logic.Arithmetic.RCA0.SigmaComprehension
 

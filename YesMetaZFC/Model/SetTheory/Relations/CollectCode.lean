@@ -299,8 +299,7 @@ theoremₛ rr_power_ordinal_count_l {X R Ω B L} (nx native)
   obtain_dep ⟨j,hj⟩ := ZF.exists_singletonInjectionToPowerSet native J power
   obtain_dep ⟨k,hk⟩ := rr_cardinal_bound_l hZF nx (ZF.modelsKP native) ℓ P length carrier
     (ZF.exists_compositionInjection native J hi hj)
-  obtain_dep ⟨e,he⟩ := count
-  balance [ZF.exists_compositionInjection]
+  balance [ZF.exists_compositionInjection] via [count]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -407,12 +406,13 @@ theoremₛ rf_val_mem_l (hE) {c X R p x f} (hX hm) (hf : M.mem f X) : Rf_val_d I
     ⟨(rd_entry_transitive_l hX hf h).1, (rd_entry_transitive_l hX hf h).2, hf, (read _ _).mpr h⟩⟩
 
 theoremₛ rf_fun_mem_l (hE) {c X R D f} (hX hm) (hD : M.mem D X) : Rf_fun_d I X R D f ↔ Sfun_d X D f := by
-  have read hf (B : (smdl_structure_l I (R := R) hm.1.2.1).Domain) :=
-    (smem_delta_image_l I hm hX (fn0_delta_l .newest (.bound 1) (.bound 2))
-      (⟨Fin.cases ⟨D, hD⟩ (Fin.cases B (fun _ => ⟨f, hf⟩)), fun _ => ⟨f, hf⟩⟩ :
-        Env (smdl_structure_l I (R := R) hm.1.2.1) 3)).trans (fn0_sat_l hE _ .newest (.bound 1) (.bound 2))
-  exact ⟨fun ⟨_, hf, B, h⟩ => ⟨hf, B.val, B.property, (read hf B).mp h⟩,
-    fun ⟨hf, B, hB, h⟩ => ⟨hD, hf, ⟨B, hB⟩, (read hf ⟨B, hB⟩).mpr h⟩⟩
+  constructor
+  · rintro ⟨_, hf, B, h⟩
+    refine ⟨hf, B.val, B.property, ?_⟩
+    transferₛ from h via hm
+  · rintro ⟨hf, B, hB, h⟩
+    refine ⟨hD, hf, ⟨B, hB⟩, ?_⟩
+    transferₛ from h via hm
 
 theoremₛ Rf_fun_d.mem_l {X R D f} (h : Rf_fun_d I X R D f) : M.mem f X :=
   h.elim fun _ h => h.elim fun hf _ => hf
@@ -523,25 +523,17 @@ theoremₛ smdl_graph_l {X R} (nx : ∃ x, M.mem x X)
   obtain_dep ⟨D, cd⟩ := carrier d
   obtain_dep ⟨A, ca⟩ := carrier a
   have read (x y : N.Domain) := rf_val_native_l I nx ext x y f
-  obtainₛ g, fg, spec := ⟪x ∈ D ↦ y ∈ A | rf_val_sat_l(X, R, x, y, ⌜f.val⌝ₛ)⟫ using I
-  case total =>
+  obtainₛ (point) g, fg, spec := ⟪x ∈ D ↦ y ∈ A | rf_val_sat_l(X, R, x, y, ⌜f.val⌝ₛ)⟫ using I
+  case value =>
     intro x hx
-    obtain_dep ⟨y, _, hxy⟩ := fn.2.1 ⟨x, ((cd x).mp hx).1⟩ ((cd x).mp hx).2
-    exact ⟨y.val, (read ⟨x, ((cd x).mp hx).1⟩ y).mpr hxy⟩
-  case unique =>
-    intro x hx y z hy hz
-    let x' : N.Domain := ⟨x, ((cd x).mp hx).1⟩
-    let y' : N.Domain := ⟨y, (hy.bounds_l I).2.1⟩
-    let z' : N.Domain := ⟨z, (hz.bounds_l I).2.1⟩
-    have hy' := (read x' y').mp hy
-    have hz' := (read x' z').mp hz
-    exact congrArg Subtype.val (fn.2.2 x' ((cd x).mp hx).2 y' (fn.bound_l hy').2
-      z' (fn.bound_l hz').2 hy' hz')
-  case bound =>
-    intro x y hx hy
-    let x' : N.Domain := ⟨x, ((cd x).mp hx).1⟩
-    let y' : N.Domain := ⟨y, (hy.bounds_l I).2.1⟩
-    exact (ca y).mpr ⟨y'.property, (fn.bound_l ((read x' y').mp hy)).2⟩
+    have h := (cd x).mp hx
+    let u : N.Domain := ⟨x, h.1⟩
+    obtain_dep ⟨y, hy, uy⟩ := fn.2.1 u h.2
+    refine ⟨y.val, (ca y.val).mpr ⟨y.property, hy⟩, (read u y).mpr uy, ?_⟩
+    intro z hz
+    let v : N.Domain := ⟨z, (hz.bounds_l I).2.1⟩
+    have uv := (read u v).mp hz
+    exact congrArg Subtype.val (fn.2.2 u h.2 y hy v (fn.bound_l uv).2 uy uv)
   refine_pack ⟨D, A, g, cd, ca, by balance [fn0_of_function_l] , fun x y => ?_⟩
   exact (spec x.val y.val).trans ((and_congr_right fun _ => read x y).trans
     ⟨And.right, fun h => ⟨(cd x.val).mpr ⟨x.property, (fn.bound_l h).1⟩, h⟩⟩)
@@ -1007,8 +999,7 @@ theoremₛ sfm_uniform_raw_l {ω n F r i j s t u σ b} (hω hF hr hσ)
   rw [a₇ X R E f hf]
   constructor
   · rintro ⟨B, g, hB, hg, h⟩
-    obtain_dep ⟨C, fn, truth⟩ := (body ⟨B, hB⟩ g hg).mp h
-    exact ⟨⟨B, hB⟩, C, fn, truth⟩
+    balance via [(body ⟨B, hB⟩ g hg).mp h]
   · rintro ⟨B, C, fn, truth⟩
     obtain_dep ⟨g, hg, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) (into t ht) B.property
     exact ⟨B.val, g, B.property, hg, (body B g hg).mpr ⟨C, fn, truth⟩⟩

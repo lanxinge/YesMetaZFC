@@ -59,8 +59,7 @@ theoremₛ cohen_no_choice_l :
     constructor
     · intro xc
       obtain_dep ⟨t, p, tp, _, tx⟩ := (qval_mem_l O ZF₀ hU hC).mp xc
-      obtain_dep ⟨_, i, iω, ht⟩ := (aA t p).mp tp
-      exact ⟨i, iω, t, ht, tx⟩
+      balance via [aA]
     · rintro ⟨i, iω, t, ht, tx⟩
       exact (qval_mem_l O ZF₀ hU hC).mpr ⟨t, o, (aA t o).mpr ⟨rfl, i, iω, ht⟩, uo, tx⟩
   -- 行族和每条行都属于 HOD(C)。行的成员是旧自然数。

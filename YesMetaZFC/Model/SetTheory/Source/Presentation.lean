@@ -37,9 +37,7 @@ theoremₛ sc_wf_relative_l (hE : Extensional M) {X} (hX : M.TransitiveSet X)
     Wf_rel_d A R ↔ Sc_wf_d X A.val R.val := by
   let N := rt_model_l X hn
   have en (a b : N.Domain) : Rd_entry_d a b R ↔ Rd_entry_d a.val b.val R.val := by
-    let ρ : Env N 3 := ⟨Fin.cases R (Fin.cases b (fun _ => a)), fun _ => a⟩
-    exact (rd_entry0_sat_l (rt_model_ext_l hE hX hn) ρ (.bound 2) (.bound 1) .newest).symm.trans
-      ((rt_model_delta_l hX hn (rd_entry0_delta_l ..) ρ).trans (rd_entry0_sat_l hE ..))
+    transferₛ via hX
   have sub (Y : N.Domain) : N.MemberSubset Y A ↔ M.MemberSubset Y.val A.val :=
     ⟨fun h a ha => h ⟨a, hX Y.val Y.property a ha⟩ ha, fun h a ha => h a.val ha⟩
   constructor
@@ -59,11 +57,11 @@ theoremₛ sc_collapse_sat_l (hKP : M.Models KP) .. (hX hn) (ρ : Env (rt_model_
     (wf_rel_sat_l (rt_model_ext_l hKP.1 hX hn) η _ _).trans (sc_wf_relative_l hKP.1 hX hn _ _)
   have ext (η : Env (rt_model_l X hn) 2) :
       Formula.satisfies η (wc_ext_m Term.newest.weaken .newest) ↔ Wc_ext_d (η.bound 1).val (η.bound 0).val :=
-    (rt_model_delta_l hX hn (wc_ext_delta_l ..) η).trans (wc_ext_sat_l hKP.1 ..)
+    by transferₛ via hX using [hKP.1] reading wc_ext_sat_l
   have cert (η : Env (rt_model_l X hn) 4) :
       Formula.satisfies η (wc_iso_m Term.newest.weaken.weaken.weaken Term.newest.weaken.weaken Term.newest.weaken .newest) ↔
         Wc_iso_d (η.bound 3).val (η.bound 2).val (η.bound 1).val (η.bound 0).val :=
-    (rt_model_delta_l hX hn (wc_iso_delta_l ..) η).trans (wc_iso_sat_l hKP.1 ..)
+    by transferₛ via hX using [hKP.1] reading wc_iso_sat_l
   simp only [sc_collapse_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_exists_iff, sc_small_sat_l hKP hX hn, wf, ext, cert]
   constructor
@@ -189,18 +187,15 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
         obtain_dep ⟨z, _, huz⟩ := he.2.1 u (relation.2 u a hu).1
         exact (member u b z y huz hy).mpr (eq ▸ (member u a z x huz hx).mp hu)
       exact (left u).trans ((Iff.intro (compare a b x y hx hy eq) (compare b a y x hy hx eq.symm)).trans (right u).symm)
-  obtainₛ g, hg, gs := ⟪E ∈ C ↦ x ∈ B | ∃ a ∈ A, Rd_entry_d(a, E, q) ∧ Rd_entry_d(a, x, e)⟫ using I
-  case total =>
+  obtainₛ (point) g, hg, gs := ⟪E ∈ C ↦ x ∈ B | ∃ a ∈ A, Rd_entry_d(a, E, q) ∧ Rd_entry_d(a, x, e)⟫ using I
+  case value =>
     intro E hE
     obtain_dep ⟨a, ha, haE⟩ := qonto E hE
     obtain_dep ⟨x, _, hax⟩ := he.2.1 a ha
-    exact ⟨x, ⟨a, ha, haE, hax⟩⟩
-  case unique =>
-    intro E _ x y hx hy
-    obtain_dep ⟨a, _, haE, hax⟩ := hx
+    refine ⟨x, (he.bound_l hax).2, ⟨a, ha, haE, hax⟩, ?_⟩
+    intro y hy
     obtain_dep ⟨b, _, hbE, hby⟩ := hy
     balance [Iff.mp, kernel, Eq.refl]
-  case bound => exact fun _ x _ hx => hx.elim fun _ ha => (he.bound_l ha.2.2).2
   have gspec E x := gs E x
   let η : Env M 3 := ⟨Fin.cases Q (Fin.cases q (fun _ => A)), fun _ => A⟩
   let ψ : BinarySchema 3 := {
@@ -223,8 +218,7 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
       exact ⟨E, hE, (gs E x).mpr ⟨hE, ⟨a, ha, haE, hax⟩⟩⟩
     · intro E _ H _ x _ he' hh'
       obtain_dep ⟨_, a, _, haE, hax⟩ := (gspec E x).mp he'
-      obtain_dep ⟨_, b, _, hbH, hbx⟩ := (gspec H x).mp hh'
-      balance [Iff.mpr, kernel, Eq.refl]
+      balance [Iff.mpr, kernel, Eq.refl] via [(gspec H x).mp hh']
     · intro E hE H hH x _ y _ he' hh'
       obtain_dep ⟨_, a, ha, haE, hax⟩ := (gspec E x).mp he'
       obtain_dep ⟨_, b, hb, hbH, hby⟩ := (gspec H y).mp hh'

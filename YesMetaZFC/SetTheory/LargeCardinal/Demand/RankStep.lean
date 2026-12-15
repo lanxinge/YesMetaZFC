@@ -264,8 +264,7 @@ theoremₛ td_issued_height_l (ι : Env M 47) (issued : Formula.satisfies ι td_
   subst V
   have eD : Dw = D := pool'.unique_l hZF.1 I pool
   subst Dw
-  obtain_dep ⟨_,_,_,_,_,_,member⟩ := reply
-  exact ⟨ph,height,member⟩
+  balance via [reply]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

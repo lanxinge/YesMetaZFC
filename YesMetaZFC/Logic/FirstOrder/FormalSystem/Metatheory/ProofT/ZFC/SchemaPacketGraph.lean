@@ -104,8 +104,7 @@ theoremₛ run_spec (packet output) : run packet = some output ↔
       have hEq : first = output := by simpa [run, hFirst] using h
       subst first
       exact ⟨(8, .separation), by table_mem , hFirst⟩
-  · rintro ⟨entry, hEntry, hBranch⟩
-    balance [run_of_branch]
+  · balance [run_of_branch] via []
 
 /-- 原树、参数数目和正文是仅有的三个外层见证。 -/
 noncomputable def witnesses (tag count : Nat) (body : Tree) : Fin 3 → Nat := fun i =>

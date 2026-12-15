@@ -745,8 +745,7 @@ theoremₛ Ts_column_d.query_l {ω n κ τ m U N w b z q C} {σ}
     (h : Ts_column_d ω n κ τ m N w b σ C) (names : Tn_names_d n U N)
     (constants : M.mem w U ∧ M.mem m U ∧ M.mem n U ∧ M.mem τ U ∧ M.mem κ U ∧ M.mem ω U)
     (code : KPair_d M q z C) : Ts_query_d ω n κ τ m U w b σ z q := by
-  obtain_dep ⟨fn, orig, v, _, slots, vals⟩ := h
-  exact_pack ⟨constants, N, C, v, names, fn, orig, slots, vals, code⟩
+  balance via [h]
 
 theoremₛ Ts_query_d.column_l (hE) {ω n κ τ m U N w b z q}
     {σ} (h : Ts_query_d ω n κ τ m U w b σ z q) (names) :

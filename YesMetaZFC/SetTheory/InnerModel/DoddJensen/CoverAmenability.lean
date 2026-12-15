@@ -74,8 +74,7 @@ theoremₛ dj_column_cut_l {T f S} (ok : M.IsOrdinal κ)
     (Fin.cases (dj_core_ordinal_l Z κ ok) (Fin.cases fk (fun _ => sk)))
   refine ⟨V, vk, ra_cut_iff_l.mpr (fun x => (cut x).trans (and_congr_right fun xt => (read x).trans ?_))⟩
   constructor
-  · rintro ⟨xk, i, _, xi, ik⟩
-    exact (test x i xi xk).mpr ik
+  · balance via [test]
   · intro xu
     obtain_dep ⟨i, ik, xi⟩ := fn.2.1 x xt
     have xk := bound x xu

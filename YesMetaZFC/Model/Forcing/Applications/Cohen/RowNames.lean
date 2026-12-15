@@ -23,8 +23,7 @@ private theoremₛ cr_graph_l {B t} (h : Name_d M B t) :
     ∀ a, M.mem a t → ∃ x y, KPair_d M a x y := by
   obtain_dep ⟨S, ht, hS⟩ := h
   intro a ha
-  obtain_dep ⟨x, y, hxy, _, _⟩ := hS t ht a ha
-  exact ⟨x, y, hxy⟩
+  balance via [hS t ht a ha]
 
 section
 variable (hZF : M.Models ZF)
@@ -50,9 +49,8 @@ theoremₛ cr_name_unique_l (h : Cr_name_d M B b ω l i s) (k : Cr_name_d M B b 
 theoremₛ cr_family_name_l (hb) (κ : M.Domain) :
     ∃ A, Name_d M B A ∧ ∀ t p, Entry_d M t p A ↔ p = b ∧
       ∃ i, M.mem i κ ∧ Cr_name_d M B b ω l i t := by
-  obtainₛ S, hS := ⟪i ∈ κ ↦ t | cr_name_sat_l(B, b, ω, l, i, t)⟫
-  case total => exact fun i _ => cr_name_exists_l (ω := ω) (l := l) hZF hb i
-  case unique => exact fun i _ s t hs ht => cr_name_unique_l hZF hs ht
+  obtainₛ (via [cr_name_exists_l (ω := ω) (l := l) hZF hb, cr_name_unique_l hZF]) S, hS :=
+    ⟪i ∈ κ ↦ t | cr_name_sat_l(B, b, ω, l, i, t)⟫
   have hs t : M.mem t S ↔ ∃ i, M.mem i κ ∧ Cr_name_d M B b ω l i t :=
     hS t
   let η : Env M 1 := ⟨fun _ => b, fun _ => b⟩

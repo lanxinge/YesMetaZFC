@@ -23,10 +23,7 @@ private theoremₛ cl_aligned_slice_type_l {ω i β p d Y S b W V f}
     (height y).mpr ⟨trY x ((height x).mp xθ).1 y yx,((height x).mp xθ).2.mem yx⟩
   obtain_dep ⟨A,R,γ,g,slice⟩ := cl_slice_exists_l K (ZF.separates_l Z) (i := i) (p := p) oβ
   have ord {x y} (xy : Rd_entry_d x y f) : M.IsOrdinal x ↔ M.IsOrdinal y := by
-    have q := smap_delta_l I Z hw trY trW row last map (n := 1) (KP.ord0_m (.bound 0))
-      (by simp -implicitDefEqProofs) (KP.ord0_delta_l ..)
-      ⟨fun _ => x,fun _ => x⟩ ⟨fun _ => y,fun _ => y⟩ (fun _ => xy)
-    exact (KP.ord0_sat_l K ..).symm.trans (q.trans (KP.ord0_sat_l K ..))
+    transferₛ via map
   let ψ : Delta0BinarySchema 1 := {
     code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
     delta0 := deltaₛ rd_entry0_delta_l .. }

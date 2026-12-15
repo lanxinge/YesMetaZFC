@@ -40,7 +40,7 @@ theoremₛ Dj_club_top_d.successor_bound_l (hw : M.IsOmega ω) (wk : M.mem ω κ
     refine z.1.eq_of_same_members a s fun i => ⟨asub i, fun h => ?_⟩
     exact ((bs i).mp h).elim (oa.transitive b ba i) (fun hi => (z.1.eq_of_same_members i b hi).symm ▸ ba)
   subst a
-  exact ⟨s, X, bs, os, lx, small⟩
+  balance via []
 
 theoremₛ Dj_club_top_d.cardinal_l (hw wk reg club top) : M.IsCardinalOf I κ B := by
   let K := ZF.models_kpi_l z

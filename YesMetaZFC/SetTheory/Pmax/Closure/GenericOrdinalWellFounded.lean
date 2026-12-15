@@ -81,8 +81,7 @@ theoremₛ co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P} (hw : M.IsOmega ω)
       exact xθ r)
   have chosen a (ha : M.mem a A) : ∃ b, M.mem b A ∧ Rd_entry_d b a S ∧ Co_ordinal_next_d P F U' a b := by
     obtain_dep ⟨x,_,ax⟩ := funU.2.1 a ha
-    obtain_dep ⟨i,ai,b,hb,ba,r⟩ := (chi a x).mp (selU a x ax)
-    exact ⟨b,hb,ba,⟨i,x,ai,ax,r⟩⟩
+    balance via [(chi a x).mp (selU a x ax)]
   have equal a b c (ab : Co_ordinal_next_d P F U' a b) (ac : Co_ordinal_next_d P F U' a c) : b = c := by
     obtain_dep ⟨i,x,ai,ax,ox,f,if',xb⟩ := ab
     obtain_dep ⟨j,y,aj,ay,oy,g,jg,yc⟩ := ac

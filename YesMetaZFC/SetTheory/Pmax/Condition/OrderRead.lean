@@ -32,28 +32,20 @@ theoremₛ co_limit_legs_l {ω α T N G d Y S F}
       ∃ c X R, Rd_entry_d i c N ∧ Smdl_d I c X R ∧ M.mem x X ∧ M.IsSetInjectionFromTo I f X Y := by
     obtain_dep ⟨c,X,R,ic,m⟩ := diag.model_l Z ((dom i).mpr ⟨f,if₀⟩)
     exact_pack ⟨c,X,R,ic,m,(ep_at_read_l nf ic m.1).mp (system.tags.at_l uA tag),(typed i f c X R if₀ ic m).1⟩
-  obtainₛ r, rf, rs₀ := ⟪u ∈ A ↦ y ∈ Y |
+  obtainₛ (point) r, rf, rs₀ := ⟪u ∈ A ↦ y ∈ Y |
     ∃ i x f, KPair_d(u, i, x) ∧ Rd_entry_d(i, f, F) ∧ Rd_entry_d(x, y, f)⟫ using I
-  case total =>
+  case value =>
     intro u uA
     obtain_dep ⟨i,x,iα,tag,_⟩ := (system.tags.nodes u).mp uA
     obtain ⟨f,if₀⟩ := (dom i).mp iα
     obtain_dep ⟨_,_,_,_,_,xX,ff⟩ := bound uA tag if₀
     obtain_dep ⟨y,_,xy⟩ := ff.1.2.2 x xX
-    exact ⟨y,⟨i,x,f,tag,if₀,xy⟩⟩
-  case unique =>
-    intro u uA y z hy hz
-    obtain_dep ⟨i,x,f,tag,if₀,xy⟩ := hy
+    refine ⟨y, ff.1.output_mem_of_pairMember xy, ⟨i,x,f,tag,if₀,xy⟩, ?_⟩
+    intro z hz
     obtain_dep ⟨j,w,g,tag',jg,wz⟩ := hz
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
     have eq := fn.2 i f g if₀ jg
-    obtain_dep ⟨_,_,_,_,_,_,ff⟩ := bound uA tag if₀
     exact ff.1.1.2 x y z xy (eq.symm ▸ wz)
-  case bound =>
-    intro u y uA hy
-    obtain_dep ⟨i,x,f,tag,if₀,xy⟩ := hy
-    obtain_dep ⟨_,_,_,_,_,_,ff⟩ := bound uA tag if₀
-    exact ff.1.output_mem_of_pairMember xy
   have rs u y : Rd_entry_d u y r ↔ M.mem u A ∧
       ∃ i x f, KPair_d M u i x ∧ Rd_entry_d i f F ∧ Rd_entry_d x y f :=
     rs₀ u y
@@ -146,8 +138,7 @@ theoremₛ co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P}
     exact (g.bound_l pf).2
   have map {i j} (ij : Rd_entry_d i j T) : ∃ f, It_map_d G i j f := by
     obtain_dep ⟨p,tag,pT⟩ := ij
-    obtain_dep ⟨f,pf⟩ := (gf.2.1 p).mp pT
-    exact ⟨f,p,tag,pf⟩
+    balance via [gf.2.1]
   have unique {i j f h} (ij : It_map_d G i j f) (ij' : It_map_d G i j h) : f = h := by
     obtain_dep ⟨p,tag,pf⟩ := ij
     obtain_dep ⟨r,tag',rh⟩ := ij'

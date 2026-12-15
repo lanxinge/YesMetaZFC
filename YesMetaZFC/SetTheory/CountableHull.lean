@@ -105,8 +105,7 @@ theoremₛ cc_hull_l .. (hA ha) : ∃ N,
     obtain_dep ⟨C, hC, hxC⟩ := (hN x).mp hx
     obtain_dep ⟨i, hi⟩ := (hY C).mp hC
     exact (hP C).mp (hQ.output_mem_of_pairMember hi) x hxC
-  · obtain_dep ⟨i, hi⟩ := (hY C).mp hC
-    balance [count, hQ.input_mem_of_pairMember]
+  · balance [count, hQ.input_mem_of_pairMember] via [(hY C).mp hC]
   · intro x C hx hxC y hyC
     obtain_dep ⟨D, hD, hxD⟩ := (hN x).mp hx
     obtain_dep ⟨i, hi⟩ := (hY D).mp hD

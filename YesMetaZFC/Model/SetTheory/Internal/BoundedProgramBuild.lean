@@ -72,8 +72,7 @@ theoremₛ sb_at_append_l (Z : M.Models ZF) {ω n F i j} (hw) (hF : Sfm_d I ω n
     · exact .inr (.inl ⟨i, j, hc, ref⟩)
     · exact .inr (.inr (.inl ⟨i, j, hc, ref⟩))
     · exact .inr (.inr (.inr ⟨i, j, hc, ref⟩))
-  obtain_dep ⟨m, G, g, hm⟩ := sfm_node_build_l I Z hw hF valid
-  exact ⟨m, G, g, c, hm, hc⟩
+  balance via [sfm_node_build_l I Z hw hF valid]
 
 theoremₛ sb_atom_build_l (Z) {ω n F T i j} (hw hF)
     (hT : Sb_roots_d I F n T) (k) (hk : k < 2) (hi : M.mem i ω) (hj : M.mem j ω) :
@@ -86,15 +85,13 @@ theoremₛ sb_atom_build_l (Z) {ω n F T i j} (hw hF)
     rcases kind with rfl | rfl
     · exact .inl ⟨i, j, e⟩
     · exact .inr (.inl ⟨i, j, e⟩)
-  obtain_dep ⟨U, hU, sub, hn⟩ := sb_mark_l I (ZF.modelsKP Z) hT g node
-  exact ⟨m, G, U, g, hU, sub, hn, e⟩
+  balance via [sb_mark_l I (ZF.modelsKP Z) hT g node]
 
 theoremₛ sb_nor_build_l (Z) {ω n F T p q} (hw hF hT) (hp : M.mem p T) (hq : M.mem q T) :
     ∃ m G U, Sbuild_d I ω n F m G n ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧
       M.mem n U ∧ Sb_at_d I 2 G n p q := by
   obtain_dep ⟨m, G, g, e⟩ := sb_at_append_l I Z hw hF 2 (by decide) ⟨hT.1 p hp, hT.1 q hq⟩
-  obtain_dep ⟨U, hU, sub, hn⟩ := sb_mark_l I (ZF.modelsKP Z) hT g (.inr (.inr (.inl ⟨p, hp, q, hq, e⟩)))
-  exact ⟨m, G, U, g, hU, sub, hn, e⟩
+  balance via [sb_mark_l I (ZF.modelsKP Z) hT g (.inr (.inr (.inl ⟨p, hp, q, hq, e⟩)))]
 
 theoremₛ sb_not_l (Z) .. (hw hF hT hp) :
     ∃ m G U, Sbuild_d I ω n F m G n ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧ M.mem n U ∧
@@ -180,8 +177,7 @@ theoremₛ sb_bex_build_l (Z) {ω n F T i j q} (hw hF hT) (hq : M.mem q T)
   have w := (h.comp I g).comp I v
   have bex : Sb_bex_d I G b i j q :=
     ⟨ne, (h.comp I g).span q (hT.1 q hq), s, p, hb, hs.extend_l I v, hp.extend_l I (g.comp I v)⟩
-  obtain_dep ⟨U, hU, sub, hbU⟩ := sb_mark_l I (ZF.modelsKP Z) hT w (.inr (.inr (.inr ⟨i, j, q, hq, bex⟩)))
-  exact ⟨m, G, b, U, w, hU, sub, hbU, bex⟩
+  balance via [sb_mark_l I (ZF.modelsKP Z) hT w (.inr (.inr (.inr ⟨i, j, q, hq, bex⟩)))]
 
 /-- 有界全称式读遍实际界集的每个成员，赋值只更新所绑定的坐标。 -/
 theoremₛ sb_ball_l (Z) {ω n F T i j q} (hw hF hT) (hq : M.mem q T)

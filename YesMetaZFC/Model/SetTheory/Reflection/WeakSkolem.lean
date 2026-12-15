@@ -83,22 +83,20 @@ theoremₛ wsk_exists_l (hZF : M.Models ZF) {ω X u} (hω : M.IsOmega ω)
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω X
   obtainₛ T, hT := ⟪C × ω⟫ using I
   obtainₛ D, hD := ⟪T × S⟫ using I
-  obtainₛ K, hK, spec := ⟪p ∈ D ↦ x ∈ X | Wsk_choice_d(ω, c, X, u, p, x)⟫ using I
+  obtainₛ (via [wsk_choice_unique_l I]) K, hK, spec := ⟪p ∈ D ↦ x ∈ X | Wsk_choice_d(ω, c, X, u, p, x)⟫ using I
   case total =>
     intro p hp
     obtain_dep ⟨t, ht, s, _, hps⟩ := (hD p).mp hp
     obtain_dep ⟨a, _, i, _, hti⟩ := (hT t).mp ht
     obtain_dep ⟨x, _, hx⟩ := wsk_value_total_l I (ω := ω) (c := c) (a := a) (i := i) (s := s) hu
     exact ⟨x, ⟨a, i, t, s, hti, hps, hx⟩⟩
-  case unique => exact fun p _ x y hx hy => wsk_choice_unique_l I hx hy
   case bound =>
     intro p x _ hx
     obtain_dep ⟨_, _, _, _, _, _, hx⟩ := hx
     rcases hx with hx | ⟨_, rfl⟩
     · exact hx.1
     · exact hu
-  exact_pack ⟨C, S, T, D, K, hu, hC, hS, hT, hD, hK,
-    spec⟩
+  balance via []
 
 theoremₛ Wsk_d.value_l {ω c X u C S T D K a i t s p x}
     (h : Wsk_d I ω c X u C S T D K) (ht hp) :
@@ -138,6 +136,6 @@ theoremₛ wsk_pair_exists_l (hZF) {ω X Y u v} (hω)
   subst C'
   have labels : T' = T := hZF.1.eq_of_same_members T' T fun a => (g.labels a).trans (h.labels a).symm
   subst T'
-  exact_pack ⟨C, T, A, A', D, D', K, K', h, g⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

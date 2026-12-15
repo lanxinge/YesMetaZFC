@@ -66,8 +66,7 @@ theoremₛ three_l (x y z : Dj_term_m G δ) :
   obtain_dep ⟨η, a, b, hd, xa, yb⟩ := s.joint x.index y.index
   obtain_dep ⟨ξ, u, r, xd, hu, zr⟩ := s.joint hd z.index
   obtain_dep ⟨p, xp, _⟩ := s.comp_l Z hu xa
-  obtain_dep ⟨q, yq, _⟩ := s.comp_l Z hu yb
-  exact ⟨ξ, p, q, r, xd, xp, yq, zr⟩
+  balance via [s.comp_l Z hu yb]
 
 variable {x y z : Dj_term_m G δ} {P Q R : M.Domain → M.Domain → Prop}
 

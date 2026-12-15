@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.Ord.CanonicalPairing
-import YesMetaZFC.Tactic.ObtainDep
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+import YesMetaZFC.Tactic.Witness.Let
 
 section _merged_0_Transport
 /-! # 良序端延拓中的坍塌值不变
@@ -74,30 +74,23 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 noncomputable def Oc_at_d (a p c : M.Domain) : Prop := M.IsOrdinal a ∧ ∃ X R,
   M.IsCanonicalOrdinalPairOrder I R X a ∧ M.mem p X ∧ M.IsWellOrderCollapseValue I R X p c
 
-set_predicate Oc_order_fields_d / oc_order_m (a X R) in M using I satisfies oc_order_read_l :=
-  ⟪Formula.satisfies_isCartesianProduct_iff(X,a,a) ∧ Formula.satisfies_isRelation_iff(R) ∧
-    (∀ p q, Formula.satisfies_orderedPairMem_iff(p,q,R) ↔
-      p ∈ X ∧ q ∈ X ∧
-      binary_pred_anchor_l[(BinarySchema.canonicalOrdinalPairLess 𝒞)](constₛ(0,p),p,q,p))⟫
+private set_predicate Oc_less_d / oc_less_m (p q) in M using I :=
+  ⟪∃ x y u v m n, OrderedPairConvention.Interpretation.satisfies_code_iff(p, x, y) ∧
+    OrderedPairConvention.Interpretation.satisfies_code_iff(q, u, v) ∧
+    Formula.satisfies_isOrdinalMaximum_iff(x, y, m) ∧
+    Formula.satisfies_isOrdinalMaximum_iff(u, v, n) ∧
+    (m ∈ n ∨ (Formula.satisfies_extensionalEq_iff_eq(m, n) ∧
+      (x ∈ u ∨ (Formula.satisfies_extensionalEq_iff_eq(x, u) ∧ y ∈ v))))⟫
 
-theoremₛ oc_order_sat_l (hE : Extensional M) {n} (ρ : Env M n) (a X R : Term n) :
-    Formula.satisfies ρ (oc_order_m (𝒞 := 𝒞) a X R) ↔
-      M.IsCanonicalOrdinalPairOrder I (R.eval ρ) (X.eval ρ) (a.eval ρ) := by
-  rw [oc_order_read_l I]
-  simp only [Oc_order_fields_d, Formula.denote_canonicalOrdinalPairLess_iff I hE]
-  exact ⟨fun h => ⟨h.1, ⟨h.2.1, fun p q hp => ⟨((h.2.2 p q).mp hp).1, ((h.2.2 p q).mp hp).2.1⟩⟩, h.2.2⟩,
-    fun h => ⟨h.1, h.2.1.1, h.2.2⟩⟩
+private set_predicate Oc_order_d / oc_order_m (a X R) in M using I :=
+  ⟪Formula.satisfies_isCartesianProduct_iff(X, a, a) ∧
+    (Formula.satisfies_isRelation_iff(R) ∧
+      ∀ p q, Formula.satisfies_orderedPairMem_iff(p, q, R) → p ∈ X ∧ q ∈ X) ∧
+    (∀ p q, Formula.satisfies_orderedPairMem_iff(p, q, R) ↔ p ∈ X ∧ q ∈ X ∧ Oc_less_d(p, q))⟫
 
-set_predicate oc_at_native_d / oc_at_m (a p c) in M using I satisfies oc_at_native_sat_l :=
-  ⟪Formula.satisfies_isOrdinal_iff(a) ∧ ∃ X R, oc_order_sat_l(a, X, R) ∧ p ∈ X ∧
+private set_predicate existing Oc_at_d / oc_at_m (a p c) in M using I satisfies oc_at_sat_l :=
+  ⟪Formula.satisfies_isOrdinal_iff(a) ∧ ∃ X R, Oc_order_d(a, X, R) ∧ p ∈ X ∧
     Formula.satisfies_isWellOrderCollapseValue_iff(R, X, p, c)⟫
-
-theoremₛ oc_at_sat_l (hE) .. (ρ) (a p c : Term n) :
-    Formula.satisfies ρ (oc_at_m (𝒞 := 𝒞) a p c) ↔ Oc_at_d I (a.eval ρ) (p.eval ρ) (c.eval ρ) := by
-  simp only [oc_at_m, Oc_at_d, Formula.satisfies_conj_iff, Formula.satisfies_isOrdinal_iff,
-    Formula.satisfies_exists_iff, oc_order_sat_l I hE, Formula.satisfies_mem_iff,
-    Formula.satisfies_isWellOrderCollapseValue_iff I hE, Definitional.Term.eval_weaken]
-  rfl
 
 set_predicate Oc_pair_d / oc_pair_m (a b c) in M using I :=
   ⟪∃ t p, OrderedPairConvention.Interpretation.satisfies_code_iff(p, a, b) ∧ oc_at_sat_l(t, p, c)⟫
@@ -106,21 +99,20 @@ theoremₛ oc_bound_l (hZF : M.Models ZF) {a b} (ha : M.IsOrdinal a) (hb : M.IsO
     ∃ t, M.IsOrdinal t ∧ M.mem a t ∧ M.mem b t := by
   have upper {x y : M.Domain} (hy : M.IsOrdinal y) (hxy : x = y ∨ M.mem x y) :
       ∃ t, M.IsOrdinal t ∧ M.mem x t ∧ M.mem y t := by
-    obtainₛ t, ht := ⟪succₛ(y)⟫
+    letₛ t := ⟪succₛ(y)⟫
     exact ⟨t, KP.successor_isOrdinal (ZF.modelsKP hZF) hy ht,
-      hxy.elim (fun he => he.symm ▸ ht.predecessor_mem) (fun h => (ht x).mpr (Or.inl h)), ht.predecessor_mem⟩
+      hxy.elim (· ▸ ht.predecessor_mem) (fun h => (ht x).mpr (.inl h)), ht.predecessor_mem⟩
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) ha hb with he | hab | hba
-  · exact upper hb (Or.inl he)
-  · exact upper hb (Or.inr hab)
-  · obtain_dep ⟨t, ht, hb, ha⟩ := upper ha (Or.inr hba)
-    exact ⟨t, ht, ha, hb⟩
+  · exact upper hb (.inl he)
+  · exact upper hb (.inr hab)
+  · balance via [upper ha (.inr hba)]
 
 theoremₛ oc_at_unique_l (hZF) {a b p c d} (h : Oc_at_d I a p c) (g : Oc_at_d I b p d) : c = d := by
   obtain_dep ⟨ha, X, R, hr, hp, hc⟩ := h
   obtain_dep ⟨hb, Y, S, hs, hq, hd⟩ := g
   obtain_dep ⟨t, ht, hat, hbt⟩ := oc_bound_l hZF ha hb
-  obtainₛ W, hw := ⟪t × t⟫ using I
-  obtain_dep ⟨T, hT, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ht hw
+  letₛ W := ⟪t × t⟫ using I
+  obtain_dep ⟨T, hT, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ht hW
   have ex := oc_square_end_l I ha hr hT (ht.transitive a hat)
   have ey := oc_square_end_l I hb hs hT (ht.transitive b hbt)
   obtain_dep ⟨_, _, hu⟩ := ZF.wellOrderCollapseValue_existsUnique hZF I ho p (ex.1.1 p hp)
@@ -160,12 +152,12 @@ theoremₛ oc_pair_types_l (hZF) {a b c} (h : Oc_pair_d I a b c) :
 theoremₛ oc_pair_exists_l (hZF) .. (ha hb) :
     ∃ c, Oc_pair_d I a b c := by
   obtain_dep ⟨t, ht, ha, hb⟩ := oc_bound_l hZF ha hb
-  obtainₛ X, hX := ⟪t × t⟫ using I
+  letₛ X := ⟪t × t⟫ using I
   obtain_dep ⟨R, hr, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ht hX
   obtain_dep ⟨p, hp⟩ := I.total a b
   have hx := (hX p).mpr ⟨a, ha, b, hb, hp⟩
   obtain_dep ⟨c, hc, _⟩ := ZF.wellOrderCollapseValue_existsUnique hZF I ho p hx
-  exact_pack ⟨c, t, p, hp, ht, X, R, hr, hx, hc⟩
+  exact ⟨c, t, p, hp, ht, X, R, hr, hx, hc⟩
 
 theoremₛ oc_pair_unique_l (hZF) {a b c d} (h) (g : Oc_pair_d I a b d) : c = d := by
   obtain_dep ⟨t, p, hp, hc⟩ := h
@@ -178,7 +170,7 @@ theoremₛ oc_pair_injective_l (hZF) {a b x y c}
   obtain_dep ⟨t, p, hp, ht, X, R, hr, hpx, hc⟩ := h
   obtain_dep ⟨s, q, hq, hs, Y, S, hS, hqy, hd⟩ := g
   obtain_dep ⟨u, hu, htu, hsu⟩ := oc_bound_l hZF ht hs
-  obtainₛ W, hW := ⟪u × u⟫ using I
+  letₛ W := ⟪u × u⟫ using I
   obtain_dep ⟨T, hT, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I hu hW
   obtain_dep ⟨_, ⟨F, hf, _⟩, _⟩ := ZF.wellOrderType_existsUnique hZF I ho
   have px := (oc_square_end_l I ht hr hT (hu.transitive t htu)).1.1 p hpx

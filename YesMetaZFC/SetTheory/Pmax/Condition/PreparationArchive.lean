@@ -113,9 +113,7 @@ theoremₛ co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.D
     exact (dRange _).mpr ⟨b,rfl⟩
   have club (a C : E.Domain) : Oc_club_d a C ↔ Oc_club_d (k a) (k C) := by
     let ρ : Env E 2 := ⟨Fin.cases a (fun _ => C),fun _ => a⟩
-    exact (oc_club_sat_l ρ (.bound 0) (.bound 1)).symm.trans
-      ((delta0_image_l k ki kf (oc_club_delta_l (.bound 0) (.bound 1)) ρ).trans
-        (oc_club_sat_l (image_env_l k ρ) (.bound 0) (.bound 1)))
+    transferₛ via k
   have stat (a : L.Domain) (X : E.Domain) : Oc_stationary_d (e a) X ↔ Oc_stationary_d (k (e a)) (k X) := by
     have mem {p q} : F.mem (k p) (k q) ↔ E.mem p q := image_member_l k ki kf
     constructor

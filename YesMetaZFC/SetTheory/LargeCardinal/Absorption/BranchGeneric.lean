@@ -39,13 +39,9 @@ theoremₛ ag_demand_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Q T b q p d 
     Formula.satisfies ρ (ag_demand_m Q T b q p d) ↔
       Ag_demand_d (Q.eval ρ) (T.eval ρ) (b.eval ρ) (q.eval ρ) (p.eval ρ) (d.eval ρ) := by
   rw [ag_demand_read_l hE, Ag_demand_fields_d, Ag_demand_d]
-  apply exists_congr
-  intro s
-  apply and_congr_right
-  intro _
-  apply not_congr
-  exact forces_env_l hE ag_mem_body_m ag_mem_body_m_freeClosed _ _
-    (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))) _
+  exact exists_congr fun s => and_congr_right fun _ => not_congr
+    (forces_env_l hE ag_mem_body_m ag_mem_body_m_freeClosed _ _
+      (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))) _)
 
 noncomputable def ag_value_body_m : Formula 1 3 := .neg (entry_m (.bound 1) (.bound 2) .newest)
 
@@ -65,15 +61,10 @@ theoremₛ ag_value_sat_l (hE) .. (ρ) (C R c τ q p i x : Term n) :
     Formula.satisfies ρ (ag_value_m C R c τ q p i x) ↔
       Ag_value_d (C.eval ρ) (R.eval ρ) (c.eval ρ) (τ.eval ρ) (q.eval ρ) (p.eval ρ) (i.eval ρ) (x.eval ρ) := by
   rw [ag_value_read_l hE, Ag_value_fields_d, Ag_value_d]
-  apply exists_congr; intro s
-  apply exists_congr; intro t
-  apply exists_congr; intro v
-  apply and_congr_right; intro _
-  apply and_congr_right; intro _
-  apply and_congr_right; intro _
-  apply not_congr
-  exact forces_env_l hE ag_value_body_m ag_value_body_m_freeClosed _ _
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))) _
+  exact exists_congr fun s => exists_congr fun t => exists_congr fun v =>
+    and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ => not_congr
+      (forces_env_l hE ag_value_body_m ag_value_body_m_freeClosed _ _
+        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))) _)
 
 structure Ag_aux_d (I : kpair_convention_l.Interpretation M)
     (ω Q T P U C R b c A h a v : M.Domain) : Prop where
@@ -110,8 +101,8 @@ theoremₛ ag_aux_sat_l (I : kpair_convention_l.Interpretation M) (hE)
     Formula.satisfies ρ (ag_aux_m ω Q T P U C R b c A h a v) ↔
       Ag_aux_d I (ω.eval ρ) (Q.eval ρ) (T.eval ρ) (P.eval ρ) (U.eval ρ) (C.eval ρ) (R.eval ρ)
         (b.eval ρ) (c.eval ρ) (A.eval ρ) (h.eval ρ) (a.eval ρ) (v.eval ρ) := by
-  simp (disch := assumption) only [ag_aux_read_l (I := I), Ag_aux_native_d]
-  exact ⟨fun ⟨a,b,c,d⟩ => ⟨a,b,c,d⟩,fun h => ⟨h.names,h.decreasing,h.dense,h.values⟩⟩
+  rw [ag_aux_read_l I hE, Ag_aux_native_d]
+  exact ⟨fun ⟨a,b,c,d⟩ => ⟨a,b,c,d⟩, fun h => ⟨h.names,h.decreasing,h.dense,h.values⟩⟩
 
 theoremₛ Ag_aux_d.restrict_l {I}
     {ω Q T P U C R b c A h a v h' a' v'}
@@ -138,6 +129,24 @@ open Definitional.Project Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
+/-- 辅助：共享小条件成员公式在扩张中的真值赋值与正则名字。 -/
+private theoremₛ ag_mem_truth_l {Q T b p d : M.Domain}
+    (O : Cond_order_d M Q T Q) {H : M.Domain → Prop} (generic : Generic_d M Q T Q H)
+    (hb : M.mem b Q) (j : M.Domain → (extension_l M hZF Q T Q H).Domain)
+    (checks : ∀ x t, Check_d M b x t → Qval_d M Q T Q H t (j x))
+    {D : (extension_l M hZF Q T Q H).Domain} (value : Qval_d M Q T Q H d D) :
+    ∃ s, Check_d M b p s ∧
+      let ρ := (⟨fun _ => d, fun _ => d⟩ : Env M 1).push s
+      Env_val_d hZF ρ ((⟨fun _ => D, fun _ => D⟩ : Env (extension_l M hZF Q T Q H) 1).push (j p)) ∧
+      ((∃ q, H q ∧ Forces_d M Q T Q ag_mem_body_m ρ q) ↔ ¬ (extension_l M hZF Q T Q H).mem (j p) D) := by
+  obtain_dep ⟨s, check, _, _⟩ := zf_check_l M hZF hb p
+  let ρ := (⟨fun _ => d, fun _ => d⟩ : Env M 1).push s
+  let η := (⟨fun _ => D, fun _ => D⟩ : Env (extension_l M hZF Q T Q H) 1).push (j p)
+  have values : Env_val_d hZF ρ η := fun t => match t with
+    | .free _ => value
+    | .bound k => Fin.cases (checks p s check) (fun _ => value) k
+  exact ⟨s, check, values, forcing_truth_l O hZF generic ag_mem_body_m ag_mem_body_m_freeClosed ρ η values⟩
+
 theoremₛ ag_demand_of_value_l {Q T b q p d : M.Domain}
     (O : Cond_order_d M Q T Q) {H : M.Domain → Prop} (generic : Generic_d M Q T Q H)
     (hb : M.mem b Q) (hq : H q)
@@ -145,37 +154,23 @@ theoremₛ ag_demand_of_value_l {Q T b q p d : M.Domain}
     (checks : ∀ x t, Check_d M b x t → Qval_d M Q T Q H t (j x))
     {D : (extension_l M hZF Q T Q H).Domain} (value : Qval_d M Q T Q H d D)
     (member : (extension_l M hZF Q T Q H).mem (j p) D) : Ag_demand_d Q T b q p d := by
-  obtain_dep ⟨s,check,_,_⟩ := zf_check_l M hZF hb p
-  let ρ := (⟨fun _ => d,fun _ => d⟩ : Env M 1).push s
-  let η := (⟨fun _ => D,fun _ => D⟩ : Env (extension_l M hZF Q T Q H) 1).push (j p)
-  have values : Env_val_d hZF ρ η := by
-    intro t; cases t with
-    | free _ => exact value
-    | bound k => exact Fin.cases (checks p s check) (fun _ => value) k
-  refine ⟨s,check,fun no => ?_⟩
-  have denied := (forcing_truth_l O hZF generic ag_mem_body_m ag_mem_body_m_freeClosed ρ η values).mp ⟨q,hq,no⟩
-  exact denied member
+  obtain_dep ⟨s, check, _, truth⟩ := ag_mem_truth_l hZF O generic hb j checks value
+  exact ⟨s, check, fun no => truth.mp ⟨q, hq, no⟩ member⟩
 
 theoremₛ ag_value_of_cofinal_demand_l {Q T b p d}
     (O) {H} (generic hb j checks)
     {D} (value)
     (cofinal : ∀ r, H r → ∃ q, H q ∧ Entry_d M q r T ∧ Ag_demand_d Q T b q p d) :
     (extension_l M hZF Q T Q H).mem (j p) D := by
-  obtain_dep ⟨s,check,_,_⟩ := zf_check_l M hZF hb p
-  let ρ := (⟨fun _ => d,fun _ => d⟩ : Env M 1).push s
-  let η := (⟨fun _ => D,fun _ => D⟩ : Env (extension_l M hZF Q T Q H) 1).push (j p)
-  have values : Env_val_d hZF ρ η := by
-    intro t; cases t with
-    | free _ => exact value
-    | bound k => exact Fin.cases (checks p s check) (fun _ => value) k
+  obtain_dep ⟨s, check, values, truth⟩ := ag_mem_truth_l hZF O generic hb j checks value
   apply Classical.byContradiction
   intro denied
-  obtain_dep ⟨r,hr,forced⟩ := (forcing_truth_l O hZF generic ag_mem_body_m ag_mem_body_m_freeClosed ρ η values).mpr denied
-  obtain_dep ⟨q,hq,qr,s',check',no⟩ := cofinal r hr
+  obtain_dep ⟨r, hr, forced⟩ := truth.mpr denied
+  obtain_dep ⟨q, hq, qr, s', check', no⟩ := cofinal r hr
   have eq := check_unique_l M hZF.1 (check_ind_l M hZF) b p s' s check' check
   subst s'
-  exact no ((forces_regular_l O hZF ag_mem_body_m ρ (env_val_name_l hZF values)).1 r q
-    (generic.proper r hr).1 ⟨(generic.proper q hq).1,(generic.proper q hq).2,qr⟩ forced)
+  exact no ((forces_regular_l O hZF ag_mem_body_m _ (env_val_name_l hZF values)).1 r q
+    (generic.proper r hr).1 ⟨(generic.proper q hq).1, (generic.proper q hq).2, qr⟩ forced)
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -202,16 +197,15 @@ theoremₛ ag_entry_of_cofinal_value_l {C R c τ i x : M.Domain}
   obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M hZF hc x
   let ρ : Env M 3 := ⟨fun k => [τ,s,t].get k,fun _ => τ⟩
   let η : Env E 3 := ⟨fun k => [y,j i,j x].get k,fun _ => y⟩
-  have values : Env_val_d hZF ρ η := by
-    intro a; cases a with
-    | free _ => exact value
-    | bound k => exact Fin.cases value (Fin.cases (checks i s cs) (Fin.cases (checks x t ct) (fun k => Fin.elim0 k))) k
+  have values : Env_val_d hZF ρ η := fun a => match a with
+    | .free _ => value
+    | .bound k => Fin.cases value (Fin.cases (checks i s cs) (Fin.cases (checks x t ct) (fun k => Fin.elim0 k))) k
   apply Classical.byContradiction
   intro denied
-  have no : Formula.satisfies η ag_value_body_m := by
-    simpa only [ag_value_body_m,Formula.satisfies_neg_iff,entry_sat_l E (extension_ext_l O hZF generic)] using! denied
-  obtain_dep ⟨p,hp,forced⟩ := (forcing_truth_l O hZF generic ag_value_body_m ag_value_body_m_freeClosed ρ η values).mpr no
-  obtain_dep ⟨v,hv,vp,q,r,pair,s',t',v',cs',ct',pair',notforced⟩ := cofinal p hp
+  have no : Formula.satisfies η ag_value_body_m := (Formula.satisfies_neg_iff η _).mpr
+    ((not_congr (entry_sat_l E (extension_ext_l O hZF generic) η (.bound 1) (.bound 2) .newest)).mpr denied)
+  obtain_dep ⟨p, hp, forced⟩ := (forcing_truth_l O hZF generic ag_value_body_m ag_value_body_m_freeClosed ρ η values).mpr no
+  obtain_dep ⟨v, hv, vp, q, r, pair, s', t', v', cs', ct', pair', notforced⟩ := cofinal p hp
   have es := check_unique_l M hZF.1 (check_ind_l M hZF) c i s' s cs' cs
   have et := check_unique_l M hZF.1 (check_ind_l M hZF) c x t' t ct' ct
   have ev := kpair_unique_l M hZF.1 pair' pair
@@ -254,43 +248,46 @@ structure Ag_tree_d (ω Q T P U C R b c N A R₀ D V Z Y F S : M.Domain) : Prop 
 
 theoremₛ ag_tree_l {ω} (hw : M.IsOmega ω) (Q T P U C R b c N A R₀ D : M.Domain) :
     ∃ V Z Y F S, Ag_tree_d hZF ω Q T P U C R b c N A R₀ D V Z Y F S := by
-  obtainₛ V, second := ⟪N ∪ P⟫
-  obtainₛ Z, pair := ⟪D × V⟫ using I
-  obtainₛ Y, triple := ⟪A × Z⟫ using I
-  obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
-  obtainₛ S, read := ⟪q ∈ F | Ag_node_d(ω, Q, T, P, U, C, R, b, c, N, A, R₀, D, V, q)⟫ using I
-  exact_pack ⟨V,Z,Y,F,S,second,pair,triple,space,read⟩
+  letₛ V := ⟪N ∪ P⟫ with second
+  letₛ Z := ⟪D × V⟫ using I with pair
+  letₛ Y := ⟪A × Z⟫ using I with triple
+  obtain_dep ⟨F, space⟩ := ZF.fseq_space_exists_l I hZF hw Y
+  letₛ S := ⟪q ∈ F | Ag_node_d(ω, Q, T, P, U, C, R, b, c, N, A, R₀, D, V, q)⟫ using I with read
+  exact_pack ⟨V, Z, Y, F, S, second, pair, triple, space, read⟩
+
+/-- 辅助：沿定义域子集限制有限序列并同时保持 `Fn0_d` 与成员包含。 -/
+private theoremₛ ag_restrict_fn0_l {n m X f f' : M.Domain}
+    (mn : M.MemberSubset m n) (ff : Fn0_d n X f) (rf : M.IsRestrictionOf I f' f m) :
+    M.IsSetFunctionFromTo I f' m X ∧ Fn0_d m X f' ∧ M.MemberSubset f' f := by
+  have ff' := rf.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) ff) mn
+  exact ⟨ff', fn0_of_function_l (ZF.modelsKP hZF) ff', (ds_restrict_iff_l I ff' (fn0_function_l (ZF.modelsKP hZF) ff).1).mp rf⟩
 
 theoremₛ Ag_tree_d.tree_l {ω Q T P U C R b c N A R₀ D V Z Y F S F₀}
     (aux : Ag_tree_d hZF ω Q T P U C R b c N A R₀ D V Z Y F S)
     (inputs : Fseq_space_d I ω A F₀) (legal : Tree_d F₀ R₀) : Tree_d F S := by
-  refine ⟨fun q hq => ((aux.nodes q).mp hq).1,?_⟩
+  refine ⟨fun q hq => ((aux.nodes q).mp hq).1, ?_⟩
   intro q hq q' hq' sub
-  obtain_dep ⟨_,n,h,a,v,hn,fh,hr,fa,fv,join,conditions⟩ := (aux.nodes q).mp hq
-  obtain_dep ⟨m,hm,fq'⟩ := (aux.space q').mp hq'
+  obtain_dep ⟨_, n, h, a, v, hn, fh, hr, fa, fv, join, conditions⟩ := (aux.nodes q).mp hq
+  obtain_dep ⟨m, hm, fq'⟩ := (aux.space q').mp hq'
   have mn : M.MemberSubset m n := by
     intro i hi
-    obtain_dep ⟨p,_,ip⟩ := fq'.2.2 i hi
-    exact (join.1.2 i).mpr ⟨p,ip.elim fun z hz => ⟨z,hz.1,sub z hz.2⟩⟩
-  obtainₛ h', rh := ⟪h ↾ m⟫ using I
-  obtainₛ a', ra := ⟪a ↾ m⟫ using I
-  obtainₛ v', rv := ⟪v ↾ m⟫ using I
-  have fh' := rh.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) fh) mn
-  have fa' := ra.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) fa) mn
-  have fv' := rv.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) fv) mn
-  have sh := (ds_restrict_iff_l I fh' (fn0_function_l (ZF.modelsKP hZF) fh).1).mp rh
-  have sa := (ds_restrict_iff_l I fa' (fn0_function_l (ZF.modelsKP hZF) fa).1).mp ra
-  have sv := (ds_restrict_iff_l I fv' (fn0_function_l (ZF.modelsKP hZF) fv).1).mp rv
-  refine (aux.nodes q').mpr ⟨hq',m,h',a',v',hm,by balance [fn0_of_function_l] ,
-    legal.2 h hr h' ((inputs h').mpr ⟨m,hm,fh'⟩) sh,
-    by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
-    ⟨⟨fq'.1,fq'.2.1⟩,?_⟩,conditions.restrict_l sh sa sv⟩
+    obtain_dep ⟨p, _, ip⟩ := fq'.2.2 i hi
+    exact (join.1.2 i).mpr ⟨p, ip.elim fun z hz => ⟨z, hz.1, sub z hz.2⟩⟩
+  letₛ h' := ⟪h ↾ m⟫ using I with rh
+  letₛ a' := ⟪a ↾ m⟫ using I with ra
+  letₛ v' := ⟪v ↾ m⟫ using I with rv
+  obtain_dep ⟨fh', fh0, sh⟩ := ag_restrict_fn0_l hZF mn fh rh
+  obtain_dep ⟨fa', fa0, sa⟩ := ag_restrict_fn0_l hZF mn fa ra
+  obtain_dep ⟨fv', fv0, sv⟩ := ag_restrict_fn0_l hZF mn fv rv
+  refine (aux.nodes q').mpr ⟨hq', m, h', a', v', hm, fh0,
+    legal.2 h hr h' ((inputs h').mpr ⟨m, hm, fh'⟩) sh, fa0, fv0,
+    ⟨⟨fq'.1, fq'.2.1⟩, ?_⟩, conditions.restrict_l sh sa sv⟩
   intro i hi
-  obtain_dep ⟨x,y,z,w,p,ix,iy,iz,wp,pw,ip⟩ := join.2 i (mn i hi)
-  obtain_dep ⟨p',_,ip'⟩ := fq'.2.2 i hi
-  have eq := join.1.1.2 i p' p (ip'.elim fun r hr => ⟨r,hr.1,sub r hr.2⟩) ip
-  exact_pack ⟨x,y,z,w,p,(rh.2 i x).mpr ⟨hi,ix⟩,(ra.2 i y).mpr ⟨hi,iy⟩,
-    (rv.2 i z).mpr ⟨hi,iz⟩,wp,pw,eq ▸ ip'⟩
+  obtain_dep ⟨x, y, z, w, p, ix, iy, iz, wp, pw, ip⟩ := join.2 i (mn i hi)
+  obtain_dep ⟨p', _, ip'⟩ := fq'.2.2 i hi
+  have eq := join.1.1.2 i p' p (ip'.elim fun r hr => ⟨r, hr.1, sub r hr.2⟩) ip
+  exact_pack ⟨x, y, z, w, p, (rh.2 i x).mpr ⟨hi, ix⟩, (ra.2 i y).mpr ⟨hi, iy⟩,
+    (rv.2 i z).mpr ⟨hi, iz⟩, wp, pw, eq ▸ ip'⟩
 
 theoremₛ Ag_tree_d.demanding_l ..
     (aux inputs legal) : Td_tree_d I ω A S := by
@@ -345,9 +342,9 @@ theoremₛ Ag_tree_d.first_l {ω X Q T E B A F₀ R₀ P U C R b c N D V Z Y F S
     ((succ i).mp hi).elim (fun hi => (empty i hi).elim) (hZF.1.eq_of_same_members i b)
   obtain_dep ⟨y,pair⟩ := (I).total x q
   have hy := (game.alphabet y).mpr (Or.inl ((game.pair y).mpr ⟨x,hx,q,hq,pair⟩))
-  obtainₛ h, fh, hvalues := ⟪n ↦ y⟫ using I via hy
-  obtainₛ a, fa, avalues := ⟪n ↦ d⟫ using I via hd
-  obtainₛ v, fv, vvalues := ⟪n ↦ τ⟫ using I via ((aux.second τ).mpr (Or.inl hτ))
+  letₛ h := ⟪n ↦ y ∈ A⟫ using I via hy with fh, hvalues
+  letₛ a := ⟪n ↦ d ∈ D⟫ using I via hd with fa, avalues
+  letₛ v := ⟪n ↦ τ ∈ V⟫ using I via ((aux.second τ).mpr (Or.inl hτ)) with fv, vvalues
   have legal : M.mem h R₀ := by
     refine (game.legal h).mpr ⟨(game.space h).mpr ⟨n,hn,fh⟩,fun i z iz => ?_⟩
     obtain_dep ⟨hi,eq⟩ := (hvalues i z).mp iz
@@ -452,25 +449,21 @@ theoremₛ Ag_tree_d.prefix_l {ω Q T P U C R b c D A R₀ L V Z Y F S}
     obtain_dep ⟨ed,ep⟩ := (J).injective (ez ▸ image_kpair_l j full zp) zp'
     exact_pack ⟨x,d,p,ix,ex.symm ▸ ix',id,ed.symm ▸ id',ip,ep.symm ▸ ip'⟩
   have restrict {B s X g} (fs : Fn0_d n B s) (fg : Fn0_d (j ω) X g)
-      (points : ∀ i y, Entry_d M i y s → Entry_d N (j i) (j y) g) : N.IsRestrictionOf J (j s) g (j n) := by
+      (points : ∀ i, M.mem i n → ∃ x, Entry_d M i x s ∧ Entry_d N (j i) (j x) g) : N.IsRestrictionOf J (j s) g (j n) := by
     have mapped : N.IsSetFunctionFromTo J (j s) (j n) (j B) :=
       image_function_l j inj full (fn0_function_l (ZF.modelsKP hM) fs)
     apply (ds_restrict_iff_l J mapped (fn0_function_l (ZF.modelsKP hN) fg).1).mpr
     intro z hz
-    obtain_dep ⟨r,hr,rj⟩ := (full s z).mp hz
-    obtain_dep ⟨i,y,pair⟩ := (fn0_function_l (ZF.modelsKP hM) fs).1.1 r hr
-    obtain_dep ⟨w,wp,wg⟩ := points i y ⟨r,pair,hr⟩
+    obtain_dep ⟨r, hr, rj⟩ := (full s z).mp hz
+    obtain_dep ⟨i, y, pair⟩ := (fn0_function_l (ZF.modelsKP hM) fs).1.1 r hr
+    obtain_dep ⟨x, ix, jx⟩ := points i (fs.bound_l ⟨r, pair, hr⟩).1
+    have eq := (fn0_function_l (ZF.modelsKP hM) fs).1.2 i y x ⟨r, pair, hr⟩ ix
+    obtain_dep ⟨w, wp, wg⟩ := eq ▸ jx
     exact (rj ▸ (J).unique wp (image_kpair_l j full pair)) ▸ wg
-  refine_pack ⟨h₀,a₀,v₀,fh₀,hr,fa₀,fv₀,aux,restrict fh₀ ff ?_,restrict fa₀ fa ?_,restrict fv₀ fv ?_⟩
-  · intro i y iy
-    obtain_dep ⟨x,_,_,ix,ix',_⟩ := coords i (fh₀.bound_l iy).1
-    exact congrArg j ((fn0_function_l (ZF.modelsKP hM) fh₀).1.2 i x y ix iy) ▸ ix'
-  · intro i y iy
-    obtain_dep ⟨_,d,_,_,_,id,id',_⟩ := coords i (fa₀.bound_l iy).1
-    exact congrArg j ((fn0_function_l (ZF.modelsKP hM) fa₀).1.2 i d y id iy) ▸ id'
-  · intro i y iy
-    obtain_dep ⟨_,_,p,_,_,_,_,ip,ip'⟩ := coords i (fv₀.bound_l iy).1
-    exact congrArg j ((fn0_function_l (ZF.modelsKP hM) fv₀).1.2 i p y ip iy) ▸ ip'
+  refine_pack ⟨h₀, a₀, v₀, fh₀, hr, fa₀, fv₀, aux,
+    restrict fh₀ ff fun i hi => by obtain_dep ⟨x, _, _, ix, jx, _⟩ := coords i hi; exact ⟨x, ix, jx⟩,
+    restrict fa₀ fa fun i hi => by obtain_dep ⟨_, d, _, _, _, id, jd, _⟩ := coords i hi; exact ⟨d, id, jd⟩,
+    restrict fv₀ fv fun i hi => by obtain_dep ⟨_, _, p, _, _, _, _, ip, jp⟩ := coords i hi; exact ⟨p, ip, jp⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -572,8 +565,8 @@ set_predicate Ag_tree_native_d / ag_tree_m (v:18) in M using I, hZF, hZF.1 satis
     v[7] , v[8] , v[9] , v[10] , v[11] , v[12] , v[13] , q))⟫
 
 @[simp] theoremₛ ag_tree_closed_l {d} (v : Fin 18 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
-    (ag_tree_m v).FreeClosed := by
-  simp -implicitDefEqProofs [ag_tree_m,Definitional.Formula.FreeClosed,hv]
+    (ag_tree_m v).FreeClosed :=
+  ag_tree_m_freeClosed v hv
 
 theoremₛ ag_tree_sat_l .. (ρ : Env M d) (v) :
     Formula.satisfies ρ (ag_tree_m v) ↔
@@ -581,8 +574,8 @@ theoremₛ ag_tree_sat_l .. (ρ : Env M d) (v) :
         ((v 5).eval ρ) ((v 6).eval ρ) ((v 7).eval ρ) ((v 8).eval ρ) ((v 9).eval ρ)
         ((v 10).eval ρ) ((v 11).eval ρ) ((v 12).eval ρ) ((v 13).eval ρ) ((v 14).eval ρ)
         ((v 15).eval ρ) ((v 16).eval ρ) ((v 17).eval ρ) := by
-  simp only [ag_tree_read_l hZF, Ag_tree_native_d]
-  exact ⟨fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,e⟩,fun h => ⟨h.second,h.pair,h.triple,h.space,h.nodes⟩⟩
+  rw [ag_tree_read_l hZF, Ag_tree_native_d]
+  exact ⟨fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,e⟩, fun h => ⟨h.second,h.pair,h.triple,h.space,h.nodes⟩⟩
 
 /-- 第十九项是第二最小字母域；第一最小字母域就是第十二项稠密名字族。 -/
 structure Ag_frame_d (v : Fin 19 → M.Domain) : Prop where
@@ -598,13 +591,13 @@ set_predicate Ag_frame_native_d / ag_frame_m (v:19) in M using hZF, hZF.1 satisf
     Td_alphabet_d(v[17] , v[12] , v[18])⟫
 
 @[simp] theoremₛ ag_frame_closed_l {d} (v : Fin 19 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
-    (ag_frame_m v).FreeClosed := by
-  simp -implicitDefEqProofs [ag_frame_m,Definitional.Formula.FreeClosed,hv]
+    (ag_frame_m v).FreeClosed :=
+  ag_frame_m_freeClosed v hv
 
 theoremₛ ag_frame_sat_l .. (ρ v) :
     Formula.satisfies ρ (ag_frame_m v) ↔ Ag_frame_d hZF (fun i => (v i).eval ρ) := by
-  simp only [ag_frame_read_l hZF, Ag_frame_native_d]
-  exact ⟨fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,e⟩,fun h => ⟨h.omega,h.empty,h.auxiliary,h.tree,h.alphabet⟩⟩
+  rw [ag_frame_read_l hZF, Ag_frame_native_d]
+  exact ⟨fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,e⟩, fun h => ⟨h.omega,h.empty,h.auxiliary,h.tree,h.alphabet⟩⟩
 
 theoremₛ Ag_frame_d.native_map_l {Ω c d X R Y S j}
     (hw : M.IsOmega Ω) (source : Smdl_d I c X R) (target : Smdl_d I d Y S)
@@ -614,11 +607,7 @@ theoremₛ Ag_frame_d.native_map_l {Ω c d X R Y S j}
     {v}
     {w}
     (frame : Ag_frame_d hX v) (points : ∀ i, Rd_entry_d (v i).val (w i).val j) : Ag_frame_d hY w := by
-  let ρ := (⟨v,fun _ => v 0⟩ : Env _ 19)
-  let η := (⟨w,fun _ => w 0⟩ : Env _ 19)
-  exact (ag_frame_sat_l hY η Term.bound).mp
-    ((smap_source_l I hZF hw source target map (ag_frame_m Term.bound)
-      (ag_frame_closed_l _ (fun _ => rfl)) ρ η points).mp ((ag_frame_sat_l hX ρ Term.bound).mpr frame))
+  transferₛ from frame via map
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -777,7 +766,7 @@ theoremₛ Ag_system_d.rank_mem_l {ω κ δ X W : M.Domain} {p : Ag_forcing_d hZ
   have hω := ZF.v_ordinal_mem_l I hZF rank above
   have hκ := ZF.v_ordinal_mem_l I hZF rank small
   have hQ := ZF.v_fseq_mem_l I hZF rank limit hw hω hκ p.small_space
-  obtainₛ D, power := ⟪𝒫(p.Q)⟫
+  letₛ D := ⟪𝒫(p.Q)⟫ with power
   have hE := v_subset_mem_l I rank (v_power_mem_l I rank limit hQ power)
     (fun E hE => (power E).mpr (fun q hq => ((s.source.dense E hE).1 q hq).1))
   have hB := ZF.v_product_mem_l I hZF rank limit letters hQ s.source.pair
@@ -793,7 +782,7 @@ theoremₛ Ag_forcing_d.small_rank_l {ω κ δ X α W} (p : Ag_forcing_d hZF ω 
   refine (ZF.v_unfold_l I hZF rank κ).mpr ⟨β,V,hβ,hV,fun x hx => ?_⟩
   obtain_dep ⟨b,_,hb⟩ := hw.1.1
   obtain_dep ⟨one,succ,hone⟩ := hw.1.2 b hb
-  obtainₛ f, fn, constant := ⟪one ↦ x⟫ using I via hx
+  letₛ f := ⟪one ↦ x ∈ κ⟫ using I via hx with fn, constant
   have hf := sub f ((p.small_space f).mpr ⟨one,hone,fn⟩)
   exact (rd_entry_transitive_l (v_transitive_l I hV) hf ((constant b x).mpr ⟨succ.predecessor_mem,rfl⟩)).2
 
@@ -865,22 +854,24 @@ theoremₛ Ag_system_d.small_generic_l .. (hw source target xt yt map native)
   let N' := smdl_structure_l I (R := S) target.1.2.1
   obtain_dep ⟨e,elem,values⟩ := map.project_l I hZF hw source.1 target.1
   obtain_dep ⟨fixedQ,pointQ,fixedE⟩ := s.fixed_small_l hZF hw source target xt yt map native inh fixed point
-  have eqQ : (e p.Q).val = p.Q.val := map.1.1.1.2 _ _ _ (values p.Q) fixedQ
-  have eqE : (e s.E).val = s.E.val := map.1.1.1.2 _ _ _ (values s.E) fixedE
+  have eq_of {a : N.Domain} (fix : Rd_entry_d a.val a.val j) : (e a).val = a.val :=
+    map.1.1.1.2 _ _ _ (values a) fix
+  have eqQ : (e p.Q).val = p.Q.val := eq_of fixedQ
+  have eqE : (e s.E).val = s.E.val := eq_of fixedE
   have value (a : N.Domain) (ha : N.mem a p.Q) : (e a).val = a.val :=
-    map.1.1.1.2 _ _ _ (values a) (pointQ a.val ((source.2 a.val p.Q.val).mp ha).2.2)
+    eq_of (pointQ a.val ((source.2 a.val p.Q.val).mp ha).2.2)
   have conditions (q : N'.Domain) (hq : N'.mem q (e p.Q)) : ∃ a, N.mem a p.Q ∧ e a = q := by
     have qQ : M.mem q.val p.Q.val := eqQ ▸ ((target.2 q.val (e p.Q).val).mp hq).2.2
-    let a : N.Domain := ⟨q.val,xt p.Q.val p.Q.property q.val qQ⟩
-    have ha : N.mem a p.Q := (source.2 a.val p.Q.val).mpr ⟨a.property,p.Q.property,qQ⟩
-    exact ⟨a,ha,Subtype.ext (value a ha)⟩
+    let a : N.Domain := ⟨q.val, xt p.Q.val p.Q.property q.val qQ⟩
+    have ha : N.mem a p.Q := (source.2 a.val p.Q.val).mpr ⟨a.property, p.Q.property, qQ⟩
+    exact ⟨a, ha, Subtype.ext (value a ha)⟩
   have family := em_dense_family_l e native.1 native'.1 elem s.all_dense
   have globals (D : N'.Domain) (dense : Dense_set_d N' (e p.Q) (e p.T) (e p.Q) D) : ∃ C, e C = D := by
     have hD : M.mem D.val s.E.val := eqE ▸ ((target.2 D.val (e s.E).val).mp ((family D).mpr dense)).2.2
-    let C : N.Domain := ⟨D.val,xt s.E.val s.E.property D.val hD⟩
-    have hC : N.mem C s.E := (source.2 C.val s.E.val).mpr ⟨C.property,s.E.property,hD⟩
+    let C : N.Domain := ⟨D.val, xt s.E.val s.E.property D.val hD⟩
+    have hC : N.mem C s.E := (source.2 C.val s.E.val).mpr ⟨C.property, s.E.property, hD⟩
     have hA := (s.source.alphabet C).mpr (Or.inr hC)
-    exact ⟨C,Subtype.ext (map.1.1.1.2 _ _ _ (values C) (point C.val ((source.2 C.val s.A.val).mp hA).2.2))⟩
+    exact ⟨C, Subtype.ext (eq_of (point C.val ((source.2 C.val s.A.val).mp hA).2.2))⟩
   have generic' := em_global_generic_l native.1 native' e elem p.small_order generic conditions globals
   have accepted a (ha : G a) : Em_generic_d e G (e a) := ⟨a,ha,rfl⟩
   refine_pack ⟨e,elem,values,generic',?_,em_lift_l native.1 native'.1 e elem accepted,
@@ -993,22 +984,19 @@ theoremₛ Ag_frame_d.read_gp_l {Ω c X R z f C} {μ} (hw : M.IsOmega Ω)
     image_product_l (M := smdl_structure_l I (R := W) target.1.2.1) (N := M)
       (hEM := native'.1) (hPM := KP.exists_pair (ZF.modelsKP native'))
       (hEN := hZF.1) (hPN := KP.exists_pair (ZF.modelsKP hZF)) Subtype.val inj full r.auxiliary.triple
-  have sp := image_fseq_l native' hZF Subtype.val inj full r.omega (eq0.symm ▸ hw) r.auxiliary.space
-  have tr := image_tree_l Subtype.val inj full r.tree
-  have alphabet := Td_alphabet_d.ground_l native' hZF Subtype.val inj full r.alphabet
-    r.auxiliary.space r.tree r.auxiliary.pair r.auxiliary.triple
+  haveₛ
+    sp := image_fseq_l .. native' hZF Subtype.val inj full r.omega (eq0.symm ▸ hw) r.auxiliary.space
+    tr := image_tree_l .. Subtype.val inj full r.tree
+    alphabet := Td_alphabet_d.ground_l .. native' hZF Subtype.val inj full r.alphabet
+      r.auxiliary.space r.tree r.auxiliary.pair r.auxiliary.triple
   have eqS : (w 17).val = S := map.1.1.1.2 _ _ _ (iw 17) image
-  obtain_dep ⟨eqU,eqV⟩ := (eqS ▸ alphabet).ext_l hZF.1 letters
-  have sp' : Fseq_space_d I Ω (w 15).val (w 16).val := by simpa only [eq0] using! sp
-  have tr' : Tree_d (w 16).val S := eqS ▸ tr
-  have proj := projection.space_l hZF hw space sp' tr'
-  have proj : Td_projection_d hZF Ω (w 12).val (w 18).val (w 15).val (w 16).val (w 17).val f := by
-    simpa only [eqS,eqU,eqV] using proj
+  obtain_dep ⟨eqU, eqV⟩ := (eqS ▸ alphabet).ext_l hZF.1 letters
+  have proj : Td_projection_d hZF Ω (w 12).val (w 18).val (w 15).val (w 16).val (w 17).val f :=
+    eqS ▸ eqU ▸ eqV ▸ projection.space_l hZF hw space (eq0 ▸ sp) (eqS ▸ tr)
   have input := proj.input_l hZF triple ff
-  obtain_dep ⟨q,a,u,fa,onto,fu,fq,branch,join⟩ := proj
+  obtain_dep ⟨q, a, u, fa, onto, fu, fq, branch, join⟩ := proj
   have rules := r.auxiliary.read_l native' hZF Subtype.val inj full r.omega (eq0.symm ▸ hw) r.empty
-    (by simpa only [eq0] using input) (by simpa only [eq0] using fa)
-    (by simpa only [eq0] using fu) (by simpa only [eq0] using fq) branch (by simpa only [eq0] using join)
+    (eq0.symm ▸ input) (eq0.symm ▸ fa) (eq0.symm ▸ fu) (eq0.symm ▸ fq) branch (eq0.symm ▸ join)
   exact ⟨⟨d,N,W,P,j,target,nt,cone,leg,map,fixedA,pointA,⟨γ,low⟩,native',w,iw,eq0,r,a,u,q,input,fa,onto,fu,fq,branch,join,rules⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -1036,7 +1024,7 @@ theoremₛ Ag_branch_d.small_generic_l {Ω c X R z Q G b f H : M.Domain} (hw : M
     Generic_d (smdl_structure_l I (R := r.W) r.target.1.2.1) (r.w 1) (r.w 2) (r.w 1) (fun q => M.mem q.val H) := by
   let N := smdl_structure_l I (R := R) source.1.2.1
   let N' := smdl_structure_l I (R := r.W) r.target.1.2.1
-  obtain_dep ⟨e,_,values,generic',same,_⟩ := s.small_generic_l hZF hw source r.target xt r.transitive r.map
+  obtain_dep ⟨e, _, values, generic', same, _⟩ := s.small_generic_l hZF hw source r.target xt r.transitive r.map
     native r.native inh r.fixed r.point generic
   have eqQ : e p.Q = r.w 1 := Subtype.ext (r.map.1.1.1.2 _ _ _ (values p.Q) (r.images 1))
   have eqT : e p.T = r.w 2 := Subtype.ext (r.map.1.1.1.2 _ _ _ (values p.T) (r.images 2))
@@ -1044,9 +1032,8 @@ theoremₛ Ag_branch_d.small_generic_l {Ω c X R z Q G b f H : M.Domain} (hw : M
     funext q
     apply propext
     apply (same q).trans
-    refine ⟨fun ⟨a,ha,eq⟩ => eq ▸ ha,fun hq => ?_⟩
-    exact ⟨⟨q.val,xt p.Q.val p.Q.property q.val (sub q.val hq)⟩,hq,rfl⟩
-  have generic'' : Generic_d N' (e p.Q) (e p.T) (e p.Q) (fun q => M.mem q.val H) := predicate ▸ generic'
-  simpa only [eqQ,eqT] using generic''
+    refine ⟨fun ⟨a, ha, eq⟩ => eq ▸ ha, fun hq => ?_⟩
+    exact ⟨⟨q.val, xt p.Q.val p.Q.property q.val (sub q.val hq)⟩, hq, rfl⟩
+  exact eqQ ▸ eqT ▸ (predicate ▸ generic')
 
 end YesMetaZFC.SetTheory.LargeCardinal

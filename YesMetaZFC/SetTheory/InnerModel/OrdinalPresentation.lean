@@ -33,11 +33,7 @@ theoremₛ wc_pullback_l (Z : M.Models ZF) {a T f} (tr : M.TransitiveSet T)
 theoremₛ wc_image_l (Z : Extensional M) (W : Extensional N) (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     {a R T f} (h : Wc_map_d a R T f) : Wc_map_d (e a) (e R) (e T) (e f) := by
-  let η : Env M 4 := ⟨Fin.cases a (Fin.cases R (Fin.cases T (fun _ => f))), fun _ => f⟩
-  let φ := wc_map_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
-  have out := delta0_image_l e ei full (φ := φ) (wc_map_delta_l ..) η
-  balance [Iff.mp, wc_map_sat_l,
-    (out.mp ((wc_map_sat_l Z η (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr h))]
+  transferₛ from h via e reading wc_map_sat_l
 
 theoremₛ wc_recover_l (W : N.Models ZF) (Z : M.Models ZF) (e : N.Domain → M.Domain)
     (ei : Function.Injective e) (full : ∀ a y, M.mem y (e a) ↔ ∃ x, N.mem x a ∧ e x = y)

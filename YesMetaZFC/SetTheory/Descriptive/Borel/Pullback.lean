@@ -149,8 +149,7 @@ theoremₛ bpex_exists_l (hZF : M.Models ZF) {ω A E f T F} (hT : M.MemberSubset
   have nodes a : M.mem a U ↔ M.mem a T ∨ ∃ s, Bplab_d I ω A E f F a s := by
     exact (hU a).trans
       ⟨And.right, fun h => ⟨h.elim (hT a) (fun ⟨_, h⟩ => h.1), h⟩⟩
-  obtain_dep ⟨Q, hQ⟩ := tree_edges_l I hZF ω U
-  exact_pack ⟨U, Q, G, nodes, hQ, hG.1, labels⟩
+  balance via [tree_edges_l I hZF ω U, hG.1]
 
 theoremₛ bpex_blext_l (hE : Extensional M) {ω A E f T F U Q G}
     (he : M.IsSetInjectionFromTo I E A ω) (h : Bpex_d I ω A E f T F U Q G) :
@@ -165,8 +164,7 @@ theoremₛ bpex_blext_l (hE : Extensional M) {ω A E f T F U Q G}
     have ht := (h.2.2.2 b t).mp ht
     exact ⟨ht.1, ht.2.1⟩
   · intro b t ht
-    obtain_dep ⟨_, _, a, s, i, ha, _, _, hb⟩ := (h.2.2.2 b t).mp ht
-    exact ⟨a, s, ha, i, hb⟩
+    balance via [(h.2.2.2 b t).mp ht]
 
 set_predicate Bpull_d / bpull_m (ω A E f c e) in M using I :=
   ⟪∃ T R N F U Q G, bpack_sat_l(c, T, R, N, F) ∧ bpack_sat_l(e, U, Q, N, G) ∧ Bpex_d(ω, A, E, f, T, F, U,

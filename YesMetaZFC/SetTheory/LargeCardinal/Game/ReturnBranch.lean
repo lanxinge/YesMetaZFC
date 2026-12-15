@@ -180,8 +180,7 @@ theoremₛ Tg_return_sequence_d.union_l {ω H π P N b D J F}
     codes := h.codes
     rows := by
       intro i r v hr code
-      obtain_dep ⟨_,_,_,_,finite,members,node⟩ := h.rows i r v hr code
-      exact ⟨finite,members,node⟩
+      balance via [h.rows i r v hr code]
     steps := h.steps }
   balance [sequence.union_l]
 

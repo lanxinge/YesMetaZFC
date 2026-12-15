@@ -35,8 +35,7 @@ theoremₛ smdl_cut_formula_l (hm : M.mem H B) (cut : ∀ x, M.mem x X ↔ Rd_en
   have rel (x y : (K[Z,sub]).Domain) : (K[Z,sub]).mem x y ↔
       (rt_model_l (M := (L[Z,sub])) ⟨H,hm⟩ nc).mem (e x) (e y) :=
     (sub.relation x.val y.val).trans ((and_iff_right x.property).trans (and_iff_right y.property))
-  exact (formula_image_l e onto rel φ ρ).trans
-    (sc_relative_sat_l tr nc φ closed (image_env_l e ρ) η T a ht hs).symm
+  transferₛ via [e, (sc_relative_sat_l tr nc)]
 
 private theoremₛ smdl_cut_ext_l (hm : M.mem H B) (cut : ∀ x, M.mem x X ↔ Rd_entry_d x H R)
     (tr : (L[Z,sub]).TransitiveSet ⟨H,hm⟩) (ext : Rf_ext_d I B R) : Rf_ext_d I X S := by
@@ -72,14 +71,14 @@ theoremₛ Smap_d.cut_restrict_l {ω b B R u U S π H J c X T d Y V}
     (ty : (smdl_structure_l I (R := S) right.source.2.1).TransitiveSet ⟨J,map.1.1.output_mem_of_pairMember hj⟩)
     (ex : Rf_ext_d I B R) (ey : Rf_ext_d I U S) :
     ∃ j, Smap_d I ω c d X Y j ∧ ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ Rd_entry_d x y π := by
-  obtainₛ j, fn, graph := ⟪x ∈ X ↦ y ∈ Y | Rd_entry_d(x, y, π)⟫ using I
-  case total =>
+  obtainₛ (point) j, fn, graph := ⟪x ∈ X ↦ y ∈ Y | Rd_entry_d(x, y, π)⟫ using I
+  case value =>
     intro x hx
     obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (left.subset x hx)
-    exact ⟨y,xy⟩
-  case unique => exact fun x _ y z hy hz => map.1.1.1.2 x y z hy hz
-  case bound =>
-    exact fun x y hx hy => (cy y).mpr ((map.relation_l I Z hw left.source right.source hy hj).mp ((cx x).mp hx))
+    refine ⟨y, ?_, xy, ?_⟩
+    · exact (cy y).mpr ((map.relation_l I Z hw left.source right.source xy hj).mp ((cx x).mp hx))
+    · intro z hz
+      exact map.1.1.1.2 x y z xy hz
   have inj : M.IsSetInjectionFromTo I j X Y := ⟨fn,fun x y z xz yz =>
     map.1.2 x y z ((graph x z).mp xz).2 ((graph y z).mp yz).2⟩
   obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw

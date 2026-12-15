@@ -32,7 +32,7 @@ theoremₛ tp_certificate_l {b} {ω A Γ Y F T H J σ} (hw : M.IsOmega ω)
     have proj := (left.projection_l I hZF fq).mp qx
     obtain_dep ⟨bt, bk⟩ := (filter.branch_l I hZF hw left space hist fq proj).mp branch
     exact avoid x fx ((hg_strategy_branch_l hZF hw hist control fx).mp bk) ⟨q, fq, bt, proj⟩)
-  exact_pack ⟨strategy, d, K, C, α, R, left, control, filter, rank⟩
+  balance via []
 
 theoremₛ Tp_certificate_d.avoid_l {b} {ω A Y F T H J σ x} (hw space tree hist)
     (cert : Tp_certificate_d hZF b ω A Y F T H J σ)

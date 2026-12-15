@@ -27,8 +27,29 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CountableLimit
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+variable {M : Structure.{u}}
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+
+/-- 辅助：沿成员满包含把原模型上的博弈还原为背景结构上的 `Ag_game_d`。 -/
+private theoremₛ Ag_system_d.ground_game_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω)
+    (source : Smem_d I c X R) (xt : M.TransitiveSet X)
+    (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
+    {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
+    {p : Ag_forcing_d native ω κ δ A} (s : Ag_system_d native p)
+    (hw : (smdl_structure_l I (R := R) source.1.2.1).IsOmega ω) (eqω : ω.val = Ω) :
+    Ag_game_d hZF Ω A.val p.Q.val p.T.val s.E.val s.B.val s.A.val s.F₀.val s.R₀.val := by
+  let N := smdl_structure_l I (R := R) source.1.2.1
+  have srcInj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
+  exact eqω ▸ s.source.image_l native hZF Subtype.val srcInj (smem_full_l I source xt) hw (eqω.symm ▸ hΩ)
+
+/-- 辅助：沿成员满包含把分支内部的 `ω` 成员关系提升到背景 `Ω` 中。 -/
+private theoremₛ Ag_branch_d.omega_mem_l {Ω z c X Q G b f : M.Domain} {v : Fin 19 → M.Domain}
+    (r : Ag_branch_d hZF Ω z c X Q G b v f) {x : (smdl_structure_l I (R := r.W) r.target.1.2.1).Domain}
+    (hx : (smdl_structure_l I (R := r.W) r.target.1.2.1).mem x (r.w 0)) : M.mem x.val Ω :=
+  (congrArg (M.mem x.val) r.omega).mp
+    ((image_member_l Subtype.val (fun _ _ => Subtype.ext) (smem_full_l I r.target r.transitive)).mpr hx)
 
 theoremₛ Ag_branch_d.small_order_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R) (xt : M.TransitiveSet X)
@@ -62,50 +83,44 @@ theoremₛ Ag_branch_d.demand_cofinal_l {Ω c X R z Q G b f x H q : M.Domain} (h
     ∀ t : (smdl_structure_l I (R := r.W) r.target.1.2.1).Domain, M.mem t.val H →
       ∃ u, M.mem u.val H ∧ Entry_d (smdl_structure_l I (R := r.W) r.target.1.2.1) u t (r.w 2) ∧
         Ag_demand_d (r.w 1) (r.w 2) (r.w 7) u a d := by
-  let N := smdl_structure_l I (R := R) source.1.2.1
   let L := smdl_structure_l I (R := r.W) r.target.1.2.1
-  have srcInj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
-  have srcFull := smem_full_l I source xt
-  have game := s.source.image_l native hZF Subtype.val srcInj srcFull hw (eqω.symm ▸ hΩ)
-  have game : Ag_game_d hZF Ω A.val p.Q.val p.T.val s.E.val s.B.val s.A.val s.F₀.val s.R₀.val := by
-    simpa only [eqω] using! game
+  have game := s.ground_game_l hZF hΩ source xt native hw eqω
   have inj : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I r.target r.transitive
   have member {a b : L.Domain} : M.mem a.val b.val ↔ L.mem a b := image_member_l (M := L) (N := M) Subtype.val inj full
   have edge := (r.small_order_l hZF hΩ source xt native s inh).2
   intro t ht
-  obtain_dep ⟨k,u,lk,ku,ut⟩ := cofinal t.val ht l.val (r.second.bound_l la).1
+  obtain_dep ⟨k, u, lk, ku, ut⟩ := cofinal t.val ht l.val (r.second.bound_l la).1
   have hk := (fq.bound_l ku).1
-  obtain_dep ⟨y,_,ky⟩ := trace.real.2.1 k hk
-  obtain_dep ⟨n,a',add,na,pair⟩ := game.coordinate_read_l hZF hΩ trace.play trace.branch trace.real fq coords ky ku
-  have uh := trace.small n a' y u na pair ⟨k,hk,add⟩
+  obtain_dep ⟨y, _, ky⟩ := trace.real.2.1 k hk
+  obtain_dep ⟨n, a', add, na, pair⟩ := game.coordinate_read_l hZF hΩ trace.play trace.branch trace.real fq coords ky ku
+  have uh := trace.small n a' y u na pair ⟨k, hk, add⟩
   have ln := ZF.ordinalAddition_left_member_mem_value hZF I
     (hΩ.members_areOrdinals (ZF.modelsKP hZF) k hk) (hΩ.members_areOrdinals (ZF.modelsKP hZF) k hk) lk add
-  obtain_dep ⟨n₀,_,eqn⟩ := (full (r.w 0) n).mp (r.omega.symm ▸ (trace.play.bound_l na).1)
-  obtain_dep ⟨a₀,_,eqa⟩ := (full (r.w 10) a').mp (r.input.bound_l na).2
+  obtain_dep ⟨n₀, _, eqn⟩ := (full (r.w 0) n).mp (r.omega.symm ▸ (trace.play.bound_l na).1)
+  obtain_dep ⟨a₀, _, eqa⟩ := (full (r.w 10) a').mp (r.input.bound_l na).2
   subst n a'
-  obtain_dep ⟨y₀,u₀,pair₀,eqy,equ⟩ := image_kpair_pull_l (ZF.modelsKP r.native) hZF.1 Subtype.val inj full pair
+  obtain_dep ⟨y₀, u₀, pair₀, eqy, equ⟩ := image_kpair_pull_l (ZF.modelsKP r.native) hZF.1 Subtype.val inj full pair
   subst y u
   have even : Gm_even_d (kp_pair_l (ZF.modelsKP r.native)) (r.w 0) n₀ :=
     (image_even_l r.native hZF Subtype.val inj full r.frame.omega).mpr
-      (by simpa only [r.omega] using (show Gm_even_d I Ω n₀.val from ⟨k,hk,add⟩))
+      (r.omega.symm ▸ (show Gm_even_d I Ω n₀.val from ⟨k, hk, add⟩))
   have below : Entry_d L u₀ t (r.w 2) :=
     (image_entry_iff_l Subtype.val inj full (KP.exists_pair (ZF.modelsKP r.native)) hZF.1 u₀ t (r.w 2)).mpr
       ((edge u₀.val t.val (sub u₀.val uh) (sub t.val ht)).mp ut)
-  exact ⟨u₀,uh,below,r.read.dense i d l a n₀ a₀ y₀ u₀ id la li na pair₀ even (Or.inl (member.mp ln))⟩
-
-end YesMetaZFC.SetTheory.LargeCardinal
+  exact ⟨u₀, uh, below, r.read.dense i d l a n₀ a₀ y₀ u₀ id la li na pair₀ even (Or.inl (member.mp ln))⟩
 
 /-! ## 分支中同一积力迫及函数名字的实际证书
 
 完整初等性运输积、顶条件、两份规范参数名字和全部函数名字成员的证书。
 函数名字是原第二辅助图首项所选的名字，不另外构造候选函数。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+
+private set_predicate Ag_product_data_d / ag_product_data_m (Q T P U C R c ω N) in M using hZF, hZF.1, I :=
+  ⟪prod_sat_l(Q, T, P, U, C, R) ∧ cond_order_sat_l(C, R, C) ∧
+    c ∈ C ∧ (∀ q ∈ C, entry_sat_l(q, c, R)) ∧
+    ∃ A t w, check_sat_l(c, ω, t) ∧ check_sat_l(c, A, w) ∧
+    ∀ τ ∈ N, fn_name_sat_l(C, R, C, c, t, w, τ)⟫
 
 theoremₛ Ag_branch_d.product_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
@@ -120,53 +135,21 @@ theoremₛ Ag_branch_d.product_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.Is
         Check_d N (r.w 8) (r.w 0) t ∧ Check_d N (r.w 8) A w ∧
         ∀ τ, N.mem τ (r.w 9) → Fn_name_d N (r.w 5) (r.w 6) (r.w 5) (r.w 8) t w τ := by
   let N := smdl_structure_l I (R := R) source.1.2.1
-  let N' := smdl_structure_l I (R := r.W) r.target.1.2.1
-  let φ : Formula 1 9 := set[9] ⟪
-    ⌜prod_m⌝ₚ(⌜(.bound 0 : Term 9)⌝ₛ,⌜(.bound 1 : Term 9)⌝ₛ,⌜(.bound 2 : Term 9)⌝ₛ,
-      ⌜(.bound 3 : Term 9)⌝ₛ,⌜(.bound 4 : Term 9)⌝ₛ,⌜(.bound 5 : Term 9)⌝ₛ) ∧
-    ⌜cond_order_m⌝ₚ(⌜(.bound 4 : Term 9)⌝ₛ,⌜(.bound 5 : Term 9)⌝ₛ,⌜(.bound 4 : Term 9)⌝ₛ) ∧
-    ⌜(.bound 6 : Term 9)⌝ₛ ∈ ⌜(.bound 4 : Term 9)⌝ₛ ∧
-    (∀ q ∈ ⌜(.bound 4 : Term 9)⌝ₛ, ⌜entry_m⌝ₚ(q,⌜(.bound 6 : Term 9)⌝ₛ,⌜(.bound 5 : Term 9)⌝ₛ)) ∧
-    (∃ A t w, ⌜check_m⌝ₚ(⌜(.bound 6 : Term 9)⌝ₛ,⌜(.bound 7 : Term 9)⌝ₛ,t) ∧
-      ⌜check_m⌝ₚ(⌜(.bound 6 : Term 9)⌝ₛ,A,w) ∧
-      (∀ τ ∈ ⌜(.bound 8 : Term 9)⌝ₛ, ⌜fn_name_m⌝ₚ(⌜(.bound 4 : Term 9)⌝ₛ,⌜(.bound 5 : Term 9)⌝ₛ,
-        ⌜(.bound 4 : Term 9)⌝ₛ,⌜(.bound 6 : Term 9)⌝ₛ,t,w,τ)))⟫
-  let ρ : Env N 9 := ⟨fun i => [p.Q,p.T,p.P,p.U,p.C,p.R,p.c,ω,p.N].get i,fun _ => p.C⟩
-  let η : Env N' 9 := ⟨fun i => [r.w 1,r.w 2,r.w 3,r.w 4,r.w 5,r.w 6,r.w 8,r.w 0,r.w 9].get i,fun _ => r.w 5⟩
-  have truth : Formula.satisfies ρ φ := by
-    simp only [schema_read, φ,Formula.satisfies_conj_iff,prod_sat_l native,cond_order_sat_l native.1,Formula.satisfies_mem_iff,
-      Formula.satisfies_forallMem_iff,entry_sat_l N native.1,Formula.satisfies_exists_iff,
-      check_sat_l N native.1,fn_name_sat_l native.1,Definitional.Term.eval_weaken]
-    refine_pack ⟨p.product,p.product_order,p.base_mem,p.top,A,p.t,p.w,p.check_omega,p.check_letters,?_⟩
-    intro τ hτ
+  have src : Ag_product_data_d native p.Q p.T p.P p.U p.C p.R p.c ω p.N := by
+    refine ⟨p.product, p.product_order, p.base_mem, p.top, A, p.t, p.w, p.check_omega, p.check_letters, fun τ hτ => ?_⟩
     have family := (p.function_family τ).mp hτ
     exact ⟨check_name_l N (check_range_l N native) p.base_mem p.check_omega,
-      check_name_l N (check_range_l N native) p.base_mem p.check_letters,⟨p.W,family.1,p.function_pool.closed⟩,
+      check_name_l N (check_range_l N native) p.base_mem p.check_letters, ⟨p.W, family.1, p.function_pool.closed⟩,
       family.2 p.c p.base_mem (fun eq => KP.mem_irrefl_d (ZF.modelsKP native) p.C (eq ▸ p.base_mem))⟩
-  have points : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val r.j :=
-    Fin.cases (r.images 1) (Fin.cases (r.images 2) (Fin.cases (r.images 3) (Fin.cases (r.images 4)
-      (Fin.cases (r.images 5) (Fin.cases (r.images 6) (Fin.cases (r.images 8)
-        (Fin.cases (r.images 0) (Fin.cases (r.images 9) (fun i => Fin.elim0 i)))))))))
-  have result := (smap_source_l I hZF hw source.1 r.target.1 r.map φ
-    (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed,prod_m_freeClosed,cond_order_m_freeClosed,check_m_freeClosed])
-    ρ η points).mp truth
-  simp only [schema_read, φ,Formula.satisfies_conj_iff,prod_sat_l r.native,cond_order_sat_l r.native.1,Formula.satisfies_mem_iff,
-    Formula.satisfies_forallMem_iff,entry_sat_l N' r.native.1,Formula.satisfies_exists_iff,
-    check_sat_l N' r.native.1,fn_name_sat_l r.native.1,Definitional.Term.eval_weaken] at result
-  exact result
-
-end YesMetaZFC.SetTheory.LargeCardinal
+  change Ag_product_data_d r.native (r.w 1) (r.w 2) (r.w 3) (r.w 4) (r.w 5) (r.w 6) (r.w 8) (r.w 0) (r.w 9)
+  transferₛ from src via r.map using [r.images 1, r.images 2, r.images 3, r.images 4, r.images 5,
+    r.images 6, r.images 8, r.images 0, r.images 9]
 
 /-! ## 分支小扩张中的实际命中与大泛型结果
 
 保存同一规范地映射、大条件尾列及环境中的滤子集合。泛型性量化小扩张
 自己的全部稠密集；名字覆盖使用该分支已运输的规范名字族。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 noncomputable def Ag_hits_d {Ω z c X Q G b f : M.Domain} {v : Fin 19 → M.Domain}
     (r : Ag_branch_d hZF Ω z c X Q G b v f) (H : M.Domain) : Prop :=
@@ -200,17 +183,14 @@ noncomputable def Ag_big_d {Ω z c X Q G b f : M.Domain} {v : Fin 19 → M.Domai
     ∃ t K, Ag_tail_d hZF r t K ∧
       Generic_d E (e (r.w 3)) (e (r.w 4)) (e (r.w 3)) (Em_generic_d e (fun p => M.mem p.val K))
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 分支模型内同一小力迫的序、顶元与实际名字
 
 这四项直接运输原模型中的同一公式；稠密名字来自已构造的闭名字库。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+
+private set_predicate Ag_small_data_d / ag_small_data_m (Q T b D) in M :=
+  ⟪cond_order_sat_l(Q, T, Q) ∧ b ∈ Q ∧ (∀ q ∈ Q, entry_sat_l(q, b, T)) ∧
+    ∀ d ∈ D, name_sat_l(Q, d)⟫
 
 theoremₛ Ag_branch_d.small_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
@@ -222,41 +202,22 @@ theoremₛ Ag_branch_d.small_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOm
     Cond_order_d N (r.w 1) (r.w 2) (r.w 1) ∧ N.mem (r.w 7) (r.w 1) ∧
       (∀ q, N.mem q (r.w 1) → Entry_d N q (r.w 7) (r.w 2)) ∧
       ∀ d, N.mem d (r.w 12) → Name_d N (r.w 1) d := by
-  let N := smdl_structure_l I (R := R) source.1.2.1
-  let N' := smdl_structure_l I (R := r.W) r.target.1.2.1
-  let φ : Formula 1 4 := set[4] ⟪
-    ⌜cond_order_m⌝ₚ(⌜(.bound 0 : Term 4)⌝ₛ,⌜(.bound 1 : Term 4)⌝ₛ,⌜(.bound 0 : Term 4)⌝ₛ) ∧
-    ⌜(.bound 2 : Term 4)⌝ₛ ∈ ⌜(.bound 0 : Term 4)⌝ₛ ∧
-    (∀ q ∈ ⌜(.bound 0 : Term 4)⌝ₛ, ⌜entry_m⌝ₚ(q,⌜(.bound 2 : Term 4)⌝ₛ,⌜(.bound 1 : Term 4)⌝ₛ)) ∧
-    (∀ d ∈ ⌜(.bound 3 : Term 4)⌝ₛ, ⌜name_m⌝ₚ(⌜(.bound 0 : Term 4)⌝ₛ,d))⟫
-  let ρ : Env N 4 := ⟨fun i => [p.Q,p.T,p.b,p.D].get i,fun _ => p.Q⟩
-  let η : Env N' 4 := ⟨fun i => [r.w 1,r.w 2,r.w 7,r.w 12].get i,fun _ => r.w 1⟩
-  have truth : Formula.satisfies ρ φ := by
-    simp only [schema_read, φ,Formula.satisfies_conj_iff,cond_order_sat_l native.1,Formula.satisfies_mem_iff,
-      Formula.satisfies_forallMem_iff,entry_sat_l N native.1,name_sat_l N native.1,Definitional.Term.eval_weaken]
-    exact ⟨p.small_order,p.small_base,fun q hq => (p.small_edges q p.b).mpr
-      ⟨hq,p.small_base,fun x hx => (p.empty x hx).elim⟩,
-      fun d hd => ⟨p.Wd,((p.dense_family d).mp hd).1,p.dense_pool.closed⟩⟩
-  have transported := (smap_source_l I hZF hw source.1 r.target.1 r.map φ
-    (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed,cond_order_m_freeClosed,name_m_freeClosed])
-    ρ η (Fin.cases (r.images 1) (Fin.cases (r.images 2)
-      (Fin.cases (r.images 7) (Fin.cases (r.images 12) (fun i => Fin.elim0 i)))))).mp truth
-  simp only [schema_read, φ,Formula.satisfies_conj_iff,cond_order_sat_l r.native.1,Formula.satisfies_mem_iff,
-    Formula.satisfies_forallMem_iff,entry_sat_l N' r.native.1,name_sat_l N' r.native.1,Definitional.Term.eval_weaken] at transported
-  exact transported
-
-end YesMetaZFC.SetTheory.LargeCardinal
+  have src : Ag_small_data_d p.Q p.T p.b p.D :=
+    ⟨p.small_order, p.small_base, fun q hq => (p.small_edges q p.b).mpr
+      ⟨hq, p.small_base, fun x hx => (p.empty x hx).elim⟩,
+      fun d hd => ⟨p.Wd, ((p.dense_family d).mp hd).1, p.dense_pool.closed⟩⟩
+  change Ag_small_data_d (r.w 1) (r.w 2) (r.w 7) (r.w 12)
+  transferₛ from src via r.map using [r.images 1, r.images 2, r.images 7, r.images 12]
 
 /-! ## 规范名字族覆盖分支小扩张的全部大稠密集
 
 完整初等性运输名字库及其全局稠密成员方程。目标重新应用实际名字正规化
 与修补定理，因此覆盖其全部扩张稠密集，而非仅覆盖原根的旧稠密集。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+
+private set_predicate Ag_dense_data_d / ag_dense_data_m (Q T P U b D) in M :=
+  ⟪cond_order_sat_l(P, U, P) ∧ ∃ a t W, check_sat_l(b, P, a) ∧ check_sat_l(b, U, t) ∧
+    name_pool_sat_l(Q, a, a, W) ∧ dn_family_sat_l(Q, T, Q, a, t, W, D)⟫
 
 theoremₛ Ag_branch_d.dense_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
@@ -268,29 +229,10 @@ theoremₛ Ag_branch_d.dense_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOm
     Cond_order_d N (r.w 3) (r.w 4) (r.w 3) ∧ ∃ a t W,
       Check_d N (r.w 7) (r.w 3) a ∧ Check_d N (r.w 7) (r.w 4) t ∧
       Name_pool_d N (r.w 1) a a W ∧ Dn_family_d (r.w 1) (r.w 2) (r.w 1) a t W (r.w 12) := by
-  let N := smdl_structure_l I (R := R) source.1.2.1
-  let N' := smdl_structure_l I (R := r.W) r.target.1.2.1
-  let φ : Formula 1 6 := set[6] ⟪
-    ⌜cond_order_m⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,⌜(.bound 2 : Term 6)⌝ₛ) ∧
-    (∃ a t W, ⌜check_m⌝ₚ(⌜(.bound 4 : Term 6)⌝ₛ,⌜(.bound 2 : Term 6)⌝ₛ,a) ∧
-      ⌜check_m⌝ₚ(⌜(.bound 4 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,t) ∧
-      ⌜name_pool_m⌝ₚ(⌜(.bound 0 : Term 6)⌝ₛ,a,a,W) ∧
-      ⌜dn_family_m⌝ₚ(⌜(.bound 0 : Term 6)⌝ₛ,⌜(.bound 1 : Term 6)⌝ₛ,⌜(.bound 0 : Term 6)⌝ₛ,
-        a,t,W,⌜(.bound 5 : Term 6)⌝ₛ))⟫
-  let ρ : Env N 6 := ⟨fun i => [p.Q,p.T,p.P,p.U,p.b,p.D].get i,fun _ => p.Q⟩
-  let η : Env N' 6 := ⟨fun i => [r.w 1,r.w 2,r.w 3,r.w 4,r.w 7,r.w 12].get i,fun _ => r.w 1⟩
-  have truth : Formula.satisfies ρ φ := by
-    simp only [schema_read, φ,Formula.satisfies_conj_iff,Formula.satisfies_exists_iff,cond_order_sat_l native.1,
-      check_sat_l N native.1,name_pool_sat_l N native.1,dn_family_sat_l native.1,Definitional.Term.eval_weaken]
-    exact_pack ⟨p.big_order,p.dp,p.du,p.Wd,p.check_big,p.check_order,p.dense_pool,p.dense_family⟩
-  have transported := (smap_source_l I hZF hw source.1 r.target.1 r.map φ
-    (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed,cond_order_m_freeClosed,
-      check_m_freeClosed,name_pool_m_freeClosed]) ρ η
-    (Fin.cases (r.images 1) (Fin.cases (r.images 2) (Fin.cases (r.images 3)
-      (Fin.cases (r.images 4) (Fin.cases (r.images 7) (Fin.cases (r.images 12) (fun i => Fin.elim0 i)))))))).mp truth
-  simp only [schema_read, φ,Formula.satisfies_conj_iff,Formula.satisfies_exists_iff,cond_order_sat_l r.native.1,
-    check_sat_l N' r.native.1,name_pool_sat_l N' r.native.1,dn_family_sat_l r.native.1,Definitional.Term.eval_weaken] at transported
-  exact transported
+  have src : Ag_dense_data_d p.Q p.T p.P p.U p.b p.D :=
+    ⟨p.big_order, p.dp, p.du, p.Wd, p.check_big, p.check_order, p.dense_pool, p.dense_family⟩
+  change Ag_dense_data_d (r.w 1) (r.w 2) (r.w 3) (r.w 4) (r.w 7) (r.w 12)
+  transferₛ from src via r.map using [r.images 1, r.images 2, r.images 3, r.images 4, r.images 7, r.images 12]
 
 theoremₛ Ag_branch_d.dense_cover_l {Ω c X R z Q G b f H} (hw source native)
     {ω κ δ A}
@@ -311,18 +253,11 @@ theoremₛ Ag_branch_d.dense_cover_l {Ω c X R z Q G b f H} (hw source native)
   intro K dense
   balance [pool.dense_cover_l, checks]
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 分支第二辅助图的大条件尾列及实际滤子
 
 去掉首项函数名字后，全部取值是同一大力迫条件。相邻加强由原生分支规则
 读出；内部可定义链归纳生成递降列的上闭包。该滤子是环境中的实际集合。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ag_branch_d.big_filter_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
@@ -388,18 +323,11 @@ theoremₛ Ag_branch_d.big_filter_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOm
   · intro ia
     exact (cons.successor_l I hZF hw empty (typed.bound_l ia).1 succ).mpr ia
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 分支大滤子在同一小扩张中泛型
 
 任意大稠密集先取同一名字族中的代表，满射辅助图给出它的真实出现轮号。
 紧随的大条件属于已构造滤子，并由实际命中定理属于该稠密集。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ag_branch_d.big_generic_l {Ω c X R z Q G b f H : M.Domain} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R)
@@ -413,7 +341,7 @@ theoremₛ Ag_branch_d.big_generic_l {Ω c X R z Q G b f H : M.Domain} (hw : M.I
   let H₀ := fun q : N.Domain => M.mem q.val H
   let E := extension_l N r.native (r.w 1) (r.w 2) (r.w 1) H₀
   obtain_dep ⟨O,_,_,_⟩ := r.small_data_l hZF hw source native s
-  have hE : E.Models ZF := by balance [preserves_zf_l]
+  have hE : E.Models ZF := preserves_zf_l O r.native generic
   obtain_dep ⟨L,_⟩ := r.dense_data_l hZF hw source native s
   obtain_dep ⟨e,ei,ef,checks,hits⟩ := hit
   have cover := r.dense_cover_l hZF hw source native s generic e checks
@@ -429,7 +357,7 @@ theoremₛ Ag_branch_d.big_generic_l {Ω c X R z Q G b f H : M.Domain} (hw : M.I
     obtain_dep ⟨i₀,hi₀,eqi⟩ := (full (r.w 0) i).mp (r.omega.symm ▸ hi)
     subst i
     obtain_dep ⟨l,li,hl⟩ := r.frame.omega.1.2 i₀ hi₀
-    have hl' : M.mem l.val Ω := by simpa only [r.omega] using (show M.mem l.val (r.w 0).val from member.mpr hl)
+    have hl' : M.mem l.val Ω := r.omega_mem_l hZF hl
     obtain_dep ⟨a,_,la⟩ := r.second.2.1 l.val hl'
     obtain_dep ⟨a₀,_,eqa⟩ := (full (r.w 18) a).mp (r.second.bound_l la).2
     subst a
@@ -443,18 +371,11 @@ theoremₛ Ag_branch_d.big_generic_l {Ω c X R z Q G b f H : M.Domain} (hw : M.I
   have big := tail.filter.extension_generic_l r.native hZF.1 hE Subtype.val inj full e ei ef L allhits
   exact_pack ⟨e,ei,ef,checks,cover,t,K,tail,big⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 同一 H 与大滤子 K 诱导实际积泛型
 
 接受条件精确为坐标分别属于 H、K 的原积条件；规范嵌入的单射性消去
 第二坐标名字商的中间表示，供同一原对局上的值约束使用。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 noncomputable def Ag_prod_d {Ω z c X Q G b f : M.Domain} {v : Fin 19 → M.Domain}
     (r : Ag_branch_d hZF Ω z c X Q G b v f) (H K : M.Domain)
@@ -499,18 +420,11 @@ theoremₛ Ag_branch_d.product_generic_l {Ω c X R z Q G b f H : M.Domain} (hw :
       exact_pack ⟨hp,q,a,pair,hq,a,ha,rfl⟩
   exact_pack ⟨e,ei,ef,checks,cover,t,K,tail,generic,same ▸ prod⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 同一偶数回合的积条件共尾且保留指定旧函数值
 
 先选一个同时越过大条件见证和旧实数坐标的内部轮号，再在 H 中取小条件
 共尾项。原时刻 2k 越过二者；大尾列递降使该时刻的大条件同时加强原积条件。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ag_branch_d.value_cofinal_l {Ω c X R z Q G b f x H qs t K : M.Domain} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (xt : M.TransitiveSet X)
@@ -535,13 +449,8 @@ theoremₛ Ag_branch_d.value_cofinal_l {Ω c X R z Q G b f x H qs t K : M.Domain
       Entry_d (smdl_structure_l I (R := r.W) r.target.1.2.1) w v (r.w 6) ∧ ∃ q p,
         KPair_d (smdl_structure_l I (R := r.W) r.target.1.2.1) w q p ∧
           Ag_value_d (r.w 5) (r.w 6) (r.w 8) τ q p k y := by
-  let N := smdl_structure_l I (R := R) source.1.2.1
   let L := smdl_structure_l I (R := r.W) r.target.1.2.1
-  have srcInj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
-  have srcFull := smem_full_l I source xt
-  have game := s.source.image_l native hZF Subtype.val srcInj srcFull hw (eqω.symm ▸ hΩ)
-  have game : Ag_game_d hZF Ω A.val p.Q.val p.T.val s.E.val s.B.val s.A.val s.F₀.val s.R₀.val := by
-    simpa only [eqω] using! game
+  have game := s.ground_game_l hZF hΩ source xt native hw eqω
   have inj : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I r.target r.transitive
   have member {a b : L.Domain} : M.mem a.val b.val ↔ L.mem a b := image_member_l (M := L) (N := M) Subtype.val inj full
@@ -592,7 +501,7 @@ theoremₛ Ag_branch_d.value_cofinal_l {Ω c X R z Q G b f x H qs t K : M.Domain
       (fun a => iff_of_false (fun ha => no ⟨a,ha⟩) (r.frame.empty a)))
   obtain_dep ⟨m₁,hm₁,nm⟩ := r.frame.omega.exists_predecessor_of_mem_of_nonempty r.native hn₁ ne
   have nm' := image_successor_l (hEN := hZF.1) Subtype.val inj full r.native.1 nm
-  have hm' : M.mem m₁.val Ω := by simpa only [r.omega] using (show M.mem m₁.val (r.w 0).val from member.mpr hm₁)
+  have hm' : M.mem m₁.val Ω := r.omega_mem_l hZF hm₁
   have jm : M.mem j m₁.val := by
     rcases (nm' l).mp ln with lm' | eq
     · exact (hΩ.members_areOrdinals (ZF.modelsKP hZF) m₁.val hm').transitive l lm' j jl.predecessor_mem
@@ -601,13 +510,13 @@ theoremₛ Ag_branch_d.value_cofinal_l {Ω c X R z Q G b f x H qs t K : M.Domain
   -- 同一偶时刻的大条件是尾列的后来项，故加强原大条件且仍属于 K。
   have pp₀ : Entry_d L p₁ p₀ (r.w 4) := (edge p₁ p₀ (r.w 4)).mpr
     (order.trans p₁.val u p₀.val (member.mpr hp₁) (tail.function.bound_l ju).2 hp₀ (tail.chain j m₁.val u p₁.val jm ju mp) up)
-  have pH' := (tail.members p₁.val).mpr ⟨member.mpr hp₁,m₁.val,p₁.val,mp,by balance [Iff.mp, edge, r.w, bigOrder.refl]⟩
+  have pH' := (tail.members p₁.val).mpr ⟨member.mpr hp₁, m₁.val, p₁.val, mp, (edge p₁ p₁ (r.w 4)).mp (bigOrder.refl p₁ hp₁)⟩
   have hq₁ : L.mem q₁ (r.w 1) := member.mp (eqQ.symm ▸ sub q₁.val qH')
   have qq₀ : Entry_d L q₁ q₀ (r.w 2) := (edge q₁ q₀ (r.w 2)).mpr
     ((smallEdge q₁.val q₀.val (sub q₁.val qH') (sub q₀.val qH)).mp qq₀)
   have even : Gm_even_d (kp_pair_l (ZF.modelsKP r.native)) (r.w 0) n₁ :=
     (image_even_l r.native hZF Subtype.val inj full r.frame.omega).mpr
-      (by simpa only [r.omega] using (show Gm_even_d I Ω n₁.val from ⟨k',hk',sum⟩))
+      (r.omega.symm ▸ (show Gm_even_d I Ω n₁.val from ⟨k', hk', sum⟩))
   have value := r.read.values n₁ a₁ y₁ q₁ p₁ τ i k a y q na paired even nz np' head old pair hk add (Or.inl (member.mp inn))
   -- 两坐标一起加强原积条件；保留的正是首项名字关于原 k、y 的值约束。
   obtain_dep ⟨w,pw⟩ := (kp_pair_l (ZF.modelsKP r.native)).total q₁ p₁
@@ -615,19 +524,12 @@ theoremₛ Ag_branch_d.value_cofinal_l {Ω c X R z Q G b f x H qs t K : M.Domain
   exact_pack ⟨w,⟨hwC,q₁,p₁,pw,qH',pH'⟩,
     (product.order w v).mpr ⟨hwC,hv,q₁,p₁,q₀,p₀,pw,pair₀,qq₀,pp₀⟩,q₁,p₁,pw,value⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 指定实数是同一函数名字的唯一图解释
 
 保留小扩张中的大泛型、同一积泛型及原首项名字的实际商值。
 规范地映射给出双向完整图对应；背景中的任意关系若解释该名字，便等于 x。
 同一 H、K 的两步扩张与积扩张按地参数同构，并保留这个唯一图解释。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 noncomputable def Ag_real_d {Ω z c X Q G b f : M.Domain} {v : Fin 19 → M.Domain}
     (r : Ag_branch_d hZF Ω z c X Q G b v f) (H x : M.Domain) : Prop :=
@@ -668,18 +570,11 @@ noncomputable def Ag_hgp_d (Ω z c X : M.Domain) (v : Fin 19 → M.Domain) (f H 
         Generic_d (smdl_structure_l I (R := r.W) r.target.1.2.1) (r.w 1) (r.w 2) (r.w 1) (fun q => M.mem q.val H) ∧
           Ag_real_d hZF r H x
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 指定实数每个坐标在同一原对局中的原生行
 
 先读取原实数及小条件的同轮坐标，再沿分支的成员满包含回收该落子。
 原生加法的唯一性保证回收后的时刻仍是同一个 k+k。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ag_branch_d.real_row_l {Ω c X R z Q G b f x H qs : M.Domain} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (xt : M.TransitiveSet X)
@@ -696,18 +591,11 @@ theoremₛ Ag_branch_d.real_row_l {Ω c X R z Q G b f x H qs : M.Domain} (hΩ : 
     ∃ i a y q, (smdl_structure_l I (R := r.W) r.target.1.2.1).IsOrdinalAddition
       (kp_pair_l (ZF.modelsKP r.native)) i k k ∧ Entry_d M i.val a.val f ∧
       KPair_d (smdl_structure_l I (R := r.W) r.target.1.2.1) a y q ∧ Entry_d M k.val y.val x := by
-  let N := smdl_structure_l I (R := R) source.1.2.1
   let L := smdl_structure_l I (R := r.W) r.target.1.2.1
-  have srcInj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
-  have srcFull := smem_full_l I source xt
-  have game := s.source.image_l native hZF Subtype.val srcInj srcFull hw (eqω.symm ▸ hΩ)
-  have game : Ag_game_d hZF Ω A.val p.Q.val p.T.val s.E.val s.B.val s.A.val s.F₀.val s.R₀.val := by
-    simpa only [eqω] using! game
-  have inj : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
+  have game := s.ground_game_l hZF hΩ source xt native hw eqω
+  have inj : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ => Subtype.ext
   have full := smem_full_l I r.target r.transitive
-  have hk' : M.mem k.val Ω := by
-    have hm := (image_member_l (M := L) (N := M) Subtype.val inj full).mpr hk
-    simpa only [r.omega] using hm
+  have hk' : M.mem k.val Ω := r.omega_mem_l hZF hk
   obtain_dep ⟨y,_,ky⟩ := trace.real.2.1 k.val hk'
   obtain_dep ⟨q,_,kq⟩ := fq.2.1 k.val hk'
   obtain_dep ⟨n,a,sum,na,pair⟩ := game.coordinate_read_l hZF hΩ trace.play trace.branch trace.real fq coords ky kq
@@ -722,19 +610,12 @@ theoremₛ Ag_branch_d.real_row_l {Ω c X R z Q G b f x H qs : M.Domain} (hΩ : 
   obtain_dep ⟨y₀,q₀,pair₀,eqy,eqq⟩ := image_kpair_pull_l (ZF.modelsKP r.native) hZF.1 Subtype.val inj full pair
   exact_pack ⟨i,a₀,y₀,q₀,add,na,pair₀,eqy.symm ▸ ky⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 原首项函数名字解释为指定实数 x
 
 先用同一 H、K 构造积泛型及首项名字的实际商值。每个内部 k 的同轮积条件
 共尾性给出真实坐标等式；函数性排除其他值，完整图解释的唯一性给出 g=x。
 最后沿保持地参数的积／两步扩张同构运输同一名字值和完整图解释。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ag_branch_d.function_value_l {Ω c X R z Q G b f x H qs : M.Domain} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (xt : M.TransitiveSet X)
@@ -756,13 +637,13 @@ theoremₛ Ag_branch_d.function_value_l {Ω c X R z Q G b f x H qs : M.Domain} (
   let V := Ag_prod_d hZF r H K
   let F := extension_l N r.native (r.w 5) (r.w 6) (r.w 5) V
   obtain_dep ⟨product,OP,hc,top,A',a,w,ca,cw,names⟩ := r.product_data_l hZF hΩ source native s
-  have hF : F.Models ZF := by balance [preserves_zf_l]
+  have hF : F.Models ZF := preserves_zf_l OP r.native prodG
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I r.target r.transitive
   have member {a b : N.Domain} : M.mem a.val b.val ↔ N.mem a b := image_member_l (M := N) (N := M) Subtype.val inj full
   -- 零项固定原函数名字；其全局函数性在同一积泛型中给出实际函数值。
   have hb := num_mem_l r.native.1 r.frame.omega (show Num_d 0 (r.w 7) from r.frame.empty)
-  have hb' : M.mem (r.w 7).val Ω := by simpa only [r.omega] using (show M.mem (r.w 7).val (r.w 0).val from member.mpr hb)
+  have hb' : M.mem (r.w 7).val Ω := r.omega_mem_l hZF hb
   obtain_dep ⟨τ',_,hτ'⟩ := r.second.2.1 (r.w 7).val hb'
   obtain_dep ⟨τ,_,eqτ⟩ := (full (r.w 18) τ').mp (r.second.bound_l hτ').2
   subst τ'
@@ -781,15 +662,15 @@ theoremₛ Ag_branch_d.function_value_l {Ω c X R z Q G b f x H qs : M.Domain} (
     have consistent := r.value_cofinal_l hZF hΩ source xt native s hw eqω inh sub trace fq coords cofinal
       tail hτ' old pair hk add
     exact ⟨y₀,xy,by balance [ag_entry_of_cofinal_value_l]⟩
-  have fx : M.IsSetFunctionFromTo I x (r.w 0).val A.val := by
-    simpa only [r.omega] using! fn0_function_l (ZF.modelsKP hZF) trace.real
+  have fx : M.IsSetFunctionFromTo I x (r.w 0).val A.val :=
+    r.omega.symm ▸ fn0_function_l (ZF.modelsKP hZF) trace.real
   -- 输入域相同且逐点输出相同，故两个完整函数图双向对应，并唯一确定背景实数。
   obtain_dep ⟨read,graph,unique⟩ := function_read_l (ZF.modelsKP hZF) (ZF.modelsKP hF) Subtype.val inj full j ji jfull fx fn rows
   -- 同一积扩张与同一 H、K 的两步扩张识别，地参数沿同构原样保留。
   obtain_dep ⟨O,hbQ,smallTop,_⟩ := r.small_data_l hZF hΩ source native s
   obtain_dep ⟨L,_⟩ := r.dense_data_l hZF hΩ source native s
   let E := extension_l N r.native (r.w 1) (r.w 2) (r.w 1) (fun q => M.mem q.val H)
-  have hE : E.Models ZF := by balance [preserves_zf_l]
+  have hE : E.Models ZF := preserves_zf_l O r.native small
   have order := image_cond_order_l (ZF.modelsKP r.native) hE.1 e ei ef L
   obtain ⟨q₀,hq₀⟩ := small.inhabited
   have hbH := small.upward q₀ (r.w 7) hq₀ hbQ (smallTop q₀ (small.proper q₀ hq₀).1)
@@ -817,7 +698,7 @@ theoremₛ Ag_branch_d.function_value_l {Ω c X R z Q G b f x H qs : M.Domain} (
       exact ⟨c,hc,(congrArg u cd).trans eq⟩
     · rintro ⟨c,hc,eq⟩
       exact ⟨j c,(jfull a (j c)).mpr ⟨c,hc,rfl⟩,eq⟩
-  have hD : D.Models ZF := by balance [preserves_zf_l]
+  have hD : D.Models ZF := preserves_zf_l order hE bigG
   have fn' : D.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hD)) (u y) (u (j (r.w 0))) (u (j A')) :=
     image_function_l (hEN := hD.1) (hPN := KP.exists_pair (ZF.modelsKP hD)) u ui uf fn
   have rows' k (hk : N.mem k (r.w 0)) : ∃ a : N.Domain,
@@ -830,18 +711,11 @@ theoremₛ Ag_branch_d.function_value_l {Ω c X R z Q G b f x H qs : M.Domain} (
     fn0_of_function_l (ZF.modelsKP hF) fn,read,graph,unique,hE,u,mem,ui,uo,over,
     fn0_of_function_l (ZF.modelsKP hD) fn',read',unique'⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 同一良基分支的稠密名字要求在小扩张中实际成立
 
 H 已在该分支模型中证明泛型。规范地嵌入只构造一次；每个稠密名字在
 原辅助列中出现后，下一大条件的规范像确实属于其解释值。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ag_branch_d.dense_truth_l {Ω c X R z Q G b f x H q : M.Domain} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (xt : M.TransitiveSet X)
@@ -875,7 +749,8 @@ theoremₛ Ag_branch_d.dense_truth_l {Ω c X R z Q G b f x H q : M.Domain} (hΩ 
 
 theoremₛ Ag_gp_d.realize_l {Ω c X R z f x H q C} {μ} (hΩ source xt native)
     {ω κ δ A}
-    {p} (s hw eqω inh)
+    {p} (s) (hw : (smdl_structure_l I (R := R) source.1.2.1).IsOmega ω) (eqω)
+    (inh : ∃ y, (smdl_structure_l I (R := R) source.1.2.1).mem y A)
     (good : Ag_gp_d hZF Ω z c X (fun i => (s.aux_params_l native i).val) f C μ)
     (sub generic trace fq coords cofinal) :
     Ag_hgp_d hZF Ω z c X (fun i => (s.aux_params_l native i).val) f H x C μ := by
@@ -886,9 +761,9 @@ theoremₛ Ag_gp_d.realize_l {Ω c X R z f x H q C} {μ} (hΩ source xt native)
   have small := r.small_generic_l hZF hΩ source xt native s inh sub generic
   have hits := r.dense_truth_l hZF hΩ source xt native s hw eqω inh sub generic trace fq coords cofinal
   have big := r.big_generic_l hZF hΩ source native s small hits
-  exact ⟨r, small, by balance [r.function_value_l]⟩
+  exact ⟨r, small, r.function_value_l hZF hΩ source xt native s hw eqω inh sub trace fq coords cofinal small big⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 7.23 专用博弈的实际地面 II 策略
 
@@ -903,10 +778,8 @@ end YesMetaZFC.SetTheory.LargeCardinal
 同构进入同一 H、K 的两步扩张，所有良基枝均保留这个 x。
 出口保留完整原树、各活动边的所属强度证书和全运行的实际复制性质；返回入口据此选择同一原树的枝。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
+section
+variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
@@ -958,18 +831,13 @@ theoremₛ ag_strategy_l {Ω c X R} (hΩ : M.IsOmega Ω)
   have root : N.mem v.e s.R₀ := zero.symm ▸ s.source.root_l hN hw p.empty
   have next := s.source.pruned_l hN hw ⟨p.b,p.small_base⟩ inh
   have result := game.corollary712_l hZFC hΩ certificate source trans
-    (by simpa only [eδ] using wd) (by simpa only [eω,eA,eT] using tree)
-    (by simpa only [eT] using alphabet) chosen (by simpa only [eT] using sep)
-    (by simpa only [eδ] using count) (by simpa only [eδ] using (show ∃ P, N.IsPowerSetOf P δ ∧ N.CardinalLessOrEqual J U P from ⟨p.K,p.power,coding⟩))
-    (by simpa only [eω,eA] using! s.source.space) (s.source.tree_l hN) root
-    (by simpa only [eω] using! next)
+    (by rw [eδ]; exact wd) (by rw [eω, eA, eT]; exact tree)
+    (by rw [eT]; exact alphabet) chosen (by rw [eT]; exact sep)
+    (by rw [eδ]; exact count) (by rw [eδ]; exact ⟨p.K, p.power, coding⟩)
+    (by rw [eω, eA]; exact s.source.space) (s.source.tree_l hN) root
+    (by rw [eω]; exact next)
   rcases result with good | bad
-  · have good : ∃ z σ C V, ∃ μ : Td_mark_context_m M, (∀ x, ¬ M.mem x z) ∧ Gt_strategy_d hZF false Ω s.A.val s.R₀.val σ ∧
-        Td_mark_pool_d hZF Ω z c X C V μ ∧
-        μ.A = s.A.val ∧
-        ∀ f, Fn0_d Ω s.A.val f → Branch_d s.F₀.val s.R₀.val f → Gm_follows_d I false Ω σ f →
-          Td_fixed_gp_d hZF Ω z c X s.A.val T.val f C μ := by
-      simpa only [eA,eT] using good
+  · rw [eA, eT] at good
     obtain_dep ⟨z,σ,C,V₀,μ,empty,strategy,pool,letters,taggedPlays⟩ := good
     obtain_dep ⟨w₀,B₀,cut⟩ := pool.root_cut
     have eqR := (smdl_unique_l I cut.model source.1).2
@@ -994,16 +862,15 @@ theoremₛ ag_strategy_l {Ω c X R} (hΩ : M.IsOmega Ω)
     refine_pack ⟨p,s,e,o,T,U,V,⟨retag⟩,sep,alphabet,z,σ,C,V₀,μ,empty,strategy,pool,κD,κγ,plays,?_⟩
     intro H x sub generic fx
     have infinite : N.IsInfiniteCardinal J ω δ :=
-      ⟨strong.1,by balance [ZF.exists_inclusionInjection, strong.1.1.transitive]⟩
+      ⟨strong.1, ZF.exists_inclusionInjection hN J (strong.1.1.transitive ω above)⟩
     obtain_dep ⟨f,q,trace,follows,fq,coords,chain,cofinal⟩ := s.ground_play_l hZF hΩ (ZFC.dc_l I hZFC hΩ)
       source trans hN hw infinite (strong.1.1.transitive κ small) count sub generic fx strategy
     exact_pack ⟨f,q,trace,follows,(plays f trace.play trace.branch follows).realize_l hZF hΩ
       source trans hN s hw eqω inh sub generic trace fq coords cofinal,fq,coords,chain,cofinal⟩
-  · have bad : Td_tree_collapse_d hN ω δ s.A s.F₀ s.R₀ U V T := by
-      simpa only [eω,eδ,eA,eT] using bad
+  · rw [eω, eδ, eA, eT] at bad
     exact (s.not_collapse_l hZF hΩ certificate source trans (ZFC.dc_l I hZFC hΩ) hw above strong small retag count bad).elim
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 7.23 同一原对局的实际返回枝
 
@@ -1011,10 +878,6 @@ demanding 运行生产完整复制证书，返回定理据此选择共尾良基�
 该枝同时保留原临界点界、小泛型 H、实际大泛型和指定实数 x 的名字解释。
 可数根入口自动生产幂集计数，不把它作为另一项独立前提。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}}
 section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -1030,6 +893,7 @@ noncomputable def Ag_return_d (Ω z c X d Y π : M.Domain) (v : Fin 19 → M.Dom
         (r.w 1) (r.w 2) (r.w 1) (fun q => M.mem q.val H) ∧ Ag_real_d hZF r H x
 
 end
+section
 variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -1051,7 +915,7 @@ theoremₛ Ag_hgp_d.return_l {Ω z c X R d Y S θ π f H x C} {μ} {v}
   obtain_dep ⟨ec,enumerated⟩ := tree.ja_enum_l hZFC source.1 count
   have count' := r.cone.countable_enum_l hZF tree.omega tree.diagram wf.1.subset
     (ZF.exists_inclusionInjection hZF I wf.1.subset) enumerated
-  exact_pack ⟨ρ,γ,T,Q,G,E,b,rk,lower,ordinal,tree,copy,bound,returned,wf,r,σ,embed,square,count',small,real⟩
+  balance via []
 
 /-- 给定可数原根及其秩层嵌入，专用博弈自动产生吸收指定实数的返回枝。 -/
 theoremₛ ag_absorb_l {Ω c X R d Y S θ π} (hΩ : M.IsOmega Ω)
@@ -1074,13 +938,13 @@ theoremₛ ag_absorb_l {Ω c X R d Y S θ π} (hΩ : M.IsOmega Ω)
           Ag_return_d hZF Ω z c X d Y π
             (fun i => (s.aux_params_l (ZFC.models_zf_l (certificate.native_l I hZF hΩ)) i).val) f H x := by
   have native := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
-  obtainₛ P, power := ⟪𝒫(δ)⟫
+  letₛ P := ⟪𝒫(δ)⟫ with power
   have carrier x : M.mem x P.val ↔ M.mem x X ∧ Rd_entry_d x P.val R :=
     ⟨fun hx => ⟨trans P.val P.property x hx,
-      (source.2 x P.val).mpr ⟨trans P.val P.property x hx,P.property,hx⟩⟩,
+      (source.2 x P.val).mpr ⟨trans P.val P.property x hx, P.property, hx⟩⟩,
       fun hx => ((source.2 x P.val).mp hx.2).2.2⟩
-  obtain_dep ⟨i,hi⟩ := count
-  obtainₛ j, hj := ⟪P.val ↪ X⟫ using I via (trans P.val P.property)
+  obtain_dep ⟨i, hi⟩ := count
+  letₛ j := ⟪P.val ↪ X⟫ using I via (trans P.val P.property) with hj
   have pc := pc_count_l hZF certificate.model.2.1 δ P power carrier
     (ZF.exists_compositionInjection hZF I hj hi)
   obtain_dep ⟨p,s,e,o,T,U,V,_,_,_,z,σ,_,_,_,empty,_,_,_,_,_,plays⟩ :=
@@ -1090,4 +954,5 @@ theoremₛ ag_absorb_l {Ω c X R d Y S θ π} (hΩ : M.IsOmega Ω)
   obtain_dep ⟨f,_,trace,_,good,_⟩ := plays H x sub generic fx
   exact ⟨f,trace,good.return_l hZFC source trans ⟨i,hi⟩ empty targetRank target embed⟩
 
+end
 end YesMetaZFC.SetTheory.LargeCardinal

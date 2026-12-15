@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.StepSyntax
 import YesMetaZFC.SetTheory.TransitiveClosure
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyRoundSyntax
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 从实际操作图读取唯一支撑列
 
@@ -17,7 +18,7 @@ theoremₛ it_levels_l {E} (function : M.IsSetFunction I E) :
     ∃ L, M.IsSetFunction I L ∧
       ∀ i ρ, Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F := by
   obtain_dep ⟨T,trans,hET,_⟩ := ZF.tc_exists_l I hZF E
-  obtainₛ L, relation, graph := ⟪i, ρ ∈ T | ∃ p κ F, Rd_entry_d(i, p, E) ∧ It_payload_d(p, κ, ρ, F)⟫ using I
+  letₛ L := ⟪i, ρ ∈ T | ∃ p κ F, Rd_entry_d(i, p, E) ∧ It_payload_d(p, κ, ρ, F)⟫ using I with relation, graph
   have law i ρ : Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F := by
     change M.PairMember I i ρ L ↔ _
     rw [graph]
@@ -33,14 +34,7 @@ theoremₛ it_levels_l {E} (function : M.IsSetFunction I E) :
   have eq := function.2 i p q ip iq
   exact (pay.unique_l (eq.symm ▸ pay')).2.1
 
-end YesMetaZFC.SetTheory.LargeCardinal
-
 /-! ## 给定根嵌入实际生成复制初帧 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ic_row_d.frame_l {ω c₀ c X R A π z Z α o m T Q G E χ}
     (row : Ic_row_d hZF ω c X A π z Z α)
@@ -62,7 +56,7 @@ theoremₛ Ic_row_d.frame_l {ω c₀ c X R A π z Z α o m T Q G E χ}
     · exact fun x hx => (zero x.val x.property hx).elim
   have bound : Ic_bound_d I H Q X R π o χ :=
     ⟨(rr_truth_native_l I model.2.1 (KP.ord0_m .newest)
-      (by simp -implicitDefEqProofs) (fun _ : Fin 1 => χ₀)).mpr ordinal,
+      (KP.ord0_m_freeClosed _ rfl) (fun _ : Fin 1 => χ₀)).mpr ordinal,
       Or.inl zero,fun i _ hi _ => (empty i hi).elim⟩
   exact_pack ⟨H,S,Q',G',⟨num_mem_l hZF.1 tree.omega (show Num_d 0 o from empty),
     Λ,lf,levels,hist,A,π,z,Z,α,first,bound⟩,first⟩

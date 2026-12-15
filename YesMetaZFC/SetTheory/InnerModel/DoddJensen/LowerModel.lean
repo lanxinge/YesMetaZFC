@@ -32,8 +32,7 @@ theoremₛ dj_lower_choice_l : (dj_lower_model_l Z).SatisfiesSentence Axioms.cho
     obtain_dep ⟨r, V, rd, hv, av⟩ := (ZF.v_unfold_l I Z rank A).mp ah
     have cv : M.MemberSubset C V := by
       intro x hx
-      obtain_dep ⟨b, ba, xb⟩ := sub x hx
-      balance [v_transitive_l, av]
+      balance [v_transitive_l, av] via [sub x hx]
     exact ⟨C, .inr ⟨D, X, U, H, it, rank, cx, (ZF.v_unfold_l I Z rank C).mpr ⟨r, V, rd, hv, cv⟩⟩, pick⟩
 
 section

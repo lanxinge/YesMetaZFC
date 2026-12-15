@@ -85,19 +85,22 @@
 
 ## 轻量证明派生
 
-各层导入、声明及构造用法见 [数学 DSL 与证明策略](../YesMetaZFC/Tactic/README.md)。上层声明用 `theoremₛ`，重复的参数由有作用域的类型登记表恢复，特殊前提保留显式类型。新构造用 `obtainₛ` 表达模型内的集合、关系和函数图。底层先建立构造定理，避免循环依赖。
+各层导入、声明及构造用法见 [数学 DSL 与证明策略](../YesMetaZFC/Tactic/README.md)。上层定义和定理用 `defₛ`、`theoremₛ` 复用本节的参数类型。特殊前提保留显式类型。模型内的复合构造用 `letₛ`，需要明确列出各份证据时用 `obtainₛ`。底层先建立构造定理，避免循环依赖。
 
 主入口为 [`YesMetaZFC.Tactic`](../YesMetaZFC/Tactic.lean)（模块划分背景见 [PROVER_SPLIT.md](PROVER_SPLIT.md)）。各策略仅负责对应的机械逻辑或结构步骤，不额外引入更强的数学假设：
 
 | 证明任务 | 策略 / 命令入口 | 适用范围与边界 |
 | --- | --- | --- |
 | **对象逻辑命题演算推导** | `derive_prop`、`derive_prop_theory` | `derive_prop` 仅利用当前上下文中的局部 `Derives` 假设作命题演算；`derive_prop_theory` 额外允许实例化背景理论公理（可通过 `derive_prop.maxFuel` 与 `derive_prop.maxFacts` 调节搜索资源）。 |
+| **固定点、可导性条件和一致性反驳** | [`deriveₘ`](../YesMetaZFC/Tactic/README.md#元理论中的固定点和一致性)、`deriveₘ only [hψ, hT] via D` | 组合普通推导与给出的理论包含。D1 只接收空上下文的句子推导。Rosser 证明可直接提供正、负内化引理。 |
 | **多变量全称概括闭包** | `derive_close using h` | 沿自由变量上下文逐层应用全称概括（Generalization）并自动处理上下文弱化。 |
 | **公式自由变量闭合性** | `derive_free_closed f` | 从子项与子公式的闭合性定理自动合成并注册 `f_freeClosed`。 |
 | **理论集合包含关系** | `theory_inclusion`、`derive_theory_subset` | 沿理论的 `union`、`insert` 与别名结构自动生成包含证明。 |
 | **有限公理基的模型满足性** | `finite_basis_models [h₁, …]` | 将显式给出的闭句满足性证据与已验证子基组装为整个有限基的 `Theory.Models` 证明。 |
 | **受控定义约化** | `deep_rfl` | 使用 `Definitional` 专用白名单做受控展开，保持底层原子定义体的封装。 |
-| **定理声明** | `theoremₛ`、`theoremₛ?`、`slotsₛ` | [Slots](../YesMetaZFC/Tactic/Slots.lean) 根据当前作用域、命名约定及类型依赖复用参数。|
+| **定义与定理声明** | `defₛ`、`theoremₛ`、`slotsₛ`、`exposeₛ` | [Slots](../YesMetaZFC/Tactic/Slots.lean) 按作用域和类型依赖复用参数，支持在已有存在式中指定见证。 |
+| **局部结论** | `haveₛ`、`fillₛ`、`haveₛ?`、`fillₛ?` | [Forward](../YesMetaZFC/Tactic/Forward.lean) 用 `..` 从后缀恢复前缀，或用 `via` 指定证据后按类型寻找剩余前提。 |
+| **引用和组合局部集合** | `let P := ⟪𝒫(X)⟫`、`letₛ H := ⟪h ∘ g ∘ f⟫` | [局部见证](../YesMetaZFC/Tactic/Witness/Let.lean) 读取已有对象，或在命题内取见证并共享重复子式。[映射复合](../YesMetaZFC/Tactic/Witness/Composition.lean) 按作用顺序核对端点与解释。 |
 | **模型内构造** | `obtainₛ` | [Witness](../YesMetaZFC/Tactic/Witness.lean) 构造见证和刻画。[ProofNodes](../YesMetaZFC/Tactic/ProofNodes.lean) 按结论复用已有定理。|
 | **定理参数配平** | `balance [f, g]`、`refine_balance [f, g]`、`balance? [f, g]` | [Balance](../YesMetaZFC/Tactic/Balance.lean) 随主库各模块导入。三种写法用指定引理和局部证据配平，分别要求闭合、保留具名缺口、给出直接证明。用 `f (x := a)` 消歧。 |
 | **长见证链解构** | `obtain_dep ⟨x, hx, rest⟩ := h` | 在命题目标中按模式投影合取、消去存在并一次引入字段。末尾名字接住剩余见证，分支及 `rfl` 等模式沿用原生 `obtain`。可单独导入 [ObtainDep](../YesMetaZFC/Tactic/ObtainDep.lean)。 |

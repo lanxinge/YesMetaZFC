@@ -160,8 +160,7 @@ theoremₛ Cs_run_d.union_l (hZF) ..
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval,
       Fin.addCases_left]
     constructor
-    · rintro ⟨i,r,hr,v,rv,hv⟩
-      exact_pack ⟨i,r,v,hr,rv,hv⟩
+    · balance via []
     · rintro ⟨i,r,v,hr,rv,hv⟩
       exact_pack ⟨i,r,hr,v,rv,hv⟩
   obtainₛ A, sep := ⟪X ∈ T | sat(X)⟫

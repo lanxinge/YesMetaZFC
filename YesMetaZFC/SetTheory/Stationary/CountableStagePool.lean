@@ -185,8 +185,7 @@ theoremₛ cr_subset_pool_in_p_l (h)
         constructor
         · intro hd
           let d₀ : S.Domain := ⟨d,tr x₀.val x₀.property d hd⟩
-          obtain_dep ⟨db,test⟩ := (value d₀).mp hd
-          exact (readX d db).mpr test
+          balance via [(value d₀).mp hd, readX]
         · intro hd
           let d₀ : S.Domain := ⟨d,tr (e B) b.property d (sub d hd)⟩
           exact (value d₀).mpr ⟨sub d hd,(readX d (sub d hd)).mp hd⟩

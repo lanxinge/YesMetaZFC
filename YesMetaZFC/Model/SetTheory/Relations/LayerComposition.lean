@@ -381,7 +381,7 @@ theoremₛ Rr_layer_d.finite_codes_l {ω X R w k}
     have fg := fn0_of_function_l (ZF.modelsKP hZF) fg
     obtain_dep ⟨m, f, hm, fn, graph⟩ := layer.finite_function_l hZF ext pair union hω (fun _ h => h) hn
       (fg.mono_target_l (fun x hx => ((length x).mp hx).1))
-    exact ⟨f, ⟨n, m, hn, fg, hm, fn, graph⟩⟩
+    balance via []
   case unique => exact fun g _ f f' hf hf' => hf.unique_l hZF layer ext hf'
   have graph g f : Rd_entry_d g f p ↔ Rr_finite_d Kp ω L X R k g f := by
     apply (ps g f).trans
@@ -590,33 +590,28 @@ theoremₛ Rr_layer_d.function_pull_alphabet_l {Γ D X R H z A B t}
       Rd_entry_d i n z ∧ Rd_entry_d x y t ∧ Rf_val_d I X R n y f.val := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,rf_val_sat_l I]; rfl
-  obtainₛ g, fg, graph := ⟪i ∈ D ↦ x ∈ A | read(i, x)⟫ using I
-  case total =>
+  obtainₛ (point) g, fg, graph := ⟪i ∈ D ↦ x ∈ A | read(i, x)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨n,hn,hin⟩ := domain.injection.1.2.2 i
       (domain.transitive D (domain.injection.1.input_mem_of_pairMember hD) i hi)
     have member : N.mem ⟨n,hn⟩ d := (domain.predecessors D d.val hD n).mpr ⟨i,hi,hin⟩
     obtain_dep ⟨y,hy,hny⟩ := fn.2.1 ⟨n,hn⟩ member
     obtain_dep ⟨x,_,hxy⟩ := letters.2 y.val ((carrier y.val).mpr ⟨y.property,hy⟩)
-    exact ⟨x,⟨n,y.val,hin,hxy,(rf_val_native_l I _ ext ⟨n,hn⟩ y f).mpr hny⟩⟩
-  case unique =>
-    intro i _ x x' hx hx'
-    obtain_dep ⟨n,y,hin,hxy,val⟩ := hx
-    obtain_dep ⟨n',y',hin',hxy',val'⟩ := hx'
-    have eq := domain.injection.1.1.2 i n' n hin' hin
-    subst n'
-    let n₀ : N.Domain := ⟨n,domain.injection.1.output_mem_of_pairMember hin⟩
-    let y₀ : N.Domain := ⟨y,((carrier y).mp (letters.1.1.output_mem_of_pairMember hxy)).1⟩
-    let y₁ : N.Domain := ⟨y',((carrier y').mp (letters.1.1.output_mem_of_pairMember hxy')).1⟩
-    have v₀ := (rf_val_native_l I _ ext n₀ y₀ f).mp val
-    have v₁ := (rf_val_native_l I _ ext n₀ y₁ f).mp val'
-    have eq : y = y' := congrArg Subtype.val
-      (fn.2.2 n₀ (fn.bound_l v₀).1 y₀ (fn.bound_l v₀).2 y₁ (fn.bound_l v₁).2 v₀ v₁)
-    exact letters.1.2 x x' y' (eq ▸ hxy) hxy'
-  case bound =>
-    intro i x _ hx
-    obtain_dep ⟨_,_,_,hxy,_⟩ := hx
-    exact letters.1.1.input_mem_of_pairMember hxy
+    refine ⟨x, ?_, ⟨n,y.val,hin,hxy,(rf_val_native_l I _ ext ⟨n,hn⟩ y f).mpr hny⟩, ?_⟩
+    · exact letters.1.1.input_mem_of_pairMember hxy
+    · intro x' hx'
+      obtain_dep ⟨n',y',hin',hxy',val'⟩ := hx'
+      have eq := domain.injection.1.1.2 i n' n hin' hin
+      subst n'
+      let n₀ : N.Domain := ⟨n,domain.injection.1.output_mem_of_pairMember hin⟩
+      let y₀ : N.Domain := ⟨y.val,((carrier y.val).mp (letters.1.1.output_mem_of_pairMember hxy)).1⟩
+      let y₁ : N.Domain := ⟨y',((carrier y').mp (letters.1.1.output_mem_of_pairMember hxy')).1⟩
+      have v₀ := (rf_val_native_l I _ ext n₀ y₀ f).mp ((rf_val_native_l I _ ext ⟨n,hn⟩ y f).mpr hny)
+      have v₁ := (rf_val_native_l I _ ext n₀ y₁ f).mp val'
+      have eq : y.val = y' := congrArg Subtype.val
+        (fn.2.2 n₀ (fn.bound_l v₀).1 y₀ (fn.bound_l v₀).2 y₁ (fn.bound_l v₁).2 v₀ v₁)
+      exact letters.1.2 x x' y' (eq ▸ hxy) hxy'
   refine ⟨g,by balance [fn0_of_function_l] ,?_⟩
   intro i n x y hin hxy
   constructor

@@ -50,35 +50,27 @@ theoremₛ Oc_tail_d.value_l (Z : M.Models ZF) {ω U c n l F a} (hw : M.IsOmega 
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
-  obtain_dep ⟨nn,base,nl,ff,na,⟨z,_,zz,zc⟩,step⟩ := h
-  obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  obtain_dep ⟨nn, base, nl, ff, na, ⟨z, _, zz, zc⟩, step⟩ := h
+  obtain_dep ⟨ω', hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   have nw := hw'.eq_l Z.1 hw ▸ (nat n).mpr nn
-  let η : Env M 4 := ⟨fun i => [c,F,l,U].get i,fun _ => U⟩
-  let φ : UnarySchema 4 := {code := closedₛ (oc_tail_at_m (𝒞 := kpair_convention_l)
-    (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat i : φ.denote η i ↔ Oc_tail_at_d I U l F c i := readₛ oc_tail_at_sat_l I Z.1 ..
-  have all : Oc_tail_at_d I U l F c n := by
-    apply (sat n).mp
-    refine_balance [hw.induction, ZF.separation_exists_d]
-    · intro e ee
+  have all : ∀ i, M.mem i ω → Oc_tail_at_d I U l F c i := by
+    apply hw.induction
+    · letₛ D := ⟪i ∈ ω | Oc_tail_at_d(U, l, F, c, i)⟫ using I
+      exact ⟨D, hD⟩
+    · intro e ee _ x _ zx
       have eq := Z.1.eq_of_same_members e z fun x => iff_of_false (ee x) (zz x)
       subst e
-      apply (sat z).mpr
-      intro _ x _ zx
-      have eq := (fn0_function_l k ff).1.2 z x c zx zc
-      exact (ZF.ordinalAddition_zero_iff Z I zz).mpr eq
-    · intro i iw ih j ij
-      apply (sat j).mpr
-      intro jl y _ jy
+      exact (ZF.ordinalAddition_zero_iff Z I zz).mpr ((fn0_function_l k ff).1.2 z x c zx zc)
+    · intro i iw ih j ij jl y _ jy
       have in' : M.mem i n := ((nl j).mp jl).elim (fun hj => (ow.mem nw).transitive j hj i ij.predecessor_mem)
         (fun h => Z.1.eq_of_same_members j n h ▸ ij.predecessor_mem)
-      obtain_dep ⟨j',_,ij',x,xU,y',_,ix,jy',xy⟩ := step i in'
+      obtain_dep ⟨j', _, ij', x, xU, y', _, ix, jy', xy⟩ := step i in'
       have eq := ij'.eq Z.1 ij
       subst j'
       have eq := (fn0_function_l k ff).1.2 j y' y jy' jy
-      refine (ZF.ordinalAddition_successor_iff Z I (ow.mem iw) ij).mpr ⟨x,?_,eq ▸ xy⟩
-      exact (sat i).mp ih ((nl i).mpr (.inl in')) x xU ix
-  exact ⟨nw,base,all nl.predecessor_mem a (ff.bound_l na).2 na⟩
+      exact (ZF.ordinalAddition_successor_iff Z I (ow.mem iw) ij).mpr
+        ⟨x, ih ((nl i).mpr (.inl in')) x xU ix, eq ▸ xy⟩
+  exact ⟨nw, base, all n nw nl.predecessor_mem a (ff.bound_l na).2 na⟩
 
 /-- 零或极限部分与有限尾由端点唯一决定。 -/
 theoremₛ oc_tail_coordinates_l (Z) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
@@ -109,13 +101,13 @@ theoremₛ oc_tail_exists_l (Z) {ω U a} (hw) (lim : M.IsLimitOrdinal U)
   have nn := (nat n).mp ((hw'.eq_l Z.1 hw).symm ▸ nw)
   refine ⟨c,n,l,F,nn,base,nl,ff,na,⟨z,zl,zz,zc⟩,fun i hi => ?_⟩
   obtain_dep ⟨j,jl,ij,x,xU,y,yU,_,_,_,_,_,_,ix,jy,_,_,xy,_,_⟩ := step i hi
-  exact ⟨j,jl,ij,x,xU,y,yU,ix,jy,xy⟩
+  balance via []
 
 theoremₛ oc_tail_cert_l (Z) {ω U c n a} (hw lim aU hc nw)
     (add : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP Z)) a c n) : ∃ l F, Oc_tail_d U c n l F a := by
-  obtain_dep ⟨d,m,l,F,h⟩ := oc_tail_exists_l Z hw lim aU
-  obtain_dep ⟨mw,hd,value⟩ := h.value_l Z hw
-  obtain ⟨rfl,rfl⟩ := oc_tail_coordinates_l Z (kp_pair_l (ZF.modelsKP Z)) hw nw mw hc hd add value
-  exact ⟨l,F,h⟩
+  obtain_dep ⟨d, m, l, F, h⟩ := oc_tail_exists_l Z hw lim aU
+  obtain_dep ⟨mw, hd, value⟩ := h.value_l Z hw
+  obtain_dep ⟨rfl, rfl⟩ := oc_tail_coordinates_l Z (kp_pair_l (ZF.modelsKP Z)) hw nw mw hc hd add value
+  exact ⟨l, F, h⟩
 
 end YesMetaZFC.SetTheory

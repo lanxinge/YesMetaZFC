@@ -89,8 +89,7 @@ theoremₛ ra_sw_val0_iff_l (k) {A C L u a i s x} :
   · rintro ⟨w, hw, hp, least, hₓ⟩
     refine ⟨w, hw, hp, ?_, hₓ⟩
     rintro t ⟨p, c, hL⟩
-    obtain_dep ⟨v, hv, ht⟩ := (kpair_union_l M c t).mpr (.inl rfl)
-    balance [least]
+    balance [least] via [(kpair_union_l M c t).mpr (.inl rfl)]
   · rintro ⟨w, hw, hp, least, hₓ⟩
     exact ⟨w, hw, hp, fun p hL _ _ t _ hc => least t ⟨p, hc, hL⟩, hₓ⟩
 
@@ -100,14 +99,7 @@ theoremₛ Ra_sw_val_d.image_iff_l {N : Structure.{v}} (k) (l : N.Models KP)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {A C L u a i s x : M.Domain} :
     Ra_sw_val_d k A C L u a i s x ↔ Ra_sw_val_d l (e A) (e C) (e L) (e u) (e a) (e i) (e s) (e x) := by
-  let ρ : Env M 8 := ⟨fun j => [A, C, L, u, a, i, s, x].get j, fun _ => A⟩
-  let φ := ra_sw_val0_m (.bound 0 : Term 8) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
-  have src : Formula.satisfies ρ φ ↔ Ra_sw_val_d k A C L u a i s x :=
-    (ra_sw_val0_sat_l k ρ ..).trans (ra_sw_val0_iff_l k)
-  have dst : Formula.satisfies (image_env_l e ρ) φ ↔
-      Ra_sw_val_d l (e A) (e C) (e L) (e u) (e a) (e i) (e s) (e x) :=
-    (ra_sw_val0_sat_l l (image_env_l e ρ) ..).trans (ra_sw_val0_iff_l l)
-  exact src.symm.trans ((delta0_image_l e ei full (ra_sw_val0_delta_l ..) ρ).trans dst)
+  transferₛ via e using [ra_sw_val0_iff_l k, ra_sw_val0_iff_l l] reading ra_sw_val0_sat_l
 
 private theoremₛ ra_sw_pack_trace_l (k) {A E C V u a i s w}
     (tr : M.TransitiveSet V) (hV : M.MemberSubset V C) (hw : M.mem w V)
@@ -294,8 +286,7 @@ theoremₛ ra_sw_cert_value_l (Z) {A B α β c C R L x u a i s}
 private theoremₛ ra_sw_first_l {w : M.Domain} {v : Fin 5 → M.Domain} (h : Rt_tuple_d v w) :
     Ra_sw_first_d w (v 0) := by
   obtain ⟨q, hq, _⟩ := h
-  obtain_dep ⟨t, tw, qt⟩ := (kpair_union_l M hq q).mpr (.inr rfl)
-  exact ⟨t, tw, q, qt, hq⟩
+  balance via [(kpair_union_l M hq q).mpr (.inr rfl)]
 
 /-- 同一规范良序上的最小记录唯一，因而选值图是偏函数。 -/
 theoremₛ Ra_sw_val_d.unique_l {k} {A C L u a i s x y}

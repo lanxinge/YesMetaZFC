@@ -6,6 +6,7 @@ import YesMetaZFC.Model.Forcing.Ground.CheckPool
 import YesMetaZFC.Model.Forcing.Collapse.ProductReflection
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
 import YesMetaZFC.Model.Forcing.Embedding.Rank
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 下一坐标块与旧前缀乘新坍缩的实际序同构
 
@@ -15,6 +16,15 @@ import YesMetaZFC.Model.Forcing.Embedding.Rank
 namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
+
+section
+variable {M : Structure.{u}} (hE : Extensional M) (I : kpair_convention_l.Interpretation M)
+
+private set_predicate Fp_split_edge_d / fp_split_edge_m (ω t v) in M using hE, I :=
+  ⟪∃ q s, kpair_sat_l(v, q, s) ∧ fseq_end_sat_l(ω, t, q, s)⟫
+
+end
+
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
@@ -36,31 +46,19 @@ theoremₛ Fp_prefix_d.successor_map_l {ω A n m C S D V κ B U}
     obtain_dep ⟨q',s',hq,hs,ending'⟩ := split t ht
     obtain_dep ⟨eq,es⟩ := fseq_end_unique_l I hZF.1 ending' ending
     exact ⟨eq ▸ hq,es ▸ hs⟩
-  let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
-    (kpair_m (.bound 2) (.bound 1) .newest)
-    (fseq_end_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 1) .newest))) }
-  have sat t v : φ.denote ρ t v ↔ ∃ q s, KPair_d M v q s ∧ Fseq_end_d I ω t q s := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      kpair_sat_l M hZF.1,fseq_end_sat_l I hZF.1]
-    rfl
-  obtainₛ F, fn, edges := ⟪t ∈ D ↦ v ∈ J | sat(t, v)⟫ using I
-  case total =>
+  have hE := hZF.1
+  letₛ (point) F := ⟪t ∈ D ↦ v ∈ J | Fp_split_edge_d(ω, t, v)⟫ using I with fn, edges
+  case value =>
     intro t ht
     obtain_dep ⟨q,s,_,_,ending⟩ := split t ht
     obtain_dep ⟨v,pair⟩ := (I).total q s
-    exact ⟨v,⟨q,s,pair,ending⟩⟩
-  case unique =>
-    intro t _ v w hv hw
-    obtain_dep ⟨q,s,pair,ending⟩ := hv
-    obtain_dep ⟨q',s',pair',ending'⟩ := hw
-    obtain_dep ⟨eq,es⟩ := fseq_end_unique_l I hZF.1 ending ending'
-    subst q' s'
-    exact (I).unique pair pair'
-  case bound =>
-    intro t v ht tv
-    obtain_dep ⟨q,s,pair,ending⟩ := tv
-    exact (product.pair v).mpr ⟨q,(typed ht ending).1,s,(typed ht ending).2,pair⟩
+    refine ⟨v, ?_, ⟨q,s,pair,ending⟩, ?_⟩
+    · exact (product.pair v).mpr ⟨q,(typed ht ending).1,s,(typed ht ending).2,pair⟩
+    · intro w hw
+      obtain_dep ⟨q',s',pair',ending'⟩ := hw
+      obtain_dep ⟨eq,es⟩ := fseq_end_unique_l I hZF.1 ending ending'
+      subst q' s'
+      exact (I).unique pair pair'
   have bij : M.IsSetBijectionFromTo I F D J := by
     refine ⟨⟨fn,?_⟩,?_⟩
     · intro t u v tv uv
@@ -98,8 +96,8 @@ theoremₛ Fp_prefix_d.successor_map_l {ω A n m C S D V κ B U}
   · intro t v tv
     have ht := fn.input_mem_of_pairMember tv
     have hv := fn.output_mem_of_pairMember tv
-    exact ⟨⟨ht,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) D (eq ▸ ht)⟩,
-      hv,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) J (eq ▸ hv)⟩
+    let ne {X x} (hx : M.mem x X) : x ≠ X := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) X (eq ▸ hx)
+    exact ⟨⟨ht, ne ht⟩, hv, ne hv⟩
   · intro v hv _
     obtain_dep ⟨t,_,tv⟩ := bij.2 v hv
     exact ⟨t,v,tv,O.refl v hv⟩
@@ -211,7 +209,7 @@ theoremₛ fp_ground_successor_l (stage : Fp_prefix_d hN ω A n C S) (next : Fp_
           (e B) (e U) (e B) (Em_generic_d e (fun s => M.mem (k s) K)))
         (Gval_d N D V D (fun q => M.mem (k q) Z))
         (fun x => Gval_d E (e B) (e U) (e B) (Em_generic_d e (fun s => M.mem (k s) K)) (e x)) := by
-  have nextGeneric := stage.successor_generic_l hN next hw hn hm succ fa alphabet space L order small ha e ei ef checks big
+  haveₛ nextGeneric := Fp_prefix_d.successor_generic_l via [stage, next, small, checks, big]
   have read {t q s} (ht : N.mem t D) (hq : N.mem q C) (ending : Fseq_end_d I ω t q s) :
       Fp_ready_d J (k m) F' (k t) ↔ Fp_ready_d J (k n) F (k q) ∧ M.mem (k s) K := by
     have ft := (next.conditions t).mp ht

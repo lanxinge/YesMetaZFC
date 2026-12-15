@@ -45,25 +45,12 @@ theoremₛ nat_sequence_code_condition_parts
     {Γ : Context signature free}
     (sequence code : SetOpenTerm free)
     (hCondition : Γ ⊢ₘ[T] nat_sequence_code_condition sequence code) :
-    NatSequenceConditionParts (T := T) Γ sequence code where
-  sequence_space := by
-    exact FirstOrder.Derives.conj_elim_left <|
-      FirstOrder.Derives.conj_elim_left <|
-        FirstOrder.Derives.conj_elim_left <|
-          FirstOrder.Derives.conj_elim_left hCondition
-  code_omega := by
-    exact FirstOrder.Derives.conj_elim_right <|
-      FirstOrder.Derives.conj_elim_left <|
-        FirstOrder.Derives.conj_elim_left <|
-          FirstOrder.Derives.conj_elim_left hCondition
-  domain_code_bound := by
-    exact FirstOrder.Derives.conj_elim_right <|
-      FirstOrder.Derives.conj_elim_left <|
-        FirstOrder.Derives.conj_elim_left hCondition
-  value_code_bound := by
-    exact FirstOrder.Derives.conj_elim_right <|
-      FirstOrder.Derives.conj_elim_left hCondition
-  trace_exists := by balance [FirstOrder.Derives.conj_elim_right]
+    NatSequenceConditionParts (T := T) Γ sequence code := by
+  have bounds := hCondition.conj_elim_left
+  have dom := bounds.conj_elim_left
+  have base := dom.conj_elim_left
+  exact ⟨base.conj_elim_left, base.conj_elim_right, dom.conj_elim_right,
+    bounds.conj_elim_right, hCondition.conj_elim_right⟩
 
 set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 证明序列编码条件的四个直接组成部分。 -/
@@ -88,19 +75,10 @@ theoremₛ proof_sequence_code_condition_parts
     (sequence code)
     (hCondition : Γ ⊢ₘ[T]
       proof_sequence_code_condition sequence code) :
-    ProofSequenceConditionParts (T := T) Γ sequence code where
-  sequence_space := by
-    exact FirstOrder.Derives.conj_elim_left <|
-      FirstOrder.Derives.conj_elim_left <|
-        FirstOrder.Derives.conj_elim_left hCondition
-  code_omega := by
-    exact FirstOrder.Derives.conj_elim_right <|
-      FirstOrder.Derives.conj_elim_left <|
-        FirstOrder.Derives.conj_elim_left hCondition
-  domain_code_bound := by
-    exact FirstOrder.Derives.conj_elim_right <|
-      FirstOrder.Derives.conj_elim_left hCondition
-  trace_condition := by balance [FirstOrder.Derives.conj_elim_right]
+    ProofSequenceConditionParts (T := T) Γ sequence code := by
+  have dom := hCondition.conj_elim_left
+  have base := dom.conj_elim_left
+  exact ⟨base.conj_elim_left, base.conj_elim_right, dom.conj_elim_right, hCondition.conj_elim_right⟩
 
 noncomputable def nat_sequence_trace_context
     {free : SetContext}
@@ -158,7 +136,7 @@ theoremₛ term_two_weakenBound_substitute_newest
       (term_weakenBound_substitute_newest term)
 
 set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
-/-- 规范轨迹见证上下文中暴露的五个直接分量。 -/
+/-- 规范轨迹见证上下文中暴露的六个直接分量。 -/
 structure NatSequenceTraceParts
     {T : SetTheory}
     {free : SetContext}
@@ -207,163 +185,20 @@ theoremₛ nat_sequence_code_trace_parts_of_assumption
           (code.weakenBound SetSort.set)
           (.bvar .here))) :
     NatSequenceTraceParts (T := T) Γ sequence code := by
-  let body : SetFormula [SetSort.set] free :=
-    nat_sequence_code_trace_condition
-      (sequence.weakenBound SetSort.set)
-      (code.weakenBound SetSort.set)
-      (.bvar .here)
-  let opened : SetOpenFormula (SetSort.set :: free) :=
-    Formula.openBoundTop (σ := signature) SetSort.set body
-  have hBody' := hBody
-  simp [ nat_sequence_trace_context, Formula.openBoundTop,
-    nat_sequence_code_trace_condition, sequence_trace_code_bound,
-    nat_sequence_code_step_condition, set_levy_bound,
-    Formula.LevyBound.boundedForall,
-    Formula.LevyBound.membership,
-    Formula.substituteMapped, Term.substituteMapped,
+  -- 一次打开整个合取。在步进量词内部保留先扩自由变量、再扩绑定变量的次序。
+  simp [Formula.openBoundTop, nat_sequence_code_trace_condition, sequence_trace_code_bound,
+    nat_sequence_code_step_condition, set_levy_bound, Formula.LevyBound.boundedForall,
+    Formula.LevyBound.membership, Formula.substituteMapped, Term.substituteMapped,
     Arguments.substituteMapped, VariableSubstitution.instantiateTop,
     VariableSubstitution.weakenBound_of_renaming, VariableSubstitution.liftBound,
-    term_weakenBound_substitute_newest,
-    term_two_weakenBound_substitute_newest,
-    Term.weakenFree_weakenBound] at hBody'
-  have hSpace := FirstOrder.Derives.conj_elim_left hBody'
-  have hRest := FirstOrder.Derives.conj_elim_right hBody'
-  have hDomainAndBound := FirstOrder.Derives.conj_elim_left hRest
-  have hZeroAndStepAndFinal := FirstOrder.Derives.conj_elim_right hRest
-  have hDomain := FirstOrder.Derives.conj_elim_left hDomainAndBound
-  have hCodeBound := FirstOrder.Derives.conj_elim_right hDomainAndBound
-  have hZero := FirstOrder.Derives.conj_elim_left hZeroAndStepAndFinal
-  have hStepAndFinal := FirstOrder.Derives.conj_elim_right hZeroAndStepAndFinal
-  have hStep := FirstOrder.Derives.conj_elim_left hStepAndFinal
-  have hFinal := FirstOrder.Derives.conj_elim_right hStepAndFinal
-  exact {
-    trace_space := by
-      simpa [opened, body, nat_sequence_trace_context,
-        nat_sequence_trace_term, Formula.openBoundTop,
-        nat_sequence_code_trace_condition, sequence_trace_code_bound,
-        nat_sequence_code_step_condition, set_levy_bound,
-        Formula.LevyBound.boundedForall,
-        Formula.LevyBound.membership, Formula.substituteMapped,
-        Term.substituteMapped, Arguments.substituteMapped,
-        VariableSubstitution.instantiateTop,
-        VariableSubstitution.of_renaming,
-        VariableSubstitution.weakenBound_of_renaming,
-        VariableSubstitution.freeId,
-        VariableSubstitution.boundId, VariableSubstitution.liftBound,
-        VariableSubstitution.weakenBound,
-        term_weakenBound_substitute_newest,
-        term_two_weakenBound_substitute_newest,
-        Term.substituteMapped_weakenBound,
-        Arguments.substituteMapped_weakenBound,
-        Term.weakenFree_weakenBound, Arguments.weakenFree_weakenBound,
-        VariableRenaming.id,
-        VariableRenaming.weaken] using hSpace
-    domain_eq := by
-      simpa [opened, body, nat_sequence_trace_context,
-        nat_sequence_trace_term, Formula.openBoundTop,
-        nat_sequence_code_trace_condition, sequence_trace_code_bound,
-        nat_sequence_code_step_condition, set_levy_bound,
-        Formula.LevyBound.boundedForall,
-        Formula.LevyBound.membership, Formula.substituteMapped,
-        Term.substituteMapped, Arguments.substituteMapped,
-        VariableSubstitution.instantiateTop,
-        VariableSubstitution.of_renaming,
-        VariableSubstitution.weakenBound_of_renaming,
-        VariableSubstitution.freeId,
-        VariableSubstitution.boundId, VariableSubstitution.liftBound,
-        VariableSubstitution.weakenBound,
-        term_weakenBound_substitute_newest,
-        term_two_weakenBound_substitute_newest,
-        Term.substituteMapped_weakenBound,
-        Arguments.substituteMapped_weakenBound,
-        Term.weakenFree_weakenBound, Arguments.weakenFree_weakenBound,
-        VariableRenaming.id,
-        VariableRenaming.weaken] using hDomain
-    code_bound := by
-      simpa [opened, body, nat_sequence_trace_context,
-        nat_sequence_trace_term, Formula.openBoundTop,
-        nat_sequence_code_trace_condition, sequence_trace_code_bound,
-        nat_sequence_code_step_condition, set_levy_bound,
-        Formula.LevyBound.boundedForall,
-        Formula.LevyBound.membership, Formula.substituteMapped,
-        Term.substituteMapped, Arguments.substituteMapped,
-        VariableSubstitution.instantiateTop,
-        VariableSubstitution.of_renaming,
-        VariableSubstitution.weakenBound_of_renaming,
-        VariableSubstitution.freeId,
-        VariableSubstitution.boundId, VariableSubstitution.liftBound,
-        VariableSubstitution.weakenBound,
-        term_weakenBound_substitute_newest,
-        term_two_weakenBound_substitute_newest,
-        Term.substituteMapped_weakenBound,
-        Arguments.substituteMapped_weakenBound,
-        Term.weakenFree_weakenBound, Arguments.weakenFree_weakenBound,
-        VariableRenaming.id,
-        VariableRenaming.weaken] using hCodeBound
-    zero_value := by
-      simpa [opened, body, nat_sequence_trace_context,
-        nat_sequence_trace_term, Formula.openBoundTop,
-        nat_sequence_code_trace_condition, sequence_trace_code_bound,
-        nat_sequence_code_step_condition, set_levy_bound,
-        Formula.LevyBound.boundedForall,
-        Formula.LevyBound.membership, Formula.substituteMapped,
-        Term.substituteMapped, Arguments.substituteMapped,
-        VariableSubstitution.instantiateTop,
-        VariableSubstitution.of_renaming,
-        VariableSubstitution.weakenBound_of_renaming,
-        VariableSubstitution.freeId,
-        VariableSubstitution.boundId, VariableSubstitution.liftBound,
-        VariableSubstitution.weakenBound,
-        term_weakenBound_substitute_newest,
-        term_two_weakenBound_substitute_newest,
-        Term.substituteMapped_weakenBound,
-        Arguments.substituteMapped_weakenBound,
-        Term.weakenFree_weakenBound, Arguments.weakenFree_weakenBound,
-        VariableRenaming.id,
-        VariableRenaming.weaken] using hZero
-    step := by
-      simpa [opened, body, nat_sequence_trace_context,
-        nat_sequence_trace_term, Formula.openBoundTop,
-        nat_sequence_code_trace_condition, sequence_trace_code_bound,
-        nat_sequence_code_step_condition, set_levy_bound,
-        Formula.LevyBound.boundedForall,
-        Formula.LevyBound.membership, Formula.substituteMapped,
-        Term.substituteMapped, Arguments.substituteMapped,
-        VariableSubstitution.instantiateTop,
-        VariableSubstitution.of_renaming,
-        VariableSubstitution.weakenBound_of_renaming,
-        VariableSubstitution.freeId,
-        VariableSubstitution.boundId, VariableSubstitution.liftBound,
-        VariableSubstitution.weakenBound,
-        term_weakenBound_substitute_newest,
-        term_two_weakenBound_substitute_newest,
-        Term.substituteMapped_weakenBound,
-        Arguments.substituteMapped_weakenBound,
-        Term.weakenFree_weakenBound, Arguments.weakenFree_weakenBound,
-        VariableRenaming.id,
-        VariableRenaming.weaken] using hStep
-    final_code := by
-      simpa [opened, body, nat_sequence_trace_context,
-        nat_sequence_trace_term, Formula.openBoundTop,
-        nat_sequence_code_trace_condition, sequence_trace_code_bound,
-        nat_sequence_code_step_condition, set_levy_bound,
-        Formula.LevyBound.boundedForall,
-        Formula.LevyBound.membership, Formula.substituteMapped,
-        Term.substituteMapped, Arguments.substituteMapped,
-        VariableSubstitution.instantiateTop,
-        VariableSubstitution.of_renaming,
-        VariableSubstitution.weakenBound_of_renaming,
-        VariableSubstitution.freeId,
-        VariableSubstitution.boundId, VariableSubstitution.liftBound,
-        VariableSubstitution.weakenBound,
-        term_weakenBound_substitute_newest,
-        term_two_weakenBound_substitute_newest,
-        Term.substituteMapped_weakenBound,
-        Arguments.substituteMapped_weakenBound,
-        Term.weakenFree_weakenBound, Arguments.weakenFree_weakenBound,
-        VariableRenaming.id,
-        VariableRenaming.weaken] using hFinal
-  }
+    term_weakenBound_substitute_newest, term_two_weakenBound_substitute_newest,
+    -Term.weakenFree_weakenBound] at hBody
+  have rest := hBody.conj_elim_right
+  have bounds := rest.conj_elim_left
+  have data := rest.conj_elim_right
+  have last := data.conj_elim_right
+  exact ⟨hBody.conj_elim_left, bounds.conj_elim_left, bounds.conj_elim_right,
+    data.conj_elim_left, last.conj_elim_left, last.conj_elim_right⟩
 
 /-- 以存在消去把轨迹分量交给后续递归证明，不暴露对象层见证选择。 -/
 theoremₛ nat_sequence_code_trace_elim
@@ -532,13 +367,8 @@ theoremₛ proof_sequence_code_row_parts_of_assumption
             (.bvar .here)))) :
     ProofSequenceRowParts (T := T) Γ sequence trace code index := by
   rw [bounded_exists_body_openBoundTop] at hBody
-  have hMem := FirstOrder.Derives.conj_elim_left hBody
-  have hStep := FirstOrder.Derives.conj_elim_right hBody
-  exact {
-    row_code_mem := hMem
-    row_condition := by
-      simpa [proof_sequence_row_code_term] using! hStep
-  }
+  refine ⟨hBody.conj_elim_left, ?_⟩
+  simpa [proof_sequence_row_code_term] using! hBody.conj_elim_right
 
 /-- 打开逐行存在码见证，并只暴露规范化后的数学分量。 -/
 theoremₛ proof_sequence_code_row_elim
@@ -636,30 +466,15 @@ theoremₛ proof_sequence_code_trace_parts_of_assumption
             (.bvar .here)))) :
     ProofSequenceTraceParts (T := T) Γ sequence code := by
   rw [bounded_exists_body_openBoundTop] at hOpened
-  have hSpace := FirstOrder.Derives.conj_elim_left hOpened
-  have hBodyOpened := FirstOrder.Derives.conj_elim_right hOpened
-  have hBody : proof_sequence_trace_context Γ sequence code ⊢ₘ[T]
-      proof_sequence_code_trace_body
-        (sequence.weakenFree SetSort.set)
-        (code.weakenFree SetSort.set)
-        proof_sequence_trace_term := by
-    simpa [proof_sequence_trace_term] using! hBodyOpened
-  have hDomainAndBound := FirstOrder.Derives.conj_elim_left hBody
-  have hZeroAndRest := FirstOrder.Derives.conj_elim_right hBody
-  have hDomain := FirstOrder.Derives.conj_elim_left hDomainAndBound
-  have hBound := FirstOrder.Derives.conj_elim_right hDomainAndBound
-  have hZero := FirstOrder.Derives.conj_elim_left hZeroAndRest
-  have hPointwiseAndFinal := FirstOrder.Derives.conj_elim_right hZeroAndRest
-  have hPointwise := FirstOrder.Derives.conj_elim_left hPointwiseAndFinal
-  have hFinal := FirstOrder.Derives.conj_elim_right hPointwiseAndFinal
-  exact {
-    trace_space := hSpace
-    domain_eq := hDomain
-    code_bound := hBound
-    zero_value := hZero
-    pointwise := hPointwise
-    final_code := hFinal
-  }
+  have body : proof_sequence_trace_context Γ sequence code ⊢ₘ[T]
+      proof_sequence_code_trace_body (sequence.weakenFree SetSort.set)
+        (code.weakenFree SetSort.set) proof_sequence_trace_term := by
+    simpa [proof_sequence_trace_term] using! hOpened.conj_elim_right
+  have bounds := body.conj_elim_left
+  have data := body.conj_elim_right
+  have last := data.conj_elim_right
+  exact ⟨hOpened.conj_elim_left, bounds.conj_elim_left, bounds.conj_elim_right,
+    data.conj_elim_left, last.conj_elim_left, last.conj_elim_right⟩
 
 /-- 打开二维编码的轨迹见证，并只暴露规范化后的数学分量。 -/
 theoremₛ proof_sequence_code_trace_elim

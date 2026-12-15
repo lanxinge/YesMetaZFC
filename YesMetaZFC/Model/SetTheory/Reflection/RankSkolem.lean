@@ -137,7 +137,7 @@ theoremₛ ssk_hull_enum_l (hZFC) {ω κ c X R A f} (hω)
   obtain_dep ⟨g, hg⟩ := ZF.equinumerous_of_cardinalLessOrEqual hZF I
     ((ZF.exists_inclusionInjection hZF I hull.1).elim fun j hj => ZF.exists_compositionInjection hZF I hf.1 hj)
     (ZF.exists_compositionInjection hZF I hp hq'.1)
-  exact_pack ⟨u, C, S, T, D, K, N, g, skolem, hull, hg⟩
+  balance via []
 
 /-- 可数 Skolem 壳是一般 κ 小闭包的实例。 -/
 theoremₛ ssk_hull_l (hZFC) .. (hω hM hA) (ha : M.CardinalLessOrEqual I A ω) :

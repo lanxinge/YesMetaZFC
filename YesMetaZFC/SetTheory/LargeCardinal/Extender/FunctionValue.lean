@@ -50,8 +50,7 @@ theoremₛ ep_finite_representatives_l {ω κ K L X R F J O Z A p T S q C W}
       have en := comp.1.domain_eq_l hZF.1 ha
       have el := hc'.domain_eq_l hZF.1 hc
       subst n' l'
-      obtain_dep ⟨g, hg, fg, _, gv⟩ := ep_repr_reindex_l hZF source family system limit hn hl fr hcJ hc comp space sq hf ff value
-      exact ⟨g, hg, fg, gv⟩
+      balance via [ep_repr_reindex_l hZF source family system limit hn hl fr hcJ hc comp space sq hf ff value]
     obtain_dep ⟨f', hf'⟩ := move hn ha space hf ff value hac
     obtain_dep ⟨g', hg'⟩ := collect k (fun i g => M.mem g X ∧ Fn0_d Q X g ∧ Ep_repr_d q c g (v i.succ))
       (fun i => move hm hb space' (gs i).1 (gs i).2.1 (gs i).2.2 hbc)
@@ -112,7 +111,7 @@ theoremₛ ep_function_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n 
       have entries : ∀ i, Rd_entry_d s (η.bound i).val (v i) :=
         Fin.cases hst (Fin.cases hsz (Fin.cases hsd (Fin.cases hsb (fun i => Fin.elim0 i))))
       have point : Formula.satisfies (⟨fun i => (η.bound i).val, fun i => (η.free i).val⟩ : Env M 4) φ :=
-        (rt_model_delta_l source.transitive _ delta η).mp (good s hs η entries)
+        by transferₛ from (good s hs η entries) via source.transitive
       simp only [φ, Formula.satisfies_conj_iff, fn0_sat_l hZF.1, Formula.satisfies_mem_iff] at point
       change Fn0_d D₀ B₀ t ∧ M.mem z D₀ at point
       obtain_dep ⟨y, _, hzy⟩ := point.1.2.1 z point.2
@@ -125,9 +124,8 @@ theoremₛ ep_function_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n 
     (rd_entry0_m (.bound 2) .newest (.bound 1)) (by simp -implicitDefEqProofs)
     (Fin.cases g v) (ρ.push ⟨y, hy⟩) (Fin.cases value values)).mpr
   refine ⟨B, hB, hBU, sub, fun s hs η entries => ?_⟩
-  apply (rt_model_delta_l source.transitive _ (rd_entry0_delta_l ..) η).mpr
-  apply (rd_entry0_sat_l hZF.1 ..).mpr
-  exact ev s (η.bound 1).val (η.bound 2).val (η.bound 0).val hs (entries 1) (entries 2) (entries 0)
+  transferₛ from (ev s (η.bound 1).val (η.bound 2).val (η.bound 0).val hs (entries 1) (entries 2) (entries 0))
+    via source.transitive
 
 /-- 直接输入原始商中的函数和自变量；共同支撑及源内求值代表均由构造取得。 -/
 theoremₛ ep_function_raw_l ..

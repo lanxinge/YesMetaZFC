@@ -111,7 +111,7 @@ theoremₛ smem_delta_image_l {c X R} (hm : Smem_d I c X R) (hX : M.TransitiveSe
     Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l Subtype.val ρ) φ := by
   obtain_dep ⟨x, hx⟩ := hm.1.2.1
   let ne : Nonempty {a // M.mem a X} := ⟨⟨x, hx⟩⟩
-  exact (smem_formula_l I hm ne φ ⟨ρ.bound, ρ.free⟩).symm.trans (rt_model_delta_l hX ne hd _)
+  transferₛ via [(smem_formula_l I hm ne φ ⟨ρ.bound,ρ.free⟩), hX]
 
 theoremₛ smem_sub_l {c d U R X S} (h : Smem_d I c U R) (s : Ssub_d I c d U R X S) : Smem_d I d X S := by
   refine ⟨s.target, fun x y => (s.relation x y).trans ?_⟩

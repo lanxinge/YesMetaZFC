@@ -41,23 +41,18 @@ theoremₛ bl_singletons_l (h) {ω P f} (hw : M.IsOmega ω)
     ∃ C, Bl_seq_d I ω P C ∧ ∀ n U, M.PairMember I n U C →
       ∃ x, M.PairMember I n x f ∧ ∀ y, M.mem y U ↔ y = x := by
   let K := ZF.modelsKP h
-  obtainₛ C, cf, cr := ⟪n ∈ ω ↦ U ∈ P | Bl_single_d(f, n, U)⟫ using I
-  case total =>
+  obtainₛ (point) C, cf, cr := ⟪n ∈ ω ↦ U ∈ P | Bl_single_d(f, n, U)⟫ using I
+  case value =>
     intro n nw
     obtain ⟨x, _, nx⟩ := ff.1.2.2 n nw
     obtain ⟨U, uu⟩ := KP.exists_singleton K x
-    exact ⟨U, ⟨x, nx, uu⟩⟩
-  case unique =>
-    intro n _ U V u v
-    obtain ⟨x, nx, uu⟩ := u
-    obtain ⟨y, ny, vv⟩ := v
-    have eq := ff.1.1.2 n x y nx ny
-    subst y
-    exact h.1.eq_of_same_members U V (fun t => (uu t).trans (vv t).symm)
-  case bound =>
-    intro n U _ u
-    obtain ⟨x, nx, uu⟩ := u
-    exact (hP U).mpr (fun y yu => ((uu y).mp yu).symm ▸ ff.1.output_mem_of_pairMember nx)
+    refine ⟨U, ?_, ⟨x, nx, uu⟩, ?_⟩
+    · exact (hP U).mpr (fun y yu => ((uu y).mp yu).symm ▸ ff.1.output_mem_of_pairMember nx)
+    · intro V v
+      obtain ⟨y, ny, vv⟩ := v
+      have eq := ff.1.1.2 n x y nx ny
+      subst y
+      exact h.1.eq_of_same_members U V (fun t => (uu t).trans (vv t).symm)
   have read n U (nu : M.PairMember I n U C) := ((cr n U).mp nu).2
   refine ⟨C, ⟨cf, fun n U nu => ?_, fun m n U V mu nv ne => ?_⟩, read⟩
   · obtain ⟨x, nx, uu⟩ := read n U nu

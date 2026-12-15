@@ -111,7 +111,7 @@ theoremₛ eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s}
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     obtain_dep ⟨j, _, hji, u, _, v, _, hiu, hjv, c', _, E', _, hp', hw⟩ := (sat i p).mp (select i p hip)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp' hp
-    exact_pack ⟨j, u, v, hji, hiu, hjv, hw⟩
+    balance via []
   refine_pack ⟨P, A, C, hP, hA, hC, fa, fc, ?_, ?_⟩
   · intro i c E U hic hiE hcU
     obtain_dep ⟨_, _, _, _, _, _, a, _, f, _, b, _, g, _, _, _, V', _, hcV, hE, _⟩ := chosen i c E hic hiE
@@ -177,23 +177,20 @@ theoremₛ eb_desc_realize_l (hZF : M.Models ZF) {ω κ L X B J K P G D V R F s 
     obtain_dep ⟨r, hr, er⟩ := realize i c E hic hiE
     exact (constraints i j u v c E hji hiu hjv hic hiE).realize_l (ZF.modelsKP hZF)
       (fn0_of_function_l (ZF.modelsKP hZF) fe.1) fh hr er
-  obtainₛ v, vf, values := ⟪i ∈ ω ↦ x ∈ B |
+  obtainₛ (point) v, vf, values := ⟪i ∈ ω ↦ x ∈ B |
     ∃ u ∈ D, Rd_entry_d(i, u, s) ∧ x ∈ B ∧ Eb_eval_d(ω, κ, L, e, h, u, x)⟫ using (kp_pair_l (ZF.modelsKP hZF))
-  case total =>
+  case value =>
     intro i hi
     obtain_dep ⟨j, hji, hj⟩ := hω.1.2 i hi
     obtain_dep ⟨u, hu, hiu⟩ := fn.2.1 i hi
     obtain_dep ⟨v, _, hjv⟩ := fn.2.1 j hj
     obtain_dep ⟨_, x, _, hx, _, ex, _⟩ := edge i j u v hji hiu hjv
-    exact ⟨x, ⟨u, hu, hiu, hx, ex⟩⟩
-  case unique =>
-    intro i _ x y hx hy
-    obtain_dep ⟨u, hu, hiu, _, ex⟩ := hx
+    refine ⟨x, hx, ⟨u, hu, hiu, hx, ex⟩, ?_⟩
+    intro y hy
     obtain_dep ⟨v, _, hiv, _, ey⟩ := hy
     have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 i v u hiv hiu
     subst v
     exact pool.eval_unique_l (ZF.modelsKP hZF) hu fe.2 fh ex ey
-  case bound => exact fun i x _ hx => hx.elim fun _ h => h.2.2.1
   refine ⟨v, by balance [fn0_of_function_l] , fun i j x y hji hix hjy => ?_⟩
   obtain_dep ⟨u, hu, hiu, _, ex⟩ := ((values i x).mp hix).2
   obtain_dep ⟨w, hw, hjw, _, ey⟩ := ((values j y).mp hjy).2
@@ -242,10 +239,9 @@ theoremₛ ep_bounded_desc_l {ω κ K L X R₀ R F J O Z A p T S q C W g B R'}
   have decreasing : Wf_desc_d Q f := by
     intro i j u v hij hiu hjv
     obtain_dep ⟨E, _, hiE, hue⟩ := (sat i u).mp (select i u hiu)
-    obtain_dep ⟨H, _, hjH, hvh⟩ := (sat j v).mp (select j v hjv)
-    balance [Iff.mpr, quotient, desc]
+    balance [Iff.mpr, quotient, desc] via [(sat j v).mp (select j v hjv)]
   obtain_dep ⟨s, hs, sf, sd⟩ := branches D Q pool.carrier hQ ⟨f, hf, decreasing⟩
-  exact_pack ⟨P, G, D, V, Q, s, pool, hV, hQ, range, edges, hs, sf, sd⟩
+  balance via []
 
 theoremₛ ep_source_desc_l {ω κ K L X R F J O Z A p T S q c C W g}
     (hDC) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)

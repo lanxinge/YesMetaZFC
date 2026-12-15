@@ -122,8 +122,7 @@ theoremₛ tg_reply_base_l (hZF : M.Models ZF) {ω e l n} (hω : M.IsOmega ω)
   obtain_dep ⟨D, pool⟩ := tt_pool_exists_l J hZF hω n U
   obtain_dep ⟨r, root⟩ := tt_root_query_l hZF hω he hen pool
   obtain_dep ⟨b, bound⟩ := tt_bound_query_l hZF hω hen hl ((pair ω).mpr (Or.inl rfl)) pool
-  obtain_dep ⟨h, height⟩ := tt_height_query_l hZF hω hl pool
-  exact_pack ⟨r, b, h, U, D, pair, pool, root, bound, height⟩
+  balance via [tt_height_query_l hZF hω hl pool]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -251,7 +250,7 @@ theoremₛ tg_query_base_l (hZF : M.Models ZF) {ω e l n k s t}
   obtain_dep ⟨q, node⟩ := tt_node_query_l hZF hω hn hl hel pool
     ((basis s).mpr (Or.inr (Or.inl rfl))) ((basis t).mpr (Or.inr (Or.inr (Or.inl rfl))))
     ((basis k).mpr (Or.inr (Or.inr (Or.inr rfl))))
-  exact_pack ⟨r, m, b, h, q, ⟨U, D, basis, pool, root, max, bound, height, node⟩, reply⟩
+  balance via []
 
 /-- 查询只受四个低参数的秩控制，与随后使用的 κ 型常量域无关。 -/
 theoremₛ Tg_query_base_d.rank_l (hZF) {ω e l n k s t r m b h q β Z}
@@ -369,7 +368,6 @@ theoremₛ tc_recover_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain) :
     first, last, graph, set, root, qn, qm, witness⟩
   have data := witness
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, type, _⟩ := data
-  obtain_dep ⟨_, max, _, _, node⟩ := base.scope_l I (ZF.modelsKP hZF) type.pool hwU hsU htU hkU
-  balance [tg_one_graph_recovery_l]
+  balance [tg_one_graph_recovery_l] via [base.scope_l I (ZF.modelsKP hZF) type.pool hwU hsU htU hkU]
 
 end YesMetaZFC.SetTheory.LargeCardinal

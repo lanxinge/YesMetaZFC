@@ -29,8 +29,7 @@ theoremₛ il_linear0_iff_l (hE : Extensional M) {α T} : Il_linear0_d α T ↔
       (linear i (ord.transitive j jα i ij) j jα).mpr (.inr ij)
     have refl i (iα : M.mem i α) := (linear i iα i iα).mpr (.inl rfl)
     refine ⟨⟨ord,fun p pT => ?_,bounds,refl,?_,forward,?_,?_,?_⟩,fun _ _ => edge⟩
-    · obtain_dep ⟨i,_,j,_,h⟩ := pairs p pT
-      exact ⟨i,j,h⟩
+    · balance via [pairs p pT]
     · intro i j k ij jk
       rcases forward i j ij with rfl | h
       · exact jk
@@ -166,8 +165,7 @@ theoremₛ il_history_diagram0_iff_l {S ω L C P α T Q G W A}
   · rintro ⟨core,arrows⟩
     have qf := fn0_function_l kp core.2.1
     have gf := fn0_function_l kp core.2.2.1
-    obtain_dep ⟨d,lin⟩ := Il_history_core0_d.read_l Z tr gS core (arrows.read_l Z hw prod ops codes qf.1 gf.1 gf.2.1)
-    exact ⟨d,lin,arrows⟩
+    balance via [Il_history_core0_d.read_l Z tr gS core (arrows.read_l Z hw prod ops codes qf.1 gf.1 gf.2.1)]
   · rintro ⟨d,lin,arrows⟩
     exact ⟨by balance [il_history_core0_archive_l] ,arrows⟩
 

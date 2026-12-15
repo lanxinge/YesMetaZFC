@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.IntrinsicQuantifier
 
-section _merged_0_ObjectLeastWitness
 /-! # 由标准实例的正负表示得到最小见证的对象唯一性
 
 相对标准正确输出切分码域。较小或相等的候选由有限负实例排除；较大候选
@@ -16,8 +15,8 @@ set_option autoImplicit false
 theoremₛ closed {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     {formula : SetSentence} (h : Derives T [] formula) :
     Derives T Γ (formula.substituteFree (VariableSubstitution.empty : VariableSubstitution signature [] [] free)) := by
-  apply FirstOrder.Derives.context_weaken (Γ := []) (by intro φ hφ; cases hφ)
-  balance [FirstOrder.Derives.free_substitution]
+  exact .of_provable (FirstOrder.Derives.free_substitution
+    (VariableSubstitution.empty : VariableSubstitution signature [] [] free) h)
 
 /-- 只消费有限个负实例，排除码域内的全部错误最小见证。 -/
 theoremₛ unique {T} (C : Core T) {free} {Γ}
@@ -28,28 +27,23 @@ theoremₛ unique {T} (C : Core T) {free} {Γ}
     (hValue : Derives T Γ (body.instantiateTop (numₘ(value))))
     (hWrong : ∀ index, index ≤ value → index ≠ value → Derives T Γ (¬ₘ body.instantiateTop (numₘ(index)))) :
     Derives T Γ (point ≐ₘ numₘ(value)) := by
-  refine_balance [C.cut_elim]
+  refine C.cut_elim value point (point ≐ₘ numₘ(value)) hDomain ?_ ?_
   · intro index hIndex
-    have hEq : Derives T ((point ≐ₘ numₘ(index)) :: Γ) (point ≐ₘ numₘ(index)) :=
-      FirstOrder.Derives.assumption List.mem_cons_self
-    by_cases h : index = value
-    · simpa only [h] using hEq
-    · apply FirstOrder.Derives.falsum_elim
-      exact FirstOrder.Derives.neg_elim
-        (FirstOrder.Derives.eq_subst (body := body) hEq (FirstOrder.Derives.context_weaken_cons hPoint))
-        (FirstOrder.Derives.context_weaken_cons (hWrong index hIndex h))
-  · have hMember : Derives T ((numₘ(value) ∈ₘ point) :: Γ) (numₘ(value) ∈ₘ point) :=
-      FirstOrder.Derives.assumption List.mem_cons_self
-    have hNegative := bounded_forall_elim point (¬ₘ body) (numₘ(value))
-      (FirstOrder.Derives.context_weaken_cons hEarlier) hMember
-    rw [Formula.instantiateTop_neg] at hNegative
-    balance [FirstOrder.Derives.falsum_elim, FirstOrder.Derives.neg_elim,
-      FirstOrder.Derives.context_weaken_cons]
+    by_cases he : index = value
+    · subst index
+      exact .assumption List.mem_cons_self
+    · -- 错误的标准数码会同时满足正文及其否定。
+      exact .falsum_elim (.neg_elim
+        (.eq_subst (body := body) (.assumption List.mem_cons_self) hPoint.context_weaken_cons)
+        (hWrong index hIndex he).context_weaken_cons)
+  · -- 若候选严格更大，最小性将排除已经给定的正确数码。
+    have hn := bounded_forall_elim (Γ := (numₘ(value) ∈ₘ point) :: Γ) point (¬ₘ body) (numₘ(value))
+      hEarlier.context_weaken_cons (.assumption List.mem_cons_self)
+    rw [Formula.instantiateTop_neg] at hn
+    exact .falsum_elim (.neg_elim hValue.context_weaken_cons hn)
 
 end YesMetaZFC.Automation.ObjectLeastWitness
-end _merged_0_ObjectLeastWitness
 
-section _merged_1_ObjectMinimumRelation
 /-! # 三元关系按最后一个参数选取最小输出
 
 前两个参数可携带输入及替换项。正文由固定模板生成，实例化自动穿过量词；
@@ -101,12 +95,11 @@ theoremₛ positive {T} (C : Core T) (R)
     (hEarlier : ∀ index, index < value → Derives T Γ (¬ₘ R input parameter (numₘ(index)))) :
     Derives T Γ (template C.code_domain R input parameter (numₘ(value))) := by
   rw [template_apply, condition]
-  apply FirstOrder.Derives.conj_intro hDomain
-  apply FirstOrder.Derives.conj_intro hValue
+  refine .conj_intro hDomain (.conj_intro hValue ?_)
   apply bounded_forall_numeral_intro C.toFiniteCore
   intro index hIndex
-  rw [Formula.instantiateTop_neg, body_at R input parameter (numₘ(index))]
-  balance [hEarlier]
+  rw [Formula.instantiateTop_neg, body_at]
+  exact hEarlier index hIndex
 
 theoremₛ unique .. (C R)
     (input parameter point : SetOpenTerm free) (value)
@@ -115,23 +108,18 @@ theoremₛ unique .. (C R)
     (hWrong : ∀ index, index ≤ value → index ≠ value → Derives T Γ (¬ₘ R input parameter (numₘ(index)))) :
     Derives T Γ (point ≐ₘ numₘ(value)) := by
   rw [template_apply, condition] at hMinimum
-  have hDomain := FirstOrder.Derives.conj_elim_left hMinimum
-  have hRest := FirstOrder.Derives.conj_elim_right hMinimum
   refine ObjectLeastWitness.unique C
     (R (input.weakenBound SetSort.set) (parameter.weakenBound SetSort.set) (.bvar .here)) value point
-    hDomain ?_ (FirstOrder.Derives.conj_elim_right hRest) ?_ ?_
-  · rw [body_at R input parameter point]
-    balance [FirstOrder.Derives.conj_elim_left]
-  · rw [body_at R input parameter (numₘ(value))]
-    exact hValue
-  · intro index hIndex hNe
-    rw [body_at R input parameter (numₘ(index))]
-    balance [hWrong]
+    hMinimum.conj_elim_left ?_ hMinimum.conj_elim_right.conj_elim_right ?_ ?_
+  · rw [body_at]
+    exact hMinimum.conj_elim_right.conj_elim_left
+  · rwa [body_at]
+  · intro i hi hne
+    rw [body_at]
+    exact hWrong i hi hne
 
 end YesMetaZFC.Automation.ObjectMinimumRelation
-end _merged_1_ObjectMinimumRelation
 
-section _merged_2_ObjectRelationBinder
 /-! # 对象关系的存在连接
 
 固定模板通过 bound 量词连接，开闭变量只使用内核的类型安全变换。
@@ -148,8 +136,8 @@ theoremₛ eliminate {T : SetTheory} {free : SetContext} {Γ : Context signature
     (h : Derives T Γ (.existsE SetSort.set body))
     (hCase : Derives T (body.openBoundTop SetSort.set :: FreshVariable.extendContext SetSort.set Γ)
       (conclusion.weakenFree SetSort.set)) : Derives T Γ conclusion := by
-  refine_balance [FirstOrder.Derives.exists_elim]
-  simpa only [Formula.existsFreeTop_openBoundTop] using h
+  rw [← Formula.existsFreeTop_openBoundTop] at h
+  exact FirstOrder.Derives.exists_elim h hCase
 
 /-- 三元模板与 fresh 自由扩张交换。 -/
 @[simp] theoremₛ weaken_three (R : FormulaTemplate.Ternary) {bound free}
@@ -158,10 +146,7 @@ theoremₛ eliminate {T : SetTheory} {free : SetContext} {Γ : Context signature
       R (first.weakenFree SetSort.set) (second.weakenFree SetSort.set) (third.weakenFree SetSort.set) := by
   rw [Formula.weakenFree_eq_renameMapped, ← Formula.substituteMapped_of_renaming,
     FormulaTemplate.apply_three_substituteMapped]
-  congr 1
-  · balance [Term.substituteMapped_of_renaming]
-  · balance [Term.substituteMapped_of_renaming]
-  · balance [Term.substituteMapped_of_renaming]
+  congr 1 <;> rw [Term.substituteMapped_of_renaming] <;> rfl
 
 @[simp] theoremₛ numeral_at {bound free} (number : Nat) (point : SetTerm bound free) :
     (numₘ(number) : SetTerm (SetSort.set :: bound) free).instantiateTop point = numₘ(number) := by
@@ -171,36 +156,34 @@ theoremₛ eliminate {T : SetTheory} {free : SetContext} {Γ : Context signature
 theoremₛ second_at (R : FormulaTemplate.Binary) {free}
     (left point : SetOpenTerm free) :
     (R (left.weakenBound SetSort.set) (.bvar .here)).instantiateTop point = R left point := by
-  change (R.instantiate (VariableSubstitution.cons (left.weakenBound SetSort.set)
-    (VariableSubstitution.cons (.bvar .here) VariableSubstitution.empty))).instantiateTop point =
-      R.instantiate (VariableSubstitution.cons left (VariableSubstitution.cons point VariableSubstitution.empty))
-  rw [FormulaTemplate.instantiate_top]
-  congr
-  funext sort entry
-  cases entry with
-  | here => simp [VariableSubstitution.cons]
-  | there previous =>
-    cases previous with
-    | here => rfl
-    | there impossible => exact nomatch impossible
+  change (R.apply_two (left.weakenBound SetSort.set) (.bvar .here)).substituteMapped
+    (VariableSubstitution.instantiateTop point) VariableSubstitution.freeId = R.apply_two left point
+  rw [FormulaTemplate.apply_two_substituteMapped]
+  congr 1
+  exact Term.instantiateTop_weakenBound point left
+
+/-- 标准参数闭三元模板在任意自由上下文下的代换化简。 -/
+private theoremₛ substituteFree_three (R : FormulaTemplate.Ternary) {free : SetContext}
+    (first second third : Nat) :
+    (R (numₘ(first)) (numₘ(second)) (numₘ(third) : SetOpenTerm [])).substituteFree
+      (VariableSubstitution.empty : VariableSubstitution signature [] [] free) =
+      R (numₘ(first)) (numₘ(second)) (numₘ(third)) := by
+  simp only [Formula.substituteFree, Formula.substitute, Substitution.free_map,
+    FormulaTemplate.apply_three_substituteMapped, finite_numeral_term_substituteMapped]
 
 /-- 标准参数处的闭三元事实可用于任意自由及局部上下文。 -/
 theoremₛ closed_three {T : SetTheory} (R) {free : SetContext}
     {Γ : Context signature free} (first second third : Nat)
     (h : Derives T [] (R (numₘ(first)) (numₘ(second)) (numₘ(third) : SetOpenTerm []))) :
     Derives T Γ (R (numₘ(first)) (numₘ(second)) (numₘ(third))) := by
-  simpa only [Formula.substituteFree, Formula.substitute, Substitution.free_map,
-    FormulaTemplate.apply_three_substituteMapped, finite_numeral_term_substituteMapped]
-    using ObjectLeastWitness.closed (free := free) (Γ := Γ) h
+  have hClosed := ObjectLeastWitness.closed (free := free) (Γ := Γ) h
+  rwa [substituteFree_three] at hClosed
 
 theoremₛ closed_three_negative {T : SetTheory} (R) {free : SetContext}
     {Γ : Context signature free} (first second third)
     (h : Derives T [] (¬ₘ R (numₘ(first)) (numₘ(second)) (numₘ(third) : SetOpenTerm []))) :
     Derives T Γ (¬ₘ R (numₘ(first)) (numₘ(second)) (numₘ(third))) := by
-  simpa only [Formula.substituteFree, Formula.substitute, Substitution.free_map,
-    Formula.substituteMapped, FormulaTemplate.apply_three_substituteMapped,
-    finite_numeral_term_substituteMapped]
-    using ObjectLeastWitness.closed (free := free) (Γ := Γ) h
+  have hClosed := ObjectLeastWitness.closed (free := free) (Γ := Γ) h
+  rwa [Formula.substituteFree_neg_m, substituteFree_three] at hClosed
 
 end YesMetaZFC.Automation.ObjectRelationBinder
-end _merged_2_ObjectRelationBinder

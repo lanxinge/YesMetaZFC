@@ -105,8 +105,7 @@ theoremₛ tc_reals_bound_l {ω B S μ}
       have yw := ((kpair_union_l M ij y).mp ⟨q,qp,yq⟩).elim (fun e => e.symm ▸ iw) (fun e => e.symm ▸ jw)
       exact intoW y ((u₁ y).mpr (.inl yw))
   obtainₛ i, ii := ⟪S ↪ X⟫ using I via sx
-  obtain_dep ⟨j,jj⟩ := xμ
-  balance [ZF.exists_compositionInjection Z]
+  balance [ZF.exists_compositionInjection Z] via [xμ]
 
 /-- 任意相对可构造的实数集都已进入高于实数大小的基数层。 -/
 theoremₛ la_real_set_capture_l {ω μ δ B S A X}

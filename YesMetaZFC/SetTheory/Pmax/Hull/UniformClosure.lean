@@ -52,10 +52,7 @@ theoremₛ mh_h_uniform_schema_l {ω θ ν K c S κ} (hw : M.IsOmega ω)
   let g : L.Domain := ⟨f,fK⟩
   let C : L.Domain := ⟨B,bK⟩
   refine ⟨g,C,by balance [Iff.mpr, smem_fn0_l, Z.1, fn0_of_function_l] ,fun x y xy => ?_⟩
-  let τ : Env L 3 := ⟨fun k => [x,y,g].get k,fun _ => g⟩
-  let σ := image_env_l (M := L) (N := M) Subtype.val τ
-  have xy₀ : Rd_entry_d x.val y.val f := (rd_entry0_sat_l Z.1 σ (.bound 0) (.bound 1) (.bound 2)).mp
-    ((smem_delta_image_l I src tr (rd_entry0_delta_l ..) τ).mp ((rd_entry0_sat_l ext τ (.bound 0) (.bound 1) (.bound 2)).mpr xy))
+  have xy₀ : Rd_entry_d x.val y.val f := by transferₛ from xy via src
   exact (read x y).mp (readF x.val y.val xy₀)
 
 end YesMetaZFC.SetTheory.Pmax

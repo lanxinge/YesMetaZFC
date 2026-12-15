@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.Tactic.Witness.Standard
+import YesMetaZFC.Tactic.Witness.Let
 /-!
 # 模型内部有限序列的完整解析
 有限序列不在元层强行转换成 `List`：模型中的 `ω` 可以包含外部看来的非标准元素。
@@ -89,16 +90,10 @@ theoremₛ empty_sequence_unique
     {𝕀}
     {ω first second firstLength secondLength} (hFirst hSecond) (hFirstEmpty : ∀ index, ¬ ℳ.mem index firstLength)
     (hSecondEmpty : ∀ index, ¬ ℳ.mem index secondLength) :
-    first = second := by
-  refine_balance [hFirst.eq_of_pairMember_iff]
-  intro index value
-  constructor
-  · intro hValue
-    have hIndex := (hFirst.2.2.2 index).mpr ⟨value, hValue⟩
-    exact False.elim (hFirstEmpty index hIndex)
-  · intro hValue
-    have hIndex := (hSecond.2.2.2 index).mpr ⟨value, hValue⟩
-    exact False.elim (hSecondEmpty index hIndex)
+    first = second :=
+  hFirst.eq_of_pairMember_iff hExt hSecond fun index value =>
+    ⟨fun hValue => (hFirstEmpty index ((hFirst.2.2.2 index).mpr ⟨value, hValue⟩)).elim,
+     fun hValue => (hSecondEmpty index ((hSecond.2.2.2 index).mpr ⟨value, hValue⟩)).elim⟩
 end IsFiniteSequenceOfLength
 namespace IsFiniteSequenceLastDecomposition
 /-- 从一个非空有限序列中解析出前缀和末项。 -/
@@ -109,20 +104,14 @@ theoremₛ exists_of_nonempty
     ∃ predecessor prefix_graph last,
       ℳ.IsFiniteSequenceLastDecomposition
         𝕀 ω sequence length predecessor prefix_graph last := by
-  rcases hω.exists_predecessor_of_mem_of_nonempty
-      hZF hSource.1 hNonempty with
-    ⟨predecessor, hPredecessorOmega, hSuccessor⟩
+  obtain_dep ⟨predecessor, hPredecessorOmega, hSuccessor⟩ :=
+    hω.exists_predecessor_of_mem_of_nonempty hZF hSource.1 hNonempty
   have hPredecessorLength : ℳ.mem predecessor length := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-  obtainₛ prefix_graph, hRestriction := ⟪sequence ↾ predecessor⟫ using 𝕀
-  have hPrefixSequence :
-      ℳ.IsFiniteSequenceOfLength 𝕀 ω prefix_graph predecessor :=
-    ⟨hPredecessorOmega,
-      by balance [IsSequenceOfLength.restriction hSource.2]⟩
-  rcases (hSource.2.2.2 predecessor).mp hPredecessorLength with
-    ⟨last, hLast⟩
-  exact ⟨predecessor, prefix_graph, last,
-    ⟨hSource, hPredecessorOmega, hSuccessor,
-      hPrefixSequence, hRestriction, hLast⟩⟩
+  letₛ prefix_graph := ⟪sequence ↾ predecessor⟫ using 𝕀 with hRestriction
+  have hPrefixSequence : ℳ.IsFiniteSequenceOfLength 𝕀 ω prefix_graph predecessor :=
+    ⟨hPredecessorOmega, by balance [IsSequenceOfLength.restriction hSource.2]⟩
+  obtain_dep ⟨last, hLast⟩ := (hSource.2.2.2 predecessor).mp hPredecessorLength
+  balance via []
 /-- 同一个序列的末项解析组件逐一唯一。 -/
 theoremₛ components_unique
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
@@ -141,14 +130,9 @@ theoremₛ components_unique
   have hFirstPredecessorOrdinal : ℳ.IsOrdinal firstPredecessor := by balance [hFirst.source.2.1.mem]
   have hPredecessorEq : firstPredecessor = secondPredecessor := by
     balance [SuccessorOf.predecessor_eq, hFirst.length_successor, hSecond.length_successor]
-  have hPrefixEq : firstPrefixSequence = secondPrefixSequence := by
-    subst secondPredecessor
-    exact IsRestrictionOf.eq hExt
-      hFirst.prefix_restriction hSecond.prefix_restriction
-  have hLastEq : firstLast = secondLast := by
-    subst secondPredecessor
-    balance [hFirst.source.2.2.1.2, hFirst.last_value, hSecond.last_value]
-  exact ⟨hPredecessorEq, hPrefixEq, hLastEq⟩
+  subst secondPredecessor
+  exact ⟨rfl, IsRestrictionOf.eq hExt hFirst.prefix_restriction hSecond.prefix_restriction,
+    by balance [hFirst.source.2.2.1.2, hFirst.last_value, hSecond.last_value]⟩
 /-- 非空有限序列的前缀、末项和前驱长度存在且唯一。 -/
 theoremₛ exists_unique_of_nonempty
     .. (hZF) (𝕀) (hω hSource hNonempty) :
@@ -162,14 +146,11 @@ theoremₛ exists_unique_of_nonempty
             otherPredecessor = predecessor ∧
               otherPrefixGraph = prefix_graph ∧
                 otherLast = last := by
-  rcases exists_of_nonempty hZF 𝕀 hω hSource hNonempty with
-    ⟨predecessor, prefix_graph, last, hDecomposition⟩
-  refine ⟨predecessor, prefix_graph, last, hDecomposition, ?_⟩
-  intro otherPredecessor otherPrefixGraph otherLast hOther
-  have hComponents := components_unique hZF.1
-    hDecomposition hOther
-  exact ⟨hComponents.1.symm, hComponents.2.1.symm,
-    hComponents.2.2.symm⟩
+  obtain_dep ⟨predecessor, prefix_graph, last, hDecomposition⟩ :=
+    exists_of_nonempty hZF 𝕀 hω hSource hNonempty
+  refine ⟨predecessor, prefix_graph, last, hDecomposition, fun _ _ _ hOther => ?_⟩
+  have hComponents := components_unique hZF.1 hDecomposition hOther
+  exact ⟨hComponents.1.symm, hComponents.2.1.symm, hComponents.2.2.symm⟩
 /-- 每个有限序列都完整解析为空分支或唯一的前缀/末项分支。 -/
 theoremₛ empty_or_decomposition_exists_unique
     .. (hZF) (𝕀) (hω hSource) : (∀ index, ¬ ℳ.mem index length) ∨
@@ -182,13 +163,10 @@ theoremₛ empty_or_decomposition_exists_unique
                   otherPredecessor otherPrefixGraph otherLast →
               otherPredecessor = predecessor ∧
                 otherPrefixGraph = prefix_graph ∧
-                  otherLast = last := by
-  by_cases hNonempty : ∃ index, ℳ.mem index length
-  · exact Or.inr (exists_unique_of_nonempty
-      hZF 𝕀 hω hSource hNonempty)
-  · exact Or.inl (by
-      intro index hIndex
-      exact hNonempty ⟨index, hIndex⟩)
+                  otherLast = last :=
+  (Classical.em (∃ index, ℳ.mem index length)).elim
+    (fun hNonempty => .inr (exists_unique_of_nonempty hZF 𝕀 hω hSource hNonempty))
+    (fun hEmpty => .inl fun index hIndex => hEmpty ⟨index, hIndex⟩)
 /-- 相同解析组件重建出唯一的原序列。 -/
 theoremₛ sequence_unique_of_components
     {ℳ : Structure.{u}} (hExt)

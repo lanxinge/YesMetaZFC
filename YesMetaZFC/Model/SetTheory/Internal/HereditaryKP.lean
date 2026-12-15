@@ -96,12 +96,12 @@ theoremₛ mh_h_sigma1_collection_l {ω θ K c R} (hw lim wθ) (hK : H_d I θ K)
   obtain_dep ⟨y,hy⟩ := total x xa
   obtain_dep ⟨u,hu⟩ := (Formula.satisfies_exists_iff _ _).mp
     (move.mpr ((Formula.satisfies_exists_iff _ _).mpr ⟨y, (BinarySchema.denote_iff φ ρ x y).mp hy⟩))
-  have read := sigma1_image_up_l i ii full sigma ((τ.push x₀).push u) hu
   have eq : (image_env_l i ((τ.push x₀).push u)).bound = ((ρ.push x).push (i u)).bound := by
     funext k
     exact Fin.cases rfl (Fin.cases rfl (fun _ => rfl)) k
-  exact ⟨i u,(smem_member_l I src.1 src.2 (i u) B₀).mpr u.property,
-    (BinarySchema.denote_iff φ ρ x (i u)).mpr ((Formula.closed_env_l φ.code.erase φ.code.closed eq).mp read)⟩
+  refine ⟨i u,(smem_member_l I src.1 src.2 (i u) B₀).mpr u.property,
+    (BinarySchema.denote_iff φ ρ x (i u)).mpr ?_⟩
+  transferₛ from hu via i using [φ.code.closed]
 
 /-- 用相对化的公式在背景作分离，所取子集仍在同一个遗传片段。 -/
 theoremₛ mh_h_separation_l .. (lim hK src) (φ : UnarySchema n) (ρ a) :

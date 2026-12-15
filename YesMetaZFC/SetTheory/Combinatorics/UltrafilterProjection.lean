@@ -16,16 +16,16 @@ theoremₛ ev_push_basis_l (h) {D E f U V B μ} (fn)
     (hu : IsFilter_d D U) (push : Fi_push_d I E f U V) (basis : Ev_filter_basis_d U B)
     (μo : M.IsOrdinal μ) (bs : M.CardinalLessOrEqual I B μ) :
     ∃ C, Ev_filter_basis_d V C ∧ M.CardinalLessOrEqual I C μ := by
-  obtainₛ g, hg, read := ⟪A ∈ B ↦ T ∈ V | Ev_image_d(f, A, T)⟫ using I
-  case total => exact fun A ha => ev_image_l I h fn (hu.1 A (basis.1 A ha))
-  case unique => exact fun A _ T C ht hc => ht.unique_l I h.1 hc
-  case bound =>
-    intro A T ha ht
-    have im := ht
+  obtainₛ (point) g, hg, read := ⟪A ∈ B ↦ T ∈ V | Ev_image_d(f, A, T)⟫ using I
+  case value =>
+    intro A ha
+    have au := basis.1 A ha
+    obtain ⟨T, im⟩ := ev_image_l I h fn (hu.1 A au)
+    refine ⟨T, ?_, im, fun _ hc => im.unique_l I h.1 hc⟩
     obtain ⟨S, hs⟩ := fe_pull_exists_l I h fn T
     exact (push T).mpr ⟨fun y hy => ((im y).mp hy).elim fun x ⟨_, xy⟩ => fn.output_mem_of_pairMember xy,
-      S, hu.2.2.1 A S (basis.1 A ha) (fun x hx => by
-        obtain ⟨y, _, xy⟩ := fn.2.2 x (hu.1 A (basis.1 A ha) x hx)
+      S, hu.2.2.1 A S au (fun x hx => by
+        obtain ⟨y, _, xy⟩ := fn.2.2 x (hu.1 A au x hx)
         exact (hs x).mpr ⟨y, (im y).mpr ⟨x, hx, xy⟩, xy⟩)
         (fun x hx => ((hs x).mp hx).elim fun y ⟨_, xy⟩ => fn.input_mem_of_pairMember xy), hs⟩
   obtainₛ C, hc := ⟪ranₛ(g)⟫

@@ -55,8 +55,7 @@ theoremₛ ct_ordinal_dominates_l
     e ei ef ground dθ reg rW image
   have tr := ct_image_transitive_l zC hw rank carrier order generic (v_transitive_l I rW) image
   have ne (a : M.Domain) (ha : G a) : ∃ x, M.mem x a := by
-    obtain_dep ⟨_,_,_,_,stat⟩ := ((carrier a).mp (generic.proper a ha).1).1
-    exact stat.2.2.1
+    balance via [((carrier a).mp (generic.proper a ha).1).1]
   have βW := (ft_image_member_l Z order generic ne iu image).mp hu
   obtain_dep ⟨dV,D,S,un,_⟩ := ((carrier d).mp (generic.proper d gd).1).1
   have dW := ZF.v_mono_l I Z rank rW (reg.isCardinal.1.transitive.memberSubset dθ) d dV
@@ -168,8 +167,7 @@ theoremₛ ct_rank_height_bound_l
   obtainₛ l', li' := ⟪v ∘ l⟫ via li, vi
   obtain_dep ⟨m,mi⟩ := ZF.exists_compositionInjection ZE J li' hE
   have ne (a : M.Domain) (ha : G a) : ∃ x, M.mem x a := by
-    obtain_dep ⟨_,_,_,_,stat⟩ := ((carrier a).mp (generic.proper a ha).1).1
-    exact stat.2.2.1
+    balance via [((carrier a).mp (generic.proper a ha).1).1]
   refine ⟨eReg,fun α αθ p ip => ?_⟩
   obtain_dep ⟨_,ord,_⟩ := ct_ordinal_dominates_l zC hw woodin rank carrier order generic
     e ei ef ground π pi pf copies (reg.isCardinal.1.mem αθ) ip

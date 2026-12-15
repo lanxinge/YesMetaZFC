@@ -111,8 +111,7 @@ theoremₛ co_levy_ma_preparation_l {ω κ η V B R} (hw)
   have Wη := ZF.exists_compositionInjection Z I hG'.1 hg
   obtainₛ D, hD := ⟪B × W⟫ using I
   have sub : M.MemberSubset C D := fun x hx => by
-    obtain_dep ⟨p,s,hps,hs,hp,_⟩ := (step.conditions x).mp hx
-    exact (hD x).mpr ⟨p,hp.1,s,hs,hps⟩
+    balance via [(step.conditions x).mp hx, hD]
   obtainₛ j, hj := ⟪C ↪ D⟫ using I via sub
   obtain_dep ⟨l,hl⟩ := ZF.infinite_product_l I Z hw inf ⟨f,hf.1⟩ Wη hD
   have eq := ZF.equinumerous_of_cardinalLessOrEqual Z I
@@ -201,8 +200,7 @@ theoremₛ co_safe_rows_array_l {ω κ b k δ E B R A}
     (read n t).mp (fs n t nt)
   have ds t (tD : M.mem t D) : Name_d M B t := by
     obtain_dep ⟨n,h⟩ := (d t).mp tD
-    obtain_dep ⟨_,_,_,_,_,_,nt,_⟩ := source h
-    exact nt
+    balance via [source h]
   obtain_dep ⟨T,tRel,tRead⟩ := ng_graph_l O Z g (g.proper b bg).1 ds e ev
   obtainₛ P, pow := ⟪𝒫(e κ)⟫
   have pW := v_power_mem_l J rank lim (ZF.v_ordinal_mem_l J ZE rank kℓ) pow
@@ -317,8 +315,7 @@ theoremₛ co_lcoll_precipitous_l {ω κ η V B R b}
   have av₀ := check_map_change_l O₀ Z g₀ tg bg₀ a av
   have dv₀ := check_map_change_l O Z g pg bg d dv
   have de x : d x = e x := by
-    obtain_dep ⟨c,cc,_,_⟩ := zf_check_l M Z bB x
-    balance [qval_unique_l, dv₀, ev]
+    balance [qval_unique_l, dv₀, ev] via [zf_check_l M Z bB x]
   have je x : j (a x) = e x := (ground x).trans (de x)
   have ns₁ := earlier δ B₀ R₀ rδ.isCardinal.1 νδ early
   have nsName := lcoll_nice_sub_name_l Z bB₀ ns₁

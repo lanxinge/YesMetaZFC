@@ -66,7 +66,9 @@ theoremₛ ab_counterexample_run_l
     ab_test_run_l hZFC hΩ certificate source xt count target rank embed hw sequence product generic hi
       lr_ad_m lr_ad_closed_l Fin.elim0 (fun k => Fin.elim0 k) x
   have parameters (k : Fin 18) : ∃ a, Rd_entry_d a (x k) π := by
-    simpa only [Fin.addCases_right] using test.params (Fin.natAdd 5 k)
+    have h := test.params (Fin.natAdd 5 k)
+    rw [Fin.addCases_right] at h
+    exact h
   obtain_dep ⟨y,images⟩ := Classical.axiomOfChoice parameters
   obtain_dep ⟨eqω,eqa,reals,seed,finite,data,present,no⟩ :=
     test.counterexample_l hZF hΩ hωP lr_payoff_closed_l ew images space bad
@@ -154,22 +156,22 @@ theoremₛ Ab_run_d.returned_limit_l {Ω T₀ α V₀ d₀ S₀ P c₀ R₀ π :
   have original := fn0_function_l (ZF.modelsKP hZF)
     ((test.map.function_l hZF hw test.transitive vt test.model test.target fixedX yy image).mp
       (fn0_of_function_l (ZF.modelsKP hZF) frame.returns.1.1))
+  have map_entry {a b s} (ha : M.mem a (v 1)) (as : Rd_entry_d a s (v 3)) (sb : Rd_entry_d s b χ) :
+      Rd_entry_d a b j :=
+    (test.map.entry_l hZF hw test.transitive vt test.model test.target
+      (points a ha) ((cut.2 s b).mp sb).2 image).mp as
   have initial : It_comp_d (v 3) χ j := by
     refine ⟨original.1.1,fun a b => ⟨?_,?_⟩⟩
     · intro ab
       have ha := original.input_mem_of_pairMember ab
       obtain_dep ⟨s,hs,as⟩ := frame.returns.1.1.2.2 a ha
       obtain_dep ⟨b',_,sb⟩ := uncollapse.1.1.2.2 s hs
-      have ab' := (test.map.entry_l hZF hw test.transitive vt test.model test.target
-        (points a ha) ((cut.2 s b').mp sb).2 image).mp as
-      have eq := original.1.2 a b' b ab' ab
-      exact ⟨s,as,eq ▸ sb⟩
+      obtain_dep rfl := original.1.2 a b' b (map_entry ha as sb) ab
+      exact ⟨s,as,sb⟩
     · rintro ⟨s,as,sb⟩
-      exact (test.map.entry_l hZF hw test.transitive vt test.model test.target
-        (points a (frame.returns.1.1.input_mem_of_pairMember as)) ((cut.2 s b).mp sb).2 image).mp as
-  obtain_dep ⟨j',_,composed⟩ := it_comp_elementary_l hZF root returned
-  have eq : j' = j := (square.assoc_l compose composed).unique_l hZF.1 initial
-  have commute : It_comp_d q η j := eq ▸ composed
+      exact map_entry (frame.returns.1.1.input_mem_of_pairMember as) as sb
+  obtain_dep ⟨j',_,commute⟩ := it_comp_elementary_l hZF root returned
+  obtain_dep rfl := (square.assoc_l compose commute).unique_l hZF.1 initial
   -- 极限先单射进内部返回目标，再单射进可数测试壳。
   have into : M.IsSetInjectionFromTo I σ X P := by
     refine ⟨⟨lim.returns.1.1.1,lim.returns.1.1.2.1,?_⟩,lim.returns.1.2⟩
@@ -234,58 +236,46 @@ theoremₛ Ab_counter_run_d.limit_l {c X R dY Y S π G K} (source : Smem_d I c X
     run.returned_limit_l hZF test hw hωP target yy ss zero ir vr
       (eX.symm ▸ fixedX) (fun t ht => points t (eX ▸ ht)) returned
   have eqB : B = y 2 := hZF.1.eq_of_same_members _ _ (fun t => (reals' t).trans (reals t).symm)
-  have root' : Smap_d I ω.val c d X X₁ q := by simpa only [ec,eX] using! root
+  have root' : Smap_d I ω.val c d X X₁ q := ec ▸ eX ▸ root
   let N := smdl_structure_l I (R := R) source.1.2.1
   let N' := smdl_structure_l I (R := R₁) lim.model.1.2.1
   have hN := ZFC.models_zf_l (certificate.native_l I hZF hw)
   have hN' := ZFC.models_zf_l (lim.theory.native_l I hZF hw)
   let I' := kp_pair_l (ZF.modelsKP hN')
   obtain_dep ⟨e,elem,values⟩ := root'.project_l I hZF hw source.1 lim.model.1
-  have ew : e ω = (⟨ω.val,lim.inside.1⟩ : N'.Domain) := Subtype.ext
-    (root'.1.1.1.2 _ _ _ (values ω) (root'.omega_l I hZF hw xt lim.transitive source lim.model ω.property))
-  have ea : e A = (⟨A₁,lim.inside.2.1⟩ : N'.Domain) := Subtype.ext
-    (root'.1.1.1.2 _ _ _ (values A) (eA ▸ aa))
-  have eq : e Q = (⟨Q₁,lim.inside.2.2.1⟩ : N'.Domain) := Subtype.ext
-    (root'.1.1.1.2 _ _ _ (values Q) (eQ ▸ qq))
-  have eu : e U = (⟨U₁,lim.inside.2.2.2⟩ : N'.Domain) := Subtype.ext
-    (root'.1.1.1.2 _ _ _ (values U) (eU ▸ uu))
+  have om := root'.omega_l I hZF hw xt lim.transitive source lim.model ω.property
+  have imgEq {t : N.Domain} {u} {hu : M.mem u X₁} (h : Rd_entry_d t.val u q) : e t = (⟨u,hu⟩ : N'.Domain) :=
+    Subtype.ext (root'.1.1.1.2 _ _ _ (values t) h)
+  have ew := imgEq (hu := lim.inside.1) om
+  have ea := imgEq (hu := lim.inside.2.1) (eA ▸ aa)
+  have eq := imgEq (hu := lim.inside.2.2.1) (eQ ▸ qq)
+  have eu := imgEq (hu := lim.inside.2.2.2) (eU ▸ uu)
   have clock : N'.IsOmega (e ω) := ew.symm ▸ lim.clock
   have sequence : Wd_sequence_d I' (e ω) (e A) := ew.symm ▸ ea.symm ▸ lim.alphabet
   have product : Fp_product_d hN' (e ω) (e A) (e Q) (e U) :=
     ew.symm ▸ ea.symm ▸ eq.symm ▸ eu.symm ▸ lim.product
-  have fa' : N'.IsSetFunctionFromTo I' (e A) (e ω) (e μ) := by
-    let ρ : Env N 3 := ⟨fun k => [A,ω,μ].get k,fun _ => ω⟩
-    exact fn0_function_l (ZF.modelsKP hN') ((fn0_sat_l hN'.1 (image_env_l e ρ) (.bound 1) (.bound 2) (.bound 0)).mp
-      ((elem (fn0_m (.bound 1) (.bound 2) (.bound 0)) (by simp -implicitDefEqProofs) ρ).mp
-        ((fn0_sat_l hN.1 ρ (.bound 1) (.bound 2) (.bound 0)).mpr (fn0_of_function_l (ZF.modelsKP hN) fa))))
+  have fa0 := fn0_of_function_l (ZF.modelsKP hN) fa
+  have fa' : N'.IsSetFunctionFromTo I' (e A) (e ω) (e μ) :=
+    fn0_function_l (ZF.modelsKP hN') (by transferₛ from fa0 via elem reading fn0_sat_l)
   have binary' : Bc_binary_d (e ω) (e a) := by
-    let ρ : Env N 2 := ⟨Fin.cases ω (fun _ => a),fun _ => ω⟩
-    exact (bc_binary_sat_l hN'.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mp
-      ((elem (bc_binary_m (.bound 0) (.bound 1)) (by simp -implicitDefEqProofs) ρ).mp
-        ((bc_binary_sat_l hN.1 ρ (.bound 0) (.bound 1)).mpr binary))
+    transferₛ from binary via elem reading bc_binary_sat_l
   have empty' : ∀ t, ¬ N'.mem t (e o) := by
-    let ρ : Env N 1 := ⟨fun _ => o,fun _ => o⟩
-    exact (Formula.satisfies_isEmpty_iff (image_env_l e ρ) .newest).mp
-      ((elem (Formula.isEmpty .newest) (by simp -implicitDefEqProofs) ρ).mp
-        ((Formula.satisfies_isEmpty_iff ρ .newest).mpr empty))
+    transferₛ from empty via elem reading Formula.satisfies_isEmpty_iff
   have first' := (em_entry_l hN.1 hN'.1 e elem o κ A).mp first
   obtain_dep ⟨t,kt,tk⟩ := (commute.2 κ.val K).mp image
-  have et := root'.1.1.1.2 _ _ _ kt (values κ)
-  have image' : Rd_entry_d (e κ).val K η := et ▸ tk
+  have image' : Rd_entry_d (e κ).val K η := (root'.1.1.1.2 _ _ _ kt (values κ)) ▸ tk
   have nat := root'.natural_l hZF hw xt lim.transitive source lim.model ω.property
   have real := (smem_fn0_l I hZF.1 source xt ω ω a).mp binary.1
   have fixed := root'.fixed_function_l hZF hw xt lim.transitive source lim.model
-    (root'.omega_l I hZF hw xt lim.transitive source lim.model ω.property) nat ω.property a.property real
-    (fun _ t edge => nat t (real.bound_l edge).2)
+    om nat ω.property a.property real (fun _ t edge => nat t (real.bound_l edge).2)
   have epa : (e a).val = y 4 := (root'.1.1.1.2 _ _ _ (values a) fixed).trans (param.trans eya.symm)
-  obtain ⟨σ,name⟩ := rp_name_exists_l hN' clock fa' product
+  obtain_dep ⟨σ,name⟩ := rp_name_exists_l hN' clock fa' product
   refine_pack ⟨T₀,α,V₀,d₀,W₀,P,b,R₀,π₀,_,test,hωP,y,images,eyω,eya,reals,seed,finite,data,number,present,no,
     d,X₁,R₁,q,η,lim.model,lim.theory,lim.transitive,count,root',ret,commute,
     e,elem,values,congrArg Subtype.val ew,epa,clock,binary',sequence,fa',
-    empty',first',image',product,σ,name,H,?_,?_⟩
-  · simpa only [eq,eu] using! generic
-  · intro t
-    rw [ew,ea,eu]
-    exact (same t).trans (by rw [eqB])
+    empty',first',image',product,σ,name,H,?_⟩
+  refine ⟨by rw [eq,eu]; exact generic,fun t => ?_⟩
+  rw [ew,ea,eu,← eqB]
+  exact same t
 
 end YesMetaZFC.SetTheory.LargeCardinal

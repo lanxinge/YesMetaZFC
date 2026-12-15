@@ -58,7 +58,6 @@ theoremₛ ZF.gch_power_l .. {𝒞} (I hZF) (hg : GCH_d I) {ω κ} (hω : M.IsOm
     ∃ P θ F, M.IsPowerSetOf P κ ∧ M.IsHartogsNumber I θ κ ∧ M.IsSetBijectionFromTo I F P θ := by
   obtainₛ P, hP := ⟪𝒫(κ)⟫
   obtain ⟨θ, hθ⟩ := ZF.exists_hartogsNumber hZF I κ
-  obtain ⟨F, hF⟩ := hg ω κ P θ hω hκ hP hθ
-  exact_pack ⟨P, θ, F, hP, hθ, hF⟩
+  balance via [hg ω κ P θ hω hκ hP hθ]
 
 end YesMetaZFC.SetTheory

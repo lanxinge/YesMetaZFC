@@ -94,15 +94,10 @@ theoremₛ co_branch_hc_iff_l .. (hw reg wχ layer src K₀)
   have levels (T S H : N.Domain) :
       Mb_rel_levels_d X k T S H ↔ Mb_rel_levels_d X.val k.val T.val S.val H.val := by
     let ρ : Env N 5 := ⟨fun i => [X,k,T,S,H].get i,fun _ => X⟩
-    exact (mb_rel_levels_sat_l K₀.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
-      ((smem_delta_image_l I src tr (mb_rel_levels_delta_l ..) ρ).trans
-        (mb_rel_levels_sat_l Z.1 (image_env_l e ρ) ..))
+    transferₛ via src
   have chain (T S B : N.Domain) :
       Mb_rel_chain_d X T S B ↔ Mb_rel_chain_d X.val T.val S.val B.val := by
-    let ρ : Env N 4 := ⟨fun i => [X,T,S,B].get i,fun _ => X⟩
-    exact (mb_rel_chain_sat_l K₀.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-      ((smem_delta_image_l I src tr (mb_rel_chain_delta_l ..) ρ).trans
-        (mb_rel_chain_sat_l Z.1 (image_env_l e ρ) ..))
+    transferₛ via src using [K₀.1] reading mb_rel_chain_sat_l
   refine Iff.trans ?_ (mb_branch_typed_iff_l Z prod kX).symm
   constructor
   · intro h T S H tE sE hE dt ds dh lv

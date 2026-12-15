@@ -68,8 +68,7 @@ theoremₛ il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E
     let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
     let σ : Env M 1 := ⟨fun _ => D',fun _ => D'⟩
     have dφ : φ.IsDelta0 := .forallMem _ (.forallMem _ (.mem ..))
-    have move := smap_delta_l I Z hw trN trN' srcN large jm φ (by decide) dφ ρ σ (fun _ => dj)
-    balance [Iff.mp, (move.mp ((Formula.satisfies_isTransitive_iff ρ .newest).mpr trD))]
+    transferₛ from trD via jm
   have nonempty : ∃ x, M.mem x D' := by
     obtain_dep ⟨x,hx⟩ := lo.2.1
     obtain_dep ⟨y,hy,xy⟩ := fn.1.2.2 x hx

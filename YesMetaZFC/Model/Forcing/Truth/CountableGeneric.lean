@@ -28,16 +28,15 @@ theoremₛ countable_some_forces_l {B R z} (O : Cond_order_d M B R z)
     have value t (ht : Name_d M B t) : ∃ x : E.Domain, Val_d M B U t x.val := by
       obtain_dep ⟨x,hx,_⟩ := val_exists_unique_l M wf like B U ht
       exact ⟨⟨x,(ext_iff_l M wf like B empty U x).mpr ⟨t,hx⟩⟩,hx⟩
-    obtain ⟨b,hb⟩ := Classical.axiomOfChoice (fun i : Fin n => value (ρ.bound i) (names (.bound i)))
-    obtain ⟨f,hf⟩ := Classical.axiomOfChoice (fun i : Nat => value (ρ.free i) (names (.free i)))
+    obtain_dep ⟨b,hb⟩ := Classical.axiomOfChoice (fun i : Fin n => value (ρ.bound i) (names (.bound i)))
+    obtain_dep ⟨f,hf⟩ := Classical.axiomOfChoice (fun i : Nat => value (ρ.free i) (names (.free i)))
     let η : Env E n := ⟨b,f⟩
-    have vals : Val_env_d (E := E) (fun t x => Val_d M B U t x.val) ρ η :=
-      fun t => match t with
-        | .bound i => hb i
-        | .free i => hf i
-    exact ⟨U,g,η,vals,(val_formula_eval_l O kp sep g wf like empty φ fc ρ η vals).2.mp ⟨p,pU,force⟩⟩
+    have vals : Val_env_d (E := E) (fun t x => Val_d M B U t x.val) ρ η
+      | .bound i => hb i
+      | .free i => hf i
+    exact_pack ⟨U,g,η,vals,(val_formula_eval_l O kp sep g wf like empty φ fc ρ η vals).2.mp ⟨p,pU,force⟩⟩
   · rintro ⟨U,g,η,vals,truth⟩
     obtain_dep ⟨p,pU,force⟩ := (val_formula_eval_l O kp sep g wf like empty φ fc ρ η vals).2.mpr truth
-    exact ⟨p,(g.proper p pU).1,(g.proper p pU).2,force⟩
+    exact_pack ⟨p,(g.proper p pU).1,(g.proper p pU).2,force⟩
 
 end YesMetaZFC.Model.Forcing.Internal

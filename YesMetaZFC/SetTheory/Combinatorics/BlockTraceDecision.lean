@@ -29,15 +29,12 @@ theoremₛ bl_trace_decide_l (Z : M.Models ZF) {ω P κ C L π a} (hω : M.IsOme
       ∀ b, M.mem b L → Bl_fin_trace_d I ω C D b ∨ Bl_cof_trace_d I ω C D b := by
   let ρ := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push C
   obtainₛ G, read := ⟪T ∈ P | Bl_trace_family_d(ω, C, L, T)⟫ using I
-  obtainₛ f, hf, fr := ⟪b ∈ L ↦ T ∈ G | Bl_index_trace_d(ω, C, b, T)⟫ using I
-  case total => exact fun b _ => bl_trace_exists_l I Z ω C b
-  case unique =>
-    exact fun b _ T R ht hr => Z.1.eq_of_same_members T R (fun i =>
-      (ht i).trans (hr i).symm)
-  case bound =>
-    intro b T hb ht
-    have ht := ht
-    exact (read T).mpr ⟨(hP T).mpr (fun i hi => ((ht i).mp hi).1), b, hb, ht⟩
+  obtainₛ (point) f, hf, fr := ⟪b ∈ L ↦ T ∈ G | Bl_index_trace_d(ω, C, b, T)⟫ using I
+  case value =>
+    intro b hb
+    obtain ⟨T, ht⟩ := bl_trace_exists_l I Z ω C b
+    refine ⟨T, (read T).mpr ⟨(hP T).mpr (fun i hi => ((ht i).mp hi).1), b, hb, ht⟩, ht, ?_⟩
+    exact fun R hr => Z.1.eq_of_same_members T R fun i => (ht i).trans (hr i).symm
   have onto : M.IsSetSurjectiveOnto I f L G := fun T ht => by
     obtain ⟨_, b, hb, hT⟩ := (read T).mp ht
     exact ⟨b, hb, (fr b T).mpr ⟨hb, hT⟩⟩

@@ -1,6 +1,7 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectTrace
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.CodePattern
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.QuineEncoding.Project
+import YesMetaZFC.Tactic.Metatheory
 
 /-!
 # 自然数行码的有限规则编译
@@ -49,28 +50,17 @@ noncomputable def Expr.variables {n : Nat} : Expr n → List (Fin n)
 
 theoremₛ Expr.variable_le {n} (expr : Expr n) (env : Fin n → Nat)
     {index} (h : index ∈ expr.variables) : env index ≤ expr.eval env := by
-  have append_cases (left right : List (Fin n))
-      (h : index ∈ left ++ right) : index ∈ left ∨ index ∈ right := by
-    induction left with
-    | nil => exact Or.inr h
-    | cons head tail ih =>
-      cases h with
-      | head => exact Or.inl (.head _)
-      | tail _ h =>
-        cases ih h with
-        | inl h => exact Or.inl (.tail _ h)
-        | inr h => exact Or.inr h
   induction expr with
   | literal _ => cases h
   | var _ =>
-    cases h with
-    | head => exact Nat.le_refl _
-    | tail _ h => cases h
-  | succ body ih => balance [Nat.le_trans, ih, Nat.le_succ]
+      cases h with
+      | head => exact Nat.le_refl _
+      | tail _ h => cases h
+  | succ body ih => exact Nat.le_trans (ih h) (Nat.le_succ _)
   | pair left right ihLeft ihRight =>
-    cases append_cases left.variables right.variables h with
-    | inl h => balance [Nat.le_trans, ihLeft, ProofCode.left_le_godel_pair_value]
-    | inr h => balance [Nat.le_trans, ihRight, ProofCode.right_le_godel_pair_value]
+      rcases List.mem_append.mp h with h | h
+      · exact Nat.le_trans (ihLeft h) (ProofCode.left_le_godel_pair_value _ _)
+      · exact Nat.le_trans (ihRight h) (ProofCode.right_le_godel_pair_value _ _)
 
 @[simp] theoremₛ Expr.term_substituteMapped {n : Nat} (expr)
     {sb sf tb tf : SetContext} (env : Fin n → SetTerm sb sf)
@@ -78,7 +68,7 @@ theoremₛ Expr.variable_le {n} (expr : Expr n) (env : Fin n → Nat)
     (expr.term env).substituteMapped bs fs =
       expr.term (fun index => (env index).substituteMapped bs fs) := by
   induction expr with
-  | literal value => balance [finite_numeral_term_substituteMapped]
+  | literal value => exact finite_numeral_term_substituteMapped bs fs value
   | var _ => rfl
   | succ _ ih => exact congrArg successor_term ih
   | pair _ _ ihLeft ihRight =>
@@ -90,7 +80,7 @@ theoremₛ Expr.variable_le {n} (expr : Expr n) (env : Fin n → Nat)
     (expr.term env).renameMapped bs fs =
       expr.term (fun index => (env index).renameMapped bs fs) := by
   induction expr with
-  | literal value => balance [finite_numeral_term_renameMapped]
+  | literal value => exact finite_numeral_term_renameMapped bs fs value
   | var _ => rfl
   | succ _ ih => exact congrArg successor_term ih
   | pair _ _ ihLeft ihRight =>
@@ -100,10 +90,11 @@ theoremₛ Expr.evaluate {T} (C : CertificateCore T)
     {n} (expr env) :
     Derives T [] ((expr.term (fun index => numₘ(env index)) : Code) ≐ₘ numₘ(expr.eval env)) := by
   induction expr with
-  | literal _ | var _ => exact Metatheory.Derives.equality_refl _
-  | succ body ih => balance [successor_term_congr_of_equality]
-  | pair left right ihLeft ihRight =>
-      balance [Metatheory.Derives.equality_trans, IntrinsicPairing.pair_congr_of_equalities, C.pair_value]
+  | literal _ | var _ => exact .eq_refl _
+  | succ _ ih => exact successor_term_congr_of_equality _ _ ih
+  | pair l r hl hr =>
+      exact .eq_trans (IntrinsicPairing.pair_congr_of_equalities _ _ _ _ hl hr)
+        (C.pair_value (l.eval env) (r.eval env))
 
 noncomputable def allOf {bound free : SetContext} : List (SetFormula bound free) → SetFormula bound free
   | [] => .truth
@@ -160,7 +151,7 @@ theoremₛ quantify_delta0 {free} (count : Nat) (bound : SetOpenTerm free)
     Formula.IsDelta0 set_levy_bound (quantify count bound body) := by
   induction count with
   | zero => exact h
-  | succ n ih => balance [ih, Formula.IsDelta0.bounded_exists]
+  | succ n ih => exact ih _ (.bounded_exists _ h)
 
 structure Rule where
   arity : Nat
@@ -181,54 +172,30 @@ noncomputable def Rule.template (rule : Rule) : FormulaTemplate.Binary where
     (rule.matrix (fun index => .bvar (project_bound_variable index))
       (.fvar .here) (.fvar (.there .here)))
 
+/-- 映射后的全合取在所有元素都为 `Delta0` 时保持 `Delta0`。 -/
+private theoremₛ allOf_map_delta0 {α : Type} {bound free : SetContext}
+    (xs : List α) (f : α → SetFormula bound free)
+    (hStep : ∀ x, Formula.IsDelta0 set_levy_bound (f x)) :
+    Formula.IsDelta0 set_levy_bound (allOf (xs.map f)) :=
+  allOf_delta0 _ (fun _ h => by
+    obtain ⟨_, _, rfl⟩ := List.mem_map.mp h
+    exact hStep _)
+
 @[simp] theoremₛ Rule.matrix_substituteMapped (rule : Rule) {sb sf tb tf}
     (env : Fin rule.arity → SetTerm sb sf) (row trace : SetTerm sb sf)
     (bs fs) :
     (rule.matrix env row trace).substituteMapped bs fs =
       rule.matrix (fun index => (env index).substituteMapped bs fs)
         (row.substituteMapped bs fs) (trace.substituteMapped bs fs) := by
-  have hGuards : ∀ guards : List (Expr rule.arity × Expr rule.arity),
-      (allOf (guards.map (fun guard => guard.1.term env ∈ₘ guard.2.term env))).substituteMapped bs fs =
-        allOf (guards.map (fun guard =>
-          guard.1.term (fun index => (env index).substituteMapped bs fs) ∈ₘ
-            guard.2.term (fun index => (env index).substituteMapped bs fs))) := by
-    intro guards
-    induction guards with
-    | nil => rfl
-    | cons guard _ ih =>
-        exact congr (congrArg Formula.conj
-          (congr (congrArg membership_formula
-            (guard.1.term_substituteMapped env bs fs))
-            (guard.2.term_substituteMapped env bs fs))) ih
-  have hPremises : ∀ premises : List (Expr rule.arity),
-      (allOf (premises.map (fun premise => premise.term env ∈ₘ trace))).substituteMapped bs fs =
-        allOf (premises.map (fun premise =>
-          premise.term (fun index => (env index).substituteMapped bs fs) ∈ₘ
-            trace.substituteMapped bs fs)) := by
-    intro premises
-    induction premises with
-    | nil => rfl
-    | cons premise _ ih =>
-        exact congr (congrArg Formula.conj
-          (congrArg (fun term => term ∈ₘ trace.substituteMapped bs fs)
-            (premise.term_substituteMapped env bs fs))) ih
-  exact congr (congrArg Formula.conj
-    (congrArg (fun term => row.substituteMapped bs fs ≐ₘ term)
-      (rule.head.term_substituteMapped env bs fs)))
-    (congr (congrArg Formula.conj (hGuards rule.guards)) (hPremises rule.premises))
+  simp only [Rule.matrix, Formula.substituteMapped, allOf_substituteMapped, List.map_map,
+    Function.comp_def, membership_formula, Arguments.substituteMapped, Expr.term_substituteMapped]
 
 theoremₛ Rule.matrix_delta0 (rule) {bound free}
     (env : Fin rule.arity → SetTerm bound free) (row trace : SetTerm bound free) :
-    Formula.IsDelta0 set_levy_bound (rule.matrix env row trace) := by
-  apply Formula.IsDelta0.conj (.equal _ _) (Formula.IsDelta0.conj ?_ ?_)
-  · generalize rule.guards = guards
-    induction guards with
-    | nil => exact .truth
-    | cons guard _ ih => exact .conj (.rel _ _) ih
-  · generalize rule.premises = premises
-    induction premises with
-    | nil => exact .truth
-    | cons premise _ ih => exact .conj (.rel _ _) ih
+    Formula.IsDelta0 set_levy_bound (rule.matrix env row trace) :=
+  .conj (.equal _ _) (.conj
+    (allOf_map_delta0 rule.guards _ (fun _ => .rel _ _))
+    (allOf_map_delta0 rule.premises _ (fun _ => .rel _ _)))
 
 theoremₛ Rule.template_delta0 (rule) :
     Formula.IsDelta0 set_levy_bound rule.template.body :=

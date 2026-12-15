@@ -33,8 +33,7 @@ theoremₛ Dj_hull_map_d.fix_relation_l (h : Dj_hull_map_d k ω μ δ κ B j Φ)
 
 variable (read : (⟨3,ja_value_m .newest (.bound 1) (.bound 2),
     by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ) (rr : Rd_entry_d R R j)
-include read rr
-
+include read rr in
 theoremₛ lr_predicate_map_l {a b} (m : Lr_map_d k ω B j Φ) (ab : Rd_entry_d a b j) (level : Ja_value_d R a X) :
     ∃ Y, Rd_entry_d X Y j ∧ Ja_value_d R b Y := by
   let N := rt_model_l B m.ne_l
@@ -52,12 +51,9 @@ theoremₛ lr_predicate_map_l {a b} (m : Lr_map_d k ω B j Φ) (ab : Rd_entry_d 
     (eq.mp ((ja_value_sat_l ρ .newest (.bound 1) (.bound 2)).mpr lev))⟩
 
 include g in
-theoremₛ Dj_lift_d.predicate_low_l (cr : Dj_core_d k ω R) (level : Ja_value_d R η X)
+theoremₛ Dj_lift_d.predicate_low_l (xy : Rd_entry_d X Y j) (cy : Dj_core_d k ω Y)
     (sq : M.IsCartesianProduct I Q κ κ) (missing : Dj_missing_d k ω κ Q A) :
     ∃ x, Dj_core_d k ω x ∧ (M.MemberSubset x κ ∨ M.MemberSubset x Q) ∧ ¬ M.mem x X := by
-  obtain_dep ⟨Y,xy,lev⟩ := lr_predicate_map_l Z hw read rr g.toLr_map_d g.image level
-  obtain_dep ⟨_,_,_,_,lim,_⟩ := g.slice
-  have cy := cr.jensen_l Z hw lim.1 lev
   obtain_dep ⟨x,cx,loc,out⟩ := missing
   refine ⟨x,cx,loc,fun xx => ?_⟩
   have m := g.toLr_map_d

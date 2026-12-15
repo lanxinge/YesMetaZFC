@@ -60,9 +60,7 @@ theoremₛ tg_continue_assemble_l {ω C k₀ l₀}
   have eq := kpair_injective_l M cpM ((congrArg Subtype.val ez).symm ▸ pair)
   have θτ : θ.bound 1 = τ := Subtype.ext eq.1.symm
   have wu : w = u := Subtype.ext eq.2
-  have tagsM : Fn0_d a.val ω t₀.val := hw ▸ (fn0_sat_l hZF.1 ..).mp
-    ((rt_model_delta_l fs.transitive nc (fn0_delta_l (.bound 0) (.bound 1) (.bound 2))
-      (⟨fun i => [a, ι.bound 0, t₀].get i, fun _ => a⟩ : Env (rt_model_l C nc) 3)).mp ((fn0_sat_l ext ..).mpr tags))
+  have tagsM : Fn0_d a.val ω t₀.val := by transferₛ from tags via fs.transitive
   have ea : a.val = k₀ := (fn0_function_l (ZF.modelsKP hZF) tagsM).2.1.eq hZF.1
     (etv.symm ▸ (fn0_function_l (ZF.modelsKP hZF) labels).2.1)
   have eb : b.val = l₀ := ((rt_successor_l fs.transitive nc hZF.1 b a).mp sl).eq hZF.1 (ea.symm ▸ first)

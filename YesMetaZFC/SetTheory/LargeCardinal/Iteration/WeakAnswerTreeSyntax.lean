@@ -22,7 +22,7 @@ set_predicate It_branch_native_d / it_branch_m (α T B) in M satisfies it_branch
 
 theoremₛ it_branch_sat_l (hE : Extensional M) {d} (η : Env M d) (α T B : Term d) :
     Formula.satisfies η (it_branch_m α T B) ↔ It_branch_d (α.eval η) (T.eval η) (B.eval η) := by
-  simp (disch := assumption) only [it_branch_read_l, It_branch_native_d]
+  rw [it_branch_read_l hE, It_branch_native_d]
   exact ⟨fun ⟨a, b, c, d⟩ => ⟨a, b, c, d⟩, fun h => ⟨h.subset, h.chain, h.down, h.cofinal⟩⟩
 
 variable (K : M.Models KP) in
@@ -38,13 +38,14 @@ theoremₛ it_embedding_kp_sat_l (K : M.Models KP) .. (η) (ω B Q G a N W P : T
   rw [it_embedding_read_l K]
   exact ⟨fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,e⟩,fun h => ⟨h.model,h.function,h.domain,h.elementary,h.commute⟩⟩
 
+section
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ it_embedding_sat_l .. (η ω B Q G a N W P) :
     Formula.satisfies η (it_embedding_m ω B Q G a N W P) ↔
-      It_embedding_d I (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) := by
-  balance [it_embedding_kp_sat_l]
+      It_embedding_d I (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) :=
+  it_embedding_kp_sat_l (ZF.modelsKP hZF) η ω B Q G a N W P
 
 variable (K : M.Models KP) in
 set_predicate It_cone_native_d / it_cone_m (ω B Q G a N W P) in M using K, K.1 satisfies it_cone_read_l :=
@@ -54,13 +55,13 @@ set_predicate It_cone_native_d / it_cone_m (ω B Q G a N W P) in M using K, K.1 
 theoremₛ it_cone_kp_sat_l (K) .. (η ω B Q G a N W P) :
     Formula.satisfies η (it_cone_m ω B Q G a N W P) ↔
       It_cone_d (kp_pair_l K) (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) := by
-  simp only [it_cone_read_l K, It_cone_native_d]
+  rw [it_cone_read_l K, It_cone_native_d]
   exact ⟨fun ⟨a, b⟩ => ⟨a, b⟩, fun h => ⟨h.toIt_embedding_d, h.cover⟩⟩
 
 theoremₛ it_cone_sat_l .. (η ω B Q G a N W P) :
     Formula.satisfies η (it_cone_m ω B Q G a N W P) ↔
-      It_cone_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) := by
-  balance [it_cone_kp_sat_l]
+      It_cone_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) :=
+  it_cone_kp_sat_l (ZF.modelsKP hZF) η ω B Q G a N W P
 
 set_predicate Wi_limit_native_d / wi_limit_m (ω B Q G c N W P) in M using hZF, hZF.1, (ZF.modelsKP hZF), I satisfies wi_limit_read_l :=
   ⟪∃ L A p H R r, it_system_sat_l(B, L, Q, G, A, p, H, R) ∧
@@ -71,23 +72,13 @@ set_predicate Wi_limit_native_d / wi_limit_m (ω B Q G c N W P) in M using hZF, 
 theoremₛ wi_limit_sat_l .. (η) (ω B Q G c N W P : Term d) :
     Formula.satisfies η (wi_limit_m ω B Q G c N W P) ↔
       Wi_limit_d hZF (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (c.eval η) (N.eval η) (W.eval η) (P.eval η) := by
-  simp only [wi_limit_read_l hZF, Wi_limit_native_d, Wi_limit_d]
-
-end YesMetaZFC.SetTheory.LargeCardinal
+  rw [wi_limit_read_l hZF]; rfl
 
 /-! ## 强返回极限证书的公式层
 
 该层只编码 `Wi_limit_tree_d` 的直接字段。树枝的 `It_wf_branch_d`
 仍由外部强接口消费，避免在公式层伪造其初等性见证。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
-variable (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
-
  noncomputable def wi_limit_tree_m {d} (ω B T Q G c N W P : Term d) : Formula 1 d := set[d] ⟪
   ∃ L A p H R r, ⌜it_system_m⌝ₚ(⌜B⌝ₛ, L, ⌜Q⌝ₛ, ⌜G⌝ₛ, A, p, H, R) ∧
     (∀ i j, ⌜rd_entry0_m⌝ₚ(i, j, L) ↔ i ∈ ⌜B⌝ₛ ∧ j ∈ ⌜B⌝ₛ ∧
@@ -104,26 +95,31 @@ theoremₛ wi_limit_tree_sat_l {d} (η : Env M d) (ω B T Q G c N W P : Term d) 
     Formula.satisfies η (wi_limit_tree_m ω B T Q G c N W P) ↔
       Wi_limit_tree_d hZF (ω.eval η) (B.eval η) (T.eval η) (Q.eval η) (G.eval η)
         (c.eval η) (N.eval η) (W.eval η) (P.eval η) := by
-  simp only [wi_limit_tree_m, Wi_limit_tree_d, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    it_system_sat_l hZF.1, di_limit_sat_l hZF.1, smem_sat_l I,
-    it_cone_sat_l hZF, rd_entry0_sat_l hZF.1,
-    it_project_sat_l hZF.1, wf_rel_sat_l hZF.1,
-    Definitional.Term.eval_weaken]
-  rfl
+  rw [wi_limit_tree_m, Wi_limit_tree_d]
+  iterate 6 (refine (Formula.satisfies_exists_iff _ _).trans (exists_congr fun _ => ?_))
+  repeat rw [Formula.satisfies_conj_iff]
+  refine and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_ ?_)))))
+  · rw [it_system_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · iterate 2 (refine (Formula.satisfies_forall_iff _ _).trans (forall_congr' fun _ => ?_))
+    rw [Formula.satisfies_iff_iff]; repeat rw [Formula.satisfies_conj_iff]
+    rw [Formula.satisfies_mem_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hZF.1, rd_entry0_sat_l hZF.1]
+    (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · rw [di_limit_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · rw [smem_sat_l I]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)])
+  · rw [it_cone_sat_l hZF]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)])
+  · iterate 2 (refine (Formula.satisfies_forall_iff _ _).trans (forall_congr' fun _ => ?_))
+    rw [Formula.satisfies_iff_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+      rd_entry0_sat_l hZF.1, it_project_sat_l hZF.1]
+    (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · rw [wf_rel_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)])
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 定向系统初等性的公式层
 
 将 `Di_elementary_d` 的全分量量化直接编码为一阶公式，供强树枝证书复用。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
+section
 variable (I : kpair_convention_l.Interpretation M)
 
  noncomputable def di_elementary_m {d} (ω L A p T R : Term d) : Formula 1 d := set[d] ⟪
@@ -141,20 +137,26 @@ theoremₛ di_elementary_sat_l {d} (hE : Extensional M) (η : Env M d)
     Formula.satisfies η (di_elementary_m ω L A p T R) ↔
       Di_elementary_d I (ω.eval η) (L.eval η) (A.eval η) (p.eval η)
         (T.eval η) (R.eval η) := by
-  simp only [di_elementary_m, Di_elementary_d, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_iff_iff,
-    di_stage_sat_l I hE, smap_sat_l I hE, Formula.satisfies_mem_iff,
-    rd_entry0_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
+  rw [di_elementary_m, Di_elementary_d]
+  iterate 8 (refine (Formula.satisfies_forall_iff _ _).trans (forall_congr' fun _ => ?_))
+  rw [Formula.satisfies_imp_iff, Formula.satisfies_imp_iff, Formula.satisfies_imp_iff,
+    di_stage_sat_l I hE, di_stage_sat_l I hE, rd_entry0_sat_l hE]
+  repeat rw [Definitional.Term.eval_weaken (ℳ := M)]
+  refine imp_congr Iff.rfl (imp_congr Iff.rfl (imp_congr Iff.rfl ?_))
+  refine (Formula.satisfies_exists_iff _ _).trans (exists_congr fun _ => ?_)
+  rw [Formula.satisfies_conj_iff]
+  refine and_congr ?_ ?_
+  · rw [smap_sat_l I hE]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · iterate 2 (refine (Formula.satisfies_forall_iff _ _).trans (forall_congr' fun _ => ?_))
+    rw [Formula.satisfies_iff_iff]; repeat rw [Formula.satisfies_conj_iff]
+    rw [Formula.satisfies_mem_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hE, rd_entry0_sat_l hE]
+    (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 线性状态、历史与全前驱保持的一阶编码 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
+section
+variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 set_predicate Wi_state_native_d / wi_state_m (ω α T Q G a A S P) in M using I, hZF, hZF.1, (ZF.modelsKP hZF) satisfies wi_state_read_l :=
@@ -169,7 +171,7 @@ set_predicate Wi_state_native_d / wi_state_m (ω α T Q G a A S P) in M using I,
 theoremₛ wi_state_sat_l {d} (η : Env M d) (ω α T Q G a A S P : Term d) :
     Formula.satisfies η (wi_state_m ω α T Q G a A S P) ↔
       Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) (a.eval η) (A.eval η) (S.eval η) (P.eval η) := by
-  simp only [wi_state_read_l hZF, Wi_state_native_d]
+  rw [wi_state_read_l hZF, Wi_state_native_d]
   exact ⟨fun ⟨a, b, c, d, e⟩ => ⟨⟨a, b, c, d⟩, e⟩, fun h => ⟨h.diagram, h.linear, h.sources, h.count, h.returns⟩⟩
 
 set_predicate Wi_keep_native_d / wi_keep_m (Q G P Q' G' P') in M satisfies wi_keep_read_l :=
@@ -180,21 +182,21 @@ set_predicate Wi_keep_native_d / wi_keep_m (Q G P Q' G' P') in M satisfies wi_ke
 theoremₛ wi_keep_sat_l (hE : Extensional M) .. (η) (Q G P Q' G' P' : Term d) :
     Formula.satisfies η (wi_keep_m Q G P Q' G' P') ↔
       Wi_keep_d (Q.eval η) (G.eval η) (P.eval η) (Q'.eval η) (G'.eval η) (P'.eval η) := by
-  simp (disch := assumption) only [wi_keep_read_l, Wi_keep_native_d, Wi_keep_d]
+  rw [wi_keep_read_l hE]; rfl
 
 set_predicate Wi_at_native_d / wi_at_m (H i T Q G P) in M satisfies wi_at_read_l :=
   ⟪∃ s, esp_entry(i, s, H) ∧ Rd_quad_d(s, T, Q, G, P)⟫
 
 theoremₛ wi_at_sat_l (hE) .. (η) (H i T Q G P : Term d) :
     Formula.satisfies η (wi_at_m H i T Q G P) ↔ Wi_at_d (H.eval η) (i.eval η) (T.eval η) (Q.eval η) (G.eval η) (P.eval η) := by
-  simp (disch := assumption) only [wi_at_read_l, Wi_at_native_d, Wi_at_d]
+  rw [wi_at_read_l hE]; rfl
 
 set_predicate Wi_past_native_d / wi_past_m (H Q G P) in M satisfies wi_past_read_l :=
   ⟪∀ i U Q' G' P', wi_at_sat_l(H, i, U, Q', G', P') → wi_keep_sat_l(Q', G', P', Q, G, P)⟫
 
 theoremₛ wi_past_sat_l (hE) .. (η H Q G P) :
     Formula.satisfies η (wi_past_m H Q G P) ↔ Wi_past_d (H.eval η) (Q.eval η) (G.eval η) (P.eval η) := by
-  simp (disch := assumption) only [wi_past_read_l, Wi_past_native_d, Wi_past_d]
+  rw [wi_past_read_l hE]; rfl
 
 set_predicate Wi_history_native_d / wi_history_m (ω a A S α D H) in M using hZF, hZF.1 satisfies wi_history_read_l :=
   ⟪Fn0_d(α, D, H) ∧
@@ -206,21 +208,20 @@ set_predicate Wi_history_native_d / wi_history_m (ω a A S α D H) in M using hZ
 theoremₛ wi_history_sat_l .. (η) (ω a A S α D H : Term d) :
     Formula.satisfies η (wi_history_m ω a A S α D H) ↔
       Wi_history_d hZF (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (α.eval η) (D.eval η) (H.eval η) := by
-  simp only [wi_history_read_l hZF, Wi_history_native_d]
+  rw [wi_history_read_l hZF, Wi_history_native_d]
   exact ⟨fun ⟨a, b, c⟩ => ⟨a, b, c⟩, fun h => ⟨h.function, h.rows, h.past⟩⟩
-
-end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! ## 相邻保持给出整列历史相容性
 
 对实际一阶公式作内部自然数归纳。证明覆盖内部全部自然数，
 不把外部标准有限链或外部任意谓词归纳代替内部 ω 运行。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
+variable (hE : Extensional M) in
+private set_predicate Wi_chain_past_step_d / wi_chain_past_step_m (H j) in M using hE :=
+  ⟪∀ i T Q G P U Q' G' P', i ∈ j → wi_at_sat_l(H, i, T, Q, G, P) →
+    wi_at_sat_l(H, j, U, Q', G', P') → wi_keep_sat_l(Q, G, P, Q', G', P')⟫
+
+section
 include hZF
 
 theoremₛ wi_chain_past_l {ω D H} (hw : M.IsOmega ω) (fn : Fn0_d ω D H)
@@ -229,50 +230,31 @@ theoremₛ wi_chain_past_l {ω D H} (hw : M.IsOmega ω) (fn : Fn0_d ω D H)
       Wi_at_d H i T Q G P → Wi_at_d H j U Q' G' P' → Wi_keep_d Q G P Q' G' P') :
     ∀ i j T Q G P U Q' G' P', M.mem i j →
       Wi_at_d H i T Q G P → Wi_at_d H j U Q' G' P' → Wi_keep_d Q G P Q' G' P' := by
-  let φ : UnarySchema 1 := { code := closedₛ set[2] ⟪∀ i T Q G P U Q' G' P', i ∈ ⌜(.bound 0 : Term 2)⌝ₛ →
-    ⌜wi_at_m⌝ₚ(⌜(.bound 1 : Term 2)⌝ₛ,i,T,Q,G,P) →
-    ⌜wi_at_m⌝ₚ(⌜(.bound 1 : Term 2)⌝ₛ,⌜(.bound 0 : Term 2)⌝ₛ,U,Q',G',P') →
-    ⌜wi_keep_m⌝ₚ(Q,G,P,Q',G',P')⟫ }
-  let ρ : Env M 1 := ⟨fun _ => H,fun _ => H⟩
-  have read j : φ.denote ρ j ↔ ∀ i T Q G P U Q' G' P', M.mem i j →
-      Wi_at_d H i T Q G P → Wi_at_d H j U Q' G' P' → Wi_keep_d Q G P Q' G' P' := by
-    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-      Formula.satisfies_mem_iff,wi_at_sat_l hZF.1,wi_keep_sat_l hZF.1,Definitional.Term.eval_weaken]
-    rfl
-  have all := hw.induction (fun j => φ.denote ρ j) (ZF.separation_exists_d hZF φ ρ ω)
-    (fun z empty => (read z).mpr (fun i _ _ _ _ _ _ _ _ hi => (empty i hi).elim)) (by
-      intro k hk ih j succ
-      apply (read j).mpr
-      intro i T Q G P U Q' G' P' hij first last
-      obtain_dep ⟨s,_,ks⟩ := (fn0_function_l (ZF.modelsKP hZF) fn).2.2 k hk
-      obtain_dep ⟨V,Q₀,G₀,P₀,quad⟩ := rows k s ks
-      have mid : Wi_at_d H k V Q₀ G₀ P₀ := ⟨s,ks,quad⟩
+  letₛ S := ⟪j ∈ ω | Wi_chain_past_step_d (H, j)⟫ with hs
+  have all := hw.induction (Wi_chain_past_step_d H) ⟨S, hs⟩
+    (fun _ empty i _ _ _ _ _ _ _ _ hi => (empty i hi).elim) (by
+      intro k hk ih j succ i T Q G P U Q' G' P' hij first last
+      obtain_dep ⟨s, _, ks⟩ := (fn0_function_l (ZF.modelsKP hZF) fn).2.2 k hk
+      obtain_dep ⟨V, Q₀, G₀, P₀, quad⟩ := rows k s ks
+      have mid : Wi_at_d H k V Q₀ G₀ P₀ := ⟨s, ks, quad⟩
       have tail := step k j V Q₀ G₀ P₀ U Q' G' P' succ mid last
       rcases (succ i).mp hij with lt | eq
-      · exact ((read k).mp ih i T Q G P V Q₀ G₀ P₀ lt first mid).trans_l tail
+      · exact (ih i T Q G P V Q₀ G₀ P₀ lt first mid).trans_l tail
       · have eq := hZF.1.eq_of_same_members i k eq
         subst i
-        obtain_dep ⟨s',ks',quad'⟩ := first
+        obtain_dep ⟨s', ks', quad'⟩ := first
         have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 k s' s ks' ks
         subst s'
-        obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := quad'.unique_l quad
+        obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := quad'.unique_l quad
         exact tail)
   intro i j T Q G P U Q' G' P' hij first last
-  obtain_dep ⟨s,js,quad⟩ := last
-  exact (read j).mp (all j (fn.bound_l js).1) i T Q G P U Q' G' P' hij first ⟨s,js,quad⟩
+  obtain_dep ⟨s, js, quad⟩ := last
+  exact all j (fn.bound_l js).1 i T Q G P U Q' G' P' hij first ⟨s, js, quad⟩
 
-end YesMetaZFC.SetTheory.LargeCardinal
+end
 
 /-! ## 实际良基树枝证书的公式层
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
-variable (hZF : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
-
 set_predicate It_wf_branch_native_d / it_wf_branch_m (ω α T Q G B) in M using hZF, hZF.1, I satisfies it_wf_branch_read_l :=
   ⟪it_branch_sat_l(α, T, B) ∧
     (∃ L A p H R q c C V,
@@ -287,26 +269,19 @@ set_predicate It_wf_branch_native_d / it_wf_branch_m (ω α T Q G B) in M using 
 theoremₛ it_wf_branch_sat_l {d} (η : Env M d) (ω α T Q G B : Term d) :
     Formula.satisfies η (it_wf_branch_m ω α T Q G B) ↔
       It_wf_branch_d hZF (ω.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) (B.eval η) := by
-  simp only [it_wf_branch_read_l hZF, It_wf_branch_native_d, It_wf_branch_d]
-
-end YesMetaZFC.SetTheory.LargeCardinal
+  rw [it_wf_branch_read_l hZF]; rfl
 
 /-! ## 原弱迭代应答的精确公式
 
 公式只陈述所选枝、实际极限及历史保持；不把应答存在性加入合法性定义。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-
 set_predicate Wi_tree_native_d / wi_tree_m (t T Q G E L) in M satisfies wi_tree_read_l :=
   ⟪∃ p, eb_pair(p, E, L) ∧ Rd_quad_d(t, T, Q, G, p)⟫
 
 theoremₛ wi_tree_sat_l (hE : Extensional M) {d} (η : Env M d) (t T Q G E L : Term d) :
     Formula.satisfies η (wi_tree_m t T Q G E L) ↔
       Wi_tree_d (t.eval η) (T.eval η) (Q.eval η) (G.eval η) (E.eval η) (L.eval η) := by
-  simp (disch := assumption) only [wi_tree_read_l, Wi_tree_native_d, Wi_tree_d]
+  rw [wi_tree_read_l hE]; rfl
 
 set_predicate Wi_success_native_d / wi_success_m (ω α t B Q G) in M using hZF, hZF.1 satisfies wi_success_read_l :=
   ⟪∃ ξ T₀ Q₀ G₀ E₀ L₀ c N W F j, KP.succ0_sat_l(α, ξ) ∧ wi_tree_sat_l(t, T₀, Q₀, G₀, E₀, L₀) ∧
@@ -317,7 +292,7 @@ set_predicate Wi_success_native_d / wi_success_m (ω α t B Q G) in M using hZF,
 theoremₛ wi_success_sat_l .. (η) (ω α t B Q G : Term d) :
     Formula.satisfies η (wi_success_m ω α t B Q G) ↔
       Wi_success_d hZF (ω.eval η) (α.eval η) (t.eval η) (B.eval η) (Q.eval η) (G.eval η) := by
-  simp only [wi_success_read_l hZF, Wi_success_native_d, Wi_success_d]
+  rw [wi_success_read_l hZF]; rfl
 
 set_predicate Wi_continuous_native_d / wi_continuous_m (ω a A S α H Q' G') in M using hZF, hZF.1 satisfies wi_continuous_read_l :=
   ⟪∃ T Q G P c N W F, wi_state_sat_l(ω, α, T, Q, G, a, A, S, P) ∧
@@ -328,7 +303,7 @@ set_predicate Wi_continuous_native_d / wi_continuous_m (ω a A S α H Q' G') in 
 theoremₛ wi_continuous_sat_l .. (η) (ω a A S α H Q' G' : Term d) :
     Formula.satisfies η (wi_continuous_m ω a A S α H Q' G') ↔
       Wi_continuous_d hZF (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (α.eval η) (H.eval η) (Q'.eval η) (G'.eval η) := by
-  simp only [wi_continuous_read_l hZF, Wi_continuous_native_d, Wi_continuous_d]
+  rw [wi_continuous_read_l hZF]; rfl
 
 /-! 强连续应答的公式层，保留返回树、规范极限及目标枝良基证书。 -/
 set_predicate Wi_continuous_tree_native_d / wi_continuous_tree_m (ω a A S α H Q' G') in M using hZF, hZF.1 satisfies wi_continuous_tree_read_l :=
@@ -346,7 +321,7 @@ theoremₛ wi_continuous_tree_sat_l .. (η ω a A S α H Q' G') :
     Formula.satisfies η (wi_continuous_tree_m ω a A S α H Q' G') ↔
       Wi_continuous_tree_d hZF (ω.eval η) (a.eval η) (A.eval η) (S.eval η)
         (α.eval η) (H.eval η) (Q'.eval η) (G'.eval η) := by
-  simp only [wi_continuous_tree_read_l hZF, Wi_continuous_tree_native_d, Wi_continuous_tree_d]
+  rw [wi_continuous_tree_read_l hZF]; rfl
 
 set_predicate Wi_answer_native_d / wi_answer_m (ω a A S o s₀ α H t B s) in M using hZF, hZF.1 satisfies wi_answer_read_l :=
   ⟪∃ β T Q G P, KP.succ0_sat_l(β, α) ∧ Rd_quad_d(s, T, Q, G, P) ∧
@@ -357,19 +332,10 @@ set_predicate Wi_answer_native_d / wi_answer_m (ω a A S o s₀ α H t B s) in M
 theoremₛ wi_answer_sat_l .. (η) (ω a A S o s₀ α H t B s : Term d) :
     Formula.satisfies η (wi_answer_m ω a A S o s₀ α H t B s) ↔ Wi_answer_d hZF
       (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (o.eval η) (s₀.eval η) (α.eval η) (H.eval η) (t.eval η) (B.eval η) (s.eval η) := by
-  simp only [wi_answer_read_l hZF, Wi_answer_native_d, Wi_answer_d]
-
-end YesMetaZFC.SetTheory.LargeCardinal
+  rw [wi_answer_read_l hZF]; rfl
 
 /-! ## 强成功回答的公式层
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
-variable (hZF : M.Models ZF)
-
  noncomputable def wi_success_tree_m {d} (ω α t B Q G : Term d) : Formula 1 d := set[d] ⟪
   ∃ ξ T₀ Q₀ G₀ E₀ L₀ c N W F j,
     ⌜KP.succ0_m⌝ₚ(⌜α⌝ₛ,ξ) ∧
@@ -387,27 +353,28 @@ theoremₛ wi_success_tree_sat_l {d} (η : Env M d) (ω α t B Q G : Term d) :
     Formula.satisfies η (wi_success_tree_m ω α t B Q G) ↔
       Wi_success_tree_d hZF (ω.eval η) (α.eval η) (t.eval η) (B.eval η)
         (Q.eval η) (G.eval η) := by
-  simp only [wi_success_tree_m, Wi_success_tree_d, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_isEmpty_iff,
-    KP.succ0_sat_l hZF.1, wi_tree_sat_l hZF.1, rd_entry0_sat_l hZF.1,
-    it_branch_sat_l hZF.1, it_wf_branch_sat_l hZF, wi_limit_sat_l hZF, wi_limit_tree_sat_l hZF,
-    it_map_sat_l hZF.1, Definitional.Term.eval_weaken,
-    Definitional.Term.eval_newest]
-
-end YesMetaZFC.SetTheory.LargeCardinal
+  rw [wi_success_tree_m, Wi_success_tree_d]
+  iterate 11 (refine (Formula.satisfies_exists_iff _ _).trans (exists_congr fun _ => ?_))
+  repeat rw [Formula.satisfies_conj_iff]
+  refine and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_
+    (and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_ ?_)))))))
+  · rw [KP.succ0_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · rw [wi_tree_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · rw [rd_entry0_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · rw [it_branch_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · rw [it_wf_branch_sat_l hZF]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · rw [wi_limit_sat_l hZF]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · rw [wi_limit_tree_sat_l hZF]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · rw [it_map_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · refine (Formula.satisfies_forall_iff _ _).trans (forall_congr' fun _ => ?_)
+    rw [Formula.satisfies_imp_iff, Formula.satisfies_isEmpty_iff, rd_entry0_sat_l hZF.1]
+    repeat rw [Definitional.Term.eval_weaken (ℳ := M)]
+    (repeat rw [Definitional.Term.eval_newest (ℳ := M)])
 
 /-! ## 强迭代应答的总公式
 
 把后继成功枝与连续极限枝统一到同一强证书关系中，供强请求及选择器直接调用。
 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
-variable (hZF : M.Models ZF)
-
 set_predicate Wi_answer_tree_native_d / wi_answer_tree_m (ω a A S o s₀ α H t B s) in M using hZF, hZF.1 satisfies wi_answer_tree_read_l :=
   ⟪∃ β T Q G P,
     KP.succ0_sat_l(β, α) ∧
@@ -424,6 +391,8 @@ theoremₛ wi_answer_tree_sat_l {d} (η : Env M d) (ω a A S o s₀ α H t B s :
       Wi_answer_tree_d hZF
         (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (o.eval η) (s₀.eval η)
         (α.eval η) (H.eval η) (t.eval η) (B.eval η) (s.eval η) := by
-  simp only [wi_answer_tree_read_l hZF, Wi_answer_tree_native_d, Wi_answer_tree_d]
+  rw [wi_answer_tree_read_l hZF]; rfl
+
+end
 
 end YesMetaZFC.SetTheory.LargeCardinal

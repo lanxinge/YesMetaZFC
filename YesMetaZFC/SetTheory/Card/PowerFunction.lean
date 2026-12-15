@@ -34,7 +34,6 @@ theoremₛ power_function_bound_l (hZF : M.Models ZF) {ω κ D P F}
   obtain ⟨f,hf⟩ := (first.trans hZF I second).trans hZF I third
   obtainₛ id, identity := ⟪idₛ(κ)⟫ using I
   obtain ⟨j,hj⟩ := infinite_product_l I hZF hω hκ ⟨id,identity.1⟩ small product
-  obtain ⟨k,hk⟩ := power_injection_l I hZF powerK power hj
-  balance [exists_compositionInjection, hf.1]
+  balance [exists_compositionInjection, hf.1] via [power_injection_l I hZF powerK power hj]
 
 end YesMetaZFC.SetTheory.ZF

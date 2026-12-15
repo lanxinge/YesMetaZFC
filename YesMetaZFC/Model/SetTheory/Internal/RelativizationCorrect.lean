@@ -98,8 +98,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 private theoremₛ sr_add_l (hZF : M.Models ZF) {ω m G c i j} {k} (hω : M.IsOmega ω)
     (hG : Sfm_d I ω m G) (hc : Sfm_node_d I ω m c) (hs : Sop_d I k c i j) :
     ∃ l H, Sbuild_d I ω m G l H m ∧ Sr_at_d I k H m i j := by
-  obtain_dep ⟨l, H, h, row⟩ := sfm_node_build_l I hZF hω hG hc
-  exact_pack ⟨l, H, h, c, row, hs⟩
+  balance via [sfm_node_build_l I hZF hω hG hc]
 
 private theoremₛ sr_ex_syntax_l (hZF) {ω b T m G c i j v}
     (hω hG) (hc : Sop_d I 3 c i j)
@@ -128,8 +127,7 @@ theoremₛ sr_step_l (hZF) {ω b F n r c T m G}
     obtain_dep ⟨v, hv, hjv⟩ := map.2.2 j hj
     obtain_dep ⟨l, H, h, row⟩ := sr_nor_add_l I hZF hω hG hu hv
     exact ⟨l, H, m, h, Or.inr (Or.inr (Or.inl ⟨i, j, u, v, hs, hiu, hjv, row⟩))⟩
-  · obtain_dep ⟨v, hv, hjv⟩ := map.2.2 j hj
-    balance [sr_ex_syntax_l]
+  · balance [sr_ex_syntax_l] via [map.2.2 j hj]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -182,8 +180,7 @@ theoremₛ sr_compile_at_l (hZF) {ω F n b}
       obtain_dep ⟨v, H, r, hg, rule⟩ := sr_step_l I hZF hω hF hb hc state.map state.program
       have rules d (hd : M.PairMember I k d F) : Sr_rule_d I b T H d r :=
         hF.2.1.2.1.2 k c d hc hd ▸ rule
-      obtain_dep ⟨U, hU⟩ := sr_state_append_l I hZF hω hk hl state hg rules
-      exact ⟨v, H, U, hU⟩
+      balance via [sr_state_append_l I hZF hω hk hl state hg rules]
   exact build n hF.1 (fun _ h => h)
 
 /-- 原程序自动给出支撑外坐标、翻译程序和全部根位置的实际映射。 -/
@@ -191,7 +188,7 @@ theoremₛ sr_compile_l (hZF) .. (hω hF) :
     ∃ b m G T, M.mem b ω ∧ Sbound_d I F b ∧ Sr_state_d I ω b F n m G T := by
   obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω hF
   obtain_dep ⟨m, G, T, h⟩ := sr_compile_at_l I hZF hω hF hb
-  exact_pack ⟨b, m, G, T, hb, bound, h⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal
 

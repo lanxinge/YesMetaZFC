@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
 import YesMetaZFC.Logic.Arithmetic.Recursive.Decision
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 图灵理想、有限并和相对证书 -/
 namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle

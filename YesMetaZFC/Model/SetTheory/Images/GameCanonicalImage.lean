@@ -29,11 +29,8 @@ theoremₛ det_image_l (hM : M.Models ZF) (hN : N.Models ZF)
     ((gs_base_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr base)
   obtain_dep ⟨finite',index',parity'⟩ := (gs_base_iff_l hN target).mp
     ((gs_base_sat_l hN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp moved)
-  exact (gs_det_iff_l hM space finite index parity).trans
-    ((gs_det_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).symm.trans
-      ((delta0_image_l e inj full (gs_det_delta_l ..) ρ).trans
-        ((gs_det_sat_l hN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).trans
-          (gs_det_iff_l hN target finite' index' parity').symm)))
+  transferₛ via e using [(gs_det_iff_l hM space finite index parity),
+    (gs_det_iff_l hN target finite' index' parity')] reading gs_det_sat_l
 
 end YesMetaZFC.SetTheory
 
@@ -87,11 +84,8 @@ theoremₛ det_canonical_image_l {N : Structure.{v}} (hM : M.Models ZF) (hN : N.
   have rawBase := (gs_base_sat_l hN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
     ((delta0_image_l e ei ef (gs_base_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)) ρ).mp
       ((gs_base_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr base))
-  have raw := (gs_det_sat_l hN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mp
-    ((delta0_image_l e ei ef (gs_det_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)) ρ).mp
-      ((gs_det_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mpr
-        ((gs_det_iff_l hM space finite number.function parity).mp det)))
-  change Gs_det_d (e ω) (e B) (e T) (e E) (e V) (e A) at raw
+  have raw : Gs_det_d (e ω) (e B) (e T) (e E) (e V) (e A) := by
+    transferₛ from ((gs_det_iff_l hM space finite number.function parity).mp det) via e
   rw [eqT,eqE] at raw
   have even := (gs_parity_iff_l hN hw).mp rawBase.2.2
   have even' := (gs_parity_iff_l hN hw).mp parity'

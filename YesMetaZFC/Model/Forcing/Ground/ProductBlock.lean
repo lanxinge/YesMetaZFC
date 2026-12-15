@@ -57,8 +57,7 @@ theoremₛ image_fp_at_l {ω A n p} :
     refine ⟨⟨?_,?_⟩,fun i => ⟨?_,?_⟩,?_⟩
     · intro v hv
       obtain_dep ⟨i,s,pair⟩ := block.function.1 (e v) ((image_member_l e inj full).mpr hv)
-      obtain_dep ⟨i₀,s₀,pair₀,_,_⟩ := image_kpair_pull_l hM hN.1 e inj full pair
-      exact ⟨i₀,s₀,pair₀⟩
+      balance via [image_kpair_pull_l hM hN.1 e inj full pair]
     · intro i s t is it
       exact inj (block.function.2 (e i) (e s) (e t) ((edge i s p).mp is) ((edge i t p).mp it))
     · intro hi

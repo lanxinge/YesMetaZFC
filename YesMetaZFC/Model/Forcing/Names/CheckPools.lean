@@ -42,8 +42,7 @@ theoremₛ ck_pool_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) (D : M.Do
   constructor
   · intro sub v hv
     obtain_dep ⟨s,hs,p,hp,pair⟩ := (product v).mp (sub v hv)
-    obtain_dep ⟨d,hd,ct⟩ := (checks s).mp hs
-    exact_pack ⟨s,p,d,pair,hp,hd,ct⟩
+    balance via [(checks s).mp hs]
   · intro bounded v hv
     obtain_dep ⟨s,p,d,pair,hp,hd,ct⟩ := bounded v hv
     exact (product v).mpr ⟨s,(checks s).mpr ⟨d,hd,ct⟩,p,hp,pair⟩

@@ -56,10 +56,7 @@ theoremₛ real_tc_image_l (hM : M.Models KP) (hN : Extensional N)
       · obtain_dep ⟨a,ha,eq⟩ := (full D x).mp hx
         exact ⟨a,(seed a).mpr (Or.inr (Or.inr (Or.inr (Or.inr ha)))),eq⟩
   · obtain ⟨a,ha,rfl⟩ := (full B x).mp hx
-    let ρ : Env M 3 := ⟨fun k => [D,D,a].get k,fun _ => a⟩
-    exact (fn0_sat_l hN (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e inj full (fn0_delta_l (.bound 0) (.bound 1) (.bound 2)) ρ).mp
-        ((fn0_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2)).mpr (reals a ha)))
+    transferₛ from (reals a ha) via e
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
 

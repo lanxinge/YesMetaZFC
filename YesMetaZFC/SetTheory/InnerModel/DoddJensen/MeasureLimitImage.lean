@@ -72,11 +72,7 @@ theoremₛ Dj_lim_proj_d.image_l {α q F P} (h : Dj_lim_proj_d α q F P) :
 theoremₛ Dj_limit_succ_d.image_l {α L Q G K b Y V P} (h : Dj_limit_succ_d α L Q G K b Y V P) :
     Dj_limit_succ_d (e α) (e L) (e Q) (e G) (e K) (e b) (e Y) (e V) (e P) := by
   obtain_dep ⟨A, p, H, R, q, c, C, S, E, F, raw, iso, mark, proj, ne, crit⟩ := h
-  let ρ : Env M 4 := ⟨fun i => [C, E, Y, F].get i, fun _ => C⟩
-  have iso' : Wc_iso_d (e C) (e E) (e Y) (e F) :=
-    (wc_iso_sat_l l.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-      ((delta0_image_l e ei full (wc_iso_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3)) ρ).mp
-        ((wc_iso_sat_l k.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr iso))
+  have iso' : Wc_iso_d (e C) (e E) (e Y) (e F) := by transferₛ from iso via e
   have read {x y P : M.Domain} : Rd_entry_d x y P ↔ Rd_entry_d (e x) (e y) (e P) :=
     image_entry_iff_l e ei full (KP.exists_pair k) l.1 x y P
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)

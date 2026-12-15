@@ -78,11 +78,9 @@ theoremₛ check_real_image_l (hM hN e inj full)
   have product' := image_product_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) j ji jf product
   have sub : ∀ v, v ∈ x → v ∈ j D := by
     intro v hv
-    obtain_dep ⟨a,ha,c,hc,pair⟩ := real.1 v hv
-    exact (product' v).mpr ⟨a,ha,c,hc,pair⟩
+    exact (product' v).mpr (by balance via [real.1 v hv])
   obtain_dep ⟨τ,hτ,value⟩ := pool.represent_l hM O (g.proper b hb).1 check g (jc D t check) sub
-  obtain_dep ⟨y,vy,fy,read⟩ := ((pool τ).mp hτ).real_push_l hM hN e inj full product O g h same hb j base k ground value real
-  exact_pack ⟨τ,y,value,vy,fy,read⟩
+  balance via [((pool τ).mp hτ).real_push_l hM hN e inj full product O g h same hb j base k ground value real]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -132,8 +130,7 @@ theoremₛ Smem_d.check_real_names_l
   refine ⟨g,fun x real => ?_⟩
   have sub : E.MemberSubset x (k D.val) := by
     intro v hv
-    obtain_dep ⟨a,ha,d,hd,pair⟩ := real.1 v hv
-    exact (productE v).mpr ⟨a,ha,d,hd,pair⟩
+    balance via [real.1 v hv, productE]
   obtain_dep ⟨τ,hτ,value⟩ := pool'.represent_l hZF O' (generic.proper b.val hb).1 check' generic (jc D.val t.val check') sub
   obtain ⟨τ₀,hτ₀,rfl⟩ := (full W τ).mp hτ
   exact ⟨τ₀,((pool τ₀).mp hτ₀).real_pull_l native hZF Subtype.val inj full product O g generic

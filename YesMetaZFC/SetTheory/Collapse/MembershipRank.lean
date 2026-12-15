@@ -99,6 +99,6 @@ theoremₛ kp_membership_rank_l (K sep wf a) :
       ∀ x y ξ η, Rd_entry_d x ξ F → Rd_entry_d y η F → Relation.TransGen M.mem x y → M.mem ξ η := by
   obtain_dep ⟨T,tr,aT⟩ := KPi.transitive_cover_l (KPi.models_iff_l.mpr ⟨K,fun _ _ s x => wf.induction x s⟩) a
   obtain_dep ⟨θ,F,ord,fn,_,dec⟩ := kp_set_membership_rank_l K sep wf T
-  exact_pack ⟨T,θ,F,tr,aT,ord,fn,dec⟩
+  balance via []
 
 end YesMetaZFC.SetTheory

@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.FirstOrder.Elementary
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 子结构与内部见证判据
 

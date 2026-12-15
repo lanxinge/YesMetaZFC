@@ -88,8 +88,7 @@ theoremₛ pe_atom_sat_l (hE : Extensional M) .. (ρ e p F G) :
   refine read.trans ⟨fun ⟨_, _, x, _, _, _, hx, _, _, y, _, _, _, hy, h⟩ => ⟨x, y, hx, hy, h⟩, ?_⟩
   rintro ⟨x, y, hx, hy, h⟩
   obtain_dep ⟨a, b, ha, hb, hxb⟩ := bound hx
-  obtain_dep ⟨c, d, hc, hd, hyd⟩ := bound hy
-  exact_pack ⟨a, b, x, ha, hb, hxb, hx, c, d, y, hc, hd, hyd, hy, h⟩
+  balance via [bound hy]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -572,8 +571,7 @@ theoremₛ pe_compile_bound_l {ω F n b t}
           exact ⟨v', J, r, build, fun c X R D E context => read c X R D E context
             (h.2.2 c X R D E context j v hjv)⟩
       obtain_dep ⟨v, J, r, hg, hr⟩ := step
-      obtain_dep ⟨U, hU⟩ := pe_state_append_l I hZF hω hk hl h hg hr
-      exact ⟨v, J, U, hU⟩
+      balance via [pe_state_append_l I hZF hω hk hl h hg hr]
   exact build n hF.1 (fun _ h => h)
 
 /-- 同一翻译程序适用于所有实际源环境，覆盖每一条内部指令。 -/
@@ -583,7 +581,7 @@ theoremₛ pe_compile_l .. (hω hF) :
   obtain_dep ⟨b, hb, hB⟩ := sbound_exists_l I hZF hω hF
   obtain_dep ⟨t, ht, htω⟩ := hω.1.2 b hb
   obtain_dep ⟨m, G, T, h⟩ := pe_compile_bound_l hZF hω hF hb hB ht
-  exact_pack ⟨b, t, m, G, T, hb, hB, ht, htω, h⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal
 

@@ -15,7 +15,7 @@ theoremₛ nm_woodin_tail_l {ω A κ} (hw : M.IsOmega ω)
       (∀ x, ¬ M.mem x o) ∧ Rd_entry_d o K F ∧
       M.IsUncountableCardinal I ω K ∧ Woodin_d I α ∧ V_d I α V ∧ M.mem ω V ∧ M.mem α K := by
   let kp := ZF.modelsKP Z
-  obtainₛ s, fs, read := ⟪i ∈ ω ↦ j ∈ ω | Formula.satisfies_isSuccessor_iff(j, i)⟫ using I
+  letₛ s := ⟪i ∈ ω ↦ j ∈ ω | Formula.satisfies_isSuccessor_iff(j, i)⟫ using I with fs, read
   case total => exact fun i hi => (hw.1.2 i hi).imp fun j h => h.1
   case unique => exact fun i _ j l ij il => Structure.SuccessorOf.eq Z.1 ij il
   case bound =>
@@ -42,11 +42,12 @@ theoremₛ nm_woodin_tail_l {ω A κ} (hw : M.IsOmega ω)
   obtain_dep ⟨n,hn,on⟩ := fs.2.2 o ho
   have sc := ((read o n).mp on).2
   obtain_dep ⟨α,K,V,oα,nK,_,αK,_,_,_,_⟩ := seq.successor_l I Z hw ho sc
-  obtain_dep ⟨ω₀,V₀,hw₀,wα,_,_,rα,_⟩ := seq.woodin o α oα
+  have wdα := seq.woodin o α oα
+  obtain_dep ⟨ω₀,V₀,hw₀,wα,_,_,rα,_⟩ := id wdα
   obtain_dep ⟨ω₁,_,hw₁,wK,_,strong,_,_⟩ := seq.woodin n K nK
-  have eq (w : M.Domain) (h : M.IsOmega w) := h.eq_l Z.1 hw
+  obtain_dep rfl := (hw₀.eq_l Z.1 hw).symm
+  obtain_dep rfl := (hw₁.eq_l Z.1 hw).symm
   exact_pack ⟨F,o,K,α,V₀,⟨fF.1,fF.2.1,wc,inc⟩,fF,empty,(rf o K).mpr ⟨ho,n,on,nK⟩,
-    ⟨strong.1,eq ω₁ hw₁ ▸ wK⟩,seq.woodin o α oα,rα,
-    ZF.v_ordinal_mem_l I Z rα (eq ω₀ hw₀ ▸ wα),αK⟩
+    ⟨strong.1,wK⟩,wdα,rα,ZF.v_ordinal_mem_l I Z rα wα,αK⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

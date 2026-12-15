@@ -57,8 +57,7 @@ theoremₛ ZFC.cc_union_bound_l (hZFC : M.Models ZFC) {ω κ X f N} (hω : M.IsO
     exact (hu x).trans ⟨fun ⟨i, A, hi, hx⟩ => ⟨A, (hY A).mpr ⟨i, hi⟩, hx⟩,
       fun ⟨A, hA, hx⟩ => (hY A).mp hA |>.elim fun i hi => ⟨i, A, hi, hx⟩⟩
   · intro A hA
-    obtain_dep ⟨i, hi⟩ := (hY A).mp hA
-    balance [hc, hf.output_mem_of_pairMember]
+    balance [hc, hf.output_mem_of_pairMember] via [(hY A).mp hA]
 
 /-- 一张内部可数序列的值均可数时，其实际并可数。 -/
 theoremₛ ZFC.cc_union_countable_l (hZFC) .. (hω hf hu)

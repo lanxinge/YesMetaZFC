@@ -63,8 +63,7 @@ theoremₛ Gm_turns_d.empty_l (hZF) {ω A F e}
   rintro ⟨_,n,_,fn,odd⟩
   have hn : ∀ i, ¬ M.mem i n := by
     intro i hi
-    obtain_dep ⟨a,ha,_⟩ := fn.2.1 i hi
-    balance [empty]
+    balance [empty] via [fn.2.1 i hi]
   exact (odd (gm_even_zero_l (kp_pair_l (ZF.modelsKP hZF)) hZF hw hn)).elim
 
 /-- 空图在空本方域上是实际 II 策略，且不存在字母取值的无限输入。 -/
@@ -77,8 +76,7 @@ theoremₛ gm_ii_empty_l (hZF) {ω A F}
     fun s hs => (he s hs).elim,fun s hs => (he s hs).elim⟩
   refine ⟨e,⟨e,by balance [Gm_turns_d.empty_l] ,fn⟩,?_⟩
   intro f input
-  obtain_dep ⟨a,ha,_⟩ := input.2.1 e heω
-  balance [empty]
+  balance [empty] via [input.2.1 e heω]
 
 /-- 实际非空总策略构造自动给出任意字母表上的 II 策略，空集分支无需备用字母。 -/
 theoremₛ gm_ii_strategy_l (hZF) {ω A F : M.Domain} {P : M.Domain → Prop}

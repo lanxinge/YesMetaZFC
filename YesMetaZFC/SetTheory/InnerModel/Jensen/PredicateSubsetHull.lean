@@ -46,8 +46,7 @@ theoremₛ Spred_s0map_d.low_pair_l {q x y} (cl : Rd_closed_d X)
 theoremₛ Spred_s0map_d.low_relation_l {A B Q} (cl : Rd_closed_d X)
     (sq : M.IsCartesianProduct I Q κ κ) (ab) (sub : M.MemberSubset B Q) : A = B := by
   have pair q (hq : M.mem q Q) : Rd_entry_d q q j := by
-    obtain_dep ⟨x,xk,y,yk,xy⟩ := (sq q).mp hq
-    exact g.low_pair_l Z sx sy tx ty fix cl xk yk xy
+    balance [g.low_pair_l] via [(sq q).mp hq]
   apply Z.1.eq_of_same_members
   intro z
   constructor

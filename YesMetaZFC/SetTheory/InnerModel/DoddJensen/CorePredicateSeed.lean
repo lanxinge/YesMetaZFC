@@ -27,8 +27,7 @@ theoremₛ ja_relation_self_l (oa : M.IsOrdinal a) (rel : M.IsSetRelationOn I R 
   have sub : M.MemberSubset R Q := by
     intro p pr
     obtain_dep ⟨u,v,pair⟩ := rel.1 p pr
-    obtain ⟨ua,va⟩ := rel.2 u v ⟨p,pair,pr⟩
-    exact (sq p).mpr ⟨u,ua,v,va,pair⟩
+    balance via [rel.2 u v ⟨p,pair,pr⟩, sq]
   exact ⟨b,B,ob,lev,cl.2 Q qb R ⟨fun p pr => ⟨sub p pr,pr⟩,fun _ _ h => h⟩⟩
 
 theoremₛ ja_relation_seed_l (oa rel) (code : Wc_map_d a R T f) (at' : M.mem A T)

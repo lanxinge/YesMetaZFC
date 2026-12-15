@@ -65,19 +65,17 @@ theoremₛ Qc_d.conditions_l (h) (c : M.Domain) :
     exact ⟨(union q).mpr (Or.inl hh.1.1),(union x).mpr (Or.inr (h.projection.input_mem_of_pairMember xa)),hh⟩
   obtainₛ R, _rel, edges := ⟪v, v' ∈ C |
     ∃ q x q' x', KPair_d(v, q, x) ∧ KPair_d(v', q', x') ∧ Entry_d(q, q', T) ∧ Entry_d(x, x', V)⟫ using I
-  obtainₛ F, fn, values := ⟪v ∈ C ↦ b ∈ L |
+  obtainₛ (point) F, fn, values := ⟪v ∈ C ↦ b ∈ L |
     ∃ q x a y, KPair_d(v, q, x) ∧ Entry_d(q, a, N) ∧ Entry_d(a, y, J) ∧ BooleanZF.Meet_d(L, V, x, y, b)⟫ using I
-  case total =>
+  case value =>
     intro v hv
     obtain_dep ⟨q,x,pair⟩ := clean.1 v hv
     obtain_dep ⟨_,_,b,xb,qb⟩ := (conditions q x).mp ⟨v,pair,hv⟩
     obtain_dep ⟨a,ha,qa⟩ := h.principal.2.2 q (((h.family b).mp (h.projection.output_mem_of_pairMember xb)).2 q qb)
     obtain_dep ⟨y,hy,ay⟩ := h.hom.function.2.2 a ha
     obtain_dep ⟨m,meet⟩ := h.target.meet x y (h.projection.input_mem_of_pairMember xb) hy
-    exact ⟨m,⟨q,x,a,y,pair,qa,ay,meet⟩⟩
-  case unique =>
-    intro v _ b b' hb hb'
-    obtain_dep ⟨q,x,a,y,pair,qa,ay,meet⟩ := hb
+    refine ⟨m, meet.1, ⟨q,x,a,y,pair,qa,ay,meet⟩, ?_⟩
+    intro b' hb'
     obtain_dep ⟨q',x',a',y',pair',qa',ay',meet'⟩ := hb'
     obtain_dep ⟨qq,xx⟩ := kpair_injective_l M pair pair'
     subst q' x'
@@ -86,10 +84,6 @@ theoremₛ Qc_d.conditions_l (h) (c : M.Domain) :
     have yy := h.hom.function.1.2 a y y' ay ay'
     subst y'
     exact meet.unique_l I h.target.order meet'
-  case bound =>
-    intro v b _ hb
-    obtain_dep ⟨_,_,_,_,_,_,_,meet⟩ := hb
-    exact meet.1
   exact_pack ⟨C,R,F,clean.1,conditions,edges,fn,
     values⟩
 
@@ -225,11 +219,9 @@ theoremₛ Qcp_d.regular_l (k h) ..
     obtain_dep ⟨q,x,pair⟩ := k.graph v hv
     obtain_dep ⟨q',x',pair'⟩ := k.graph v' hv'
     have hx : M.mem x L := by
-      obtain_dep ⟨_,_,a,xa,_⟩ := (k.mem_l hZF pair).mp hv
-      exact h.projection.input_mem_of_pairMember xa
+      balance [h.projection.input_mem_of_pairMember] via [(k.mem_l hZF pair).mp hv]
     have hx' : M.mem x' L := by
-      obtain_dep ⟨_,_,a,xa,_⟩ := (k.mem_l hZF pair').mp hv'
-      exact h.projection.input_mem_of_pairMember xa
+      balance [h.projection.input_mem_of_pairMember] via [(k.mem_l hZF pair').mp hv']
     obtain_dep ⟨r,s,qr,rs,meet⟩ := k.value_l hZF pair vb
     obtain_dep ⟨r',s',qr',rs',meet'⟩ := k.value_l hZF pair' vb'
     obtain_dep ⟨z,hz,zb'⟩ := cmp

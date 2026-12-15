@@ -249,8 +249,7 @@ theoremₛ curry_pull_match_l {x y c a d q} (hx : Name_d M C x) (hy : Name_d M C
     simp only [α, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, two_step_sat_l hN.1,
       cond_order_sat_l hN.1, name_sat_l N hN.1, curry_pull_sat_l hN.1, entry_sat_l N hN.1,
       below_sat_l N hN.1, kpair_sat_l N hN.1] at hraw
-    obtain_dep ⟨hstep, J, hT', hx', hy', hc', he', had', hq', hqd', hqp'⟩ := hraw
-    balance [Iff.mpr, curry_pull_wit_sat_l, hN.1, curry_pull_generic_match_l]
+    balance [Iff.mpr, curry_pull_wit_sat_l, hN.1, curry_pull_generic_match_l] via [hraw]
   · simp only [α, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, two_step_sat_l hZF.1,
       cond_order_sat_l hZF.1, name_sat_l M hZF.1, curry_pull_sat_l hZF.1, entry_sat_l M hZF.1,
       below_sat_l M hZF.1, kpair_sat_l M hZF.1]

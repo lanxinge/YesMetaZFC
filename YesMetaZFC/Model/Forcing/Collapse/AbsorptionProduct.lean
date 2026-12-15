@@ -12,6 +12,7 @@ import YesMetaZFC.Model.Forcing.Collapse.FiniteSequenceCertificate
 import YesMetaZFC.Model.Forcing.Boolean.ExtensionRealization
 import YesMetaZFC.Model.Forcing.TwoStep.ProductExtension
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 小有限序列力迫保持其上的不可数基数
 
@@ -25,6 +26,10 @@ universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
+
+private theoremₛ mem_ne_self_l {M : Structure.{u}} (hZF : M.Models ZF) {D p : M.Domain}
+    (hmem : M.mem p D) : p ≠ D :=
+  fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) D (eq ▸ hmem)
 
 theoremₛ fseq_uncountable_l {Q T w ω α κ c} (O : Cond_order_d M Q T w)
     (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (hα : M.mem α κ)
@@ -78,23 +83,15 @@ private theoremₛ ropen_positive_l {B R z C U}
     ⟨fun h => ⟨((carrier p).mp h.1).1,h.2⟩,fun h => ⟨(carrier p).mpr ⟨h.1,h.2.1⟩,h.2⟩⟩
   constructor
   · rintro ⟨bound,lower,closed⟩
-    refine ⟨fun p hp => (carrier p).mp (bound p hp).1,?_,?_⟩
-    · intro p q _ hq hp
-      balance [lower, (bound p hp).1, Iff.mpr, below]
-    · intro p hp hz dense
-      apply closed p ((carrier p).mpr ⟨hp,hz⟩) hz
-      intro q hq
-      obtain_dep ⟨r,hr,hu⟩ := dense q ((below q p).mp hq)
-      exact ⟨r,(below r q).mpr hr,hu⟩
+    refine ⟨fun p hp => (carrier p).mp (bound p hp).1,
+      fun p q _ hq hp => by balance [lower, (bound p hp).1, Iff.mpr, below], fun p hp hz dense => ?_⟩
+    exact closed p ((carrier p).mpr ⟨hp,hz⟩) hz
+      fun q hq => (dense q ((below q p).mp hq)).imp fun r hr => ⟨(below r q).mpr hr.1,hr.2⟩
   · rintro ⟨bound,lower,closed⟩
-    refine ⟨fun p hp => ⟨(carrier p).mpr (bound p hp),(bound p hp).2⟩,?_,?_⟩
-    · intro p q hp hq hu
-      balance [lower, ((carrier p).mp hp).1, Iff.mp, below]
-    · intro p hp hz dense
-      apply closed p ((carrier p).mp hp).1 hz
-      intro q hq
-      obtain_dep ⟨r,hr,hu⟩ := dense q ((below q p).mpr hq)
-      exact ⟨r,(below r q).mp hr,hu⟩
+    refine ⟨fun p hp => ⟨(carrier p).mpr (bound p hp),(bound p hp).2⟩,
+      fun p q hp hq hu => by balance [lower, ((carrier p).mp hp).1, Iff.mp, below], fun p hp hz dense => ?_⟩
+    exact closed p ((carrier p).mp hp).1 hz
+      fun q hq => (dense q ((below q p).mpr hq)).imp fun r hr => ⟨(below r q).mp hr.1,hr.2⟩
 
 /-- 有最大正条件时，直接得到整个原偏序的完备化同构。 -/
 theoremₛ kripke_top_l .. (O hω hκ size ha hz) (top : ∀ q, M.mem q B → q ≠ z → Entry_d M q a R)
@@ -133,8 +130,21 @@ theoremₛ Qb_d.psurj_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
   have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
   have refl p (hp : N.mem p B) : Below_d N B S B p p := by
     obtain_dep ⟨q,hq,rfl,_⟩ := (k.carrier p).mp hp
-    exact ⟨hp,fun eq => KP.mem_irrefl_d (ZF.modelsKP hN) B (eq ▸ hp),
-      (k.order (j q) (j q)).mpr ⟨hp,hp,(entry q q R).mp (O.refl q (cone.1 q hq).1)⟩⟩
+    exact ⟨hp, mem_ne_self_l hN hp, (k.order (j q) (j q)).mpr ⟨hp,hp,(entry q q R).mp (O.refl q (cone.1 q hq).1)⟩⟩
+  have step {D} (RM : M.Domain → M.Domain → M.Domain → Prop) (RN : N.Domain → N.Domain → N.Domain → Prop)
+      (pres : ∀ a b r, RM a b r → RN (j a) (j b) (j r))
+      (make : ∀ a, ∃ E, ∀ q, M.mem q E ↔ M.mem q C ∧ ∃ b, RM a b q)
+      (src : ∀ a, M.mem a D → ∀ q, M.mem q P → q ≠ z → ∃ r, Below_d M P R z r q ∧ ∃ b, RM a b r)
+      {x p} (hx : N.mem x (j D)) (hp : N.mem p B) : ∃ q, Below_d N B S B q p ∧ ∃ v, RN x v q := by
+    obtain ⟨a,ha,rfl⟩ := (full D x).mp hx
+    obtain_dep ⟨E,hE⟩ := make a
+    have dense q (hq : M.mem q C) : ∃ r, Below_d M P R z r q ∧ M.mem r E := by
+      obtain_dep ⟨r,hr,b,ab⟩ := src a ha q (cone.1 q hq).1 (cone.1 q hq).2
+      exact ⟨r,hr,(hE r).mpr ⟨cone.2.1 q r (cone.1 q hq).1 hr hq,b,ab⟩⟩
+    obtain_dep ⟨q,hq,qE⟩ := k.dense_set_l hM hN inj full O cone graph trace dense p hp p (refl p hp)
+    obtain ⟨r,hr,rfl⟩ := (full E q).mp qE
+    obtain_dep ⟨_,b,ab⟩ := (hE r).mp hr
+    exact ⟨j r,hq,j b,pres a b r ab⟩
   refine ⟨?_,?_,?_,?_⟩
   · intro p hp
     obtain_dep ⟨q,hq,rfl,_⟩ := (k.carrier p).mp hp
@@ -148,25 +158,11 @@ theoremₛ Qb_d.psurj_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
     obtain ⟨v,hv,rfl⟩ := (full b x).mp hx
     balance [Iff.mpr, image_member_l, (source.order a b ((entry a b R).mpr pq) v hv)]
   · intro x hx p hp _
-    obtain ⟨a,ha,rfl⟩ := (full X x).mp hx
-    obtainₛ E, read := ⟪q ∈ C | ∃ b, entry_sat_l(a, b, q)⟫
-    have dense q (hq : M.mem q C) : ∃ r, Below_d M P R z r q ∧ M.mem r E := by
-      obtain_dep ⟨r,hr,b,ab⟩ := source.input a ha q (cone.1 q hq).1 (cone.1 q hq).2
-      exact ⟨r,hr,(read r).mpr ⟨cone.2.1 q r (cone.1 q hq).1 hr hq,b,ab⟩⟩
-    obtain_dep ⟨q,hq,qE⟩ := k.dense_set_l hM hN inj full O cone graph trace dense p hp p (refl p hp)
-    obtain ⟨r,hr,rfl⟩ := (full E q).mp qE
-    obtain_dep ⟨_,b,ab⟩ := (read r).mp hr
-    exact ⟨j r,hq,j b,(entry a b r).mp ab⟩
+    exact step (Entry_d M) (Entry_d N) (fun a b r => (entry a b r).mp)
+      (fun a => by letₛ E := ⟪q ∈ C | ∃ b, entry_sat_l(a, b, q)⟫; exact ⟨E, hE⟩) source.input hx hp
   · intro y hy p hp _
-    obtain ⟨a,ha,rfl⟩ := (full Y y).mp hy
-    obtainₛ E, read := ⟪q ∈ C | ∃ b, entry_sat_l(b, a, q)⟫
-    have dense q (hq : M.mem q C) : ∃ r, Below_d M P R z r q ∧ M.mem r E := by
-      obtain_dep ⟨r,hr,b,ba⟩ := source.output a ha q (cone.1 q hq).1 (cone.1 q hq).2
-      exact ⟨r,hr,(read r).mpr ⟨cone.2.1 q r (cone.1 q hq).1 hr hq,b,ba⟩⟩
-    obtain_dep ⟨q,hq,qE⟩ := k.dense_set_l hM hN inj full O cone graph trace dense p hp p (refl p hp)
-    obtain ⟨r,hr,rfl⟩ := (full E q).mp qE
-    obtain_dep ⟨_,b,ba⟩ := (read r).mp hr
-    exact ⟨j r,hq,j b,(entry b a r).mp ba⟩
+    exact step (fun a b r => Entry_d M b a r) (fun a b r => Entry_d N b a r) (fun a b r => (entry b a r).mp)
+      (fun a => by letₛ E := ⟪q ∈ C | ∃ b, entry_sat_l(b, a, q)⟫; exact ⟨E, hE⟩) source.output hy hp
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -210,7 +206,7 @@ theoremₛ Nh_d.fseq_quotient_l {B R b p Q T w 𝒟 τ K S e C L V d F ω κ}
   obtain_dep ⟨f,hf⟩ := hκ.2
   obtain_dep ⟨x,hx,_⟩ := hf.1.2.2 zero hzero
   have source := fseq_psurj_l hZF hω space order ⟨x,hx⟩
-  obtainₛ id, identity := ⟪idₛ(κ)⟫ using I
+  letₛ id := ⟪idₛ(κ)⟫ using I with identity
   have size := ZF.fseq_bound_l I hZF hω hκ ⟨id,identity.1⟩ space
   obtain_dep ⟨H,small,original,A,J,_,_,_,_,_,_,P,_,_,c,hc,j,ji,full,checks,D,quotient,_,_,_,Γ,basis,graph,trace,
       ξ,ν,_,_,_,b',W,C',S',J',_,_,_,edges,OJ,genericJ,_,_,f,_,_,_,_,iso⟩ := h.quotient_l hZF generic hp
@@ -222,9 +218,7 @@ theoremₛ Nh_d.fseq_quotient_l {B R b p Q T w 𝒟 τ K S e C L V d F ω κ}
     trans := fun q r s hq hr hs => h.big.trans q r s (h.cone.1 q hq).1 (h.cone.1 r hr).1 (h.cone.1 s hs).1
     zero := fun q hq => h.big.zero q (h.cone.1 q hq).1 }
   obtain_dep ⟨Bq,Sq,Φ,k,OB,fn⟩ := quotient_basis_l hZF hE j ji full ⟨OC.refl,OC.trans⟩ basis D
-  have old X (hX : E.mem X D) : ∃ Y, M.mem Y L ∧ j Y = X := by
-    obtain_dep ⟨Y,hY,_,eq,_⟩ := (quotient X).mp hX
-    exact ⟨Y,hY,eq⟩
+  have old X (hX : E.mem X D) : ∃ Y, M.mem Y L ∧ j Y = X := by balance via [quotient]
   have map := k.map_l hZF hE ji full h.big h.cone h.localFamily h.localOrder basis graph old edges fn trace
   have bound := k.size_l hZF hE ji full (fun q hq => (h.cone.1 q hq).1) size
   have ordinal : E.IsOrdinal (j κ) := by balance [image_ordinal_l, internal_foundation_l, h.small, hZF.1, hκ.1.1]
@@ -233,12 +227,11 @@ theoremₛ Nh_d.fseq_quotient_l {B R b p Q T w 𝒟 τ K S e C L V d F ω κ}
   obtain_dep ⟨a,ha⟩ := genericJ.inhabited
   have regular := map.regular_l OJ
   have inhabited := regular.dense_hit_l hE OJ genericJ ha (fun q hq => map.dense q hq.1 hq.2.1)
-  have smallGeneric := reg_generic_l OB OJ hE regular genericJ inhabited
   have smallIso := (map.ground_l hE OB OJ genericJ).comp_l j
   exact_pack ⟨H,small,original,c,hc,j,ji,full,checks,omega,Γ,basis,D,J',Bq,Sq,Φ,k,OB,OJ,map,bound,
-    ⟨Aq,subAq,sizeAq,fun q hq => denseAq q hq (fun eq => KP.mem_irrefl_d (ZF.modelsKP hE) D (eq ▸ hq))⟩,
-    (fun q hq => certificate.collapse_l hE OB hq (fun eq => KP.mem_irrefl_d (ZF.modelsKP hE) Bq (eq ▸ hq))),
-    genericJ,smallGeneric,iso.trans_l smallIso.symm_l⟩
+    ⟨Aq,subAq,sizeAq,fun q hq => denseAq q hq (mem_ne_self_l hE hq)⟩,
+    (fun q hq => certificate.collapse_l hE OB hq (mem_ne_self_l hE hq)),
+    genericJ,by balance [reg_generic_l],iso.trans_l smallIso.symm_l⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -312,11 +305,10 @@ theoremₛ Nh_d.fseq_absorption_l {B R b p Q T w 𝒟 τ K S e C L V d F ω α �
   -- 沿实际稠密图回拉商泛型；往返名字给出扩张同构的满射性。
   have hit := localMap.dense_hit_l hEZF OP gP ha dense
   have collapseGeneric := reg_generic_l OF OP hEZF localMap gP hit
-  let G' := Pull_generic_d E Δ (Pull_generic_d E Φ (Qgeneric_d j (fun X => M.mem X L ∧ ∃ q, G q ∧ M.mem q X)))
   have comparison := (localMap.dense_ground_l hEZF OF OP map.functional gP ha dense).comp_l j
   have absorption := iso.trans_l comparison.symm_l
   exact_pack ⟨H,small,original,c,hc,j,inj,full,checks,omega,uncountable,
-    F₀,S₀,G',sequences,sequenceOrder,OF,collapseGeneric,absorption,
+    F₀,S₀,_,sequences,sequenceOrder,OF,collapseGeneric,absorption,
     absorption.realize_l hEZF OF collapseGeneric (extension_ext_l h.big hZF generic)⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -373,21 +365,15 @@ theoremₛ small_absorption_value_l {B R Q T w ω α κ b}
   obtain_dep ⟨H,hH,read,c,hc,j,ji,jfull,jcheck,omega,card,P,U,G',fs,ord,OP,gP,_,realize⟩ :=
     data.fseq_absorption_l hZFC hω hκ hα space order smallSize generic hp
   have same : H = fun q => (extension_l M hZF B R B G).mem (k q) Y := by
-    funext q
-    apply propext
-    apply (read q).trans
-    constructor
-    · rintro ⟨a,qa,force⟩
-      exact (qval_mem_forcing_l O hZF generic (checks q a qa) value).mp force
-    · intro hq
-      obtain_dep ⟨a,qa,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 q
-      exact ⟨a,qa,(qval_mem_forcing_l O hZF generic (checks q a qa) value).mpr hq⟩
+    funext q; refine propext ((read q).trans ⟨fun ⟨a,qa,force⟩ =>
+      (qval_mem_forcing_l O hZF generic (checks q a qa) value).mp force, fun hq => ?_⟩)
+    obtain_dep ⟨a,qa,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 q
+    exact ⟨a,qa,(qval_mem_forcing_l O hZF generic (checks q a qa) value).mpr hq⟩
   subst H
   obtain_dep ⟨i,ii,ifull,fixed,D,power,g,filter,gset,f,mem,fi,onto,ground,names⟩ := realize
   refine_pack ⟨c,hc,j,ji,jfull,jcheck,omega,card,P,U,G',fs,ord,OP,gP,
-    i,ii,ifull,?_,D,power,g,filter,gset,f,mem,fi,onto,ground,names⟩
-  intro x
-  exact (fixed x (k x)).mp ((gval_check_map_l O hZF generic hb k checks x (k x)).mpr rfl)
+    i,ii,ifull,(fun x => (fixed x (k x)).mp ((gval_check_map_l O hZF generic hb k checks x (k x)).mpr rfl)),
+    D,power,g,filter,gset,f,mem,fi,onto,ground,names⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -447,38 +433,25 @@ theoremₛ fseq_product_absorption_l {Q T P U C R b₀ b ω α κ}
   have old := image_fseq_l hZF hE j ji jfull hw omega space
   have same : P' = j P := hE.1.eq_of_same_members P' (j P) (fun s => (fs s).trans (old s).symm)
   subst P'
-  have comparison : ∀ x y, E.mem x (j P) → E.mem y (j P) →
-      (Entry_d E x y (j U) ↔ Entry_d E x y J) := by
-    intro x y hx hy
-    obtain ⟨a,ha,rfl⟩ := (jfull P x).mp hx
-    obtain ⟨b,hb,rfl⟩ := (jfull P y).mp hy
-    have entry := image_entry_iff_l j ji jfull (KP.exists_pair (ZF.modelsKP hZF)) hE.1 a b U
-    constructor
-    · intro ab
-      exact (ord (j a) (j b)).mpr ⟨(image_member_l j ji jfull).mpr ha,(image_member_l j ji jfull).mpr hb,
-        (image_subset_iff_l j ji jfull).mpr ((order a b).mp (entry.mpr ab)).2.2⟩
-    · intro ab
-      exact entry.mp ((order a b).mpr ⟨ha,hb,
-        (image_subset_iff_l j ji jfull).mp ((ord (j a) (j b)).mp ab).2.2⟩)
+  have comparison x y (hx : E.mem x (j P)) (hy : E.mem y (j P)) : Entry_d E x y (j U) ↔ Entry_d E x y J := by
+    obtain ⟨a,ha,rfl⟩ := (jfull P x).mp hx; obtain ⟨b,hb,rfl⟩ := (jfull P y).mp hy
+    exact (image_entry_iff_l j ji jfull (KP.exists_pair (ZF.modelsKP hZF)) hE.1 a b U).symm.trans
+      ((order a b).trans ⟨fun h => (ord _ _).mpr ⟨hx,hy,(image_subset_iff_l j ji jfull).mpr h.2.2⟩,
+        fun h => ⟨ha,hb,(image_subset_iff_l j ji jfull).mp ((ord _ _).mp h).2.2⟩⟩)
   have accepted : H₀ b₀ := by balance [small.upward, top, (small.proper c hc).1]
   have canonical := check_map_change_l O hZF small hc accepted j jchecks
   obtain_dep ⟨prodGeneric,prodIso⟩ := product.extension_l hZF O L OP top small accepted j canonical comparison OJ generic'
   have last : Miso_over_d (extension_l E hE (j P) J (j P) G') N
-      (fun x => Gval_d E (j P) J (j P) G' (j x)) (fun x y => k x = y) := by
-    refine ⟨f,mem,fi,onto,fun x a => ?_⟩
-    exact (ground (j x) a).trans (by rw [fixed x])
-  have acceptedBig p : N.mem (k p) g ↔ G' (j p) := by
-    apply (filter (k p)).trans
-    exact ⟨fun ⟨r,hr,eq⟩ => ii (eq.trans (fixed p).symm) ▸ hr,fun hp => ⟨j p,hp,fixed p⟩⟩
-  refine_pack ⟨j,ji,jfull,canonical,J,G',OJ,generic',comparison,i,ii,ifull,fixed,g,filter,acceptedBig,?_,
+      (fun x => Gval_d E (j P) J (j P) G' (j x)) (fun x y => k x = y) :=
+    ⟨f,mem,fi,onto,fun x a => (ground (j x) a).trans (by rw [fixed x])⟩
+  have acceptedBig p : N.mem (k p) g ↔ G' (j p) :=
+    (filter (k p)).trans ⟨fun ⟨r,hr,eq⟩ => ii (eq.trans (fixed p).symm) ▸ hr,fun hp => ⟨j p,hp,fixed p⟩⟩
+  refine_pack ⟨j,ji,jfull,canonical,J,G',OJ,generic',comparison,i,ii,ifull,fixed,g,filter,acceptedBig,
+    fun y hy => by obtain ⟨r,hr,rfl⟩ := (filter y).mp hy; exact fixed P ▸ (ifull (j P) (i r)).mpr ⟨r,(generic'.proper r hr).1,rfl⟩,
     prodGeneric,?_,prodIso.trans_l last⟩
-  · intro y hy
-    obtain ⟨r,hr,rfl⟩ := (filter y).mp hy
-    exact fixed P ▸ (ifull (j P) (i r)).mpr ⟨r,(generic'.proper r hr).1,rfl⟩
-  · intro v
-    change (M.mem v C ∧ ∃ q p, KPair_d M v q p ∧ H₀ q ∧ G' (j p)) ↔ _
-    exact and_congr_right fun _ => exists_congr fun q => exists_congr fun p =>
-      and_congr_right fun _ => and_congr_right fun _ => (acceptedBig p).symm
+  intro v; simp only [Prod_generic_d]
+  exact and_congr_right fun _ => exists_congr fun q => exists_congr fun p =>
+    and_congr_right fun _ => and_congr_right fun _ => (acceptedBig p).symm
 
 end YesMetaZFC.Model.Forcing.Internal
 

@@ -60,8 +60,7 @@ private theoremₛ pr_swi_read_l (Z : M.Models ZF) {ω A B α c C R n F r}
   · rintro ⟨x, U, D, S, W, cert, h⟩
     exact ⟨x, (check x).mpr ⟨U, D, S, W, cert⟩, h⟩
   · rintro ⟨x, truth, pair⟩
-    obtain_dep ⟨U, D, S, W, cert⟩ := (check x).mp truth
-    exact ⟨x, U, D, S, W, cert, pair⟩
+    balance via [check]
 
 /-- 第一投影无法在原层内单射到任何严格较小的序数。 -/
 theoremₛ Ra_pr1_d.no_small_injection_l (Z) {ω A B α c C R ρ κ f}

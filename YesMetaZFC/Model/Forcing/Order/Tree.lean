@@ -1,6 +1,6 @@
 import Init.Classical
 import Init.Data.List.Sublist
-import YesMetaZFC.Tactic.ObtainDep
+import YesMetaZFC.Tactic.Core
 
 /-! # 力迫条件的预序
 
@@ -108,21 +108,17 @@ theoremₛ predense_below_iff_l (D) (p : P) :
     R.Predense_below_l D p ↔ R.Dense_below_l (R.down_l D) p := by
   constructor
   · intro h q hq
-    obtain_dep ⟨r, hr, s, hs, ks⟩ := h q hq
-    exact ⟨s, hs, r, hr, ks⟩
+    balance via [h q hq]
   · intro h q hq
-    obtain_dep ⟨r, hr, s, hs, ks⟩ := h q hq
-    exact ⟨s, hs, r, hr, ks⟩
+    balance via [h q hq]
 
 theoremₛ predense_iff_l (D) :
     R.Predense_l D ↔ R.Dense_l (R.down_l D) := by
   constructor
   · intro h p
-    obtain_dep ⟨q, hq, r, hr, kr⟩ := h p
-    exact ⟨r, hr, q, hq, kr⟩
+    balance via [h p]
   · intro h p
-    obtain_dep ⟨q, hq, r, hr, kr⟩ := h p
-    exact ⟨r, hr, q, hq, kr⟩
+    balance via [h p]
 
 theoremₛ dense_inter_l {D E} (hD : R.Dense_l D)
     (hE : R.Dense_l E) (h : R.Lower_l D) : R.Dense_l (fun p => D p ∧ E p) := by

@@ -66,8 +66,7 @@ theoremₛ co_constructible_omega_image_l (kp) (kn : N.Models KP)
     obtain_dep ⟨f,⟨β,Y,⟨ob,layer⟩,fY⟩,inj⟩ := (h.2 a (h.1.mem ha)).mp ha
     exact ⟨e f,⟨e β,e Y,⟨image_ordinal_l e ei ef kp.1 (fun _ => KP.mem_minimal_exists_d kn) ob,
       by balance [ja_value_image_l]⟩,(image_member_l e ei ef).mpr fY⟩,image_injection_l e ei ef inj⟩
-  · rintro ⟨f,_,inj⟩
-    exact (height.2 α oα).mpr ⟨f,inj⟩
+  · balance via [height.2]
 
 variable (kp : M.Models KP) in
 /-- 参数的二值实数见证和规范传递种子可由同一条原公式运输。 -/
@@ -126,10 +125,7 @@ theoremₛ co_parameter_stage_l {ω κ κ' a b x X c R Y d S T e U j}
         fun eq => congrArg (fun r : D.Domain => r.val) eq⟩)
   let ρ : Env L 4 := ⟨fun i => [⟨ω,wX⟩,⟨κ,map.1.1.input_mem_of_pairMember kk⟩,
     ⟨a,map.1.1.input_mem_of_pairMember ab⟩,⟨x,xX⟩].get i,fun _ => ⟨ω,wX⟩⟩
-  have sub : M.MemberSubset x ω := (Formula.satisfies_subset_iff
-    (image_env_l (M := L) (N := M) Subtype.val ρ) (.bound 3) (.bound 0)).mp
-    ((smem_delta_image_l I src trX (φ := Formula.subset (.bound 3) (.bound 0)) (.atom ..) ρ).mp
-      ((Formula.satisfies_subset_iff ρ (.bound 3) (.bound 0)).mpr h.2.1))
+  have sub : M.MemberSubset x ω := by transferₛ from h.2.1 via src
   have xx := ec_subset_omega_fixed_l Z hw trX trY src last map wX xX sub
   have ww := map.omega_l I Z hw trX trY src last wX
   let η : Env K 4 := ⟨fun i => [⟨ω,map.1.1.output_mem_of_pairMember ww⟩,

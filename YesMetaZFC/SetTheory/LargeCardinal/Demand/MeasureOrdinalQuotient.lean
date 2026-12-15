@@ -203,20 +203,17 @@ theoremₛ Rq_ordinal_quotient_d.project_l
     have new := k.read f' g' x y fx gy
     exact ⟨old.1.trans ((rq_test_pull_l Z u v push ft ff fg cf cg false).trans new.1.symm),
       old.2.trans ((rq_test_pull_l Z u v push ft ff fg cf cg true).trans new.2.symm)⟩
-  obtainₛ j, fn, graph := ⟪a ∈ δ ↦ b ∈ γ | Rq_lift_value_d(E, D, θ, t, q, r, a, b)⟫ using I
-  case total =>
+  obtainₛ (point) j, fn, graph := ⟪a ∈ δ ↦ b ∈ γ | Rq_lift_value_d(E, D, θ, t, q, r, a, b)⟫ using I
+  case value =>
     intro a ha
     obtain_dep ⟨f,fG,fa⟩ := h.onto a ha
     have ff := fn0_of_function_l kp ((h.space f).mp fG)
     obtain_dep ⟨f',cp⟩ := cp0_exists_l kp ft ff
     have fH := (k.space f').mpr (fn0_function_l kp cp.1)
     obtain_dep ⟨b,_,fb⟩ := k.function.2.2 f' fH
-    exact ⟨b,⟨f,f',fa,fb,cp⟩⟩
-  case unique => exact fun a _ x y ax ay => ((comparison ax ay).1).mp rfl
-  case bound =>
-    intro a b _ ab
-    obtain_dep ⟨f,g,_,gb,_⟩ := ab
-    exact k.function.output_mem_of_pairMember gb
+    refine ⟨b, k.function.output_mem_of_pairMember fb, ⟨f,f',fa,fb,cp⟩, ?_⟩
+    intro y ay
+    exact ((comparison ⟨f,f',fa,fb,cp⟩ ay).1).mp rfl
   have law a b : Rd_entry_d a b j ↔ Rq_lift_value_d E D θ t q r a b := by
     refine (graph a b).trans ⟨fun h => h.2,?_⟩
     intro h₀

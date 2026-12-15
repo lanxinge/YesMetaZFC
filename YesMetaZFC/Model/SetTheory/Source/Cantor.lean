@@ -43,9 +43,10 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
   let e : Fin 5 → Fin 6 := Fin.cases 0 (fun i => i.succ.succ)
   let ψ : UnarySchema 4 := {
     code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .forallE (.imp (φ.code.erase.rename e) (.mem (.bound 1) .newest)) }
-  have point (a D : N.Domain) : Formula.satisfies ((η.push a).push D) (φ.code.erase.rename e) ↔ closed D.val :=
-    (Formula.satisfies_rename ..).trans ((rt_model_delta_l hX ne delta _).trans
-      ((Formula.closed_env_l φ.code.erase φ.code.closed (funext (Fin.cases rfl (fun _ => rfl)))).trans ((UnarySchema.denote_iff φ ρ D.val).symm.trans (cs D.val))))
+  have point (a D : N.Domain) : Formula.satisfies ((η.push a).push D) (φ.code.erase.rename e) ↔ closed D.val := by
+    apply (Formula.satisfies_rename ..).trans
+    refine Iff.trans ?_ ((UnarySchema.denote_iff φ ρ D.val).symm.trans (cs D.val))
+    transferₛ via hX using [φ.code.closed]
   have read (a : N.Domain) : ψ.denote η a ↔ ∀ D, M.mem D X → closed D → M.mem a.val D := by
     simp only [ψ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, point, Formula.satisfies_mem_iff]
     exact ⟨fun h D hd => h ⟨D, hd⟩, fun h D => h D.val D.property⟩

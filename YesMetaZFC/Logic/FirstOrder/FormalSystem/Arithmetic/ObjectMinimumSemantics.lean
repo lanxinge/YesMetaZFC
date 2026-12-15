@@ -73,16 +73,13 @@ theoremₛ satisfies_m {𝒩 : Structure.{0,0,0,x} signature} (h𝒩 : Theory.Mo
     have proof : Derives T [premise] (point ≐ₘ numₘ(f n)) := by
       balance [unique_m, FirstOrder.Derives.assumption, List.mem_cons_self]
     have hv := proof.sound h𝒩 ((Env.empty : Env 𝒩 [] []).pushFree (output.eval env))
-      (by
-        intro φ hφ
-        obtain rfl := List.mem_singleton.mp hφ
-        exact (binary_satisfies G _ _ _).mpr (by
-          simpa only [G, ObjectHornSemantics.numeral_eval, hpoint] using h))
+      (List.forall_mem_singleton.mpr ((binary_satisfies G _ _ _).mpr (by
+        simpa only [G, ObjectHornSemantics.numeral_eval, hpoint] using h)))
     simpa only [Formula.satisfies, ObjectHornSemantics.numeral_eval, hpoint] using hv
   · intro h
     rw [h]
     have hv := (positive_m S R f hp hn n).sound h𝒩 (Env.empty : Env 𝒩 [] [])
-      (by intro φ hφ; cases hφ)
+      nofun
     balance [Iff.mp, binary_satisfies]
 
 end YesMetaZFC.Automation.ObjectMinimumSemantics

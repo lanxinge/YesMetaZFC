@@ -61,11 +61,7 @@ theoremₛ collapse_l {S R T f α} {u}
   have lu := ZF.rk_transitive_mem_l J W out.transitive card vu size hu
   have rank' : V_d I u.val V := ut.symm ▸ rank
   have lv := (rk_image_mem_l W Z e im.inj im.full hu rank' L).mp lu
-  let env : Env D 4 := ⟨fun i => [s,r,L,F].get i, fun _ => s⟩
-  have code : Wc_iso_d S' R' L.val F.val :=
-    (wc_iso_sat_l Z.1 (image_env_l e env) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-      ((delta0_image_l e im.inj im.full (wc_iso_delta_l ..) env).mp
-        ((wc_iso_sat_l W.1 env (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr out))
+  have code : Wc_iso_d S' R' L.val F.val := by transferₛ from out via e using [W.1, im.inj, im.full]
   obtainₛ Q, sq := ⟪S' ×ₖ L.val⟫
   have fv := v_subset_mem_l I rank (ZF.v_product_mem_l I Z rank lim vs lv sq) (B := F.val)
     (fun p pf => (sq p).mpr (code.function.1 p pf))

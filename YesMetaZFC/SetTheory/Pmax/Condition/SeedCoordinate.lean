@@ -34,9 +34,7 @@ private theoremₛ co_restrict_inside_l {D c R κ A f} (tr : M.TransitiveSet D) 
     exact ⟨⟨y,yD⟩,(read x ⟨y,yD⟩).mpr xy⟩)
     (fun x _ y v xy xv => Subtype.ext ((fn0_function_l kp ff).1.2 x.val y.val v.val ((read x y).mp xy) ((read x v).mp xv)))
     (fun x hx y xy => (mem y k).mpr (bounded x.val ((mem x a).mp hx) y.val ((read x y).mp xy)))
-  let η : Env L 3 := ⟨fun i => [a,k,r].get i,fun _ => a⟩
-  have fn : Fn0_d A κ r.val := (fn0_sat_l Z.1 (image_env_l e η) (.bound 0) (.bound 1) (.bound 2)).mp
-    ((smem_delta_image_l I src tr (fn0_delta_l ..) η).mp ((fn0_sat_l kD.1 η ..).mpr rf))
+  have fn : Fn0_d A κ r.val := by transferₛ from rf via src
   refine ⟨r.val,r.property,fn,fun x y => ⟨?_,?_⟩⟩
   · intro xy
     have b := fn.bound_l xy

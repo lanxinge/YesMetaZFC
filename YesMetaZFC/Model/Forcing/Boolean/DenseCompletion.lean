@@ -130,8 +130,7 @@ theoremₛ Dmap_d.completion_l {P R z Q S w F} (h : Dmap_d P R z Q S w F)
       ∀ U W, Entry_d M U W G ↔ M.mem U C ∧ Rpull_d P z F U W := by
   obtain_dep ⟨A,T,e,source,_,sourceOrder,sourceAlgebra⟩ := ropen_completion_l hZF O
   obtain_dep ⟨C,V,d,target,_,targetOrder,targetAlgebra⟩ := ropen_completion_l hZF L
-  obtainₛ G, fn, graph := ⟪U ∈ C ↦ W ∈ A | Rpull_d(P, z, F, U, W)⟫ using I
-  case total => exact fun U _ => rpull_exists_l hZF P z F U
+  obtainₛ (via [rpull_exists_l hZF P z F]) G, fn, graph := ⟪U ∈ C ↦ W ∈ A | Rpull_d(P, z, F, U, W)⟫ using I
   case unique =>
     exact fun U _ X Y hx hy => hZF.1.eq_of_same_members X Y (fun p =>
       (hx p).trans (hy p).symm)

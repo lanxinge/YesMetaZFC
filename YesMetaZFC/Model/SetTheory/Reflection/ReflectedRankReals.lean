@@ -55,8 +55,7 @@ theoremₛ fv_pack_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (b A R E n L F q)
   refine ⟨fun ⟨_,_,C,_,_,_,H,_,pair,eval⟩ => ⟨C,H,pair,eval⟩,?_⟩
   rintro ⟨C,H,pair,eval⟩
   obtain_dep ⟨s,hs,hc⟩ := (kpair_union_l M pair C).mpr (Or.inl rfl)
-  obtain_dep ⟨t,ht,hh⟩ := (kpair_union_l M pair H).mpr (Or.inr rfl)
-  exact_pack ⟨s,hs,C,hc,t,ht,H,hh,pair,eval⟩
+  balance via [(kpair_union_l M pair H).mpr (Or.inr rfl)]
 
 variable {ω T α V d S P c R π : M.Domain} {Φ : List Lr_formula}
   {k} {v : Fin k → M.Domain} (h : Rf_hull_d hZF ω T Φ v α V d S P c R π)
@@ -277,8 +276,7 @@ theoremₛ Smap_d.function_preimage_l {ω c d X R Y S π A B f g}
     intro p hp
     obtain_dep ⟨q,_,pq⟩ := map.1.1.2.2 p (xt f hf p hp)
     obtain_dep ⟨x,y,pair⟩ := fn.1 q ((map.member_l I hZF hw mx my pq fg).mp hp)
-    obtain_dep ⟨a,b,_,_,code,_,_⟩ := map.kpair_preimage_l hZF hw xt yt mx my pq pair
-    exact ⟨a,b,code⟩
+    balance via [map.kpair_preimage_l hZF hw xt yt mx my pq pair]
   refine ⟨⟨relation,?_⟩,fun x => ⟨?_,?_⟩⟩
   · intro x y z xy xz
     obtain_dep ⟨x',_,xx⟩ := map.1.1.2.2 x (bounds xy).1
@@ -290,8 +288,7 @@ theoremₛ Smap_d.function_preimage_l {ω c d X R Y S π A B f g}
   · intro hx
     obtain_dep ⟨x',_,xx⟩ := map.1.1.2.2 x (xt A (map.1.1.input_mem_of_pairMember ab) x hx)
     obtain_dep ⟨y,xy⟩ := (dom x').mp ((map.member_l I hZF hw mx my xx ab).mp hx)
-    obtain_dep ⟨z,xz,_⟩ := map.value_preimage_l hZF hw xt yt mx my xx fg fn xy
-    exact ⟨z,xz⟩
+    balance via [map.value_preimage_l hZF hw xt yt mx my xx fg fn xy]
   · rintro ⟨y,xy⟩
     obtain_dep ⟨x',_,xx⟩ := map.1.1.2.2 x (bounds xy).1
     obtain_dep ⟨y',_,yy⟩ := map.1.1.2.2 y (bounds xy).2

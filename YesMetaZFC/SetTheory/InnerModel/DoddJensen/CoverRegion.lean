@@ -68,8 +68,7 @@ theoremₛ pull_region_l {H} (hh : H_d J u H) :
   let q : D.Domain := ⟨Q, h.target _ _ (sub P ps) pq⟩
   obtain_dep ⟨i, it, sm⟩ := ZF.hmem_size_l J W ((hh q).mp ((m.mem_l Z hw pq sg).mp ps))
   have bound : M.mem i.val τ := ut ▸ (show M.mem i.val u.val from it)
-  obtain_dep ⟨z, ze, sz⟩ := h.below h.image pq ⟨i.val, bound, dj_core_small_l Z hw (a := q) (d := i) sm⟩
-  exact ⟨P, z, ze, tp, xp, sz⟩
+  balance via [h.below h.image pq ⟨i.val, bound, dj_core_small_l Z hw (a := q) (d := i) sm⟩]
 
 theoremₛ enter_l {H S : M.Domain} {a : D.Domain} {T Q x}
     (sh : Rd_entry_d S H j) (reg : Dj_region_d k ω τ H) (ae : M.mem a.val η)

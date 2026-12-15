@@ -72,8 +72,7 @@ theoremₛ os_transport_l (Z) {ω P p f A} (power)
     intro B bq
     obtain ⟨_,V,vp,v⟩ := (read B).mp bq
     obtain ⟨x,hx⟩ := old.1.2.1 V vp
-    obtain ⟨_,y,yb,_⟩ := (v x).mp hx
-    exact ⟨y,yb⟩
+    balance via [(v x).mp hx]
   refine ⟨q,⟨FilterZF.maximal_of_decides_d kp filter' prop ?_,?_⟩,large aw (fun _ => id)⟩
   · intro B D bw comp
     obtain ⟨V,v⟩ := os_preimage_l I Z ω f B

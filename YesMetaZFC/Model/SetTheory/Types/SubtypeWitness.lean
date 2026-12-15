@@ -48,8 +48,7 @@ theoremₛ tp_permute_l {ω m A π g} (hω : M.IsOmega ω) (hm : M.mem m ω)
   case total =>
     intro i hi
     obtain_dep ⟨j, hj, hij⟩ := hp.1.1.2.2 i hi
-    obtain_dep ⟨x, _, hx⟩ := hg.2.2 j (hω.transitive (ZF.modelsKP hZF) m hm j hj)
-    exact ⟨x, ⟨j, hij, hx⟩⟩
+    balance via [hg.2.2 j (hω.transitive (ZF.modelsKP hZF) m hm j hj)]
   case unique =>
     intro i _ x y hx hy
     obtain_dep ⟨j, hij, hjx⟩ := hx
@@ -152,8 +151,7 @@ private theoremₛ ts_below_values_l (κ τ n m δ w p : (N).Domain) {B U D}
       Formula.satisfies ((((((ρ.push ν).push A).push C).push g).push h).push π)
         (tp_perm0_m (.bound 13) (.bound 9) (.bound 4) .newest (.bound 2) (.bound 1)) ↔
       Tp_perm_d K m.val A.val π.val g.val h.val :=
-    (rt_model_delta_l ht ny (tp_perm0_delta_l ..) _).trans
-      (tp_perm0_sat_l (ZF.models_kpi_l hZF) _ (.bound 13) (.bound 9) (.bound 4) .newest (.bound 2) (.bound 1) hω)
+    by transferₛ via ht reading tp_perm0_sat_l
   have types (ν A C g h π : (N).Domain) {c R s : M.Domain} (ha : V_d Q ν.val A.val) (hc : V_d Q κ.val C.val)
       (hτA : M.mem τ.val A.val) (hd : M.mem δ.val A.val) (model : Smem_d Q c A.val R)
       (tuple : Fn0_d m.val A.val s) (agree : Sx_graph_d Q K s h.val) :=

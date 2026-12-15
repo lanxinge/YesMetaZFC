@@ -39,22 +39,17 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 /-- 原函数的每个值取得唯一真实秩，实际收集为同定义域的 m 值图。 -/
 theoremₛ ft_rank_graph_exists_l {m V A f} (rank : V_d I m V) (fn : Fn0_d A V f) :
     ∃ g, Fn0_d A m g ∧ Ft_rank_graph_d I A f g := by
-  obtainₛ g, hg, graph := ⟪z ∈ A ↦ α ∈ m | ∃ x, Rd_entry_d(z, x, f) ∧ Rk_d(x, α)⟫ using I
-  case total =>
+  obtainₛ (point) g, hg, graph := ⟪z ∈ A ↦ α ∈ m | ∃ x, Rd_entry_d(z, x, f) ∧ Rk_d(x, α)⟫ using I
+  case value =>
     intro z hz
     obtain_dep ⟨x, _, hzx⟩ := fn.2.1 z hz
     obtain ⟨α, hα⟩ := ZF.rk_exists_l I hZF x
-    exact ⟨α, ⟨x, hzx, hα⟩⟩
-  case unique =>
-    intro z _ α β hα hβ
-    obtain_dep ⟨x, hzx, rankx⟩ := hα
-    obtain_dep ⟨y, hzy, ranky⟩ := hβ
-    have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 z y x hzy hzx
-    exact rk_unique_l I hZF.1 rankx (eq ▸ ranky)
-  case bound =>
-    intro z α _ hα
-    obtain_dep ⟨x, hzx, rankx⟩ := hα
-    balance [Iff.mp, ZF.rk_mem_l, (fn.bound_l hzx).2]
+    refine ⟨α, ?_, ⟨x, hzx, hα⟩, ?_⟩
+    · balance [Iff.mp, ZF.rk_mem_l, (fn.bound_l hzx).2]
+    · intro β hβ
+      obtain_dep ⟨y, hzy, ranky⟩ := hβ
+      have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 z y x hzy hzx
+      exact rk_unique_l I hZF.1 hα (eq ▸ ranky)
   exact ⟨g, by balance [fn0_of_function_l] , hg.1.1,
     graph⟩
 
@@ -109,8 +104,7 @@ theoremₛ ft_rank_graph_mem_l {ω m V P A f} (hω : M.IsOmega ω) (above : M.me
   have hAV := ((carrier A).mp hAP).1
   obtain_dep ⟨μ, hμ, small⟩ := ZFC.inaccessible_member_small_l hZFC hω above regular strong rank hAV
   have fnV := hg.mono_target_l (ZF.v_ordinal_subset_l I Z rank)
-  obtain_dep ⟨_, _, _, hgv⟩ := ZF.v_small_function_l Z regular hμ small hAV rank (fn0_function_l (ZF.modelsKP Z) fnV)
-  exact ⟨g, hgv, hg, graph⟩
+  balance via [ZF.v_small_function_l Z regular hμ small hAV rank (fn0_function_l (ZF.modelsKP Z) fnV)]
 
 /-- 对所有输入同时实际构造唯一编译表，坏输入统一返回真正的空集。 -/
 theoremₛ ft_rank_table_exists_l .. (hω above regular strong rank carrier) :

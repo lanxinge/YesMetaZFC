@@ -19,8 +19,7 @@ theoremₛ il_row_numeric_l {ω c X R} (hw : M.IsOmega ω)
   obtain ⟨π,inj⟩ := size
   obtainₛ Y, range := ⟪ranₛ(π)⟫
   have small y (hy : M.mem y Y) : M.mem y ω := by
-    obtain_dep ⟨x,xy⟩ := (range y).mp hy
-    exact inj.1.output_mem_of_pairMember xy
+    balance [inj.1.output_mem_of_pairMember] via [(range y).mp hy]
   have bij : M.IsSetBijectionFromTo I π X Y := ⟨⟨⟨inj.1.1,inj.1.2.1,fun x hx => by
     obtain_dep ⟨y,_,xy⟩ := inj.1.2.2 x hx
     exact ⟨y,(range y).mpr ⟨x,xy⟩,xy⟩⟩,inj.2⟩,
@@ -146,22 +145,16 @@ private theoremₛ il_pack_recode_rows_l {ω α T Q G} (diag : It_diagram_d I ω
   obtain_dep ⟨W,collect⟩ := ZF.collection_exists_d Z φ ρ α total
   obtain_dep ⟨E,fn,verified⟩ := ZFC.uniformize_formula_l I ZC φ ρ (X := α) (Y := W) collect
   obtain_dep ⟨U,tc⟩ := ZF.tc_exists_l I Z W
-  obtainₛ N, nf, ns := ⟪i ∈ α ↦ d ∈ U | ∃ p π, Rd_entry_d(i, p, E) ∧ KPair_d(p, d, π)⟫ using I
-  case total =>
+  obtainₛ (point) N, nf, ns := ⟪i ∈ α ↦ d ∈ U | ∃ p π, Rd_entry_d(i, p, E) ∧ KPair_d(p, d, π)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨p,_,ip⟩ := fn.2.2 i hi
     obtain_dep ⟨c,X,R,ic,src⟩ := diag.model_l Z hi
     obtain_dep ⟨d,_,_,π,dp,_⟩ := valid i p c X R (verified i p ip) ic src
-    exact ⟨d,⟨p,π,ip,dp⟩⟩
-  case unique =>
-    intro i _ d d' hd hd'
-    obtain_dep ⟨p,π,ip,dp⟩ := hd
+    refine ⟨d, (dp.mem_l M tc.1 (tc.1 W tc.2.1 p (fn.output_mem_of_pairMember ip))).1, ⟨p,π,ip,dp⟩, ?_⟩
+    intro d' hd'
     obtain_dep ⟨q,π',iq,dq⟩ := hd'
     exact (kpair_injective_l M dp (fn.1.2 i q p iq ip ▸ dq)).1
-  case bound =>
-    intro i d _ hd
-    obtain_dep ⟨p,_,ip,dp⟩ := hd
-    exact (dp.mem_l M tc.1 (tc.1 W tc.2.1 p (fn.output_mem_of_pairMember ip))).1
   refine ⟨E,N,⟨fn.1,fn.2.1,nf.1,nf.2.1,?_,fun i p c X R ip => valid i p c X R (verified i p ip)⟩,verified⟩
   intro i d
   apply (ns i d).trans

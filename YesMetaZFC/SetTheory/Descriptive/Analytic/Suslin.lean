@@ -49,17 +49,12 @@ theoremₛ dg_closed_l (hZF : M.Models ZF) {ω B A J} (hB : Baire_d I ω B)
 theoremₛ dg_prefix_graph_l (hZF) ..
     (hA hJ) : ∃ H, M.IsSetFunctionFromTo I H A A ∧
       ∀ s t, M.PairMember I s t H ↔ M.mem s A ∧ Rp_d I J s s t := by
-  obtainₛ H, hH, he := ⟪s ∈ A ↦ t ∈ A | Rp_d(J, s, s, t)⟫ using I
-  case total =>
+  obtainₛ (point) H, hH, he := ⟪s ∈ A ↦ t ∈ A | Rp_d(J, s, s, t)⟫ using I
+  case value =>
     intro s hs
-    obtain_dep ⟨_, _, hs⟩ := (hA s).mp hs
-    obtain_dep ⟨t, _, ht⟩ := rp_exists_l I hZF hJ hs hs
-    exact ⟨t, ht⟩
-  case unique => exact fun s _ t u ht hu => rp_unique_l I hZF.1 ht hu
-  case bound =>
-    intro s t hs ht
     obtain_dep ⟨n, hn, hs⟩ := (hA s).mp hs
-    exact (hA t).mpr ⟨n, hn, by balance [rp_type_l]⟩
+    obtain_dep ⟨t, _, ht⟩ := rp_exists_l I hZF hJ hs hs
+    exact ⟨t, (hA t).mpr ⟨n, hn, by balance [rp_type_l]⟩, ht, fun u hu => rp_unique_l I hZF.1 ht hu⟩
   exact ⟨H, hH, he⟩
 
 theoremₛ dg_borel_l (hZF) {ω B A J K} (hB hA) (ha : M.CardinalLessOrEqual I A ω) (hJ)
@@ -158,8 +153,7 @@ theoremₛ an_tree_iff_l (hZF) {ω A B J K} (hB hA ha hJ) :
     An_d I ω A B J K ↔ ∃ T, Atree_d I A B J T K := by
   refine (an_closed_l I hZF hB hA ha hJ).trans ⟨?_, ?_⟩
   · rintro ⟨C, hc, hk⟩
-    obtain_dep ⟨T, ht, hb⟩ := (closed_tree_l (ZF.modelsKP hZF)).mp hc
-    exact ⟨T, ht, C, hb, hk⟩
+    balance via [(closed_tree_l (ZF.modelsKP hZF)).mp hc]
   · rintro ⟨T, ht, C, hb, hk⟩
     exact ⟨C, (closed_tree_l (ZF.modelsKP hZF)).mpr ⟨T, ht, hb⟩, hk⟩
 
@@ -186,8 +180,7 @@ theoremₛ tpath_branch_l (hZF) {ω A J T x y p} (hω : M.IsOmega ω)
     obtain_dep ⟨r, hrT, hr⟩ := h n hn
     have hrf := hr.isSetFunctionFromTo hpf (hω.transitive (ZF.modelsKP hZF) n hn)
     obtain_dep ⟨s, t, hs, ht, hst⟩ := rp_decode_l I hZF hJ hrf
-    obtain_dep ⟨hsx, hty⟩ := (rp_subset_l I hJ hs ht hst hp).mp ((ds_restrict_iff_l I hrf hpf.1).mp hr)
-    exact_pack ⟨s, t, r, hs, ht, hsx, hty, hst, hrT⟩
+    balance via [(rp_subset_l I hJ hs ht hst hp).mp ((ds_restrict_iff_l I hrf hpf.1).mp hr)]
   · intro h n hn
     obtain_dep ⟨s, t, r, hs, ht, hsx, hty, hst, hrT⟩ := h n hn
     exact ⟨r, hrT, (ds_restrict_iff_l I (rp_type_l I hZF hJ hs ht hst) hpf.1).mpr
@@ -408,8 +401,7 @@ theoremₛ sr_exists_l (hZF : M.Models ZF) {ω A J U E G b a} (hω : M.IsOmega �
     obtain_dep ⟨i, _, hi⟩ := he.1.2.2 v (hU v hv)
     exact hall i d ((ep i d).mpr ⟨v, q, hv, hs, hq, hi, hd⟩)
   · intro hall i d hd
-    obtain_dep ⟨v, q, hv, hs, hq, _, hd⟩ := (ep i d).mp hd
-    balance [hall]
+    balance [hall] via [(ep i d).mp hd]
 
 theoremₛ sm_exists_l (hZF) {ω A J T U E G a b} (hω hA he hG)
     (hT : M.MemberSubset T A) (hU)

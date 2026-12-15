@@ -56,12 +56,9 @@ theoremₛ ee_component_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F a 
     obtain_dep ⟨z, _, hfz, _⟩ := eval f (model.map.projection.input_mem_of_pairMember hfp)
     exact (atoms f g z y (model.map.projection.input_mem_of_pairMember hfp)
       (model.map.projection.input_mem_of_pairMember hgp) hfz hgy).1.mp hfg ▸ hfz
-  obtainₛ e, he, es := ⟪E ∈ C ↦ y ∈ Y | ∃ f ∈ E, Ee_value_d(j, a, f, y)⟫ using I
-  case total =>
-    intro E hE
-    obtain_dep ⟨f, hfp⟩ := (model.map.range E).mp hE
-    obtain_dep ⟨y, _, hy, _⟩ := eval f (model.map.projection.input_mem_of_pairMember hfp)
-    exact ⟨y, ⟨f, model.map.representative_l I ultra.1.base_l hfp, hy⟩⟩
+  obtainₛ (via [model.map.range, model.map.projection.input_mem_of_pairMember,
+    eval, model.map.representative_l I ultra.1.base_l]) e, he, es :=
+    ⟪E ∈ C ↦ y ∈ Y | ∃ f ∈ E, Ee_value_d(j, a, f, y)⟫ using I
   case unique =>
     intro E hE y z hy hz
     obtain_dep ⟨f, hf, hfy⟩ := hy
@@ -123,13 +120,8 @@ theoremₛ ee_pull_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L m n q a b f
   obtain_dep ⟨C', _, hjC⟩ := hj.2.2 C hCX
   obtain_dep ⟨f', hjf, haf⟩ := hy
   obtain_dep ⟨g', hjg, hbg⟩ := hz
-  let φ : Formula 1 6 := cp0_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-  have tr := spred_delta_l I hZF source.omega h source.transitive hY φ (by simp -implicitDefEqProofs [φ]) (cp0_delta_l ..)
-    ⟨Fin.cases g (Fin.cases f (Fin.cases t (Fin.cases C (Fin.cases D (fun _ => E))))), fun _ => E⟩
-    ⟨Fin.cases g' (Fin.cases f' (Fin.cases t' (Fin.cases C' (Fin.cases D' (fun _ => E'))))), fun _ => E'⟩
-    (Fin.cases hjg (Fin.cases hjf (Fin.cases hjt (Fin.cases hjC (Fin.cases hjD (fun _ => hjE))))))
-  simp only [schema_read, φ, cp0_sat_l hZF.1] at tr
-  have comp' := tr.mp (comp.retarget_l hFC)
+  have comp' : Cp0_d E' D' C' t' f' g' := by
+    transferₛ from (comp.retarget_l hFC) via h using [source.omega, source.transitive]
   have ht' := (spred_function_l I hZF source.omega h source.transitive hY hjE hjD hjt).mp ht
   have hf' := (spred_function_l I hZF source.omega h source.transitive hY hjD hjC hjf).mp hFC
   exact (fn0_function_l (ZF.modelsKP hZF) hf').1.2 a y z haf ((comp'.value_l ht' hf' htb).mp hbg)
@@ -186,25 +178,16 @@ theoremₛ ee_nodes_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z 
     obtain_dep ⟨c, C, W, hac, _, code, hE⟩ := ep_at_model_l hZF models hat
     obtain_dep ⟨C', W', e, code', he, es, any, rel⟩ := component a c hac
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I code code'
-    exact_pack ⟨c, C, W, e, hac, code', hE, he, es, any, rel⟩
-  obtainₛ e, he, spec := ⟪u ∈ D ↦ y ∈ Y | Ee_node_d(j, u, y)⟫ using I
-  case total =>
+    balance via []
+  obtainₛ (point) e, he, spec := ⟪u ∈ D ↦ y ∈ Y | Ee_node_d(j, u, y)⟫ using I
+  case value =>
     intro u hu
     obtain_dep ⟨a, E, hp, hat⟩ := (system.nodes u).mp hu
     obtain_dep ⟨_, C, _, t, _, _, hE, ht, ts, _⟩ := atMap a E hat
-    obtain_dep ⟨y, _, hEy⟩ := ht.1.2.2 E hE
-    exact ⟨y, ((ee_node_pair_l hp).mpr ((ts E y).mp hEy).2)⟩
-  case unique =>
-    intro u hu y z hy hz
-    obtain_dep ⟨a, E, hp, hat⟩ := (system.nodes u).mp hu
-    obtain_dep ⟨_, _, _, t, _, _, hE, ht, ts, _⟩ := atMap a E hat
-    exact ht.1.1.2 E y z ((ts E y).mpr ⟨hE, (ee_node_pair_l hp).mp hy⟩)
-      ((ts E z).mpr ⟨hE, (ee_node_pair_l hp).mp hz⟩)
-  case bound =>
-    intro u y hu hy
-    obtain_dep ⟨a, E, hp, hat⟩ := (system.nodes u).mp hu
-    obtain_dep ⟨_, _, _, t, _, _, hE, ht, ts, _⟩ := atMap a E hat
-    exact ht.1.output_mem_of_pairMember ((ts E y).mpr ⟨hE, (ee_node_pair_l hp).mp hy⟩)
+    obtain_dep ⟨y, hy, hEy⟩ := ht.1.2.2 E hE
+    refine ⟨y, hy, (ee_node_pair_l hp).mpr ((ts E y).mp hEy).2, ?_⟩
+    intro z hz
+    exact ht.1.1.2 E y z hEy ((ts E z).mpr ⟨hE, (ee_node_pair_l hp).mp hz⟩)
   have any u a E y f (hp : KPair_d M u a E) (hy : Rd_entry_d u y e) (hf : M.mem f E) : Ee_value_d j a f y := by
     obtain_dep ⟨_, _, _, t, _, _, hE, _, ts, all, _⟩ := atMap a E (system.toEp_graph_d.at_l (he.input_mem_of_pairMember hy) hp)
     exact all E y f ((ts E y).mpr ⟨hE, (ee_node_pair_l hp).mp ((spec u y).mp hy).2⟩) hf
@@ -277,12 +260,14 @@ theoremₛ ee_coordinate_l (hZF : M.Models ZF) {ω δ X A Y B j κ k L n D a i �
   have hnκ := hc.ordinal.transitive ω hωκ n hn
   have hDX := ZF.v_function_space_mem_l I hZF hV hδ hc.source (hc.ordinal.transitive n hnκ)
     (fun s => (hD s).trans ⟨fn0_function_l (ZF.modelsKP hZF), fn0_of_function_l (ZF.modelsKP hZF)⟩)
-  obtainₛ f, hf, fs := ⟪s ∈ D ↦ x ∈ κ | Rd_entry_d(i, x, s)⟫ using I
-  case total => exact fun s hs => (((hD s).mp hs).2.1 i (ha.bound_l hi).1).imp fun x hx => hx.2
-  case unique =>
-    exact fun s hs x y hx hy => (fn0_function_l (ZF.modelsKP hZF) ((hD s).mp hs)).1.2 i x y
-      hx hy
-  case bound => exact fun s x hs hx => (((hD s).mp hs).bound_l hx).2
+  obtainₛ (point) f, hf, fs := ⟪s ∈ D ↦ x ∈ κ | Rd_entry_d(i, x, s)⟫ using I
+  case value =>
+    intro s hs
+    have fn := (hD s).mp hs
+    obtain_dep ⟨x, hx, h⟩ := fn.2.1 i (ha.bound_l hi).1
+    refine ⟨x, hx, h, ?_⟩
+    intro y hy
+    exact (fn0_function_l (ZF.modelsKP hZF) fn).1.2 i x y h hy
   obtain_dep ⟨Z, hZX, hDZ, hκZ⟩ := v_joint_bound_l I hV hDX hc.source
   have hfX : M.mem f X := v_relation_mem_l I hV hδ hZX (fun p hp => by
     obtain_dep ⟨s, x, hpx⟩ := hf.1.1 p hp

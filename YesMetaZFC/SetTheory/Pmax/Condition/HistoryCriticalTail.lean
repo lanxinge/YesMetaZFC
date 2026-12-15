@@ -29,8 +29,7 @@ theoremₛ co_history_tail_fixed_l
   have point {i : M.Domain} (hi : M.mem i α) :
       ∃ d Y U, Rd_entry_d i d Q ∧ M.TransitiveSet Y ∧ Smem_d I d Y U := by
     obtain_dep ⟨d,di⟩ := (diag.model_domain i).mp hi
-    obtain_dep ⟨Y,U,tr,m⟩ := trRows i d di
-    exact_pack ⟨d,Y,U,di,tr,m⟩
+    balance via [trRows i d di]
   have link {i j : M.Domain} (hj : M.mem j α) (ij : i = j ∨ M.mem i j) : ∃ f, It_map_d G i j f := by
     rcases ij with rfl | hi
     · balance [diag.map_l, diag.order.refl]

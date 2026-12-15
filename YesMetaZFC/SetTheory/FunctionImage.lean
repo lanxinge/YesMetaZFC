@@ -29,8 +29,7 @@ include im
 
 theoremₛ sub_l (fn : M.IsSetFunctionFromTo I f D E) : M.MemberSubset B E := by
   intro y yb
-  obtain_dep ⟨_, _, xy⟩ := (im y).mp yb
-  exact fn.output_mem_of_pairMember xy
+  balance [fn.output_mem_of_pairMember] via [(im y).mp yb]
 
 theoremₛ finite_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω)
     (fn : M.IsSetFunctionFromTo I f D E) (ad : M.MemberSubset A D) (fin : Finite_d I ω A) :

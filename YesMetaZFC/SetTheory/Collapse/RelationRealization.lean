@@ -50,18 +50,15 @@ theoremₛ rr_span_realize_l {A B e C W v : M.Domain} {base : M.Domain → M.Dom
         exact (exact t w z y htz hy).mp ((relation t w P E htP hH).mpr
           ((relation t u P E htP hE).mp ((exact t u z x htz hx).mpr hz)))
       exact ⟨by balance [forward] , by balance [forward]⟩
-  obtainₛ k, fk, spec := ⟪x ∈ B ↦ E ∈ C | ∃ u ∈ A, Rd_entry_d(u, x, e) ∧ Rd_entry_d(u, E, v)⟫ using I
-  case total =>
+  obtainₛ (point) k, fk, spec := ⟪x ∈ B ↦ E ∈ C | ∃ u ∈ A, Rd_entry_d(u, x, e) ∧ Rd_entry_d(u, E, v)⟫ using I
+  case value =>
     intro x hx
     obtain_dep ⟨u, hu, hux⟩ := onto x hx
     obtain_dep ⟨E, _, huE⟩ := fv.2.1 u hu
-    exact ⟨E, ⟨u, hu, hux, huE⟩⟩
-  case unique =>
-    intro x _ E H he hh
-    obtain_dep ⟨u, _, hux, huE⟩ := he
+    refine ⟨E, (fv.bound_l huE).2, ⟨u, hu, hux, huE⟩, ?_⟩
+    intro H hh
     obtain_dep ⟨w, _, hwx, hwH⟩ := hh
     balance [Iff.mp, kernel, Eq.refl]
-  case bound => exact fun x E _ he => he.elim fun _ h => (fv.bound_l h.2.2).2
   have read x E : Rd_entry_d x E k ↔ ∃ u, M.mem u A ∧ Rd_entry_d u x e ∧ Rd_entry_d u E v :=
     (spec x E).trans (
       ⟨And.right, fun h => ⟨h.elim fun _ h => (fe.bound_l h.2.1).2, h⟩⟩)
@@ -71,15 +68,13 @@ theoremₛ rr_span_realize_l {A B e C W v : M.Domain} {base : M.Domain → M.Dom
     exact (exact u w x y hux hwy).symm.trans (relation u w E H huE hwH)
   refine ⟨k, ⟨fk, fun x y E hx hy => ?_⟩, read, member, fun x E hx H => ⟨?_, ?_⟩⟩
   · obtain_dep ⟨u, _, hux, huE⟩ := (read x E).mp hx
-    obtain_dep ⟨w, _, hwy, hwE⟩ := (read y E).mp hy
-    balance [Iff.mpr, kernel, Eq.refl]
+    balance [Iff.mpr, kernel, Eq.refl] via [(read y E).mp hy]
   · intro edge
     obtain_dep ⟨u, _, hux, huE⟩ := (read x E).mp hx
     obtain_dep ⟨w, hw, hwH⟩ := cover u E huE H edge
     obtain_dep ⟨y, _, hwy⟩ := fe.2.1 w hw
     have hy := (read y H).mpr ⟨w, hw, hwy, hwH⟩
     exact ⟨y, by balance [Iff.mpr, member] , hy⟩
-  · rintro ⟨y, hxy, hy⟩
-    balance [Iff.mp, member]
+  · balance [Iff.mp, member] via []
 
 end YesMetaZFC.SetTheory

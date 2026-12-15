@@ -65,8 +65,7 @@ theoremₛ fj_point_absolute_l .. (limit rank power np) (ρ) (kt vt xt atm zt : 
     rt_bijection_formula_l trans np hZF.1 (KP.exists_pair (ZF.modelsKP hZF)), Definitional.Term.eval_weaken,
     Definitional.Term.eval_newest, hk, hv]
   constructor
-  · rintro ⟨subZ, t, q, ht, hta, hq, f, hf⟩
-    exact_pack ⟨subZ, t.val, q.val, ht, hta, hq, f.val, hf⟩
+  · balance via []
   · rintro ⟨subZ, t, q, ht, hta, hq, f, hf⟩
     have subκ := ZF.v_ordinal_subset_l I hZF rank
     have subt : M.MemberSubset t V := fun x hx => subZ x ((ht x).mp hx).1

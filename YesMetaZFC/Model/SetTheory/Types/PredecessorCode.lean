@@ -179,6 +179,6 @@ theoremₛ st_type_build_l .. (hω hn) :
   obtain_dep ⟨a, m, G, u, form, read⟩ := st_type_slots_l hZF hω hbω nb
     (tb v (et v (de v hd.predecessor_mem))) (tb d (et d he.predecessor_mem))
     (tb e ht.predecessor_mem) hb.predecessor_mem hn ((hω.members_areOrdinals (ZF.modelsKP hZF) b hbω).transitive n nb)
-  exact_pack ⟨v, d, e, t, a, m, G, u, hv, hd, he, ht, form, read⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal

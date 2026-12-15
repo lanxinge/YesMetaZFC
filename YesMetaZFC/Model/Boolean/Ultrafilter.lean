@@ -1,6 +1,5 @@
 import YesMetaZFC.Model.Boolean.Filter
 import YesMetaZFC.Model.Boolean.ChainFixedPoint
-import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # Tarski 滤子扩张定理

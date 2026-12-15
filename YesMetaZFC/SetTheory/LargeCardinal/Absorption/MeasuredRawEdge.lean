@@ -12,6 +12,13 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
+private theoremₛ it_wf_of_smap_l {ω c d X R Y S j} (hw : M.IsOmega ω)
+    (src : Smdl_d I c X R) (dst : Smem_d I d Y S)
+    (map : Smap_d I ω c d X Y j) : Wf_rel_d X R :=
+  let kp := ZF.modelsKP Z
+  wf_of_map_l Z ((it_wf_mem_l kp dst).read_l I dst.1) (fn0_of_function_l kp map.1.1)
+    (fun _ _ _ _ xy xu yv => (map.relation_l I Z hw src dst.1 xu yv).mp xy)
+
 /-- 直接使用活动边保存的原商和常值箭头。已选返回图先给出良基性，
 再将原关系后继坍塌并搬运返回图，所用扩展器与原操作一致。 -/
 theoremₛ It_active_d.return_collapse_l
@@ -27,22 +34,21 @@ theoremₛ It_active_d.return_collapse_l
       Smap_d I ω b a N N₁ f ∧ M.IsSetBijectionFromTo I f N N₁ ∧ Smap_d I ω a w N₁ V τ ∧
       It_comp_d j f i ∧ It_comp_d f τ η ∧ It_comp_d i τ π := by
   have hw := owner.omega
-  let kp := ZF.modelsKP Z
+  have kp := ZF.modelsKP Z
+  have src := owner.read_source_l Z
   obtain_dep ⟨loc,agree,K₀,J,O,Z₀,A,q,T₀,T₂,r,N₀,T',source,system,limit,model,ji,constants⟩ :=
     active.system_l Z owner parent mx my payload
-  obtain_dep ⟨en,et⟩ := smdl_unique_l I model mn
-  subst N₀ T'
-  have family := (loc.measures_l Z hw (owner.read_source_l Z) ⟨c,mx⟩ owner.theory
+  obtain_dep ⟨rfl,rfl⟩ := (smdl_unique_l I model mn).imp Eq.symm Eq.symm
+  have family := (loc.measures_l Z hw src ⟨c,mx⟩ owner.theory
     (fun _ D _ hD _ => power D hD)).transfer_l agree
-  have coherent := (loc.coherent_l Z (owner.read_source_l Z) ⟨c,mx⟩).transfer_l Z agree
-  have atoms := loc.atoms_l Z (owner.read_source_l Z) ⟨c,mx⟩
+  have coherent := (loc.coherent_l Z src ⟨c,mx⟩).transfer_l Z agree
+  have atoms := loc.atoms_l Z src ⟨c,mx⟩
   have ord := loc.ordinals_l kp owner.transitive ⟨c,mx⟩
-  obtain ⟨K₁,ow⟩ := owner.rebase_l loc.2.1 source.below
+  obtain_dep ⟨K₁,ow⟩ := owner.rebase_l loc.2.1 source.below
     (sc_ordinal_small_l Z hw owner.transitive mx owner.theory loc.2.1 ord.1)
-  have normal := (loc.normal_l Z (owner.read_source_l Z) ⟨c,mx⟩).transfer_l Z ow source
+  have normal := (loc.normal_l Z src ⟨c,mx⟩).transfer_l Z ow source
     (fun n D A hn hD sub h => (agree n D A hn hD sub).mpr h)
-  have wf := wf_of_map_l Z ((it_wf_mem_l kp mv).read_l I mv.1) (fn0_of_function_l kp ret.1.1)
-    (fun x y u v xy xu yv => (ret.relation_l I Z hw mn mv.1 xu yv).mp xy)
+  have wf := it_wf_of_smap_l hZFC hw mn mv ret
   have ext : Wc_ext_d Y S := rf_ext_mem_l I Z.1 parent.transitive my
   obtain_dep ⟨N₁,f,g,a,T₁,nt,wc,bj,m,ef,_,inv,eg⟩ :=
     wc_smaps_l Z hw mn wf (ji.extensional_l Z hw my.1 mn ext)
@@ -89,10 +95,9 @@ theoremₛ It_active_d.measured_raw_return_l
   have wU := map.1.1.output_mem_of_pairMember (map.omega_l I Z hw pt ut mp mt wP)
   have wα := ZF.v_ordinal_height_l Z rankU (hw.isOrdinal (ZF.modelsKP Z)) wU
   obtain_dep ⟨K₁,R₁,full⟩ := ic_regular_model_l hZFC hw wα regU rankU
-  obtain ⟨e₁,mt₁⟩ := full.source.code
-  obtain_dep ⟨_,er⟩ := smem_unique_l I Z.1 mt₁ mt
-  subst R₁
-  obtain ⟨K₂,high⟩ := full.source.pull_l Z pt wP mp mt map
+  obtain_dep ⟨e₁,mt₁⟩ := full.source.code
+  obtain_dep ⟨_,rfl⟩ := smem_unique_l I Z.1 mt₁ mt
+  obtain_dep ⟨K₂,high⟩ := full.source.pull_l Z pt wP mp mt map
     (pt Y yP κ source.cardinal_mem) ordκ source.below
   obtain_dep ⟨l,P₁,S₁,I₁,τ₁,m₁,trans,up,back,commute,nP,ic,tc,_,k₁,u₁,_,_,kr,ur,vr,_,nm⟩ :=
     ultra.measured_return_l hZFC source my ml family coherent atoms normal ordκ ordL high mp k u
@@ -112,25 +117,23 @@ theoremₛ It_copyable_d.node_collapse_l {ω c X R o α V a S π T Q G E}
         M.IsSetBijectionFromTo I f A N ∧ Smap_d I ω b d A N f ∧
         M.IsSetBijectionFromTo I g N A ∧ Smap_d I ω d b N A g ∧
         ∀ x y, Rd_entry_d x y f ↔ Rd_entry_d y x g := by
-  obtain_dep ⟨_,_,_,_,H,Q',_,_,_,_,_,_,hist,_,_⟩ :=
+  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,hist,_,_⟩ :=
     copy.rank_copy_l hZFC tree mx mv map rank lim ho (D := V)
   intro i b A B ib m
   have hi := (tree.diagram.model_domain i).mpr ⟨b,ib⟩
   obtain_dep ⟨b₀,A₀,V₀,π₀,z,Z₀,α₀,_,ib₀,_,row⟩ := hist.at_l Z hi
-  have eb := tree.diagram.model_function.2 i b₀ b ib₀ ib
-  subst b₀
+  obtain_dep rfl := (tree.diagram.model_function.2 i b₀ b ib₀ ib).symm
   obtain_dep ⟨B₀,R₀,S₀,c₀,K,K',m₀,mt,_,_,_,_,_,_,j⟩ := row
-  obtain_dep ⟨ea,er⟩ := smdl_unique_l I m₀ m
-  subst A₀ B₀
-  have kp := ZF.modelsKP Z
-  have wf := wf_of_map_l Z ((it_wf_mem_l kp mt).read_l I mt.1) (fn0_of_function_l kp j.1.1)
-    (fun x y u v xy xu yv => (j.relation_l I Z tree.omega m mt.1 xu yv).mp xy)
+  obtain_dep ⟨rfl,rfl⟩ := (smdl_unique_l I m₀ m).imp Eq.symm Eq.symm
+  have wf := it_wf_of_smap_l hZFC tree.omega m mt j
   obtain_dep ⟨A₁,B₁,_,_,_,m₁,core,_⟩ := (tree.sources i b ib).objects
-  obtain_dep ⟨ea,er⟩ := smdl_unique_l I m₁ m
-  subst A₁ B₁
+  obtain_dep ⟨rfl,rfl⟩ := (smdl_unique_l I m₁ m).imp Eq.symm Eq.symm
   obtain_dep ⟨N,f,g,d,W,nt,wc,bj,mn,ef,bi,iv,eg⟩ := wc_smaps_l Z tree.omega m wf core.ext
   exact_pack ⟨N,f,g,d,W,mn,nt,wc,bj,ef,bi,eg,fun x y => (iv x y).symm⟩
 
+variable (hE : Extensional M) in
+private set_predicate It_collapse_iso_d / it_collapse_iso_m (Q i f) in M using hE :=
+  ⟪∃ b A B N, rd_entry0_sat_l(i, b, Q) ∧ kpair0_sat_l(b, A, B) ∧ wc_iso_sat_l(A, B, N, f)⟫
 
 /-- 坍塌图由原节点的关系唯一决定，替换得到一张定义域为内部 ω 的整表。 -/
 theoremₛ It_copyable_d.collapse_table_l {ω c X R o α V a S π T Q G E}
@@ -139,37 +142,29 @@ theoremₛ It_copyable_d.collapse_table_l {ω c X R o α V a S π T Q G E}
     ∃ C, M.IsSetFunction I C ∧ M.IsDomainOf I ω C ∧
       ∀ i f b A B, Rd_entry_d i f C → Rd_entry_d i b Q → Smdl_d I b A B →
         ∃ N d W, Wc_iso_d A B N f ∧ Smem_d I d N W ∧ Smap_d I ω b d A N f := by
-  let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE (.existsE
-    (.conj (rd_entry0_m (.bound 5) (.bound 3) (.bound 6))
-      (.conj (kpair0_m (.bound 3) (.bound 2) (.bound 1)) (wc_iso_m (.bound 2) (.bound 1) .newest (.bound 4))))))) }
-  let ρ : Env M 1 := ⟨fun _ => Q,fun _ => Q⟩
-  have sat i f : φ.denote ρ i f ↔ ∃ b A B N, Rd_entry_d i b Q ∧ KPair_d M b A B ∧ Wc_iso_d A B N f := by
-    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,
-      kpair0_sat_l Z.1,wc_iso_sat_l Z.1]
-    rfl
   have collapse i b A B (ib : Rd_entry_d i b Q) (mb : Smdl_d I b A B) :
       ∃ f N d W, Wc_iso_d A B N f ∧ Smem_d I d N W ∧ Smap_d I ω b d A N f := by
     obtain_dep ⟨N,f,g,d,W,m,nt,wc,bj,ef,_,_,_⟩ := copy.node_collapse_l hZFC tree mx mv map rank lim ho i b A B ib mb
     have fn := fn0_of_function_l (ZF.modelsKP Z) bj.1.1
     exact_pack ⟨f,N,d,W,⟨nt,fn,bj.2,fun x _ y _ z _ => bj.1.2 x y z,
       fun x _ y _ z _ w _ => wc.member_l fn bj.1.2⟩,m,ef⟩
-  have unique i f g (hf : ∃ b A B N, Rd_entry_d i b Q ∧ KPair_d M b A B ∧ Wc_iso_d A B N f) (hg : ∃ b A B N, Rd_entry_d i b Q ∧ KPair_d M b A B ∧ Wc_iso_d A B N g) : f = g := by
+  have unique i f g (hf : It_collapse_iso_d Q i f) (hg : It_collapse_iso_d Q i g) : f = g := by
     obtain_dep ⟨b,A,B,N,ib,p,iso⟩ := hf
     obtain_dep ⟨b',A',B',N',ib',p',iso'⟩ := hg
-    have eq := tree.diagram.model_function.2 i b' b ib' ib
-    subst b'
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M p p'
+    obtain_dep rfl := tree.diagram.model_function.2 i b' b ib' ib
+    obtain_dep ⟨rfl,rfl⟩ := kpair_injective_l M p p'
     exact iso.graph_unique_l Z iso'
-  obtainₛ D, ds, C, fc, cs := ⟪i ∈ ω ↦ f | sat(i, f)⟫ using I
-  case total =>
-    intro i hi
+  have total i (hi : M.mem i ω) : ∃ f, It_collapse_iso_d Q i f := by
     obtain_dep ⟨b,A,B,ib,m⟩ := tree.diagram.model_l Z hi
-    obtain_dep ⟨f,N,_,_,iso,_,_⟩ := collapse i b A B ib m
-    exact ⟨f,⟨b,A,B,N,ib,m.1,iso⟩⟩
+    obtain_dep ⟨f,N,d,W,iso,_⟩ := collapse i b A B ib m
+    exact ⟨f,b,A,B,N,ib,m.1,iso⟩
+  letₛ D := ⟪i ∈ ω ↦ f | It_collapse_iso_d(Q, i, f)⟫ with ds
+  have bound i f (hi : M.mem i ω) (hit : It_collapse_iso_d Q i f) : M.mem f D := (ds f).mpr ⟨i,hi,hit⟩
+  letₛ C := ⟪i ∈ ω ↦ f ∈ D | It_collapse_iso_d(Q, i, f)⟫ using I with fc, cs
   refine ⟨C,fc.1,fc.2.1,fun i f b A B iF ib mb => ?_⟩
   obtain_dep ⟨g,N,d,W,iso,m,el⟩ := collapse i b A B ib mb
-  have eq := unique i g f (⟨b,A,B,N,ib,mb.1,iso⟩) ((cs i f).mp iF).2
-  exact_pack ⟨N,d,W,eq ▸ iso,m,eq ▸ el⟩
+  obtain_dep rfl := unique i g f ⟨b,A,B,N,ib,mb.1,iso⟩ ((cs i f).mp iF).2
+  exact_pack ⟨N,d,W,iso,m,el⟩
 
 /-- 从同一张原树坍塌表读取活动边的三行。所属模型的幂集来自其根
 初等图传来的 ZFC，活动证书及常值方块保留原边和原扩展器。 -/

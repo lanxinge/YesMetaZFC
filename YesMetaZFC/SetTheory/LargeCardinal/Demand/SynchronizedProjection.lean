@@ -128,8 +128,7 @@ private theoremₛ td_sync_numbering_l {ω F H h k} (letters : M.IsCartesianProd
     obtain_dep ⟨u,uH,nu⟩ := fh.2.2 n nw
     obtain_dep ⟨l,_,nl⟩ := fk.2.2 n nw
     obtain_dep ⟨p,_,i,_,up⟩ := (letters u).mp uH
-    obtain_dep ⟨v,vi⟩ := (I).total i l
-    exact ⟨v,⟨u,l,p,i,nu,nl,up,vi⟩⟩
+    balance via [(I).total i l]
   case unique =>
     intro n _ v v' hv hv'
     obtain_dep ⟨u,l,p,i,nu,nl,up,vi⟩ := hv
@@ -171,8 +170,7 @@ private theoremₛ td_sync_branch_iff_l {ω o A S C V ν c X T Q G E B f H Y F U
       Td_sync_node_d ω μ.L p.ζ p.τ p.J p.N w n u l ↔
         ∃ r, It_prefix_decode_d ν v r ∧ It_prefix_test_d Z ω o Q G B A S x n r := by
     refine (tables.node_iff_l Z hw pool objects trace col row ui).trans ⟨?_,?_⟩
-    · rintro ⟨y,r,yl,iy,ok⟩
-      exact ⟨r,⟨i,l,y,vi,iy,yl⟩,ok⟩
+    · balance via []
     · rintro ⟨r,⟨i',l',y,vi',iy,yl⟩,ok⟩
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M vi vi'
       exact ⟨y,r,yl,iy,ok⟩

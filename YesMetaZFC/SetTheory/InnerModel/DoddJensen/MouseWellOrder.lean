@@ -32,8 +32,7 @@ theoremₛ dj_mouse_wellorder_l (Z : M.Models ZFC) {ω C} (hw : M.IsOmega ω)
     (rel s t).trans ((and_iff_right sC).trans ((and_iff_right tC).trans (dj_mouse_lt_iff_l z stage sx ty)))
   refine ⟨R,⟨⟨rR.1,⟨?_,?_⟩,?_⟩,?_⟩,rel⟩
   · intro s hs ss
-    obtain_dep ⟨x,sx⟩ := keys s hs
-    balance [Dj_tuple_lt_d.irrefl_l, Iff.mp, read]
+    balance [Dj_tuple_lt_d.irrefl_l, Iff.mp, read] via [keys s hs]
   · intro s hs t ht u hu st tu
     obtain_dep ⟨x,sx⟩ := keys s hs
     obtain_dep ⟨y,ty⟩ := keys t ht
@@ -49,8 +48,7 @@ theoremₛ dj_mouse_wellorder_l (Z : M.Models ZFC) {ω C} (hw : M.IsOmega ω)
     · exact .inr (.inl ((read hs ht sx ty).mpr xy))
     · exact .inr (.inr ((read ht hs ty sx).mpr yx))
   · intro B bC hB
-    obtainₛ A, hA := ⟪s ∈ B ↦ x | Dj_mouse_key_d(ω, κ, F, s, x)⟫
-    case total => exact fun s hs => keys s (bC s hs)
+    obtainₛ (via [bC, keys]) A, hA := ⟪s ∈ B ↦ x | Dj_mouse_key_d(ω, κ, F, s, x)⟫
     case unique => exact fun s _ x y hx hy => hx.unique_l z hy
     have mem x : M.mem x A ↔ ∃ s, M.mem s B ∧ Dj_mouse_key_d k ω κ F s x :=
       hA x

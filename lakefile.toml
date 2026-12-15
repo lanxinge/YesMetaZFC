@@ -16,3 +16,9 @@ maxSynthPendingDepth = 3
 
 [[lean_lib]]
 name = "YesMetaZFC"
+
+# 仅为不依赖数学库的局部检索与传输引擎生成原生代码。
+[[lean_lib]]
+name = "ProofSearch"
+roots = ["YesMetaZFC.Tactic.Flow", "YesMetaZFC.Tactic.Transfer"]
+precompileModules = true

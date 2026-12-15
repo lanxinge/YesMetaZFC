@@ -131,8 +131,7 @@ theoremₛ closure_witness (𝒩) (source index target : 𝒩.Carrier s)
     ∃ code, target = (universal_formula_code_term (.fvar .here)).eval (templateEnv (.cons code .nil) : Env 𝒩 [] [s]) := by
   change (∃ code, _ ∧ (_ ∧ target = (universal_formula_code_term (.fvar .here)).eval
     (templateEnv (.cons code .nil) : Env 𝒩 [] [s]))) at h
-  obtain_dep ⟨code,_,_,hEq⟩ := h
-  exact ⟨code,hEq⟩
+  balance via [h]
 
 theoremₛ closure_bounded (hℳ) (source index target : Carrier ℳ)
     (h : Closure hℳ source index target) : membership ℳ target (PureNaturalInduction.omega hℳ) := by

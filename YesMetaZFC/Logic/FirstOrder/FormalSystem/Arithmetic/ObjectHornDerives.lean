@@ -1,7 +1,6 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHorn
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.IntrinsicSyntaxTransport
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.IntrinsicSchema
-import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 有限规则的对象推导编译
@@ -14,46 +13,47 @@ open Logic.FirstOrder.Nonlogical.BasicSetTheory ProofT QuineEncoding
 open scoped Logic.FirstOrder.Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
+/-- 闭推导沿唯一的空重命名进入自由上下文，再加入局部假设。 -/
+private theorem lift_closed {T : SetTheory} {free : SetContext} {Γ : Context signature free}
+    {φ : SetSentence} (h : Derives T [] φ) :
+    Derives T Γ (φ.renameFree (VariableRenaming.empty : VariableRenaming [] free)) :=
+  .of_provable (FirstOrder.Derives.free_renaming (ρ := VariableRenaming.empty) h)
+
 theoremₛ Expr.evaluate_open {T : SetTheory} (C : CertificateCore T)
     {free : SetContext} {Γ : Context signature free}
     {n : Nat} (expr : Expr n) (env : Fin n → Nat) :
     Derives T Γ (expr.term (fun i => numₘ(env i)) ≐ₘ numₘ(expr.eval env)) := by
-  have h := FirstOrder.Derives.free_renaming
-    (ρ := (VariableRenaming.empty : VariableRenaming [] free)) (expr.evaluate C env)
-  apply FirstOrder.Derives.context_weaken (Γ := []) (by simp)
-  simpa [Formula.renameFree, Formula.rename, Renaming.free, Formula.renameMapped] using h
+  simpa [Formula.renameFree, Formula.rename, Renaming.free, Formula.renameMapped] using
+    lift_closed (Γ := Γ) (expr.evaluate C env)
 
 theoremₛ allOf_intro {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (formulas : List (SetOpenFormula free))
     (h : ∀ φ, φ ∈ formulas → Derives T Γ φ) : Derives T Γ (allOf formulas) := by
   induction formulas with
-  | nil => exact FirstOrder.Derives.truth_intro
+  | nil => exact .truth_intro
   | cons head tail ih =>
-    exact FirstOrder.Derives.conj_intro (h head List.mem_cons_self)
+    exact .conj_intro (h head List.mem_cons_self)
       (ih (fun φ hφ => h φ (List.mem_cons_of_mem head hφ)))
 
 theoremₛ allOf_elim {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     {formulas : List (SetOpenFormula free)} {φ : SetOpenFormula free}
     (h : Derives T Γ (allOf formulas)) (hφ : φ ∈ formulas) : Derives T Γ φ := by
-  induction formulas with
-  | nil => cases hφ
-  | cons head tail ih =>
-    cases hφ with
-    | head => exact FirstOrder.Derives.conj_elim_left h
-    | tail _ hφ => exact ih (FirstOrder.Derives.conj_elim_right h) hφ
+  induction hφ with
+  | head _ => exact h.conj_elim_left
+  | tail _ _ ih => exact ih h.conj_elim_right
 
 theoremₛ anyOf_intro {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     {formulas : List (SetOpenFormula free)} {φ : SetOpenFormula free}
     (hφ) (h : Derives T Γ φ) : Derives T Γ (anyOf formulas) := by
   induction hφ with
-  | head _ => exact FirstOrder.Derives.disj_intro_left h
-  | tail _ _ ih => exact FirstOrder.Derives.disj_intro_right ih
+  | head _ => exact .disj_intro_left h
+  | tail _ _ ih => exact .disj_intro_right ih
 
 theoremₛ anyOf_negative {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     (formulas)
     (h : ∀ φ, φ ∈ formulas → Derives T Γ (¬ₘ φ)) : Derives T Γ (¬ₘ anyOf formulas) := by
   induction formulas with
-  | nil => exact FirstOrder.Derives.neg_intro (FirstOrder.Derives.assumption List.mem_cons_self)
+  | nil => exact .neg_intro (FirstOrder.Derives.assumption List.mem_cons_self)
   | cons head tail ih =>
     exact IntrinsicSchema.disj_neg (h head List.mem_cons_self)
       (ih (fun φ hφ => h φ (List.mem_cons_of_mem head hφ)))
@@ -165,21 +165,26 @@ theoremₛ Rule.negative_matrix {T} (C : FiniteCore T)
 private theoremₛ numeral_ne_open {T : SetTheory} (C : NumeralArithmetic T)
     {free : SetContext} {Γ : Context signature free} {left right : Nat} (h : left ≠ right) :
     Derives T Γ (¬ₘ ((numₘ(left)) ≐ₘ numₘ(right))) := by
-  have h := FirstOrder.Derives.free_renaming
-    (ρ := (VariableRenaming.empty : VariableRenaming [] free)) (C.numeral_ne h)
-  apply FirstOrder.Derives.context_weaken (Γ := []) (by intro φ hφ; cases hφ)
-  simpa [Formula.renameFree, Formula.rename, Renaming.free, Formula.renameMapped] using h
+  simpa [Formula.renameFree, Formula.rename, Renaming.free, Formula.renameMapped] using
+    lift_closed (Γ := Γ) (C.numeral_ne h)
 
 private theoremₛ numeral_not_mem_open {T : SetTheory} (A : ArithmeticSupport T)
     {free : SetContext} {Γ : Context signature free} {left right : Nat} (h : ¬ left < right) :
     Derives T Γ (¬ₘ ((numₘ(left)) ∈ₘ numₘ(right))) := by
-  have h := FirstOrder.Derives.free_renaming
-    (ρ := (VariableRenaming.empty : VariableRenaming [] free))
-    (numeral_not_mem_of_not_lt A.contains_empty_set A.contains_membership_irreflexive
-      A.contains_successor h)
-  apply FirstOrder.Derives.context_weaken (Γ := []) (by simp)
   simpa [Formula.renameFree, Formula.rename, Renaming.free, Formula.renameMapped,
-    Arguments.renameMapped] using h
+    Arguments.renameMapped] using lift_closed (Γ := Γ)
+      (numeral_not_mem_of_not_lt A.contains_empty_set A.contains_membership_irreflexive
+        A.contains_successor h)
+
+/-- 同一条守卫等价式同时用于正向构造和负向反驳。 -/
+private theorem guard_iff {T : SetTheory} (C : CertificateCore T)
+    {free : SetContext} {Γ : Context signature free} {n : Nat}
+    (g : Expr n × Expr n) (v : Fin n → Nat) :
+    Derives T Γ ((g.1.term (fun i => numₘ(v i)) ∈ₘ g.2.term (fun i => numₘ(v i))) ↔ₘ
+      (numₘ(g.1.eval v) ∈ₘ numₘ(g.2.eval v))) :=
+  Metatheory.Derives.iff_trans
+    (membership_left_iff_of_equality _ _ _ (g.1.evaluate_open C v))
+    (membership_right_iff_of_equality _ _ _ (g.2.evaluate_open C v))
 
 theoremₛ Rule.positive .. (C : CertificateCore T)
     (hSuccessor)
@@ -190,26 +195,18 @@ theoremₛ Rule.positive .. (C : CertificateCore T)
     (hPremises : ∀ premise, premise ∈ rule.premises →
       Derives T Γ (numₘ(premise.eval values) ∈ₘ trace)) :
     Derives T Γ (rule.template (numₘ(root)) trace) := by
-  refine_balance [rule.positive_matrix]
-  apply FirstOrder.Derives.conj_intro
+  apply rule.positive_matrix hSuccessor root trace values hBound
+  refine .conj_intro ?_ (.conj_intro (allOf_intro _ ?_) (allOf_intro _ ?_))
   · rw [hHead]
-    balance [FirstOrder.Derives.eq_symm, rule.head.evaluate_open]
-  · apply FirstOrder.Derives.conj_intro
-    · apply allOf_intro
-      intro φ hφ
-      obtain ⟨guard, hGuard, rfl⟩ := List.mem_map.mp hφ
-      apply FirstOrder.Derives.iff_elim_right
-        (membership_left_iff_of_equality _ _ _ (guard.1.evaluate_open C values))
-      apply FirstOrder.Derives.iff_elim_right
-        (membership_right_iff_of_equality _ _ _ (guard.2.evaluate_open C values))
-      exact FirstOrder.Derives.context_weaken (Γ := []) (by simp)
-        (numeral_mem_of_lt hSuccessor (hGuards guard hGuard))
-    · apply allOf_intro
-      intro φ hφ
-      obtain ⟨premise, hPremise, rfl⟩ := List.mem_map.mp hφ
-      exact FirstOrder.Derives.iff_elim_right
-        (membership_left_iff_of_equality _ _ _ (premise.evaluate_open C values))
-        (hPremises premise hPremise)
+    exact .eq_symm (rule.head.evaluate_open C values)
+  · rw [List.forall_mem_map]
+    intro g hg
+    exact .iff_elim_right (guard_iff C g values)
+      (.of_provable (numeral_mem_of_lt hSuccessor (hGuards g hg)))
+  · rw [List.forall_mem_map]
+    intro p hp
+    exact .iff_elim_right (membership_left_iff_of_equality _ _ _ (p.evaluate_open C values))
+      (hPremises p hp)
 
 /-- 头码和守卫的有限判定自动消去；调用方只负责真正递归的失败前提。 -/
 theoremₛ Rule.negative .. (C : CertificateCore T) (A)
@@ -227,40 +224,22 @@ theoremₛ Rule.negative .. (C : CertificateCore T) (A)
   have hMatrix : Derives T (matrix :: Γ) matrix :=
     FirstOrder.Derives.assumption List.mem_cons_self
   by_cases hHead : root = rule.head.eval values
-  · have guardCases (guards : List (Expr rule.arity × Expr rule.arity)) :
-        (∀ guard, guard ∈ guards → guard.1.eval values < guard.2.eval values) ∨
-        (∃ guard, guard ∈ guards ∧ ¬ guard.1.eval values < guard.2.eval values) := by
-      induction guards with
-      | nil => exact Or.inl (fun _ h => False.elim (List.not_mem_nil h))
-      | cons guard guards ih =>
-        by_cases hGuard : guard.1.eval values < guard.2.eval values
-        · rcases ih with hAll | ⟨failed, hFailed, hNotLt⟩
-          · exact Or.inl (fun candidate hCandidate => by
-              rcases List.mem_cons.mp hCandidate with rfl | hCandidate
-              · exact hGuard
-              · balance [hAll])
-          · exact Or.inr ⟨failed, List.mem_cons_of_mem guard hFailed, hNotLt⟩
-        · exact Or.inr ⟨guard, List.mem_cons_self, hGuard⟩
-    rcases guardCases rule.guards with hGuards | ⟨guard, hGuard, hNotLt⟩
-    · obtain_dep ⟨premise, hPremise, hNeg⟩ := hReject values hValues hHead hGuards
-      have hMember := allOf_elim
-        (FirstOrder.Derives.conj_elim_right (FirstOrder.Derives.conj_elim_right hMatrix))
-        (List.mem_map.mpr ⟨premise, hPremise, rfl⟩)
-      exact FirstOrder.Derives.neg_elim
-        (FirstOrder.Derives.iff_elim_left
-          (membership_left_iff_of_equality _ _ _ (premise.evaluate_open C values)) hMember)
-        (FirstOrder.Derives.context_weaken_cons hNeg)
-    · have hMember := allOf_elim
-        (FirstOrder.Derives.conj_elim_left (FirstOrder.Derives.conj_elim_right hMatrix))
-        (List.mem_map.mpr ⟨guard, hGuard, rfl⟩)
-      have hLeft := FirstOrder.Derives.iff_elim_left
-        (membership_left_iff_of_equality _ _ _ (guard.1.evaluate_open C values)) hMember
-      have hBoth := FirstOrder.Derives.iff_elim_left
-        (membership_right_iff_of_equality _ _ _ (guard.2.evaluate_open C values)) hLeft
-      balance [FirstOrder.Derives.neg_elim, numeral_not_mem_open]
-  · exact FirstOrder.Derives.neg_elim
-      (Metatheory.Derives.equality_trans (FirstOrder.Derives.conj_elim_left hMatrix)
-        (rule.head.evaluate_open C values))
+  · cases e : rule.guards.all (fun g => decide (g.1.eval values < g.2.eval values)) with
+    | false =>
+      obtain ⟨g, hg, hFail⟩ := List.all_eq_false.mp e
+      have hMem := allOf_elim hMatrix.conj_elim_right.conj_elim_left
+        (List.mem_map.mpr ⟨g, hg, rfl⟩)
+      exact .neg_elim (.iff_elim_left (guard_iff C g values) hMem)
+        (numeral_not_mem_open A (by simpa using hFail))
+    | true =>
+      obtain ⟨p, hp, hNeg⟩ := hReject values hValues hHead
+        (fun g hg => of_decide_eq_true (List.all_eq_true.mp e g hg))
+      have hMem := allOf_elim hMatrix.conj_elim_right.conj_elim_right
+        (List.mem_map.mpr ⟨p, hp, rfl⟩)
+      exact .neg_elim (.iff_elim_left
+        (membership_left_iff_of_equality _ _ _ (p.evaluate_open C values)) hMem)
+        hNeg.context_weaken_cons
+  · exact .neg_elim (.eq_trans hMatrix.conj_elim_left (rule.head.evaluate_open C values))
       (numeral_ne_open C.toNumeralArithmetic hHead)
 
 end YesMetaZFC.Automation.ObjectHorn

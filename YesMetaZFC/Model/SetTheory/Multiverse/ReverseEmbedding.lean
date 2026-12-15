@@ -90,11 +90,9 @@ theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
       have inj : Function.Injective (Subtype.val : A.native_l.Domain → V.model.Domain) :=
         fun _ _ eq => Subtype.ext eq
       let incl : A.native_l.Domain → V.model.Domain := Subtype.val
-      have nV : Num_d (M := V.model) n u.val := (num0_sat_l V.zf.1 n (image_env_l incl η) .newest).mp
-        ((delta0_image_l incl inj (smem_full_l V.pair_l sm tr) (num0_delta_l n .newest) η).mp
-          ((num0_sat_l AZ.1 n η .newest).mpr nu))
-      have nM : Num_d n (e u) := (num_sat_l n (image_env_l e η) .newest).mp
-        ((formula_image_l e eo em (num_m n .newest) η).mp ((num_sat_l n η .newest).mpr nu))
+      have nV : Num_d (M := V.model) n u.val := by
+        transferₛ from nu via incl using [inj, V.zf.1, (smem_full_l V.pair_l sm tr)]
+      have nM : Num_d n (e u) := by transferₛ from nu via e reading num_sat_l
       have nK := (gh_pe_num_l pe n).mp nM
       exact (gh_trace_at_l MZ.1 nV).trans ((hs u.val).trans
         ((and_iff_right (num_mem_l V.zf.1 hω nV)).trans ((pull u).trans
@@ -115,7 +113,6 @@ theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
 
 theoremₛ gh_sg_reverse_embedding_l .. (hw M hM K φ a j h) :
     (gh_sg_m hw).predecessor_d (Gh_family_d (gh_sg_m hw)) M φ a := by
-  obtain_dep ⟨i,y,k,hj,hi⟩ := gh_sg_embedding_target_l hw M hM K φ a j h
-  exact_pack ⟨M,K,a,j,i,y,hM,h,k,hj,hi⟩
+  balance via [gh_sg_embedding_target_l hw M hM K φ a j h]
 
 end YesMetaZFC.SetTheory.Multiverse

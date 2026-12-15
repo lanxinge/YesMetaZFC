@@ -63,8 +63,7 @@ theoremₛ smap_factor_l (hZF) {ω c d e X Y Z f g j}
     (comm : ∀ x y z, M.PairMember I x y f → M.PairMember I y z j → M.PairMember I x z g) :
     Smap_d I ω c d X Y f := by
   have inj a b y (ha : M.PairMember I a y f) (hb : M.PairMember I b y f) : a = b := by
-    obtain_dep ⟨z, _, hyz⟩ := hj.1.1.2.2 y (hf.output_mem_of_pairMember ha)
-    balance [hg.1.2, comm]
+    balance [hg.1.2, comm] via [hj.1.1.2.2 y (hf.output_mem_of_pairMember ha)]
   obtain_dep ⟨C, hC, read⟩ := hg.2
   obtain_dep ⟨D, hD, next⟩ := hj.2
   refine ⟨⟨hf, inj⟩, C, hC, fun a t s ha ht hs assign => ?_⟩
@@ -98,18 +97,15 @@ theoremₛ smap_same_range_l {ω X C N Y b c d R S f i g k}
       (Rd_entry_d E H R ↔ Rd_entry_d z w S))
     (comm : ∀ x E z y, Rd_entry_d x E f → Rd_entry_d x z i → Rd_entry_d E y g → Rd_entry_d z y k) :
     Smap_d I ω b d X N i := by
-  obtainₛ e, he, spec := ⟪E ∈ C ↦ z ∈ N | ∃ y, Rd_entry_d(E, y, g) ∧ Rd_entry_d(z, y, k)⟫ using I
-  case total =>
+  obtainₛ (point) e, he, spec := ⟪E ∈ C ↦ z ∈ N | ∃ y, Rd_entry_d(E, y, g) ∧ Rd_entry_d(z, y, k)⟫ using I
+  case value =>
     intro E hE
     obtain_dep ⟨y, _, hEy⟩ := hg.1.2.2 E hE
     obtain_dep ⟨z, hzy⟩ := (range y).mp ⟨E, hEy⟩
-    exact ⟨z, ⟨y, hEy, hzy⟩⟩
-  case unique =>
-    intro E _ z w hz hw
-    obtain_dep ⟨y, hEy, hzy⟩ := hz
+    refine ⟨z, hk.1.input_mem_of_pairMember hzy, ⟨y, hEy, hzy⟩, ?_⟩
+    intro w hw
     obtain_dep ⟨y', hEy', hwy⟩ := hw
     exact hk.2 z w y hzy (hg.1.1.2 E y' y hEy' hEy ▸ hwy)
-  case bound => exact fun E z _ hz => hz.elim fun _ hy => hk.1.input_mem_of_pairMember hy.2
   have bij : M.IsSetBijectionFromTo I e C N := by
     refine ⟨⟨he, fun E H z hE hH => ?_⟩, fun z hz => ?_⟩
     · obtain_dep ⟨_, y, hEy, hzy⟩ := (spec E z).mp hE

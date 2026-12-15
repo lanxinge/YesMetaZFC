@@ -25,8 +25,7 @@ theoremₛ ng_pair_family_l (hZF : M.Models ZF) {B b S} (hb : M.mem b B)
   case total =>
     intro s _
     obtain_dep ⟨t, ht, _, _⟩ := zf_check_l M hZF hb s
-    obtain_dep ⟨q, hq⟩ := nkpair_l M hZF B t s
-    exact ⟨q, ⟨t, ht, hq⟩⟩
+    balance via [nkpair_l M hZF B t s]
   case unique =>
     intro s _ q r hq hr
     obtain_dep ⟨t, ht, hq⟩ := hq
@@ -102,8 +101,7 @@ theoremₛ ng_surjection_l {b N S} {Y} (hb) (hS : Ng_source_d M B N S)
     subst t
     balance [qval_unique_l]
   · rintro ⟨y, hy⟩
-    obtain_dep ⟨s, hs, hx, _⟩ := (hf x y).mp hy
-    exact (he S x).mpr ⟨s, hs, hx⟩
+    balance via [(hf x y).mp hy, he]
   · intro y hy
     obtain_dep ⟨s, hs, hv⟩ := (hY y).mp hy
     have hsS := (hS s).mpr ⟨hs, qval_name_l hv⟩

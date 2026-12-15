@@ -29,8 +29,7 @@ theoremₛ ropen_dense_sup_l {B R z C L V Γ E X}
   have image Y : M.mem Y D ↔ ∃ p, M.mem p E ∧ M.mem p X ∧ Entry_d M p Y Γ := by
     exact (members Y).trans ⟨And.right,fun ⟨p,pe,px,pY⟩ => ⟨fn.output_mem_of_pairMember pY,p,pe,px,pY⟩⟩
   have sub : M.MemberSubset D L := fun Y hY => by
-    obtain_dep ⟨_,_,_,pY⟩ := (image Y).mp hY
-    exact fn.output_mem_of_pairMember pY
+    balance [fn.output_mem_of_pairMember] via [(image Y).mp hY]
   refine_pack ⟨D,image,sub,hX,?_,?_⟩
   · intro Y hY
     obtain_dep ⟨p,_,px,pY⟩ := (image Y).mp hY
@@ -67,8 +66,7 @@ theoremₛ quotient_trace_l {B R z C L V d Γ Q T w K S e u A J P E X a}
   have imageP b : M.mem b F ↔ ∃ Y, M.mem Y D ∧ Entry_d M Y b P := by
     exact (members b).trans ⟨And.right,fun ⟨Y,hY,Yb⟩ => ⟨projection.output_mem_of_pairMember Yb,Y,hY,Yb⟩⟩
   have subA : M.MemberSubset F A := fun b hb => by
-    obtain_dep ⟨_,_,Yb⟩ := (imageP b).mp hb
-    exact projection.output_mem_of_pairMember Yb
+    balance [projection.output_mem_of_pairMember] via [(imageP b).mp hb]
   have supA := BooleanZF.Badj_d.sup_l I (interval.boolean_l I source).order target hom projection adj imageP sub sup xa
   have supK := (interval.sup_l I source subA).mp supA
   obtain_dep ⟨b,hb,q,hq,qb⟩ := (ropen_hit_sup_l hZF smallOrder smallFamily smallRelation generic source.order

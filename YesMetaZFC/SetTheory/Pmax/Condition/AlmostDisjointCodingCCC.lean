@@ -140,8 +140,7 @@ theoremₛ co_stem_well_l (wf : WellFounded M.mem) {ω S} (hw)
       exact .inr (.inl ⟨a,at',as',agree⟩)
   refine ⟨R,⟨⟨?_,⟨?_,?_⟩,?_⟩,?_⟩,read⟩
   · intro p pR
-    obtain_dep ⟨s,_,t,_,tag,_⟩ := (rel p).mp pR
-    exact ⟨s,t,tag⟩
+    balance via [rel]
   · intro s sS ss
     obtain_dep ⟨a,h,n,_⟩ := (read s s sS sS).mp ss
     exact n h

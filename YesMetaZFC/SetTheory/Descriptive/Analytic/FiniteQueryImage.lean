@@ -22,19 +22,11 @@ theoremₛ Af_rule.reject_image_l (ext : Extensional M) (ent : Extensional N)
     (r : Af_rule M) (s : M.Domain) : r.reject_d s ↔ (r.image_m j).reject_d (j s) := by
   have mem {a b} : N.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
   have read x y : Rd_entry_d x y s ↔ Rd_entry_d (j x) (j y) (j s) := by
-    let ρ : Env M 3 := ⟨fun i => [x,y,s].get i,fun _ => s⟩
-    exact (rd_entry0_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((delta0_image_l j inj full (rd_entry0_delta_l (.bound 0) (.bound 1) (.bound 2)) ρ).trans
-        (rd_entry0_sat_l ent (image_env_l j ρ) (.bound 0) (.bound 1) (.bound 2)))
+    transferₛ via j
   have guard (a : Fin r.arity → M.Domain) :
       Formula.satisfies (⟨Fin.addCases a r.args,fun _ => r.carrier⟩ : Env M _) r.guard ↔
         Formula.satisfies (⟨Fin.addCases (j ∘ a) (j ∘ r.args),fun _ => j r.carrier⟩ : Env N _) r.guard := by
-    refine (delta0_image_l j inj full r.bounded _).trans (Formula.closed_env_l r.guard r.closed ?_)
-    funext i
-    refine Fin.addCases (motive := fun i => j (Fin.addCases a r.args i) =
-      Fin.addCases (j ∘ a) (j ∘ r.args) i) (fun i => ?_) (fun i => ?_) i
-    · simp only [Fin.addCases_left,Function.comp_apply]
-    · simp only [Fin.addCases_right,Function.comp_apply]
+    transferₛ via j using [r]
   constructor
   · rintro ⟨a,h,g,values⟩
     exact ⟨j ∘ a,fun i => mem.mpr (h i),(guard a).mp g,

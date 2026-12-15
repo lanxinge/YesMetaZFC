@@ -220,30 +220,10 @@ theoremₛ nm_support_limit_l {ω ℓ G A R E q C T} (hw lim)
     refine (sep a).trans ⟨And.right,fun h => ⟨?_,h⟩⟩
     obtain_dep ⟨i,hi,x,hx,ax,_⟩ := h
     exact (prod a).mpr ⟨i,hi,x,hx,ax⟩
-  obtainₛ p, fp, graph := ⟪a ∈ D ↦ i ∈ ℓ | ∃ x, KPair_d(a, i, x)⟫ using I
-  case total =>
-    intro a ha
-    obtain_dep ⟨i,_,x,_,ax,_⟩ := (codes a).mp ha
-    exact ⟨i,⟨x,ax⟩⟩
-  case unique =>
-    intro a _ i j hi hj
-    exact (kpair_injective_l M hi.choose_spec hj.choose_spec).1
-  case bound =>
-    intro a i ha hi
-    obtain_dep ⟨j,hj,x,hx,ax,_⟩ := (codes a).mp ha
-    exact (kpair_injective_l M ax hi.choose_spec).1 ▸ hj
-  obtainₛ e, fe, graph' := ⟪a ∈ D ↦ x ∈ C | ∃ i, KPair_d(a, i, x)⟫ using I
-  case total =>
-    intro a ha
-    obtain_dep ⟨i,_,x,_,ax,_⟩ := (codes a).mp ha
-    exact ⟨x,⟨i,ax⟩⟩
-  case unique =>
-    intro a _ x y hx hy
-    exact (kpair_injective_l M hx.choose_spec hy.choose_spec).2
-  case bound =>
-    intro a x ha hx
-    obtain_dep ⟨i,_,y,hy,ay,_⟩ := (codes a).mp ha
-    exact (kpair_injective_l M ay hx.choose_spec).2 ▸ hy
+  obtainₛ (point via [codes, kpair_injective_l M]) p, fp, graph :=
+    ⟪a ∈ D ↦ i ∈ ℓ | ∃ x, KPair_d(a, i, x)⟫ using I
+  obtainₛ (point via [codes, kpair_injective_l M]) e, fe, graph' :=
+    ⟪a ∈ D ↦ x ∈ C | ∃ i, KPair_d(a, i, x)⟫ using I
   have read {a i x : M.Domain} (ai : Rd_entry_d a i p) (ax : Rd_entry_d a x e) : KPair_d M a i x := by
     obtain_dep ⟨y,ay⟩ := ((graph a i).mp ai).2
     obtain_dep ⟨j,ax⟩ := ((graph' a x).mp ax).2

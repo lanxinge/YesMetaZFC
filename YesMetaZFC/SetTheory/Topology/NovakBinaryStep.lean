@@ -55,7 +55,7 @@ theoremₛ nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
     rcases last with ⟨tz, e⟩ | ⟨to', e⟩
     · exact ⟨s, B, z, sb, st, tz, (e.trans au).symm ▸ ul, (e.trans au).symm ▸ u⟩
     · exact ⟨s, B, o, sb, st, to', (e.trans bv).symm ▸ vl, (e.trans bv).symm ▸ v⟩
-  obtainₛ F, fi, edge := ⟪t ∈ R ↦ C ∈ L | Nv_label_d(n, z, o, g, t, C)⟫ using I
+  obtainₛ (via [decode]) F, fi, edge := ⟪t ∈ R ↦ C ∈ L | Nv_label_d(n, z, o, g, t, C)⟫ using I
   case total =>
     intro t tr
     obtain ⟨s, ss, st⟩ := restrict t tr
@@ -81,10 +81,6 @@ theoremₛ nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
     · exact (zo (((rd t).mp tr).1.2 n z o tz to'')).elim
     · exact (zo (((rd t).mp tr).1.2 n o z to' tz').symm).elim
     · exact eq.trans eq'.symm
-  case bound =>
-    intro t C _ tc
-    obtain ⟨_, _, _, _, _, _, cl, _⟩ := decode tc
-    exact cl
   have inj : M.IsSetInjectionFromTo I F R L := ⟨fi, by
       intro t u C tc uc
       obtain ⟨tr, tc⟩ := (edge t C).mp tc
@@ -132,8 +128,7 @@ theoremₛ nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
             exact vf.1.2 n a x va vx ▸ wa
         exact ⟨by balance [transfer] , by balance [transfer]⟩)⟩
   refine ⟨j, L, F, ij, jl, inj, fun t C tc => ?_, fun s B t C sb tc st => ?_⟩
-  · obtain ⟨_, _, _, _, _, _, _, cb⟩ := decode ((edge t C).mp tc).2
-    exact cb.2
+  · balance via [decode ((edge t C).mp tc).2]
   · obtain ⟨s', B', _, sb', st', _, _, cb⟩ := decode ((edge t C).mp tc).2
     have eq := st.eq h.1 st'
     subst s'

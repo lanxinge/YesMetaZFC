@@ -47,8 +47,7 @@ theoremₛ name_dense_lower_l (G H : BV_graph.{u, v} B) (a : G.Domain) (b : H.Do
 theoremₛ name_generic_of_meets_l (U : Filter_l 𝔹.toBA_alg) (G H : BV_graph.{u, v} B)
     (h : ∀ a b, BF_meets_l U (name_dense_l 𝔹 G H a b)) : Name_generic_l 𝔹 U G H := by
   intro a b
-  obtain_dep ⟨p, hp, h₁, h₂, h₃, h₄⟩ := h a b
-  exact ⟨⟨p, hp, h₁⟩, ⟨p, hp, h₂⟩, ⟨p, hp, h₃⟩, ⟨p, hp, h₄⟩⟩
+  balance via [h a b]
 
 /-- 节点已有可数枚举时，从任意非零条件得到所需的真实泛型滤子。 -/
 theoremₛ name_generic_countable_l (G H : BV_graph.{u, v} B)

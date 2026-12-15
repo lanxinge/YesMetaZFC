@@ -57,7 +57,7 @@ theoremₛ rw_domain_closed_l (hKP) {C U P} (hC)
     constructor
     · rintro ⟨a, q, haU, hqA, hpq⟩
       obtain_dep ⟨b, c, hbU, hcU, hq⟩ := (ha q).mp hqA
-      exact_pack ⟨a, haU, b, hbU, c, hcU, q, hq, hpq⟩
+      balance via []
     · rintro ⟨a, haU, b, hbU, c, hcU, q, hq, hpq⟩
       exact ⟨a, q, haU, (ha q).mpr ⟨b, c, hbU, hcU, hq⟩, hpq⟩
   exact he ▸ hBC

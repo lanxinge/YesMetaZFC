@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.Henkin.Construction
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 同时满足可数稠密要求的 Henkin 完成 -/
 namespace YesMetaZFC.Logic.FirstOrder.Completeness.Henkin

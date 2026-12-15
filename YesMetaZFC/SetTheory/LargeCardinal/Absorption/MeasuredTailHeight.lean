@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredTailRun
+import YesMetaZFC.Tactic.Transfer
 
 /-! # 从源侧终极模型读出整条临界序列的秩高 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -6,6 +7,12 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+
+private set_predicate Nm_id_on_d / nm_id_on_m (D f) in M :=
+  ⟪∀ x ∈ D, rd_entry0_sat_l(x, x, f)⟫
+
+private theoremₛ nm_id_on_delta_l {n} (D f : Term n) : (nm_id_on_m D f).IsDelta0 :=
+  .forallMem _ (rd_entry0_delta_l ..)
 
 /-- 旧返回像拥有定义域为临界点的恒等函数，所以在下一步的返回像中出现该步种子。 -/
 private theoremₛ nm_tail_seed_mem_l {ω d W T X c R r P H D K a}
@@ -16,14 +23,10 @@ private theoremₛ nm_tail_seed_mem_l {ω d W T X c R r P H D K a}
   obtain_dep ⟨f,hf,fn,read⟩ := sc_identity_l Z hw tx src theory (map.1.1.input_mem_of_pairMember dk)
   obtain_dep ⟨g,_,fg⟩ := map.1.1.2.2 f hf
   have gg := (map.function_l Z hw tx tw src dst dk dk fg).mp fn
-  let φ : Formula 1 2 := Formula.forallMem (.bound 1) (rd_entry0_m .newest .newest (.bound 1))
-  have tr := smap_delta_l I Z hw tx tw src dst map φ (by simp -implicitDefEqProofs [φ])
-    (.forallMem _ (rd_entry0_delta_l ..)) ⟨Fin.cases f (fun _ => D),fun _ => D⟩
-    ⟨Fin.cases g (fun _ => K),fun _ => K⟩ (Fin.cases fg (fun _ => dk))
-  simp only [φ,Formula.satisfies_forallMem_iff,rd_entry0_sat_l Z.1] at tr
+  have idf : Nm_id_on_d D f := fun x hx => (read x x).mpr ⟨hx,rfl⟩
+  have idg : Nm_id_on_d K g := by transferₛ from idf via map using [dk, fg]
   have kW := map.1.1.output_mem_of_pairMember dk
-  exact (eval a).mpr ⟨tw K kW a ak,g,(ran g).mpr ⟨f,fg⟩,⟨K,kW,gg⟩,
-    tr.mp (fun x hx => (read x x).mpr ⟨hx,rfl⟩) a ak⟩
+  exact (eval a).mpr ⟨tw K kW a ak,g,(ran g).mpr ⟨f,fg⟩,⟨K,kW,gg⟩,idg a ak⟩
 
 /-- 源迭代的末临界点之下有同一序数图的整条种子列。零号返回腿由
 实际吸收的高层返回图给出，所有中间返回像仍保留在同一个递归表中。 -/
@@ -66,30 +69,21 @@ theoremₛ nm_tail_end_l
   have p₀ := base o P empty oP
   have sub : M.MemberSubset H₀ H := p₀ ▸ h.2.2.2.2 o ho P oP
   obtain_dep ⟨i,ei,comm,_⟩ := nm_range_factor_l Z er ret' hr (fun z hz => (rr z).mp (sub z hz))
-  have ki : Rd_entry_d D D' i := by
-    obtain_dep ⟨x,_,dx⟩ := ei.1.1.2.2 D (ret.1.1.input_mem_of_pairMember dκ)
-    obtain_dep ⟨v,_,xv⟩ := ret'.1.1.2.2 x (ei.1.1.output_mem_of_pairMember dx)
-    have dk := (rs D K).mpr ⟨ret.1.1.input_mem_of_pairMember dκ,κ,dκ,kJ⟩
-    have eq := er.1.1.1.2 D v K (comm D x v dx xv) dk
-    exact ret'.1.2 x D' K (eq ▸ xv) dK ▸ dx
-  have ui : Rd_entry_d μ μ' i := by
-    obtain_dep ⟨x,_,ux⟩ := ei.1.1.2.2 μ (ret.1.1.input_mem_of_pairMember μU)
-    obtain_dep ⟨v,_,xv⟩ := ret'.1.1.2.2 x (ei.1.1.output_mem_of_pairMember ux)
-    have uu := (rs μ U₀).mpr ⟨ret.1.1.input_mem_of_pairMember μU,U,μU,uJ⟩
-    have eq := er.1.1.1.2 μ v U₀ (comm μ x v ux xv) uu
-    exact ret'.1.2 x μ' U₀ (eq ▸ xv) uU ▸ ux
+  have lift {a b c a'} (ab : Rd_entry_d a b τ) (bc : Rd_entry_d b c J) (a'c : Rd_entry_d a' c r) :
+      Rd_entry_d a a' i := by
+    obtain_dep ⟨x,_,ax⟩ := ei.1.1.2.2 a (ret.1.1.input_mem_of_pairMember ab)
+    obtain_dep ⟨v,_,xv⟩ := ret'.1.1.2.2 x (ei.1.1.output_mem_of_pairMember ax)
+    have ac := (rs a c).mpr ⟨ret.1.1.input_mem_of_pairMember ab,b,ab,bc⟩
+    have eq := er.1.1.1.2 a v c (comm a x v ax xv) ac
+    exact ret'.1.2 x a' c (eq ▸ xv) a'c ▸ ax
+  have ki : Rd_entry_d D D' i := lift dκ kJ dK
+  have ui : Rd_entry_d μ μ' i := lift μU uJ uU
   have oK := target.origin.ordinal_l Z hw ty tw src target.terminal kJ oκ
-  have oD : M.IsOrdinal D' := by
-    let φ : Formula 1 1 := KP.ord0_m .newest
-    let ρ : Env M 1 := ⟨fun _ => D',fun _ => D'⟩
-    let η : Env M 1 := ⟨fun _ => K,fun _ => K⟩
-    have tr := smap_delta_l I Z hw nt tw mn target.terminal ret' φ (by simp -implicitDefEqProofs [φ])
-      (KP.ord0_delta_l ..) ρ η (fun _ => dK)
-    exact (KP.ord0_sat_l kp ρ _).mp (tr.mpr ((KP.ord0_sat_l kp η _).mpr oK))
+  have oD : M.IsOrdinal D' := by transferₛ from oK via ret' using [target.terminal, dK]
   have thW := th.map_l I Z hw src.1 target.terminal.1 target.origin
   have seed a v (av : Rd_entry_d a v A) : M.mem v H ∧ M.mem v K := by
     have ha := target.seeds.input_mem_of_pairMember av
-    obtainₛ j, js := ⟪succₛ(a)⟫
+    letₛ j := ⟪succₛ(a)⟫ with js
     obtain_dep ⟨m,hm,am⟩ := lim.2.2 a ha
     have hj : M.mem j ℓ := ordinal_down_l kp (KP.successor_isOrdinal kp (lim.1.mem ha) js) lim.1
       (fun x hx => ((js x).mp hx).elim (fun h => (lim.1.mem hm).transitive a am x h)
@@ -107,21 +101,15 @@ theoremₛ nm_tail_end_l
     have thX := thW.pull_l I Z hw mX.1 target.terminal.1 er₀
     have vQ := nm_tail_seed_mem_l Z hw tX tw mX target.terminal er₀ thX rr₀ kK vk (next a j v P Q js av aP jQ)
     exact ⟨h.2.2.2.2 j hj Q jQ v vQ,vk⟩
-  obtainₛ e, fe, graph := ⟪a ∈ ℓ ↦ x ∈ D' | ∃ v, Rd_entry_d(a, v, A) ∧ Rd_entry_d(x, v, r)⟫ using I
-  case total =>
+  letₛ (point) e := ⟪a ∈ ℓ ↦ x ∈ D' | ∃ v, Rd_entry_d(a, v, A) ∧ Rd_entry_d(x, v, r)⟫ using I with fe, graph
+  case value =>
     intro a ha
     obtain_dep ⟨v,_,av⟩ := target.seeds.2.2 a ha
     obtain_dep ⟨x,xv⟩ := (rr v).mp (seed a v av).1
-    exact ⟨x,⟨v,av,xv⟩⟩
-  case unique =>
-    intro a _ x y ax ay
-    obtain_dep ⟨v,av,xv⟩ := ax
+    refine ⟨x, (ret'.member_l I Z hw mn target.terminal xv dK).mpr (seed a v av).2, ⟨v,av,xv⟩, ?_⟩
+    intro y ay
     obtain_dep ⟨w,aw,yw⟩ := ay
     exact ret'.1.2 x y v xv ((target.seeds.1.2 a v w av aw).symm ▸ yw)
-  case bound =>
-    intro a x _ ax
-    obtain_dep ⟨v,av,xv⟩ := ax
-    exact (ret'.member_l I Z hw mn target.terminal xv dK).mpr (seed a v av).2
   have inc a b x y (ab : M.mem a b) (ax : Rd_entry_d a x e) (by₀ : Rd_entry_d b y e) : M.mem x y := by
     obtain_dep ⟨_,v,av,xv⟩ := (graph a x).mp ax
     obtain_dep ⟨_,w,bw,yw⟩ := (graph b y).mp by₀

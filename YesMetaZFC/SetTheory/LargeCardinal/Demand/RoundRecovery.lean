@@ -161,7 +161,7 @@ theoremₛ td_return_recovery_l
       rankHeight treeHeight rootS ⟨fr.1,fr.2.1⟩ record.root record.height fa fb alphabet disjoint chosen pair record.values
       nodeMember maxMember witness
   exact_pack ⟨ν,Z,c',H,r',a',b',z',π,hν,hZ,model',actual,permutation,moved,succ,root',last',labels,node,
-    groups,fa',fb',suba,subb,oldz,appendA,hz',newz,appendB⟩
+    by balance via []⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

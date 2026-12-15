@@ -112,6 +112,6 @@ theoremₛ ra_si_trace_exists_l (Z) {ω A n m B T F R L}
   obtain_dep ⟨z, zt, iz⟩ := target.2.2 i hi
   obtain_dep ⟨h, hh, c, hc, x, hx, row, q, qw, a, aw, b, bw, d, dw, code, step⟩ := read i z iz
   obtain ⟨qt, at', bt, dt, tuple⟩ := code.square_l Z hw tw sq qw aw bw dw zt
-  exact ⟨h, hh, c, hc, x, hx, z, zt, row, iz, q, qt, a, at', b, bt, d, dt, tuple, step⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

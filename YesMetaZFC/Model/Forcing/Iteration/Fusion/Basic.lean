@@ -40,8 +40,7 @@ theoremₛ row_fusion_l (hZFC : M.Models ZFC) {δ F H e ω D V J Q}
   have edge i s : Entry_d M i s q ↔ ∃ α p, Entry_d M α p Q ∧ Entry_d M i s p := by
     constructor
     · rintro ⟨v, hv, hvq⟩
-      obtain_dep ⟨α, p, hp, hvp⟩ := (mem v).mp hvq
-      exact_pack ⟨α, p, hp, v, hv, hvp⟩
+      balance via [(mem v).mp hvq]
     · rintro ⟨α, p, hp, v, hv, hvp⟩
       exact ⟨v, hv, (mem v).mpr ⟨α, p, hp, hvp⟩⟩
   have idx {α p} (hp : Entry_d M α p Q) : M.mem α δ := hf.subset α ((hf.domain α).mpr ⟨p, hp⟩)

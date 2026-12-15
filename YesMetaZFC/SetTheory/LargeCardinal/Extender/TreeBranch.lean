@@ -155,7 +155,7 @@ theoremₛ ep_component_pair_l (hE : Extensional M) {ω κ L X R S F a c d}
   subst p'
   have ec := hE.eq_of_same_members C' C (fun B => (hm'.map.range B).trans (hm.map.range B).symm)
   subst C'
-  exact_pack ⟨n, D, U, G, p, C, T, T', hnω, hn, hD, haU, hG, hm, hm'⟩
+  balance via []
 
 theoremₛ ep_component_unique_l (hE) {ω κ L X R F a c d}
     (hF hc)
@@ -171,7 +171,8 @@ theoremₛ ep_components_l {ω κ K L X R F J}
     (hJ : ∀ a, M.mem a J → ∃ n, M.mem n ω ∧ Fn0_d n L a) (S : M.Domain) : ∃ Z Q, Fn0_d J Q Z ∧
       ∀ a c, Rd_entry_d a c Z → Ep_component_d Kp ω κ L X S F a c := by
   let I₀ := Kp
-  obtainₛ Q, hQ, Z, hz, spec := ⟪a ∈ J ↦ c | Ep_component_d(ω, κ, L, X, S, F, a, c)⟫ using I₀
+  obtainₛ (via [ep_component_unique_l Kp hZF.1 hF]) Q, hQ, Z, hz, spec :=
+    ⟪a ∈ J ↦ c | Ep_component_d(ω, κ, L, X, S, F, a, c)⟫ using I₀
   case total =>
     intro a ha
     obtain_dep ⟨n, hn, hna⟩ := hJ a ha
@@ -181,7 +182,6 @@ theoremₛ ep_components_l {ω κ K L X R F J}
     subst n'
     obtain_dep ⟨G, c, p, C, T, hG, hm⟩ := h.model_l hZF hn hD hU.base S
     exact ⟨c, ⟨n, D, U, G, p, C, T, hn, hna, hD, haU, hG, hm⟩⟩
-  case unique => exact fun a _ c d hc hd => ep_component_unique_l Kp hZF.1 hF hc hd
   exact ⟨Z, Q, by balance [fn0_of_function_l] , fun a c hc => ((spec a c).mp hc).2⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -971,8 +971,7 @@ theoremₛ Ep_source_d.tree_branch_l {ω κ K X R A J T f}
   have read s : M.mem s P ↔ M.mem s J ∧ ∃ i, M.mem i ω ∧ ∃ q, M.mem q T ∧ Rd_entry_d i q G ∧ M.MemberSubset s q :=
     (spec s).trans (and_congr_right fun _ => sat s)
   have sub s (hs : M.mem s P) : M.mem s T := by
-    obtain_dep ⟨hsJ, _, _, q, hq, _, hsq⟩ := (read s).mp hs
-    exact tree.2 q hq s hsJ hsq
+    balance [tree.2] via [(read s).mp hs]
   have pruned s (hs : M.mem s P) : ∃ t, M.mem t P ∧ Tb_step_d ω A s t := by
     obtain_dep ⟨hsJ, i, hi, q, hq, hiq, hsq⟩ := (read s).mp hs
     obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hi

@@ -68,7 +68,7 @@ theoremₛ dg_counter_l {ω} (hw : M.IsOmega ω) (U₁ U₂ x S : M.Domain) :
   obtainₛ J, turns := ⟪n ∈ ω | ¬ Gm_even_d(ω, n)⟫ using I
   obtainₛ B, runs := ⟪ω ⟶ V⟫ using I
   obtain_dep ⟨W,O,payoff,complement,opened⟩ := cg_payoff_l hZF ω V F L J B
-  exact_pack ⟨V,F,L,G,J,B,W,O,alphabet,space,checks,legal,turns,runs,payoff,complement,opened⟩
+  balance via []
 
 variable {ω U₁ U₂ x S V F L G J B W O : M.Domain}
 
@@ -88,8 +88,7 @@ theoremₛ Dg_counter_d.root_l (h : Dg_counter_d hZF ω U₁ U₂ x S V F L G J 
 theoremₛ Dg_counter_d.control_l (h hw) {τ} (win : Cg_win_d I true ω V F J B W τ) :
     ∃ e R, (∀ y, ¬ M.mem y e) ∧ Cg_control_d I true ω e V F L G J τ R := by
   obtain_dep ⟨e,empty,_⟩ := hw.1.1
-  obtain_dep ⟨R,control⟩ := cg_control_l hZF hw empty h.space h.legal (h.root_l hZF hw empty) h.runs h.payoff win
-  exact ⟨e,R,empty,control⟩
+  balance via [cg_control_l hZF hw empty h.space h.legal (h.root_l hZF hw empty) h.runs h.payoff win]
 
 /-- 只要已有一个实际可选字母，闭博弈定理就生产其中一方的真实胜策。 -/
 theoremₛ Dg_counter_d.determined_l (hZFC : M.Models ZFC)
@@ -666,7 +665,7 @@ theoremₛ Dg_counter_d.weave_run_l
       obtain_dep ⟨l₀,s,a,b,hl₀,add₀,fa,fb,rest,node,weave⟩ := round
       have eq := dg_twice_inj_l hZF hw hl₀ hl add₀ next
       subst l₀
-      exact_pack ⟨l,n,t,s,a,b,sk,hl,next,cut,rest,fa,fb,node,weave⟩
+      balance via []
   -- 奇数坐标关系是单值的；其值域所属由上面的实际完整轮读出。
   let odd i y := ∃ j l, M.IsOrdinalAddition I j i i ∧ M.SuccessorOf l j ∧ Rd_entry_d l y h
   have total i (hi : M.mem i ω) : ∃ y, M.mem y U₂ ∧ odd i y := by
@@ -708,8 +707,7 @@ theoremₛ Dg_counter_d.weave_run_l
         obtain_dep ⟨z,_,jz⟩ := hf.2.1 j hj
         have eq := fe.1.2 i z y (evenExact i j z hi add jz) iy
         exact ⟨j,add,eq ▸ jz⟩
-      · rintro ⟨j,add,jy⟩
-        balance [evenExact]
+      · balance [evenExact] via []
     · intro i hi y
       exact (graph i y).trans (
         ⟨And.right,fun hy => ⟨hi,hy⟩⟩)
@@ -734,6 +732,6 @@ theoremₛ Dg_counter_d.weave_run_l
     have hi := hw.transitive (ZF.modelsKP hZF) l hl i (fb₀.bound_l iy).1
     obtain_dep ⟨j,m,aj,sj,jy⟩ := (woven.2 i hi y).mp iy
     exact (weave.2 i hi y).mpr ⟨j,m,aj,sj,((cut.2 m y).mp jy).2⟩)
-  exact_pack ⟨l,n,t,s,a,b₀,sk,hl,add,cut,rest,acut,bcut,node⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Descriptive

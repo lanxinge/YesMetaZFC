@@ -2,7 +2,6 @@ import YesMetaZFC.SetTheory.LargeCardinal.Absorption.CounterHeight
 import YesMetaZFC.Model.Forcing.Collapse.ProductRealCollapse
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffImage
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthImage
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 原反例收益在高派生模型中的实际识别
 
@@ -70,17 +69,16 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
   have nonempty : ∃ t, E.mem t Z := ⟨a'.val,bb ▸ ha⟩
   have seedImage := real_tc_image_l (ZF.modelsKP hE) hZF.1 f fi ff wt functions nonempty tc
   rw [realSet] at seedImage
-  have seedEq : f S = y 1 := by balance [tc_unique_l hZF.1]
+  have seedEq : f S = y 1 := tc_unique_l hZF.1 seedImage seed₀
   let e : D.Domain → M.Domain := fun t => f t.val
   have ei : Function.Injective e := fun _ _ eq => Subtype.ext (fi eq)
-  have ef : ∀ t x, M.mem x (e t) ↔ ∃ u, D.mem u t ∧ e u = x := by
-    intro t x
+  have ef (t : D.Domain) (x : M.Domain) : M.mem x (e t) ↔ ∃ u, D.mem u t ∧ e u = x := by
     constructor
     · intro hx
-      obtain_dep ⟨u,hu,ux⟩ := (ff t.val x).mp hx
-      exact ⟨⟨u,la_transitive_l S (ZF.models_kpi_l hE) tc.1 t.property hu⟩,hu,ux⟩
-    · rintro ⟨u,hu,ux⟩
-      exact (ff t.val x).mpr ⟨u.val,hu,ux⟩
+      obtain_dep ⟨u, hu, ux⟩ := (ff t.val x).mp hx
+      exact ⟨⟨u, la_transitive_l S (ZF.models_kpi_l hE) tc.1 t.property hu⟩, hu, ux⟩
+    · rintro ⟨u, hu, ux⟩
+      exact (ff t.val x).mpr ⟨u.val, hu, ux⟩
   have eω : e w' = Ω := (congrArg f ww).trans fw
   have eb : e b = y 2 := (congrArg f bb).trans realSet
   have es : e s = y 1 := (congrArg f ss).trans seedEq
@@ -88,7 +86,7 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
   -- 每个测试壳序数先成为高源中的实际地对象，再成为派生模型中的同一序数。
   have lift {α : M.Domain} (hα : M.mem α P) (oα : M.IsOrdinal α) :
       ∃ t : D.Domain, D.IsOrdinal t ∧ e t = α := by
-    let u : N.Domain := ⟨α,by balance [trans, height.bound]⟩
+    let u : N.Domain := ⟨α, trans β high α (height.bound α hα oα)⟩
     have fu : f (k u) = α := fixed u (k u) (ground u)
     have ofu : M.IsOrdinal (f (k u)) := fu.symm ▸ oα
     have ou : E.IsOrdinal (k u) :=
@@ -106,11 +104,11 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
     ⟨square.1.mem hγ,(rc_value_sat_l hZF.1 ..).mpr (cert.value_l γV)⟩
   obtain_dep ⟨γ',oγ,eγ⟩ := lift (test.transitive (y 11) (owned 11) γ hγ) (square.1.mem hγ)
   obtain_dep ⟨q',oq,eq⟩ := lift (test.transitive (y 11) (owned 11) q hq) (square.1.mem hq)
-  have code' : Oc_pair_d I (e γ') (e q') (y 5) := by simpa only [eγ,eq] using code
-  have layer' : Ja_d (e s) (e γ') V := by simpa only [es,eγ] using layer
+  have code' : Oc_pair_d I (e γ') (e q') (y 5) := eγ.symm ▸ eq.symm ▸ code
+  have layer' : Ja_d (e s) (e γ') V := es.symm ▸ eγ.symm ▸ layer
   obtain_dep ⟨c',A',present,ec,eA⟩ := jp_pull_l hD hZF e ei ef lr_payoff_closed_l oγ oq code' layer'
-    (eb.symm ▸ hB) (ep.symm ▸ hparam) (eq.symm ▸ hindex) (by simpa only [eb,ep,eq] using define)
+    (eb.symm ▸ hB) (ep.symm ▸ hparam) (eq.symm ▸ hindex) (eb.symm ▸ ep.symm ▸ eq.symm ▸ define)
   exact_pack ⟨Ω,hw,T₀,α₀,V₀,d₀,W₀,P,b₀,R₀,π₀,z,test,hωP,y,owned,eyω,reals,seed₀,finite,data,number,no,
-    D,hD,e,ei,ef,w',b,s,T,a',c',A',eω,eb,es,ep,ec,eA,seed,finite',present,by balance [determined]⟩
+    D,hD,e,ei,ef,w',b,s,T,a',c',A',eω,eb,es,ep,ec,eA,seed,finite',present,determined c' A' present⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

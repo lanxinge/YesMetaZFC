@@ -30,7 +30,7 @@ theoremₛ two_step_compose_l (h : Two_step_d M B R z b A T W C S) (L : Cond_ord
       exact ⟨hx.1, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) C (he ▸ hx.1)⟩
     · obtain_dep ⟨a, ha⟩ := hH.inhabited
       obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (two_step_fiber_l O hZF hU h hb hA a).mp (hH.proper a ha).1
-      exact_pack ⟨x, hx, p, s, a, hxp, hp, hs, ha⟩
+      balance via []
     · rintro x y ⟨hx, p, s, a, hxp, hp, hs, ha⟩ hy hxy
       obtain_dep ⟨q, t, hyq, htW, hqb, htm⟩ := (h.conditions y).mp hy
       obtain_dep ⟨hpq, hst⟩ := (two_step_le_l h hx hy hxp hyq).mp hxy
@@ -51,8 +51,7 @@ theoremₛ two_step_compose_l (h : Two_step_d M B R z b A T W C S) (L : Cond_ord
       obtain_dep ⟨v, hv, hvF⟩ := hH.meets a ha F (fun t ht => by
         obtain_dep ⟨w, hwQ, hwt, hwF⟩ := hFD t ⟨ht.1, ht.2.2⟩
         exact ⟨w, ⟨hwQ, fun he => KP.mem_irrefl_d (ZF.modelsKP hE) Q (he ▸ hwQ), hwt⟩, hwF⟩)
-      obtain_dep ⟨y, q, t, hy, hyD, hq, hyq, ht⟩ := (hF v).mp hvF
-      exact ⟨y, ⟨hy, q, t, v, hyq, hq, ht, hv⟩, hyD⟩
+      balance via [hF]
   refine ⟨hV, ?_, ?_⟩
   · intro q
     constructor

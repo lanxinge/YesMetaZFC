@@ -33,12 +33,7 @@ theoremₛ fs_label_l (hZF : M.Models ZF) {ω Y S F} (hω : M.IsOmega ω)
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, Formula.satisfies_orderedPairMem_iff I]
     rfl
-  obtainₛ K, hk, read := ⟪p ∈ D ↦ x ∈ Y | sat(p, x)⟫ using I
-  case total =>
-    intro p hp
-    obtain_dep ⟨t, _, s, hs, pair⟩ := (hd p).mp hp
-    obtain_dep ⟨x, _, hsx⟩ := hF.2.2 s hs
-    exact ⟨x, ⟨t, s, pair, hsx⟩⟩
+  obtainₛ (via [hd, hF.2.2]) K, hk, read := ⟪p ∈ D ↦ x ∈ Y | sat(p, x)⟫ using I
   case unique =>
     intro p _ x y hx hy
     obtain_dep ⟨t, s, pair, hsx⟩ := hx
@@ -128,25 +123,20 @@ theoremₛ ft_rules_l (hZFC) {ω Y S T D K A X V u} (hω hS hD hK hT hAY hA hXY 
     simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, Formula.satisfies_orderedPairMem_iff I]
     rfl
-  obtainₛ G, hg, read := ⟪p ∈ Q ↦ x ∈ X | value(p, x)⟫ using I
-  case total =>
+  obtainₛ (point) G, hg, read := ⟪p ∈ Q ↦ x ∈ X | value(p, x)⟫ using I
+  case value =>
     intro p hp
     obtain_dep ⟨i, hi, s, hs, pair⟩ := (hQ p).mp hp
     obtain_dep ⟨e, heE, hse⟩ := hl.2.2 s hs
     obtain_dep ⟨x, _, hix⟩ := ((he e).mp heE).2.2 i hi
-    exact ⟨x, ⟨i, s, e, pair, hse, hix⟩⟩
-  case unique =>
-    intro p _ x y hx hy
-    obtain_dep ⟨i, s, e, pair, hse, hix⟩ := hx
-    obtain_dep ⟨j, t, f, pair', htf, hjy⟩ := hy
-    obtain ⟨rfl, rfl⟩ := I.injective pair pair'
-    have eq := hl.1.2 s f e htf hse
-    subst f
-    exact ((he e).mp (hl.output_mem_of_pairMember hse)).1.2 i x y hix hjy
-  case bound =>
-    intro p x _ hx
-    obtain_dep ⟨i, s, e, _, hse, hix⟩ := hx
-    exact ((he e).mp (hl.output_mem_of_pairMember hse)).output_mem_of_pairMember hix
+    refine ⟨x, ?_, ⟨i, s, e, pair, hse, hix⟩, ?_⟩
+    · exact ((he e).mp (hl.output_mem_of_pairMember hse)).output_mem_of_pairMember hix
+    · intro y hy
+      obtain_dep ⟨j, t, f, pair', htf, hjy⟩ := hy
+      obtain ⟨rfl, rfl⟩ := I.injective pair pair'
+      have eq := hl.1.2 s f e htf hse
+      subst f
+      exact ((he e).mp (hl.output_mem_of_pairMember hse)).1.2 i x y hix hjy
   refine ⟨Q, G, hQ, hg, fun B N hBX closed hull x => ⟨?_, ?_⟩⟩
   · exact fun hx => ⟨hull.2.1 x hx, hBX x hx⟩
   · rintro ⟨hxN, hxX⟩

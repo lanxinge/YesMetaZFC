@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.Combinatorics.SequenceTree
 import YesMetaZFC.SetTheory.KP.Ordinal
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut.Numeral
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 限序数内的奇偶标记
 
@@ -37,12 +38,11 @@ theoremₛ oc_double_delta_l {d} (U n l F G a b : Term d) : (oc_double_m U n l F
 theoremₛ Oc_double_d.retarget_l {U V n l F G a b} (tv : M.TransitiveSet V)
     (h : Oc_double_d U n l F G a b) (f : ∀ i x, Rd_entry_d i x F → M.mem x V)
     (g : ∀ i x, Rd_entry_d i x G → M.mem x V) : Oc_double_d V n l F G a b := by
-  obtain_dep ⟨nl,ff,fg,na,nb,⟨z,zl,c,_,zz,base,zc,zc'⟩,step⟩ := h
-  refine ⟨nl,ff.retarget_l f,fg.retarget_l g,na,nb,⟨z,zl,c,f z c zc,zz,base,zc,zc'⟩,?_⟩
-  intro i hi
-  obtain_dep ⟨j,jl,ij,x,_,y,_,p,_,q,_,s,_,ix,jy,ip,js,xy,pq,qs⟩ := step i hi
-  exact ⟨j,jl,ij,x,f i x ix,y,f j y jy,p,g i p ip,q,tv s (g j s js) q qs.predecessor_mem,
-    s,g j s js,ix,jy,ip,js,xy,pq,qs⟩
+  obtain_dep ⟨nl, ff, fg, na, nb, ⟨z, zl, c, _, zz, base, zc, zc'⟩, step⟩ := h
+  refine ⟨nl, ff.retarget_l f, fg.retarget_l g, na, nb, ⟨z, zl, c, f z c zc, zz, base, zc, zc'⟩, fun i hi => ?_⟩
+  obtain_dep ⟨j, jl, ij, x, _, y, _, p, _, q, _, s, _, ix, jy, ip, js, xy, pq, qs⟩ := step i hi
+  exact ⟨j, jl, ij, x, f i x ix, y, f j y jy, p, g i p ip, q, tv s (g j s js) q qs.predecessor_mem,
+    s, g j s js, ix, jy, ip, js, xy, pq, qs⟩
 
 variable (k : M.Models KP) in
 private set_predicate Oc_double_exists_d / oc_double_exists_m (U ω a) in M using k :=
@@ -50,7 +50,7 @@ private set_predicate Oc_double_exists_d / oc_double_exists_m (U ω a) in M usin
 
 theoremₛ oc_succ_in_lim_l (k : M.Models KP) {a s U} (lim : M.IsLimitOrdinal U) (aU : M.mem a U)
     (as : M.SuccessorOf s a) : M.mem s U := by
-  obtain ⟨s',s'U,as'⟩ := lim.2.2 a aU
+  obtain_dep ⟨s', s'U, as'⟩ := lim.2.2 a aU
   exact ordinal_down_l k (KP.successor_isOrdinal k (lim.1.mem aU) as) lim.1
     (fun x hx => ((as x).mp hx).elim ((lim.1.mem s'U).transitive a as' x)
       (fun eq => (k.1.eq_of_same_members x a eq).symm ▸ as')) s'U
@@ -61,45 +61,43 @@ theoremₛ oc_double_exists_l (Z : M.Models ZF) {ω U a} (hw : M.IsOmega ω)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
-  obtainₛ E, hE := ⟪x ∈ a | ¬ Oc_double_exists_d(U, ω, x)⟫
-  apply (lim.1.mem aU).inductionWithin (Oc_double_exists_d U ω) ⟨E,hE⟩
+  letₛ E := ⟪x ∈ a | ¬ Oc_double_exists_d(U, ω, x)⟫
+  apply (lim.1.mem aU).inductionWithin (Oc_double_exists_d U ω) ⟨E, hE⟩
   intro x ox xa ih
   have xU := xa.elim (fun eq => eq.symm ▸ aU) (lim.1.transitive a aU x)
-  obtain_dep ⟨z,ez,zw⟩ := hw.1.1
+  obtain_dep ⟨z, ez, zw⟩ := hw.1.1
   have base (e : Num_d 0 x ∨ M.IsLimitOrdinal x) : Oc_double_exists_d U ω x := by
-    obtain_dep ⟨l,zl,_⟩ := hw.1.2 z zw
-    obtainₛ F, ff, code := ⟪l ↦ x⟫ using I via xU
-    have za := (code z x).mpr ⟨zl.predecessor_mem,rfl⟩
-    exact ⟨z,zw,l,F,F,x,zl,fn0_of_function_l k ff,fn0_of_function_l k ff,za,za,
-      ⟨z,zl.predecessor_mem,x,xU,ez,e,za,za⟩,fun i iz => (ez i iz).elim⟩
-  rcases ox.classify k.1 with e | ⟨c,_,ca⟩ | e
+    obtain_dep ⟨l, zl, _⟩ := hw.1.2 z zw
+    letₛ F := ⟪l ↦ x ∈ U⟫ using I via xU with hF, code
+    have za := (code z x).mpr ⟨zl.predecessor_mem, rfl⟩
+    exact ⟨z, zw, l, F, F, x, zl, fn0_of_function_l k hF, fn0_of_function_l k hF, za, za,
+      ⟨z, zl.predecessor_mem, x, xU, ez, e, za, za⟩, fun i iz => (ez i iz).elim⟩
+  rcases ox.classify k.1 with e | ⟨c, _, ca⟩ | e
   · exact base (.inl e)
-  · obtain_dep ⟨n,nw,l,F,G,b,nl,ff,fg,nc,nb,start,step⟩ := ih c ca.predecessor_mem
-    obtain_dep ⟨l',nl',l'w⟩ := hw.1.2 n nw
+  · obtain_dep ⟨n, nw, l, F, G, b, nl, ff, fg, nc, nb, start, step⟩ := ih c ca.predecessor_mem
+    obtain_dep ⟨l', nl', l'w⟩ := hw.1.2 n nw
     have eq := Structure.SuccessorOf.eq Z.1 nl' nl
     subst l'
     have bU := (fg.bound_l nb).2
-    obtainₛ p, bp := ⟪succₛ(b)⟫
-    obtainₛ q, pq := ⟪succₛ(p)⟫
-    have pU := oc_succ_in_lim_l k lim bU bp
-    have qU := oc_succ_in_lim_l k lim pU pq
-    obtain_dep ⟨s,ls,_⟩ := hw.1.2 l l'w
-    obtain_dep ⟨F',ff',rf⟩ := Combinatorics.tr_append_l I k (ow.mem l'w) ls (fn0_function_l k ff) xU
-    obtain_dep ⟨G',fg',rg⟩ := Combinatorics.tr_append_l I k (ow.mem l'w) ls (fn0_function_l k fg) qU
-    have af := (rf l x).mpr (.inr ⟨rfl,rfl⟩)
-    have qg := (rg l q).mpr (.inr ⟨rfl,rfl⟩)
-    obtain_dep ⟨e,el,v,vU,ee,bv,ev,ev'⟩ := start
-    refine ⟨l,l'w,s,F',G',q,ls,fn0_of_function_l k ff',fn0_of_function_l k fg',af,qg,
-      ⟨e,(ls e).mpr (.inl el),v,vU,ee,bv,(rf e v).mpr (.inl ev),(rg e v).mpr (.inl ev')⟩,?_⟩
-    intro i il
+    letₛ q := ⟪succₛ((succₛ(b) as p))⟫
+    have pU := oc_succ_in_lim_l k lim bU hp
+    have qU := oc_succ_in_lim_l k lim pU hq
+    obtain_dep ⟨s, ls, _⟩ := hw.1.2 l l'w
+    obtain_dep ⟨F', ff', rf⟩ := Combinatorics.tr_append_l I k (ow.mem l'w) ls (fn0_function_l k ff) xU
+    obtain_dep ⟨G', fg', rg⟩ := Combinatorics.tr_append_l I k (ow.mem l'w) ls (fn0_function_l k fg) qU
+    have af := (rf l x).mpr (.inr ⟨rfl, rfl⟩)
+    have qg := (rg l q).mpr (.inr ⟨rfl, rfl⟩)
+    obtain_dep ⟨e, el, v, vU, ee, bv, ev, ev'⟩ := start
+    refine ⟨l, l'w, s, F', G', q, ls, fn0_of_function_l k ff', fn0_of_function_l k fg', af, qg,
+      ⟨e, (ls e).mpr (.inl el), v, vU, ee, bv, (rf e v).mpr (.inl ev), (rg e v).mpr (.inl ev')⟩, fun i il => ?_⟩
     rcases (nl i).mp il with in' | ei
-    · obtain_dep ⟨j,jl,ij,x,xU,y,yU,u,uU,v,vU,w,wU,ix,jy,iu,jw,xy,uv,vw⟩ := step i in'
-      exact ⟨j,(ls j).mpr (.inl jl),ij,x,xU,y,yU,u,uU,v,vU,w,wU,
-        (rf i x).mpr (.inl ix),(rf j y).mpr (.inl jy),(rg i u).mpr (.inl iu),(rg j w).mpr (.inl jw),xy,uv,vw⟩
+    · obtain_dep ⟨j, jl, ij, x, xU, y, yU, u, uU, v, vU, w, wU, ix, jy, iu, jw, xy, uv, vw⟩ := step i in'
+      exact ⟨j, (ls j).mpr (.inl jl), ij, x, xU, y, yU, u, uU, v, vU, w, wU,
+        (rf i x).mpr (.inl ix), (rf j y).mpr (.inl jy), (rg i u).mpr (.inl iu), (rg j w).mpr (.inl jw), xy, uv, vw⟩
     · have e := Z.1.eq_of_same_members i n ei
       subst i
-      exact ⟨l,ls.predecessor_mem,nl,c,lim.1.transitive x xU c ca.predecessor_mem,x,xU,b,bU,p,pU,q,qU,
-        (rf n c).mpr (.inl nc),af,(rg n b).mpr (.inl nb),qg,ca,bp,pq⟩
+      exact ⟨l, ls.predecessor_mem, nl, c, lim.1.transitive x xU c ca.predecessor_mem, x, xU, b, bU, p, pU, q, qU,
+        (rf n c).mpr (.inl nc), af, (rg n b).mpr (.inl nb), qg, ca, hp, hq⟩
   · exact base (.inr e)
 
 private theoremₛ oc_two_limit_l (Z) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
@@ -107,22 +105,20 @@ private theoremₛ oc_two_limit_l (Z) {𝒞 : OrderedPairConvention} (I : 𝒞.I
     M.IsOrdinalMultiplication I a two a := by
   let k := ZF.modelsKP Z
   let ow := hw.isOrdinal k
-  obtain_dep ⟨e,_,ew⟩ := hw.1.1
-  obtain_dep ⟨β,n,⟨oβ,nw,b,mul,add⟩,_⟩ := ZF.ordinalDivision_existsUnique_pair Z I lim.1 ow ⟨e,ew⟩
-  have ne : ∀ x, ¬ M.mem x n := by
-    intro x xn
-    obtain_dep ⟨j,jw,s⟩ := hw.exists_predecessor_of_mem_of_nonempty Z nw ⟨x,xn⟩
-    obtain_dep ⟨c,_,ca⟩ := (ZF.ordinalAddition_successor_iff Z I (ow.mem jw) s).mp add
-    obtain_dep ⟨d,da,cd⟩ := lim.2.2 c ca.predecessor_mem
-    rcases (ca d).mp da with dc | eq
-    · exact (KP.mem_irrefl_d k c ((lim.1.mem ca.predecessor_mem).transitive d dc c cd)).elim
-    · exact (KP.mem_irrefl_d k c (Z.1.eq_of_same_members d c eq ▸ cd)).elim
+  obtain_dep ⟨e, _, ew⟩ := hw.1.1
+  obtain_dep ⟨β, n, ⟨oβ, nw, b, mul, add⟩, _⟩ := ZF.ordinalDivision_existsUnique_pair Z I lim.1 ow ⟨e, ew⟩
+  have ne x (xn : M.mem x n) : False := by
+    obtain_dep ⟨j, jw, s⟩ := hw.exists_predecessor_of_mem_of_nonempty Z nw ⟨x, xn⟩
+    obtain_dep ⟨c, _, ca⟩ := (ZF.ordinalAddition_successor_iff Z I (ow.mem jw) s).mp add
+    obtain_dep ⟨d, da, cd⟩ := lim.2.2 c ca.predecessor_mem
+    exact KP.mem_irrefl_d k c (((ca d).mp da).elim
+      ((lim.1.mem ca.predecessor_mem).transitive d · c cd) (Z.1.eq_of_same_members d c · ▸ cd))
   have eq := (ZF.ordinalAddition_zero_iff Z I ne).mp add
   subst b
-  obtain_dep ⟨x,tx,_⟩ := ZF.ordinalMultiplication_existsUnique Z I two ow
+  obtain_dep ⟨x, tx, _⟩ := ZF.ordinalMultiplication_existsUnique Z I two ow
   have eq := ZF.ordinalMultiplication_two_omega Z I hw ht tx
   subst x
-  obtain_dep ⟨y,ty,_⟩ := ZF.ordinalMultiplication_existsUnique Z I two lim.1
+  obtain_dep ⟨y, ty, _⟩ := ZF.ordinalMultiplication_existsUnique Z I two lim.1
   exact (ZF.ordinalMultiplication_assoc Z I (ht.isOrdinal k) ow oβ tx mul ty mul) ▸ ty
 
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (e : Extensional M) in
@@ -137,38 +133,31 @@ theoremₛ Oc_double_d.value_l (Z) {ω U n l F G a b two}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
-  obtain_dep ⟨nl,ff,fg,na,nb,⟨z,_,c,_,zz,base,zc,zc'⟩,step⟩ := h
-  let η : Env M 5 := ⟨fun i => [two,G,F,l,U].get i,fun _ => U⟩
-  let φ : UnarySchema 5 := {code := closedₛ (oc_double_at_m (𝒞 := kpair_convention_l)
-    (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat i : φ.denote η i ↔ Oc_double_at_d I U l F G two i := readₛ oc_double_at_sat_l I Z.1 ..
-  have all : Oc_double_at_d I U l F G two n := by
-    apply (sat n).mp
-    refine_balance [hw.induction, ZF.separation_exists_d]
-    · intro e ee
+  obtain_dep ⟨nl, ff, fg, na, nb, ⟨z, _, c, _, zz, base, zc, zc'⟩, step⟩ := h
+  have all : ∀ i, M.mem i ω → Oc_double_at_d I U l F G two i := by
+    apply hw.induction
+    · letₛ D := ⟪i ∈ ω | Oc_double_at_d(U, l, F, G, two, i)⟫ using I
+      exact ⟨D, hD⟩
+    · intro e ee _ x _ y _ zx zy
       have eq : e = z := Z.1.eq_of_same_members e z fun x => iff_of_false (ee x) (zz x)
       subst e
-      apply (sat z).mpr
-      intro _ x _ y _ zx zy
       have ex := (fn0_function_l k ff).1.2 z x c zx zc
       have ey := (fn0_function_l k fg).1.2 z y c zy zc'
       subst x y
       exact base.elim (fun cz => (ZF.ordinalMultiplication_zero_iff Z I (ht.isOrdinal k) cz).mpr cz)
         (oc_two_limit_l Z I hw ht)
-    · intro i iw ih j ij
-      apply (sat j).mpr
-      intro jl x _ y _ jx jy
+    · intro i _ ih j ij jl x _ y _ jx jy
       have in' : M.mem i n := ((nl j).mp jl).elim (fun jn => (ow.mem nw).transitive j jn i ij.predecessor_mem)
         (fun e => Z.1.eq_of_same_members j n e ▸ ij.predecessor_mem)
-      obtain_dep ⟨j',_,ij',a,aU,b,_,p,pU,q,_,s,_,ia,jb,ip,js,ab,pq,qs⟩ := step i in'
+      obtain_dep ⟨j', _, ij', a, aU, b, _, p, pU, q, _, s, _, ia, jb, ip, js, ab, pq, qs⟩ := step i in'
       have ej := Structure.SuccessorOf.eq Z.1 ij' ij
       subst j'
       have ex := (fn0_function_l k ff).1.2 j x b jx jb
       have ey := (fn0_function_l k fg).1.2 j y s jy js
       subst x y
       exact (ZF.ordinalMultiplication_successor_iff Z I (ht.isOrdinal k) (ord i a ia) ab).mpr
-        ⟨p,(sat i).mp ih ((nl i).mpr (.inl in')) a aU p pU ia ip,(ZF.ordinalAddition_two_iff Z I ht).mpr ⟨q,pq,qs⟩⟩
-  balance [all nl.predecessor_mem, (ff.bound_l na).2, (fg.bound_l nb).2]
+        ⟨p, ih ((nl i).mpr (.inl in')) a aU p pU ia ip, (ZF.ordinalAddition_two_iff Z I ht).mpr ⟨q, pq, qs⟩⟩
+  exact all n nw nl.predecessor_mem a (ff.bound_l na).2 b (fg.bound_l nb).2 na nb
 
 variable (e : Extensional M) in
 private set_predicate Oc_two_d / oc_two_m (t) in M using e :=
@@ -182,28 +171,28 @@ set_predicate Oc_tag_d / oc_tag_m (a b) in M using I, k, k.1, o :=
 theoremₛ Oc_tag_d.injective_l (Z) .. (I)
     {i j} {a b c} (h : Oc_tag_d I i a c) (g : Oc_tag_d I j b c) : i = j ∧ a = b := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨oa,t,e,x,nt,ne,et,tx,xc⟩ := h
-  obtain_dep ⟨ob,t',f,y,nt',nf,ft,ty,yc⟩ := g
+  obtain_dep ⟨oa, t, e, x, nt, ne, et, tx, xc⟩ := h
+  obtain_dep ⟨ob, t', f, y, nt', nf, ft, ty, yc⟩ := g
   have eq := num_unique_l Z.1 nt' nt
   subst t'
   have ht : M.IsOrdinalTwo t := nt
-  obtain ⟨ab,ef⟩ := ZF.ordinalMultiplication_block_coordinates_unique Z I (ht.isOrdinal k) ⟨e,et⟩ oa ob tx ty et ft xc yc
-  exact ⟨num_injective_l k ne (ef.symm ▸ nf),ab⟩
+  obtain_dep ⟨ab, ef⟩ := ZF.ordinalMultiplication_block_coordinates_unique Z I (ht.isOrdinal k) ⟨e, et⟩ oa ob tx ty et ft xc yc
+  exact ⟨num_injective_l k ne (ef.symm ▸ nf), ab⟩
 
 theoremₛ Oc_tag_d.value_unique_l (Z) .. (I)
     {i} {a b c} (h : Oc_tag_d I i a b) (g : Oc_tag_d I i a c) : b = c := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨oa,t,e,x,nt,ne,et,tx,xb⟩ := h
-  obtain_dep ⟨_,t',f,y,nt',nf,_,ty,yc⟩ := g
+  obtain_dep ⟨oa, t, e, x, nt, ne, et, tx, xb⟩ := h
+  obtain_dep ⟨_, t', f, y, nt', nf, _, ty, yc⟩ := g
   have eq := num_unique_l Z.1 nt' nt
   subst t'
   have eq := num_unique_l Z.1 nf ne
   subst f
-  obtain_dep ⟨z,_,uniq⟩ := ZF.ordinalMultiplication_existsUnique Z I t oa
+  obtain_dep ⟨z, _, uniq⟩ := ZF.ordinalMultiplication_existsUnique Z I t oa
   have eq := (uniq y ty).trans (uniq x tx).symm
   subst y
   have ht : M.IsOrdinalTwo t := nt
-  obtain_dep ⟨z,_,uniq⟩ := ZF.ordinalAddition_existsUnique Z I x ((ht.isOrdinal k).mem et)
+  obtain_dep ⟨z, _, uniq⟩ := ZF.ordinalAddition_existsUnique Z I x ((ht.isOrdinal k).mem et)
   exact (uniq b xb).trans (uniq c yc).symm
 
 variable (k : M.Models KP) (o : Bool) in
@@ -222,33 +211,33 @@ theoremₛ oc_tag0_delta_l (o : Bool) .. (U a b) : (oc_tag0_m o U a b).IsDelta0 
 
 theoremₛ Oc_tag0_d.mono_l {o} {U V a b} (h : Oc_tag0_d o U a b) (tv)
     (uv : M.MemberSubset U V) : Oc_tag0_d o V a b := by
-  obtain_dep ⟨n,nU,l,lU,F,fU,G,gU,c,cU,nat,run,ord,fin⟩ := h
-  exact ⟨n,uv _ nU,l,uv _ lU,F,uv _ fU,G,uv _ gU,c,uv _ cU,nat,
+  obtain_dep ⟨n, nU, l, lU, F, fU, G, gU, c, cU, nat, run, ord, fin⟩ := h
+  exact ⟨n, uv _ nU, l, uv _ lU, F, uv _ fU, G, uv _ gU, c, uv _ cU, nat,
     run.retarget_l tv (fun _ _ h => uv _ (run.2.1.bound_l h).2) (fun _ _ h => uv _ (run.2.2.1.bound_l h).2),
-    fun i il x _ ix => ord i il x (run.2.1.bound_l ix).2 ix,fin⟩
+    fun i il x _ ix => ord i il x (run.2.1.bound_l ix).2 ix, fin⟩
 
 /-- 低层证书读回同一个全局标记。 -/
 theoremₛ Oc_tag0_d.tag_l (Z) {ω U a b} (hw) {o}
     (h) : Oc_tag_d (kp_pair_l (ZF.modelsKP Z)) (if o then 1 else 0) a b := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨x,hx,nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
-  obtain_dep ⟨n,_,l,_,F,_,G,_,c,_,nn,run,ord,fin⟩ := h
+  obtain_dep ⟨x, hx, nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  obtain_dep ⟨n, _, l, _, F, _, G, _, c, _, nn, run, ord, fin⟩ := h
   have nw := hx.eq_l Z.1 hw ▸ (nat n).mpr nn
   have oa {i a} (ia : Rd_entry_d i a F) := ord i (run.2.1.bound_l ia).1 a (run.2.1.bound_l ia).2 ia
-  obtain_dep ⟨t,nt⟩ := num_exists_l k 2
+  obtain_dep ⟨t, nt⟩ := num_exists_l k 2
   have value := run.value_l Z hw nw (show M.IsOrdinalTwo t from nt) (fun _ _ => oa)
   have aord := oa run.2.2.2.1
-  obtain_dep ⟨one,no,st⟩ := nt
-  obtain_dep ⟨z,nz,sz⟩ := no
-  have zo := (KP.successor_isOrdinal k (KP.ordinalOne_isOrdinal k ⟨z,nz,sz⟩) st).transitive
+  obtain_dep ⟨one, no, st⟩ := nt
+  obtain_dep ⟨z, nz, sz⟩ := no
+  have zo := (KP.successor_isOrdinal k (KP.ordinalOne_isOrdinal k ⟨z, nz, sz⟩) st).transitive
     one st.predecessor_mem z sz.predecessor_mem
   cases o
   · change b = c at fin
     subst b
-    exact ⟨aord,t,z,c,⟨one,⟨z,nz,sz⟩,st⟩,nz,zo,value,(ZF.ordinalAddition_zero_iff Z I nz).mpr rfl⟩
+    exact ⟨aord, t, z, c, ⟨one, ⟨z, nz, sz⟩, st⟩, nz, zo, value, (ZF.ordinalAddition_zero_iff Z I nz).mpr rfl⟩
   · change M.SuccessorOf b c at fin
-    exact ⟨aord,t,one,c,⟨one,⟨z,nz,sz⟩,st⟩,⟨z,nz,sz⟩,st.predecessor_mem,value,
-      (ZF.ordinalAddition_one_iff Z I ⟨z,nz,sz⟩).mpr fin⟩
+    exact ⟨aord, t, one, c, ⟨one, ⟨z, nz, sz⟩, st⟩, ⟨z, nz, sz⟩, st.predecessor_mem, value,
+      (ZF.ordinalAddition_one_iff Z I ⟨z, nz, sz⟩).mpr fin⟩
 
 end YesMetaZFC.SetTheory

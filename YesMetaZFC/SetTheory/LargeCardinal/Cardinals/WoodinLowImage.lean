@@ -65,8 +65,7 @@ theoremₛ Wd_closed_strength_d.countable_image_l {A B} (hA)
     (small : M.CardinalLessOrEqual I A ω) (image) :
     M.CardinalLessOrEqual I B ω ∧ ∀ y, M.mem y B ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y i := by
   have hωκ := ed_critical_omega_l I hZF hω strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
-  obtain_dep ⟨g,_,gi,read⟩ := strong.small_image_l hZF hω rank limit hωκ hA small image
-  exact ⟨⟨g,gi⟩,read⟩
+  balance via [strong.small_image_l hZF hω rank limit hωκ hA small image]
 
 /-- 小集合的像在目标临界层中的迹，恰为原集合在原临界层中的迹。 -/
 theoremₛ Wd_closed_strength_d.small_low_trace_l (rankV limitL hκL) {K K' A B μ} (rankK : V_d I κ K)
@@ -91,8 +90,7 @@ theoremₛ Wd_closed_strength_d.low_trace_l (rankV limitL hκL) {K K' Z T} (rank
     (imageZ : Rd_entry_d Z T i) : M.CardinalLessOrEqual I T ω ∧
       ∀ y, M.mem y T ∧ M.mem y K' ↔ M.mem y Z ∧ M.mem y K := by
   have hωκ := ed_critical_omega_l I hZF hω strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
-  obtain_dep ⟨g,_,gi,_,read⟩ := strong.small_low_trace_l hZF hω rank limit rankV limitL hκL rankK imageK hωκ hZ count imageZ
-  exact ⟨⟨g,gi⟩,read⟩
+  balance via [strong.small_low_trace_l hZF hω rank limit rankV limitL hκL rankK imageK hωκ hZ count imageZ]
 
 /-- 可数像的旧低秩迹有实际保护层 Vβ；正则性来自同一嵌入的测度。 -/
 theoremₛ Wd_closed_strength_d.bounded_low_trace_l (rankV limitL hκL) .. (rankK imageK hZ count imageZ) : ∃ β P, M.mem β κ ∧ V_d I β P ∧
@@ -111,7 +109,6 @@ theoremₛ Wd_closed_strength_d.bounded_low_trace_l (rankV limitL hκL) .. (rank
     ((strong.measurable_l hZF hω rank limit hκL).regular_l I hZF) hωκ countC rankK fn
   refine_pack ⟨β,P,hβ,hP,small,trace,fun y hyZ hyK => ?_⟩
   have hyC := (cap y).mpr ⟨hyZ,hyK⟩
-  obtain_dep ⟨z,_,zy⟩ := ji.2 y hyC
-  exact jp.output_mem_of_pairMember zy
+  balance [jp.output_mem_of_pairMember] via [ji.2 y hyC]
 
 end YesMetaZFC.SetTheory.LargeCardinal

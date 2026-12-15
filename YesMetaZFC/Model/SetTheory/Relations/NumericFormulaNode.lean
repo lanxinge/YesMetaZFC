@@ -162,7 +162,6 @@ theoremₛ nr_atom_rule_l (ext pair)
       have pX := (space p).mpr ⟨e,ep,trivial⟩
       exact h u ((task u).mpr ⟨pX,rfl,e,ep,eq⟩)
     · intro h u hu
-      obtain_dep ⟨_,_,e,ep,eq⟩ := (task u).mp hu
-      balance [h]
+      balance [h] via [(task u).mp hu]
 
 end YesMetaZFC.SetTheory.Internal

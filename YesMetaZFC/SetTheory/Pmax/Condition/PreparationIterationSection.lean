@@ -41,11 +41,7 @@ theoremₛ co_section_valid_l (s : Sentence)
   let ξ : Env (rt_model_l D.val nd) 0 := ⟨Fin.elim0,fun _ => ⟨ω,wD⟩⟩
   have sat := (smem_formula_l I src nd s.formula ξ).mpr
     ((Structure.satisfiesSentence_iff _ s).mp (valid F CF hw reg wχ' hD' src) ξ.free)
-  let τ : Env L 3 := (((⟨Fin.elim0,f⟩ : Env L 0).push w).push χ).push D
-  let φ := lr_rel_m s.formula (.newest : Term 3) Fin.elim0
-  exact (rt_model_delta_l tr nH (lr_rel_delta_l ..) τ (φ := φ)).mpr
-    ((sc_relative_sat_l (ZF.h_transitive_l I Z hD') nd s.formula s.freeClosed ξ
-      (image_env_l Subtype.val τ) .newest Fin.elim0 rfl (fun i => Fin.elim0 i)).mpr sat)
+  transferₛ from sat via [(sc_relative_sat_l (ZF.h_transitive_l I Z hD') nd s.formula s.freeClosed ξ), tr]
 
 /-- 实际大遗传片段中的正则候选具有完整 KP 理论，包括原模式的每个实例。 -/
 theoremₛ co_regular_kp_l (s) (hs : KP s) : Il_regular_sentence_d.{u} s :=

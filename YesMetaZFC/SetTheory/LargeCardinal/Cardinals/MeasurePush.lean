@@ -69,8 +69,7 @@ theoremₛ ed_push_measure_l (hZF) {X Y U f}
   · intro A hA
     obtain_dep ⟨B, hBU, hB⟩ := ((spec A).mp hA).2
     obtain_dep ⟨x, hx⟩ := hU.2.1 B hBU
-    obtain_dep ⟨_, y, hy, _⟩ := (hB x).mp hx
-    exact ⟨y, hy⟩
+    balance via [hB]
   · intro A B hA hB
     obtain_dep ⟨C, hC⟩ := ed_pull_l hZF X f A
     obtain_dep ⟨D, hD⟩ := ed_pull_l hZF X f B
@@ -98,22 +97,17 @@ theoremₛ ed_push_complete_l (hZF) {X Y L U f V}
   intro μ hμ F hF
   let I := kp_pair_l (ZF.modelsKP hZF)
   -- 逆像唯一，所以替换公理直接给出整列逆像；此处不调用选择公理。
-  obtainₛ G, hG, spec := ⟪i ∈ μ ↦ B ∈ U | ∃ A, Rd_entry_d(i, A, F) ∧ FilterZF.Pull_d(X, f, A, B)⟫ using I
-  case total =>
+  obtainₛ (point) G, hG, spec := ⟪i ∈ μ ↦ B ∈ U | ∃ A, Rd_entry_d(i, A, F) ∧ FilterZF.Pull_d(X, f, A, B)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨A, _, hiA⟩ := hF.2.1 i hi
     obtain_dep ⟨B, hB⟩ := ed_pull_l hZF X f A
-    exact ⟨B, ⟨A, hiA, hB⟩⟩
-  case unique =>
-    intro i hi B C hB hC
-    obtain_dep ⟨A, hiA, hB⟩ := hB
-    obtain_dep ⟨A', hiA', hC⟩ := hC
-    have eq := hF.2.2 i hi A' (hF.bound_l hiA').2 A (hF.bound_l hiA).2 hiA' hiA
-    exact hZF.1.eq_of_same_members B C fun x => (hB x).trans ((eq ▸ hC) x).symm
-  case bound =>
-    intro i B _ hB
-    obtain_dep ⟨A, hiA, hB⟩ := hB
-    exact (h.member_l hZF.1 ((h A).mp (hF.bound_l hiA).2).1 hB).mp (hF.bound_l hiA).2
+    refine ⟨B, ?_, ⟨A, hiA, hB⟩, ?_⟩
+    · exact (h.member_l hZF.1 ((h A).mp (hF.bound_l hiA).2).1 hB).mp (hF.bound_l hiA).2
+    · intro C hC
+      obtain_dep ⟨A', hiA', hC⟩ := hC
+      have eq := hF.2.2 i hi A' (hF.bound_l hiA').2 A (hF.bound_l hiA).2 hiA' hiA
+      exact hZF.1.eq_of_same_members B C fun x => (hB x).trans ((eq ▸ hC) x).symm
   obtain_dep ⟨E, hEU, hE⟩ := hc μ hμ G (fn0_of_function_l (ZF.modelsKP hZF) hG)
   obtainₛ A, ha := ⟪x ∈ Y | Ed_all_d(μ, V, F, x)⟫
   obtain_dep ⟨B, hB⟩ := ed_pull_l hZF X f A

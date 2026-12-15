@@ -216,8 +216,7 @@ theoremₛ ep_skolem_rank_step_l {ω κ K Z W L Y V α a c D Q A R T τ ι σ}
   have fn := (cert A hA).2.1
   have hα := sc_function_domain_mem_l hZF source.omega source.transitive hb source.theory hF fn
   have hne : ∃ β, M.mem β α := by
-    obtain_dep ⟨β, hβ, _⟩ := ((cert κ (source.transitive A hA κ hκA)).2.2.2).mp hκA
-    exact ⟨β, hβ⟩
+    balance via [((cert κ (source.transitive A hA κ hκA)).2.2.2).mp hκA]
   have rank : Vr_d Z α A := ⟨B, F, hB, hF, cert⟩
   have hAt := rank.transitive_l source.transitive hA
   have hωA := rank.subset_mem_l source.transitive hA hκA source.omega_mem source.below

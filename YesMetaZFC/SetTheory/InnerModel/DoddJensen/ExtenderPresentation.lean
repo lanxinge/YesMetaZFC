@@ -38,7 +38,7 @@ theoremₛ Dj_iterate_d.leg_l {i} (p : Dj_iterate_d k κ X U i δ Y V) :
   have ho := ord.empty_mem_of_nonempty k ⟨i, hi⟩ zero
   obtain_dep ⟨c, R, first⟩ := h.root_at_l ⟨i, hi⟩ zero
   obtain_dep ⟨f, fi⟩ := h.map_l ho hi ((ord.compare_eq_l Z.1 ho hi).imp_right fun t => t.resolve_right (zero i))
-  exact ⟨f, α, L, Q, G, K', P, o, i, c, R, d, S, hist, zero, first, last, fi⟩
+  balance via []
 
 theoremₛ Dj_leg_d.base_l (leg : Dj_leg_d k κ X U δ Y V j) (ux : M.MemberSubset U X) :
     Dj_base_d k κ X U δ Y V j ∧ M.MemberSubset V Y ∧ Ra_level_d V Y ∧

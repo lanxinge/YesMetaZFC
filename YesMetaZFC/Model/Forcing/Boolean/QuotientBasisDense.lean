@@ -60,7 +60,7 @@ theoremₛ quotient_basis_l (hM : M.Models ZF) (hN : N.Models ZF)
   have function : N.IsSetFunctionFromTo I F B D := ⟨restricted.1,restricted.2.1,fun x hx => by
     obtain_dep ⟨_,y,xy,yd⟩ := (read x).mp hx
     exact ⟨y,yd,(cut.2 x y).mpr ⟨hx,xy⟩⟩⟩
-  exact_pack ⟨B,S,F,⟨carrier,order,cut.2⟩,OS,function⟩
+  balance via [cut]
 
 theoremₛ Qb_d.size_l (hM hN) {j}
     (inj full)

@@ -115,8 +115,7 @@ theoremₛ It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b J O Z A p T 
       balance [Iff.mp, atoms, (sub y' hyx)]
   · intro α x hα sub
     have hxX := v_subset_mem_l KpN rank (source.transitive ℓ hℓ α hα) sub
-    obtain_dep ⟨E, _, hxE⟩ := ft.1.2.2 x.val ((carrier x.val).mpr ⟨x.property, es.1 α hα x hxX sub⟩)
-    exact ⟨E, hxE⟩
+    balance via [ft.1.2.2 x.val ((carrier x.val).mpr ⟨x.property, es.1 α hα x hxX sub⟩)]
   · obtain_dep ⟨x, _, sub, missing⟩ := es.2
     exact ⟨x, sub, fun E hxE => missing ((carrier x.val).mp (ft.1.input_mem_of_pairMember hxE)).2⟩
 

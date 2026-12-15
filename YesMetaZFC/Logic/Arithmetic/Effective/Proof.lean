@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.Arithmetic.Effective.Syntax
-import YesMetaZFC.Tactic.ObtainDep
 
 section _merged_0_Logical
 /-! # 内在 Hilbert 公理的有限证书 -/

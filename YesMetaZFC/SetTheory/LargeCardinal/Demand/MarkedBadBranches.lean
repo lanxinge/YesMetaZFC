@@ -62,8 +62,7 @@ private theoremₛ td_copy_union_read_l {ω L L' h f B T Q G E H Q' G' : M.Domai
   have total (n : M.Domain) (nw : M.mem n ω) :
       ∃ i d S A J, Td_copy_letter_d L' h n i d S A J ∧ M.mem n d := by
     obtain_dep ⟨u,_,nu⟩ := fh.2.2 n nw
-    obtain_dep ⟨_,i,d,S,A,J,_,row,nd,_⟩ := read nu
-    exact_pack ⟨i,d,S,A,J,row,nd⟩
+    balance via [read nu]
   have exactness {n i d S A J : M.Domain} (row : Td_copy_letter_d L' h n i d S A J) :
       M.mem i d ∧ (∀ j k, M.mem k d → (Rd_entry_d j k T ↔ Rd_entry_d j k S)) ∧
       (∀ j a, M.mem j d → (Rd_entry_d j a Q' ↔ Rd_entry_d j a A)) ∧
@@ -197,8 +196,7 @@ theoremₛ Td_bad_marks_d.real_codes_l {ω L' D P} {μ}
     obtain_dep ⟨i,x,ix⟩ := hf.1.1 r hr
     exact (pk r).mpr ⟨i,hf.input_mem_of_pairMember ⟨r,ix,hr⟩,x,hf.output_mem_of_pairMember ⟨r,ix,hr⟩,ix⟩))
   obtain_dep ⟨k,ki⟩ := kk
-  obtain_dep ⟨b,bi⟩ := ZF.power_injection_l I Z pu power ki
-  balance [ZF.exists_compositionInjection]
+  balance [ZF.exists_compositionInjection] via [ZF.power_injection_l I Z pu power ki]
 
 private set_predicate Td_mark_root_test_d / td_mark_root_test_m (L F o p a) in M using Z.1 :=
   ⟪∃ h i d T Q G B, kpair0_sat_l(p,h,i) ∧ rd_entry0_sat_l(h,d,F) ∧ td_copy_union_sat_l(L,h,T,Q,G,B) ∧
@@ -256,8 +254,7 @@ theoremₛ Td_bad_descents_d.root_bound_l (CM)
   have kν := ZF.infinite_product_l I Z hw inf (ZF.exists_compositionInjection Z I ai bi) wν pk
   obtainₛ R, rR := ⟪ranₛ(H)⟫
   have sub : M.MemberSubset R η := fun a ha => by
-    obtain_dep ⟨i,ia⟩ := (rR a).mp ha
-    exact hH.output_mem_of_pairMember ia
+    balance [hH.output_mem_of_pairMember] via [(rR a).mp ha]
   have hHR : M.IsSetFunctionFromTo I H K R := ⟨hH.1,hH.2.1,fun i hi => by
     obtain_dep ⟨a,_,ia⟩ := hH.2.2 i hi
     exact ⟨a,(rR a).mpr ⟨i,ia⟩,ia⟩⟩

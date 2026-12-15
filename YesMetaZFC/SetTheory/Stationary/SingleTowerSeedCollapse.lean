@@ -67,9 +67,7 @@ theoremₛ ct_seed_collapse_l
   have fE := (fe_fn_image_l ZN.1 ZE.1 π pi pf s B F).mp iso.function
   obtain_dep ⟨K,k⟩ := cp0_exists_l (ZF.modelsKP ZE) h' fE
   have entries p r : Rd_entry_d p r F ↔ Rd_entry_d (π p) (π r) (π F) := by
-    let ρ : Env (N) 3 := ⟨fun i => [p,r,F].get i,fun _ => F⟩
-    exact (rd_entry0_sat_l ZN.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((delta0_image_l π pi pf (rd_entry0_delta_l ..) ρ).trans (rd_entry0_sat_l ZE.1 _ _ _ _))
+    transferₛ via π
   have row x (hx : M.mem x T) y :
       Rd_entry_d (e x) y K ↔ ∃ r, Ft_copy_d zC order generic F x r ∧ π r = y := by
     obtain_dep ⟨a,_,xa⟩ := h'.2.1 (e x) ((image_member_l e ei ef).mpr hx)

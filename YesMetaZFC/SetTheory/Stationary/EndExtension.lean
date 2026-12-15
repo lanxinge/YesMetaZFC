@@ -98,12 +98,14 @@ theoremₛ ce_end_extension_l {μ} (hDX contain)
   have hoJ := (cap o).mpr ⟨hoW,hoD⟩
   -- 先构造 J 上的唯一评价壳图，再取实际值域及其并。
   obtainₛ P, pow := ⟪𝒫(H)⟫
-  obtainₛ F, fn, graph := ⟪α ∈ J ↦ A ∈ P | Mh_eval_d(D, H, X, α, A)⟫ using I
-  case total => exact fun α _ => mh_eval_exists_l Z D H X α
-  case unique =>
-    exact fun α _ A B ha hb => Z.1.eq_of_same_members A B
-      (fun y => (ha y).trans (hb y).symm)
-  case bound => exact fun α A _ h => (pow A).mpr h.subset_l
+  obtainₛ (point) F, fn, graph := ⟪α ∈ J ↦ A ∈ P | Mh_eval_d(D, H, X, α, A)⟫ using I
+  case value =>
+    intro α _
+    obtain_dep ⟨A, h⟩ := mh_eval_exists_l Z D H X α
+    refine ⟨A, (pow A).mpr h.subset_l, h, ?_⟩
+    intro B hb
+    exact Z.1.eq_of_same_members A B
+      (fun y => (h y).trans (hb y).symm)
   obtainₛ E, range := ⟪ranₛ(F)⟫
   obtainₛ Y, union := ⟪⋃E⟫
   have member {α A} (edge : Rd_entry_d α A F) :

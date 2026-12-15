@@ -41,8 +41,7 @@ theoremₛ Tp_left_d.projection_l (hZF) {Y A d n q x}
       ∃ v z, M.PairMember I i v q ∧ (I).Codes v a z := by
     constructor
     · rintro ⟨v, iv, va⟩
-      obtain_dep ⟨_, z, code⟩ := (left.2 v a).mp va
-      exact ⟨v, z, iv, code⟩
+      balance via [left.2]
     · rintro ⟨v, z, iv, code⟩
       exact ⟨v, iv, (left.2 v a).mpr ⟨fq.output_mem_of_pairMember iv, z, code⟩⟩
   exact ⟨fun h => ⟨h.function_l I hZF left.1 fq, fun i a => (h.2 i a).trans (graph i a)⟩,
@@ -108,22 +107,16 @@ theoremₛ np_decode_function_l
       Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff,
       Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
     rfl
-  obtainₛ f, hf, graph := ⟪v ∈ ω ↦ p ∈ P | sat(v, p)⟫ using I
-  case total =>
+  obtainₛ (point) f, hf, graph := ⟪v ∈ ω ↦ p ∈ P | sat(v, p)⟫ using I
+  case value =>
     intro v hv
     obtain_dep ⟨a, b, ha, hb, hn⟩ := np_surj_l I hJ hv
     obtain_dep ⟨p, hp⟩ := I.total a b
-    exact ⟨p, ⟨a, b, ha, hb, hn, hp⟩⟩
-  case unique =>
-    intro v hv p q hp hq
-    obtain_dep ⟨a, b, _, _, hn, hcp⟩ := hp
+    refine ⟨p, (hP p).mpr ⟨a, ha, b, hb, hp⟩, ⟨a, b, ha, hb, hn, hp⟩, ?_⟩
+    intro q hq
     obtain_dep ⟨c, d, _, _, hn', hcq⟩ := hq
     obtain ⟨rfl, rfl⟩ := np_injective_l I hJ hn hn'
     balance [I.unique]
-  case bound =>
-    intro v p hv hp
-    obtain_dep ⟨a, b, ha, hb, _, hcp⟩ := hp
-    exact (hP p).mpr ⟨a, ha, b, hb, hcp⟩
   refine ⟨f, hf, ?_⟩
   intro v p
   exact graph v p
@@ -310,7 +303,7 @@ theoremₛ rp_to_tp_projection_l
   have leftRecode := np_left_recode_l hZF left hq fx fy qgraph
   have qbranch := (branchEq hq fp recode).mpr branch
   have projection := (left.projection_l I hZF hq).mp leftRecode
-  exact ⟨F, S, fspace, f_tree, ⟨q, hq, qbranch, projection⟩⟩
+  balance via []
 
 /-! 反向桥把任意回拉树上的 `Tp` 分支解码回原 `Rp_d` 分支。
 它同时核验左右坐标、逆编码函数和原树分支，闭合前向桥遗漏的反向蕴含。 -/
@@ -460,7 +453,7 @@ theoremₛ bfamily_exhaustive_tp_pair_l
   obtain_dep ⟨c, hc, _⟩ := bcode_union_l I hZF hw hA hH
   obtain_dep ⟨P, F, S, P', F', S', pair, space, tree, pair', space', tree', cover⟩ :=
     borel_exhaustive_tp_pair_l hZF hw hB hA ha hJ hc
-  exact_pack ⟨P, F, S, P', F', S', c, hc, pair, space, tree, pair', space', tree', cover⟩
+  balance via []
 end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! ## 旧实数的投影成员关系回传

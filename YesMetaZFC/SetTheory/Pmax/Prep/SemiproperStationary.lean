@@ -38,32 +38,29 @@ end CoreHelpers
 
 section BadHChiStationary
 
+variable (hZFC : M.Models ZFC)
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "Ic" => kp_pair_l (ZF.modelsKP Z)
+
 /-- 若 `A ⊆ 𝒫(κ)` 不半适当，则对任意包含核心 `W = V_{κ+ω}` 的正则 `H(χ)` 与其上 club `C_H`，
     `C_H` 中存在不能在保 `κ`-迹下扩壳捕获 `A` 的可数初等子模型。 -/
-theoremₛ sp_bad_hchi_stationary_l (hZFC : M.Models ZFC)
+theoremₛ sp_bad_hchi_stationary_l
     {ω κ ℓ W χ H cH RH A C_H}
     (hω : M.IsOmega ω) (hκ : M.IsOrdinal κ) (hωκ : M.mem ω κ)
-    (hAdd : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ℓ κ ω)
-    (hW : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ℓ W)
+    (hAdd : M.IsOrdinalAddition Ic ℓ κ ω) (hW : V_d Ic ℓ W)
     (hSubκ : ∀ B, M.mem B A → M.MemberSubset B κ)
-    (hNegSp : ¬ Sp_semiproper_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ A)
-    (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
-    (hωχ : M.mem ω χ)
-    (hH : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ H)
-    (hMH : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) cH H RH)
-    (hWH : M.mem W H)
-    (hCH : Cc_club_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω H C_H) :
+    (hNegSp : ¬ Sp_semiproper_d Ic ω κ A)
+    (hχ : M.IsRegularCardinal Ic χ) (hωχ : M.mem ω χ) (hH : H_d Ic χ H)
+    (hMH : Smem_d Ic cH H RH) (hWH : M.mem W H) (hCH : Cc_club_d Ic ω H C_H) :
     ∃ X, M.mem X C_H ∧ ¬ ∃ Y dY SY,
-      Ssub_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) cH dY H RH Y SY ∧
-      Selem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω cH dY ∧
-      M.MemberSubset X Y ∧
-      M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) Y ω ∧
+      Ssub_d Ic cH dY H RH Y SY ∧ Selem_d Ic ω cH dY ∧
+      M.MemberSubset X Y ∧ M.CardinalLessOrEqual Ic Y ω ∧
       (∀ ξ, M.mem ξ κ → (M.mem ξ Y ↔ M.mem ξ X)) ∧
       Sp_capture_d κ A Y := by
   classical
-  let hZF := ZFC.models_zf_l hZFC
+  let hZF := Z
   let hKP := ZF.modelsKP hZF
-  let I := kp_pair_l hKP
+  let I := Ic
   have hAW : M.mem A W := by balance [sp_pow_sub_core_mem_l]
   have hκSubW : M.MemberSubset κ W := by balance [sp_kappa_sub_core_l]
   have hHtr := ZF.h_transitive_l I hZF hH
@@ -81,10 +78,10 @@ theoremₛ sp_bad_hchi_stationary_l (hZFC : M.Models ZFC)
         Classical.byContradiction fun hNoX => hNoC ⟨C, hC, fun X₀ hX₀ hAX₀ =>
           Classical.byContradiction fun hNoY => hNoX ⟨X₀, hX₀, hAX₀, hNoY⟩⟩⟩
   obtain_dep ⟨cW, RW, hMcW, hNoClub⟩ := hWitness
-  obtainₛ e₀, he₀ := ⟪∅[M]⟫
-  obtainₛ U₁, hU₁ := ⟪e₀ ∪ {ω}⟫
-  obtainₛ U₂, hU₂ := ⟪U₁ ∪ {W}⟫
-  obtainₛ U, hU := ⟪U₂ ∪ {C_H}⟫
+  letₛ e₀ := ⟪∅[M]⟫
+  letₛ U₁ := ⟪e₀ ∪ {ω}⟫
+  letₛ U₂ := ⟪U₁ ∪ {W}⟫
+  letₛ U := ⟪U₂ ∪ {C_H}⟫
   have hUcnt : M.CardinalLessOrEqual I U ω := by
     have h0 := ZF.finite_countable_l I hZF hω (ZF.finite_empty_l I hZF hω he₀)
     have h1 := ZF.countable_insert_l I hZF hω h0 hU₁
@@ -101,21 +98,21 @@ theoremₛ sp_bad_hchi_stationary_l (hZFC : M.Models ZFC)
   obtain_dep ⟨cΘ, RΘ, hMΘ⟩ := smdl_membership_l I hZF ⟨ω, hω_Θ⟩
   obtain_dep ⟨C_W, hCW, hCW_trace⟩ := selem_trace_club_l I hZFC hω hMΘ.1 hU_sub_Θ hUcnt hW_sub_Θ
   obtain_dep ⟨X₀, hX₀_CW, _, hX₀_bad⟩ := hNoClub C_W hCW
-  obtain_dep ⟨Z, dZ, SZ, hSubZ, heZ, hUZ, hZcnt, hX₀Spec⟩ := hCW_trace X₀ hX₀_CW
-  obtainₛ X, hXSpec := ⟪z ∈ Z | z ∈ H⟫
-  have hωZ : M.mem ω Z := hUZ ω ((hUmem ω).mpr (Or.inl rfl))
-  have hCH_Z : M.mem C_H Z := hUZ C_H ((hUmem C_H).mpr (Or.inr (Or.inr rfl)))
+  obtain_dep ⟨Z', dZ, SZ, hSubZ, heZ, hUZ, hZcnt, hX₀Spec⟩ := hCW_trace X₀ hX₀_CW
+  letₛ X := ⟪z ∈ Z' | z ∈ H⟫ with hXSpec
+  have hωZ : M.mem ω Z' := hUZ ω ((hUmem ω).mpr (Or.inl rfl))
+  have hCH_Z : M.mem C_H Z' := hUZ C_H ((hUmem C_H).mpr (Or.inr (Or.inr rfl)))
   have hX_CH : M.mem X C_H := by balance [selem_club_mem_l]
   refine ⟨X, hX_CH, fun ⟨Y, dY, SY, hSubY, heY, hXY, hYcnt, hYκ, hCap⟩ => hX₀_bad ?_⟩
-  obtainₛ Y₀, hY₀Spec := ⟪z ∈ Y | z ∈ W⟫
+  letₛ Y₀ := ⟪z ∈ Y | z ∈ W⟫ with hY₀Spec
   have hωH : M.mem ω H := ZF.h_ordinal_l I hZF hχ.isLimitOrdinal hH hωχ
-  have hWZ : M.mem W Z := hUZ W ((hUmem W).mpr (Or.inr (Or.inl rfl)))
+  have hWZ : M.mem W Z' := hUZ W ((hUmem W).mpr (Or.inr (Or.inl rfl)))
   have hWY : M.mem W Y := hXY W ((hXSpec W).mpr ⟨hWZ, hWH⟩)
   have hωY : M.mem ω Y := hXY ω ((hXSpec ω).mpr ⟨hωZ, hωH⟩)
   have hY₀_ne : ∃ z, M.mem z Y₀ := ⟨ω, (hY₀Spec ω).mpr ⟨hωY, hκSubW ω hωκ⟩⟩
   obtain_dep ⟨d₀, S₀, hSub₀, he₀'⟩ := selem_restrict_l hZF hω hMH hHtr hMcW hWH (hHtr W hWH)
     hSubY heY hWY hY₀Spec hY₀_ne
-  obtainₛ f₁, hf₁ := ⟪Y₀ ↪ Y⟫ using I via (fun z hz => ((hY₀Spec z).mp hz).1)
+  letₛ f₁ := ⟪Y₀ ↪ Y⟫ using I via (fun z hz => ((hY₀Spec z).mp hz).1)
   obtain ⟨f₂, hf₂⟩ := hYcnt
   obtain_dep ⟨B, b, hBA, hBY, hbSpec, hbB⟩ := hCap
   have hBW : M.mem B W := hWtr A hAW B hBA
@@ -134,34 +131,31 @@ end BadHChiStationary
 
 section SemiproperFamilies
 
+variable (hZFC : M.Models ZFC)
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "Ic" => kp_pair_l (ZF.modelsKP Z)
+
 /-- 在已给出目击 club `C_W ∈ X` 时，按迹 `X ∩ W ∈ C_W` 将半适当捕获提升至 `H(χ)`。 -/
-theoremₛ sp_hchi_lift_from_semiproper_l (hZFC : M.Models ZFC)
+theoremₛ sp_hchi_lift_from_semiproper_l
     {ω χ H cH RH κ ℓ W S_H T_inf D_inf K_inf cW RW A C_W X}
-    (hPack : Sp_pack_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC)))
-      ω χ H cH RH κ ℓ W S_H T_inf D_inf K_inf)
-    (hMc : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) cW W RW)
+    (hPack : Sp_pack_d Ic ω χ H cH RH κ ℓ W S_H T_inf D_inf K_inf)
+    (hMc : Smem_d Ic cW W RW)
     (hSubκ : ∀ B, M.mem B A → M.MemberSubset B κ)
-    (hCW : Cc_club_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω W C_W)
-    (hExtCW : ∀ X₀, M.mem X₀ C_W → M.mem A X₀ →
-      ∃ Y₀, Sp_hull_ext_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ cW W RW A X₀ Y₀)
-    (hCW_X : M.mem C_W X) (hAX : M.mem A X)
-    (hSubX : M.MemberSubset X H)
-    (hX_cnt : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) X ω)
-    (hClosedX : Fc_closed_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω T_inf K_inf X) :
+    (hCW : Cc_club_d Ic ω W C_W)
+    (hExtCW : ∀ X₀, M.mem X₀ C_W → M.mem A X₀ → ∃ Y₀, Sp_hull_ext_d Ic ω κ cW W RW A X₀ Y₀)
+    (hCW_X : M.mem C_W X) (hAX : M.mem A X) (hSubX : M.MemberSubset X H)
+    (hX_cnt : M.CardinalLessOrEqual Ic X ω) (hClosedX : Fc_closed_d Ic ω T_inf K_inf X) :
     ∃ Y dY SY,
-      Ssub_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) cH dY H RH Y SY ∧
-      Selem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω cH dY ∧
-      M.MemberSubset X Y ∧
-      M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) Y ω ∧
-      Fc_closed_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω T_inf K_inf Y ∧
+      Ssub_d Ic cH dY H RH Y SY ∧ Selem_d Ic ω cH dY ∧
+      M.MemberSubset X Y ∧ M.CardinalLessOrEqual Ic Y ω ∧
+      Fc_closed_d Ic ω T_inf K_inf Y ∧
       (∀ ξ, M.mem ξ κ → (M.mem ξ Y ↔ M.mem ξ X)) ∧
       Sp_capture_d κ A Y := by
-  let hZF := ZFC.models_zf_l hZFC
-  let hKP := ZF.modelsKP hZF
-  let I := kp_pair_l hKP
+  let hZF := Z
+  let I := Ic
   obtain_dep ⟨dX, SX, hSubX', heX, hωX, _, _, _, _, _, _, _, _, _⟩ :=
     hPack.closed_props_l hZFC hSubX hClosedX
-  obtainₛ X₀, hX₀ := ⟪z ∈ X | z ∈ W⟫
+  letₛ X₀ := ⟪z ∈ X | z ∈ W⟫
   have hX₀_CW : M.mem X₀ C_W := by
     balance [sp_club_trace_mem_l, hPack.omega, hPack.reg, hPack.omega_lt_chi, hPack.hset, hPack.hmem]
   have hAW : M.mem A W := sp_pow_sub_core_mem_l hZF hPack.omega (hPack.hartogs.isCardinal hZF I).1
@@ -169,39 +163,30 @@ theoremₛ sp_hchi_lift_from_semiproper_l (hZFC : M.Models ZFC)
   obtain ⟨Y₀, hExtY₀⟩ := hExtCW X₀ hX₀_CW ((hX₀ A).mpr ⟨hAX, hAW⟩)
   obtain_dep ⟨Y, dY, SY, hSubY, heY, hXY, _, hYcnt, hClosedY, _, hYκ, hCap⟩ :=
     sp_lift_hchi_l hZFC hPack hMc hSubX hX_cnt hClosedX hX₀ hExtY₀
-  exact_pack ⟨Y, dY, SY, hSubY, heY, hXY, hYcnt, hClosedY, hYκ, hCap⟩
+  balance via []
 
 /-- 可数个内部半适当族在 `H(χ)` 内于任意地面平稳集 `E` 处可同时被同一个保迹可数初等子模型 `Y` 捕获。 -/
-theoremₛ sp_countable_families_l (hZFC)
+theoremₛ sp_countable_families_l
     {ω κ ℓ W cW RW A_seq E U₀}
-    (hω : M.IsOmega ω)
-    (hκ : M.IsHartogsNumber (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) κ ω)
-    (hAdd : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ℓ κ ω)
-    (hW : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ℓ W)
-    (hMc)
-    (hA_fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) A_seq ω W)
-    (hA_sp : ∀ n A, M.PairMember (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) n A A_seq →
-      (∀ B, M.mem B A → M.MemberSubset B κ) ∧
-        Sp_semiproper_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ A)
-    (hE : Oc_stationary_d κ E)
-    (hU₀ : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) U₀ ω) :
+    (hω : M.IsOmega ω) (hκ : M.IsHartogsNumber Ic κ ω)
+    (hAdd : M.IsOrdinalAddition Ic ℓ κ ω) (hW : V_d Ic ℓ W) (hMc)
+    (hA_fn : M.IsSetFunctionFromTo Ic A_seq ω W)
+    (hA_sp : ∀ n A, M.PairMember Ic n A A_seq →
+      (∀ B, M.mem B A → M.MemberSubset B κ) ∧ Sp_semiproper_d Ic ω κ A)
+    (hE : Oc_stationary_d κ E) (hU₀ : M.CardinalLessOrEqual Ic U₀ ω) :
     ∃ χ H cH RH S_H T_inf D_inf K_inf Y dY SY b,
-      Sp_pack_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC)))
-        ω χ H cH RH κ ℓ W S_H T_inf D_inf K_inf ∧
-      Ssub_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) cH dY H RH Y SY ∧
-      Selem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω cH dY ∧
-      M.MemberSubset U₀ Y ∧
-      M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) Y ω ∧
-      Fc_closed_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω T_inf K_inf Y ∧
+      Sp_pack_d Ic ω χ H cH RH κ ℓ W S_H T_inf D_inf K_inf ∧
+      Ssub_d Ic cH dY H RH Y SY ∧ Selem_d Ic ω cH dY ∧
+      M.MemberSubset U₀ Y ∧ M.CardinalLessOrEqual Ic Y ω ∧
+      Fc_closed_d Ic ω T_inf K_inf Y ∧
       M.mem b E ∧ M.mem b κ ∧ (∀ x, M.mem x b ↔ M.mem x Y ∧ M.mem x κ) ∧
-      ∀ n A, M.PairMember (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) n A A_seq →
-        Sp_capture_d κ A Y := by
-  let hZF := ZFC.models_zf_l hZFC
+      ∀ n A, M.PairMember Ic n A A_seq → Sp_capture_d κ A Y := by
+  let hZF := Z
   let hKP := ZF.modelsKP hZF
-  let I := kp_pair_l hKP
+  let I := Ic
   have hκOrd := (hκ.isCardinal hZF I).1
-  obtainₛ PW, hPW := ⟪𝒫(W)⟫
-  obtainₛ PPW, hPPW := ⟪𝒫(PW)⟫
+  letₛ PW := ⟪𝒫(W)⟫
+  letₛ PPW := ⟪𝒫(PW)⟫
   -- 1. 由 `uniformize_formula_l` 为每个 `n ∈ ω` 选出目击 `Sp_semiproper_d` 的 club `C_n ∈ 𝒫(𝒫(W))`
   let ρC : Env M 6 := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push κ).push cW).push W).push RW).push A_seq
   let φC : BinarySchema 6 := {
@@ -227,22 +212,22 @@ theoremₛ sp_countable_families_l (hZFC)
       have hCPPW : M.mem C PPW := (hPPW C).mpr fun X₀ hX₀ => (hPW X₀).mpr (hCW.members X₀ hX₀).1
       exact ⟨C, hCPPW, (hφC n C).mpr ⟨A, hnA, hCW, hExt⟩⟩)
   -- 2. 将所有参数打入可数种子并取覆盖的正则 `H(χ)` 与全层 Skolem 包 `Sp_pack_d`
-  obtainₛ e₀, he₀ := ⟪∅[M]⟫
+  letₛ e₀ := ⟪∅[M]⟫
   obtain_dep ⟨e₀', he₀', he₀'ω⟩ := hω.1.1
   have he₀Eq : e₀ = e₀' := hZF.1.eq_of_same_members e₀ e₀' fun z => iff_of_false (he₀ z) (he₀' z)
   have he₀ω : M.mem e₀ ω := he₀Eq ▸ he₀'ω
-  obtainₛ S₁, hS₁ := ⟪e₀ ∪ {ω}⟫
-  obtainₛ S₂, hS₂ := ⟪S₁ ∪ {κ}⟫
-  obtainₛ S₃, hS₃ := ⟪S₂ ∪ {ℓ}⟫
-  obtainₛ S₄, hS₄ := ⟪S₃ ∪ {W}⟫
-  obtainₛ S₅, hS₅ := ⟪S₄ ∪ {PW}⟫
-  obtainₛ S₆, hS₆ := ⟪S₅ ∪ {PPW}⟫
-  obtainₛ S₇, hS₇ := ⟪S₆ ∪ {cW}⟫
-  obtainₛ S₈, hS₈ := ⟪S₇ ∪ {RW}⟫
-  obtainₛ S₉, hS₉ := ⟪S₈ ∪ {A_seq}⟫
-  obtainₛ S₁₀, hS₁₀ := ⟪S₉ ∪ {C_seq}⟫
-  obtainₛ S₁₁, hS₁₁ := ⟪S₁₀ ∪ {E}⟫
-  obtainₛ Seed, hSeed := ⟪U₀ ∪ S₁₁⟫
+  letₛ S₁ := ⟪e₀ ∪ {ω}⟫
+  letₛ S₂ := ⟪S₁ ∪ {κ}⟫
+  letₛ S₃ := ⟪S₂ ∪ {ℓ}⟫
+  letₛ S₄ := ⟪S₃ ∪ {W}⟫
+  letₛ S₅ := ⟪S₄ ∪ {PW}⟫
+  letₛ S₆ := ⟪S₅ ∪ {PPW}⟫
+  letₛ S₇ := ⟪S₆ ∪ {cW}⟫
+  letₛ S₈ := ⟪S₇ ∪ {RW}⟫
+  letₛ S₉ := ⟪S₈ ∪ {A_seq}⟫
+  letₛ S₁₀ := ⟪S₉ ∪ {C_seq}⟫
+  letₛ S₁₁ := ⟪S₁₀ ∪ {E}⟫
+  letₛ Seed := ⟪U₀ ∪ S₁₁⟫
   have hS₁₁_cnt : M.CardinalLessOrEqual I S₁₁ ω := by
     have h0 := ZF.finite_countable_l I hZF hω (ZF.finite_empty_l I hZF hω he₀)
     have h1 := ZF.countable_insert_l I hZF hω h0 hS₁
@@ -287,10 +272,9 @@ theoremₛ sp_countable_families_l (hZFC)
   have hSeed_X₀ : M.MemberSubset Seed X₀ := ((hCabSpec X₀).mp hX₀_ab).2
   have hbSpec₀ : ∀ ξ, M.mem ξ κ → (M.mem ξ X₀ ↔ M.mem ξ b) := by balance [hFtrSpec]
   -- 4. 定义良好可数壳载体 `X_good ⊆ 𝒫(H)`，并用 `indexed_choice_l` 沿 `ω` 迭代提升
-  obtainₛ PowH, hPowH := ⟪𝒫(H)⟫
-  obtainₛ X_good, hXgood' := ⟪x ∈ PowH |
+  letₛ X_good := ⟪x ∈ (𝒫(H) as PowH) |
     Formula.satisfies_cardinalLessOrEqual_iff(x, ω) ∧ Fc_closed_d(ω,
-      T_inf, K_inf, x) ∧ X₀ ⊆ x ∧ ∀ ξ ∈ κ, (ξ ∈ x ↔ ξ ∈ X₀)⟫ using I
+      T_inf, K_inf, x) ∧ X₀ ⊆ x ∧ ∀ ξ ∈ κ, (ξ ∈ x ↔ ξ ∈ X₀)⟫ using I with hXgood'
   have hXgood x : M.mem x X_good ↔ M.MemberSubset x H ∧ M.CardinalLessOrEqual I x ω ∧
       Fc_closed_d I ω T_inf K_inf x ∧ M.MemberSubset X₀ x ∧ ∀ ξ, M.mem ξ κ → (M.mem ξ x ↔ M.mem ξ X₀) :=
     (hXgood' x).trans (and_congr (hPowH x) Iff.rfl)
@@ -331,8 +315,8 @@ theoremₛ sp_countable_families_l (hZFC)
         fun z hz => hxY z (hX₀x z hz), fun ξ hξ => (hYκ ξ hξ).trans (hxκ ξ hξ)⟩,
         (hφStep n x Y).mpr ⟨hxY, A, hnA, hCap⟩⟩)
   -- 5. 对迭代序列取定向并 `Y = ⋃_{n ∈ ω} F_chain(n)`，由 `closed_props_l` 得 `Y ≺ H`
-  obtainₛ RangeF, hRangeF := ⟪ranₛ(F_chain)⟫
-  obtainₛ Y, hYUnion := ⟪⋃RangeF⟫
+  letₛ RangeF := ⟪ranₛ(F_chain)⟫
+  letₛ Y := ⟪⋃RangeF⟫ with hYUnion
   have hMono : ∀ j, M.mem j ω → ∀ i B C, M.mem i j →
       M.PairMember I i B F_chain → M.PairMember I j C F_chain → M.MemberSubset B C := by
     let ρM : Env M 1 := ⟨fun _ => F_chain, fun _ => F_chain⟩
@@ -370,11 +354,9 @@ theoremₛ sp_countable_families_l (hZFC)
     obtain ⟨i₂, hi₂B₂⟩ := (hRangeF B₂).mp hB₂
     have hi₁ := hFchainFn.input_mem_of_pairMember hi₁B₁
     have hi₂ := hFchainFn.input_mem_of_pairMember hi₂B₂
-    rcases (hω.members_areOrdinals hKP i₁ hi₁).trichotomy hZF.1 (hω.members_areOrdinals hKP i₂ hi₂)
-        (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP i₁ i₂) with hEq | h12 | h21
-    · have hiEq := hZF.1.eq_of_same_members i₁ i₂ hEq
-      subst i₂
-      have hBEq := hFchainFn.1.2 i₁ B₁ B₂ hi₁B₁ hi₂B₂
+    rcases KP.ordinal_trichotomy_l hKP (hω.members_areOrdinals hKP i₁ hi₁) (hω.members_areOrdinals hKP i₂ hi₂) with
+      rfl | h12 | h21
+    · have hBEq := hFchainFn.1.2 i₁ B₁ B₂ hi₁B₁ hi₂B₂
       subst B₂
       exact ⟨B₁, hB₁, fun _ h => h, fun _ h => h⟩
     · exact ⟨B₂, hB₂, by balance [hMono] , fun _ h => h⟩

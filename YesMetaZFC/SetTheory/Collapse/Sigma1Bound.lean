@@ -67,7 +67,6 @@ theoremₛ s1_value_bound_l (hZFC : M.Models ZFC) {ω κ A Y}
   subst Z
   obtainₛ G, hG := ⟪Y ↪ B⟫ using I via (htB Y hZB)
   obtain ⟨H, hH⟩ := hf.pull_injection_l hKP hG
-  obtain ⟨K, hK⟩ := hXκ
-  balance [ZF.exists_compositionInjection]
+  balance [ZF.exists_compositionInjection] via [hXκ]
 
 end YesMetaZFC.SetTheory

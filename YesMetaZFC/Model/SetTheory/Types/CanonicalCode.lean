@@ -60,23 +60,16 @@ theoremₛ sc_rows_exists_l (hZF) {ω n F} (hω) (hf : Sfm_d I ω n F) :
   have total i (hi : M.mem i n) c (hic : M.PairMember I i c F) : ∃ z, M.mem z ω ∧ Sc_node_d I c z :=
     sc_node_exists_l I hZF hω hP hQ (sfm_node_mem_l I hZF hω hP hQ
       (hω.transitive (ZF.modelsKP hZF) n hf.1 i hi) (hf.2.2 i c hic))
-  obtainₛ G, hg, he := ⟪i ∈ n ↦ z ∈ ω | ∃ c, ⟨i, c⟩[_] ∈ F ∧ Sc_node_d(c, z)⟫ using I
-  case total =>
+  obtainₛ (point) G, hg, he := ⟪i ∈ n ↦ z ∈ ω | ∃ c, ⟨i, c⟩[_] ∈ F ∧ Sc_node_d(c, z)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨c, hic⟩ := (hf.2.1.2.2 i).mp hi
-    obtain_dep ⟨z, _, hz⟩ := total i hi c hic
-    exact ⟨z, ⟨c, hic, hz⟩⟩
-  case unique =>
-    intro i _ z w hz hw
-    obtain_dep ⟨c, hc, hz⟩ := hz
+    obtain_dep ⟨z, hw, hz⟩ := total i hi c hic
+    refine ⟨z, hw, ⟨c, hic, hz⟩, ?_⟩
+    intro w hw
     obtain_dep ⟨d, hd, hw⟩ := hw
-    have eq := hf.2.1.2.1.2 i c d hc hd; subst d
+    have eq := hf.2.1.2.1.2 i c d hic hd; subst d
     balance [sc_node_unique_l]
-  case bound =>
-    intro i z hi hz
-    obtain_dep ⟨c, hc, hz⟩ := hz
-    obtain_dep ⟨w, hw, hc'⟩ := total i hi c hc
-    exact (sc_node_unique_l I hZF hz hc').symm ▸ hw
   exact ⟨G, hg, he⟩
 
 theoremₛ Sc_rows_d.unique_l (hE : Extensional M) {ω n F G H}
@@ -121,7 +114,7 @@ theoremₛ sc_num_exists_l (hZF : M.Models ZF) {ω a n F k} (hω : M.IsOmega ω)
       fun _ _ z hz => hω.members_areOrdinals (ZF.modelsKP hZF) z (hg.1.output_mem_of_pairMember hz)⟩
   obtain_dep ⟨c, hc⟩ := oc_seq_exists_l I hZF h.2.1.1 ho
   obtain_dep ⟨z, hz⟩ := oc_pair_exists_l I hZF (oc_seq_ordinal_l I hZF hc) (h.2.1.2.1.1.mem h.2.2)
-  exact_pack ⟨z, n, F, k, G, c, h, hg, hc, hz⟩
+  balance via []
 
 theoremₛ sc_num_natural_l (hZF) {ω a z} (hω) (h : Sc_num_d I ω a z) : M.mem z ω := by
   obtain_dep ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
@@ -153,12 +146,8 @@ theoremₛ sc_num_tables_l (hZF) .. (hω) : ∃ C N E D,
   have source {a z} (h : Sc_num_d I ω a z) : M.mem a C := by
     obtain_dep ⟨n, F, k, _, _, h, _⟩ := h
     exact (hC a).mpr ⟨n, F, k, h⟩
-  obtainₛ N, hN, E, hf, he := ⟪a ∈ C ↦ z | Sc_num_d(ω, a, z)⟫ using I
-  case total =>
-    intro a ha
-    obtain_dep ⟨n, F, k, ha⟩ := (hC a).mp ha
-    exact sc_num_exists_l I hZF hω ha
-  case unique => exact fun a _ z w hz hw => sc_num_unique_l I hZF hz hw
+  obtainₛ (via [hC, sc_num_exists_l I hZF hω, sc_num_unique_l I hZF]) N, hN, E, hf, he :=
+    ⟪a ∈ C ↦ z | Sc_num_d(ω, a, z)⟫ using I
   have graph a z : M.PairMember I a z E ↔ Sc_num_d I ω a z :=
     (he a z).trans ⟨fun h => h.2, fun h => ⟨source h, h⟩⟩
   have bij : M.IsSetBijectionFromTo I E C N := by

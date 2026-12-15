@@ -2,7 +2,6 @@ import YesMetaZFC.Logic.Arithmetic.ACA0.RangeGraph
 import YesMetaZFC.Model.Arithmetic.PA.PairingBounds
 import YesMetaZFC.Model.Arithmetic.RCA0.BoundedMinimum
 import YesMetaZFC.Model.Arithmetic.Z2.Pairing
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 有界单射图在任意数域中的解释
 
@@ -103,8 +102,7 @@ theoremₛ graph_sat_m (hO φ η) (z : D) :
     Pair t y z ∧ Output_d (L := L) (Read_d φ η) t y) ↔ _
   refine ⟨fun ⟨t, _, y, _, h, e⟩ => ⟨t, y, h, e⟩, ?_⟩
   rintro ⟨t, y, h, e⟩
-  obtain_dep ⟨ht, hy⟩ := pair_lt_m hO h
-  exact_pack ⟨t, ht, y, hy, h, e⟩
+  balance via [pair_lt_m hO h]
 
 variable {P : Z2.num_l L → Z2.num_l L → Prop}
 

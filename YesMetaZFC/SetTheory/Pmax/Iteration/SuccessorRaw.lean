@@ -55,21 +55,11 @@ local notation "L[" z "," h "]" => smdl_structure_l (kp_pair_l (ZF.modelsKP z)) 
 
 private theoremₛ il_function_image_l (κ A f : (L[Z,src]).Domain) :
     Fn0_d κ A f ↔ Fn0_d κ.val A.val f.val := by
-  let ρ : Env L[Z,src] 3 := ⟨fun j => [κ,A,f].get j,fun _ => f⟩
-  let a : Term 3 := .bound 0
-  let b : Term 3 := .bound 1
-  let g : Term 3 := .bound 2
-  exact (fn0_sat_l (smem_ext_l I src.1 src.2 tr Z.1) ρ a b g).symm.trans
-    ((smem_delta_image_l I src tr (fn0_delta_l a b g) ρ).trans (fn0_sat_l Z.1 _ a b g))
+  transferₛ via src
 
 private theoremₛ il_entry_image_l (x y f : (L[Z,src]).Domain) :
     Rd_entry_d x y f ↔ Rd_entry_d x.val y.val f.val := by
-  let ρ : Env L[Z,src] 3 := ⟨fun j => [x,y,f].get j,fun _ => f⟩
-  let a : Term 3 := .bound 0
-  let b : Term 3 := .bound 1
-  let g : Term 3 := .bound 2
-  exact (rd_entry0_sat_l (smem_ext_l I src.1 src.2 tr Z.1) ρ a b g).symm.trans
-    ((smem_delta_image_l I src tr (rd_entry0_delta_l a b g) ρ).trans (rd_entry0_sat_l Z.1 _ a b g))
+  transferₛ via src
 
 /-- 有界替换的实际图属于大模型，且保持原来已落在小模型的全部行。 -/
 theoremₛ il_bound_member_l (kp : (L[Z,src]).Models KP) {κ A f z}

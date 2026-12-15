@@ -73,11 +73,7 @@ theoremₛ co_countable_transitive_preimage_l {ω c d X R Y S f A B u}
     (uY : M.mem u Y) (inj : M.IsSetInjectionFromTo I u B ω) :
     A = B ∧ (∀ x, M.mem x B → Rd_entry_d x x f) ∧
       ∃ v, M.mem v X ∧ M.IsSetInjectionFromTo I v A ω := by
-  let φ : Formula 1 1 := Formula.isTransitive .newest
-  let ρ (a : M.Domain) : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-  have ta : M.TransitiveSet A := (Formula.satisfies_isTransitive_iff (ρ A) .newest).mp
-    ((smap_delta_l I Z hw tx ty src dst map φ (Formula.isTransitive_freeClosed .newest rfl) (Formula.isTransitive_delta0 _) (ρ A) (ρ B)
-      (fun _ => ab)).mpr ((Formula.satisfies_isTransitive_iff (ρ B) .newest).mpr bt))
+  have ta : M.TransitiveSet A := by transferₛ from bt via map
   obtain_dep ⟨v,vX,vi,_⟩ := map.countable_preimage_l Z hw tx ty src dst wX ab uY inj
   obtain_dep ⟨aa,fix,_⟩ := map.countable_fixed_l Z hw tx ty src dst wX (map.1.1.input_mem_of_pairMember ab) ta vX vi
   have eq := map.1.1.1.2 A A B aa ab

@@ -77,6 +77,6 @@ theoremₛ cohen_iteration_ccc_l (hZFC) (κ : M.Domain) {α} (hα : M.IsOrdinal 
   obtainₛ e, he := ⟪∅[M]⟫
   obtain_dep ⟨F, H, h, hc⟩ := row_iteration_ccc_exists_l hZFC hω he hα
     (cohen_rule_l hZF hω false ρ) (cohen_rule_ccc_l hZFC ρ)
-  exact_pack ⟨ω, e, F, H, hω, h, hc⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

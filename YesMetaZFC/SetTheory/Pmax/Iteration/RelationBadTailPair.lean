@@ -217,8 +217,7 @@ theoremₛ il_bad_tail_collapse_l {ω c X R b Y S q γ γ' δ w v}
       | intro a _ ih =>
         intro aE
         by_cases h : ∃ c : K.Domain, M.mem c.val E ∧ K.mem c a
-        · obtain_dep ⟨c,cE,ca⟩ := h
-          balance [ih]
+        · balance [ih] via [h]
         · exact ⟨a,aE,fun c cE ca => h ⟨c,cE,ca⟩⟩
     let x₀ : K.Domain := ⟨x,EY x hx⟩
     obtain_dep ⟨a,aE,min⟩ := find x₀ (wf.apply x₀) hx
@@ -323,19 +322,16 @@ theoremₛ il_pair_descent_reflect_l {ω B Q G Q' G' A F i c X R b Y S c₀ X₀
     exact inside x.val x.property hx
   have sub y (yY : M.mem y Y) (yv : Rd_entry_d y v S) : Rd_entry_d y m S :=
     (Formula.satisfies_forallMem_iff ..).mp (transport.mp old) ⟨y,yY⟩ yv
-  obtainₛ g, gg, read := ⟪n ∈ ω ↦ x ∈ X | ∃ y ∈ Y, Rd_entry_d(n, y, d) ∧ Rd_entry_d(x, y, f)⟫ using I
-  case total =>
+  obtainₛ (point) g, gg, read := ⟪n ∈ ω ↦ x ∈ X | ∃ y ∈ Y, Rd_entry_d(n, y, d) ∧ Rd_entry_d(x, y, f)⟫ using I
+  case value =>
     intro n nw
     obtain_dep ⟨y,hy,ny⟩ := bad.1.2.1 n nw
     obtain_dep ⟨x,xy⟩ := (onto y).mp (sub y hy (bad.2.1 n nw y hy ny))
-    exact ⟨x,⟨y,hy,ny,xy⟩⟩
-  case unique =>
-    intro n nw x x' hx hx'
-    obtain_dep ⟨y,hy,ny,xy⟩ := hx
+    refine ⟨x, fn.1.input_mem_of_pairMember xy, ⟨y,hy,ny,xy⟩, ?_⟩
+    intro x' hx'
     obtain_dep ⟨y',hy',ny',xy'⟩ := hx'
     have eq := bad.1.2.2 n nw y hy y' hy' ny ny'
     exact fn.2 x x' y xy (eq.symm ▸ xy')
-  case bound => exact fun n x _ hx => hx.elim fun _ h => fn.1.input_mem_of_pairMember h.2.2
   have value n x : Rd_entry_d n x g ↔ M.mem n ω ∧ ∃ y, Rd_entry_d n y d ∧ Rd_entry_d x y f :=
     (read n x).trans (and_congr_right fun _ => ⟨
       fun ⟨y,_,ny,xy⟩ => ⟨y,ny,xy⟩,fun ⟨y,ny,xy⟩ => ⟨y,(bad.1.bound_l ny).2,ny,xy⟩⟩)

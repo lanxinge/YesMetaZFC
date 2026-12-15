@@ -319,7 +319,6 @@ theoremₛ wo_code_exists_l {ω β} (hw) (hβ : M.IsOrdinal β)
     (count : M.CardinalLessOrEqual I β ω) : ∃ b, Wo_code_d I ω b β := by
   obtain_dep ⟨f,inj⟩ := count
   obtain_dep ⟨D,R,sub,rel,order,type⟩ := ZF.exists_wellOrderRealization_of_ordinalInjection hZF I hβ inj
-  obtain_dep ⟨b,binary,read⟩ := wo_encode_l hZF hw sub rel order.linear.2.1.1
-  exact_pack ⟨b,binary,D,R,read,order,type⟩
+  balance via [wo_encode_l hZF hw sub rel order.linear.2.1.1]
 
 end YesMetaZFC.SetTheory.Descriptive

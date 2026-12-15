@@ -199,7 +199,6 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
       balance [kY]
   · rintro ⟨a,y,at',ay,yx⟩
     exact_pack ⟨a,y,at',ay,at' ▸ (yx ▸ eval a y ay),yx⟩
-  · rintro ⟨a,y,at',ay,_,yx⟩
-    exact ⟨a,y,at',ay,yx⟩
+  · balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

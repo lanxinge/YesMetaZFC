@@ -47,8 +47,7 @@ theoremₛ oc_shelah_blend_union_l (Z : M.Models ZF) {ω χ α b T F C W}
   intro x
   refine (row x).trans (and_congr_right fun xα => or_congr Iff.rfl ⟨?_,?_⟩)
   · intro h
-    obtain ⟨β,bw,_,_,D,bd,xd⟩ := h W wf
-    exact ⟨β,bw,D,bd,xd⟩
+    balance via [h W wf]
   · intro h W' w'
     obtain ⟨β,bw,D,bd,xd⟩ := h
     have βb := wf.1.1 β bw

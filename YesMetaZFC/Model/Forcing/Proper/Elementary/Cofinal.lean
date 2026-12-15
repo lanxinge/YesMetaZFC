@@ -45,6 +45,6 @@ theoremₛ selem_cofinal_sequence_l (hZF : M.Models ZF) {ω H c T d N S β α}
     ((hA α).mpr ⟨hαN, hαβ⟩) (fun x hx => by
       obtain_dep ⟨y, hyN, hyβ, hxy⟩ := next x ((hA x).mp hx).1 ((hA x).mp hx).2
       exact ⟨y, (hA y).mpr ⟨hyN, hyβ⟩, hxy⟩)
-  exact_pack ⟨A, γ, F, hA, hγ, hγβ, hF, hc, hα⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

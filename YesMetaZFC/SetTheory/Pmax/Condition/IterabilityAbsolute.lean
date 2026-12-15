@@ -165,17 +165,9 @@ variable (ef : ∀ x y, M.mem y (e x) ↔ ∃ a, N.mem a x ∧ e a = y)
 include ei ef
 
 /-- 整份有界档案跨成员满包含双向保持，含所有后继证书及完整下降图。 -/
-private theoremₛ co_short_check_image_l (a : Fin 17 → N.Domain) (b : Fin 6 → N.Domain) (z : N.Domain) :
+private theoremₛ co_short_check_image_l (a : Fin 17 → N.Domain) (b : Fin 6 → N.Domain) :
     Co_short_check_d kq a b ↔ Co_short_check_d kp (fun i => e (a i)) (fun i => e (b i)) := by
-  let v : Fin 17 → Term (17 + 6) := fun i => .bound (Fin.castAdd 6 i)
-  let w : Fin 6 → Term (17 + 6) := fun i => .bound (Fin.natAdd 17 i)
-  let ρ : Env N (17 + 6) := ⟨Fin.addCases (motive := fun _ => N.Domain) a b,fun _ => z⟩
-  have left : Formula.satisfies ρ (co_short_check_m v w) ↔ Co_short_check_d kq a b := by
-    simpa [ρ,v,w] using (co_short_check_sat_l kq ρ v w)
-  have right : Formula.satisfies (image_env_l e ρ) (co_short_check_m v w) ↔
-      Co_short_check_d kp (fun i => e (a i)) (fun i => e (b i)) := by
-    simpa [image_env_l,ρ,v,w] using (co_short_check_sat_l kp (image_env_l e ρ) v w)
-  exact left.symm.trans ((delta0_image_l e ei ef (co_short_check_delta_l v w) ρ).trans right)
+  transferₛ via e
 
 /-- 外层可迭代性向内保持。较小背景的每份原历史都随实际超幂与入腿一起送到外层。 -/
 theoremₛ co_iterable_reflect_l {ω Ω z c X R κ U}
@@ -209,8 +201,7 @@ theoremₛ co_iterable_absolute_l {ω Ω z c X R κ U}
   apply Classical.byContradiction
   intro no
   have noelem a (az : M.mem a (e z)) : False := by
-    obtain_dep ⟨b,bz,_⟩ := (ef z a).mp az
-    balance [zero]
+    balance [zero] via [(ef z a).mp az]
   have mem {a b : N.Domain} : M.mem (e a) (e b) ↔ N.mem a b := image_member_l e ei ef
   have bad := (co_short_bad_iff_l CM wf hw' noelem hΩ).mpr no
   let src' := image_smdl_l e ei ef kq kp src
@@ -245,7 +236,7 @@ theoremₛ co_iterable_absolute_l {ω Ω z c X R κ U}
       (Fin.cases (read 5) (Fin.cases (read 6) (Fin.cases (read 7) ?_))))))
     exact Fin.cases (read 8) (Fin.cases (read 9) (Fin.cases rfl (fun j => j.elim0)))
   have inner : Co_short_check_d kq cols d :=
-    (co_short_check_image_l W CM e ei ef cols d z).mpr (by rw [eq,funext readA]; exact check)
+    (co_short_check_image_l W CM e ei ef cols d).mpr (by rw [eq,funext readA]; exact check)
   obtain_dep ⟨hist,_,root,entry,md,desc⟩ := inner
   have mdl := (smdl0_iff_l kq).mp md
   obtain_dep ⟨diagram,lin,steps,limits⟩ :=

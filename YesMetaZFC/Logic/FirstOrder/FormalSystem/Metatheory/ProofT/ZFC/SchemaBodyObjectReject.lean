@@ -142,8 +142,7 @@ termination_by structural input
 
 theoremₛ check_accept (depth input) (h : SchemaBody.check depth input = true) :
     Acceptance rules (row 1 depth input) := by
-  obtain ⟨result, hResult⟩ := Option.isSome_iff_exists.mp h
-  balance [decode_accept]
+  balance [decode_accept] via [Option.isSome_iff_exists.mp h]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaObjectGraph.Body
 end _merged_0_SchemaBodyObject

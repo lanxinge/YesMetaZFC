@@ -51,8 +51,7 @@ theoremₛ Td_seed_alphabet_d.bad_eval_false_l {ω J γ W Y H f r}
     (with_prefix : ∀ n, M.mem n ω → ∃ a, Td_bad_eval_d n Y γ r a ∧ M.MemberSubset a f) : False := by
   let kp := ZF.modelsKP Z
   have eval {a : M.Domain} (aY : M.mem a Y) : ∃ B, Fn0_d B γ a := by
-    obtain_dep ⟨s,w,B,f,_,_,fn⟩ := (letters.read a).mp aY
-    exact ⟨B,fn⟩
+    balance via [letters.read]
   have push {a n x} (sub : M.MemberSubset a f) (nx : Rd_entry_d n x a) : Rd_entry_d n x f :=
     nx.elim fun p h => ⟨p,h.1,sub p h.2⟩
   obtainₛ G, fg, reads := ⟪n ∈ ω ↦ b ∈ γ | ∃ x ∈ Y, Rd_entry_d(n, x, f) ∧ Rd_entry_d(r, b, x)⟫ using I

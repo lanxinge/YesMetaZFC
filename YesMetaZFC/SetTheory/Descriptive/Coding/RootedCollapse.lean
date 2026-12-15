@@ -69,11 +69,7 @@ theoremₛ rc_read_binary_l .. (h) : Fn0_d ω ω b := h.1.1
 theoremₛ Rc_read_d.image_l .. (hw : M.IsOrdinal ω) (h) :
     Rc_read_d J (e ω) (e b) (e x) := by
   obtain_dep ⟨binary,o,D,R,T,f,ow,empty,read,iso,ox⟩ := h
-  let ρ : Env M 4 := ⟨fun i => [D,R,T,f].get i,fun _ => D⟩
-  have move : Wc_iso_d (e D) (e R) (e T) (e f) :=
-    (wc_iso_sat_l ZN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-      ((delta0_image_l e ei ef (wc_iso_delta_l ..) ρ).mp
-        ((wc_iso_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr iso))
+  have move : Wc_iso_d (e D) (e R) (e T) (e f) := by transferₛ from iso via e
   refine_pack ⟨(bc_binary_image_l e ei ef Z.1 ZN.1).mp binary,e o,e D,e R,e T,e f,
     (image_member_l e ei ef).mpr ow,fun y hy => ?_,
     by balance [read.image_l] ,move,?_⟩
@@ -91,11 +87,7 @@ theoremₛ rc_read_pull_l {ω b} (hw : M.IsOmega ω) {x}
   have moved := read.image_l Z ZN e ei ef (hw.isOrdinal (ZF.modelsKP Z))
   obtain ⟨rfl,rfl⟩ := moved.unique_l ZN read'
   have wf := image_wf_reflect_l e ef (iso'.well_founded_l (ZF.modelsKP ZN))
-  let ρ : Env M 2 := ⟨Fin.cases D (fun _ => R),fun _ => D⟩
-  have ext : Wc_ext_d D R :=
-    (wc_ext_sat_l Z.1 ρ (.bound 0) (.bound 1)).mp
-      ((delta0_image_l e ei ef (wc_ext_delta_l ..) ρ).mpr
-        ((wc_ext_sat_l ZN.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mpr (iso'.extensional_l ZN.1)))
+  have ext : Wc_ext_d D R := by transferₛ from (iso'.extensional_l ZN.1) via e
   obtain_dep ⟨T,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP Z) (ZF.separates_l Z) wf ext
   obtain ⟨o,ow,rfl⟩ := (ef ω o').mp ow'
   have empty y (hy : M.mem y o) : False := empty' (e y) ((image_member_l e ei ef).mpr hy)
@@ -119,30 +111,21 @@ private theoremₛ rc_number_l {ω T x o} (hw : M.IsOmega ω) (ow : M.mem o ω)
     ∃ f, M.IsSetInjectionFromTo I f T ω ∧ Rd_entry_d x o f := by
   classical
   obtain_dep ⟨g,inj⟩ := small
-  have bound {a b} (h : (a = x ∧ b = o) ∨ (a ≠ x ∧ ∃ v, Rd_entry_d a v g ∧ M.SuccessorOf b v)) : M.mem b ω := by
-    rcases h with ⟨_,rfl⟩ | ⟨_,v,gv,succ⟩
-    · exact ow
-    · obtain_dep ⟨v',head,hw'⟩ := hw.1.2 v (inj.1.output_mem_of_pairMember gv)
-      exact Structure.SuccessorOf.eq Z.1 head succ ▸ hw'
-  obtainₛ f, fn, graph := ⟪a ∈ T ↦ b ∈ ω |
+  obtainₛ (point) f, fn, graph := ⟪a ∈ T ↦ b ∈ ω |
     (a = x ∧ b = o) ∨ (a ≠ x ∧ ∃ v, Rd_entry_d(a, v, g) ∧ Formula.satisfies_isSuccessor_iff(b, v))⟫ using I
-  case total =>
+  case value =>
     intro a ha
     by_cases eq : a = x
-    · exact ⟨o,(.inl ⟨eq,rfl⟩)⟩
-    · obtain_dep ⟨v,vw,gv⟩ := inj.1.2.2 a ha
-      obtain_dep ⟨b,succ,_⟩ := hw.1.2 v vw
-      exact ⟨b,(.inr ⟨eq,v,gv,succ⟩)⟩
-  case unique =>
-    intro a _ b c hb hc
-    rcases hb with ⟨eq,rfl⟩ | ⟨ne,u,gu,su⟩ <;>
-      rcases hc with ⟨eq',rfl⟩ | ⟨ne',v,gv,sv⟩
-    · rfl
-    · exact (ne' eq).elim
-    · exact (ne eq').elim
-    · have uv := inj.1.1.2 _ _ _ gu gv
-      exact Structure.SuccessorOf.eq Z.1 su (uv.symm ▸ sv)
-  case bound => exact fun _ _ _ => bound
+    · refine ⟨o, ow, .inl ⟨eq, rfl⟩, ?_⟩
+      rintro b (⟨_, rfl⟩ | ⟨ne, _⟩)
+      · rfl
+      · exact (ne eq).elim
+    · obtain_dep ⟨v, vw, gv⟩ := inj.1.2.2 a ha
+      obtain_dep ⟨b, succ, bw⟩ := hw.1.2 v vw
+      refine ⟨b, bw, .inr ⟨eq, v, gv, succ⟩, ?_⟩
+      rintro c (⟨ax, _⟩ | ⟨_, u, gu, su⟩)
+      · exact (eq ax).elim
+      · exact Structure.SuccessorOf.eq Z.1 succ (inj.1.1.2 a u v gu gv ▸ su)
   have one a b c (ac : Rd_entry_d a c f) (bc : Rd_entry_d b c f) : a = b := by
     rcases ((graph a c).mp ac).2 with ⟨rfl,rfl⟩ | ⟨_,u,gu,su⟩ <;>
       rcases ((graph b c).mp bc).2 with ⟨rfl,he⟩ | ⟨_,v,gv,sv⟩
@@ -176,8 +159,7 @@ theoremₛ rc_read_on_l .. (hw)
       obtain_dep ⟨y,yn⟩ := (range n).mp hn
       exact ⟨y,number.1.input_mem_of_pairMember yn,yn⟩
   have dw n (hn : M.mem n D) : M.mem n ω := by
-    obtain_dep ⟨y,yn⟩ := (range n).mp hn
-    exact number.1.output_mem_of_pairMember yn
+    balance [number.1.output_mem_of_pairMember] via [(range n).mp hn]
   obtainₛ g, inv, reads := ⟪invₛ(f)⟫ via fD
   obtainₛ R, rel, edge := ⟪i, j ∈ D | ∃ a b, Rd_entry_d(i, a, g) ∧ Rd_entry_d(j, b, g) ∧ a ∈ b⟫ using I
   have member i j a b (ia : Rd_entry_d i a g) (jb : Rd_entry_d j b g) :
@@ -200,7 +182,7 @@ theoremₛ rc_read_on_l .. (hw)
 theoremₛ rc_read_exists_l .. (hw tr xT small) :
     ∃ b, Rc_read_d I ω b x := by
   obtain_dep ⟨b,o,D,R,g,binary,ow,empty,read,iso,ox⟩ := rc_read_on_l Z hw tr xT small
-  exact_pack ⟨b,binary,o,D,R,T,g,ow,empty,read,iso,ox⟩
+  balance via []
 
 end
 end YesMetaZFC.SetTheory.Descriptive

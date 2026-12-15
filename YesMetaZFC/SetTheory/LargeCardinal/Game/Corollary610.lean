@@ -90,20 +90,14 @@ theoremₛ Tg_setup_d.generic_indices_l {p} {X F L G O σ R a}
     have eq := ef.1.2 n j i nj ni; subst j
     have eq := gf.1.2 i b' b jb ib; subst b'
     exact (other.unique_l data).2.2.1
-  obtainₛ P, pf, pr := ⟪n ∈ (e p.ω) ↦ κ ∈ (e p.δ) |
+  obtainₛ (point) P, pf, pr := ⟪n ∈ (e p.ω) ↦ κ ∈ (e p.δ) |
     ∃ i a ℓ s u, Rd_entry_d(n, i, E) ∧ Rd_entry_d(i, a, g) ∧ Tg_aux_data_d(a, ℓ, s, κ, u)⟫ using J
-  case total =>
+  case value =>
     intro n hn
-    obtain_dep ⟨_, _, _, _, b, i, ℓ, s, κ, u, _, _, _, _, _, _, _, data, _, _, _, ni, ib⟩ := stage n hn
-    exact ⟨e κ, ⟨i, e b, e ℓ, e s, e u, ni, ib, data.image_l e he⟩⟩
-  case unique =>
-    intro n _ κ ν hκ hν
-    obtain_dep ⟨i, b, ℓ, s, u, ni, ib, data⟩ := hν
-    balance [align]
-  case bound =>
-    intro n κ hn val
-    obtain_dep ⟨_, _, _, _, b, i, ℓ, s, κ₀, u, _, _, _, _, _, _, _, data, hκ₀, _, _, ni, ib⟩ := stage n hn
-    exact (align ni ib (data.image_l e he) val).symm ▸ (image_member_l e hi he).mpr hκ₀
+    obtain_dep ⟨_, _, _, _, b, i, ℓ, s, κ, u, _, _, _, _, _, _, _, data, hκ, _, _, ni, ib⟩ := stage n hn
+    have moved := data.image_l e he
+    exact ⟨e κ, (image_member_l e hi he).mpr hκ, ⟨i, e b, e ℓ, e s, e u, ni, ib, moved⟩,
+      fun _ h => (align ni ib moved h).symm⟩
   have next {n m κ ν : N.Domain} (succ : N.SuccessorOf m n) (nk : Rd_entry_d n κ P) (ml : Rd_entry_d m ν P) : N.mem κ ν := by
     obtain_dep ⟨n₀, m₀, h₀, t₀, b₀, i₀, ℓ₀, s₀, κ₀, u₀, B₀, en, sm, hn₀, nh, mt, _, data₀, _, _, ev₀, ni₀, ib₀⟩ :=
       stage n (pf.input_mem_of_pairMember nk)
@@ -498,7 +492,7 @@ theoremₛ Tg_sequence_d.branch_l {ω c o C γ Z A D H θ X R S x Y F}
   obtain_dep ⟨S',σ,origin⟩ := returnedModel.tree_l hZF hw ho tree.tree.diagram root memS (params 1) rootTree plays
   obtain_dep ⟨Y',q,t,u,cofinal,ft,fu,join⟩ := returned.image_l hZF (v_transitive_l I rank) model origin input unions
   have full := cofinal.branch_l hZF hw space closed
-  exact_pack ⟨q,t,u,full.1,full.2,ft,fu,join⟩
+  balance via [full]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -558,7 +552,7 @@ theoremₛ Tg_game_d.transfer_projection_win_l
     Tg_projection_win_d hZF false p.ω p.A Y T p.S := by
   obtain_dep ⟨F, J, B, W, τ, finite, functions, turns, payoff, win⟩ :=
     game.transfer_l hZFC woodin root win ha space tree
-  exact_pack ⟨F, J, B, W, τ, finite, functions, turns, payoff, win⟩
+  balance via []
 
 end Transfer
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -584,7 +578,7 @@ theoremₛ tg_join_targets_l {ω A B C P Y f t g q}
     obtain ⟨rfl, rfl⟩ := (I).injective cp cp'
     obtain_dep ⟨y', hy, z', hz, cv'⟩ := (prod v).mp hv
     obtain ⟨rfl, rfl⟩ := (I).injective cv cv'
-    exact_pack ⟨y, z, hy, hz, iy, iz⟩
+    balance via []
   exact ⟨⟨ft.1, ft.2, fun i hi => (vals i hi).elim fun y h => h.elim fun z h => ⟨y, h.1, h.2.2.1⟩⟩,
     fg.1, fg.2, fun i hi => (vals i hi).elim fun y h => h.elim fun z h => ⟨z, h.2.1, h.2.2.2⟩⟩
 

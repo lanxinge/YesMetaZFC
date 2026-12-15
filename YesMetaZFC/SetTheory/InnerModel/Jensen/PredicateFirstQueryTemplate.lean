@@ -407,8 +407,7 @@ theoremₛ Ra_r1_d.fixed_formula_l (Z) {ω A α c C ρ p β B Q d R A' S}
   let ξ : Env (smdl_structure_l I (R := R) h.model.1.2.1) 8 := ⟨Fin.cases ⟨P,pB⟩ v,fun _ => ⟨P,pB⟩⟩
   obtain_dep ⟨⟨w,mat⟩,truth⟩ := read pB fin small
   refine (pr_fq_read_l k h.model tr ξ o).trans ⟨?_,?_⟩
-  · rintro ⟨a,mark,cert⟩
-    balance [Iff.mp, ra_fq_sign_congr_l, truth]
+  · balance [Iff.mp, ra_fq_sign_congr_l, truth] via []
   · intro ht
     exact ⟨w,(ra_fq_sign_congr_l o (truth w mat)).mpr ht,mat⟩
 

@@ -151,11 +151,7 @@ theoremₛ Tg_context_d.continue_seed_l {B T w z r c d π σ C₀ L W}
   obtain_dep ⟨_, _, nd', θ, same, language⟩ := context.language_peer_l hZF nc _ current owner source numbers rootExt mb mx my
     j k iC iD hW rank hW' rank' hL hwW hτW hWD hw language
   have θω : θ.bound 0 = ι.bound 0 := Subtype.ext ((same 0).trans (hw.trans hw'.symm))
-  let ξ : Env (rt_model_l C nc) 3 := ⟨fun i => [ρ.bound 22, ρ.bound 16, ρ.bound 41].get i, ρ.free⟩
-  have labels : Fn0_d (p 22) ω (p 41) := hw ▸ (fn0_sat_l hZF.1 _ (.bound 0) (.bound 1) (.bound 2)).mp
-    ((rt_model_delta_l fs.transitive nc (fn0_delta_l (.bound 0) (.bound 1) (.bound 2)) ξ).mp
-      ((fn0_sat_l (rt_model_ext_l hZF.1 fs.transitive nc) ξ (.bound 0) (.bound 1) (.bound 2)).mpr
-        ((fn0_sat_l (rt_model_ext_l hZF.1 fs.transitive nc) _ (.bound 6) (.bound 0) (.bound 25)).mp labels₀)))
+  have labels : Fn0_d (p 22) ω (p 41) := by transferₛ from labels₀ via fs.transitive
   obtain_dep ⟨_, _, _, n', t', z', en, ht, oldPair, traced⟩ :=
     trace.read_l I hZF.1 my source.transitive ft.transitive nd (ι.bound 4) (ι.bound 1) (ι.bound 2) (ι.bound 20)
   have en : n' = ι.bound 22 := Subtype.ext en
@@ -922,94 +918,54 @@ theoremₛ Tg_sequence_d.late_odd_l {ω c o C γ Z A D f B e s₀ y : M.Domain} 
     (even : ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 64) f (U 0) x) (empty : ∀ x, ¬ M.mem x e)
     (first : Rd_entry_d e s₀ f) (code₀ : Rt_tuple_d v₀ s₀) (hy : M.mem y ω)
     (outside : ¬ M.mem y (v₀ 6)) (not_even : ¬ M.mem y B) : Tg_odd_edge_d ω (U 5) (U 0) (U 2) B y := by
-  classical
   have hw := tree.tree.omega
   obtain_dep ⟨l,k,t,s,w,v,succ,ht,ct,hs,code,old,hyv⟩ :=
     (h.frames_l hZF hw).first_l hZF v₀ empty first code₀ hy outside
-  obtain_dep ⟨a, β, T, Q, G, E, L₀, _, _, mid, ext₁, ext₂, head, _, _, _, _, _, _, _,
+  obtain_dep ⟨a, β, T, Q, G, E, L₀, _, _, _, ext₁, ext₂, head, _, _, _, _, _, _, _,
     Y, R, μ, K, η, C, L, V, q, S, n, digits, g, saved, br, odd⟩ := (h.steps l k t s succ ht hs).read_l hZF ct code
-  rcases (ext₂.1 y).mp hyv with hyβ | eq
-  · rcases (ext₁.1 y).mp hyβ with hyold | eq
-    · exact (old hyold).elim
-    · have eq := hZF.1.eq_of_same_members y (w 6) eq
-      subst y
-      have oldRun := (h.read_l hZF ht ct).1
-      have newRun := (h.read_l hZF hs code).1
-      have inside a := fun z hz => (columns a z).mpr ⟨v, k, s, hs, code, hz⟩
-      have oldInside a := fun z hz => (columns a z).mpr ⟨w, l, t, ht, ct, hz⟩
-      have ha : M.mem a (w 6) := by
-        rcases odd with ⟨_, eq, _⟩ | ⟨_, Y, R, μ, K, η, C, L, V, q, _, _, _, _, _, _, _, _, _, row, _⟩
-        · exact eq ▸ oldRun.successor.predecessor_mem
-        · obtain_dep ⟨d, hd, _⟩ := oldRun.links _ _ _ _ _ _ _ _ _ _ _ row
-          exact (oldRun.tree.tree.diagram.model_domain a).mpr ⟨d, hd⟩
-      have keep₁ := oldRun.tree.extension_keep_l hZF mid ext₁
-      have keep₂ := mid.extension_keep_l hZF newRun.tree ext₂
-      have hyβ := ext₁.1.predecessor_mem
-      have hyv := (ext₂.1 _).mpr (Or.inl hyβ)
-      have hav := (ext₂.1 _).mpr (Or.inl ((ext₁.1 _).mpr (Or.inl ha)))
-      have tip i : Rd_entry_d i (w 6) T ↔ i = w 6 ∨ Rd_entry_d i a (w 8) :=
-        (ext₁.2.1 i (w 6)).trans ⟨fun h => h.elim
-          (fun h => (KP.mem_irrefl_d (ZF.modelsKP hZF) _ (oldRun.tree.tree.diagram.order.bound _ _ h).2).elim)
-          And.right, fun h => Or.inr ⟨rfl, h⟩⟩
-      have pred : It_pred_d (U 0) a (w 6) := ⟨ha, fun i =>
-        (h.order_l hZF hw columns hs code hyv).trans ((keep₂.1 i _ hyβ).trans
-          ((tip i).trans (or_congr Iff.rfl ((keep₁.1 i a ha).symm.trans
-            ((keep₂.1 i a ((ext₁.1 a).mpr (Or.inl ha))).symm.trans (h.order_l hZF hw columns hs code hav).symm)))))⟩
-      have liftMap {i j} (hj : It_map_d G i (w 6) j) : It_map_d (U 2) i (w 6) j := by
-        obtain_dep ⟨r, pair, p, pp, hp⟩ := (ext₂.2.2.2.1 i (w 6) j hyβ).mpr hj
-        exact ⟨r, pair, p, pp, inside 2 p hp⟩
-      have moved : Tg_odd_d ω (U 5) (w 7) (w 6) a (U 2) (w 19) (w 41) (w 40) (w 25) S n digits g := by
-        rcases odd with reset | ⟨ne, Y, R, μ, K, η, C, L, V, q, S₀, n₀, s₀, t₀, g₀, j, x, b, z, row, br, hj, rest⟩
-        · obtain_dep ⟨he, hk, hg, j, edge, image⟩ := reset
-          exact Or.inl ⟨he, hk, hg, j, liftMap edge, image⟩
-        · obtain_dep ⟨r, ⟨p, pair, hp⟩, cell⟩ := row
-          have hj := (ext₂.2.2.2.1 a (w 6) j hyβ).mpr hj
-          obtain_dep ⟨r', pair', p', pp, hp'⟩ := hj
-          exact Or.inr ⟨ne, Y, R, μ, K, η, C, L, V, q, S₀, n₀, s₀, t₀, g₀, j, x, b, z,
-            ⟨r, ⟨p, pair, oldInside 5 p hp⟩, cell⟩, br, ⟨r', pair', p', pp, inside 2 p' hp'⟩, rest⟩
-      obtain_dep ⟨r, ⟨p, pair, hp⟩, cell⟩ := saved
-      have row : Tg_past_at_d (U 5) (w 37) (w 6) Y R μ K η C L V q :=
-        ⟨r, ⟨p, pair, inside 5 p hp⟩, cell⟩
-      exact_pack ⟨⟨w 37, r, cell.choose, ⟨p, pair, inside 5 p hp⟩, cell.choose_spec.1⟩,
-        w 37, w 7, a, w 19, w 41, w 40, w 25, Y, R, μ, K, η, C, L, V, q, S, n, digits, g,
-        row, br, moved, pred, (even (w 7)).mpr ⟨w, l, t, ht, ct,
-          tree.tree.diagram.order.refl (w 7) oldRun.finite⟩⟩
-  · have eq := hZF.1.eq_of_same_members y β eq
-    have yr : y = v 7 := eq.trans head.symm
-    exact (not_even ((even y).mpr ⟨v, k, s, hs, code,
-      yr.symm ▸ tree.tree.diagram.order.refl (v 7) (h.read_l hZF hs code).1.finite⟩)).elim
+  have oldRun := (h.read_l hZF ht ct).1
+  have inside a := fun z hz => (columns a z).mpr ⟨v, k, s, hs, code, hz⟩
+  have oldInside a := fun z hz => (columns a z).mpr ⟨w, l, t, ht, ct, hz⟩
+  have ha : M.mem a (w 6) := by
+    rcases odd with ⟨_, eq, _⟩ | ⟨_, Y, R, μ, K, η, C, L, V, q, _, _, _, _, _, _, _, _, _, row, _⟩
+    · exact eq ▸ oldRun.successor.predecessor_mem
+    · obtain_dep ⟨d, hd, _⟩ := oldRun.links _ _ _ _ _ _ _ _ _ _ _ row
+      exact (oldRun.tree.tree.diagram.model_domain a).mpr ⟨d, hd⟩
+  have ve : M.mem (v 7) B :=
+    (even _).mpr ⟨v, k, s, hs, code, tree.tree.diagram.order.refl _ (h.read_l hZF hs code).1.finite⟩
+  have ne : y ≠ β := fun e => not_even ((e.trans head.symm).symm ▸ ve)
+  obtain_dep ⟨eq, pred, liftMap⟩ := ext₁.odd_stage_l hZF.1 (S := U 0) (L := U 2) ext₂
+    oldRun.tree.tree.diagram.order ha old hyv ne
+    (fun _ => h.order_l hZF hw columns ht ct ha) (fun _ hα => h.order_l hZF hw columns hs code hα)
+    (fun ⟨p, hp, h⟩ => ⟨p, hp, inside 2 p h⟩)
+  subst y
+  have moved : Tg_odd_d ω (U 5) (w 7) (w 6) a (U 2) (w 19) (w 41) (w 40) (w 25) S n digits g := by
+    rcases odd with reset | ⟨ne, Y, R, μ, K, η, C, L, V, q, S₀, n₀, s₀, t₀, g₀, j, x, b, z, row, br, hj, rest⟩
+    · obtain_dep ⟨he, hk, hg, j, edge, image⟩ := reset
+      exact Or.inl ⟨he, hk, hg, j, liftMap edge, image⟩
+    · obtain_dep ⟨r, ⟨p, pair, hp⟩, cell⟩ := row
+      exact Or.inr ⟨ne, Y, R, μ, K, η, C, L, V, q, S₀, n₀, s₀, t₀, g₀, j, x, b, z,
+        ⟨r, ⟨p, pair, oldInside 5 p hp⟩, cell⟩, br, liftMap hj, rest⟩
+  obtain_dep ⟨r, ⟨p, pair, hp⟩, cell⟩ := saved
+  have row : Tg_past_at_d (U 5) (w 37) (w 6) Y R μ K η C L V q :=
+    ⟨r, ⟨p, pair, inside 5 p hp⟩, cell⟩
+  obtain_dep ⟨tail, savedPair, _⟩ := cell
+  exact_pack ⟨⟨w 37, r, tail, ⟨p, pair, inside 5 p hp⟩, savedPair⟩,
+    w 37, w 7, a, w 19, w 41, w 40, w 25, Y, R, μ, K, η, C, L, V, q, S, n, digits, g,
+    row, br, moved, pred, (even (w 7)).mpr ⟨w, l, t, ht, ct,
+      tree.tree.diagram.order.refl (w 7) oldRun.finite⟩⟩
 
 theoremₛ Tg_sequence_d.odd_tail_l {ω c o C γ Z A D f B b} {U}
     (h tree columns)
     (even_branch : It_branch_d ω (U 0) B) (even)
     (branch : It_branch_d ω (U 0) b) (ne : b ≠ B) :
     Tg_odd_cofinal_d ω b (U 5) ∧ Tg_odd_tail_d ω (U 5) (U 0) (U 2) B b := by
-  classical
   have hw := tree.tree.omega
-  have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
   obtain_dep ⟨e, empty, he⟩ := hw.1.1
-  obtain_dep ⟨s₀, _, first⟩ := h.function.2.1 e he
-  obtain_dep ⟨_, _, v₀, code₀, _⟩ := h.rows e s₀ first
-  have run := (h.read_l hZF first code₀).1
-  have ha := (hw.1.2 _ run.finite).elim fun a h => (h.1.eq hZF.1 run.successor) ▸ h.2
-  have late := branch.separate_l hZF.1 tree.tree.diagram.order even_branch ne ha
-  refine ⟨fun i hi => ?_, ?_⟩
-  · obtain_dep ⟨y, hy, iy, not_even, outside⟩ := late i hi
-    exact ⟨y, hy, iy, (h.late_odd_l hZF tree columns even empty first code₀ (branch.subset y hy) outside not_even).1⟩
-  · obtain_dep ⟨z, hz, _, not_even, outside⟩ := late e he
-    refine ⟨z, hz, not_even,
-      (h.late_odd_l hZF tree columns even empty first code₀ (branch.subset z hz) outside not_even).1,
-      fun y hy zy => ?_⟩
-    have order := branch.forward_l tree.tree.diagram.order hz hy (Or.inr zy)
-    have yn : ¬ M.mem y B := fun h => not_even (even_branch.down z y order h)
-    have yo : ¬ M.mem y (v₀ 6) := fun h => outside ((hw.members_areOrdinals (ZF.modelsKP hZF) _ ha).transitive y h z zy)
-    refine ⟨by balance [h.late_odd_l, branch.subset] , ?_⟩
-    intro k pred
-    have zk : Rd_entry_d z k (U 0) := ((pred.2 z).mp order).elim
-      (fun eq => (ir y (eq ▸ zy)).elim) id
-    have ky := (pred.2 k).mpr (Or.inr (tree.tree.diagram.order.refl k
-      (hw.transitive (ZF.modelsKP hZF) y (branch.subset y hy) k pred.1)))
-    exact ⟨branch.down k y ky hy, fun h => not_even (even_branch.down z k zk h),
-      tree.tree.diagram.order.forward z k zk⟩
+  obtain_dep ⟨s, _, first⟩ := h.function.2.1 e he
+  obtain_dep ⟨_, _, v, code, _⟩ := h.rows e s first
+  have finite := ((h.frames_l hZF hw).read_l hZF v first code).finite
+  exact branch.odd_segment_l hZF.1 tree.tree.diagram.order even_branch ne finite
+    (fun _ => h.late_odd_l hZF tree columns even empty first code) (fun _ h => h.1)
 
 end YesMetaZFC.SetTheory.LargeCardinal

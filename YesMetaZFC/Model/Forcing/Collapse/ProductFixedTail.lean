@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Collapse.ProductRankAbsorption
 import YesMetaZFC.Model.Forcing.Collapse.ProductGroundComparison
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 固定有限前缀的原样截头及尾块坍缩 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -7,6 +8,10 @@ open SetTheory SetTheory.Definitional.Project
 universe u v
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local_alias "I" => kpair_interpretation_l M (And.left Z) (KP.exists_pair (ZF.modelsKP Z))
+
+private theoremₛ mem_ne_self_l {M : Structure.{u}} (hZF : M.Models ZF) {D p : M.Domain}
+    (hmem : M.mem p D) : p ≠ D :=
+  fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) D (eq ▸ hmem)
 
 theoremₛ Fp_prefix_d.fixed_tail_l {ω A n l C R P T W}
     (short : Fp_prefix_d Z ω A n C R) (long : Fp_prefix_d Z ω A l P T)
@@ -36,24 +41,15 @@ theoremₛ Fp_prefix_d.fixed_tail_l {ω A n l C R P T W}
     obtain_dep ⟨tP,cut⟩ := (tail.conditions t).mp ht
     obtain_dep ⟨p,fp,data⟩ := ((long.conditions t).mp tP).join_l Z ((short.conditions q).mp hq) fb.domain cut
     exact ⟨p,(long.conditions p).mpr fp,data⟩
-  obtainₛ F, fn, graph := ⟪v ∈ J ↦ p ∈ P | ∃ q t, KPair_d(v, q, t) ∧ Ft_join_d(n, q, t, p)⟫ using I
-  case total =>
+  letₛ (point) F := ⟪v ∈ J ↦ p ∈ P | ∃ q t, KPair_d(v, q, t) ∧ Ft_join_d(n, q, t, p)⟫ using I with fn, graph
+  case value =>
     intro v hv
     obtain_dep ⟨q,hq,t,ht,pair⟩ := (prod.pair v).mp hv
-    obtain_dep ⟨p,_,jp⟩ := join q hq t ht
-    exact ⟨p,⟨q,t,pair,jp⟩⟩
-  case unique =>
-    intro v _ p p' hp hp'
-    obtain_dep ⟨q,t,qt,jp⟩ := hp
-    obtain_dep ⟨q',t',qt',jp'⟩ := hp'
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M qt qt'
+    obtain_dep ⟨p, hp'', jp⟩ := join q hq t ht
+    refine ⟨p, hp'', ⟨q,t,pair,jp⟩, ?_⟩
+    intro p' ⟨q',t',qt',jp'⟩
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair qt'
     exact jp.unique_l Z.1 jp'
-  case bound =>
-    intro v p hv hp
-    obtain_dep ⟨q,t,qt,jp⟩ := hp
-    obtain_dep ⟨hq,ht⟩ := prod.components_l Z hv qt
-    obtain_dep ⟨p',hp',jp'⟩ := join q hq t ht
-    exact jp'.unique_l Z.1 jp ▸ hp'
   have ordered {v v' p p'} (vp : Entry_d M v p F) (vp' : Entry_d M v' p' F) :
       Entry_d M p p' T ↔ Entry_d M v v' V := by
     obtain_dep ⟨hv,q,t,qt,jp⟩ := (graph _ _).mp vp
@@ -73,18 +69,15 @@ theoremₛ Fp_prefix_d.fixed_tail_l {ω A n l C R P T W}
     obtain_dep ⟨q,t,fq,_,ft,cut,data⟩ := ((long.conditions p).mp hp).tail_split_l Z fb nl
     have hq := (short.conditions q).mpr fq
     have ht := (tail.conditions t).mpr ⟨(long.conditions t).mpr ft,cut⟩
-    obtain_dep ⟨v,pair⟩ := (I).total q t
+    obtain_dep ⟨v,pair⟩ := I.total q t
     exact ⟨v,(graph v p).mpr ⟨(prod.pair v).mpr ⟨q,hq,t,ht,pair⟩,q,t,pair,data⟩⟩
-  have nz {x B : M.Domain} (hx : M.mem x B) : x ≠ B :=
-    fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) B (eq ▸ hx)
-  refine_pack ⟨b,d,D,U,J,V,F,bC,topC,tail,dD,topD,prod,OJ,
+  exact_pack ⟨b,d,D,U,J,V,F,bC,topC,tail,dD,topD,prod,OJ,
     dmap_of_order_l (long.order_l Z) (fun v hv _ => (fn.2.2 v hv).imp fun _ h => h.2)
-      (fun v p vp => ⟨⟨fn.input_mem_of_pairMember vp,nz (fn.input_mem_of_pairMember vp)⟩,
-        fn.output_mem_of_pairMember vp,nz (fn.output_mem_of_pairMember vp)⟩) fn.1.2
-      (fun _ _ _ _ => ordered) ?_,graph⟩
-  intro p hp _
-  obtain_dep ⟨v,vp⟩ := onto p hp
-  exact ⟨v,p,vp,(long.order_l Z).refl p hp⟩
+      (fun v p vp => ⟨⟨fn.input_mem_of_pairMember vp,mem_ne_self_l Z (fn.input_mem_of_pairMember vp)⟩,
+        fn.output_mem_of_pairMember vp,mem_ne_self_l Z (fn.output_mem_of_pairMember vp)⟩) fn.1.2
+      (fun _ _ _ _ => ordered)
+      (fun p hp _ => by obtain_dep ⟨v,vp⟩ := onto p hp; exact ⟨v,p,vp,(long.order_l Z).refl p hp⟩),
+    graph⟩
 
 /-- 固定前 n 行仍允许在末行执行原满射的输入和输出加强。 -/
 theoremₛ Ft_order_d.last_certificate_l {ω A n l k P T b D U κ}
@@ -107,22 +100,18 @@ theoremₛ Ft_order_d.last_certificate_l {ω A n l k P T b D U κ}
         exact ⟨a,(read i a).mpr (Or.inl ib),fun _ h => h⟩
       · obtain_dep ⟨s,is,as⟩ := ((long.order q p).mp qp.2.2).2.2 i a ia
         exact ⟨s,(read i s).mpr (Or.inr ⟨hi,is⟩),as⟩
-    exact ⟨r,⟨rD,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) D (eq ▸ rD),
-      (tail.order r p).mpr ⟨rD,hp,rp⟩⟩,fun s is => (read k s).mpr (Or.inr ⟨kn,is⟩)⟩
+    exact ⟨r,⟨rD,mem_ne_self_l Z rD,(tail.order r p).mpr ⟨rD,hp,rp⟩⟩,
+      fun s is => (read k s).mpr (Or.inr ⟨kn,is⟩)⟩
+  have lift {p} (hp : M.mem p D) {Q : M.Domain → M.Domain → Prop}
+      (src : ∃ q, Below_d M P T P q p ∧ ∃ s y, Entry_d M k s q ∧ Q y s) :
+      ∃ r, Below_d M D U D r p ∧ ∃ s y, Entry_d M k s r ∧ Q y s := by
+    obtain_dep ⟨q,qp,s,y,qs,hy⟩ := src; obtain_dep ⟨r,rp,read⟩ := patch hp qp
+    exact ⟨r,rp,s,y,read s qs,hy⟩
   refine_pack ⟨fun p hp => source.blocks p (size hp),fun p hp => source.rows p (size hp),
     fun p hp s ps => source.function p (size hp) s ps,
-    fun p q pq s t ps qt => source.order p q ((long.order p q).mpr
-      ⟨size ((tail.order p q).mp pq).1,size ((tail.order p q).mp pq).2.1,((tail.order p q).mp pq).2.2⟩) s t ps qt,?_,?_⟩
-  · intro x hx p hp _
-    obtain_dep ⟨q,qp,s,y,qs,xy⟩ := source.input x hx p (size hp)
-      (fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) P (eq ▸ size hp))
-    obtain_dep ⟨r,rp,read⟩ := patch hp qp
-    exact_pack ⟨r,rp,s,y,read s qs,xy⟩
-  · intro y hy p hp _
-    obtain_dep ⟨q,qp,s,x,qs,xy⟩ := source.output y hy p (size hp)
-      (fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) P (eq ▸ size hp))
-    obtain_dep ⟨r,rp,read⟩ := patch hp qp
-    exact_pack ⟨r,rp,s,x,read s qs,xy⟩
+    (fun p q pq => let ⟨hp,hq,le⟩ := (tail.order p q).mp pq; source.order p q ((long.order p q).mpr ⟨size hp,size hq,le⟩)),
+    fun x hx p hp _ => lift (Q := fun y s => Entry_d M x y s) hp (source.input x hx p (size hp) (mem_ne_self_l Z (size hp))),
+    fun y hy p hp _ => lift (Q := fun x s => Entry_d M x y s) hp (source.output y hy p (size hp) (mem_ne_self_l Z (size hp)))⟩
 
 variable {N : Structure.{v}}
 
@@ -138,8 +127,7 @@ theoremₛ Csurj_d.image_l (zN : N.Models ZF)
       ∃ a b, Entry_d M a b f ∧ e a = x ∧ e b = y := by
     obtain_dep ⟨p,px,hp⟩ := h
     obtain ⟨v,hv,rfl⟩ := (ef f p).mp hp
-    obtain_dep ⟨a,b,ab,ea,eb⟩ := image_kpair_pull_l (ZF.modelsKP Z) zN.1 e ei ef px
-    exact ⟨a,b,⟨v,ab,hv⟩,ea,eb⟩
+    balance via [image_kpair_pull_l (ZF.modelsKP Z) zN.1 e ei ef px]
   have below {p q : M.Domain} (h : Below_d M B R z p q) : Below_d N (e B) (e R) (e z) (e p) (e q) :=
     ⟨member.mpr h.1,fun eq => h.2.1 (ei eq),(ee _ _ _).mp h.2.2⟩
   refine_pack ⟨?_,?_,?_,?_,?_,?_⟩
@@ -153,8 +141,7 @@ theoremₛ Csurj_d.image_l (zN : N.Models ZF)
       fun a b c ab ac => by
         obtain_dep ⟨x,y,hxy,rfl,rfl⟩ := entry ab
         obtain_dep ⟨x',z,hxz,eq,rfl⟩ := entry ac
-        have eq' := ei eq
-        subst x'
+        cases ei eq
         exact congrArg e (ff.2 x y z hxy hxz)⟩
   · intro p hp
     obtain ⟨p,hpB,rfl⟩ := (ef B p).mp hp
@@ -163,24 +150,20 @@ theoremₛ Csurj_d.image_l (zN : N.Models ZF)
   · intro p hp s ps
     obtain ⟨p,hpB,rfl⟩ := (ef B p).mp hp
     obtain_dep ⟨a,b,ab,eq,rfl⟩ := entry ps
-    obtain rfl := ei eq
+    cases ei eq
     exact image_pfn_l (hN := zN.1) (pairN := KP.exists_pair (ZF.modelsKP zN)) e ei ef (c.function p hpB b ab)
   · intro p q pq s t ps qt
     obtain_dep ⟨x,y,xy,rfl,rfl⟩ := entry pq
     obtain_dep ⟨i₀,s,xs,ei₀,rfl⟩ := entry ps
     obtain_dep ⟨i₁,t,yt,ei₁,rfl⟩ := entry qt
-    have eq₀ := ei ei₀
-    have eq₁ := ei ei₁
-    subst i₀ i₁
+    cases ei ei₀; cases ei ei₁
     balance [Iff.mpr, image_subset_iff_l, c.order]
   · intro x hx p hp ne
-    obtain ⟨x,xX,rfl⟩ := (ef X x).mp hx
-    obtain ⟨p,pB,rfl⟩ := (ef B p).mp hp
+    obtain ⟨x,xX,rfl⟩ := (ef X x).mp hx; obtain ⟨p,pB,rfl⟩ := (ef B p).mp hp
     obtain_dep ⟨q,qp,s,y,qs,xy⟩ := c.input x xX p pB (fun eq => ne (congrArg e eq))
     exact_pack ⟨e q,below qp,e s,e y,(ee _ _ _).mp qs,(ee _ _ _).mp xy⟩
   · intro y hy p hp ne
-    obtain ⟨y,yY,rfl⟩ := (ef Y y).mp hy
-    obtain ⟨p,pB,rfl⟩ := (ef B p).mp hp
+    obtain ⟨y,yY,rfl⟩ := (ef Y y).mp hy; obtain ⟨p,pB,rfl⟩ := (ef B p).mp hp
     obtain_dep ⟨q,qp,s,x,qs,xy⟩ := c.output y yY p pB (fun eq => ne (congrArg e eq))
     exact_pack ⟨e q,below qp,e s,e x,(ee _ _ _).mp qs,(ee _ _ _).mp xy⟩
 

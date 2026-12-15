@@ -314,7 +314,7 @@ theoremₛ sc_sequences_mem_l (I hKP)
           (M.mem f K ↔ ∃ n, M.mem n ω ∧ Fn0_d n A f)) ∧ (∀ μ e, M.mem μ Z → M.mem e Z → M.MemberSubset ω μ → Sc_index_d μ A e → ∃ f, M.mem f Z ∧ Sc_index_d μ K f) := by
     have fn (ρ : Env (rt_model_l Z hz) 5) : Formula.satisfies ρ (fn0_m .newest (Term.newest : Term 2).weaken.weaken.weaken (Term.newest : Term 4).weaken) ↔
         Fn0_d (ρ.bound 0).val (ρ.bound 3).val (ρ.bound 1).val :=
-      (rt_model_delta_l hZ hz (fn0_delta_l ..) ρ).trans (fn0_sat_l hKP.1 ..)
+      by transferₛ via hZ using [hKP.1]
     simp only [sc_seq0_m, sc_fseq0_m, Formula.satisfies_forall_iff, Formula.satisfies_exists_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       sc_seq_index_sat_l hKP hZ hz, fn]
@@ -403,8 +403,7 @@ theoremₛ Sc_sequences_d.small_l {ω c X R A K} (h : Sc_sequences_d I ω X R)
   obtain_dep ⟨μ, e, hμ, he, hw, idx⟩ := sc_infinite_index_l hZF hω hX hm theory hωX hA small
   have algebra := theory.algebra_l I (ZF.modelsKP hZF) hX hm
   have read := (sc_sequences_mem_l I (ZF.modelsKP hZF) hω hX hm hωX algebra.pair algebra.union).mp h
-  obtain_dep ⟨f, hf, hi⟩ := read.2 A K μ e hA hK hμ he seq hw idx
-  exact ⟨μ, f, hμ, hf, hi⟩
+  balance via [read.2 A K μ e hA hK hμ he seq hw idx]
 
 theoremₛ sc_h_sequences_l (hZFC : M.Models ZFC) {ω χ H} (hω)
     (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ) (hωχ : M.mem ω χ)

@@ -133,8 +133,7 @@ theoremₛ ed_complete_fixed_l {δ κ D D' a U} (hV : V_d I δ X) (hδ : M.IsLim
     (hU : Ed_filter_d I j a D U) : Ed_complete_d κ D U := by
   have hX := v_transitive_l I hV
   have hj : M.IsSetFunctionFromTo I j X Y := by
-    obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h
-    exact hj.1.1
+    balance via [h]
   obtainₛ P, hP := ⟪𝒫(D)⟫
   obtainₛ Q, hQ := ⟪𝒫(P)⟫
   have hPX := v_power_mem_l I hV hδ (hj.input_mem_of_pairMember hjD) hP
@@ -286,8 +285,7 @@ theoremₛ woodin_proper_measurables_l (hZF) (h : Wd_proper_d I) :
     ∀ α, M.IsOrdinal α → ∃ κ, M.mem α κ ∧ Measurable_d I κ := by
   intro α hα
   obtain_dep ⟨δ, hαδ, hδ⟩ := h α hα
-  obtain_dep ⟨κ, hακ, _, hκ⟩ := woodin_measurable_above_l I hZF hδ hαδ
-  exact ⟨κ, hακ, hκ⟩
+  balance via [woodin_measurable_above_l I hZF hδ hαδ]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -412,7 +410,7 @@ theoremₛ ed_branch_pull_l (hZF : M.Models ZF) {ω X A Y B j D D' T T' f}
   have ht : Formula.satisfies (η.push ⟨f, hfY⟩) φ := by
     balance [Iff.mpr, rt_model_delta_l, eb_sat_l, hZF.1]
   obtain_dep ⟨g, hg⟩ := (Formula.satisfies_exists_iff ρ φ).mp (tr.mpr ((Formula.satisfies_exists_iff η φ).mpr ⟨⟨f, hfY⟩, ht⟩))
-  exact ⟨g.val, g.property, (eb_sat_l hZF.1 _ _ _ _ _).mp ((rt_model_delta_l hX hn hd _).mp hg)⟩
+  exact ⟨g.val, g.property, by transferₛ from hg via hX using [hZF.1]⟩
 
 /-- 先界定需要覆盖的实际集合，再选择足够强的嵌入。 -/
 theoremₛ wd_cover_embedding_l (hZF) {ω δ X A κ L G}
@@ -431,7 +429,7 @@ theoremₛ wd_cover_embedding_l (hZF) {ω δ X A κ L G}
   obtain_dep ⟨hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩ := hw
   have hGN := hWN G (ZF.v_mono_l I hZF hVγ hW hγν G hGV)
   have hLk := hc.ordinal_image.transitive ν hνk L hLν
-  exact_pack ⟨ν, N, B, j, W, k, ⟨hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩, hLν, hLk, hGN⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -456,9 +454,8 @@ set_predicate Ef_family_d / ef_family_m (j D S F) in M using I :=
 theoremₛ ef_family_exists_l (hZF : M.Models ZF) (j D S : M.Domain) : ∃ F, Ef_family_d I j D S F := by
   obtainₛ P, hP := ⟪𝒫(D)⟫
   obtainₛ Q, hQ := ⟪𝒫(P)⟫
-  obtainₛ F, hf, hp := ⟪a ∈ S ↦ U ∈ Q | Ed_filter_d(j, a, D, U)⟫ using I
+  obtainₛ (via [ed_filter_unique_l I hZF.1]) F, hf, hp := ⟪a ∈ S ↦ U ∈ Q | Ed_filter_d(j, a, D, U)⟫ using I
   case total => exact fun a _ => ed_filter_exists_l I hZF j a D
-  case unique => exact fun a _ U V hU hV => ed_filter_unique_l I hZF.1 hU hV
   case bound => exact fun a U _ hU => (hQ U).mpr fun s hs => (hP s).mpr ((hU s).mp hs).1
   exact ⟨F, hf.1, hf.2.1, hp⟩
 
@@ -596,7 +593,7 @@ theoremₛ es_family_exists_l (hZF : M.Models ZF) {ω L S} (hω : M.IsOmega ω)
   obtain_dep ⟨T, hT⟩ := ZF.fseq_space_exists_l K hZF hω κ
   obtainₛ P, hP := ⟪𝒫(T)⟫
   obtainₛ Q, hQ := ⟪𝒫(P)⟫
-  obtainₛ F, hf, hp := ⟪a ∈ S ↦ U ∈ Q | Es_value_d[I] (j, κ, L, a, U)⟫ using I
+  obtainₛ (via [es_value_unique_l I hZF.1]) F, hf, hp := ⟪a ∈ S ↦ U ∈ Q | Es_value_d[I] (j, κ, L, a, U)⟫ using I
   case total =>
     intro a ha
     obtain_dep ⟨n, _, hn⟩ := (hS a).mp ha
@@ -604,7 +601,6 @@ theoremₛ es_family_exists_l (hZF : M.Models ZF) {ω L S} (hω : M.IsOmega ω)
     obtain_dep ⟨U, hU⟩ := ed_filter_exists_l I hZF j a D
     exact ⟨U, ⟨n, D, by balance [fn0_of_function_l] ,
       fun s => (hD s).trans ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩, hU⟩⟩
-  case unique => exact fun a _ U V hU hV => es_value_unique_l I hZF.1 hU hV
   case bound =>
     intro a U ha hU
     obtain_dep ⟨m, hm, hma⟩ := (hS a).mp ha
@@ -679,8 +675,7 @@ theoremₛ es_fiber_iff_l (hKP : M.Models KP) {j ω κ L S F H f}
     refine ⟨hf, fun n hn => ?_⟩
     obtain_dep ⟨A, a, U, hA, ha, haf, haU, hAU⟩ := h n hn
     obtain_dep ⟨_, _, _, _, _, hU⟩ := (hF.2.2 a U).mp haU
-    obtain_dep ⟨_, A', hjA, haA⟩ := (hU A).mp hAU
-    exact_pack ⟨A, A', a, hA, hjA, haA, ha, haf⟩
+    balance via [(hU A).mp hAU]
   · rintro ⟨hf, h⟩
     refine ⟨hf, fun n hn => ?_⟩
     obtain_dep ⟨A, A', a, hA, hjA, haA, ha, haf⟩ := h n hn

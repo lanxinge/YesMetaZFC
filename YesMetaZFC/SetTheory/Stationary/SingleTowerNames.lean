@@ -71,8 +71,7 @@ theoremₛ ct_capture_read_l {ω δ V P R F A a} (hw : M.IsOmega ω)
     have b := ((capture n D e nD ne).1 b).mp be
     exact ⟨b.2,b.1,bz,rest⟩
   refine_pack ⟨c,U,H,T,gc,ca,uc,space,hH,fun z h n b D zh nb nD => ?_,?_⟩
-  · obtain_dep ⟨bD,_,bz,rest⟩ := unpack z h n b D zh nb nD
-    exact ⟨bD,bz,rest⟩
+  · balance via [unpack z h n b D zh nb nD]
   intro n D nD
   have hn := fn.input_mem_of_pairMember nD
   let η : Env M 2 := ⟨Fin.cases n (fun _ => H),fun _ => n⟩
@@ -97,8 +96,7 @@ theoremₛ ct_capture_read_l {ω δ V P R F A a} (hw : M.IsOmega ω)
   obtain_dep ⟨_,Y,_,ud,stat⟩ := ((carrier d).mp dP).1
   have reads z (hz : M.mem z d) : ∃ q h, M.mem q c ∧ Sp_inter_d U z q ∧ Rd_entry_d q h H ∧ Rd_entry_d n b h := by
     obtain_dep ⟨q,qc,cap,qb⟩ := constant z hz
-    obtain_dep ⟨h,qh,nb⟩ := (sat q b).mp (vs q b qb)
-    exact_pack ⟨q,h,qc,cap,qh,nb⟩
+    balance via [(sat q b).mp (vs q b qb)]
   obtain_dep ⟨z,hz⟩ := stat.2.2.1
   obtain_dep ⟨q,h,qc,cap,qh,nb⟩ := reads z hz
   obtain_dep ⟨bD,bK,_,_⟩ := unpack q h n b D qh nb nD
@@ -290,8 +288,7 @@ theoremₛ ct_named_function_l .. (hw woodin rank carrier)
   let C := Ct_carrier_d.refines_l I carrier
   let ZN := ZFC.models_zf_l (ft_models_zfc_l zC hw rank C order generic)
   have points a (ga : G a) : ∃ t, M.mem t a := by
-    obtain_dep ⟨_,_,_,_,s⟩ := C.valid a (generic.proper a ga).1
-    exact s.2.2.1
+    balance via [C.valid a (generic.proper a ga).1]
   obtain_dep ⟨B,r,space,fg,reads⟩ := ct_named_rows_l zC hw woodin rank carrier order generic e ei ef ground fy
   let f := ft_class_l Z order generic r
   have transport {m : Nat} (φ : Formula 1 m) (closed : φ.FreeClosed) (ρ : Env N m)

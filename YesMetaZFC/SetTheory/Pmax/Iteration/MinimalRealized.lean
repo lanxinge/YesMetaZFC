@@ -66,8 +66,7 @@ theoremₛ il_min_earlier_bad_false_l
   have hwF := il_aux_omega_image_l K wf W.1 e ei ef hw
   obtain_dep ⟨g,_,gonto,ge,grel⟩ := image_smdl_iso_l e ei ef K K' src.1
   let σ : Env L 0 := ⟨Fin.elim0,fun _ => γ⟩
-  have rankF : Il_local_rank_d (M := L') := (il_local_rank_sat_l kpF (image_env_l g σ)).mp
-    ((formula_image_l g gonto grel _ σ).mp ((il_local_rank_sat_l kp σ).mpr rank))
+  have rankF : Il_local_rank_d (M := L') := by transferₛ from rank via g
   have diag := lift.1
   have zc := lift.2.2.1.1
   have hi := (diag.model_domain i).mpr ⟨b,ib⟩
@@ -77,10 +76,7 @@ theoremₛ il_min_earlier_bad_false_l
   obtain_dep ⟨η',a,ηa,oη',window⟩ := il_diagram_bad_window_l W hwF hz diag zc steps lift.2.2.2.2 linear
     (mem.mpr κ.property) (mem.mpr J.property) srcF.1 kpF rankF zp ib dst bad
   obtain ⟨η,rfl⟩ := gonto η'
-  let ρ : Env L 1 := ⟨fun _ => η,fun _ => η⟩
-  have oη : L.IsOrdinal η := (Formula.satisfies_isOrdinal_iff ρ .newest).mp
-    ((formula_image_l g gonto grel (Formula.isOrdinal .newest) ρ).mpr
-      ((Formula.satisfies_isOrdinal_iff (image_env_l g ρ) .newest).mpr oη'))
+  have oη : L.IsOrdinal η := by transferₛ from oη' via g reading Formula.satisfies_isOrdinal_iff
   obtain_dep ⟨χ,P,s,seed,wEq,kEq,budget,root,kpE,th,un⟩ := il_window_cover_seed_l CM wf hw src trN kp weak covers theory
     wω δ κ η J oδ oκ oη ideal.1 points
   obtain_dep ⟨w,_,_,_,_,_,_,trE,kE,_,_⟩ := il_window_seed_image_l kp Z weak.power wfL j ji jfull seed
@@ -234,17 +230,11 @@ theoremₛ il_min_realized_false_l {ω N c R}
   let η : Env L 1 := ⟨fun _ => ⟨ω,wN⟩,fun _ => a 0⟩
   have wω' := (Formula.satisfies_isOmega_iff (image_env_l f η) .newest).mp
     ((formula_image_l f fs fr _ η).mp ((Formula.satisfies_isOmega_iff η .newest).mpr wω))
-  let β : Env L 3 := ⟨Fin.cases (s 5) (Fin.cases (s 7) (fun _ => P)),fun _ => P⟩
-  have bd' : Il_budget_d (f (s 5)) (f (s 7)) (f P) :=
-    (il_budget_sat_l kL.1 (image_env_l f β) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((formula_image_l f fs fr _ β).mp ((il_budget_sat_l kp.1 β (.bound 0) (.bound 1) (.bound 2)).mpr bd))
-  let σ : Env L 2 := ⟨Fin.cases κ (fun _ => a 3),fun _ => κ⟩
-  have id' : Id_ideal_d (f κ) (f (a 3)) := (id_ideal_sat_l (image_env_l f σ) (.bound 0) (.bound 1)).mp
-    ((formula_image_l f fs fr _ σ).mp ((id_ideal_sat_l σ (.bound 0) (.bound 1)).mpr ideal))
+  have bd' : Il_budget_d (f (s 5)) (f (s 7)) (f P) := by transferₛ from bd via f
+  have id' : Id_ideal_d (f κ) (f (a 3)) := by transferₛ from ideal via f reading id_ideal_sat_l
   let τ : Env L 3 := ⟨Fin.cases ⟨ω,wN⟩ (Fin.cases κ (fun _ => a 3)),fun _ => a 0⟩
   have prec' : Id_precipitous_d (f ⟨ω,wN⟩) (f κ) (f (a 3)) :=
-    (id_precipitous_sat_l kL.1 (image_env_l f τ) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((formula_image_l f fs fr _ τ).mp ((id_precipitous_sat_l kp.1 τ (.bound 0) (.bound 1) (.bound 2)).mpr prec))
+    by transferₛ from prec via f using [kL.1] reading id_precipitous_sat_l
   obtain_dep ⟨T,Q,G,H,b,Y,S,l,y,g,small,linear,zα,hz,start,steps,limits,endα,leg,last,dst,ey,down⟩ := bad
   let w := e (s 0).val
   have mF : F.mem (e (s 7).val) (e N) := (f (s 7)).property

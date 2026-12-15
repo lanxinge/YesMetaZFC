@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.SetTheory.Structure
-import YesMetaZFC.Tactic.ObtainDep
 
 section _merged_0_Bisimulation
 /-! # 有根小图与双模拟
@@ -51,12 +50,10 @@ theoremₛ bs_trans {G : SG_graph.{u}} {H : SG_graph.{v}} {K : SG_graph.{w}}
   constructor
   · intro a' ha
     obtain_dep ⟨b', hb, hr'⟩ := (hR a b hab).1 a' ha
-    obtain_dep ⟨c', hc, hs'⟩ := (hS b c hbc).1 b' hb
-    exact ⟨c', hc, b', hr', hs'⟩
+    balance via [(hS b c hbc).1 b' hb]
   · intro c' hc
     obtain_dep ⟨b', hb, hs'⟩ := (hS b c hbc).2 c' hc
-    obtain_dep ⟨a', ha, hr'⟩ := (hR a b hab).2 b' hb
-    exact ⟨a', ha, b', hr', hs'⟩
+    balance via [(hR a b hab).2 b' hb]
 
 /-- 根等价恰好表示两侧根的成员能逐个匹配到等价的有根图。 -/
 theoremₛ bs_children {G : SG_graph.{u}} {H : SG_graph.{v}} : G.Bisim H ↔

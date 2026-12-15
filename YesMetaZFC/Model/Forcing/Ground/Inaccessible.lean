@@ -30,12 +30,8 @@ theoremₛ small_check_power_l {B R z b β} (O : Cond_order_d M B R z)
   let J := kp_pair_l (ZF.modelsKP ZE)
   have bp := (g.proper b gb).1
   obtain_dep ⟨t,ct,⟨S,ts,supp⟩,_⟩ := zf_check_l M Z bp β
-  obtainₛ C, cs, f, fn, ff := ⟪x ∈ β ↦ a | Check_d(b, x, a)⟫ using I
-  case total =>
-    intro x _
-    obtain_dep ⟨a,ca,_,_⟩ := zf_check_l M Z bp x
-    exact ⟨a,ca⟩
-  case unique => exact fun x _ a c ha hc => check_unique_l M Z.1 (check_ind_l M Z) b x a c ha hc
+  obtainₛ (via [zf_check_l M Z bp, check_unique_l M Z.1 (check_ind_l M Z) b]) C, cs, f, fn, ff :=
+    ⟪x ∈ β ↦ a | Check_d(b, x, a)⟫ using I
   have read a : M.mem a C ↔ ∃ x, M.mem x β ∧ Check_d M b x a :=
     cs a
   have size := ZFC.surjection_bound_l I zC fn
@@ -86,20 +82,15 @@ theoremₛ small_check_power_l {B R z b β} (O : Cond_order_d M B R z)
     refine ((values _ _).trans ⟨?_,fun h => ⟨a,inL a ha,rfl,h⟩⟩)
     rintro ⟨c,_,eq,cx⟩
     exact ei eq ▸ cx
-  obtainₛ f, fn, law := ⟪a ∈ (e K) ↦ x ∈ Y | Entry_d(a, x, F)⟫ using J
-  case total =>
+  obtainₛ (point) f, fn, law := ⟪a ∈ (e K) ↦ x ∈ Y | Entry_d(a, x, F)⟫ using J
+  case value =>
     intro a ha
     obtain ⟨q,hq,rfl⟩ := (ef K a).mp ha
     obtain_dep ⟨x,qx⟩ := name_value_l (R := R) (z := z) (U := G) (byName q hq)
-    exact ⟨x,(reads hq).mpr qx⟩
-  case unique =>
-    intro a ha x y xv yv
-    obtain ⟨q,hq,rfl⟩ := (ef K a).mp ha
-    balance [qval_unique_l, Iff.mp, reads]
-  case bound =>
-    intro a x ha ax
-    obtain ⟨q,hq,rfl⟩ := (ef K a).mp ha
-    balance [cover, Iff.mp, reads]
+    refine ⟨x, ?_, (reads hq).mpr qx, ?_⟩
+    · balance [cover, Iff.mp, reads]
+    · intro y yv
+      balance [qval_unique_l, Iff.mp, reads]
   refine_pack ⟨C,T,K,size,prod,kp,ZFC.surjection_bound_l J CE fn ?_⟩
   intro x hx
   obtain_dep ⟨q,hq,qx⟩ := surj hx

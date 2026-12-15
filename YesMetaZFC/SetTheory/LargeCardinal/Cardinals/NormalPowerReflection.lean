@@ -23,8 +23,7 @@ theoremₛ nm_power_formula_l (hZFC : M.Models ZFC)
   obtain_dep ⟨a,ha⟩ := old.code.2.1
   let ρ : Env (smdl_structure_l I (R := T) old.code.2.1) n :=
     ⟨fun i => ⟨b i,old.map.projection.output_mem_of_pairMember (read i).1⟩,fun _ => ⟨a,ha⟩⟩
-  exact (smap_source_l I Z hw old.code dst target φ closed ρ η (fun i => (read i).2)).symm.trans
-    (rp_full_source_l hZFC hw ultra source old functions φ closed f ρ (fun i => (read i).1))
+  transferₛ via [target, (rp_full_source_l hZFC hw ultra source old functions φ closed f ρ (fun i => (read i).1))] using [old.code]
 
 private noncomputable def nm_measure_atom_m {n : Nat} (b : Bool) (U f g : Term n) : Formula 1 n :=
   .existsMem U (.forallMem .newest (.existsE (.existsE (.conj
@@ -197,8 +196,7 @@ theoremₛ nm_power_subset_l (hZFC)
   let η : Env (smdl_structure_l I (R := K) dst.1.2.1) 2 :=
     ⟨Fin.cases ⟨x₁,target.1.1.output_mem_of_pairMember fj⟩ (fun _ => ⟨κ₁,target.1.1.output_mem_of_pairMember uj⟩),
       fun _ => ⟨κ₁,target.1.1.output_mem_of_pairMember uj⟩⟩
-  have sat : Formula.satisfies η φ := (smem_delta_image_l I dst ty delta η).mpr
-    ((Formula.satisfies_subset_iff ..).mpr sub)
+  have sat : Formula.satisfies η φ := by transferₛ from sub via dst
   obtain_dep ⟨H,hH,read⟩ := (nm_power_formula_l Z hZFC hw ultra src.1 dst.1 functions old target φ closed
     (Fin.cases f (fun _ => u)) η (Fin.cases ⟨B,fp,fj⟩ (fun _ => ⟨A,up,uj⟩))).mp sat
   refine ⟨H,hH,fun s hs => ?_⟩
@@ -244,8 +242,9 @@ theoremₛ nm_power_constant_l (hZFC)
   have hX := (old.map.functions g (old.map.projection.input_mem_of_pairMember gp) |>.bound_l sh).2
   let ζ : Env (smdl_structure_l I (R := R) src.1.2.1) 3 :=
     ⟨fun i => [⟨h,hX⟩,⟨x,xX⟩,⟨κ,κX⟩].get i,fun _ => ⟨κ,κX⟩⟩
-  exact ⟨ζ,Fin.cases sh (Fin.cases sx (Fin.cases (const s (ultra.1.1 W hW s hs)) (fun i => i.elim0))),
-    (smem_delta_image_l I src tx delta ζ).mpr ((rs_const_sat_l Z.1 ..).mpr c)⟩
+  exact ⟨ζ,
+    Fin.cases sh (Fin.cases sx (Fin.cases (const s (ultra.1.1 W hW s hs)) (fun i => i.elim0))),
+    by transferₛ from c via src using [Z.1]⟩
 
 /-- 同一有限分量的逐点求值沿它到传递模型的初等图读取。 -/
 theoremₛ nm_power_eval_l (hZFC)

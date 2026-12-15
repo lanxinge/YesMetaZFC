@@ -331,8 +331,7 @@ theoremₛ qs_truth_l {φ : Formula 1 4} (hc) {r ω a τ b : M.Domain} (hb : G b
   · intro truth
     obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 ω
     obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 a
-    obtain_dep ⟨p,hp,force⟩ := (read s t cs ct).mpr truth
-    exact_pack ⟨p,hp,s,t,cs,ct,force⟩
+    balance via [(read s t cs ct).mpr truth]
 
 /-- 同一最小坏代码对任意原查询产生一侧被原泛型接受的真实力迫条件。 -/
 theoremₛ qs_cover_l .. (hc) {r ω a τ b} (hb : G b)

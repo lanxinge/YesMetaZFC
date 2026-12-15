@@ -74,8 +74,7 @@ theoremₛ nv_binary_l (Z : M.Models ZFC) {ω κ T X D z o}
       obtain ⟨i, f, A, P, pp, ia, ps, ff, hits⟩ := (read hist mp).1
       have pw : M.CardinalLessOrEqual I P ω := by
         obtainₛ g, gg := ⟪P ↪ E⟫ using I via (fun s sp => (es s).mpr ⟨m, mw, (ps s).mp sp⟩)
-        obtain ⟨a, aa⟩ := ew
-        balance [ZF.exists_compositionInjection]
+        balance [ZF.exists_compositionInjection] via [ew]
       obtain ⟨j, L, g, ij, jl, gg, hit, sub⟩ := nv_binary_step_l I Z hw reg wk mat xi ia pw nm zo letters ps ss ff hits
       obtain ⟨q, qq⟩ := I.total j g
       refine ⟨q, (sat R q).mpr ⟨n, hist.1.2.2, ⟨j, g, L, S, qq, jl, ss, gg, hit⟩, ?_⟩⟩

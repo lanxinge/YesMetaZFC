@@ -18,7 +18,7 @@ theoremₛ It_return_at_d.no_desc_l {ω o T Q G d Y π B D}
     (returned : It_return_at_d Z ω o T Q G d Y π B) (desc : It_ordinal_desc_d ω Q G D) : False := by
   obtain_dep ⟨L,A,p,H,R,r,c,N,V,P,σ,branch,_,_,mN,cone,_,_,_,_,_,_,wf⟩ := returned
   obtain ⟨Θ,fn⟩ := desc.1
-  obtainₛ U, uu := ⟪x ∈ N | It_cone_desc_value_d(B, D, P, x)⟫
+  letₛ U := ⟪x ∈ N | It_cone_desc_value_d(B, D, P, x)⟫ with uu
   have src {i a} (ia : Rd_entry_d i a D) : ∃ ci X S, Rd_entry_d i ci Q ∧ Smem_d I ci X S ∧ M.mem a X := by
     obtain_dep ⟨_,ci,X,S,ic,p,ax⟩ := desc.2.1 i a ia
     obtain_dep ⟨X',S',m⟩ := models i ci ic
@@ -28,8 +28,8 @@ theoremₛ It_return_at_d.no_desc_l {ω o T Q G d Y π B D}
     obtain_dep ⟨a,_,ia⟩ := fn.2.1 i (branch.subset i hi)
     obtain_dep ⟨f,fi⟩ := (cone.domain i).mp hi
     obtain_dep ⟨ci,X,S,ic,m,ax⟩ := src ia
-    obtain_dep ⟨x,xN,ax⟩ := (cone.elementary i f ci X S fi ic m.1).1.1.2.2 a ax
-    exact_pack ⟨a,f,x,ia,fi,ax,xN⟩
+    obtain_dep ⟨x, hx, ax'⟩ := (cone.elementary i f ci X S fi ic m.1).1.1.2.2 a ax
+    exact ⟨a, f, x, ia, fi, ax', hx⟩
   have nonempty : ∃ x, M.mem x U := by
     obtain_dep ⟨o,_,ow⟩ := hw.1.1
     obtain_dep ⟨i,ib,_⟩ := branch.cofinal o ow
@@ -94,7 +94,7 @@ theoremₛ it_pnice_no_ordinal_descent_l (CM : M.Models ZFC)
     have ic := (hπ.entry_l Z hw bt ut mb mu (nat i hi) ac hQQ).mp ia
     obtain_dep ⟨Y,S,_,m,s⟩ := nodes i c ic
     obtain_dep ⟨X,R,J,p,mx,sx,im,_,_⟩ := ep_set_source_pull_l Z sb su mb mu hπ ac m s.source
-    exact_pack ⟨c,X,R,Y,S,J,ic,ac,mx,sx,m,im⟩
+    exact_pack ⟨c, X, R, Y, S, J, ic, ac, mx, sx, m, im⟩
   obtain ⟨Θ,large⟩ := desc.1
   have lf := fn0_function_l kp large
   have smallFn := hπ.column_l Z hw bt ut vt mb mu hCV mw hDD hD lf.1 lf.2.1
@@ -123,7 +123,7 @@ theoremₛ it_pnice_no_ordinal_descent_l (CM : M.Models ZFC)
         i j g x y hg ij (smallFn.bound_l ix).1 (smallFn.bound_l jy).1 ix jy
   obtain_dep ⟨X,R,J,p,m,s,hXW,_,restrict⟩ := ep_set_source_pull_l Z sb su mb mu hπ hz mW root
   obtain_dep ⟨a,ai⟩ := count
-  obtainₛ e, ei := ⟪X ↪ B⟫ using I via (bt X (hπ.1.1.input_mem_of_pairMember hXW))
+  letₛ e := ⟪X ↪ B⟫ using I via (bt X (hπ.1.1.input_mem_of_pairMember hXW)) with ei
   have countX := ZF.exists_compositionInjection Z I ei ai
   obtain_dep ⟨branch,returned⟩ := it_copyable_return_l CM small.tree (small.copyable_l CM)
     m s.transitive countX zero rank mW restrict

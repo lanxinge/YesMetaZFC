@@ -38,8 +38,7 @@ theoremₛ Row_map_d.entry_l {α t C D F} (h : Row_map_d M α t C D F) c q :
     obtain_dep ⟨c', q', hc, hq, hv'⟩ := h.1 v hvF
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
     exact ⟨hc, hq, (h.2 _ _ hc hq).mp ⟨v, hv, hvF⟩⟩
-  · rintro ⟨hc, hq, hcode⟩
-    balance [Iff.mpr, h.2]
+  · balance [Iff.mpr, h.2] via []
 
 theoremₛ row_map_unique_l (hE) {α t C D F G}
     (h) (k : Row_map_d M α t C D G) : F = G :=

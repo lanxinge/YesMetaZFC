@@ -86,8 +86,7 @@ theoremₛ it_ultra_common_l {ω κ K K' L X R Y S F c c' d d' j j' N T N' T' α
     intro p
     refine ⟨fun hp => ?_, ?_⟩
     · obtain_dep ⟨x, y, pair⟩ := shape p hp
-      obtain_dep ⟨hx, hy, hxy⟩ := (read x y).mp ⟨p, pair, hp⟩
-      exact_pack ⟨x, y, hx, hy, hxy, pair⟩
+      exact ⟨x, y, by balance via [(read x y).mp ⟨p, pair, hp⟩]⟩
     · rintro ⟨x, y, hx, hy, hxy, pair⟩
       obtain_dep ⟨q, qp, hq⟩ := (read x y).mpr ⟨hx, hy, hxy⟩
       exact kpair_unique_l M hZF.1 qp pair ▸ hq

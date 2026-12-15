@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.Interpretation.RelationalEnvironment
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 部分定义图的规范总化
 

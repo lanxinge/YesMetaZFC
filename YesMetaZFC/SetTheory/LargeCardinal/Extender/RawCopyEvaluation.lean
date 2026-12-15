@@ -59,7 +59,7 @@ private theoremₛ Er_eval_d.class_l
     carrier fk pred code ff pair dc ft rt hdy hbb hff
   obtain_dep ⟨_, table⟩ := system.codes
   have hB := (ep_at_read_l table hao quotient.code.1).mp (system.at_l (limit.projection.bound_l hxE).1 px)
-  exact_pack ⟨o, n, v, D, i, t, y, U₀, G, q, C₀, W₀, B, x, g, frame, px, hxE, hB, hgB, ff', graph⟩
+  balance via []
 
 /-- 两个有界原函数的实际共同层像对应时，原求值直接满足完整复制的节点公式。 -/
 theoremₛ Er_eval_d.copy_node_l

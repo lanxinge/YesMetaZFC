@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Ideal
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 带一个 oracle 的有界判定与可枚举证书
 

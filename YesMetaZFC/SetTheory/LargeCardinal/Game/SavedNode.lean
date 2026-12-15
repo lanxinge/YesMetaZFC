@@ -399,7 +399,7 @@ theoremₛ Tg_past_d.select_l {ω n H X b Q m} (h links) (hm : M.mem m n) :
   obtain_dep ⟨i, Y, R, μ, K, η, C, L, V, q, cell, source, saved, member, rank, bound⟩ := h.rows m r hr
   have ha : Tg_past_at_d H m i Y R μ K η C L V q := ⟨r, hr, cell⟩
   obtain_dep ⟨c, node, model⟩ := links m i Y R μ K η C L V q ha
-  exact_pack ⟨i, Y, R, μ, K, η, C, L, V, q, c, ha, node, model, source, saved, member, rank, bound⟩
+  balance via []
 
 /-- 一个共同支撑层同时保存整段历史，无须逐轮重新构造旧回答。 -/
 theoremₛ Tg_past_d.transfer_l {ω n H X b N L W}
@@ -509,7 +509,7 @@ theoremₛ Tg_past_d.answer_l {ω n H Y b R μ K η C L V N κ i}
     (source.source.transitive C context.member V member) rank hVN next limit oldBound
   obtain_dep ⟨H', updated, newest, entries⟩ := carried.push_l hZF succ source saved hVN next
     (fun x hx => bound x (limit.1.transitive b oldBound x hx)) bound (i := i)
-  exact_pack ⟨n', H', q, finite, succ, updated, saved, code, newest, entries⟩
+  balance via []
 
 /-- 先到本轮奇数源，再到新偶数源；两次共同秩段比较覆盖全部旧行。 -/
 theoremₛ Tg_context_d.past_update_l {ω X κ i Y R μ K η C θ U L V N κ' j W Q Q' c}
@@ -555,10 +555,7 @@ theoremₛ Tg_saved_d.answer_fixed_l {ω Y R η C L V q j c}
   have wv : N₀.mem w V₀ := (model.2 _ V).mpr ⟨w.property, hV, hw'⟩
   obtain_dep ⟨p, _, pk⟩ := fs.kpair_l (fs.transitive V₀ saved.member t tv) (fs.transitive V₀ saved.member w wv)
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨ω, saved.context.omega_mem⟩⟩
-  let ε : Env (rt_model_l Y ny) 3 := ⟨Fin.cases p (Fin.cases t (fun _ => w)), fun _ => p⟩
-  have pk : KPair_d M p.val t.val w.val := (kpair0_sat_l hZF.1 ..).mp
-    ((rt_model_delta_l trans ny (kpair0_delta_l .newest (.bound 1) (.bound 2)) ε).mp
-      ((smem_formula_l I model ny _ ε).mpr ((kpair0_sat_l en ..).mpr pk)))
+  have pk : KPair_d M p.val t.val w.val := by transferₛ from pk via model
   have ha : M.mem a Y := kpair_unique_l M hZF.1 pk pair ▸ p.property
   exact fixed a ((saved.rank_l I (ZF.modelsKP hZF) trans model).kpair_mem_l hZF trans hV
     (saved.limit_l I (ZF.modelsKP hZF) trans model) hτ hw' ha pair)
@@ -633,8 +630,7 @@ theoremₛ Tg_root_tree_d.odd_l {ω H G G' o S₀ Sₑ S n s g ξ α k e t ℓ �
     (root : It_map_d G' o α π') (odd : Tg_odd_d ω H ξ α k G' e t ℓ Sₑ S n s g) : Rd_entry_d S₀ S π' := by
   rcases odd with ⟨_, _, _, j, edge, value⟩ | ⟨_, Y, R, μ, K, η, C, L, V, q, S', n', s', t', g', j, _, _, _, row, br, edge, value, _⟩
   · balance [diagram.comp]
-  · obtain_dep ⟨r, hr, hs⟩ := h ℓ k Y R μ K η C L V q S' n' s' t' g' row br
-    balance [diagram.comp, keep]
+  · balance [diagram.comp, keep] via [h ℓ k Y R μ K η C L V q S' n' s' t' g' row br]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -691,9 +687,8 @@ theoremₛ tg_round_parts_l (hKP : M.Models KP) {ω C}
   have labels_ref : Formula.satisfies ρ (fn0_m (.bound 22) (.bound 16) (.bound 41)) :=
     (fn0_sat_l (rt_model_ext_l hKP.1 fs.transitive nc) ρ (.bound 22) (.bound 16) (.bound 41)).mpr
       ((fn0_sat_l (rt_model_ext_l hKP.1 fs.transitive nc) _ (.bound 6) (.bound 0) (.bound 25)).mp labels)
-  have labels : Fn0_d (ρ.bound 22).val (ρ.bound 16).val (ρ.bound 41).val :=
-    (fn0_sat_l hKP.1 _ (.bound 22) (.bound 16) (.bound 41)).mp
-      ((rt_model_delta_l fs.transitive nc (fn0_delta_l (.bound 22) (.bound 16) (.bound 41)) ρ).mp labels_ref)
+  have labels : Fn0_d (ρ.bound 22).val (ρ.bound 16).val (ρ.bound 41).val := by
+    transferₛ from labels_ref via fs.transitive
   simp only [tg_reply_language_m,Formula.satisfies_bind,tg_reply_language0_m,
     Formula.satisfies_conj_iff] at replyLanguage
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,base⟩ := replyLanguage

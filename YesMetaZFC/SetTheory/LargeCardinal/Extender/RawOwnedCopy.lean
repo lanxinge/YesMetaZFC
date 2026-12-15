@@ -189,8 +189,7 @@ theoremₛ it_ultra_owned_image_l {ω κ K L X R F c d j N S V B B'}
     intro p
     refine ⟨fun hp => ?_, ?_⟩
     · obtain_dep ⟨x, y, pair⟩ := shape p hp
-      obtain_dep ⟨hx, hy, hxy⟩ := (relation₀ x y).mp ⟨p, pair, hp⟩
-      exact_pack ⟨x, y, hx, hy, hxy, pair⟩
+      exact ⟨x, y, by balance via [(relation₀ x y).mp ⟨p, pair, hp⟩]⟩
     · rintro ⟨x, y, hx, hy, hxy, pair⟩
       obtain_dep ⟨q, qp, hq⟩ := (relation₀ x y).mpr ⟨hx, hy, hxy⟩
       exact kpair_unique_l M hZF.1 qp pair ▸ hq
@@ -448,13 +447,12 @@ theoremₛ Eb_collapse_d.rank_l {ω κ K X α V R L B A Q Y e F W}
   have hUV : M.mem U V := eq ▸ hU'
   have relation : M.IsSetRelationOn I Q A := by
     refine ⟨fun p hp => ?_, fun u v h => ⟨((edges u v).mp h).1, ((edges u v).mp h).2.1⟩⟩
-    obtain_dep ⟨u, _, v, _, pair⟩ := shape p hp
-    exact ⟨u, v, pair⟩
+    balance via [shape p hp]
   -- 用原求值图的完整关系反映在截断中塌缩，唯一性给出原像的所属判断。
   obtain_dep ⟨hY, he⟩ := sc_presentation_l hZF source.omega source.transitive hm source.theory source.collapse
     pool'.carrier hQV (pool'.rank_small_l hZF source hL limit level hκ hB)
     relation wc.transitive wc.function wc.onto member
-  exact_pack ⟨hY, J, P, G, U, T, pool', indices, hUV, hTV, hQV, he, range, membership, shape, edges, wc, member⟩
+  balance via []
 
 omit hZF in
 /-- 原坐标界属于截断时，大源没有额外的有界代表或有限幂子集。 -/
@@ -550,11 +548,7 @@ theoremₛ Eb_collapse_d.owner_image_l {Ω c N T c' N' T' σ}
         (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest sequences).mpr owned))
   have entry u x u' x' (huu : Rd_entry_d u.val u'.val σ) (hxx : Rd_entry_d x.val x'.val σ) :
       Rd_entry_d u x e ↔ Rd_entry_d u' x' e' := by
-    have tr := smap_source_l I hZF hΩ mx my map (n := 3) (rd_entry0_m (.bound 2) (.bound 1) .newest)
-      (by simp -implicitDefEqProofs)
-      ⟨Fin.cases e (Fin.cases x (fun _ => u)), fun _ => u⟩
-      ⟨Fin.cases e' (Fin.cases x' (fun _ => u')), fun _ => u'⟩ (Fin.cases he (Fin.cases hxx (fun _ => huu)))
-    exact (rd_entry0_sat_l hN.1 ..).symm.trans (tr.trans (rd_entry0_sat_l hN'.1 ..))
+    transferₛ via map using [hN.1]
   -- 两张对象码图均从同一个内部坍塌及其指定像展开，完整定义域一起对应。
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, wc, _⟩ := owned
   have data := owned'
@@ -619,11 +613,7 @@ theoremₛ Eb_collapse_d.read_rank_l {ω K₀ c N T z}
   have read := owned.read_mem_l hZF work model hN w κ ℓ K X B F A Q Y e H numbers support
   have relative := (rr_rank_mem_l I (ZF.modelsKP hZF) model work.transitive δ.property X.property).mp
     ((rr_rank_native_l I model.1.2.1 hN δ X).mpr rank)
-  let ρ : Env (smdl_structure_l I (R := T) model.1.2.1) 1 := ⟨fun _ => δ, fun _ => δ⟩
-  have height' : M.IsLimitOrdinal δ.val := (KP.limit0_sat_l (ZF.modelsKP hZF)
-    (image_env_l (M := smdl_structure_l I (R := T) model.1.2.1) (N := M) Subtype.val ρ) .newest).mp
-      ((smem_delta_image_l I model work.transitive (KP.limit0_delta_l .newest) ρ).mp
-        ((KP.limit0_sat_l hN ρ .newest).mpr height))
+  have height' : M.IsLimitOrdinal δ.val := by transferₛ from height via model using [work]
   have lift := read.of_rank_l work.transitive X.property relative height'
     ((model.2 K.val X.val).mp hK).2.2 ((model.2 B.val X.val).mp hB).2.2
   have hw := (numbers.omega_mem_l I (ZF.modelsKP hZF) work.omega work.transitive model).1

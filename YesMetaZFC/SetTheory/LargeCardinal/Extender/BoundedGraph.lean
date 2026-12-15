@@ -113,7 +113,7 @@ theoremₛ eb_projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B D}
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
     (hB : M.MemberSubset B X) (nodes : ∀ u, M.mem u D → Eb_node_d ω κ L K B J X X u) : ∃ e, Fn0_d D C e ∧
       ∀ u E, Rd_entry_d u E e ↔ M.mem u D ∧ Eb_value_d q u E := by
-  obtainₛ e, he, spec := ⟪u ∈ D ↦ E ∈ C | Eb_value_d(q, u, E)⟫ using I
+  obtainₛ (via [limit.projection.bound_l]) e, he, spec := ⟪u ∈ D ↦ E ∈ C | Eb_value_d(q, u, E)⟫ using I
   case total =>
     intro u hu
     obtain_dep ⟨a, ha, f, hf, pair, n, hn, Y, _, hna, space, fn⟩ := nodes u hu
@@ -128,10 +128,6 @@ theoremₛ eb_projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B D}
     obtain_dep ⟨_, n, hn, ha, Y, hy, fn⟩ := fv.source_l hZF family system limit
     obtain_dep ⟨U, haU⟩ := family.total n a hn ha
     exact (ep_repr_atoms_l hZF family system limit haU fv gv).1.mpr (rp_eq_refl_l (family.at_l hZF.1 haU ha hy).base fn)
-  case bound =>
-    intro u E _ he
-    obtain_dep ⟨_, _, _, v, _, _, _, hvE⟩ := he
-    exact (limit.projection.bound_l hvE).2
   exact ⟨e, by balance [fn0_of_function_l] , spec⟩
 
 /-- 给定实际节点池的投影覆盖全部 B 值代表，并精确读取原极限关系。 -/
@@ -183,6 +179,6 @@ theoremₛ eb_graph_l ..
   obtain_dep ⟨P, G, D, pool⟩ := eb_pool_l hZF source power hL hB system.indices
   obtain_dep ⟨V, Q, hV, hQ, range, graph, edges⟩ := pool.relation_l hZF source hL hB hF hR
   obtain_dep ⟨e, he, values, reads, covers⟩ := pool.projection_l hZF source family system limit (source.transitive B hB) range relation edges
-  exact_pack ⟨P, G, D, V, Q, e, pool, hV, hQ, range, graph, he, values, edges, reads, covers⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

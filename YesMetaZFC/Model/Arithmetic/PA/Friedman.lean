@@ -33,8 +33,7 @@ private theoremₛ sat_iff_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
       change (p.rename Nat.succ).value (read (x::l)) O ↔ p.value (read l) O
       rw [Expr.rename_val]
       rfl
-    obtain_dep ⟨w,_,hw⟩ := H (p.rename Nat.succ) ⟨Z,(r Z u).mpr hp⟩
-    exact (r w v).mp hw
+    balance via [H (p.rename Nat.succ) ⟨Z,(r Z u).mpr hp⟩, r]
   exact ⟨forward p, fun hp => Classical.byContradiction fun hn =>
     (Expr.not_sat h _ _).mp (forward p.not ((Expr.not_sat h _ _).mpr hn)) hp⟩
 

@@ -44,7 +44,7 @@ theoremₛ row_pr_aux_exists_l (hZFC : M.Models ZFC) {α B R b D V}
   obtain_dep ⟨v, hv⟩ := I.total w J
   obtain_dep ⟨u, hu⟩ := I.total C v
   obtain_dep ⟨x, hx⟩ := I.total t u
-  exact_pack ⟨x, t, C, w, J, u, v, hx, hu, hv, A, T, W, S, X, hW, hStep, hRep, hJ⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Witness
@@ -191,8 +191,7 @@ theoremₛ row_pr_prepare_l {ω δ F G b A U} (hω : M.IsOmega ω) (h hU)
   have hN' := hN
   obtain_dep ⟨_, hχ, _, hH, _, c, T, d, S, hM, hSub, hElem⟩ := hN'
   have hNat := row_pil_nat_l hZF hω hχ.isLimitOrdinal hH hM.2 hSub hElem hωN h hStep
-  exact_pack ⟨U, χ, H, N, w, v, J, hU, hN, hAN, hωN, hFN, hGN, hδN, hbN, hUN, hJN, hLift, hJ, hCheck,
-    hStep, hNat⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_2_Basic

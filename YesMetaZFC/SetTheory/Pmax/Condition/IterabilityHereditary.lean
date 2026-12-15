@@ -75,9 +75,8 @@ theoremₛ co_short_bad_iff_l {ω Ω z c κ J} (wf : WellFounded M.mem) (hw : M.
     have descend : ∃ k d X R g, M.mem k Ω ∧ Rd_entry_d k d Q ∧ Smdl_d I₀ d X R ∧ Il_descent_d ω X R g := by
       rcases bound i iα with e | iΩ
       · subst i
-        obtain_dep ⟨k,d,X,R,_,g,kΩ,kd,src,_,desc,_⟩ := il_limit_descent_pull_l Z₀ hw reg wΩ diag lin limits ib dst down
-        exact_pack ⟨k,d,X,R,g,kΩ,kd,src,desc⟩
-      · exact_pack ⟨i,b,B,S,f,iΩ,ib,dst,down⟩
+        balance via [il_limit_descent_pull_l Z₀ hw reg wΩ diag lin limits ib dst down]
+      · balance via []
     obtain_dep ⟨k,d,X,R,g,kΩ,kd,src,desc⟩ := descend
     have kα := (diag.model_domain k).mpr ⟨d,kd⟩
     have ok := hΩ.1.mem kΩ

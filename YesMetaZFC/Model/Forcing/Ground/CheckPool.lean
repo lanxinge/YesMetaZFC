@@ -39,8 +39,7 @@ theoremₛ image_entry_pull_l {F} {a b} (edge : Entry_d N a b (j F)) :
     ∃ x y, Entry_d M x y F ∧ j x = a ∧ j y = b := by
   obtain_dep ⟨p,pair,hp⟩ := edge
   obtain ⟨q,hq,rfl⟩ := (full F p).mp hp
-  obtain_dep ⟨x,y,pair₀,ex,ey⟩ := image_kpair_pull_l hM hN j inj full pair
-  exact ⟨x,y,⟨q,pair₀,hq⟩,ex,ey⟩
+  balance via [image_kpair_pull_l hM hN j inj full pair]
 
 theoremₛ image_successor_iff_l {a b} : M.SuccessorOf a b ↔ N.SuccessorOf (j a) (j b) := by
   refine ⟨by balance [image_successor_l, hM.1] ,fun h => ?_⟩
@@ -261,7 +260,7 @@ theoremₛ Smem_d.check_pool_l (hZF) {c X R θ : M.Domain}
         intro y hy
         have eqy := (single y).mp hy
         subst y
-        exact_pack ⟨s₀,p₀,d₀,pair₀,hp₀,hd₀,cs⟩
+        balance via []
       exact eqv ▸ member.mpr ((union q).mpr ⟨r,(pool r).mpr small,(single q).mpr rfl⟩)
     let t₀ : L.Domain := ⟨t,v_subset_mem_l I rank Z.property sub⟩
     exact member.mpr ((pool t₀).mpr ((image_ck_bound_l native hZF Subtype.val inj full).mpr bound))

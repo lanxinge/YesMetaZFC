@@ -4,17 +4,24 @@
 
 | 需要完成的工作 | 最小入口 | 常用写法 |
 |---|---|---|
-| 声明定理、复用局部参数 | [Tactic.Slots](Slots.lean) | `theoremₛ`、`theoremₛ?`、`slotsₛ`、`#slotsₛ` |
+| 声明定义和定理、复用局部参数 | [Tactic.Slots](Slots.lean) | `defₛ`、`theoremₛ`、`slotsₛ`、`#slotsₛ` |
+| 指定存在见证、查看签名简写 | [Tactic.Slots](Slots.lean) | `exposeₛ`、`defₛ?`、`theoremₛ?` |
+| 由证据推出局部结论 | [Tactic.Forward](Forward.lean) | `haveₛ`、`fillₛ`、`haveₛ?`、`fillₛ?` |
 | 命名局部表达式 | [Tactic.LocalAlias](LocalAlias.lean) | `local_alias "I" => ...` |
 | 由给定引理配齐实参 | [Tactic.Balance](Balance.lean) | `balance`、`refine_balance`、`balance?` |
-| 同时使用以上三项 | [Tactic.Core](Core.lean) | 可从数学基础层导入 |
+| 从局部读法消去存在、组合证据 | [Tactic.Balance](Balance.lean) | `balance via [h]`、`balance [f] via [h]` |
+| 跨模型传输语法与语义 | [Tactic.Transfer](Transfer.lean) | `transferₛ via e`、`transferₛ from h via [p, q]` |
+| 声明、局部推理、别名、配平与解构 | [Tactic.Core](Core.lean) | 可从数学基础层导入 |
 | 一阶公式与推导记号 | [DSL.FirstOrder](DSL/FirstOrder.lean) · [DSL.Metatheory](DSL/Metatheory.lean) | `fo[σ] ⟪…⟫`、`𝒂ₘ(…)` |
 | 基本集合论的对象语言 | [DSL.BasicSetTheory](DSL/BasicSetTheory.lean) · [DSL.Numeral](DSL/Numeral.lean) · [DSL.FiniteHierarchy](DSL/FiniteHierarchy.lean) | `∅ₘ`、`𝒫ₘ(x)`、`numₘ(n)`、`Vₘ(i)` |
 | 结构语法码与原核推导 | [DSL.Encoding](DSL/Encoding.lean) · [DSL.Reify](DSL/Reify.lean) | `code_consₘ(x, xs)`、`imp_codeₘ(p, q)`、`rs_reify h` |
 | 集合公式、类与具名谓词 | [DSL.SetTheory](DSL/SetTheory.lean) · [DSL.SetTheory.Predicate](DSL/SetTheory/Predicate.lean) | `set!`、`class!`、`set_predicate`、`set_predicate_rule` |
 | 序数与传递集记号 | [DSL.SetTheory](DSL/SetTheory.lean) 中的 [Ordinal](DSL/SetTheory/Ordinal.lean) | `Ord(α)`、`Trans(X)`、`α <ₒ β`、`α ≤ₒ β` |
 | 闭合、Δ₀ 证书和满足性读法 | [DSL.Closed](DSL/Closed.lean) · [DSL.Schema](DSL/Schema.lean) | `closedₛ`、`deltaₛ`、`readₛ` |
+| 读取已有集合或在证明中组合局部见证 | [Tactic.Witness.Let](Witness/Let.lean) | `let P := ⟪𝒫(X)⟫`、`letₛ R := ⟪𝒫(X) × 𝒫(X)⟫` |
+| 构造多段复合映射 | [Tactic.Witness.Let](Witness/Let.lean) · [Tactic.Witness.Maps](Witness/Maps.lean) | `letₛ H := ⟪h ∘ g ∘ f⟫`、`obtainₛ H, fn, edge := ⟪h ∘ g ∘ f⟫` |
 | 在模型内构造集合、关系和函数图 | [Tactic.Witness](Witness.lean) | `obtainₛ` |
+| 逐点构造或自动提供侧条件 | [Tactic.Witness](Witness.lean) | `obtainₛ (point)`、`obtainₛ (via [h])` |
 | 包含单射、常值、复合与逆图 | [Tactic.Witness.Maps](Witness/Maps.lean) | `⟪X ↪ Y⟫`、`⟪X ↦ y⟫`、`⟪g ∘ f⟫`、`⟪invₛ(f)⟫` |
 | 限制映射、恒等映射、后继与最小归纳集 | [Tactic.Witness.Standard](Witness/Standard.lean) | `⟪f ↾ X⟫`、`⟪idₛ(X)⟫`、`⟪succₛ(X)⟫`、`⟪ωₛ[M]⟫` |
 | 有限寄存器集合程序 | [DSL.SetFn](DSL/SetFn.lean) | `setfn!`、`union_for` |
@@ -22,6 +29,7 @@
 | 解构已有的存在与合取证据 | [Tactic.ObtainDep](ObtainDep.lean) | `obtain_dep`、`exact_pack`、`refine_pack` |
 | 受控约化与有限查表 | [Tactic.DeepRfl](DeepRfl.lean) · [Tactic.TableMem](TableMem.lean) | `deep_rfl`、`table_mem` |
 | Hilbert 推导、变量闭合与理论包含 | [FirstOrderDerives](FirstOrderDerives.lean) · [DerivesClosure](DerivesClosure.lean) · [DeriveFreeClosed](DeriveFreeClosed.lean) · [TheoryInclusion](TheoryInclusion.lean) · [FiniteBasisModels](FiniteBasisModels.lean) | `derive_prop`、`derive_close`、`derive_free_closed`、`theory_inclusion`、`finite_basis_models` |
+| 哥德尔、Löb、Rosser 的固定点推理与一致性反驳 | [Tactic.Metatheory](Metatheory.lean) | `deriveₘ`、`deriveₘ only [h] via D` |
 
 表中的模块名均以 `YesMetaZFC.` 开头，`DSL.` 是 `YesMetaZFC.Tactic.DSL.` 的缩写。数学对象继续使用原有命名空间。邻近的 [证明工程指南](../../markdown/ENGINEERING.md) 说明推导接口，[命名规范](../../markdown/ProofNaming.md) 说明对象符号和层后缀。
 
@@ -37,7 +45,7 @@ open scoped YesMetaZFC.Logic.FirstOrder.FormalSystem.Symbols
 
 ### 选择表达层次
 
-写纯集合论句子时，用 `sentence! ⟪∀ α β, (Ord(α) ∧ β <ₒ α) → Ord(β)⟫` 表达序数的向下封闭。需要同时得到对象公式和它在模型里的含义时，用 `set_predicate` 登记谓词。已有模型中的集合对象和存在证明则用下面的 `obtainₛ` 构造。
+写纯集合论句子时，用 `sentence! ⟪∀ α β, (Ord(α) ∧ β <ₒ α) → Ord(β)⟫` 表达序数的向下封闭。需要同时得到对象公式和它在模型里的含义时，用 `set_predicate` 登记谓词。在具体模型中，普通 `let` 能引用已有对象，`letₛ` 能组合局部见证，`obtainₛ` 适合显式列出各份证据。
 
 编写在集合上运行的程序时使用 `setfn!`。[集合程序库](../SetTheory/InnerModel/Computation/Library.lean) 用两次差集求交集。
 
@@ -69,6 +77,64 @@ theoremₛ cyl_antitone_l {B s t U V} (hU)
 - 当同名证据可能表示隶属或子集时，直接写出类型，或用 `(h : slotTypeₛ(ha from tt_demand_node_realize_l))` 指定本次来源。`#slotsₛ ha, hb` 列出可见解释。
 - 改写旧声明先用 `theoremₛ?` 查看建议。它会对照原签名检查参数、显隐性和类型。手写简写时若作者想表达的前提从未登记，仅有一个候选也可能与本意不同。理论强度、对象身份和编码约定有变化时保留关键标注。
 
+### 定义和定理共用参数
+
+下面的 `Through_d` 把两步路径的中点指定为 `y`。名字 `E`、`x`、`z` 的类型来自前一个定义，`..` 补回它们依赖的隐式对象 `α`。把 `y` 重新量化后，两个命题按定义相等。
+
+```lean
+import YesMetaZFC.Tactic.Core
+
+namespace Paths
+
+defₛ Route_d {α : Type} (E : α → α → Prop) (x z : α) : Prop :=
+  ∃ y, E x y ∧ E y z
+
+defₛ Through_d .. (E x z) (y : α) : Prop :=
+  exposeₛ [y] from Route_d E x z
+
+theoremₛ route_iff_l .. (E x z) :
+    Route_d E x z ↔ ∃ y, Through_d E x z y := Iff.rfl
+
+end Paths
+```
+
+- `defₛ` 沿用 Lean 的定义展开、递归、模式匹配和属性处理。参数可以来自前文的 `defₛ`、`theoremₛ` 或手动登记的 `slotsₛ`。普通 `def` 也可作为 `slotsₛ` 的来源。
+- `defₛ?` 检查参数名、次序、显隐性和类型，再推荐更短的签名。返回类型可以省略，此时只在参数类型能独立于正文确定时给出建议。用返回类型消歧时应明确写出它。
+- 内层声明遮蔽外层，手动登记在同一层优先。`..` 插入隐式参数时沿用同类声明的顺序，类型仍由签名约束核对。两个来源都能成立且签名不同时，写明类型或用 `slotTypeₛ(h from T)` 指定来源。公开接口若需固定次序，可直接列出 `{P α E}` 等参数。
+- `exposeₛ [y] from …` 展开源定义一层，只处理开头连续的存在量词。`[y := u, z := v]` 指定对应的对象。保留下来的量词顺序和正文中的条件不变。若某个见证的类型依赖更早的见证，须同时指定那个依赖。
+- 需要一并生成对象公式和满足性读法时，继续使用 `set_predicate`。在 [Pmax 条件序](../SetTheory/Pmax/Condition/ConditionOrder.lean) 中，`Co_strength_at_root_d` 和 `Co_strength_history_d` 正好相差一个指定的末箭头，前者的正文可写成 `exposeₛ [j] from Co_strength_history_d Z ω z c κ J a D B b`。
+
+### 局部集合与见证
+
+**已有对象用普通 `let`。** 若上下文中有 `hp : M.IsPowerSetOf P X` 和 `hu : M.IsUnionOf U P`，则 `let result := ⟪⋃ 𝒫(X)⟫` 直接引用 `U`，`result = U` 可用 `rfl` 证明。原生集合项按模型、实参和有序对解释逐层查找幂集、单集、并集、二元并、积、函数空间或值域的具名刻画。匹配不到对象，或者有两个不同的候选时，直接写出对象名或指定解释。只有存在证明时，不能把新见证作为数据返回。
+
+**在命题内取见证用 `letₛ`。** 下面两个坐标只构造一次幂集。`balance via []` 同时读到这份幂集刻画和乘积刻画。
+
+```lean
+import YesMetaZFC.Tactic
+open YesMetaZFC.SetTheory
+
+example {M : Structure} {C : Definitional.Project.OrderedPairConvention}
+    (Z : M.Models ZF) (I : C.Interpretation M) (X : M.Domain) :
+    ∃ P R, M.IsPowerSetOf P X ∧ M.IsCartesianProduct I R P P := by
+  letₛ R := ⟪𝒫(X) × 𝒫(X)⟫ using I
+  balance via []
+```
+
+若后文需要指出是哪一个中间对象，可将上例的最后两行写成
+
+```lean
+  letₛ R := ⟪(𝒫(X) as P) × P⟫ using I
+  exact ⟨P, R, hP, hR⟩
+```
+
+- 默认给 `R` 的性质起名 `hR`，给函数图、二元关系或复合映射的逐点刻画起名 `eR`。同名证据已存在时保留旧名。需要指定新名字可在末尾写 `with spec` 或 `with fn, edge`。
+- `letₛ S := ⟪x ∈ X | x ∈ Y⟫ via₀ K in ⟨S, hS⟩` 把名字限定在 `in` 后的证明项内。正文完成后若未使用该绑定，最终证明项会省去这次消去。构造本身仍须有足够依据。
+- `letₛ (point)` 和 `letₛ (via [h])` 沿用下文的侧条件规则。有待证条件时用战术形式，在 `case value` 等分支中完成证明。复杂 Lean 实参可写成 `⌜e x⌝ₛ`。
+- 需要显式命名多份证据、用模式解构结果，或同时取得像集与函数图时，仍可直接使用 `obtainₛ`。
+
+### 显式命名见证
+
 在模型前提和所需读法已经给出的局部证明中，直接写出数学对象。
 
 ```lean
@@ -88,6 +154,19 @@ obtainₛ S, hS := ⟪∀ x ∈ X, ∃ y ∈ S, P(x,y)⟫
 
 具名公式优先使用随公式生成的 `_freeClosed` 证明或对应的 `_closed_l` 定理。已有闭合定理采用其他名称时，构造器会从 `[simp]` 索引中取出同一公式的候选，核对结论并补齐已有证据。闭合性还依赖另一条公式时，可以用 `have` 明示局部证书。外部模型的性质要先用该模型的满足性定理读回，不能直接当作内部公式。
 
+### 逐点构造函数图
+
+如果同一个见证可以同时说明全定义、落在陪域、满足谓词和唯一性，使用 `obtainₛ (point)`。在尚未有现成证据时，原来的 `total`、`unique`、`bound` 合并成一个 `case value`。对每个 `x ∈ X`，给出 `y ∈ Y`、`P x y` 和 `∀ z, P x z → y = z`。比较第二个候选值时不需要先证明它属于陪域。随后仍得到函数、函数性和图的读法。
+
+[有限支撑迭代](../Model/Forcing/Iteration/FiniteSupport/CCC.lean)中，限制关系的存在性和唯一性分别来自局部证据和已有定理，能够直接完成逐点证明。
+
+```lean
+obtainₛ (point [Structure.IsRestrictionOf.eq, hZF.1] via [ha.1, link.restrict]) K, hK, hk :=
+  ⟪p ∈ A ↦ a ∈ B | Formula.satisfies_isRestriction_iff(a, p, α)⟫ using I
+```
+
+`obtainₛ (via [h])` 保留原有侧条件的划分，在同一个局部索引上尝试逐个解决。它可用于函数图、像集和收集见证。未解决的条件保留原有名字。括号内的 `via` 只提供给侧条件，和映射构造末尾的 `via hf, hg` 用途不同。
+
 ### 模型内的映射
 
 设 `I` 是模型上的有序对解释。`sub` 证明 `X` 包含于 `Y`，`hy` 证明 `y` 属于 `Y`。以下各行独立使用。
@@ -103,6 +182,33 @@ obtainₛ g, hg, swap := ⟪invₛ(f)⟫ via hf
 包含单射给出从 `X` 到 `Y` 的单射证据。常值函数可以从 `hy` 读出陪域，写成 `⟪X ↦ y⟫`。复合按先 `f` 后 `g` 的顺序接收证据，三个名字取得函数及图的逐点刻画，两个名字要求两图都是单射并保留单射性质。逆图要求双射，省去第三个名字时仅取逆双射性质。
 
 局部证据唯一时可以省略 `via`。需从结构中取出理论证据时，把它放在第一位，如 `via B.zf, sub`。同一个底层对象可能来自不同模型，可以写 `(x : M.Domain)` 保留模型身份。
+
+### 多段映射复合
+
+设 `f : A → B`、`g : B → D`、`h : D → E` 表示模型内部的三张函数图，`hf`、`hg`、`hh` 分别证明它们的函数性和两个端点。复合按纸面顺序书写，`via` 按实际作用顺序提供证据。以下各行独立使用。
+
+```lean
+letₛ H := ⟪h ∘ g ∘ f⟫ using I via hf, hg, hh
+letₛ H := ⟪(h ∘ g) ∘ f⟫ using I with fn, edge
+letₛ H := ⟪h ∘ (g ∘ f as G)⟫ using I
+letₛ R := ⟪ranₛ(h ∘ g ∘ f)⟫ using I
+letₛ T := ⟪(h ∘ g ∘ f) ↾ X⟫ using I
+obtainₛ H, fn, edge := ⟪h ∘ (g ∘ f)⟫ via hf, hg, hh
+```
+
+普通括号不会引入中间图。第一行的 `eH` 给出下式，原定义域条件只保留一次。
+
+```lean
+∀ a d, Structure.PairMember I a d H ↔ M.mem a A ∧
+  ∃ b, Structure.PairMember I a b f ∧
+    ∃ c, Structure.PairMember I b c g ∧ Structure.PairMember I c d h
+```
+
+若 `ad : Structure.PairMember I a d H`，可写 `obtain_dep ⟨_, b, ab, c, bc, cd⟩ := (eH a d).mp ad`。第三行特意命名了 `G`，因此 `eH` 只连接 `G` 和 `h`，`eG` 给出 `g ∘ f` 的读法。
+
+[复合构造器](Witness/Composition.lean) 没有预设段数上限。它先筛选模型、图和编码，再核对各段的陪域和下一段的定义域。剩下多种走法时，用 `using I` 指定解释或用 `via` 逐段指定证据。复合式作为子式时，可写 `ranₛ((g ∘ f via hf, hg))`。任意两段的端点不符时，构造器不会自动插入新映射。
+
+`obtainₛ H, inj := ⟪h ∘ g ∘ f⟫` 要求每段为单射。`letₛ G := ⟪invₛ(h ∘ g ∘ f)⟫` 要求每段为双射。若限制图出现在复合内部，例如 `g ∘ (f ↾ X)`，还需要 `X` 包含于 `f` 的定义域的证据。仅凭限制不能推出满射。
 
 ### 从已有见证构造新见证
 
@@ -121,18 +227,131 @@ theoremₛ finite_subset_l {ω X Y} (hX) (hY : M.MemberSubset Y X) : Finite_d I 
 
 `balance [f, g]` 只用给定项和局部证据闭合目标。`refine_balance [f, g]` 可留下具名缺口，`balance? [f, g]` 展示可重放的证明。位置不确定时，可显式写 `f (x := a)`。
 
+### 从实参得到局部结论
+
+`haveₛ` 的输入是一条已知定理或局部函数，结果是可在后文使用的具名事实。`fillₛ` 提供同一操作的项写法，适合接在 `obtain_dep`、`exact` 或普通 `have` 后。
+
+```lean
+import YesMetaZFC.Tactic.Core
+
+namespace Paths
+
+theorem step_l {α : Type} (E : α → α → Prop) (x y z : α)
+    (a : E x y) (b : E y z) : E x y ∧ E y z := ⟨a, b⟩
+
+example {α : Type} (E : α → α → Prop) (x y z : α)
+    (a : E x y) (b : E y z) : E x y ∧ E y z := by
+  haveₛ h := step_l .. a b
+  exact h
+
+example {α : Type} (E : α → α → Prop) (x y z : α)
+    (a : E x y) (b : E y z) : E x y ∧ E y z :=
+  fillₛ (step_l E) via [a]
+
+end Paths
+```
+
+- `.. a b` 把 `a b` 放在最后两个显式位置，前面的参数由 Lean 统一恢复。已知参数顺序时，优先选这一写法。
+- `via [a]` 指定必须用到的实参 `a`，其他前提从局部证据中寻找。`via []` 适合前提已经唯一的情形。可以直接给字段或带参数的项，如 `via [ig, sm.1, last.1]`。固定部分对象时写 `(step_l E)`。若结论不唯一，就再给一份证据，或写 `haveₛ h : E x y ∧ E y z := (step_l E) via [a]`。
+- 方括号里的各项不需要按定理的次序排列。证明齐全时检查它们和前提能否一一对应。需要从上下文取证据时，按谓词和已确定的参数查表。同一个 `haveₛ` 缩进块内的结论依次可见，局部索引可以复用。需要新种类的证据时，索引会扩展到完整的局部上下文。
+- 旧调用可以临时改为 `haveₛ? h := step_l E x y z a b`，已有的类型标注也可以保留。若只想简化证明项，可在 `obtain_dep` 的右端写 `fillₛ? f a b c`。两者只推荐能重新展开成原应用项且能缩短源码的写法。
+- 当前目标已经写明、还需组合多条引理时，使用 `balance`。`haveₛ` 不递归调用其他定理，也不留下待填的前提。
+
+[末模型中的三条初等映射](../SetTheory/Pmax/Condition/OrderRows.lean) 分别由三份过渡图证据确定。在 `co_strength_edge_factor_l` 的局部上下文中可以这样写。
+
+```lean
+haveₛ
+  gm := diag.elementary via [ig]
+  fm := diag.elementary via [if₀]
+  hm := diag.elementary via [jh]
+```
+
+### 从局部读法配平
+
+`balance via [h q hq]` 可以打开指定证据，使用其存在见证或合取字段来完成目标。例如[稠密性](../Model/Forcing/Order/Tree.lean)中的 `predense_below_iff_l`。如果还要用引理构造结果，写成 `balance [ha, cross] via [h a ia]`，见[溢出](../Model/Nonstandard/CutSpill.lean)中的 `overspill_l`。左侧列表指定配平引理，右侧列表指定需要读取的局部事实或等价式。
+
+只需重组局部证据时，可以写 `balance via []`。如果见证还要参与计算或改写，先显式取出它，再交给配平器收尾。例如 [`s1_image_l`](../SetTheory/KP/Sigma1.lean) 先取出有界见证，用单值性辨认像点，最后重组所需的存在式与合取式。
+
+### 跨模型传输
+
+已有满足性定理时，`transferₛ` 从两端的类型反求对象公式和赋值，并按顺序尝试给出的传输路径。以下写法分别取自[秩固定](../Model/SetTheory/Embedding/RankFixed.lean)、[极限档案](../SetTheory/Pmax/Closure/LimitArchive.lean)和[遗传片段](../Model/SetTheory/Internal/HereditaryKP.lean)的相应上下文。
+
+```lean
+transferₛ via hq
+transferₛ from cert.1 via [work.model, map]
+transferₛ from hu via i using [φ.code.closed]
+```
+
+传输后的证据可以直接用于见证构造。[`ccc_gen_fn_rep_l`](../SetTheory/Ideal/CCCGenerated.lean) 先用 `transferₛ` 证明序列表在扩张模型中仍为函数，再用 `obtainₛ (point)` 构造逐点分离得到的集合。每个扩张模型中的自然数都能用这份函数证据取值，无需先找到它在原模型中的原像。
+
+- 目标为等价或蕴含时给出 `via` 路径即可。已有源命题的证明时用 `from`。多段路径的方向由模型、公式和赋值决定。
+- `using [work]` 可提供额外的模型字段、传输证书或已经证明的语义等价。读法不唯一时，用 `reading rd_entry0_sat_l` 指定读法，也可以把带参数的翻译正确性定理直接放入路径。
+- 同一有界公式在相应嵌入下可以双向传输。只有 Σ₁ 向上或 Π₁ 向下的证据时，只允许已有的方向。经过否定和蕴含前件要反转方向。改变语法需要明确的翻译定理，调整自由赋值需要闭合性和绑定行一致的证据。缺失的条件不会生成新的数学假设。
+
+### 元理论中的固定点和一致性
+
+`deriveₘ` 组合普通 Hilbert 推导。遇到固定点，先给出已经证明的等价式，再用 `via D` 指定同一理论、同一算子的 `DerivabilityConditions_m`。下面两个例子分别从哥德尔固定点推出 `G ↔ Con(T)`，以及从矛盾反射的固定点和一致性推出哥二。
+
+```lean
+import YesMetaZFC.Tactic.Metatheory
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.Loeb
+
+open YesMetaZFC.Logic FirstOrder
+open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT
+
+example {σ : Signature} {T : Theory σ} {F : Sentence σ → Sentence σ}
+    (D : DerivabilityConditions_m T F) (G : Sentence σ)
+    (hG : Derives T [] (.iff G (.neg (F G)))) :
+    Derives T [] (.iff G (.neg (F .falsum))) := by
+  deriveₘ only [hG] via D
+
+example {σ : Signature} {T : Theory σ} {F : Sentence σ → Sentence σ}
+    (D : DerivabilityConditions_m T F) (ψ : Sentence σ)
+    (hψ : Derives T [] (.iff ψ (.imp (F ψ) .falsum)))
+    (hT : Derives.Consistent T ([] : Context σ [])) :
+    ¬ Derives T [] (.neg (F .falsum)) := by
+  deriveₘ only [hψ, hT] via D
+```
+
+| 写法 | 可用证据和目标 |
+|---|---|
+| `deriveₘ` | 从局部的 `Derives`、`Theory.Extends` 和 `Derives.Consistent` 出发，目标为 `Derives T Γ φ`、`¬ Derives T Γ φ` 或 `False` |
+| `deriveₘ [h, f x]` | 在局部证据之外加入具体推导、包含或一致性证据。理论弱化只沿给出的包含方向进行 |
+| `deriveₘ only [h₁, h₂]` | 只使用列出的证据。目标中写明的对象假设和反证时新引入的推导仍然有效 |
+| `deriveₘ [loeb_fixed_point_m .falsum] via derivability_m` | 在原语言或纯语言 ZFC 的相应命名空间使用实际固定点。内部公式直接求证，外部不可证性还需要局部一致性证据 |
+
+在 [Rosser](../Logic/FirstOrder/FormalSystem/Metatheory/ProofT/Rosser.lean) 的独立性证明中，正反两支各自提供内化引理。战术把反证引入的推导传给所列引理一次，再用固定点和一致性完成反驳。
+
+```lean
+constructor
+· deriveₘ [positive_internalization R hConsistent]
+· deriveₘ [negative_internalization R hConsistent]
+```
+
+`via D` 只对句子使用 D1、D2、D3。由 `Derives T [φ] ψ` 可以先卸载假设再证明 `□(φ → ψ)`，不能直接得到 `□ψ`。搜索只组合已出现的可证明性子式和相应的逻辑推导。对角化、证明码检查、表示定理和 Rosser 的两条内化引理仍由数学层提供。若需要实例化背景理论公理，可先用 `derive_prop_theory` 建立局部推导。
+
+### 诊断选项
+
 | 按单条声明打开的选项 | 作用 |
 |---|---|
 | `set_option trace.slots true in` | 查看参数来源和类型 |
 | `set_option trace.slots.detail true in` | 查看登记和歧义处理 |
 | `set_option trace.witness true in` | 查看模型、构造依据和证据选择 |
+| `set_option trace.witness.let true in` | 查看局部构造缓存、索引复用和重复子式命中次数。单步构造可直接调用原入口。 |
 | `set_option trace.proofNodes true in` | 查看复用的定理和局部对象数变化 |
+| `set_option trace.forward true in` | 查看后缀位置、匹配次数和得到的局部结论 |
 | `set_option trace.balance true in` | 查看配平过程 |
+| `set_option trace.balance.flow true in` | 查看局部证据访问、连接与消去次数 |
+| `set_option trace.transfer true in` | 查看选用的读法、传输方向和候选数 |
+| `set_option trace.transfer.detail true in` | 查看证书、赋值与不匹配的条件 |
+| `set_option trace.deriveMeta true in` | 查看可用推导数、可证明性子式数和搜索步数。`deriveMeta.maxSteps` 默认给反向搜索和可证明性候选共 512 步 |
 
-`slots.maxTries` 与 `slots.headerTries` 默认各为 16。`slots.naming` 控制命名提示，`slots.learn` 控制自动登记。`proofNodes.maxTries` 默认 12，设为 0 可单独关闭节点复用。
+`forward.maxSteps` 默认允许 256 次分支尝试。已确定的匹配不占用这个预算。预算用尽仍不能确认唯一性时，增加 `via` 中的证据或改用有序后缀。`slots.maxTries` 与 `slots.headerTries` 默认各为 16。`slots.naming` 控制命名提示，`slots.learn` 控制自动登记。`proofNodes.maxTries` 默认 12，设为 0 可单独关闭节点复用。
 
 ## 导入层次
 
-`Core` 只依赖 Lean。公式、读法和集合运算先在各自数学模块中建立，前端按需依赖这些定理。`Witness` 依赖分离、收集、函数构造和编码定理，因此这些基础证明继续直接使用原始接口。上层需要构造器时导入 `YesMetaZFC.Tactic.Witness` 或已有的相应上层入口。只用声明器的基础模块无需导入整套集合论。
+`Core` 只依赖 Lean。`Tactic.Forward` 和 `Tactic.Balance` 共用 `Tactic.Flow.Index` 的局部事实索引。`Tactic.Balance` 导入 `Tactic.ObtainDep` 与 `Tactic.Flow`，使配平器可以直接复用分块构造。`Tactic.Transfer` 也只依赖元程序，模型层的 `ProjectBounded` 与一阶 `LevyAbsoluteness` 自动提供此语法。公式、读法和集合运算先在各自数学模块中建立，前端按需依赖这些定理。`Witness` 依赖分离、收集、函数构造和编码定理，因此这些基础证明继续直接使用原始接口。只用声明器的基础模块无需导入整套集合论。
+
+`Witness` 已导入 `Witness.Let`。原来能用 `obtainₛ` 的文件均可直接使用 `letₛ`。`Witness.Maps` 补充 `obtainₛ` 的映射与复合语法。`Witness.Standard` 在自然数存在定理建立后提供完整标准构造，使用 `ωₛ[M]` 时可导入此层。`Tactic.DSL`、`Tactic` 和根入口依次汇合这些功能。
 
 构建整套策略使用 `lake build +YesMetaZFC.Tactic`。根入口用 `lake build`，全部独立模块用 `py scripts/lean_cache.py build`。

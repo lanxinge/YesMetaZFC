@@ -77,14 +77,7 @@ theoremₛ Ex_strength_d.pull_l (hZF : M.Models ZF) {ω B R b U S u π X P K Y �
   obtain_dep ⟨H', _, hHH⟩ := hj.1.1.2.2 H (own H hH)
   have sd' := hj.sequences_l hZF source.omega bt ut mb mu theory hωB hκ hDD sd
   have sh' := hj.sequences_l hZF source.omega bt ut mb mu theory hωB hL hHH sh
-  let ρ : Env M 7 := ⟨Fin.cases H (Fin.cases D (Fin.cases F (Fin.cases X (Fin.cases L (Fin.cases κ (fun _ => ω)))))), fun _ => ω⟩
-  let η : Env M 7 := ⟨Fin.cases H' (Fin.cases D' (Fin.cases F' (Fin.cases Y (Fin.cases L' (Fin.cases κ' (fun _ => ω)))))), fun _ => ω⟩
-  have tr := smap_delta_l _ hZF source.omega bt ut mb mu hj
-    (ex_strength0_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0))
-    (by simp -implicitDefEqProofs) (ex_strength0_delta_l ..) ρ η
-    (Fin.cases hHH (Fin.cases hDD (Fin.cases hF (Fin.cases hXY (Fin.cases hL (Fin.cases hκ (fun _ => hωπ)))))))
-  exact (ex_strength0_sat_l (ZF.modelsKP hZF) ρ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0) sd sh).mp
-    (tr.mpr ((ex_strength0_sat_l (ZF.modelsKP hZF) η (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0) sd' sh').mpr big))
+  transferₛ from big via hj using [source.omega] reading ex_strength0_sat_l
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

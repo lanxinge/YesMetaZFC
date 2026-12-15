@@ -81,8 +81,7 @@ theoremₛ Smap_d.layer_map_l {ω b B R u U S π C V H K f g}
     obtain_dep ⟨a, ha, hxa⟩ := left.injection.1.2.2 x hx
     obtain_dep ⟨b, _, hab⟩ := hj.1.1.2.2 a ha
     have hb := (hj.relation_l I hZF hω mb mu hab hHK).mp ((left.image a).mpr ⟨x, hx, hxa⟩)
-    obtain_dep ⟨y, _, hyb⟩ := (right.image b).mp hb
-    exact ⟨y, ⟨a, b, hxa, hab, hyb⟩⟩
+    balance via [right.image]
   case unique =>
     intro x _ y z hy hz
     obtain_dep ⟨a, b, ha, hab, hb⟩ := hy
@@ -143,10 +142,9 @@ theoremₛ Smap_d.reflected_l {ω b B R u U S π C V}
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   let σ : Env M n := ⟨fun i => (ρ.bound i).val, fun i => (ρ.free i).val⟩
   have small := sc_relative_sat_l ct nc φ hc ρ (σ.push C) .newest (fun i => .bound i.succ) rfl (fun _ => rfl)
-  have tr := smap_delta_l I hZF hω bt ut mb mu hj (lr_rel_m φ .newest (fun i => .bound i.succ))
-    (lr_rel_closed_l φ hc _ _ rfl (fun _ => rfl)) (lr_rel_delta_l ..)
-    (σ.push C) (η.push V) (Fin.cases hCV images)
-  exact small.symm.trans (tr.trans (reflect η (fun i =>
-    (hj.member_l I hZF hω mb mu (images i) hCV).mp (ρ.bound i).property)).symm)
+  have link (i) : Rd_entry_d ((σ.push C).bound i) ((η.push V).bound i) π :=
+    Fin.cases hCV images i
+  transferₛ via [small, hj, (reflect η (fun i =>
+    (hj.member_l I hZF hω mb mu (images i) hCV).mp (ρ.bound i).property))] using [lr_rel_closed_l, hc]
 
 end YesMetaZFC.SetTheory.Internal

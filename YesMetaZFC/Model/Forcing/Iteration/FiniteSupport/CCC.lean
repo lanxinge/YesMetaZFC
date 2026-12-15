@@ -72,16 +72,8 @@ theoremₛ row_bounded_ccc_l (hZFC : M.Models ZFC) {γ F H e ω δ P V}
   · intro n _ ih s hs α B R A hα hB hR ha hb
     have link := h.links α δ B R P V hB hR hP hV (hδ.1.transitive.memberSubset hα)
     let η : Env M 1 := ⟨fun _ => α, fun _ => α⟩
-    obtainₛ K, hK, hk := ⟪p ∈ A ↦ a ∈ B | Formula.satisfies_isRestriction_iff(a, p, α)⟫ using I
-    case total =>
-      intro p hp
-      obtain_dep ⟨a, _, hap⟩ := link.restrict p (ha.1 p hp).1
-      exact ⟨a, hap⟩
-    case unique => exact fun p _ a b ha hb => ha.eq hZF.1 hb
-    case bound =>
-      intro p a hp hap
-      obtain_dep ⟨b, hb, hbp⟩ := link.restrict p (ha.1 p hp).1
-      exact (hbp.eq hZF.1 hap) ▸ hb
+    obtainₛ (point [Structure.IsRestrictionOf.eq, hZF.1] via [ha.1, link.restrict]) K, hK, hk :=
+      ⟪p ∈ A ↦ a ∈ B | Formula.satisfies_isRestriction_iff(a, p, α)⟫ using I
     obtain_dep ⟨J, hjA, hjω, hcover⟩ := ccc_family_l (h.stages α B R hB hR).order hZFC (hc α B R hα hB hR) hK
       (fun p a hpa he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hK.output_mem_of_pairMember hpa))
     obtain_dep ⟨C, hC, hcω⟩ := row_countable_coords_l hZFC hω hjω (fun p hp => by

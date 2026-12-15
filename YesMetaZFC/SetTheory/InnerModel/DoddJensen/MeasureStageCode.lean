@@ -80,7 +80,7 @@ theoremₛ dj_succ_of_wf_l (Z) {D X U R c G p C T} (s : Dj_stage_d D X U)
   have fn : Fn0_d X Y j := by
     obtain_dep ⟨_, _, _, _, _, _, m⟩ := emb
     exact fn0_of_function_l k m.inject.1
-  exact ⟨b, Y, V, j, ⟨R, G, c, p, C, T, F, raw, iso, pred, fn, db, graph⟩, stage, lt, fixed, A, cut, emb⟩
+  balance via []
 
 theoremₛ dj_succ_stage_l (Z) {D X U b Y V j}
     (s : Dj_stage_d D X U) (succ : Dj_succ_d D X U b Y V j) :

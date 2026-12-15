@@ -78,8 +78,7 @@ theoremₛ rc_family0_countable_l {ω X R D d t G} (hw : M.IsOmega ω)
     (xs : M.CardinalLessOrEqual J X ω) (ft) (h : Rc_family0_d K X R D d t G) :
     M.CardinalLessOrEqual J G ω := by
   obtainₛ C, dom := ⟪f ∈ X | Rf_fun0_d(X, R, d, f)⟫ using J
-  obtainₛ p, fn, entries := ⟪f ∈ C ↦ g ∈ G | g ∈ G ∧ Rc_graph0_d(X, R, D, t, f, g)⟫ using J
-  case total => exact fun f fc => h.2 f ((dom f).mp fc).1 ((dom f).mp fc).2
+  obtainₛ (via [dom, h.2]) p, fn, entries := ⟪f ∈ C ↦ g ∈ G | g ∈ G ∧ Rc_graph0_d(X, R, D, t, f, g)⟫ using J
   case unique =>
     intro f _ g q vg vq
     obtain_dep ⟨hg,vg⟩ := vg

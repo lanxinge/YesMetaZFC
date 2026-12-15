@@ -234,7 +234,7 @@ theoremₛ Cba_d.project_kernel_l {B R z u} (source : Cba_d I B R z) (hu : M.mem
       meet_of_le_l I source.order ((interval.carrier y).mp hy).1 hu ((interval.carrier y).mp hy).2⟩
     obtain_dep ⟨a,ay⟩ := range y y yy
     exact ⟨a,injective.1.input_mem_of_pairMember ay,ay⟩
-  exact_pack ⟨A,F,N,k,G,interval,algebra,hom,graph,kernel,sup,complement,principal,cut,reduced,injective,onto⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.BooleanZF
 end _merged_2_ProjectionKernel

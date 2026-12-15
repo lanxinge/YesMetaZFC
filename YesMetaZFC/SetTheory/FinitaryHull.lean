@@ -24,11 +24,9 @@ theoremₛ Cc_union_d.subset_of_step_l (Z : M.Models ZF) {ω P Q A N B} (hw : M.
     · intro z he C hC
       exact hQ.1.2 z A C (hz z he) hC ▸ hAB
     · intro i hi ih j hji C hj
-      obtain_dep ⟨E, _, hE⟩ := hQ.2.2 i hi
-      balance [step, ih]
+      balance [step, ih] via [hQ.2.2 i hi]
   intro x hx
-  obtain_dep ⟨i, C, hi, hx⟩ := (hu x).mp hx
-  balance [bound, hQ.input_mem_of_pairMember]
+  balance [bound, hQ.input_mem_of_pairMember] via [(hu x).mp hx]
 
 theoremₛ ZF.fc_hull_chain_l (hZF) {ω X T D K A} (hω)
     (hK : M.IsSetFunctionFromTo I K D X) (hA : M.MemberSubset A X) : ∃ P Q N,

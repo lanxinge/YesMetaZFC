@@ -84,8 +84,7 @@ theoremₛ sc_binary_relation_l {ω c X R E F n r i j f} (hω : M.IsOmega ω)
     obtain_dep ⟨g, ug, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hs p.property
     exact ⟨g, ug, (point p g ug).mpr ht⟩
   refine ⟨Q₀, fun p hp => ?_, fun x y => ⟨?_, ?_⟩⟩
-  · obtain_dep ⟨x, _, y, _, pair⟩ := (product p).mp ((spec p).mp hp).1
-    exact ⟨x, y, pair⟩
+  · balance via [(product p).mp ((spec p).mp hp).1]
   · rintro ⟨p, pair, hp⟩
     obtain_dep ⟨hp, a, b, pair', ht⟩ := (spec p).mp hp
     obtain ⟨rfl, rfl⟩ := kpair_injective_l N pair' pair

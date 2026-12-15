@@ -20,8 +20,7 @@ theoremₛ oc_omega_tail_successor_l (Z : M.Models ZF) {ω b α x} (hw : M.IsOme
   have ne : ∃ m, M.mem m n := Classical.byContradiction fun h =>
     KP.mem_irrefl_d kp b (((ZF.ordinalAddition_zero_iff Z I (fun x hx => h ⟨x,hx⟩)).mp add) ▸ bx)
   obtain ⟨m,mw,nm⟩ := hw.exists_predecessor_of_mem_of_nonempty Z nw ne
-  obtain ⟨a,_,sa⟩ := (ZF.ordinalAddition_successor_iff Z I (wo.mem mw) nm).mp add
-  exact ⟨a,sa⟩
+  balance via [(ZF.ordinalAddition_successor_iff Z I (wo.mem mw) nm).mp add]
 
 /-- 末尾 ω 块不会引入严格高于起点的新累积点。 -/
 theoremₛ oc_omega_tail_acc_l (Z) {ω α b C x}
@@ -29,8 +28,7 @@ theoremₛ oc_omega_tail_acc_l (Z) {ω α b C x}
     (sum xα) (acc : Oc_acc_d C x) :
     x = b ∨ M.mem x b := by
   refine (lim.1.compare_eq_l Z.1 xα bα).elim Or.inl (fun h => Or.inr (h.resolve_right fun bx => ?_))
-  obtain ⟨y,ys⟩ := oc_omega_tail_successor_l I Z hw lim.1 sum xα bx
-  balance [Oc_acc_d.not_successor_l, ZF.modelsKP, lim.1.mem]
+  balance [Oc_acc_d.not_successor_l, ZF.modelsKP, lim.1.mem] via [oc_omega_tail_successor_l I Z hw lim.1 sum xα bx]
 
 /-- 末尾 ω 块对应非例外情形，并保证原始候选集闭且无界。 -/
 theoremₛ oc_shelah_omega_direct_l (Z : M.Models ZFC)

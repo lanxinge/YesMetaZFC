@@ -157,9 +157,7 @@ theoremₛ ep_desc_bound_l {ω κ K L X R F J O Z A p T S q c C W g}
   -- 原公式的初等性在商结构自身中给出传递性，不预设商已良基或已塌缩。
   let ρ : Env (smdl_structure_l I (R := R) code.1.2.1) 1 := ⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩
   let η : Env (smdl_structure_l I (R := W) model.2.1) 1 := ⟨fun _ => ⟨H, hH⟩, fun _ => ⟨H, hH⟩⟩
-  have hs : Formula.satisfies ρ (Formula.isTransitive .newest) :=
-    (smem_delta_image_l I code source.transitive (.forallMem _ (.forallMem _ (.mem ..))) ρ).mpr
-      ((Formula.satisfies_isTransitive_iff ..).mpr bt)
+  have hs : Formula.satisfies ρ (Formula.isTransitive .newest) := by transferₛ from bt via code using [source.transitive]
   have image := (smap_source_l I hZF source.omega code.1 model hj (Formula.isTransitive .newest)
     (by simp -implicitDefEqProofs) ρ η (fun _ => hBH)).mp hs
   have trans := (Formula.satisfies_isTransitive_iff η .newest).mp image
@@ -217,7 +215,6 @@ theoremₛ it_ultra_of_certificate_l {ω κ K L X R F J O Z A p T V q b C W c d 
         fun h => ((my.2 x y).mp h).2.2⟩)
   obtain_dep ⟨j', hj', square⟩ := it_comp_elementary_l hZF hi he
   have hj : Smap_d I ω c d X Y j := (comp.unique_l hZF.1 square).symm ▸ hj'
-  exact_pack ⟨X, R, Y, S, J, O, Z, A, p, T, V, q, b, C, W, i, e,
-    mx, my, system, limit, model, collapse, bij, he, hi, constants, hj, comp⟩
+  exact_pack ⟨X, R, Y, S, J, O, Z, A, p, T, V, q, b, C, W, i, e, by balance via []⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

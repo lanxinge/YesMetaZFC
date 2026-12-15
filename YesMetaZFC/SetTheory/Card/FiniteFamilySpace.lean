@@ -19,11 +19,7 @@ theoremₛ finite_family_space_l (h : M.Models ZF) {ω μ S} (hw : M.IsOmega ω)
   have sat f H : ψ.denote η f H ↔ M.IsRangeOf I H f := by
     simp only [schema_eval, ψ, Formula.satisfies_isRange_iff I]
     rfl
-  obtainₛ g, hg, read := ⟪f ∈ W ↦ H ∈ B | sat(f, H)⟫ using I
-  case total =>
-    intro f hf
-    obtain ⟨n, _, ff⟩ := (hW f).mp hf
-    exact ZF.exists_range_of_setFunction h I ff.1 ff.2.1
+  obtainₛ (via [hW, ZF.exists_range_of_setFunction h I]) g, hg, read := ⟪f ∈ W ↦ H ∈ B | sat(f, H)⟫ using I
   case unique => exact fun f _ U V hu hv => hu.eq h.1 hv
   case bound =>
     intro f H hf hh

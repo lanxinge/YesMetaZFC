@@ -140,8 +140,7 @@ theoremₛ finite_avoid_l (hZFC : M.Models ZFC) {ω S} (hω : M.IsOmega ω) (hS 
   have hi : M.IsSetInjectionFromTo I f ω S := ⟨hf, fun i j s his hjs =>
     hu i j s (hf.input_mem_of_pairMember his) (hf.input_mem_of_pairMember hjs)
       (hf.output_mem_of_pairMember his) (he i s his) (he j s hjs)⟩
-  obtain_dep ⟨k, hk, g, hg⟩ := hS
-  balance [ZF.omega_not_le_finite_l, models_zf_l, ZF.exists_compositionInjection]
+  balance [ZF.omega_not_le_finite_l, models_zf_l, ZF.exists_compositionInjection] via [hS]
 
 end ZFC
 end YesMetaZFC.SetTheory

@@ -74,7 +74,7 @@ theoremₛ co_stages_append_l {ω Ω α β Q Q' E E' d Y R}
     obtain_dep ⟨e,f,ie,ef,inj,sur⟩ := row iΩ
     exact_pack ⟨e,f,keep i e iα ie,ef,inj,sur⟩
   · subst i
-    exact_pack ⟨d,Y,R,ad,trans,model,tip⟩
+    balance via []
 
 /-- 实际根行的枚举加入空表，极限和调度条款在根处都为空。 -/
 theoremₛ co_scheduled_root_l {ω Ω z c X R κ J P S}
@@ -205,7 +205,7 @@ theoremₛ co_scheduled_advance_seed_l
       · intro t ht
         have eq := co_predecessor_unique_l Z oα ht sk
         subst t
-        exact_pack ⟨p,k,J,d,X,R,g,zp,kk,jj,ξd,src,ga,sched⟩
+        balance via []
     refine_pack ⟨β,T',Q',G',H',E',hβ,result.1,result.2,?_⟩
     intro t ht
     have eq := co_predecessor_unique_l Z oα ht sk
@@ -263,7 +263,7 @@ theoremₛ co_scheduled_advance_l
       obtain_dep ⟨A,_,AP,nJ,only⟩ := co_seed_selection_l Z diag xd row.model.1 row.power row.kappa_mem
         (row.proper_l Z) ef enums disjoint
       exact ⟨A,AP,nJ,only,True.intro⟩)
-  exact_pack ⟨β,T',Q',G',H',E',hβ,new,keep⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_ScheduledAdvance

@@ -153,7 +153,7 @@ theoremₛ td_tuple_prefix_l {ω e k X S a b A B}
   have ea := ra.eq hZF.1 (self a A fa)
   have eb := rb.eq hZF.1 (self b B fb)
   subst a₀ b₀
-  exact_pack ⟨d,q,r,add,sq,hq,fr,root,groups⟩
+  balance via []
 
 /-- 从同一两图实际造出全部旧标签、指定 pending 与高度，不预设元组。 -/
 theoremₛ td_tuple_pending_l {ω e k X S a b A B p α}

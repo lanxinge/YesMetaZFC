@@ -71,10 +71,13 @@ theoremₛ fi_finite_base_l (h) {ω D μ S} (hw)
     exact (hB U).trans ((and_congr (hP U) Iff.rfl).trans ⟨And.right, fun hu =>
       ⟨fun x hx => (hu.elim fun H h => ((h.2.2 x).mp hx).1), hu⟩⟩)
   obtain ⟨W, hW, ws⟩ := ZF.finite_family_space_l I h hw μi size
-  obtainₛ g, hg, read := ⟪H ∈ W ↦ U ∈ B | Fi_meet_d(D, H, U)⟫ using I
-  case total => exact fun H _ => fi_meet_l h D H
-  case unique => exact fun H _ U V hu hv => h.1.eq_of_same_members U V (fun x => (hu x).trans (hv x).symm)
-  case bound => exact fun H U hh hu => (base U).mpr ⟨H, (hW H).mp hh |>.1, (hW H).mp hh |>.2, hu⟩
+  obtainₛ (point) g, hg, read := ⟪H ∈ W ↦ U ∈ B | Fi_meet_d(D, H, U)⟫ using I
+  case value =>
+    intro H hh
+    obtain_dep ⟨U, hu⟩ := fi_meet_l h D H
+    refine ⟨U, (base U).mpr ⟨H, (hW H).mp hh |>.1, (hW H).mp hh |>.2, hu⟩, hu, ?_⟩
+    intro V hv
+    exact h.1.eq_of_same_members U V (fun x => (hu x).trans (hv x).symm)
   have onto : M.IsSetSurjectiveOnto I g W B := by
     intro U hu
     obtain ⟨H, hs, fin, meet⟩ := (base U).mp hu

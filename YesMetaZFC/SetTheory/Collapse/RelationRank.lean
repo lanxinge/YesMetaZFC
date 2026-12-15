@@ -44,12 +44,11 @@ theoremₛ wr_exists_l (hZF) {X R} (hw : Wf_rel_d X R) :
     ∃ α F, M.IsOrdinal α ∧ M.IsSetFunctionFromTo I F X α ∧ M.IsSetSurjectiveOnto I F X α ∧ Wr_d I X R F := by
   obtain_dep ⟨T, G, hg, step, range, trans⟩ := wc_collapse_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw
   obtain_dep ⟨α, H, ha, hh, onto, eh⟩ := ZF.rk_image_l I hZF trans
-  obtainₛ D, hd, ed := ⟪a ∈ X ↦ x ∈ T | Rd_entry_d(a, x, G)⟫ using I
-  case total => exact fun a ha => (hg.2.1 a ha).imp fun x hx => hx.2
-  case unique =>
-    exact fun a ha x y hx hy => hg.2.2 a ha x (hg.bound_l hx).2
-      y (hg.bound_l hy).2 hx hy
-  case bound => exact fun _ _ _ hx => (hg.bound_l hx).2
+  obtainₛ (point) D, hd, ed := ⟪a ∈ X ↦ x ∈ T | Rd_entry_d(a, x, G)⟫ using I
+  case value =>
+    intro a ha
+    obtain_dep ⟨x, hx, h⟩ := hg.2.1 a ha
+    exact ⟨x, hx, h, fun y hy => hg.2.2 a ha x hx y (hg.bound_l hy).2 h hy⟩
   have eg a x : M.PairMember I a x D ↔ Rd_entry_d a x G := (ed a x).trans ⟨And.right, fun h => ⟨(hg.bound_l h).1, h⟩⟩
   obtain_dep ⟨F, hf, ef⟩ := ZF.exists_compositionFunction hZF I hd hh
   have val a β : M.PairMember I a β F ↔ ∃ x, Rd_entry_d a x G ∧ Rk_d I x β := by

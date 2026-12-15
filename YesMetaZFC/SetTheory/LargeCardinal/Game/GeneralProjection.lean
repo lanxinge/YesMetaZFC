@@ -247,8 +247,7 @@ theoremₛ Tg_raw_critical_d.mem_l
     It_critical_bound_d I γ₀ Q E := by
   intro i p κ L F entry payload
   obtain_dep ⟨d,X,R,C,q,γ,V,t,node,model,_,slice,lower⟩ := h i p κ L F entry payload
-  obtain_dep ⟨s,layer,_⟩ := slice.mem_layer_l hZF source trans hN rank carrier
-  exact_pack ⟨d,X,R,node,model,γ,s,layer,lower⟩
+  balance via [slice.mem_layer_l hZF source trans hN rank carrier]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -467,7 +466,7 @@ theoremₛ Tg_raw_iteration_run_d.mem_shifted_l
   intro b wf
   obtain_dep ⟨d,N,W,P,j,Y',F',S',target,_,ready,cone,leg,_,iY,iF,iS,space,tree,proj⟩ :=
     h.wf_mem_projection_l hZF u root cut source trans numbers space closed input played wf
-  exact_pack ⟨d,N,W,P,j,Y',F',S',target,ready,cone,leg,iY,iF,iS,space,tree,proj⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -635,8 +634,7 @@ theoremₛ Tg_game_d.mem_strategy_l
       Gm_strategy_d I false Ω p.A.val J σ₀ ∧
       ∀ f, Fn0_d Ω p.A.val f → Gm_follows_d I false Ω σ₀ f →
         Tg_gp_d hZF Ω o c p.A.val Y.val T.val p.S.val f := by
-  obtain_dep ⟨_,z,numbers⟩ := tg_numbers_mem_l hZF hΩ certificate source trans p.ω game.setup.omega
-  balance [game.mem_shifted_strategy_l]
+  balance [game.mem_shifted_strategy_l] via [tg_numbers_mem_l hZF hΩ certificate source trans p.ω game.setup.omega]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

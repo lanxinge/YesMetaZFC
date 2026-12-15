@@ -45,8 +45,9 @@ private theoremₛ ec_real_family_image_l {ω c d X R Y S j D D'}
     simp only [schema_read, φ,Formula.satisfies_forallMem_iff,Formula.satisfies_subset_iff]
     rfl
   have w := map.omega_l I Z hw hx hy mx my wx
-  exact (sat η).mp ((smap_delta_l I Z hw hx hy mx my map φ (by decide) (.forallMem _ (.atom ..))
-    ξ η (Fin.cases im (fun _ => w))).mp ((sat ξ).mpr sub))
+  have c : φ.FreeClosed := by decide
+  have d : φ.IsDelta0 := .forallMem _ (.atom ..)
+  transferₛ from sub via [(sat ξ), map, (sat η)]
 
 /-- 定义域可能是一整个实数集；每一个实数已在施加源中，故原嵌入固定整套指标。 -/
 theoremₛ ec_real_family_fixed_l {ω τ κ K c X R d Y S j P D}

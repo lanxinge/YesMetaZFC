@@ -36,8 +36,7 @@ theoremₛ mv_collapse_name_l (Z : M.Models ZF) {w b} (hw : M.IsOmega w)
     intro t _
     obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M Z bB t
     obtainₛ p, sp := ⟪{t}⟫
-    obtain ⟨z,sz⟩ := I.total s p
-    exact ⟨z,⟨s,p,cs,sp,sz⟩⟩
+    balance via [I.total s p]
   case unique =>
     intro t _ z z' h h'
     obtain_dep ⟨s,p,cs,sp,sz⟩ := h
@@ -58,8 +57,7 @@ theoremₛ mv_collapse_name_l (Z : M.Models ZF) {w b} (hw : M.IsOmega w)
   · rintro ⟨z,sz,hz⟩
     obtain_dep ⟨t,tx,s',p',cs,sp,sz'⟩ := (row z).mp hz
     obtain ⟨rfl,rfl⟩ := I.injective sz sz'
-    obtain_dep ⟨i,hi,a,ha,it⟩ := (hX t).mp tx
-    exact_pack ⟨i,a,t,hi,ha,it,cs,sp⟩
+    balance via [(hX t).mp tx]
   · rintro ⟨i,a,t,hi,ha,it,cs,sp⟩
     obtain ⟨z,sz⟩ := I.total s p
     exact ⟨z,sz,(row z).mpr ⟨t,(hX t).mpr ⟨i,hi,a,ha,it⟩,s,p,cs,sp,sz⟩⟩

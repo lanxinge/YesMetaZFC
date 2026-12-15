@@ -27,8 +27,7 @@ theoremₛ ra_sw_hull_exists_l (Z) {ω A α C T} (oa : M.IsOrdinal α)
     (hw) (hC : Ja_value_d A α C) (sub) :
     ∃ β L H, M.IsOrdinal β ∧ Ra_order_value_d A β C L ∧ Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H := by
   obtain_dep ⟨β, L, ob, hL⟩ := ja_order_rep_l Z oa hC
-  obtain_dep ⟨H, hH⟩ := ra_sw_hull_order_l Z hw ob hL sub
-  exact ⟨β, L, H, ob, hL, hH⟩
+  balance via [ra_sw_hull_order_l Z hw ob hL sub]
 
 theoremₛ Ra_sw_hull_d.unique_l (k : M.Models KP) {ω A C L T H J}
     (h : Ra_sw_hull_d k ω A C L T H) (j : Ra_sw_hull_d k ω A C L T J) : H = J :=
@@ -41,7 +40,7 @@ theoremₛ ra_sw_projectum_hull_l (Z) {ω A α C ρ p} (oa hw hC) (sub : M.Membe
   obtainₛ T, hT := ⟪ρ ∪ {p}⟫
   obtain_dep ⟨β, L, H, ob, hL, hull⟩ := ra_sw_hull_exists_l Z oa hw hC (fun x hx =>
     ((hT x).mp hx).elim (sub x) (fun eq => eq.symm ▸ pC))
-  exact ⟨T, β, L, H, hT, ob, hL, hull⟩
+  balance via []
 
 /-- 原层中为真的内部 Σ₁ 见证问题，在任何同图闭壳中已有返回值。 -/
 theoremₛ Ra_sw_closed_d.witness_l (Z) {ω A B α β c C R L H u a i s b n F r}

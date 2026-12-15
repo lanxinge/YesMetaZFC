@@ -48,6 +48,6 @@ theoremₛ row_cohen_successor_l (hZF)
   obtain_dep ⟨D, V, G, hStage, hNext, hReg, hId, hRestr, hSupp⟩ :=
     row_successor_l hZF h hβ hNames.1.1 hNames.1.2.1 hNames.1.2.2
       (hNames.2.2.2.1 e h.base (nz h.base)) (hNames.2.2.2.2 e h.base (nz h.base))
-  exact_pack ⟨D, V, G, hStage, ⟨A, T, t, hNames, hNext⟩, hReg, hId, hRestr, hSupp⟩
+  balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

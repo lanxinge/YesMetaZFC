@@ -2,13 +2,16 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BadBranchVector
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchOrdinalCofinality
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchVectorCardinal
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
+import YesMetaZFC.Tactic.Witness.Let
 
-section _merged_0_BranchVectorBound
-/-! # 一个根序数的像同时界住复制树中的全部坏枝函数 -/
+/-! # 坏枝函数在复制树中的共同上界、相对证书搬运与下降像 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
-variable {M : Structure.{u}} (Z : M.Models ZF)
+variable {M : Structure.{u}}
+
+section
+variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 private set_predicate It_vec_bound_d / it_vec_bound_m (o G H i a) in M using Z.1 :=
@@ -55,8 +58,8 @@ theoremₛ It_desc_vectors_d.bound_l (CM : M.Models ZFC)
     obtain_dep ⟨D',f',p',_,_,vals⟩ := vectors.rows i u iu
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M p p'
     have xV := (rd_entry_transitive_l (vr.transitive_l tr hV) fV bx).2
-    balance [ot.transitive, vr.ordinal_height_l, (vals b x bx).1])
-  obtainₛ A, rA := ⟪ranₛ(F)⟫
+    exact ot.transitive a lt x (vr.ordinal_height_l Z tr hV (vals b x bx).1 xV))
+  letₛ A := ⟪ranₛ(F)⟫ with rA
   obtain_dep ⟨β,βη,upper⟩ := (reg.range_bounded_of_domain_mem Z I wη ff rA).exists_bound
   obtain_dep ⟨γ,γη,βγ⟩ := reg.isLimitOrdinal.2.2 β βη
   have ord := reg.isCardinal.1.mem γη
@@ -77,15 +80,9 @@ theoremₛ It_desc_vectors_d.bound_l (CM : M.Models ZFC)
   have same := (kpair_injective_l M (e ▸ vEh) p).2
   exact oγ'.transitive t tg x (read b x (same ▸ bx))
 
-end YesMetaZFC.SetTheory.LargeCardinal
-end _merged_0_BranchVectorBound
+end
 
-section _merged_1_BranchVectorImage
-/-! # 逐点下降关系的原始证书沿复制边传递 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}}
+/-! ## 逐点下降关系的原始证书沿复制边传递 -/
 
 set_predicate It_vnode_d / it_vnode_m (ω γ B u i f D) in M :=
   ⟪kpair0_sat_l(u,i,f) ∧ i ∈ ω ∧ Fn0_d(D,γ,f) ∧
@@ -130,6 +127,7 @@ structure It_vlocal_d (X ω T B γ C R θ F : M.Domain) : Prop where
   function : Fn0_d C θ F
   strict : ∀ u v a b, Rd_entry_d u v R → Rd_entry_d u a F → Rd_entry_d v b F → M.mem a b
 
+section
 variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
@@ -147,7 +145,7 @@ theoremₛ it_vector_image_l
     (fn : Fn0_d C θ F)
     (strict : ∀ u v a b, Rd_entry_d u v R → Rd_entry_d u a F → Rd_entry_d v b F → M.mem a b) :
     It_vlocal_d Y ω T' B' γ' C' R' θ' F' := by
-  obtainₛ z, hz := ⟪∅[M]⟫
+  letₛ z := ⟪∅[M]⟫ with hz
   have hwj := map.omega_l I Z hw hx hy mx my wX
   let nx : Nonempty {a // M.mem a X} := ⟨⟨ω,wX⟩⟩
   let ny : Nonempty {a // M.mem a Y} := ⟨⟨ω,map.1.1.output_mem_of_pairMember hwj⟩⟩
@@ -167,16 +165,12 @@ theoremₛ it_vector_image_l
       (ω γ B u i f D : (rt_model_l U n).Domain) :
       It_vnode_d ω γ B u i f D ↔ It_vnode_d ω.val γ.val B.val u.val i.val f.val D.val := by
     let q : Env (rt_model_l U n) 7 := ⟨fun k => [ω,γ,B,u,i,f,D].get k,fun _ => ω⟩
-    exact (it_vnode_sat_l (rt_model_ext_l Z.1 ht n) q ..).symm.trans
-      ((rt_model_delta_l ht n (it_vnode_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-        (.bound 4) (.bound 5) (.bound 6)) q).trans (it_vnode_sat_l Z.1 _ ..))
+    transferₛ via ht
   have edges {U} (ht : M.TransitiveSet U) (n : Nonempty {a // M.mem a U})
       (T B γ u v i j f g : (rt_model_l U n).Domain) :
       It_vedge_d T B γ u v i j f g ↔ It_vedge_d T.val B.val γ.val u.val v.val i.val j.val f.val g.val := by
     let q : Env (rt_model_l U n) 9 := ⟨fun k => [T,B,γ,u,v,i,j,f,g].get k,fun _ => T⟩
-    exact (it_vedge_sat_l (rt_model_ext_l Z.1 ht n) q ..).symm.trans
-      ((rt_model_delta_l ht n (it_vedge_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-        (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)) q).trans (it_vedge_sat_l Z.1 _ ..))
+    transferₛ via ht reading it_vedge_sat_l
   have lawX : Formula.satisfies ξ φ := by
     apply (it_vlaw_sat_l ex ξ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mpr
     constructor
@@ -213,16 +207,7 @@ theoremₛ it_vector_image_l
     exact (rt_entry_l hy ny Z.1 u' v' (ζ.bound 5)).mp
       (lawY.2 u' v' ⟨i,hi⟩ ⟨j,hj⟩ ⟨f,hf⟩ ⟨g,hg⟩ uC vC ((edges hy ny _ _ _ _ _ _ _ _ _).mpr h))
 
-end YesMetaZFC.SetTheory.LargeCardinal
-end _merged_1_BranchVectorImage
-
-section _merged_2_BranchVectorDescent
-/-! # 把各结点的实际枝函数送进同一个下降秩的像 -/
-namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal
-universe u
-variable {M : Structure.{u}} (Z : M.Models ZF)
-local_alias "I" => kp_pair_l (ZF.modelsKP Z)
+/-! ## 把各结点的实际枝函数送进同一个下降秩的像 -/
 
 private set_predicate It_vvalue_d / it_vvalue_m (o G H F i a) in M using Z.1 :=
   ⟪∃ k u D f v E, it_map_sat_l(G,o,i,k) ∧ rd_entry0_sat_l(i,u,H) ∧ kpair0_sat_l(u,D,f) ∧
@@ -341,7 +326,7 @@ theoremₛ it_vector_descent_l (CM : M.Models ZFC)
     obtain_dep ⟨F₀,_,jF⟩ := map.1.1.2.2 Fᵢ (ki.1.1.output_mem_of_pairMember kF)
     have eqF := ljmap.1.1.1.2 F F₀ Fⱼ (diagram.comp o i j k g l ik ig jl F Fᵢ F₀ kF jF) lF
     have vt := (map.entry_l Z hw src.transitive dst.transitive m n jv at₀ (eqF ▸ jF)).mp va
-    exact ⟨t,at₀,by balance [lj.strict]⟩
+    exact ⟨t,at₀,lj.strict w v' b t cmp wb vt⟩
 
+end
 end YesMetaZFC.SetTheory.LargeCardinal
-end _merged_2_BranchVectorDescent

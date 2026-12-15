@@ -61,8 +61,7 @@ set_predicate_rule Il_succ_record0_d := il_succ_record0_sat_l
 
 theoremₛ Il_succ_record0_d.target_l {kp : M.Models KP} {S p ω L C X R κ J H a B T j : M.Domain}
     (h : Il_succ_record0_d kp S p ω L C X R κ J H a B T j) : Smdl0_d a B T := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,target,_⟩ := h
-  exact target
+  balance via [h]
 
 variable (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z

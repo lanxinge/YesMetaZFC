@@ -75,8 +75,7 @@ theoremₛ ct_seed_fetch_l {ω δ V P R κ K} (hw : M.IsOmega ω)
   obtain_dep ⟨t,rt,_,tr⟩ := ft_seed_rep_l I Z r.generic r.union (fun _ h => h)
   have S_K : M.MemberSubset r.support K := (v_transitive_l I rankK) r.support (ft_support_rank_l I Z rankK low r.union)
   have ne p (gp : G p) : ∃ q, M.mem q p := by
-    obtain_dep ⟨_,_,_,_,h⟩ := A.valid p (generic.proper p gp).1
-    exact h.2.2.1
+    balance via [A.valid p (generic.proper p gp).1]
   have intersection : Sp_inter_d (M := N) U (ft_class_l Z order generic s) (ft_class_l Z order generic t) := by
     intro q
     have exactS := ft_seed_refine_exact_l zC hw rank order generic A seed q
@@ -233,39 +232,22 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
     simp only [χ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZN.1,
       ct_fetch_sat_l ZN,Definitional.Term.eval_weaken]
     rfl
-  obtainₛ g₀, fg₀, code := ⟪i ∈ u ↦ x ∈ Y | law(i, x)⟫ using Iₙ
-  case total =>
+  obtainₛ (point) g₀, fg₀, code := ⟪i ∈ u ↦ x ∈ Y | law(i, x)⟫ using Iₙ
+  case value =>
     intro i hi
     obtain_dep ⟨n,hn,in₀⟩ := (old i).mp hi
-    obtain_dep ⟨r,b,h,hr,nb,kb,ih,func,fetch,mem⟩ := row n i hn in₀
-    exact ⟨_,⟨h,ih,fetch⟩⟩
-  case unique =>
-    intro i hi x y hx hy
-    obtain_dep ⟨n,hn,in₀⟩ := (old i).mp hi
-    obtain_dep ⟨r,b,h,hr,nb,kb,ih,func,fetch,mem⟩ := row n i hn in₀
-    obtain_dep ⟨h₁,e₁,v₁⟩ := hx
-    obtain_dep ⟨h₂,e₂,v₂⟩ := hy
-    have ex := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 i h₁ h e₁ ih
-    have ey := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 i h₂ h e₂ ih
-    exact Ct_fetch_d.unique_l ZN func (ex ▸ v₁) (ey ▸ v₂)
-  case bound =>
-    intro i x hi hx
-    obtain_dep ⟨n,hn,in₀⟩ := (old i).mp hi
-    obtain_dep ⟨r,b,h,hr,nb,kb,ih,func,fetch,mem⟩ := row n i hn in₀
-    obtain_dep ⟨h₁,e₁,v₁⟩ := hx
-    have eq := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 i h₁ h e₁ ih
-    exact (Ct_fetch_d.unique_l ZN func fetch (eq ▸ v₁)) ▸ mem
+    obtain_dep ⟨r,_,h,_,_,_,ih,func,fetch,mem⟩ := row n i hn in₀
+    refine ⟨_, mem, ⟨h, ih, fetch⟩, ?_⟩
+    rintro y ⟨g, ig, hy⟩
+    have eq := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 i g h ig ih
+    exact Ct_fetch_d.unique_l ZN func fetch (eq ▸ hy)
   obtain_dep ⟨B,wf,mem⟩ := wf_membership_l ZN Y
   apply wf_no_desc_l ZN ωN wf (fn0_of_function_l (ZF.modelsKP ZN) fg₀)
   intro i j x y succ ix jy
   obtain_dep ⟨n,hn,in₀⟩ := (old i).mp (fg₀.input_mem_of_pairMember ix)
   obtain_dep ⟨m,hm,jm⟩ := (old j).mp (fg₀.input_mem_of_pairMember jy)
-  let ξ : Env M 2 := ⟨Fin.cases m (fun _ => n),fun _ => n⟩
-  let ζ : Env N 2 := ⟨Fin.cases j (fun _ => i),fun _ => i⟩
-  let θ := KP.succ0_m (.bound (0 : Fin 2)) (.bound 1)
-  have sm : M.SuccessorOf m n := (KP.succ0_sat_l Z.1 ξ (.bound 0) (.bound 1)).mp
-    ((ft_project_elementary_l zC hw rank refines order generic θ (KP.succ0_m_freeClosed _ _ rfl rfl) ξ ζ
-      (Fin.cases jm (fun _ => in₀))).mp ((KP.succ0_sat_l ZN.1 ζ (.bound 0) (.bound 1)).mpr succ))
+  have sm : M.SuccessorOf m n := by
+    transferₛ from succ via (ft_project_elementary_l zC hw rank refines order generic)
   have se := image_successor_l (hEN := ZE.1) e ei ef Z.1 sm
   obtain_dep ⟨r,b,h,hr,nb,kb,ih,func,fetch,rb⟩ := row n i hn in₀
   obtain_dep ⟨s,b',h',hs,mb',kb',jh,func',fetch',sb'⟩ := row m j hm jm

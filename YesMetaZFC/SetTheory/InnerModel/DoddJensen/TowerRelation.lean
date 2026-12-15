@@ -60,7 +60,7 @@ theoremₛ Dj_slot_d.eq_l {i S T B : M.Domain} (s : Dj_slot_d i S B) (t : Dj_slo
 theoremₛ Dj_law_d.at_l {G F R S ξ f g u v} (law : Dj_law_d δ j G F R S)
     (xd : M.mem ξ δ) (fg : M.mem f G) (gg : M.mem g G) (fu : Dj_realize_d F f ξ u) (gv : Dj_realize_d F g ξ v) :
     Dj_at_seed_d j ξ (fun i => ∀ x y, Rd_entry_d i x f → Rd_entry_d i y g → (Rd_entry_d x y R ↔ Rd_entry_d u v S)) :=
-  law ξ xd f fg g gg u v fu gv
+  by balance [law]
 
 variable (t : Dj_tower_d k Λ ω κ L U δ V j X Y H)
 include t

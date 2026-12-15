@@ -55,8 +55,7 @@ theoremₛ dj_lim_cone_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F}
   have rep i x y : Dj_lim_rep_d q F i x y ↔ ∃ u, KPair_d M u i x ∧ Rd_entry_d u y r := by
     refine ⟨fun ⟨u, b, ux, ub, by'⟩ => ⟨u, ux, (rread u y).mpr ⟨(lim.projection.bound_l ub).1, b, ub, by'⟩⟩, ?_⟩
     rintro ⟨u, ux, uy⟩
-    obtain_dep ⟨_, b, ub, by'⟩ := (rread u y).mp uy
-    exact ⟨u, b, ux, ub, by'⟩
+    balance via [rread]
   have model i (hi : M.mem i α) : ∃ c X W, Rd_entry_d i c Q ∧ Smdl_d I c X W := by
     obtain_dep ⟨c, ic⟩ := (h.model_domain i).mp hi
     obtain_dep ⟨X, W, sm⟩ := h.models i c ic
@@ -110,7 +109,6 @@ theoremₛ dj_limit_realize_l (Z) {α L Q G A p H R q C S E c}
       Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y V W ∧
       Dj_lim_cone_d (kp_pair_l (ZF.modelsKP Z)) α Q G q F Y P ∧ Dj_lim_proj_d α q F P := by
   obtain_dep ⟨Y, F, V, d, W, iso, mark, pred, _⟩ := di_pred_collapse_l Z sm.2.1 mem ext wf
-  obtain_dep ⟨P, cone, proj⟩ := dj_lim_cone_l Z h sys lim iso
-  exact ⟨Y, F, V, d, W, P, iso, mark, pred, cone, proj⟩
+  balance via [dj_lim_cone_l Z h sys lim iso]
 
 end YesMetaZFC.SetTheory.InnerModel

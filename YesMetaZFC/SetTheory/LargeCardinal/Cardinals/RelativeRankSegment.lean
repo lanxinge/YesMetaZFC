@@ -245,8 +245,7 @@ theoremₛ Er_level_d.rank_l (hZF) {ω μ K X α V R κ B}
   obtain_dep ⟨hB, hierarchy⟩ := rank.rank_l hZF hX hV hα hκ h.member h.hierarchy
   obtain_dep ⟨_, f, _, hf, iso⟩ := h.code
   have hfV := rank.relation_mem_l hX hV hα hκ hB hf iso.function.1
-  obtain_dep ⟨T, hT, _, code⟩ := ep_transitive_code_l hZF source iso.transitive hfV (iso.bijection_l (ZF.modelsKP hZF))
-  exact_pack ⟨hB, hierarchy, T, f, hT, hfV, code⟩
+  balance via [ep_transitive_code_l hZF source iso.transitive hfV (iso.bijection_l (ZF.modelsKP hZF))]
 
 /-- 自动读取已经装配的相对秩层枚举，将序数限制恢复为整个秩层的限制。 -/
 theoremₛ Er_level_d.restriction_l (hZF)

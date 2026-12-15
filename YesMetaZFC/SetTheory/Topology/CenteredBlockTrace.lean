@@ -19,12 +19,14 @@ set_predicate Bl_centered_d / bl_centered_m (ω C B) in M using I :=
 theoremₛ bl_trace_map_l (h : M.Models ZF) {ω P C B} (hp : M.IsPowerSetOf P ω) :
     ∃ g H, M.IsSetFunctionFromTo I g B H ∧ M.MemberSubset H P ∧ M.IsSetSurjectiveOnto I g B H ∧
       ∀ A T, M.PairMember I A T g → Psi_lower_trace_d I ω C A T := by
-  obtainₛ g, gf, gr := ⟪A ∈ B ↦ T ∈ P | Psi_lower_trace_d(ω, C, A, T)⟫ using I
-  case total => exact fun A _ => bl_trace_exists_l I h ω C A
-  case unique =>
-    exact fun A _ T U at' au => h.1.eq_of_same_members T U (fun x =>
-      (at' x).trans (au x).symm)
-  case bound => exact fun A T _ ht => (hp T).mpr (fun x hx => ((ht x).mp hx).1)
+  obtainₛ (point) g, gf, gr := ⟪A ∈ B ↦ T ∈ P | Psi_lower_trace_d(ω, C, A, T)⟫ using I
+  case value =>
+    intro A _
+    obtain_dep ⟨T, ht⟩ := bl_trace_exists_l I h ω C A
+    refine ⟨T, (hp T).mpr (fun x hx => ((ht x).mp hx).1), ht, ?_⟩
+    intro U au
+    exact h.1.eq_of_same_members T U (fun x =>
+      (ht x).trans (au x).symm)
   obtainₛ H, hr := ⟪ranₛ(g)⟫
   exact ⟨g, H, ⟨gf.1, gf.2.1, fun A ab =>
     (gf.2.2 A ab).imp fun T at' => ⟨(hr T).mpr ⟨A, at'.2⟩, at'.2⟩⟩,

@@ -64,8 +64,7 @@ theoremₛ collect_l .. (xy) {n} (φ : Delta0BinarySchema n) (ρ par)
   obtain_dep ⟨B, by', reflect⟩ := cut.reflect_family_l C hw wk xy ρ par
   refine ⟨B, by', fun i ix => ?_⟩
   obtain_dep ⟨z, zy, val⟩ := total i ix
-  obtain_dep ⟨w, wb, _, out⟩ := reflect φ i ix z zy val
-  exact ⟨w, wb, out⟩
+  balance via [reflect φ i ix z zy val]
 
 theoremₛ model_l (ne : Nonempty {x // M.mem x Y}) : (rt_model_l Y ne).Models KPi := by
   have tr := ja_value_trans_l K cut.layer

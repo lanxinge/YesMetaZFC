@@ -127,18 +127,14 @@ theoremₛ nm_prefix_elementary_l
       exact (and_iff_right hK).symm.trans ((row' K x).symm.trans (exists_congr fun z =>
         ⟨fun ⟨zK,zx⟩ => (ck z x).mpr ⟨(stage'.2.1 z).mpr ⟨(sys'.index.bound_l zK).1,zK⟩,zx⟩,
           fun zx => ⟨((stage'.2.1 z).mp ((ck z x).mp zx).1).2,((ck z x).mp zx).2⟩⟩))
-    obtainₛ u, fu, cu := ⟪a ∈ X ↦ b ∈ Y | ∃ x, Rd_entry_d(a, x, g) ∧ Rd_entry_d(b, x, k)⟫ using I
-    case total =>
+    obtainₛ (point) u, fu, cu := ⟪a ∈ X ↦ b ∈ Y | ∃ x, Rd_entry_d(a, x, g) ∧ Rd_entry_d(b, x, k)⟫ using I
+    case value =>
       intro a ha
-      obtain_dep ⟨x,_,ax⟩ := fg.2.2 a ((stage.2.1 a).mp ha).1
-      obtain_dep ⟨b,bx⟩ := (ranges x).mp ⟨a,ha,ax⟩
-      exact ⟨b,⟨x,ax,bx⟩⟩
-    case unique =>
-      intro a _ b c ab ac
-      obtain_dep ⟨x,ax,bx⟩ := ab
-      obtain_dep ⟨y,ay,cy⟩ := ac
+      obtain_dep ⟨x, _, ax⟩ := fg.2.2 a ((stage.2.1 a).mp ha).1
+      obtain_dep ⟨b, bx⟩ := (ranges x).mp ⟨a, ha, ax⟩
+      refine ⟨b, ek.1.1.input_mem_of_pairMember bx, ⟨x, ax, bx⟩, ?_⟩
+      rintro c ⟨y, ay, cy⟩
       exact ek.1.2 b c x bx ((fg.1.2 a x y ax ay).symm ▸ cy)
-    case bound => exact fun a b _ h => ek.1.1.input_mem_of_pairMember h.choose_spec.2
     have bk : M.IsSetBijectionFromTo I u X Y := ⟨⟨fu,fun a b z az bz => by
       obtain_dep ⟨x,ax,zx⟩ := ((cu a z).mp az).2
       obtain_dep ⟨y,by₀,zy⟩ := ((cu b z).mp bz).2
@@ -216,18 +212,14 @@ theoremₛ nm_limit_ordinal_elementary_l (hZFC)
       refine p.trans ((and_iff_right hi).symm.trans ((row i y).symm.trans ?_))
       exact exists_congr fun a => ⟨fun ⟨ai,ay⟩ => (spec a y).mpr ⟨(stage.2.1 a).mpr ⟨(sys.index.bound_l ai).1,ai⟩,ay⟩,
         fun ay => ⟨((stage.2.1 a).mp ((spec a y).mp ay).1).2,((spec a y).mp ay).2⟩⟩
-    obtainₛ u, fu, cu := ⟪a ∈ Y₀ ↦ b ∈ C₀ | ∃ z, Rd_entry_d(a, z, k) ∧ Rd_entry_d(b, z, j)⟫ using I
-    case total =>
+    obtainₛ (point) u, fu, cu := ⟪a ∈ Y₀ ↦ b ∈ C₀ | ∃ z, Rd_entry_d(a, z, k) ∧ Rd_entry_d(b, z, j)⟫ using I
+    case value =>
       intro a ha
-      obtain_dep ⟨z,_,az⟩ := ik.1.2.2 a ha
-      obtain_dep ⟨b,bz⟩ := (ranges z).mpr ⟨a,az⟩
-      exact ⟨b,⟨z,az,bz⟩⟩
-    case unique =>
-      intro a _ b c ab ac
-      obtain_dep ⟨u,au,bu⟩ := ab
-      obtain_dep ⟨v,av,cv⟩ := ac
+      obtain_dep ⟨u, _, au⟩ := ik.1.2.2 a ha
+      obtain_dep ⟨b, bu⟩ := (ranges u).mpr ⟨a, au⟩
+      refine ⟨b, elem.1.1.input_mem_of_pairMember bu, ⟨u, au, bu⟩, ?_⟩
+      rintro c ⟨v, av, cv⟩
       exact elem.1.2 b c u bu ((ik.1.1.2 a u v au av).symm ▸ cv)
-    case bound => exact fun a b _ h => elem.1.1.input_mem_of_pairMember h.choose_spec.2
     have readU a b (ab : Rd_entry_d a b u) := ((cu a b).mp ab).2
     have bu : M.IsSetBijectionFromTo I u Y₀ C₀ := ⟨⟨fu,fun a b c ac bc => by
       obtain_dep ⟨x,ax,cx⟩ := readU a c ac

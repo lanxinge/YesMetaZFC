@@ -144,8 +144,7 @@ theoremₛ nm_component_project_rep_l
       (read : ∀ i a b, Rd_entry_d i a e' → (Rd_entry_d i b z ↔ Rd_entry_d a b q))
       (old : Nm_component_d κ A e t r y) : Nm_eval_d q t y := by
     obtain_dep ⟨p,_,fp,yp⟩ := old
-    obtain_dep ⟨f,s,_,ts,_⟩ := ht
-    balance [yp.change_l, agree]
+    balance [yp.change_l, agree] via [ht]
   constructor
   · intro zx
     obtain_dep ⟨r,zr,rx⟩ := (comp.entry_l fu ff).mp zx
@@ -193,8 +192,7 @@ theoremₛ nm_component_rel_l {ω κ ℓ U S G X A e n D W t u f g L}
   · rintro ⟨J,hJ,rel⟩
     obtain_dep ⟨jd,H,hH,pos⟩ := (pow J).mp hJ
     refine ⟨H,hH,fun z fz zi => ?_⟩
-    obtain_dep ⟨x,_,y,_,zx,zy,xy⟩ := rel z (pos z fz zi)
-    exact (read zx zy).mpr xy
+    balance via [rel z (pos z fz zi), read]
   · rintro ⟨H,hH,pos⟩
     obtainₛ J, hJ := ⟪z ∈ D | z ∈ B⟫
     have wJ := (pow J).mpr ⟨fun z hz => ((hJ z).mp hz).1,H,hH,fun z fz zi => (hJ z).mpr
@@ -323,22 +321,18 @@ theoremₛ nm_component_embedding_l
     · exact ⟨fun h => (quot.projection.kernel_l Z.1 quot.equal sc td).mpr
         ((eqv s t).mpr ⟨(quot.projection.function.bound_l sc).1,(quot.projection.function.bound_l td).1,h⟩),
         fun eq => ((eqv s t).mp ((quot.projection.kernel_l Z.1 quot.equal sc td).mp eq)).2.2⟩
-  obtainₛ j, fn, graph := ⟪a ∈ C₀ ↦ c ∈ C | Nm_component_graph_d(κ, A, e, D, p, q, a, c)⟫ using I
-  case total =>
+  obtainₛ (point) j, fn, graph := ⟪a ∈ C₀ ↦ c ∈ C | Nm_component_graph_d(κ, A, e, D, p, q, a, c)⟫ using I
+  case value =>
     intro a ha
-    obtain_dep ⟨f,fa⟩ := (model.map.range a).mp ha
-    obtain_dep ⟨t,g,ht,tg,read⟩ := nm_component_term_l Z space funs hb hn ae ei aℓ full
+    obtain_dep ⟨f, fa⟩ := (model.map.range a).mp ha
+    obtain_dep ⟨t, g, ht, tg, read⟩ := nm_component_term_l Z space funs hb hn ae ei aℓ full
       ((ff f).mp (model.map.projection.input_mem_of_pairMember fa))
-    obtain_dep ⟨c,_,tc⟩ := quot.projection.function.2.1 t ((terms t).mpr ht)
-    exact ⟨c,⟨f,t,fa,tc,⟨g,e,tg,fun _ _ ia => ae.1.1.output_mem_of_pairMember ia⟩,read⟩⟩
-  case unique =>
-    intro a _ c d hc hd
-    obtain_dep ⟨f,s,fa,sc,hs,fs⟩ := hc
-    obtain_dep ⟨g,t,ga,td,ht,gt⟩ := hd
-    exact (equal fa ga sc td hs ht fs gt).mp rfl
-  case bound =>
-    intro a c _ hc
-    exact (quot.projection.function.bound_l hc.choose_spec.choose_spec.2.1).2
+    obtain_dep ⟨c, hc, tc⟩ := quot.projection.function.2.1 t ((terms t).mpr ht)
+    have supp : Nm_supported_d A t := ⟨g, e, tg, fun _ _ ia => ae.1.1.output_mem_of_pairMember ia⟩
+    refine ⟨c, hc, ⟨f, t, fa, tc, supp, read⟩, ?_⟩
+    intro d hd
+    obtain_dep ⟨h, u, ha, ud, hu, eval⟩ := hd
+    exact (equal fa ha tc ud supp hu read eval).mp rfl
   have values a c : Rd_entry_d a c j ↔ Nm_component_graph_d κ A e D p q a c :=
     (graph a c).trans ⟨fun h => h.2,fun h =>
       ⟨model.map.projection.output_mem_of_pairMember h.choose_spec.choose_spec.1,h⟩⟩
@@ -484,8 +478,7 @@ theoremₛ nm_support_one_l
     refine Iff.trans ?_ (range x)
     constructor
     · rintro ⟨a,ax⟩
-      obtain_dep ⟨_,a',_,ax'⟩ := (cj a x).mp ax
-      exact ⟨a',ax'⟩
+      balance via [cj]
     · rintro ⟨a',ax'⟩
       obtain_dep ⟨a,ha,aa⟩ := bi.2 a' (ik.1.input_mem_of_pairMember ax')
       exact ⟨a,(cj a x).mpr ⟨ha,a',aa,ax'⟩⟩

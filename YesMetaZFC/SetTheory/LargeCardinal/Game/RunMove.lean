@@ -328,10 +328,7 @@ theoremₛ Tg_context_d.answer_history_l {Y S μ' K' η' D B T r c d π σ C₀ 
       (Fin.cases rfl (fun a => Fin.elim0 a))))) i
   obtain_dep ⟨v, t, q, pair, next, endt, trace, advance⟩ :=
     tg_answer_advance_l (ZF.modelsKP hZF) fs nd θ issued below request row legal
-  have labels : Fn0_d (θ.bound 26).val ω (θ.bound 23).val := ωθ ▸
-    (fn0_sat_l hZF.1 ..).mp ((rt_model_delta_l fs.transitive nd (fn0_delta_l (.bound 0) (.bound 1) (.bound 2))
-      (⟨fun i => [θ.bound 26, θ.bound 0, θ.bound 23].get i, fun _ => θ.bound 0⟩ : Env (rt_model_l D nd) 3)).mp
-        ((fn0_sat_l ext ..).mpr state.labels))
+  have labels : Fn0_d (θ.bound 26).val ω (θ.bound 23).val := by transferₛ from state.labels via fs.transitive
   have record (h : (rt_model_l D nd).Domain)
       (event : Tg_round_event_d J (θ.bound 4) (θ.bound 1) (θ.bound 2) (θ.bound 19) h (θ.bound 23) v) :
       Tg_trace_d I Y S ω D (θ.bound 4).val (θ.bound 1).val (θ.bound 2).val (θ.bound 19).val h.val
@@ -577,12 +574,8 @@ theoremₛ Tg_run_d.advance_l {ω c₀ o Cᵣ γ Z A x} {v} {u}
         owner.omega_mem hk (owner.transitive _ h.context.member _ ht) labels,
       fixedPast m i U T μ K η D ℓ V q row _ (eτ.symm ▸ hτ),
       fixedPast m i U T μ K η D ℓ V q row _ (ew.symm ▸ hw)⟩)
-  have labels : Fn0_d (ι.bound 26).val ω (ι.bound 23).val :=
-    Eq.mp (congrArg (fun w => Fn0_d (ι.bound 26).val w (ι.bound 23).val) h.omega)
-      ((fn0_sat_l hZF.1 _ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((rt_model_delta_l fs.transitive nc (fn0_delta_l (.bound 0) (.bound 1) (.bound 2))
-        (⟨fun i => [ι.bound 26, ι.bound 0, ι.bound 23].get i, fun _ => ι.bound 0⟩ : Env (rt_model_l (v 5) nc) 3)).mp
-          ((fn0_sat_l ext _ (.bound 0) (.bound 1) (.bound 2)).mpr state.labels)))
+  have labels : Fn0_d (ι.bound 26).val ω (ι.bound 23).val := by
+    transferₛ from state.labels via fs.transitive using [h.omega]
   have et := fn _ _ _ (images 23) (hj.finite_fixed_l hZF owner.omega owner.transitive
     sn.source.transitive h.model mn owner.omega_mem (Eq.mp (congrArg (fun z => M.mem z ω) (request 2)) hk)
       (owner.transitive _ h.context.member _ (ι.bound 23).property) labels)
@@ -718,8 +711,7 @@ theoremₛ Tg_run_real_d.read_l {A n r s : M.Domain} {q : Fin 64 → M.Domain}
     (h : Tg_run_real_d I A n r s) (code : Rt_tuple_d q r) : Tg_real_d I (q 0) (q 1) A (q 5) (q 22) (q 21) n (q 38) s := by
   obtain_dep ⟨X,R,C,c,b,h,hX,hR,hC,hc,hb,hh,real⟩ := h
   have coord {i x} (h : Rt_coord_d i r x) : q i = x := by
-    obtain_dep ⟨v,p,e⟩ := h
-    balance [Eq.trans, congrFun, rt_tuple_inj_l]
+    balance [Eq.trans, congrFun, rt_tuple_inj_l] via [h]
   exact (coord hX).symm ▸ (coord hR).symm ▸ (coord hC).symm ▸
     (coord hc).symm ▸ (coord hb).symm ▸ (coord hh).symm ▸ real
 

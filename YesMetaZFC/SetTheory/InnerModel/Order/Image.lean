@@ -35,8 +35,7 @@ theoremₛ rw_fun_formula_l (hKP) {n} (ρ : Env M n) (k U p x) :
 
 theoremₛ rw_fun_total_l (hKP k) {U p : M.Domain} (hp : Rw_tuple_d U p) : ∃ x, Rw_fun_d k U p x := by
   obtain_dep ⟨a, ha, b, hb, c, hc, hp⟩ := hp
-  obtain_dep ⟨x, hx⟩ := rd_fun_exists_l hKP k a b c
-  exact_pack ⟨x, a, ha, b, hb, c, hc, hp, hx⟩
+  balance via [rd_fun_exists_l hKP k a b c]
 theoremₛ rw_fun_unique_l (hE : Extensional M) {k U p x y} (hx : Rw_fun_d (M := M) k U p x) (hy : Rw_fun_d k U p y) : x = y := by
   obtain_dep ⟨a, _, b, _, c, _, hp, hx⟩ := hx
   obtain_dep ⟨a', _, b', _, c', _, hq, hy⟩ := hy

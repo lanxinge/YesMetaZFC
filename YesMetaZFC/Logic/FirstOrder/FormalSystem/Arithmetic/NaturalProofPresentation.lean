@@ -2,6 +2,7 @@ import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.Delta1ProofPre
 import YesMetaZFC.Logic.FirstOrder.Nonlogical.BasicSetTheory.Infinity
 import YesMetaZFC.Logic.FirstOrder.Metatheory.Propositional
 import YesMetaZFC.Model.FirstOrder.Soundness
+import YesMetaZFC.Tactic.Metatheory
 
 /-! # 将对象证明图的证明码限制在模型内部 ω
 
@@ -26,12 +27,10 @@ theoremₛ models_agree {Traw Thilbert : SetTheory}
   cases hChecked : original.checked number formula with
   | true =>
     have hProof := original.condition_positive (proofCode := number) (formula := formula) hChecked
-    exact ⟨fun _ => hProof.semantically_entails 𝒩 h𝒩,
-      fun _ => hProof.semantically_entails ℳ hℳ⟩
+    exact iff_of_true (hProof.semantically_entails ℳ hℳ) (hProof.semantically_entails 𝒩 h𝒩)
   | false =>
     have hProof := original.condition_negative (proofCode := number) (formula := formula) hChecked
-    exact ⟨fun h => False.elim (hProof.semantically_entails ℳ hℳ h),
-      fun h => False.elim (hProof.semantically_entails 𝒩 h𝒩 h)⟩
+    exact iff_of_false (hProof.semantically_entails ℳ hℳ) (hProof.semantically_entails 𝒩 h𝒩)
 
 noncomputable def template (graph : Delta0ProofGraph) : FormulaTemplate.Binary where
   body := ((.fvar .here : SetOpenTerm [.set,.set]) ∈ₘ ωₘ) ∧ₘ
@@ -40,16 +39,15 @@ noncomputable def template (graph : Delta0ProofGraph) : FormulaTemplate.Binary w
 theoremₛ template_apply (graph : Delta0ProofGraph) {bound free}
     (code conclusion : SetTerm bound free) :
     template graph code conclusion = (code ∈ₘ ωₘ) ∧ₘ graph.condition code conclusion := by
-  exact congrArg (Formula.conj (code ∈ₘ ωₘ))
-    (FormulaTemplate.apply_two_substituteMapped graph.condition
-      (.fvar .here) (.fvar (.there .here)) VariableSubstitution.empty
-      (VariableSubstitution.cons code (VariableSubstitution.cons conclusion VariableSubstitution.empty)))
+  change Formula.substituteMapped _ _ (_ ∧ₘ _) = _
+  simp only [Formula.substituteMapped, FormulaTemplate.apply_two_substituteMapped]
+  rfl
 
 noncomputable def graph (original : Delta0ProofGraph) : Delta0ProofGraph where
   condition := template original
   delta0 code conclusion := by
     rw [template_apply]
-    balance [Formula.IsDelta0.conj, Formula.IsDelta0.rel, original.delta0]
+    exact .conj (.rel _ _) (original.delta0 _ _)
 
 /-- 自然数 guard 使外层证明码存在量词也有界；分类相对于含 ω 的支撑语言。 -/
 theoremₛ comparison_delta0 (original : Delta0ProofGraph) (domain : Delta0CodeDomain)
@@ -77,14 +75,11 @@ noncomputable def presentation {Traw Thilbert : SetTheory}
   condition_positive {proofCode} {formula} h := by
     change Derives Traw [] (template original.graph (numₘ(proofCode)) (IntrinsicQuotation.quote formula))
     rw [template_apply]
-    balance [Derives.conj_intro, hNumeral, original.condition_positive]
+    deriveₘ only [hNumeral proofCode, original.condition_positive h]
   condition_negative {proofCode} {formula} h := by
     change Derives Traw [] (¬ₘ template original.graph (numₘ(proofCode)) (IntrinsicQuotation.quote formula))
     rw [template_apply]
-    apply Derives.neg_intro
-    exact Derives.neg_elim
-      (Derives.conj_elim_right (Derives.assumption List.mem_cons_self))
-      (original.condition_negative h).context_weaken_cons
+    deriveₘ only [original.condition_negative h]
 
 /-- 对象语义直接排除所有非自然数输入；不是只排除外部无穷码。 -/
 theoremₛ natural_of_satisfied (original)

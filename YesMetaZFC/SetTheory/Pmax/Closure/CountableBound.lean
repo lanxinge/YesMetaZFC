@@ -130,7 +130,7 @@ theoremₛ cl_countable_bound_l (K)
     · rintro ⟨q,tag,hq⟩
       obtain_dep ⟨n',nw,x,xa,a,aw,b,bw,t,tP,g,gB,y',yκ,c,tg,tn,xf,xg,yg⟩ := ((cutL q).mp hq).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag c
-      exact_pack ⟨nw,yκ,x,xa,a,aw,b,bw,t,tP,g,gB,tg,tn,xf,xg,yg⟩
+      balance via []
     · rintro ⟨nw,yκ,x,xa,a,aw,b,bw,t,tP,g,gB,tg,tn,xf,xg,yg⟩
       obtain_dep ⟨q,tag⟩ := (kp_pair_l K).total n y
       exact ⟨q,tag,(cutL q).mpr ⟨(dd q).mpr ⟨n,nw,y,yκ,tag⟩,

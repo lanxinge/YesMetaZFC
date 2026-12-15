@@ -63,8 +63,7 @@ private theoremₛ ev_cof_marked_run_l (Z : M.Models ZFC) {ω N d e Seed B₀ U 
       fun T ht => pq T (pp' T ((un T).mpr (Or.inl ht))), ?_, ?_⟩, ?_⟩⟩
     · intro ν νi iν
       obtain ⟨u, hu⟩ := ls
-      obtain ⟨t, ht⟩ := least ν νi iν
-      balance [ZF.exists_compositionInjection]
+      balance [ZF.exists_compositionInjection] via [least ν νi iν]
     · intro j p' B' f' row
       exact ⟨fun T tp => pq T (pp' T ((un T).mpr (Or.inr ⟨j, p', B', f', row, tp⟩))),
         dom f' ((hH f').mpr (Or.inl ((hY f').mpr ⟨j, (vr j f').mpr ⟨p', B', row⟩⟩)))⟩
@@ -174,7 +173,6 @@ theoremₛ ev_canjar_exists_l (Z) {ω P N d δ} (hw hP hN dc hd cf) :
     (en.2.2 i hi).imp fun f hf => ⟨dom.1 f hf.1, hf.2⟩⟩
   obtain ⟨Seed, B, init, proper, free, basis, size, tails⟩ := ev_tail_base_l I h hw
   obtain ⟨F, seq⟩ := ev_cof_run_l I Z hw hN dc hd enN init proper free basis size
-  obtain ⟨p, H, hp, pf, cof, size, _⟩ := ev_cof_finish_l I Z hw hP hN cf dom onto init proper free tails seq
-  exact ⟨p, H, hp, pf, cof, size⟩
+  balance via [ev_cof_finish_l I Z hw hP hN cf dom onto init proper free tails seq]
 
 end YesMetaZFC.SetTheory.Combinatorics

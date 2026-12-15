@@ -200,8 +200,7 @@ theoremₛ ct_bad_shell_seed_l (CM : M.Models ZFC) {ω δ V P R χ α X D A}
   obtain_dep ⟨_,_,_,_,_,B',F',w,k,β,U,⟨tr',iso'⟩,ww,kk,αβ,vr,witness⟩ := sb
   obtain ⟨rfl,rfl⟩ := mc_map_unique_l (ZF.models_kpi_l ZN) iso.toMc_map_d iso'.toMc_map_d tr tr'
   have points (a : M.Domain) (ha : G a) : ∃ z, M.mem z a := by
-    obtain_dep ⟨_,_,_,_,stat⟩ := ref.valid a (g.proper a ha).1
-    exact stat.2.2.1
+    balance via [ref.valid a (g.proper a ha).1]
   have same {u : M.Domain} {v r : N.Domain} (hv : Ft_image_d Z order g u v)
       (hr : Rd_entry_d (M := N) v r F) (uX : M.mem u X) : π r = i u := by
     obtain_dep ⟨q,⟨p,hp,pq⟩,read⟩ := fixed u uX

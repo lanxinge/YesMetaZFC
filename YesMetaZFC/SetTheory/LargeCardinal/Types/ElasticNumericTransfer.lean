@@ -56,15 +56,14 @@ theoremₛ ee_elastic_absolute_l {X} (hX : M.TransitiveSet X) (nx : Nonempty {x 
       Ee_elastic_d ⟨(g.eval ρ).val, (h.eval ρ).val, (i.eval ρ).val, (e.eval ρ).val⟩ (t.eval ρ).val := by
   have read := ee_elastic_sat_l (image_env_l (M := rt_model_l X nx) (N := M) Subtype.val ρ) g h i e t
   simp only [eval_image_env_l (M := rt_model_l X nx) (N := M) Subtype.val ρ] at read
-  exact (rt_model_delta_l hX nx (ee_elastic_delta_l ..) ρ).trans read
+  transferₛ via hX
 
 /-- 任意裸类型的偏算子：只有两条定义域查询同时属于类型时才有前驱。 -/
 theoremₛ ee_minus_exists_l (I : kpair_convention_l.Interpretation M) (hZF : M.Models ZF)
     (ω D : M.Domain) (q : Ee_queries_d M) (t : M.Domain) :
     (∃ v, Ee_minus_d I ω D q t v) ↔ Ee_defined_d q t := by
   refine ⟨fun ⟨_, h, _⟩ => h, fun h => ?_⟩
-  obtain_dep ⟨v, hv⟩ := tm_minus_exists_l I hZF ω D t
-  exact ⟨v, h, hv⟩
+  balance via [tm_minus_exists_l I hZF ω D t]
 
 theoremₛ Ee_minus_d.unique_l (I) (hE : Extensional M)
     {ω D q t v w} (h : Ee_minus_d I ω D q t v) (k : Ee_minus_d I ω D q t w) : v = w :=
@@ -706,8 +705,7 @@ theoremₛ sc_quad_l {X a b c d} (h : Sc_algebra_d X)
     ∃ r, M.mem r X ∧ Rd_quad_d r a b c d := by
   obtain_dep ⟨p, hp, cp⟩ := h.kpair_l hc hd
   obtain_dep ⟨q, hq, cq⟩ := h.kpair_l hb hp
-  obtain_dep ⟨r, hr, cr⟩ := h.kpair_l ha hq
-  exact_pack ⟨r, hr, p, cp, q, cq, cr⟩
+  balance via [h.kpair_l ha hq]
 
 variable (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
@@ -980,11 +978,8 @@ theoremₛ Ic_common_d.numeric_l
     have qV := column φ closed
       ((rt_model_delta_l ut nu (kpair0_delta_l (.bound 0) (.bound 9) (.bound 9)) εU).mpr qU)
     have qD : Formula.satisfies (image_env_l (M := rt_model_l D nd) (N := Yn) Subtype.val υ) φ :=
-      (Formula.closed_env_l φ closed
-        (ρ := image_env_l (M := rt_model_l Vn nv) (N := Yn) Subtype.val υV)
-        (η := image_env_l (M := rt_model_l D nd) (N := Yn) Subtype.val υ) rfl).mp
-          ((rt_model_delta_l vt nv (kpair0_delta_l (.bound 0) (.bound 9) (.bound 9)) υV).mp qV)
-    exact (rt_model_delta_l dt nd (kpair0_delta_l (.bound 0) (.bound 9) (.bound 9)) υ).mpr qD
+      by transferₛ from qV via vt
+    transferₛ from qD via dt
   · have q := column _ (by simp -implicitDefEqProofs)
       (tt_code2_reflect_l hX ut nu omega hwU εU (.bound 11) (.bound 12) (.bound 2) (.bound 15) (.bound 11) (.bound 0) hA names ci₀)
     exact tt_code2_reflect_l hY dt nd omega' hwD υ (.bound 11) (.bound 12) (.bound 2) (.bound 15) (.bound 11) (.bound 0) hAD names'

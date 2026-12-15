@@ -55,8 +55,7 @@ theoremₛ dj_power_collapse_l {t H v}
   refine (comp x z).trans (and_congr_right fun xh => ?_)
   constructor
   · rintro ⟨w, xw, wz⟩
-    obtain_dep ⟨_, f, _, val, fw⟩ := (read x w).mp xw
-    exact ⟨w, ⟨f, fw, val⟩, wz⟩
+    balance via [read]
   · rintro ⟨w, ⟨f, fw, val⟩, wz⟩
     exact ⟨w, (read x w).mpr ⟨xh, f, ul.2.map.projection.input_mem_of_pairMember fw, val, fw⟩, wz⟩
 

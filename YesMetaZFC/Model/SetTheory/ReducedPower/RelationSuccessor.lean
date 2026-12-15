@@ -24,8 +24,7 @@ theoremₛ rc_code_constants_l {ω c Y S d E} (context : Pe_context_d I ω c Y S
       ∀ x f, Rd_entry_d x f K ↔ M.mem x Y ∧ Rf_const_d hZF Y S d x f := by
   have en := context.1.native_l I context.2.1.2.1
   have hd := context.2.2.2.1
-  obtainₛ K, fn, spec := ⟪x ∈ Y ↦ f ∈ Y | Rf_const_d(Y, S, d, x, f)⟫ using I
-  case total => exact fun x hx => context.2.2.2.2 x hx
+  obtainₛ (via [context.2.2.2.2]) K, fn, spec := ⟪x ∈ Y ↦ f ∈ Y | Rf_const_d(Y, S, d, x, f)⟫ using I
   case unique =>
     intro x hx f g hf hg
     obtain_dep ⟨ff, fc⟩ := hf

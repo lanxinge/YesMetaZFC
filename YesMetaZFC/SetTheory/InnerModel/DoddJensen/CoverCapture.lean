@@ -53,8 +53,7 @@ theoremₛ capture_power_l {S P} (hd : M.IsHartogsNumber I δ μ)
   subst H
   have size : M.CardinalLessOrEqual I P μ := by
     obtain_dep ⟨i, id', _, _, _, fi⟩ := small
-    obtain_dep ⟨_, im⟩ := (hd.2 i (hd.1.mem id')).mp id'
-    exact ZF.exists_compositionInjection Z I fi im
+    balance [ZF.exists_compositionInjection] via [(hd.2 i (hd.1.mem id')).mp id']
   have fix x (xr : M.mem x R) : Rd_entry_d x x j := by
     obtain_dep ⟨_, _, _, _, _, tr, src, dst, g, _⟩ := m.graph
     exact g.fixed_subset_l Z hw m.trans tr src dst ss pt (m.trans R (m.src_l rh) x xr)

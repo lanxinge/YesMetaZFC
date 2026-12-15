@@ -1,6 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
-import YesMetaZFC.Tactic.ObtainDep
 
 /-! # 可定义传递关系的内部 ω 链
 

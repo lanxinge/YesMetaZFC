@@ -101,8 +101,8 @@ theoremₛ cr_good_club_exists_l {ω η o κ δ ν m}
     let ξ' := @image_env_l N M Subtype.val 3 ξ
     have sat : Formula.satisfies ξ' (fn0_m (.bound 0) (.bound 1) (.bound 2)) := by
       balance [Iff.mpr, fn0_sat_l, Z.1, fn0_of_function_l]
-    exact fn0_function_l (ZF.modelsKP ZN) ((fn0_sat_l ZN.1 ξ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((smem_delta_image_l I mU (v_transitive_l I rU) (fn0_delta_l ..) ξ).mpr sat))
+    apply fn0_function_l (ZF.modelsKP ZN)
+    transferₛ from sat via mU using [(v_transitive_l I rU)]
   obtain_dep ⟨B,S,product⟩ := fp_product_l ZN wN fN
   have prod := Fp_product_d.ground_image_l ZN Z Subtype.val ni full wN hw fN product
   have wdδ := wd

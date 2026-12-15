@@ -322,10 +322,7 @@ theoremₛ er_cover_l (hZFC : M.Models ZFC)
   obtain_dep ⟨G', _, hjG⟩ := hj.2.2 G hGX
   have hG' := (spred_function_l I hZF source.omega h source.transitive hY hc.image hjQ hjG).mp hG
   have hQ' : M.TransitiveSet Q' := by
-    have tr := spred_delta_l I hZF source.omega h source.transitive hY (n := 1) (Formula.isTransitive (.bound 0))
-      (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _) ⟨fun _ => Q, fun _ => Q⟩ ⟨fun _ => Q', fun _ => Q'⟩ (fun _ => hjQ)
-    simp only [Formula.satisfies_isTransitive_iff] at tr
-    exact tr.mp hQ
+    transferₛ from hQ via h using [source.omega, source.transitive]
   have hkQ := (ed_member_l I hZF source.omega h source.transitive hY hc.image hjQ).mp hκQ
   have hνk := hL ν hνL
   have hνF := levels ν Vν hνk hVν hVY

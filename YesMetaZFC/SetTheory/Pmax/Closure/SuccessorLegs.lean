@@ -71,8 +71,7 @@ theoremₛ cl_last_legs_kp_l {α T G k e}
       exact ⟨p,tag,(read p).mpr ⟨t,ht,f,hf,tag⟩⟩
   refine ⟨D,⟨fun p hp => ?_,fun t f h a b => unique ((law t f).mp ((edge t f).mp a).2)
     ((law t h).mp ((edge t h).mp b).2)⟩,fun t => ?_,fun t f => (edge t f).trans ?_⟩
-  · obtain_dep ⟨t,_,f,_,tag⟩ := (read p).mp hp
-    exact ⟨t,f,tag⟩
+  · balance via [(read p).mp hp]
   · exact ⟨fun ht => (total t ht).imp fun f hf => (edge t f).mpr ⟨ht,hf⟩,fun ⟨f,tf⟩ => ((edge t f).mp tf).1⟩
   · refine ⟨fun h => (law t f).mp h.2,fun h => ⟨?_,(law t f).mpr h⟩⟩
     obtain_dep ⟨g,⟨p,tag,pg⟩,_⟩ := h

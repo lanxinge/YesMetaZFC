@@ -20,25 +20,19 @@ theoremₛ uniformize_l (hZFC : M.Models ZFC) {X Y R}
       ∀ x y, M.PairMember I x y F → M.PairMember I x y R := by
   let hZF := models_zf_l hZFC
   obtain_dep ⟨C, hC⟩ := selector_l hZFC I Y
-  obtainₛ F, hF, he := ⟪x ∈ X ↦ y ∈ Y | ∃ T, (∀ z, z ∈ T ↔ z ∈ Y ∧ ⟨x, z⟩[_] ∈ R) ∧ y ∈ T ∧ ⟨T, y⟩[_] ∈ C⟫ using I
-  case total =>
+  obtainₛ (point) F, hF, he := ⟪x ∈ X ↦ y ∈ Y | ∃ T, (∀ z, z ∈ T ↔ z ∈ Y ∧ ⟨x, z⟩[_] ∈ R) ∧ y ∈ T ∧ ⟨T, y⟩[_] ∈ C⟫ using I
+  case value =>
     intro x hx
     obtainₛ T, hT := ⟪z ∈ Y | ⟨x, z⟩[_] ∈ R⟫ using I
     obtain_dep ⟨y, hy, hc, _⟩ := hC T (fun z hz => ((hT z).mp hz).1)
       ((ht x hx).elim fun y hy => ⟨y, (hT y).mpr hy⟩)
-    exact ⟨y, ⟨T, hT, hy, hc⟩⟩
-  case unique =>
-    intro x hx y z hy hz
-    obtain_dep ⟨T, hT, hy, hcy⟩ := hy
+    refine ⟨y, ((hT y).mp hy).1, ⟨T, hT, hy, hc⟩, ?_⟩
+    intro z hz
     obtain_dep ⟨V, hV, hz, hcz⟩ := hz
     have he := hZFC.1.eq_of_same_members V T (fun w => (hV w).trans (hT w).symm)
     subst V
     obtain_dep ⟨a, _, _, hu⟩ := hC T (fun w hw => ((hT w).mp hw).1) ⟨y, hy⟩
     balance [Eq.trans, hu, (hu z hz hcz).symm]
-  case bound =>
-    intro x y _ hy
-    obtain_dep ⟨T, hT, hy, _⟩ := hy
-    exact ((hT y).mp hy).1
   refine ⟨F, hF, fun x y hxy => ?_⟩
   obtain_dep ⟨T, hT, hy, _⟩ := ((he x y).mp hxy).2
   exact ((hT y).mp hy).2
@@ -133,8 +127,7 @@ theoremₛ iterate_l (hZF : M.Models ZF) {ω X F a} (hω : M.IsOmega ω)
     · intro e he x hx
       exact hz e he x hx ▸ ha
     · intro i hi ih j hij y hy
-      obtain_dep ⟨x, hx⟩ := (hg.1.2.2 i).mp hi
-      balance [hF.output_mem_of_pairMember, hs, ih]
+      balance [hF.output_mem_of_pairMember, hs, ih] via [(hg.1.2.2 i).mp hi]
   refine ⟨g, ⟨hg.1.2.1, hg.1.2.2, fun i hi => ?_⟩, ?_, ?_⟩
   · obtain_dep ⟨x, hx⟩ := (hg.1.2.2 i).mp hi
     exact ⟨x, htarget i hi x hx, hx⟩

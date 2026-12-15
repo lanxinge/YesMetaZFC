@@ -19,31 +19,30 @@ variable {M : Structure.{u}}
 
 section LiftHelpers
 
+variable (hZF : M.Models ZF)
+local_alias "Iz" => kp_pair_l (ZF.modelsKP hZF)
+
 /-- 核心 `W = V_{κ+ω}` 对单元素插入封闭。 -/
-theoremₛ sp_core_insert_mem_l (hZF : M.Models ZF) {ω κ ℓ W r p}
+theoremₛ sp_core_insert_mem_l {ω κ ℓ W r p}
     (hω : M.IsOmega ω) (hκ : M.IsOrdinal κ)
-    (hAdd : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP hZF)) ℓ κ ω)
-    (hW : V_d (kp_pair_l (ZF.modelsKP hZF)) ℓ W)
+    (hAdd : M.IsOrdinalAddition Iz ℓ κ ω) (hW : V_d Iz ℓ W)
     (hr : M.mem r W) (hp : M.mem p W) :
     ∃ r', M.mem r' W ∧ ∀ z, M.mem z r' ↔ M.mem z r ∨ z = p := by
   let hKP := ZF.modelsKP hZF
-  let I := kp_pair_l hKP
+  let I := Iz
   have hLim := (ZF.ordinalAddition_isNormalOrdinalFunction hZF I hκ).limit_value
     (hω.isLimitOrdinal hKP) hAdd
   obtain_dep ⟨σ₁, V₁, hσ₁, hV₁, hrV₁⟩ := (ZF.v_limit_mem_l I hZF hW hLim.2.2 r).mp hr
   obtain_dep ⟨σ₂, V₂, hσ₂, hV₂, hpV₂⟩ := (ZF.v_limit_mem_l I hZF hW hLim.2.2 p).mp hp
   have bound : ∃ σ V, M.mem σ ℓ ∧ V_d I σ V ∧ M.mem r V ∧ M.mem p V := by
-    rcases (hLim.1.mem hσ₁).trichotomy hZF.1 (hLim.1.mem hσ₂)
-        (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP σ₁ σ₂) with hEq | h12 | h21
-    · have heq := hZF.1.eq_of_same_members σ₁ σ₂ hEq
-      subst σ₂
-      exact_pack ⟨σ₁, V₁, hσ₁, hV₁, hrV₁, (ZF.v_unique_l I hZF hV₁ hV₂) ▸ hpV₂⟩
+    rcases KP.ordinal_trichotomy_l hKP (hLim.1.mem hσ₁) (hLim.1.mem hσ₂) with rfl | h12 | h21
+    · exact_pack ⟨σ₁, V₁, hσ₁, hV₁, hrV₁, (ZF.v_unique_l I hZF hV₁ hV₂) ▸ hpV₂⟩
     · exact_pack ⟨σ₂, V₂, hσ₂, hV₂, ZF.v_mono_l I hZF hV₁ hV₂ ((hLim.1.mem hσ₂).transitive.memberSubset h12) r hrV₁, hpV₂⟩
     · exact_pack ⟨σ₁, V₁, hσ₁, hV₁, hrV₁, ZF.v_mono_l I hZF hV₂ hV₁ ((hLim.1.mem hσ₁).transitive.memberSubset h21) p hpV₂⟩
   obtain_dep ⟨σ, V, hσℓ, hV, hrV, hpV⟩ := bound
   obtain_dep ⟨σ', hσ', hσσ'⟩ := hLim.2.2 σ hσℓ
   obtain_dep ⟨V', hV'⟩ := ZF.v_exists_l I hZF (hLim.1.mem hσ')
-  obtainₛ r', hr' := ⟪r ∪ {p}⟫
+  letₛ r' := ⟪r ∪ {p}⟫
   refine ⟨r', ZF.v_mono_l I hZF hV' hW (hLim.1.transitive.memberSubset hσ') r' ?_, hr'⟩
   refine (ZF.v_unfold_l I hZF hV' r').mpr ⟨σ, V, hσσ', hV, fun z hz => ?_⟩
   rcases (hr' z).mp hz with hzr | hzp
@@ -51,27 +50,22 @@ theoremₛ sp_core_insert_mem_l (hZF : M.Models ZF) {ω κ ℓ W r p}
   · exact hzp ▸ hpV
 
 /-- 任意连通到两个核心有限秩步之间的函数图均整体落入核心 `W = V_{κ+ω}`。 -/
-theoremₛ sp_fun_core_mem_l (hZF) {ω κ ℓ W m₁ m₂ σ₁ σ₂ V₁ V₂ F}
-    (hω hκ hAdd hW)
-    (hm₁ : M.mem m₁ ω) (hm₂ : M.mem m₂ ω)
-    (hσ₁ : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP hZF)) σ₁ κ m₁)
-    (hσ₂ : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP hZF)) σ₂ κ m₂)
-    (hV₁ : V_d (kp_pair_l (ZF.modelsKP hZF)) σ₁ V₁)
-    (hV₂ : V_d (kp_pair_l (ZF.modelsKP hZF)) σ₂ V₂)
-    (hF : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) F V₁ V₂) : M.mem F W := by
+theoremₛ sp_fun_core_mem_l {ω κ ℓ W m₁ m₂ σ₁ σ₂ V₁ V₂ F}
+    (hω hκ hAdd hW) (hm₁ : M.mem m₁ ω) (hm₂ : M.mem m₂ ω)
+    (hσ₁ : M.IsOrdinalAddition Iz σ₁ κ m₁) (hσ₂ : M.IsOrdinalAddition Iz σ₂ κ m₂)
+    (hV₁ : V_d Iz σ₁ V₁) (hV₂ : V_d Iz σ₂ V₂)
+    (hF : M.IsSetFunctionFromTo Iz F V₁ V₂) : M.mem F W := by
   let hKP := ZF.modelsKP hZF
-  let I := kp_pair_l hKP
+  let I := Iz
   have hLim := (ZF.ordinalAddition_isNormalOrdinalFunction hZF I hκ).limit_value
     (hω.isLimitOrdinal hKP) hAdd
   have hσ₁ℓ : M.mem σ₁ ℓ := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal hKP) hAdd).mpr (Or.inr ⟨m₁, hm₁, hσ₁⟩)
   have hσ₂ℓ : M.mem σ₂ ℓ := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal hKP) hAdd).mpr (Or.inr ⟨m₂, hm₂, hσ₂⟩)
   have bound : ∃ m σ Vσ, M.mem m ω ∧ M.IsOrdinalAddition I σ κ m ∧ M.mem σ ℓ ∧ V_d I σ Vσ ∧
       M.MemberSubset V₁ Vσ ∧ M.MemberSubset V₂ Vσ := by
-    rcases (hω.members_areOrdinals hKP m₁ hm₁).trichotomy hZF.1 (hω.members_areOrdinals hKP m₂ hm₂)
-        (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP m₁ m₂) with hEq | h12 | h21
-    · have heqm := hZF.1.eq_of_same_members m₁ m₂ hEq
-      subst m₂
-      obtain_dep ⟨_, _, hUniq⟩ := ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP m₁ hm₁)
+    rcases KP.ordinal_trichotomy_l hKP (hω.members_areOrdinals hKP m₁ hm₁) (hω.members_areOrdinals hKP m₂ hm₂) with
+      rfl | h12 | h21
+    · obtain_dep ⟨_, _, hUniq⟩ := ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP m₁ hm₁)
       have heqσ := (hUniq σ₁ hσ₁).trans (hUniq σ₂ hσ₂).symm
       subst σ₂
       have heqV := ZF.v_unique_l I hZF hV₁ hV₂
@@ -120,29 +114,28 @@ end LiftHelpers
 
 section HChiLiftTheorem
 
+variable (hZFC : M.Models ZFC)
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "Ic" => kp_pair_l (ZF.modelsKP Z)
+
 /-- `sp_lift_hchi_l`：沿核心扩张 `X₀ ⊆ Y₀` 提升构造 `H(χ)` 中的可数初等扩张 `Y = X[Y₀]`。 -/
-theoremₛ sp_lift_hchi_l (hZFC : M.Models ZFC)
+theoremₛ sp_lift_hchi_l
     {ω χ H cH RH κ ℓ W S_H T_inf D_inf K_inf cW RW X X₀ Y₀ A}
-    (hPack : Sp_pack_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC)))
-      ω χ H cH RH κ ℓ W S_H T_inf D_inf K_inf)
-    (hMc : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) cW W RW)
-    (hSubX : M.MemberSubset X H)
-    (hX_cnt : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) X ω)
-    (hClosedX : Fc_closed_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω T_inf K_inf X)
+    (hPack : Sp_pack_d Ic ω χ H cH RH κ ℓ W S_H T_inf D_inf K_inf)
+    (hMc : Smem_d Ic cW W RW) (hSubX : M.MemberSubset X H)
+    (hX_cnt : M.CardinalLessOrEqual Ic X ω) (hClosedX : Fc_closed_d Ic ω T_inf K_inf X)
     (hX₀ : ∀ z, M.mem z X₀ ↔ M.mem z X ∧ M.mem z W)
-    (hExt : Sp_hull_ext_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ cW W RW A X₀ Y₀) :
+    (hExt : Sp_hull_ext_d Ic ω κ cW W RW A X₀ Y₀) :
     ∃ Y dY SY,
-      Ssub_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) cH dY H RH Y SY ∧
-      Selem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω cH dY ∧
+      Ssub_d Ic cH dY H RH Y SY ∧ Selem_d Ic ω cH dY ∧
       M.MemberSubset X Y ∧ M.MemberSubset Y₀ Y ∧
-      M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) Y ω ∧
-      Fc_closed_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω T_inf K_inf Y ∧
+      M.CardinalLessOrEqual Ic Y ω ∧ Fc_closed_d Ic ω T_inf K_inf Y ∧
       (∀ z, M.mem z W → (M.mem z Y ↔ M.mem z Y₀)) ∧
       (∀ ξ, M.mem ξ κ → (M.mem ξ Y ↔ M.mem ξ X)) ∧
       Sp_capture_d κ A Y := by
-  let hZF := ZFC.models_zf_l hZFC
+  let hZF := Z
   let hKP := ZF.modelsKP hZF
-  let I := kp_pair_l hKP
+  let I := Ic
   have hκOrd := (hPack.hartogs.isCardinal hZF I).1
   have hHtr := ZF.h_transitive_l I hZF hPack.hset
   have hWtr := v_transitive_l I hPack.core
@@ -169,7 +162,7 @@ theoremₛ sp_lift_hchi_l (hZFC : M.Models ZFC)
       obtain_dep ⟨q, hqC, hq⟩ := (hVseq'Spec m Vm).mpr ((hVseqSpec m Vm).mp ⟨p, hC, hp⟩)
       exact (I.unique hC hqC) ▸ hq
   have hVseqX : M.mem Vseq X := hVseqEq ▸ hVseq'X
-  obtainₛ idω, hidω := ⟪idₛ(ω)⟫ using I
+  letₛ idω := ⟪idₛ(ω)⟫ using I
   have hωκ_mem : M.mem ω κ := (hPack.hartogs.2 ω (hPack.omega.isOrdinal hKP)).mpr ⟨idω, hidω.1⟩
   have hωκ : M.MemberSubset ω κ := hκOrd.transitive ω hωκ_mem
   have hκℓ : M.mem κ ℓ := (ZF.ordinalAddition_mem_iff hZF I (hPack.omega.isOrdinal hKP) hPack.add).mpr
@@ -180,20 +173,20 @@ theoremₛ sp_lift_hchi_l (hZFC : M.Models ZFC)
   have hωW : M.mem ω W := hκ_sub_W ω hωκ_mem
   have hωY₀ : M.mem ω Y₀ := hExt.2.2.1 ω ((hX₀ ω).mpr ⟨hωX, hωW⟩)
   -- 分离构造 `Y = { v ∈ H | ∃ f ∈ X, ∃ y ∈ Y₀, f : W → H ∧ (y, v) ∈ f }`
-  obtainₛ Y, hY := ⟪v ∈ H | ∃ f y, f ∈ X ∧ y ∈ Y₀ ∧ f :[_] W ⟶ H ∧ ⟨y, v⟩[_] ∈ f⟫ using I
+  letₛ Y := ⟪v ∈ H | ∃ f y, f ∈ X ∧ y ∈ Y₀ ∧ f :[_] W ⟶ H ∧ ⟨y, v⟩[_] ∈ f⟫ using I
   have hSubY : M.MemberSubset Y H := fun v hv => ((hY v).mp hv).1
   let L := smdl_structure_l I (R := RH) hPack.hmem.1.2.1
   let Q := smdl_structure_l I (R := SX) hSubX'.target.2.1
   have hEL := smem_ext_l I hPack.hmem.1 hPack.hmem.2 hHtr hZF.1
   have hPL : ∀ a b : L.Domain, ∃ p, Pair_d L p a b := fun a b => by
-    obtainₛ p, hp := ⟪{a.val, b.val}⟫
+    letₛ p := ⟪{a.val, b.val}⟫
     have hpH := ZFC.h_pair_l hZFC hPack.omega hPack.reg hPack.omega_lt_chi hPack.hset hp a.property b.property
     exact ⟨⟨p, hpH⟩, (smem_pair_l I hPack.hmem.1 hPack.hmem.2 hHtr ⟨p, hpH⟩ a b).mpr hp⟩
   -- 证明 `X ⊆ Y`：对 `x ∈ X` 构造单点 `{x} ∈ X`，并在 `L` 中取常函数 `W → {x}`
   have hXY : M.MemberSubset X Y := by
     intro x hx
     have hxH := hSubX x hx
-    obtainₛ Sx, hSx := ⟪{x}⟫
+    letₛ Sx := ⟪{x}⟫
     have hSxPair : Pair_d M Sx x x := fun z => (hSx z).trans ⟨Or.inl, fun h => h.elim id id⟩
     have hSxH := ZFC.h_pair_l hZFC hPack.omega hPack.reg hPack.omega_lt_chi hPack.hset hSxPair hxH hxH
     let φS : UnarySchema 1 := { code := closedₛ .forallE (.iff (.mem .newest (.bound 1)) (Formula.extensionalEq .newest (.bound 2))) }
@@ -260,7 +253,7 @@ theoremₛ sp_lift_hchi_l (hZFC : M.Models ZFC)
     have hyW := hExt.1 y hy
     exact (hY y).mpr ⟨hW_sub_H y hyW, f₀.val, y, f₀.property, hy, hf₀Fn.mono_target_l I hW_sub_H, hf₀Spec y hyW⟩
   -- 证明 `|Y| ≤ ω`：构造 `X × Y₀ → Y` 的满射
-  obtainₛ P_XY, hP_XY := ⟪X × Y₀⟫ using I
+  letₛ P_XY := ⟪X × Y₀⟫ using I
   have hP_cnt := ZF.countable_product_l I hZF hPack.omega hX_cnt hExt.2.1 hP_XY
   have hY_cnt : M.CardinalLessOrEqual I Y ω := by
     let φE : BinarySchema 3 := {
@@ -311,8 +304,7 @@ theoremₛ sp_lift_hchi_l (hZFC : M.Models ZFC)
       have hqP : M.mem q P_XY := (hP_XY q).mpr ⟨f, hfX, y, hyY₀, hqfy⟩
       exact ⟨q, hqP, (hEvSpec q v).mpr ⟨hqP, (Or.inl ⟨f, y, hqfy, hfFn, hyv⟩)⟩⟩
     obtain_dep ⟨fY, hfY⟩ := ZFC.surjection_bound_l I hZFC hEvFn hEvSurj
-    obtain_dep ⟨gP, hgP⟩ := hP_cnt
-    balance [ZF.exists_compositionInjection]
+    balance [ZF.exists_compositionInjection] via [hP_cnt]
   -- 证明 `Y` 对 `K_inf` 闭合
   have hClosedY : Fc_closed_d I ω T_inf K_inf Y := by
     intro x ⟨n, s, l, p, hn, hs, hlT, hp, hpx⟩
@@ -352,59 +344,36 @@ theoremₛ sp_lift_hchi_l (hZFC : M.Models ZFC)
           obtain_dep ⟨q', hq'⟩ := I.total f y
           exact ⟨q', (hP_XY q').mpr ⟨f, hfX, y, hyY₀, hq'⟩, (hφQ j q').mpr ⟨f, y, hq', hfX, hyY₀, hfFn, v, hjv, hyv⟩⟩)
       -- 投射出 `F_seq : n → X` 与 `y_seq : n → Y₀`
-      let ρ1 : Env M 1 := ⟨fun _ => Qfn, fun _ => Qfn⟩
-      let φF : BinarySchema 1 := {
-        code := closedₛ .existsE (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 3) (.bound 1) (.bound 4))
-          (kpair_convention_l.code (.bound 1) (.bound 2) .newest))) }
-      have hφF j f : φF.denote ρ1 j f ↔ ∃ u' y, M.PairMember I j u' Qfn ∧ I.Codes u' f y := by
-        simp only [schema_eval, φF, ρ1, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-          Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff,
-          Definitional.Term.eval_newest, Term.eval_bound]
-        rfl
-      obtainₛ F_seq, hFfn, hFspec := ⟪j ∈ n ↦ f ∈ X | hφF(j, f)⟫ using I
-      case total =>
+      letₛ (point) F_seq := ⟪j ∈ n ↦ f ∈ X |
+        ∃ u' y, ⟨j, u'⟩[_] ∈ Qfn ∧ OrderedPairConvention.Interpretation.satisfies_code_iff(u', f, y)⟫ using I
+        with hFfn, hFspec
+      case value =>
         intro j hj
         obtain_dep ⟨u', hu'P, hju'⟩ := hQfn.2.2 j hj
         obtain_dep ⟨f, hfX, y, _, hu'⟩ := (hP_XY u').mp hu'P
-        exact ⟨f, ⟨u', y, hju', hu'⟩⟩
-      case unique =>
-        intro j _ f₁ f₂ h1 h2
-        obtain_dep ⟨u₁, y₁, hju₁, hu₁⟩ := h1
-        obtain_dep ⟨u₂, y₂, hju₂, hu₂⟩ := h2
-        have huEq := hQfn.1.2 j u₁ u₂ hju₁ hju₂
-        subst u₂
-        exact (I.injective hu₁ hu₂).1
-      case bound =>
-        intro j f _ h
-        obtain_dep ⟨u', y, hju', hu'⟩ := h
-        obtain_dep ⟨f', hf'X, y', _, hu''⟩ := (hP_XY u').mp (hQfn.output_mem_of_pairMember hju')
-        exact (I.injective hu' hu'').1 ▸ hf'X
-      let φY_seq : BinarySchema 1 := {
-        code := closedₛ .existsE (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 3) (.bound 1) (.bound 4))
-          (kpair_convention_l.code (.bound 1) .newest (.bound 2)))) }
-      have hφY_seq j y : φY_seq.denote ρ1 j y ↔ ∃ u' f, M.PairMember I j u' Qfn ∧ I.Codes u' f y := by
-        simp only [schema_eval, φY_seq, ρ1, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-          Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff,
-          Definitional.Term.eval_newest, Term.eval_bound]
-        rfl
-      obtainₛ y_seq, hyFn, hySpec := ⟪j ∈ n ↦ y ∈ Y₀ | hφY_seq(j, y)⟫ using I
-      case total =>
+        refine ⟨f, ?_, ⟨u', y, hju', hu'⟩, ?_⟩
+        · obtain_dep ⟨f', hf'X, y', _, hu''⟩ := (hP_XY u').mp (hQfn.output_mem_of_pairMember hju')
+          exact (I.injective hu' hu'').1 ▸ hf'X
+        · intro f₂ h2
+          obtain_dep ⟨u₂, y₂, hju₂, hu₂⟩ := h2
+          have huEq := hQfn.1.2 j u' u₂ hju' hju₂
+          subst u₂
+          exact (I.injective hu' hu₂).1
+      letₛ (point) y_seq := ⟪j ∈ n ↦ y ∈ Y₀ |
+        ∃ u' f, ⟨j, u'⟩[_] ∈ Qfn ∧ OrderedPairConvention.Interpretation.satisfies_code_iff(u', f, y)⟫ using I
+        with hyFn, hySpec
+      case value =>
         intro j hj
         obtain_dep ⟨u', hu'P, hju'⟩ := hQfn.2.2 j hj
         obtain_dep ⟨f, _, y, hyY₀, hu'⟩ := (hP_XY u').mp hu'P
-        exact ⟨y, ⟨u', f, hju', hu'⟩⟩
-      case unique =>
-        intro j _ y₁ y₂ h1 h2
-        obtain_dep ⟨u₁, f₁, hju₁, hu₁⟩ := h1
-        obtain_dep ⟨u₂, f₂, hju₂, hu₂⟩ := h2
-        have huEq := hQfn.1.2 j u₁ u₂ hju₁ hju₂
-        subst u₂
-        exact (I.injective hu₁ hu₂).2
-      case bound =>
-        intro j y _ h
-        obtain_dep ⟨u', f, hju', hu'⟩ := h
-        obtain_dep ⟨f', _, y', hy'Y₀, hu''⟩ := (hP_XY u').mp (hQfn.output_mem_of_pairMember hju')
-        exact (I.injective hu' hu'').2 ▸ hy'Y₀
+        refine ⟨y, ?_, ⟨u', f, hju', hu'⟩, ?_⟩
+        · obtain_dep ⟨f', _, y', hy'Y₀, hu''⟩ := (hP_XY u').mp (hQfn.output_mem_of_pairMember hju')
+          exact (I.injective hu' hu'').2 ▸ hy'Y₀
+        · intro y₂ h2
+          obtain_dep ⟨u₂, f₂, hju₂, hu₂⟩ := h2
+          have huEq := hQfn.1.2 j u' u₂ hju' hju₂
+          subst u₂
+          exact (I.injective hu' hu₂).2
       -- 将 `y_seq : n → Y₀` 收入内部初等模型 `Y₀`
       obtain_dep ⟨d₀, S₀, hSubY₀, heY₀⟩ := hExt.2.2.2.2.1
       have hy_memY₀ : M.mem y_seq Y₀ := selem_fseq_mem_l hZF hPack.omega hMc hWtr
@@ -438,7 +407,7 @@ theoremₛ sp_lift_hchi_l (hZFC : M.Models ZFC)
           obtain_dep ⟨f, y, hu'Code, _, _, _, v, hjv, hyv⟩ := (hφQ j u').mp (hQSpec j u' hju')
           have hjy : M.PairMember I j y y_seq := (hySpec j y).mpr ⟨hj, ⟨u', f, hju', hu'Code⟩⟩
           have hjf : M.PairMember I j f F_seq := (hFspec j f).mpr ⟨hj, ⟨u', y, hju', hu'Code⟩⟩
-          exact_pack ⟨y, f, v, hjy, hjf, hyv, hjv⟩
+          balance via []
       have hGyx : M.PairMember I y_seq x G := (hGSpec y_seq x).mpr ⟨hExt.1 y_seq hy_memY₀, hCurryVal⟩
       exact (hY x).mpr ⟨hPack.graph.output_mem_of_pairMember hpx, G, y_seq, hGX, hy_memY₀, hGFn, hGyx⟩
     · exact hx ▸ hXY e₀ he₀X
@@ -474,12 +443,9 @@ theoremₛ sp_lift_hchi_l (hZFC : M.Models ZFC)
       balance [selem_entry_value_l, hωSubX, hPack.hmem.2, hPack.omega, hVseqFn.1.2]
     have he₀V₂ : M.mem e₀ V₂ := by
       have hκσ₂ : M.MemberSubset κ σ₂ := by
-        rcases (hPack.omega.members_areOrdinals hKP m₂ hm₂ω).trichotomy hZF.1
-            (hPack.omega.members_areOrdinals hKP e₀ he₀ω) (KP.difference_exists_d hKP)
-            (KP.intersection_exists_d hKP m₂ e₀) with hEq | hm₂e | he₀m₂
-        · have heq := hZF.1.eq_of_same_members m₂ e₀ hEq
-          subst m₂
-          rw [(ZF.ordinalAddition_zero_iff hZF I he₀).mp hσ₂Add]
+        rcases KP.ordinal_trichotomy_l hKP (hPack.omega.members_areOrdinals hKP m₂ hm₂ω)
+            (hPack.omega.members_areOrdinals hKP e₀ he₀ω) with rfl | hm₂e | he₀m₂
+        · rw [(ZF.ordinalAddition_zero_iff hZF I he₀).mp hσ₂Add]
           exact fun _ h => h
         · exact (he₀ m₂ hm₂e).elim
         · have hκMem : M.mem κ σ₂ :=
@@ -550,8 +516,7 @@ theoremₛ sp_lift_hchi_l (hZFC : M.Models ZFC)
     obtain_dep ⟨hg'Fn, hg'Spec⟩ := (hφg' ⟨g'.val, hSubX'.subset g'.val g'.property⟩).mp hg'
     have hg'W : M.mem g'.val W := by balance [sp_fun_core_mem_l, hPack.omega, hPack.add, hPack.core]
     have hg'Y₀ : M.mem g'.val Y₀ := hExt.2.2.1 g'.val ((hX₀ g'.val).mpr ⟨g'.property, hg'W⟩)
-    obtain_dep ⟨d₀, S₀, hSubY₀, heY₀⟩ := hExt.2.2.2.2.1
-    balance [selem_entry_value_l I hMc.2, hPack.omega, hg'Fn.1.2, hg'Spec]
+    balance [selem_entry_value_l I hMc.2, hPack.omega, hg'Fn.1.2, hg'Spec] via [hExt.2.2.2.2.1]
   have hYκ : ∀ ξ, M.mem ξ κ → (M.mem ξ Y ↔ M.mem ξ X) := fun ξ hξ =>
     (hYW ξ (hκ_sub_W ξ hξ)).trans ((hExt.2.2.2.1 ξ hξ).trans
       ((hX₀ ξ).trans ⟨And.left, fun h => ⟨h, hκ_sub_W ξ hξ⟩⟩))
@@ -559,7 +524,7 @@ theoremₛ sp_lift_hchi_l (hZFC : M.Models ZFC)
     obtain_dep ⟨B, b, hBA, hBY₀, hbSpec, hbB⟩ := hExt.2.2.2.2.2
     exact_pack ⟨B, b, hBA, hY₀Y B hBY₀, fun w => (hbSpec w).trans
       ⟨fun ⟨hwY₀, hwκ⟩ => ⟨hY₀Y w hwY₀, hwκ⟩, fun ⟨hwY, hwκ⟩ => ⟨(hYW w (hκ_sub_W w hwκ)).mp hwY, hwκ⟩⟩, hbB⟩
-  exact_pack ⟨Y, dY, SY, hSubY', heY, hXY, hY₀Y, hY_cnt, hClosedY, hYW, hYκ, hCap⟩
+  balance via []
 
 end HChiLiftTheorem
 

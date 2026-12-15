@@ -133,7 +133,7 @@ theoremₛ eq_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
           O.trans q r p hq.1 (hU.proper r hr).1 (hU.proper p hp).1 hq.2.2 hrp⟩
         obtain_dep ⟨v, e, c, hv, he, hvc, hvE⟩ := hm d b hd q hqp
           (O.trans q r b hq.1 (hU.proper r hr).1 (name_entry_l M hs hd).2 hq.2.2 hrb)
-        exact_pack ⟨v, hv, e, c, he, hvc, hvE⟩
+        balance via []
       constructor
       · rintro ⟨p, hp, he⟩
         obtain_dep ⟨_, hl, hr⟩ := (eq_force_unfold_weak_l M kp sep hs.1 ht.1).mp he
@@ -142,12 +142,10 @@ theoremₛ eq_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
         constructor
         · intro hx
           obtain ⟨c, hc, rfl⟩ := (Forcing.val_mem_l U (G.at_node a) x).mp hx
-          obtain_dep ⟨d, hd, hdG⟩ := rep_child_l M hs c
-          balance [Iff.mp, left, match_to_mem, hs.1]
+          balance [Iff.mp, left, match_to_mem, hs.1] via [rep_child_l M hs c]
         · intro hx
           obtain ⟨c, hc, rfl⟩ := (Forcing.val_mem_l U H x).mp hx
-          obtain_dep ⟨d, hd, hdH⟩ := rep_child_l M ht c
-          balance [Iff.mp, right, match_to_mem, ht.1]
+          balance [Iff.mp, right, match_to_mem, ht.1] via [rep_child_l M ht c]
       · intro hv
         apply Classical.byContradiction
         intro hn

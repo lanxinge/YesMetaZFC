@@ -181,8 +181,7 @@ theoremₛ Td_sync_tree_d.fiber_product_l
         (rb.isSetFunctionFromTo (fn0_function_l kp fb) (hw.transitive kp n nw)).2.1
       subst l
       have bv := (ds_restrict_iff_l I (fn0_function_l kp fl) (fn0_function_l kp fb).1).mp rb
-      obtain_dep ⟨uw,va⟩ := (Td_zip_d.subset_l Z fu fv fl z zip).mp bv
-      exact_pack ⟨u,v,t,Q,fu,fv,uT,uw,va,mt,tQ,vQ⟩
+      balance via [(Td_zip_d.subset_l Z fu fv fl z zip).mp bv]
     have path := (tree_branch_l I Z hw sync.words fw).mpr (fun n nw => by
       obtain_dep ⟨u,_,_,_,fu,_,uT,uw,_⟩ := components n nw
       exact ⟨u,uT,(ds_restrict_iff_l I (fn0_function_l kp fu) fw.1).mpr uw⟩)

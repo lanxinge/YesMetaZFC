@@ -120,14 +120,7 @@ theoremₛ il_native_precipitous_image_l {ω N d R C b T q κ J w k j}
   have kpC := map.native_models_l Z hw src dst kpN
   let A := smdl_structure_l I (R := R) src.2.1
   let B := smdl_structure_l I (R := T) dst.2.1
-  let ρ : Env A 3 := ⟨fun n => [⟨ω,map.1.1.input_mem_of_pairMember ww⟩,⟨κ,map.1.1.input_mem_of_pairMember kk⟩,⟨J,map.1.1.input_mem_of_pairMember jj⟩].get n,
-    fun _ => ⟨ω,map.1.1.input_mem_of_pairMember ww⟩⟩
-  let η : Env B 3 := ⟨fun n => [⟨w,map.1.1.output_mem_of_pairMember ww⟩,⟨k,map.1.1.output_mem_of_pairMember kk⟩,
-    ⟨j,map.1.1.output_mem_of_pairMember jj⟩].get n,fun _ => ⟨w,map.1.1.output_mem_of_pairMember ww⟩⟩
-  let f := id_precipitous_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
-  have tr := smap_source_l I Z hw src dst map f (id_precipitous_m_freeClosed _ _ _ rfl rfl rfl) ρ η
-    (Fin.cases ww (Fin.cases kk (Fin.cases jj (fun i => Fin.elim0 i))))
-  exact (id_precipitous_sat_l kpC.1 η ..).mp (tr.mp ((id_precipitous_sat_l kpN.1 ρ ..).mpr prec))
+  transferₛ from prec via map using [kpC.1] reading id_precipitous_sat_l
 
 /-- 根小模型的分割判据经成员截面转移到大根，再沿实际根箭头传到任意大行。 -/
 theoremₛ il_lifted_precipitous_l {ω z κ J V c m D d N R S P i q b C T w k j : M.Domain}
@@ -190,12 +183,7 @@ private theoremₛ il_archived_successor_wf_l {ω c N R κ J n X S q ζ J' L b C
   have rankX := (il_local_rank_iff_l Z hw src pre mq kp).mp rank
   obtain_dep ⟨w,wx,ww⟩ := mq.1.1.2.2 ω wN
   let K := smdl_structure_l I (R := S) pre.2.1
-  let ρ : Env (smdl_structure_l I (R := R) src.2.1) 1 := ⟨fun _ => ⟨ω,wN⟩,fun _ => ⟨ω,wN⟩⟩
-  let σ : Env K 1 := ⟨fun _ => ⟨w,wx⟩,fun _ => ⟨w,wx⟩⟩
-  let φ := Formula.isOmega (.newest : Term 1)
-  have wm : K.IsOmega ⟨w,wx⟩ := (Formula.satisfies_isOmega_iff σ .newest).mp
-    ((smap_source_l I Z hw src pre mq φ (Formula.isOmega_freeClosed _ rfl) ρ σ (fun _ => ww)).mp
-      ((Formula.satisfies_isOmega_iff ρ .newest).mpr wω))
+  have wm : K.IsOmega ⟨w,wx⟩ := by transferₛ from wω via mq reading Formula.satisfies_isOmega_iff
   have idX := il_native_ideal_image_l Z hw src pre mq kζ jJ ideal
   have prX := il_native_precipitous_image_l Z hw src pre mq kp ww kζ jJ prec
   exact il_succ_external_wf_l Z pre dst archive hw (mq.1.1.output_mem_of_pairMember kζ)
@@ -275,7 +263,7 @@ theoremₛ il_lifted_select_bad_limit_l {ω z κ J V c m D N R} {v}
   have good k (kj : M.mem k j) n X U (kn : Rd_entry_d k n (v 4)) (pre : Smdl_d I n X U) :=
     Classical.byContradiction (fun hn => min k kj ⟨n,X,U,pre,kn,hn⟩)
   have lim := il_lifted_first_bad_limit_l Z hw h src kp weak th rank wω ideal prec hz root ja ms good bj
-  exact_pack ⟨j,a,B,S,ms,le,ja,lim,bj,good⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_2_SuccessorHistoryWellFounded

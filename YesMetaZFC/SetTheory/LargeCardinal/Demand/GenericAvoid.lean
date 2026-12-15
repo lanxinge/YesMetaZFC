@@ -536,8 +536,7 @@ theoremₛ Td_ready_d.generic_step_l {p} {X F L G O σ R n m h}
       · exact KP.mem_irrefl_d (ZF.modelsKP hM) p.a (eq ▸ setup.two.predecessor_mem)
       · exact odd ((image_even_l hM hN e hi he setup.omega).mp even.2)
     exact own.elim (fun h => (notOwn h.1).elim) And.right
-  · obtain_dep ⟨_, _, fs₁⟩ := (histories.1 s₁).mp hs₁
-    exact fs₁.1
+  · balance via [(histories.1 s₁).mp hs₁]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -695,20 +694,14 @@ theoremₛ Td_setup_d.generic_indices_l {p} {X F L G O σ R a}
     have eq := ef.1.2 n j i nj ni; subst j
     have eq := gf.1.2 i b' b jb ib; subst b'
     exact (other.unique_l data).2.2.1
-  obtainₛ P, pf, pr := ⟪n ∈ (e p.ω) ↦ κ ∈ (e p.δ) |
+  obtainₛ (point) P, pf, pr := ⟪n ∈ (e p.ω) ↦ κ ∈ (e p.δ) |
     ∃ i a ℓ k u, Rd_entry_d(n, i, E) ∧ Rd_entry_d(i, a, g) ∧ Td_move_d(a, ℓ, k, κ, u)⟫ using J
-  case total =>
+  case value =>
     intro n hn
-    obtain_dep ⟨_, _, _, _, b, i, ℓ, k, κ, u, _, _, _, _, _, _, _, data, _, _, _, ni, ib⟩ := stage n hn
-    exact ⟨e κ, ⟨i, e b, e ℓ, e k, e u, ni, ib, data.image_l e he⟩⟩
-  case unique =>
-    intro n _ κ ν hκ hν
-    obtain_dep ⟨i, b, ℓ, k, u, ni, ib, data⟩ := hν
-    balance [align]
-  case bound =>
-    intro n κ hn val
-    obtain_dep ⟨_, _, _, _, b, i, ℓ, k, κ₀, u, _, _, _, _, _, _, _, data, hκ₀, _, _, ni, ib⟩ := stage n hn
-    exact (align ni ib (data.image_l e he) val).symm ▸ (image_member_l e hi he).mpr hκ₀
+    obtain_dep ⟨_, _, _, _, b, i, ℓ, k, κ, u, _, _, _, _, _, _, _, data, hκ, _, _, ni, ib⟩ := stage n hn
+    have moved := data.image_l e he
+    exact ⟨e κ, (image_member_l e hi he).mpr hκ, ⟨i, e b, e ℓ, e k, e u, ni, ib, moved⟩,
+      fun _ h => (align ni ib moved h).symm⟩
   have next {n m κ ν : N.Domain} (succ : N.SuccessorOf m n) (nk : Rd_entry_d n κ P) (ml : Rd_entry_d m ν P) : N.mem κ ν := by
     obtain_dep ⟨n₀, m₀, h₀, t₀, b₀, i₀, ℓ₀, k₀, κ₀, u₀, B₀, en, sm, hn₀, nh, mt, _, data₀, _, _, ev₀, ni₀, ib₀⟩ :=
       stage n (pf.input_mem_of_pairMember nk)

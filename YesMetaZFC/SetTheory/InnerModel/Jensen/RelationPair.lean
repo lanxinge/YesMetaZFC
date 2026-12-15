@@ -40,8 +40,7 @@ theoremₛ right_l : Good (fun p y => ∃ x, KPair_d M p x y) := by
   intro ρ
   simp only [φ, Formula.satisfies_existsMem_iff, kpair0_sat_l Z.1]
   constructor
-  · rintro ⟨_, _, x, _, h⟩
-    exact ⟨x, h⟩
+  · balance via []
   · rintro ⟨x, h⟩
     obtain_dep ⟨s, sp, xs⟩ := (kpair_union_l M h x).mpr (.inl rfl)
     exact ⟨s, sp, x, xs, h⟩

@@ -128,8 +128,7 @@ theoremₛ cohen_hod_comparison_l {κ B R} {U}
       (∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) ∧
       (∀ x, (extension_l M hZF B R B U).IsOrdinal x ↔ ∃ α, M.IsOrdinal α ∧ e α = x) ∧
       ∀ x : (extension_l M hZF B R B U).Domain, Hod_d x → ∃ y, Hod_d y ∧ e y = x := by
-  obtain_dep ⟨hB, hR⟩ := cohen_presentation_od_l hZF hκ h
-  balance [whom_hod_comparison_l, cohen_cond_order_l, cohen_whom_l]
+  balance [whom_hod_comparison_l, cohen_cond_order_l, cohen_whom_l] via [cohen_presentation_od_l hZF hκ h]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_2_HOD

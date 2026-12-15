@@ -49,7 +49,7 @@ theoremₛ Il_pair_rows_d.cut_l {ω B Q G Q' G' A F i m f c X R d Y S}
   have iso := smap_of_iso_l I Z hw mx sub.target fd' (fun x y a b xa yb =>
     (rel x y a b xa yb).trans ((sub.relation a b).trans
       ((and_iff_right (fd.output_mem_of_pairMember xa)).trans (and_iff_right (fd.output_mem_of_pairMember yb)))).symm)
-  exact_pack ⟨D,e,V,hm,cut,sub,fd',iso⟩
+  balance via []
 
 /-- 同步坍塌给出的原始大小模型产生长度一的实际双行史。比较图是小截面的恒等图。 -/
 theoremₛ il_pair_root_l {ω d D V c N R m} (hw)
@@ -185,7 +185,7 @@ theoremₛ il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P'}
     have ff := (h.row i m f c₀ X₀ R₀ d₀ Y₀ S₀ im if₀ ic id mc md).2.1
     obtain_dep ⟨b,hb,ab⟩ := ff.1.2.2 a (fu.1.1.input_mem_of_pairMember ax)
     obtain_dep ⟨y,_,by₀⟩ := fv.1.1.2.2 b hb
-    exact_pack ⟨y,i,u,v,f,a,b,iu,iv,if₀,ax,ab,by₀⟩
+    balance via []
   have read {i x y} (h : Il_limit_row_d P P' F i x y) : M.mem x X ∧ M.mem y Y := by
     obtain_dep ⟨u,v,f,a,b,iu,iv,if₀,ax,ab,by₀⟩ := h
     have hi := br.subset i ((cp.domain i).mpr ⟨u,iu⟩)
@@ -236,7 +236,7 @@ theoremₛ il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P'}
       have bn := (fw.relation_l I Z hw md c₂ by₀ (marks j n w jn jw)).mpr ym
       obtain_dep ⟨a,ab⟩ := (onto b).mp bn
       obtain_dep ⟨x,_,ax⟩ := fu.1.1.2.2 a (ff.1.input_mem_of_pairMember ab)
-      exact_pack ⟨x,j,u,w,f,a,b,ju,jw,jf,ax,ab,by₀⟩
+      balance via []
     · rintro ⟨x,j,u,w,f,a,b,ju,jw,jf,ax,ab,by₀⟩
       have hj := (cq.domain j).mpr ⟨w,jw⟩
       obtain_dep ⟨n,jn⟩ := (h.marker_domain j).mp hj
@@ -247,13 +247,10 @@ theoremₛ il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P'}
       exact (fw.relation_l I Z hw md c₂ by₀ (marks j n w jn jw)).mp ((onto b).mpr ⟨a,ab⟩)
   obtain_dep ⟨y,i₀,hy⟩ := paired x hx
   obtain_dep ⟨D,e,V,sub,cut⟩ := il_cut_exists_l Z c₂ ⟨y,(cover y).mpr ⟨x,i₀,hy⟩⟩
-  obtainₛ f, ff, graph := ⟪x ∈ X ↦ y ∈ D | ∃ i, Il_limit_row_d(P, P', F, i, x, y)⟫ using I
+  obtainₛ (via [cut, cover]) f, ff, graph := ⟪x ∈ X ↦ y ∈ D | ∃ i, Il_limit_row_d(P, P', F, i, x, y)⟫ using I
   case unique =>
-    intro x _ y z a b
-    obtain_dep ⟨i,ha⟩ := a
-    obtain_dep ⟨j,hb⟩ := b
-    exact (compare ha hb).1.mp rfl
-  case bound => exact fun x y _ h => (cut y).mpr ((cover y).mpr ⟨x,h⟩)
+    rintro x _ y z ⟨i, a⟩ ⟨j, b⟩
+    exact (compare a b).1.mp rfl
   have vals x y : Rd_entry_d x y f ↔ ∃ i, Il_limit_row_d P P' F i x y :=
     (graph x y).trans (⟨And.right,fun ⟨i,h⟩ => ⟨(read h).1,i,h⟩⟩)
   have bij : M.IsSetBijectionFromTo I f X D := ⟨⟨ff,fun x z y a b => by
@@ -267,7 +264,7 @@ theoremₛ il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P'}
     obtain_dep ⟨j,hb⟩ := (vals z w).mp b
     exact (compare ha hb).2.trans ((sub.relation y w).trans
       ((and_iff_right (ff.output_mem_of_pairMember a)).trans (and_iff_right (ff.output_mem_of_pairMember b)))).symm)
-  exact_pack ⟨m,D,e,V,f,hm,marks,cut,sub,bij,iso,vals⟩
+  balance via []
 
 private theoremₛ il_branch_cone_l {ω α T B Q G}
     (hw) (diagram : It_diagram_d I ω α T Q G)

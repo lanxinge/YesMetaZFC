@@ -152,9 +152,7 @@ theoremₛ fe_fn_image_l (hM : Extensional M) (hE : Extensional E)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) (a V f : M.Domain) :
     Fn0_d a V f ↔ Fn0_d (e a) (e V) (e f) := by
-  let ρ : Env M 3 := ⟨fun i => [a,V,f].get i,fun _ => a⟩
-  exact (fn0_sat_l hM ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-    ((delta0_image_l e inj full (fn0_delta_l ..) ρ).trans (fn0_sat_l hE _ _ _ _))
+  transferₛ via e
 
 noncomputable def Fe_allowed_d (J V H A : E.Domain) : Prop := ∀ f,
   E.mem f A ↔ E.mem f J ∧ ∃ a, E.mem a H ∧ Fn0_d a V f

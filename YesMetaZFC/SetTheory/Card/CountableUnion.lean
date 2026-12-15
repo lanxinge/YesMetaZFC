@@ -115,8 +115,7 @@ theoremₛ cover_bound_l (hZFC) {n} (φ : BinarySchema n) (ρ : Env M n)
     · rintro ⟨D, hD, hx⟩
       obtain ⟨i, hiD⟩ := (hA D).mp hD
       exact ((hs hiD x).mp hx).1
-  · obtain ⟨i, hiD⟩ := (hA D).mp hD
-    balance [hc, hf.input_mem_of_pairMember, hs]
+  · balance [hc, hf.input_mem_of_pairMember, hs] via [(hA D).mp hD]
 
 theoremₛ countable_cover_l (hZFC) .. (hω)
     {n} (φ ρ) {J X}
@@ -128,7 +127,6 @@ theoremₛ countable_cover_l (hZFC) .. (hω)
   obtainₛ W, hW := ⟪ω × ω⟫ using I
   obtain ⟨F, hF⟩ := cover_bound_l I hZFC φ ρ hJ hW hc ht
   obtainₛ G, hG := ⟪idₛ(ω)⟫ using I
-  obtain ⟨H, hH⟩ := ZF.countable_product_l I hZF hω ⟨G, hG.1⟩ ⟨G, hG.1⟩ hW
-  balance [ZF.exists_compositionInjection]
+  balance [ZF.exists_compositionInjection] via [ZF.countable_product_l I hZF hω ⟨G, hG.1⟩ ⟨G, hG.1⟩ hW]
 
 end YesMetaZFC.SetTheory.ZFC

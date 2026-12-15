@@ -56,11 +56,9 @@ theoremₛ dj_small_core_l {a d} (h : Dj_small_d k ω d.val a.val) :
     D.CardinalLessOrEqual (kp_pair_l l) a d := by
   obtain_dep ⟨_, f, hf, ff⟩ := h
   let g : D.Domain := ⟨f, hf⟩
-  let ρ : Env D 3 := ⟨Fin.cases g (Fin.cases a (fun _ => d)), fun _ => a⟩
-  have abs := delta0_image_l e (fun _ _ h => Subtype.ext h) (dj_core_full_l Z)
-    (fn0_delta_l (.bound 1) (.bound 2) .newest) ρ
-  have fn : Fn0_d a d g := (fn0_sat_l W.1 ρ (.bound 1) (.bound 2) .newest).mp
-    (abs.mpr ((fn0_sat_l Z.1 _ _ _ _).mpr (fn0_of_function_l k ff.1)))
+  have fn : Fn0_d a d g := by
+    transferₛ from (fn0_of_function_l k ff.1) via
+      (delta0_image_l (M := D) (N := M) Subtype.val (fun _ _ h => Subtype.ext h) (dj_core_full_l Z)) using [W.1]
   have edge {x y : D.Domain} (xy : Rd_entry_d x y g) : Rd_entry_d x.val y.val f :=
     KP.kp_edge_image_l l k e (fun _ _ h => Subtype.ext h) (dj_core_full_l Z) xy
   exact ⟨g, fn0_function_l l fn, fun x y z xz yz => Subtype.ext (ff.2 x.val y.val z.val (edge xz) (edge yz))⟩

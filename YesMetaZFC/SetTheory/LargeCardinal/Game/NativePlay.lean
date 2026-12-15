@@ -295,10 +295,7 @@ theoremₛ tg_issued_query_scope_l .. (hω fs nc) (ρ : Env (rt_model_l C nc) 46
     have full := ((rest.2 i y).mp entry).2
     exact ((digits.2 i y (digits.1.bound_l full).1).mp full).end_l endt
   have fn {a b f : (rt_model_l C nc).Domain} (h : Fn0_d a b f) : Fn0_d a.val b.val f.val := by
-    let ε : Env (rt_model_l C nc) 3 := ⟨fun i => [a,b,f].get i, fun _ => a⟩
-    exact (fn0_sat_l hKP.1 _ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((rt_model_delta_l fs.transitive nc (fn0_delta_l (.bound 0) (.bound 1) (.bound 2)) ε).mp
-        ((fn0_sat_l ext ε (.bound 0) (.bound 1) (.bound 2)).mpr h))
+    transferₛ from h via fs.transitive
   have fx := fn digits.1
   have ft := fn state.labels
   have rest := (rt_restriction_l hKP.1 (KP.exists_pair hKP) fs.transitive nc fs.pair s x (ρ.bound 26)).mp rest

@@ -692,8 +692,7 @@ theoremₛ Smap_d.schemas_iff_l {ω c d X R Y S q} (hω : M.IsOmega ω)
       obtain_dep ⟨m, G, k, build, code⟩ := sfm_sep_raw_l I hZF hω hF hr hi hs ht hsi hti hst hb htb
       obtainₛ E, hE := ⟪ω ⟶ X⟫ using I
       have valid f (hf : M.mem f E) : Ssat_d I X R E G m k f := by
-        obtain_dep ⟨A, hA, ha⟩ := ((hE f).mp hf).2.2 s hs
-        balance [Iff.mpr, code, h.separation]
+        balance [Iff.mpr, code, h.separation] via [((hE f).mp hf).2.2 s hs]
       obtain_dep ⟨g', ug, fg⟩ := senv_update_exists_l I hZF ((hK g).mp hg) hs hD
       obtain_dep ⟨A, hA, sep⟩ := (code Y S K g' D hK ((hK g').mpr fg)
         ((ug.2 s D).mpr (Or.inl ⟨rfl, rfl⟩))).mp

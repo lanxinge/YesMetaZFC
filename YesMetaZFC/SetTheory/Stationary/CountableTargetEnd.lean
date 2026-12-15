@@ -52,11 +52,7 @@ theoremₛ ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B�
   have vt := v_transitive_l I rank
   have ku : M.MemberSubset K U := fun x hx => (power x).mpr (v_transitive_l I rankK x hx)
   have ut : M.TransitiveSet U := fun x hx y hy => ku y ((power x).mp hx y hy)
-  have moved := smap_delta_l I ZF₀ hω vt strong.transitive mv mn map (n := 1)
-    (Formula.isTransitive .newest) (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 ..)
-    ⟨fun _ => U,fun _ => U⟩ ⟨fun _ => U',fun _ => U'⟩ (fun _ => imageU)
-  simp only [Formula.satisfies_isTransitive_iff] at moved
-  have transU : M.TransitiveSet U' := moved.mp ut
+  have transU : M.TransitiveSet U' := by transferₛ from ut via map using [strong.transitive]
   have hκδ := ZF.v_ordinal_height_l ZF₀ rank strong.critical.ordinal strong.critical.source
   have hKV := ZF.v_mem_l I ZF₀ rankK rank hκδ
   have hUV := v_power_mem_l I rank limit hKV power

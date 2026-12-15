@@ -64,6 +64,6 @@ theoremₛ Ic_common_d.return_cut_l
     mp root mn fromRoot numbers rankV limitV carrier function image pred
     common.left_closed small hβ hκ limitα rankβ high source rank height mx my ultra
     card strong critical bound
-  exact_pack ⟨α,β,hα,hβ,hκ,limitα,rankβ,B,k,carrier,function,image,pred,inverse,result⟩
+  exact_pack ⟨α, β, hα, hβ, hκ, limitα, rankβ, B, k, carrier, function, image, pred, inverse, result⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

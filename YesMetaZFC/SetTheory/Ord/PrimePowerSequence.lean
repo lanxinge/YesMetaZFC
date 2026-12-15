@@ -34,8 +34,8 @@ theoremₛ exponent_unique
     {ω one prime sequence length index first second : ℳ.Domain} (hω : ℳ.IsOmega ω) (hSequence : ℳ.IsFiniteSequenceOfLength 𝕀 ω sequence length)
     (hFirst : ℳ.IsPrimePowerAt 𝕀 ω one prime sequence index first) (hSecond : ℳ.IsPrimePowerAt 𝕀 ω one prime sequence index second) :
     first = second := by
-  rcases hFirst with ⟨firstPower, hFirstValue, hFirstPower⟩
-  rcases hSecond with ⟨secondPower, hSecondValue, hSecondPower⟩
+  obtain_dep ⟨firstPower, hFirstValue, hFirstPower⟩ := hFirst
+  obtain_dep ⟨secondPower, hSecondValue, hSecondPower⟩ := hSecond
   balance [hFirstPower.exponent_eq_of_power_eq, hSequence.2.2.1.2]
 end IsPrimePowerAt
 namespace IsPrimePowerSequenceOfLength
@@ -51,9 +51,8 @@ theoremₛ exponent_existsUnique
         ∀ other,
           ℳ.IsPrimePowerAt 𝕀 ω one prime sequence index other →
             other = exponent := by
-  rcases hSequence.2 index hIndex with ⟨exponent, hExponent⟩
-  refine ⟨exponent, hExponent, ?_⟩
-  intro other hOther
+  obtain_dep ⟨exponent, hExponent⟩ := hSequence.2 index hIndex
+  refine ⟨exponent, hExponent, fun other hOther => ?_⟩
   balance [Eq.symm, hExponent.exponent_unique, hSequence.1]
 /-- 相同逐位置指数视图唯一决定整条素数幂序列。 -/
 theoremₛ sequence_unique_of_exponents
@@ -66,29 +65,20 @@ theoremₛ sequence_unique_of_exponents
       ℳ.IsPrimePowerAt 𝕀 ω one prime first index exponent ↔
         ℳ.IsPrimePowerAt 𝕀 ω one prime second index exponent) :
     first = second := by
-  apply hFirst.1.eq_of_pairMember_iff hZF.1 hSecond.1
-  intro index value
-  constructor
-  · intro hFirstValue
-    have hIndex : ℳ.mem index length := (hFirst.1.2.2.2 index).mpr ⟨value, hFirstValue⟩
-    rcases hFirst.2 index hIndex with
-      ⟨exponent, firstPower, hFirstPowerValue, hFirstPower⟩
-    rcases (hExponents index exponent).mp
-        ⟨firstPower, hFirstPowerValue, hFirstPower⟩ with
-      ⟨secondPower, hSecondPowerValue, hSecondPower⟩
-    have hValueEq : value = firstPower := by balance [hFirst.1.2.2.1.2]
+  have side {a b} (ha : ℳ.IsPrimePowerSequenceOfLength 𝕀 ω one prime a length)
+      (h : ∀ index exponent, ℳ.IsPrimePowerAt 𝕀 ω one prime a index exponent →
+        ℳ.IsPrimePowerAt 𝕀 ω one prime b index exponent)
+      {index value} (hv : ℳ.PairMember 𝕀 index value a) : ℳ.PairMember 𝕀 index value b := by
+    have hIndex := (ha.1.2.2.2 index).mpr ⟨value, hv⟩
+    obtain_dep ⟨exponent, firstPower, hFirstPowerValue, hFirstPower⟩ := ha.2 index hIndex
+    obtain_dep ⟨secondPower, hSecondPowerValue, hSecondPower⟩ :=
+      h index exponent ⟨firstPower, hFirstPowerValue, hFirstPower⟩
+    have hValueEq : value = firstPower := by balance [ha.1.2.2.1.2]
     have hPowerEq : firstPower = secondPower := by balance [hFirstPower.power_unique]
-    simpa [hValueEq, hPowerEq] using hSecondPowerValue
-  · intro hSecondValue
-    have hIndex : ℳ.mem index length := (hSecond.1.2.2.2 index).mpr ⟨value, hSecondValue⟩
-    rcases hSecond.2 index hIndex with
-      ⟨exponent, secondPower, hSecondPowerValue, hSecondPower⟩
-    rcases (hExponents index exponent).mpr
-        ⟨secondPower, hSecondPowerValue, hSecondPower⟩ with
-      ⟨firstPower, hFirstPowerValue, hFirstPower⟩
-    have hValueEq : value = secondPower := by balance [hSecond.1.2.2.1.2]
-    have hPowerEq : secondPower = firstPower := by balance [hSecondPower.power_unique]
-    simpa [hValueEq, hPowerEq] using hFirstPowerValue
+    exact hValueEq ▸ hPowerEq ▸ hSecondPowerValue
+  exact hFirst.1.eq_of_pairMember_iff hZF.1 hSecond.1 fun index value =>
+    ⟨side hFirst (fun i e => (hExponents i e).mp),
+     side hSecond (fun i e => (hExponents i e).mpr)⟩
 end IsPrimePowerSequenceOfLength
 end Structure
 end SetTheory

@@ -106,25 +106,20 @@ theoremₛ kq_join_graph_l {ω L J N o F} (hw ow table)
     (space : Fseq_space_d I ω ω F) :
     ∃ g, Pf_map_d I ω F g ∧ ∀ u v n, Rd_entry_d u v g → M.mem n ω → Fn0_d n ω u →
       Kq_join_prefix_d ω L J N o n u v := by
-  obtainₛ g, fn, graph := ⟪u ∈ F ↦ v ∈ F | ∃ n ∈ ω, Kq_join_prefix_d(ω, L, J, N, o, n, u, v)⟫ using I
-  case total =>
+  obtainₛ (point) g, fn, graph := ⟪u ∈ F ↦ v ∈ F | ∃ n ∈ ω, Kq_join_prefix_d(ω, L, J, N, o, n, u, v)⟫ using I
+  case value =>
     intro u uF
-    obtain_dep ⟨n,nw,fu⟩ := (space u).mp uF
-    obtain_dep ⟨v,cert⟩ := kq_join_word_l Z hw ow nw (fn0_of_function_l K fu)
-    exact ⟨v,⟨n,nw,cert⟩⟩
-  case unique =>
-    intro u _ v v' hv hv'
-    obtain_dep ⟨n,_,fu,fv,cv⟩ := hv
-    obtain_dep ⟨m,_,fu',fv',cv'⟩ := hv'
-    have eq := (fn0_function_l K fu').2.1.eq Z.1 (fn0_function_l K fu).2.1
+    obtain_dep ⟨n, nw, fu⟩ := (space u).mp uF
+    obtain_dep ⟨v, cert⟩ := kq_join_word_l Z hw ow nw (fn0_of_function_l K fu)
+    have fv := cert.2.1
+    refine ⟨v, (space v).mpr ⟨n, nw, fn0_function_l K fv⟩, ⟨n, nw, cert⟩, ?_⟩
+    intro v' hv'
+    obtain_dep ⟨m, _, fu', fv', cv'⟩ := hv'
+    have eq := (fn0_function_l K fu').2.1.eq Z.1 fu.2.1
     subst m
     exact fv.ext_l Z.1 fv' fun k kn => by
-      obtain_dep ⟨d,dw,kd⟩ := fv.2.1 k kn
-      exact ⟨d,kd,by balance [Iff.mpr, cv', Iff.mp, cv]⟩
-  case bound =>
-    intro u v _ hv
-    obtain_dep ⟨n,nw,_,fv,_⟩ := hv
-    exact (space v).mpr ⟨n,nw,fn0_function_l K fv⟩
+      obtain_dep ⟨d, dw, kd⟩ := fv.2.1 k kn
+      exact ⟨d, kd, (cv' k kn d dw).mpr ((cert.2.2 k kn d dw).mp kd)⟩
   have read u v n (uv : Rd_entry_d u v g) (_ : M.mem n ω) (fu : Fn0_d n ω u) :
       Kq_join_prefix_d ω L J N o n u v := by
     obtain_dep ⟨m,_,cert⟩ := ((graph u v).mp uv).2

@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Card.Cofinality.RangeBound
 import YesMetaZFC.SetTheory.Card.BoundedComparison
 import YesMetaZFC.SetTheory.Card.Properties.SuccessorRegularity
 import YesMetaZFC.SetTheory.Card.SmallBound
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # 正则基数以前截去一个有界首段不改变长度
 
@@ -28,23 +29,21 @@ theoremₛ Ot_reindex_d.fixed_regular_l {β e} (h : Ot_reindex_d I α δ β e)
   have oi := h.ordinal.mem ib
   have part {a x} (ax : M.PairMember I a x e) :
       ∃ f, M.IsSetInjectionFromTo I f a x ∧ ∀ v y, M.PairMember I v y f ↔ M.mem v a ∧ M.PairMember I v y e := by
-    obtainₛ f, r := ⟪e ↾ a⟫ using I
-    have fn := r.isSetFunctionFromTo h.inject.1 (h.ordinal.transitive a (h.inject.1.input_mem_of_pairMember ax))
-    refine ⟨f, ⟨⟨fn.1, fn.2.1, ?_⟩, fun u v y uy vy =>
-      h.inject.2 u v y ((r.2 u y).mp uy).2 ((r.2 v y).mp vy).2⟩, r.2⟩
-    intro v va
+    letₛ f := ⟪e ↾ a⟫ using I
+    have fn := hf.isSetFunctionFromTo h.inject.1 (h.ordinal.transitive a (h.inject.1.input_mem_of_pairMember ax))
+    refine ⟨f, ⟨⟨fn.1, fn.2.1, fun v va => ?_⟩, fun u v y uy vy =>
+      h.inject.2 u v y ((hf.2 u y).mp uy).2 ((hf.2 v y).mp vy).2⟩, hf.2⟩
     obtain_dep ⟨y, _, vy⟩ := fn.2.2 v va
-    exact ⟨y, (h.order v a y x ((r.2 v y).mp vy).2 ax).mp va, vy⟩
+    exact ⟨y, (h.order v a y x ((hf.2 v y).mp vy).2 ax).mp va, vy⟩
   have eq : i = κ := by
     rcases KP.ordinal_trichotomy_l k oi ok with eq | lt | gt
     · exact eq
     · obtain_dep ⟨f, fi, read⟩ := part ik
-      obtain_dep ⟨b, bk, low⟩ := ZF.ord_range_bound_l I Z reg lt (ZF.exists_inclusionInjection Z I (fun _ p => p)) fi.1
+      obtain_dep ⟨b, bk, low⟩ := ZF.ord_range_bound_l I Z reg lt (ZF.exists_inclusionInjection Z I fun _ p => p) fi.1
       have large x (xk : M.mem x κ) (dx : δ = x ∨ M.mem δ x) : M.mem x b := by
         obtain_dep ⟨j, jx⟩ := (h.range x).mpr ⟨oa.transitive κ ka x xk, dx⟩
         exact low.output_mem_of_pairMember ((read j x).mpr ⟨(h.order j i x κ jx ik).mpr xk, jx⟩)
-      have db := large δ dk (.inl rfl)
-      exact (KP.mem_irrefl_d k b (large b bk (.inr db))).elim
+      exact (KP.mem_irrefl_d k b (large b bk (.inr (large δ dk (.inl rfl))))).elim
     · obtain_dep ⟨x, _, kx⟩ := h.inject.1.2.2 κ (h.ordinal.transitive i ib κ gt)
       obtain_dep ⟨f, fi, _⟩ := part kx
       exact (ZF.cardinal_not_le_member_l I Z reg.isCardinal ((h.order κ i x κ kx ik).mp gt) ⟨f, fi⟩).elim
@@ -63,20 +62,18 @@ theoremₛ Ot_reindex_d.fixed_cardinal_l (C : M.Models ZFC) {ω β e} (h oa ka) 
     obtain_dep ⟨ν, vk, inf, xv, dv⟩ := ZF.common_cardinal_l I Z ck.1 wk xk dk
     obtain_dep ⟨r, next⟩ := ZF.exists_hartogsNumber Z I ν
     have rk : r = κ ∨ M.mem r κ := (KP.ordinal_trichotomy_l (ZF.modelsKP Z) next.1 ck.1).elim Or.inl
-      (fun h => h.elim Or.inr fun gt => (ZF.cardinal_not_le_member_l I Z ck vk ((next.2 κ ck.1).mp gt)).elim)
+      fun h => h.elim Or.inr fun gt => (ZF.cardinal_not_le_member_l I Z ck vk ((next.2 κ ck.1).mp gt)).elim
     exact ⟨r, (next.2 x (ck.1.mem xk)).mpr xv,
       fun kr => ZF.cardinal_not_le_member_l I Z ck vk ((next.2 κ ck.1).mp kr),
-      h.fixed_regular_l I Z oa (rk.elim (fun e => e.symm ▸ ka) (oa.transitive κ ka r))
+      h.fixed_regular_l I Z oa (rk.elim (· ▸ ka) (oa.transitive κ ka r))
         (ZFC.hartogs_regular_l I C hw inf next) ((next.2 δ (ck.1.mem dk)).mpr dv)⟩
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP Z) (h.ordinal.mem ib) ck.1 with eq | lt | gt
   · exact eq ▸ ik
   · obtain_dep ⟨r, ir, rk, rr⟩ := point i lt
-    have kr := (h.order i r κ r ik rr).mp ir
-    exact (rk kr).elim
+    exact (rk ((h.order i r κ r ik rr).mp ir)).elim
   · obtain_dep ⟨x, _, kx⟩ := h.inject.1.2.2 κ (h.ordinal.transitive i ib κ gt)
     obtain_dep ⟨r, xr, rk, rr⟩ := point x ((h.order κ i x κ kx ik).mp gt)
-    have kr := (h.order κ r x r kx rr).mpr xr
-    exact (rk kr).elim
+    exact (rk ((h.order κ r x r kx rr).mpr xr)).elim
 
 theoremₛ ot_cardinal_tail_l (reg dk)
     (sa : M.SuccessorOf α κ) : ∃ e, Ot_reindex_d I α δ α e ∧ M.PairMember I κ κ e := by

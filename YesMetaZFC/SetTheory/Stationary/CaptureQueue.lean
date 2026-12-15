@@ -106,7 +106,7 @@ theoremₛ cq_one_l (hZF) {ω X E} (hω)
       Cq_append_d I ω o o E F := by
   obtain_dep ⟨o,empty,zero⟩ := cq_zero_l I (X := X) hω
   obtain_dep ⟨d,F,succ,table,law⟩ := cq_append_l I hZF hω zero (fun _ h => h) enum
-  exact_pack ⟨o,d,F,empty,succ,table,law⟩
+  balance via []
 
 /-- 任意旧行的每个图项在追加后逐字保持。 -/
 theoremₛ Cq_append_d.old_l (hKP : M.Models KP) {ω d F E F' p i j y}

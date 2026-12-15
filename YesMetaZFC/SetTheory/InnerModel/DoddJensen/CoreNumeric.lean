@@ -33,11 +33,7 @@ theoremₛ Dj_small_d.numeric_l {d : D.Domain} {T Q : M.Domain}
     obtain_dep ⟨i, j, pair⟩ := rel.1 u hp
     have ij := rel.2 i j ⟨u, pair, hp⟩
     exact (sq p).mpr ⟨i.val, sub i ij.1, j.val, sub j ij.2, Model.Forcing.Internal.image_kpair_l e im.full pair⟩
-  let ρ : Env D 4 := ⟨fun i => [A,R,t,g].get i, fun _ => t⟩
-  have out : Wc_iso_d A.val R.val T g.val :=
-    (wc_iso_sat_l Z.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-      ((delta0_image_l e im.inj im.full (wc_iso_delta_l ..) ρ).mp
-        ((wc_iso_sat_l W.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr iso))
+  have out : Wc_iso_d A.val R.val T g.val := by transferₛ from iso via e using [W.1, im.inj, im.full]
   exact ⟨A.val, R.val, g.val, A.property, R.property, g.property, ad, rq, out⟩
 
 end YesMetaZFC.SetTheory.InnerModel

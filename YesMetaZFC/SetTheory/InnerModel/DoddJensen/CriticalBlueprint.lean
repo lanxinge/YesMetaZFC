@@ -123,6 +123,6 @@ theoremₛ Dj_cutoff_d.alternative_l {μ} {d} (wk : M.mem ω d.val) (card : D.Is
     (cq.1.transitive μ mq ω wm) cq
   refine ⟨rq,sq,co,fun L vl => ⟨fun φ cl => out.reflect_l C hw wk card cut p vl φ cl,?_⟩⟩
   intro regular o v A ho mv vq lv av
-  exact out.blueprint_l C hw wk card cut wm size regular ho vl mv vq lv av
+  balance [out.blueprint_l]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -40,7 +40,6 @@ theoremₛ measurable_finite_homogeneous_l {𝒞 : OrderedPairConvention} (I : �
       Ed_complete_d κ κ U ∧ Nm_normal_d κ U ∧ M.mem H U ∧
         Mh_hom_d (kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))) n H R := by
   obtain_dep ⟨U, hU, nonprincipal, complete, normal⟩ := measurable_normal_l I hM hm
-  obtain_dep ⟨H, hH, homogeneous⟩ := mh_finite_l (ZFDC.models_zf_l hM) hω hm.1.1 hU normal hn R
-  exact_pack ⟨U, H, hU, nonprincipal, complete, normal, hH, homogeneous⟩
+  balance via [mh_finite_l (ZFDC.models_zf_l hM) hω hm.1.1 hU normal hn R]
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -53,11 +53,10 @@ theoremₛ Dj_club_top_d.small_mice_l {A} (hw : M.IsOmega ω) (wk : M.mem ω κ)
     obtainₛ _, inc := ⟪X ↪ T⟫ using I via (tc.1 X xt)
     have small := ZF.exists_compositionInjection z I inc size
     obtain_dep ⟨c, ρ, q, data⟩ := mouse.regular_key_l C hw wk reg mk small club
-    obtain_dep ⟨v, tuple⟩ := pc_triple_exists_l k c ρ q
-    exact ⟨v, D, X, U, tx, mouse, ⟨μ, mk, small⟩, c, ρ, q, tuple, data⟩
-  obtainₛ g, fn, edge := ⟪t ∈ A ↦ v ∈ Y | Dj_mouse_key_d(ω, κ, F, t, v)⟫ using I
+    balance via [pc_triple_exists_l k c ρ q]
+  obtainₛ (via [top.key_mem_l z oa bs.predecessor_mem ly]) g, fn, edge :=
+    ⟪t ∈ A ↦ v ∈ Y | Dj_mouse_key_d(ω, κ, F, t, v)⟫ using I
   case unique => exact fun t _ u v hu hv => hu.unique_l z hv
-  case bound => exact fun t v _ h => top.key_mem_l z oa bs.predecessor_mem ly h
   have j : M.IsSetInjectionFromTo I g A Y := by
     refine ⟨fn, ?_⟩
     intro s t v e₁ e₂

@@ -60,8 +60,8 @@ theoremₛ er_real_seed_value_l (z) {ω B S C X k : M.Domain}
     let y : N.Domain := ⟨x,tr ω ωX x hx⟩
     refine pull ψ Fin.elim0 (fun j => Fin.elim0 j) y (fun v => ?_)
     apply (UnarySchema.read_open _ _ (⟨Fin.elim0,fun _ => y⟩ : Env N 0) v).trans
-    exact (rt_model_delta_l tr nx (num0_delta_l n (.newest : Term 1)) ((⟨Fin.elim0,fun _ => y⟩ : Env N 0).push v)).trans
-      ((num0_sat_l z.1 n _ .newest).trans ⟨fun h => Subtype.ext (num_unique_l z.1 h hn),fun e => e.symm ▸ hn⟩)
+    refine Iff.trans (b := Num_d (M := M) n v.val) ?_ ⟨fun h => Subtype.ext (num_unique_l z.1 h hn),fun e => e.symm ▸ hn⟩
+    transferₛ via tr reading num0_sat_l
   have pair {a d p : M.Domain} (ha : M.mem a X) (hd : M.mem d X) (hp : M.mem p X)
       (h : Pair_d M p a d) (pa : P a) (pd : P d) : P p := by
     let v : N.Domain := ⟨p,hp⟩
@@ -69,9 +69,9 @@ theoremₛ er_real_seed_value_l (z) {ω B S C X k : M.Domain}
     let ψ : UnarySchema 2 := { code := closedₛ pair0_m .newest (.bound 1) (.bound 2) }
     refine pull ψ u (Fin.cases pa (fun _ => pd)) v (fun y => ?_)
     apply (UnarySchema.read_open _ _ (⟨u,fun _ => v⟩ : Env N 2) y).trans
-    exact (rt_model_delta_l tr nx (pair0_delta_l (.newest : Term 3) (.bound 1) (.bound 2))
-      ((⟨u,fun _ => v⟩ : Env N 2).push y)).trans ((pair0_sat_l z.1 _ .newest (.bound 1) (.bound 2)).trans
-        ⟨fun h' => Subtype.ext (z.1.eq_of_same_members y.val p (fun x => (h' x).trans (h x).symm)),fun e => e.symm ▸ h⟩)
+    refine Iff.trans (b := Pair_d M y.val a d) ?_
+      ⟨fun h' => Subtype.ext (z.1.eq_of_same_members y.val p (fun x => (h' x).trans (h x).symm)),fun e => e.symm ▸ h⟩
+    transferₛ via tr reading pair0_sat_l
   have kpairs {a d p : M.Domain} (ha : M.mem a X) (hd : M.mem d X) (hp : M.mem p X)
       (h : KPair_d M p a d) (pa : P a) (pd : P d) : P p := by
     obtain_dep ⟨s,t,hs,ht,hp'⟩ := h

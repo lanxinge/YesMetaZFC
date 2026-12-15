@@ -89,28 +89,12 @@ theoremₛ Eb_collapse_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' F F' A A
     simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
     balance [tr.mp]
   have wc' : Wc_map_d A' Q' Z' e' := by
-    have tr := smap_delta_l I hZF hω hX hY hm hn hσ (n := 4)
-      (wc_map_m (.bound 3) (.bound 2) (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) (wc_map_delta_l ..)
-      ⟨Fin.cases e (Fin.cases Z (Fin.cases Q (fun _ => A))), fun _ => A⟩
-      ⟨Fin.cases e' (Fin.cases Z' (Fin.cases Q' (fun _ => A'))), fun _ => A'⟩
-      (Fin.cases he (Fin.cases hZ (Fin.cases hQ (fun _ => hA))))
-    simp only [wc_map_sat_l hZF.1] at tr
-    exact tr.mp wc
+    transferₛ from wc via hσ
   refine_pack ⟨J', P', G', U', V', pool', indices', hU', hV', hσ.1.1.output_mem_of_pairMember hQ,
     hσ.1.1.output_mem_of_pairMember he, ?_, ?_, shape', ?_, wc', ?_⟩
-  · have tr := smap_delta_l I hZF hω hX hY hm hn hσ (n := 2)
-      (rd_graph_m .range (.bound 1) (.bound 1) (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) (rd_graph_delta_l ..)
-      ⟨Fin.cases U (fun _ => F), fun _ => F⟩ ⟨Fin.cases U' (fun _ => F'), fun _ => F'⟩ (Fin.cases hUU (fun _ => hF))
-    simp only [rd_graph_sat_l (ZF.modelsKP hZF)] at tr
-    exact tr.mp range
-  · have tr := smap_delta_l I hZF hω hX hY hm hn hσ (n := 2)
-      (rd_graph_m .mem (.bound 1) (.bound 1) (.bound 1) .newest)
-      (by simp -implicitDefEqProofs) (rd_graph_delta_l ..)
-      ⟨Fin.cases V (fun _ => B), fun _ => B⟩ ⟨Fin.cases V' (fun _ => B'), fun _ => B'⟩ (Fin.cases hVV (fun _ => hB))
-    simp only [rd_graph_sat_l (ZF.modelsKP hZF)] at tr
-    balance [tr.mp]
+  · change Rd_fun_d .range F' F' F' U'
+    transferₛ from (show Rd_fun_d .range F F F U from range) via hσ using [rd_graph_closed_l] reading rd_graph_sat_l
+  · transferₛ from membership via hσ using [rd_graph_closed_l] reading rd_graph_sat_l
   · let φ : Formula 1 12 := Formula.forallMem (.bound 1) (Formula.forallMem (.bound 2)
       (.iff (rd_entry0_m (.bound 1) .newest (.bound 2))
         (eb_link_m (.bound 13) (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 8)

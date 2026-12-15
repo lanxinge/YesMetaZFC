@@ -111,14 +111,13 @@ variable {ω X Y S o l p q : M.Domain}
 theoremₛ cflip_exists_l (hY : Pair_d M Y o l) (hp : Fn_d I ω X Y p) (S : M.Domain) :
     ∃ q, Cflip_d S o l p q ∧ Fn_d I ω X Y q := by
   let ρ : Env M 3 := ((⟨fun _ => S, fun _ => S⟩ : Env M 1).push o).push l
-  obtainₛ q, hq := ⟪v ∈ p ↦ w | Cflip_pair_d(S, o, l, v, w)⟫
+  obtainₛ (via [cflip_pair_unique_l hZF.1]) q, hq := ⟪v ∈ p ↦ w | Cflip_pair_d(S, o, l, v, w)⟫
   case total =>
     intro v hv
     obtain_dep ⟨a, b, hvab⟩ := hp.1.1.1 v hv
     obtain_dep ⟨c, _, hc⟩ := cflip_val_total_l hY (hp.1.2 a b ⟨v, hvab, hv⟩).2 S a
     obtain_dep ⟨w, hw⟩ := (I).total a c
     exact ⟨w, ⟨a, b, c, hvab, hw, hc⟩⟩
-  case unique => exact fun v _ w t hw ht => cflip_pair_unique_l hZF.1 hw ht
   have he v : M.mem v q ↔ ∃ w, M.mem w p ∧ Cflip_pair_d S o l w v :=
     hq v
   have hc : Cflip_d S o l p q := ⟨fun v hv => by
@@ -188,8 +187,7 @@ theoremₛ fn_flip_l {B R} (hY)
   have ht p (hp : M.mem p B) : ∃ q, M.mem q B ∧ Cflip_d S o l p q := by
     obtain_dep ⟨q, hq, hqf⟩ := cflip_exists_l hZF hY ((hB p).mp hp) S
     exact ⟨q, (hB q).mpr hqf, hq⟩
-  obtainₛ F, hF, he := ⟪p ∈ B ↦ q ∈ B | Cflip_d(S, o, l, p, q)⟫ using I
-  case unique => exact fun p _ q r hq hr => cflip_unique_l hZF.1 hq hr
+  obtainₛ (via [cflip_unique_l hZF.1]) F, hF, he := ⟪p ∈ B ↦ q ∈ B | Cflip_d(S, o, l, p, q)⟫ using I
   case bound =>
     intro p q hp hq
     obtain_dep ⟨r, hr, hpr⟩ := ht p hp

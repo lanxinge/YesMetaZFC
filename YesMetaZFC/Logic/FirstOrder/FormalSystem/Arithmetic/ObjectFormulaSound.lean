@@ -13,15 +13,9 @@ open ObjectTermSyntax
 set_option autoImplicit false
 
 private theoremₛ contexts_equal {left right : SetContext} (h : left.length = right.length) : left = right := by
-  induction left generalizing right with
-  | nil => exact (List.length_eq_zero_iff.mp h.symm).symm
-  | cons sort tail ih =>
-    cases right with
-    | nil => cases h
-    | cons other rest =>
-      cases sort
-      cases other
-      exact congrArg (List.cons SetSort.set) (ih (Nat.succ.inj h))
+  apply List.ext_getElem h
+  intro i hi hj
+  cases left[i]; cases right[i]; rfl
 
 inductive Meaning : Nat → Prop where
   | term (bound free : SetContext) (input : SetTerm bound free) :
@@ -34,55 +28,34 @@ inductive Meaning : Nat → Prop where
 private theoremₛ extract_term {row} (h : Meaning row) (bound free : SetContext) (input : Nat)
     (hRow : row = nodeValue 0 [bound.length, free.length, input]) :
     ∃ term : SetTerm bound free, treeValue (SyntaxEncode.term term) = input := by
-  cases h with
-  | term sourceBound sourceFree term =>
-    have h := (nodeValue_eq_iff _ _ _ _).mp hRow
-    simp only [List.cons.injEq, and_true] at h
-    obtain rfl := contexts_equal h.2.1
-    obtain rfl := contexts_equal h.2.2.1
-    exact ⟨term, h.2.2.2⟩
-  | arguments sourceBound sourceFree sorts args =>
-    have h := (nodeValue_eq_iff _ _ _ _).mp hRow
-    cases h.1
-  | formula sourceBound sourceFree formula =>
-    have h := (nodeValue_eq_iff _ _ _ _).mp hRow
-    cases h.1
+  cases h <;> simp [termRow, argumentRow, formulaRow] at hRow
+  rename_i t
+  obtain ⟨hb, hf, he⟩ := hRow
+  obtain rfl := contexts_equal hb
+  obtain rfl := contexts_equal hf
+  exact ⟨t, he⟩
 
 private theoremₛ extract_arguments {row} (h) (bound free sorts : SetContext) (input)
     (hRow : row = nodeValue 1 [bound.length, free.length, sorts.length, input]) :
     ∃ args : Arguments signature bound free sorts,
       listValue ((SyntaxEncode.argumentsList args).map treeValue) = input := by
-  cases h with
-  | term sourceBound sourceFree term =>
-    have h := (nodeValue_eq_iff _ _ _ _).mp hRow
-    cases h.1
-  | arguments sourceBound sourceFree sourceSorts args =>
-    have h := (nodeValue_eq_iff _ _ _ _).mp hRow
-    simp only [List.cons.injEq, and_true] at h
-    obtain rfl := contexts_equal h.2.1
-    obtain rfl := contexts_equal h.2.2.1
-    obtain rfl := contexts_equal h.2.2.2.1
-    exact ⟨args, h.2.2.2.2⟩
-  | formula sourceBound sourceFree formula =>
-    have h := (nodeValue_eq_iff _ _ _ _).mp hRow
-    cases h.1
+  cases h <;> simp [termRow, argumentRow, formulaRow] at hRow
+  rename_i xs
+  obtain ⟨hb, hf, hs, he⟩ := hRow
+  obtain rfl := contexts_equal hb
+  obtain rfl := contexts_equal hf
+  obtain rfl := contexts_equal hs
+  exact ⟨xs, he⟩
 
 private theoremₛ extract_formula {row} (h bound free input)
     (hRow : row = nodeValue 4 [bound.length, free.length, input]) :
     ∃ formula : SetFormula bound free, treeValue (SyntaxEncode.formula formula) = input := by
-  cases h with
-  | term sourceBound sourceFree term =>
-    have h := (nodeValue_eq_iff _ _ _ _).mp hRow
-    cases h.1
-  | arguments sourceBound sourceFree sorts args =>
-    have h := (nodeValue_eq_iff _ _ _ _).mp hRow
-    cases h.1
-  | formula sourceBound sourceFree formula =>
-    have h := (nodeValue_eq_iff _ _ _ _).mp hRow
-    simp only [List.cons.injEq, and_true] at h
-    obtain rfl := contexts_equal h.2.1
-    obtain rfl := contexts_equal h.2.2.1
-    exact ⟨formula, h.2.2.2⟩
+  cases h <;> simp [termRow, argumentRow, formulaRow] at hRow
+  rename_i φ
+  obtain ⟨hb, hf, he⟩ := hRow
+  obtain rfl := contexts_equal hb
+  obtain rfl := contexts_equal hf
+  exact ⟨φ, he⟩
 
 private noncomputable abbrev ctx (n : Nat) : SetContext := List.replicate n SetSort.set
 
@@ -206,24 +179,23 @@ private theoremₛ rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : F
   · exact equality_sound values (hPremises _ List.mem_cons_self)
       (hPremises _ (List.mem_cons_of_mem _ List.mem_cons_self))
   · balance [negation_sound, hPremises, List.mem_cons_self]
-  · exact binary_sound 5 (by simp) values (hPremises _ List.mem_cons_self)
-      (hPremises _ (List.mem_cons_of_mem _ List.mem_cons_self))
-  · exact binary_sound 6 (by simp) values (hPremises _ List.mem_cons_self)
-      (hPremises _ (List.mem_cons_of_mem _ List.mem_cons_self))
-  · exact binary_sound 7 (by simp) values (hPremises _ List.mem_cons_self)
-      (hPremises _ (List.mem_cons_of_mem _ List.mem_cons_self))
-  · exact binary_sound 8 (by simp) values (hPremises _ List.mem_cons_self)
-      (hPremises _ (List.mem_cons_of_mem _ List.mem_cons_self))
+  all_goals
+    try
+      exact binary_sound _ (by decide) values (hPremises _ List.mem_cons_self)
+        (hPremises _ (List.mem_cons_of_mem _ List.mem_cons_self))
   · balance [quantifier_sound, (Or.inl rfl), hPremises, List.mem_cons_self]
   · balance [quantifier_sound, (Or.inr rfl), hPremises, List.mem_cons_self]
+
+/-- 三个入口从同一条布尔检查结果恢复类型信息。 -/
+private theorem checked_meaning {n : Nat} (h : check rules rank n = true) : Meaning n :=
+  check_sound rules rank descending Meaning
+    (fun r hr v _ => rule_sound r hr v) n h
 
 /-- 接受任意自然数即保证当前 AST 的良构性，包括排序和两个变量上下文。 -/
 theoremₛ checked_sound (bound free input)
     (h : checked bound.length free.length input = true) :
     ∃ formula : SetFormula bound free, treeValue (SyntaxEncode.formula formula) = input := by
-  have hMeaning := check_sound rules rank descending Meaning
-    (fun rule hRule values _ hGuards hPremises => rule_sound rule hRule values hGuards hPremises) _ h
-  balance [extract_formula, Eq.refl]
+  exact extract_formula (checked_meaning h) bound free input rfl
 
 /-- 检查器的全自然数精确规格；不存在宿主预先假定良构的前提。 -/
 theoremₛ checked_iff (bound free input) :
@@ -256,9 +228,7 @@ theoremₛ checked_term_iff (bound free input) :
       ∃ term : SetTerm bound free, treeValue (SyntaxEncode.term term) = input := by
   constructor
   · intro h
-    have hMeaning := check_sound rules rank descending Meaning
-      (fun rule hRule values _ hGuards hPremises => rule_sound rule hRule values hGuards hPremises) _ h
-    balance [extract_term, Eq.refl]
+    exact extract_term (checked_meaning h) bound free input rfl
   · rintro ⟨term, rfl⟩
     exact acceptance_check rules rank descending _ (term_accept term)
 
@@ -269,9 +239,7 @@ theoremₛ checked_arguments_iff (bound free sorts input) :
         listValue ((SyntaxEncode.argumentsList args).map treeValue) = input := by
   constructor
   · intro h
-    have hMeaning := check_sound rules rank descending Meaning
-      (fun rule hRule values _ hGuards hPremises => rule_sound rule hRule values hGuards hPremises) _ h
-    balance [extract_arguments, Eq.refl]
+    exact extract_arguments (checked_meaning h) bound free sorts input rfl
   · rintro ⟨args, rfl⟩
     exact acceptance_check rules rank descending _ (arguments_accept args)
 

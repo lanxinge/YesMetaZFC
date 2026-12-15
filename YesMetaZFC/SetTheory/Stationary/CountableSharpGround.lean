@@ -35,8 +35,7 @@ theoremₛ cr_top_checks_l (z : M.Models ZF) {ω δ P R σ r o s t}
     have eqs := check_unique_l M z.1 (check_ind_l M z) o ω s' s cs' cs
     have eqt := check_unique_l M z.1 (check_ind_l M z) o δ t' t ct' ct
     exact ⟨u,cu,eqs ▸ eqt ▸ force⟩
-  · rintro ⟨u,cu,force⟩
-    exact_pack ⟨o,s,t,u,empty,cs,ct,cu,force⟩
+  · balance via []
 
 theoremₛ cr_decision_top_l (z) {ω δ P R σ J C r}
     (decision : Cr_sharp_decision_d ω δ P R σ J C) :
@@ -99,8 +98,7 @@ theoremₛ cr_sharp33_l {V F : Structure}
       obtain_dep ⟨u,cu,_,_⟩ := zf_check_l M Z (product.empty_top_l Z hw empty).1 r
       exact (read r).mpr ⟨hr,u,cu,(trace r (sub r hr) empty cs ct cu).mp h⟩
     · intro h
-      obtain_dep ⟨_,u,cu,out⟩ := (read r).mp h
-      balance [Iff.mpr, trace, sub]
+      balance [Iff.mpr, trace, sub] via [(read r).mp h]
   have eq : C = dg := Z.1.eq_of_same_members C dg fun r =>
     ⟨fun h => (origin r ((read r).mp h).1).mpr ((base r ((read r).mp h).1).mpr h),
       fun h => (base r (old r h)).mp ((origin r (old r h)).mp h)⟩
@@ -169,6 +167,6 @@ theoremₛ cr_rank_sharp_l (z : E.Models ZF) (e)
   obtain_dep ⟨Cρ,decision,equal,chain⟩ := cr_sharp33_l hZFC e j l k h.omega product
     (v_transitive_l I h.rank Jg ground.2.2.2.1) ground.2.2.2.2.1 origin maps same read
   exact_pack ⟨A,BN,j,H,sub,gH,A_H,av,l,k,δ,D_H,X,trX,hX,bX,abase,same,modelT,δm,βδ,maps,kg,regH,sizeH,sharp,long,ext,
-    w,J,d,Jg,dg,Cρ,ground,dc,decision,equal,chain⟩
+    by balance via []⟩
 
 end YesMetaZFC.SetTheory.Stationary

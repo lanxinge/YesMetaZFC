@@ -36,7 +36,6 @@ theoremₛ cr_small_dense_top_l {ω η P R W o κ Q T b D σ δ r}
   have sub {x} (hx : M.mem x Q₀) : M.mem x Q :=
     ((mem x).mp hx).elim (fun h => (dense.1 x h).1) (fun e => e.symm ▸ (g.proper b hb).1)
   have nz {x X} (hx : M.mem x X) : x ≠ X := fun e => KP.mem_irrefl_d (ZF.modelsKP Z) X (e ▸ hx)
-  let φ : BinarySchema 1 := {code := closedₛ entry_m (.bound 1) .newest (.bound 2)}
   obtainₛ T₀, _rel, read := ⟪x, y ∈ Q₀ | Entry_d(x, y, T)⟫ using I
   have O₀ : Cond_order_d M Q₀ T₀ Q₀ :=
     ⟨fun x hx => (read x x).mpr ⟨hx,hx,O.refl x (sub hx)⟩,
@@ -72,12 +71,9 @@ theoremₛ cr_small_dense_top_l {ω η P R W o κ Q T b D σ δ r}
   obtain_dep ⟨f,fm,_,fo,fg⟩ := map.ground_l Z O₀ O g
   have fix x : f (j x) = i x := ((fg x (j x)).mp (jg x)).unique_l O Z g (ig x)
   obtain_dep ⟨s,fs⟩ := fo σ'
-  let ν₁ : Env U 4 := ⟨fun n => [j ω,j η,j P,s].get n,fun _ => s⟩
   have nat : Rp_name_d ZU (j ω) (j η) (j P) s := by
-    let φ := rp_name_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
     have he : Rp_name_d ZE (f (j ω)) (f (j η)) (f (j P)) (f s) := by rwa [fix,fix,fix,fs]
-    exact (rp_name_sat_l ZU ν₁ ..).mp
-      ((formula_image_l f fo fm φ ν₁).mpr ((rp_name_sat_l ZE (image_env_l f ν₁) ..).mpr he))
+    transferₛ from he via f
   have old := cr_small_top_l zC (δ := δ) (r := r) hw fa empty row card sz p name O₀ top₀ g₀ gb j jg nat
   let ν₂ : Env U 6 := ⟨fun n => [j ω,j δ,j P,j R,s,j r].get n,fun _ => s⟩
   let φ₂ := cr_top_m (.bound 0 : Term 6) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)

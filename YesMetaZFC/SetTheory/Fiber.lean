@@ -31,17 +31,13 @@ theoremₛ fiber_function_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretat
     simp only [schema_eval, ψ, fiber_sat_l, Fiber_d, Definitional.TermVector.evalEnv_boundParameters_three]
     rfl
   obtainₛ P, hP := ⟪𝒫(X)⟫
-  obtainₛ f, hf, he := ⟪i ∈ A ↦ D ∈ P | hψ(i, D)⟫ using I
-  case total =>
+  obtainₛ (point) f, hf, he := ⟪i ∈ A ↦ D ∈ P | hψ(i, D)⟫ using I
+  case value =>
     intro i _
     obtain ⟨D, hD⟩ := separation_exists_d hZF (⟨φ.code⟩ : UnarySchema (n+1)) (ρ.push i) X
-    exact ⟨D, hD⟩
-  case unique =>
-    intro i _ D E hD hE
+    refine ⟨D, (hP D).mpr (fun x hx => (hD x).mp hx |>.1), hD, ?_⟩
+    intro E hE
     exact hZF.1.eq_of_same_members D E (fun x => (hD x).trans (hE x).symm)
-  case bound =>
-    intro i D _ hD
-    exact (hP D).mpr (fun x hx => (hD x).mp hx |>.1)
   exact ⟨P, hP, f, hf, he⟩
 
 end ZF

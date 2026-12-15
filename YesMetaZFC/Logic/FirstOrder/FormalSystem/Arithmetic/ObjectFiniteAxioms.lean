@@ -55,25 +55,14 @@ theoremₛ positive {T : SetTheory} (sentences key)
 theoremₛ negative {T} (C : CertificateCore T) (sentences key)
     {packet} {φ} (h : checked sentences key packet φ = false) :
     Derives T [] (¬ₘ ObjectFiniteTable.condition (entries sentences key) (numₘ(packet)) (IntrinsicQuotation.quote φ)) := by
-  apply anyOf_negative
-  intro branch hBranch
-  obtain ⟨entry, hEntry, rfl⟩ := List.mem_map.mp hBranch
-  obtain ⟨i, _, rfl⟩ := List.mem_map.mp hEntry
-  unfold ObjectFiniteTable.branch
-  rw [FixedAxiomTable.row_term_empty]
-  apply FirstOrder.Derives.neg_intro
-  have hBoth := FirstOrder.Derives.assumption (T := T)
-    (Γ := [(numₘ(packet) ≐ₘ numₘ(key i.val)) ∧ₘ (IntrinsicQuotation.quote sentences[i] ≐ₘ IntrinsicQuotation.quote φ)]) List.mem_cons_self
-  by_cases hKey : packet = key i.val
-  · have hNe : sentences[i] ≠ φ := by
-      intro hEq
-      have hTrue := (checked_eq_true_iff sentences key packet φ).mpr ⟨i, hKey, hEq⟩
-      rw [h] at hTrue
-      cases hTrue
-    exact FirstOrder.Derives.neg_elim (FirstOrder.Derives.conj_elim_right hBoth)
-      (FirstOrder.Derives.context_weaken_cons (IntrinsicQuotation.quote_ne C hNe))
-  · exact FirstOrder.Derives.neg_elim (FirstOrder.Derives.conj_elim_left hBoth)
-      (FirstOrder.Derives.context_weaken_cons (C.numeral_ne hKey))
+  apply ObjectFiniteTable.reject_output C.toNumeralArithmetic
+  intro e he
+  obtain ⟨i, _, rfl⟩ := List.mem_map.mp he
+  intro hk
+  apply IntrinsicQuotation.quote_ne C
+  intro hφ
+  exact Bool.false_ne_true <| h.symm.trans
+    ((checked_eq_true_iff sentences key packet φ).mpr ⟨i, hk, hφ⟩)
 
 /-- 有限公理成员关系的全部表示字段，不要求额外表示假设。 -/
 noncomputable def presentation {T : SetTheory} (C : CertificateCore T) (sentences : List SetSentence) (key : Nat → Nat) :

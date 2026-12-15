@@ -53,8 +53,7 @@ theoremₛ fe_countable_ad_l (Z : M.Models ZFC) {ω} (hw : M.IsOmega ω) :
     have gt := hg.isSetFunctionFromTo hf.1 (sub (qB.input_mem_of_pairMember ix) hW)
     have out {p x} (hx : M.PairMember I p x g) : M.mem x X := by
       obtain ⟨hp, hx⟩ := (hg.2 p x).mp hx
-      obtain ⟨j, hj, hp⟩ := (hW p).mp hp
-      exact (src ix x).mpr ⟨j, hj, p, hp, hx⟩
+      balance via [(hW p).mp hp, src]
     refine (ZF.equinumerous_cartesianRow h I hW).trans h I ⟨g, ⟨⟨gt.1, gt.2.1, fun p hp =>
       (gt.2.2 p hp).imp fun x hx => ⟨out hx.2, hx.2⟩⟩, fun p r x hx hy =>
         hf.2 p r x ((hg.2 p x).mp hx).2 ((hg.2 r x).mp hy).2⟩, fun x hx => ?_⟩
@@ -77,7 +76,6 @@ theoremₛ fe_countable_ad_l (Z : M.Models ZFC) {ω} (hw : M.IsOmega ω) :
   · intro i j X ix jx
     obtain ⟨u, hu⟩ := bω ix
     obtain ⟨b, _, bw⟩ := hw.1.1
-    obtain ⟨x, hx, _⟩ := hu.1.1.2.2 b bw
-    balance [dis]
+    balance [dis] via [hu.1.1.2.2 b bw]
 
 end YesMetaZFC.SetTheory.Combinatorics

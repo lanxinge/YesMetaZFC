@@ -25,7 +25,7 @@ theoremₛ Dj_origin_d.short_l {Y V γ σ} (or' : M.IsOrdinal r)
   have oρ := st.ordinal.mem gen.1
   rcases KP.ordinal_trichotomy_l k oρ (or'.mem sr) with eq | lt | gt
   · subst σ
-    exact ⟨d, X, U, γ, ρ, p, code, mouse, sr, step, gen⟩
+    balance via []
   · obtain_dep ⟨τ, _, next⟩ := KP.ordinal_successor_l k oρ
     have low := dj_successor_le_l k oρ (or'.mem sr) next lt
     have tr := low.elim (fun eq => eq.symm ▸ sr) (or'.transitive σ sr τ)

@@ -153,8 +153,7 @@ theoremₛ dj_low_level_l .. (it) :
     refine ⟨ob, ⟨d, db⟩, ?_⟩
     intro c cb
     obtain_dep ⟨L, ll⟩ := ja_value_exists_l K F c
-    obtain_dep ⟨d, _, db, cd, _⟩ := later c cb L ll
-    exact ⟨d, db, cd⟩
+    balance via [later c cb L ll]
   have bt := ja_value_mono_l K ba lb lt
   have all x : M.mem x P ↔ M.MemberSubset x κ ∧ M.mem x B :=
     ⟨fun xp => ⟨((power x).mp xp).1, pb x xp⟩, fun h =>

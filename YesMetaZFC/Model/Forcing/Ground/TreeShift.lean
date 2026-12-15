@@ -303,11 +303,10 @@ include hi he
 theoremₛ image_end_l {ω X F t h a} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (space : Fseq_space_d I ω X F) (ht : M.mem t F) (hh : M.mem h F) :
     Fseq_end_d I ω t h a ↔ Fseq_end_d J (e ω) (e t) (e h) (e a) := by
-  let ρ : Env M 5 := ⟨fun i => [ω, X, t, h, a].get i, fun _ => ω⟩
-  exact (ds_end_bound_sat_l hM ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) hw space ht hh).symm.trans
-    ((delta0_image_l e hi he (ds_end_bound_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)) ρ).trans
-      (ds_end_bound_sat_l hN (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-        hw' (image_fseq_l hM hN e hi he hw hw' space) ((image_member_l e hi he).mpr ht) ((image_member_l e hi he).mpr hh)))
+  transferₛ via e using
+    [(image_fseq_l hM hN e hi he hw hw' space),
+     ((image_member_l e hi he).mpr ht), ((image_member_l e hi he).mpr hh)]
+    reading ds_end_bound_sat_l
 
 theoremₛ image_admit_l {ω X F L h a} (hw hw' space) (legal : M.MemberSubset L F) (hh) :
     Cg_admit_d hM ω L h a ↔ Cg_admit_d hN (e ω) (e L) (e h) (e a) := by
@@ -317,10 +316,7 @@ theoremₛ image_admit_l {ω X F L h a} (hw hw' space) (legal : M.MemberSubset L
     intro y hy
     obtain ⟨x, hx, rfl⟩ := (he L y).mp hy
     balance [Iff.mpr, image_member_l, legal]
-  exact (cg_admit_bound_sat_l hM ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) hw space legal hh).symm.trans
-    ((delta0_image_l e hi he (cg_admit_bound_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)) ρ).trans
-      (cg_admit_bound_sat_l hN (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-        hw' space' legal' ((image_member_l e hi he).mpr hh)))
+  transferₛ via e using [((image_member_l e hi he).mpr hh)] reading cg_admit_bound_sat_l
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -581,10 +577,7 @@ theoremₛ image_tree_l {F T} (tree : Tree_d F T) : Tree_d (e F) (e T) := by
 include hM hN in
 theoremₛ image_tree_rank_l {ω X T α H} (rank : Cg_rank_d ω X T α H) :
     Cg_rank_d (e ω) (e X) (e T) (e α) (e H) := by
-  let ρ : Env M 5 := ⟨fun i => [H, α, T, X, ω].get i, fun _ => ω⟩
-  exact (cg_rank0_sat_l (ZF.modelsKP hN) (image_env_l e ρ) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).mp
-    ((delta0_image_l e hi he (cg_rank0_delta_l (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) ρ).mp
-      ((cg_rank0_sat_l (ZF.modelsKP hM) ρ (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).mpr rank))
+  transferₛ from rank via e
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -613,9 +606,7 @@ theoremₛ image_retract_l {ω A F R π}
   have entries := image_entries_l e he ff.1.1
   have entry := image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1
   have typed n s : Fn0_d n A s ↔ Fn0_d (e n) (e A) (e s) := by
-    let ρ : Env M 3 := ⟨Fin.cases s (Fin.cases A (fun _ => n)),fun _ => A⟩
-    have tr := delta0_image_l e hi he (fn0_delta_l (.bound 2) (.bound 1) (.bound 0)) ρ
-    simpa only [fn0_sat_l hM.1,fn0_sat_l hN.1] using! tr
+    transferₛ via e
   refine ⟨fn0_of_function_l (ZF.modelsKP hN) fn,?_,?_,?_,?_⟩
   · intro n s t hn fs st
     obtain ⟨k,hk,rfl⟩ := (he ω n).mp hn
@@ -649,11 +640,7 @@ theoremₛ image_retract_l {ω A F R π}
 theoremₛ image_first_l {ω A F one T W}
     (hw hw' space)
     (fill : Tr_first_d hM F one T W) : Tr_first_d hN (e F) (e one) (e T) (e W) := by
-  let ρ : Env M 6 := ⟨fun i => [ω,A,F,one,T,W].get i,fun _ => ω⟩
-  exact (tr_first_bound_sat_l hN (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-    (image_fseq_l hM hN e hi he hw hw' space)).mp
-    ((delta0_image_l e hi he (tr_first_bound_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)) ρ).mp
-      ((tr_first_bound_sat_l hM ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) space).mpr fill))
+  transferₛ from fill via e using [(image_fseq_l hM hN e hi he hw hw' space)] reading tr_first_bound_sat_l
 
 end YesMetaZFC.Model.Forcing.Internal
 

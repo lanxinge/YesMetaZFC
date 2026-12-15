@@ -22,83 +22,27 @@ section Syntax
 section
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private set_predicate ma_task_native_d / ma_task_m[𝒞] (ω K_sq B_dec τ) in M using I satisfies ma_task_native_sat_l :=
-  ⟪Formula.satisfies_isFunction_iff(τ) ∧ (∀ x4, x4 ∈ K_sq ↔ ∃ x5, Formula.satisfies_orderedPairMem_iff(x4, x5, τ)) ∧
-    ∀ x6 x7, Formula.satisfies_orderedPairMem_iff(x6, x7, τ) → x7 ⊆ B_dec ∧ Formula.satisfies_cardinalLessOrEqual_iff(x7, ω)⟫
+private set_predicate existing Ma_task_d / ma_task_m[𝒞] (ω K_sq B_dec τ) in M using I satisfies ma_task_sat_l :=
+  ⟪Formula.satisfies_isFunction_iff(τ) ∧ (∀ u, u ∈ K_sq ↔ ∃ S, Formula.satisfies_orderedPairMem_iff(u, S, τ)) ∧
+    ∀ u S, Formula.satisfies_orderedPairMem_iff(u, S, τ) → S ⊆ B_dec ∧ Formula.satisfies_cardinalLessOrEqual_iff(S, ω)⟫
+
+private set_predicate existing Ma_task_space_d / ma_task_space_m[𝒞] (ω K_sq B_dec T_sp) in M using I satisfies ma_task_space_sat_l :=
+  ⟪∀ τ, τ ∈ T_sp ↔ Ma_task_d(ω, K_sq, B_dec, τ)⟫
+
+private set_predicate existing B_dec_d / b_dec_m[𝒞] (ω η C_chk B_dec) in M using I satisfies b_dec_sat_l :=
+  ⟪∀ p, p ∈ B_dec ↔ Fn_d(ω, η, C_chk, p)⟫
 
 end
-
-private theoremₛ ma_task_sat_l {M : Structure.{u}} (hE : Extensional M)
-    {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {d} (ρ : Env M d)
-    (ω K_sq B_dec τ : Term d) :
-    Formula.satisfies ρ (ma_task_m 𝒞 ω K_sq B_dec τ) ↔
-      Ma_task_d I (ω.eval ρ) (K_sq.eval ρ) (B_dec.eval ρ) (τ.eval ρ) := by
-  simp only [ma_task_m, Ma_task_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_imp_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_cardinalLessOrEqual_iff I hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  exact and_congr Iff.rfl (and_congr Iff.rfl
-    ⟨fun h u S huS => h u S huS, fun h u S huS => h u S huS⟩)
-
-section
-variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-
-private set_predicate ma_task_space_native_d / ma_task_space_m[𝒞] (ω K_sq B_dec T_sp) in M using I satisfies ma_task_space_native_sat_l :=
-  ⟪∀ x4, x4 ∈ T_sp ↔ ma_task_sat_l(ω, K_sq, B_dec, x4)⟫
-
-end
-
-private theoremₛ ma_task_space_sat_l .. (hE) (I) (ρ)
-    (ω K_sq B_dec T_sp : Term d) :
-    Formula.satisfies ρ (ma_task_space_m 𝒞 ω K_sq B_dec T_sp) ↔
-      Ma_task_space_d I (ω.eval ρ) (K_sq.eval ρ) (B_dec.eval ρ) (T_sp.eval ρ) := by
-  simp only [ma_task_space_m, Ma_task_space_d, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, ma_task_sat_l hE I,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-
-section
-variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-
-private set_predicate b_dec_native_d / b_dec_m[𝒞] (ω η C_chk B_dec) in M using I satisfies b_dec_native_sat_l :=
-  ⟪∀ x4, x4 ∈ B_dec ↔ Fn_d(ω, η, C_chk, x4)⟫
-
-end
-
-private theoremₛ b_dec_sat_l .. (hE) (I) (ρ)
-    (ω η C_chk B_dec : Term d) :
-    Formula.satisfies ρ (b_dec_m 𝒞 ω η C_chk B_dec) ↔
-      B_dec_d I (ω.eval ρ) (η.eval ρ) (C_chk.eval ρ) (B_dec.eval ρ) := by
-  simp only [b_dec_m, B_dec_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, fn_sat_l I hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 section
 variable (I : kpair_convention_l.Interpretation M)
 
-private set_predicate ma_schedule_props_native_d / ma_schedule_props_m (η T_sp Φ) in M using I satisfies ma_schedule_props_native_sat_l :=
-  ⟪Formula.satisfies_isFunction_iff(Φ) ∧ (∀ x3 ∈ T_sp,  ∀ x4 ∈ η,  ∃ x5, x5 ∈ η ∧ x4 ∈ x5 ∧
-    Formula.satisfies_orderedPairMem_iff(x5, x3, Φ)) ∧ ∀ x6 ∈ T_sp,  ∃ x7, Formula.satisfies_isInjectionFromTo_iff(x7, η, η) ∧
-    ∀ x8 x9, Formula.satisfies_orderedPairMem_iff(x8, x9, x7) → Formula.satisfies_orderedPairMem_iff(x9, x6, Φ)⟫
+private set_predicate Ma_schedule_props_d / ma_schedule_props_m (η T_sp Φ) in M using I :=
+  ⟪Formula.satisfies_isFunction_iff(Φ) ∧ (∀ τ ∈ T_sp, ∀ γ ∈ η, ∃ α, α ∈ η ∧ γ ∈ α ∧
+    Formula.satisfies_orderedPairMem_iff(α, τ, Φ)) ∧ ∀ τ ∈ T_sp, ∃ F_τ, Formula.satisfies_isInjectionFromTo_iff(F_τ, η, η) ∧
+    ∀ δ α, Formula.satisfies_orderedPairMem_iff(δ, α, F_τ) → Formula.satisfies_orderedPairMem_iff(α, τ, Φ)⟫
 
 end
-
-private theoremₛ ma_schedule_props_iff_l .. (hE)
-    (I : kpair_convention_l.Interpretation M) {d} (ρ) (η T_sp Φ : Term d) :
-    Formula.satisfies ρ (ma_schedule_props_m η T_sp Φ) ↔
-      M.IsSetFunction I (Φ.eval ρ) ∧
-      (∀ τ γ, M.mem τ (T_sp.eval ρ) → M.mem γ (η.eval ρ) →
-        ∃ α, M.mem α (η.eval ρ) ∧ M.mem γ α ∧ M.PairMember I α τ (Φ.eval ρ)) ∧
-      (∀ τ, M.mem τ (T_sp.eval ρ) → ∃ F_τ, M.IsSetInjectionFromTo I F_τ (η.eval ρ) (η.eval ρ) ∧
-        ∀ δ α, M.PairMember I δ α F_τ → M.PairMember I α τ (Φ.eval ρ)) := by
-  simp only [ma_schedule_props_m, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff I hE,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isInjectionFromTo_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  refine and_congr Iff.rfl (and_congr
-    ⟨fun h τ γ hτ hγ => h τ hτ γ hγ, fun h τ hτ γ hγ => h τ γ hτ hγ⟩
-    (forall_congr' fun τ => imp_congr_right fun _ => exists_congr fun _ =>
-      and_congr Iff.rfl ⟨fun h δ α hδα => h δ α hδα, fun h δ α hδα => h δ α hδα⟩))
 
 private noncomputable def ma_row_iter_m {d} (Φ A_κ G_pair T_triv ω e₀ sη F H : Term d) : Formula 1 d :=
   (row_iteration_s ma_iter_rule_s false).code.erase.bind
@@ -116,7 +60,9 @@ private theoremₛ ma_row_iter_closed_l {d} (Φ A_κ G_pair T_triv ω e₀ sη F
   exact Fin.cases h9 (Fin.cases h8 (Fin.cases h7 (Fin.cases h6 (Fin.cases h5
     (Fin.cases h4 (Fin.cases h3 (Fin.cases h2 (fun _ => h1)))))))) i
 
-private theoremₛ ma_row_iter_sat_l {M} (hE I) {d} (ρ Φ A_κ G_pair T_triv ω e₀ sη F H) :
+private theoremₛ ma_row_iter_sat_l {M : Structure.{u}} (hE : Extensional M)
+    (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d)
+    (Φ A_κ G_pair T_triv ω e₀ sη F H : Term d) :
     Formula.satisfies ρ (ma_row_iter_m Φ A_κ G_pair T_triv ω e₀ sη F H) ↔
       Row_iteration_d I false (ω.eval ρ) (e₀.eval ρ) ma_iter_rule_s
         (ma_iter_rule_env_l (Φ.eval ρ) (A_κ.eval ρ) (G_pair.eval ρ) (T_triv.eval ρ))
@@ -144,7 +90,7 @@ private set_predicate ma_prep_base_d / ma_prep_base_m (ω κ η e₀ A_κ C_chk 
     Check_pair_d(e₀, κ, K_sq, P_chk, G_pair) ∧ check_sat_l(e₀, K_sq, T_triv) ∧
     b_dec_sat_l(ω, η, C_chk, B_dec) ∧ Formula.satisfies_isPowerSet_iff(P_κ, κ) ∧
     Formula.satisfies_equinumerous_iff(P_κ, η) ∧
-    ma_task_space_sat_l(ω, K_sq, B_dec, T_sp) ∧ ma_schedule_props_iff_l(η, T_sp, Φ)⟫
+    ma_task_space_sat_l(ω, K_sq, B_dec, T_sp) ∧ Ma_schedule_props_d(η, T_sp, Φ)⟫
 
 end
 
@@ -170,26 +116,6 @@ private set_predicate ma_prep_swap_d / ma_prep_swap_m (e₀ D_dec V_dec η F_swa
 
 end
 
-private theoremₛ ma_prep_iter_closed_l {d}
-    (ω e₀ A_κ G_pair T_triv Φ B_dec η sη F H D_η V_η D_dec V_dec : Term d)
-    (h1 : ω.freeSupport = []) (h2 : e₀.freeSupport = []) (h3 : A_κ.freeSupport = [])
-    (h4 : G_pair.freeSupport = []) (h5 : T_triv.freeSupport = []) (h6 : Φ.freeSupport = [])
-    (h7 : B_dec.freeSupport = []) (h8 : η.freeSupport = []) (h9 : sη.freeSupport = [])
-    (h10 : F.freeSupport = []) (h11 : H.freeSupport = []) (h12 : D_η.freeSupport = [])
-    (h13 : V_η.freeSupport = []) (h14 : D_dec.freeSupport = []) (h15 : V_dec.freeSupport = []) :
-    (ma_prep_iter_m ω e₀ A_κ G_pair T_triv Φ B_dec η sη F H D_η V_η D_dec V_dec).FreeClosed := by
-  simp only [ma_prep_iter_m, Definitional.Formula.FreeClosed]
-  refine_pack ⟨Formula.isSuccessor_freeClosed _ _ h9 h8,
-    by balance [ma_row_iter_closed_l] ,
-    by balance [entry_m_freeClosed] , by balance [entry_m_freeClosed] , ?_, ?_⟩
-  · simp [h14, h12, h7]
-  · refine ⟨entry_m_freeClosed (.bound 1) .newest V_dec.weaken.weaken rfl rfl (by simp [h15]),
-      by simp [h14], by simp [h14],
-      entry_m_freeClosed (.bound 1) .newest V_η.weaken.weaken rfl rfl (by simp [h13])⟩
-
-private noncomputable abbrev pw20 {d} (t : Term d) : Term (d + 20) :=
-  t.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken
-
 section
 variable (I : kpair_convention_l.Interpretation M)
 
@@ -201,21 +127,20 @@ set_predicate Ma_prep_rel_d / ma_prep_rel_m (ω κ η R_ma) in M using I :=
 
 end
 
-theoremₛ ma_prep_rel_closed_l .. (ω κ η R_ma : Term d)
-    (h1) (h2 : κ.freeSupport = []) (h3 : η.freeSupport = []) (h4 : R_ma.freeSupport = []) :
-    (ma_prep_rel_m ω κ η R_ma).FreeClosed := by
-  have hw {t : Term d} (ht : t.freeSupport = []) : (pw20 t).freeSupport = [] := by
-    simp [pw20, ht]
-  simp only [ma_prep_rel_m, Definitional.Formula.FreeClosed]
-  refine ⟨ma_prep_base_m_freeClosed _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-      (hw h1) (hw h2) (hw h3) rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl,
-    ma_prep_iter_closed_l _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-      (hw h1) rfl rfl rfl rfl rfl rfl (hw h3) rfl rfl rfl rfl rfl rfl rfl,
-    by balance [ma_prep_swap_m_freeClosed, Eq.refl, hw]⟩
+theoremₛ ma_prep_rel_closed_l {d} (ω κ η R_ma : Term d)
+    (h1 : ω.freeSupport = []) (h2 : κ.freeSupport = []) (h3 : η.freeSupport = []) (h4 : R_ma.freeSupport = []) :
+    (ma_prep_rel_m ω κ η R_ma).FreeClosed :=
+  ma_prep_rel_m_freeClosed ω κ η R_ma h1 h2 h3 h4
 
 end Syntax
 
 section Construction
+
+section
+variable {W : Structure.{u}}
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "K" => ZF.modelsKP Z
+local_alias "I_k" => kpair_interpretation_l W hZFC.1 (KP.exists_pair K)
 
 /-- 从给定双射 `G : D_dec ↔ η`、`e₀ ∈ D_dec` 与 `e₀ ∈ η` 对换出固定 `e₀ ↦ e₀` 的双射 `F_swap : D_dec ↔ η`。 -/
 private theoremₛ bijection_fix_empty_l {M : Structure.{u}} (hZF : M.Models ZF)
@@ -226,17 +151,10 @@ private theoremₛ bijection_fix_empty_l {M : Structure.{u}} (hZF : M.Models ZF)
       F_swap D_dec η ∧ Entry_d M e₀ e₀ F_swap := by
   classical
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  have kpair_iff (q a b : M.Domain) : I.Codes q a b ↔ KPair_d M q a b := by
-    let σ : Env M 3 := ((⟨fun _ => q, fun _ => q⟩ : Env M 1).push a).push b
-    exact (I.satisfies_code_iff σ (.bound 2) (.bound 1) .newest).symm.trans
-      (kpair_sat_l M hZF.1 σ (.bound 2) (.bound 1) .newest)
-  have pm_iff (F a b : M.Domain) : M.PairMember I a b F ↔ Entry_d M a b F :=
-    ⟨fun ⟨q, hC, hq⟩ => ⟨q, (kpair_iff q a b).mp hC, hq⟩,
-     fun ⟨q, hK, hq⟩ => ⟨q, (kpair_iff q a b).mpr hK, hq⟩⟩
   obtain_dep ⟨y₀, hy₀, hG_e0⟩ := hG.1.1.2.2 e₀ heD
   obtain_dep ⟨x₀, hx₀, hG_x0⟩ := hG.2 e₀ heη
   by_cases hfix : y₀ = e₀
-  · exact ⟨G_bij, hG, hfix ▸ (pm_iff G_bij e₀ y₀).mp hG_e0⟩
+  · exact ⟨G_bij, hG, hfix ▸ (prep_pm_iff_l hZF.1 I G_bij e₀ y₀).mp hG_e0⟩
   · have hxne : x₀ ≠ e₀ := fun he => hfix (hG.1.1.1.2 e₀ y₀ e₀ hG_e0 (he ▸ hG_x0))
     obtainₛ F_swap, hFn, hSpec := ⟪p ∈ D_dec ↦ y ∈ η |
       (p = e₀ ∧ y = e₀) ∨ (p = x₀ ∧ y = y₀) ∨ (p ≠ e₀ ∧ p ≠ x₀ ∧ ⟨p, y⟩[_] ∈ G_bij)⟫ using I
@@ -289,30 +207,26 @@ private theoremₛ bijection_fix_empty_l {M : Structure.{u}} (hZF : M.Models ZF)
           have hpe : p ≠ e₀ := fun he => hyy₀ (hG.1.1.1.2 e₀ y y₀ (he ▸ hpG) hG_e0)
           have hpx : p ≠ x₀ := fun he => hye (hG.1.1.1.2 x₀ y e₀ (he ▸ hpG) hG_x0)
           exact ⟨p, hpD, (hSpec p y).mpr ⟨hpD, (Or.inr (Or.inr ⟨hpe, hpx, hpG⟩))⟩⟩
-    · balance [Iff.mp, pm_iff, ((hSpec e₀ e₀).mpr ⟨heD, (Or.inl ⟨rfl, rfl⟩)⟩)]
+    · exact (prep_pm_iff_l hZF.1 I F_swap e₀ e₀).mp ((hSpec e₀ e₀).mpr ⟨heD, (Or.inl ⟨rfl, rfl⟩)⟩)
 
 /-- 在满足 `(NS1)` 的 ZFC 模型 `W` 中，实际存在满足 `Ma_prep_rel_d I ω κ η R_ma` 的偏序关系 `R_ma`。 -/
-theoremₛ ma_prep_rel_exists_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ η P_κ : W.Domain}
-    (hω : W.IsOmega ω)
-    (hκ : W.IsHartogsNumber (kpair_interpretation_l W hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) κ ω)
-    (hη : W.IsCardinalSuccessor (kpair_interpretation_l W hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) η κ)
-    (hP_κ : W.IsPowerSetOf P_κ κ)
-    (hP_eq : W.Equinumerous (kpair_interpretation_l W hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) P_κ η) :
-    ∃ R_ma, Ma_prep_rel_d (kpair_interpretation_l W hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC))))
-      ω κ η R_ma := by
-  let hZF := ZFC.models_zf_l hZFC
-  let hKP := ZF.modelsKP hZF
-  let I := kpair_interpretation_l W hZFC.1 (KP.exists_pair hKP)
+theoremₛ ma_prep_rel_exists_l (hZFC : W.Models ZFC) {ω κ η P_κ : W.Domain}
+    (hω : W.IsOmega ω) (hκ : W.IsHartogsNumber I_k κ ω) (hη : W.IsCardinalSuccessor I_k η κ)
+    (hP_κ : W.IsPowerSetOf P_κ κ) (hP_eq : W.Equinumerous I_k P_κ η) :
+    ∃ R_ma, Ma_prep_rel_d I_k ω κ η R_ma := by
+  let hZF := Z
+  let hKP := K
+  let I := I_k
   obtain_dep ⟨hκInf, hηInf, hκη, _⟩ := succ_cardinal_inf_l hZF I hω hκ hη
-  obtainₛ e₀, he₀ := ⟪∅[W]⟫
-  obtainₛ S_e, hS_e := ⟪{e₀}⟫
+  letₛ e₀ := ⟪∅[W]⟫
+  letₛ S_e := ⟪{e₀}⟫
   obtain_dep ⟨A_κ, hA_κ, _, _⟩ := zf_check_l W hZF ((hS_e e₀).mpr rfl) κ
   obtain_dep ⟨C_chk, G_chk, hChk⟩ := check_image_exists_l hZF e₀ κ
   obtain_dep ⟨K_sq, P_chk, G_pair, hPair⟩ := check_pair_exists_l hZF e₀ κ
   obtain_dep ⟨T_triv, hTriv, _, _⟩ := zf_check_l W hZF ((hS_e e₀).mpr rfl) K_sq
   obtain_dep ⟨B_dec, hBdec⟩ := b_dec_exists_l I hZF ω η C_chk
   obtain_dep ⟨T_sp, hTsp⟩ := ma_task_space_exists_l hZF I ω K_sq B_dec
-  obtainₛ id_κ, hid_κ := ⟪idₛ(κ)⟫ using I
+  letₛ id_κ := ⟪idₛ(κ)⟫ using I
   have hK_le : W.CardinalLessOrEqual I K_sq κ :=
     ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
       ⟨hκInf.1, id_κ, hid_κ⟩ hPair.1 (ZF.infiniteCardinal_selfMultiplication hZF I hω (ZF.omega_cardinal_l I hZF hω) hκInf)
@@ -320,7 +234,7 @@ theoremₛ ma_prep_rel_exists_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ
   have ⟨g_κη, hg_κη⟩ := hκη
   have hK_le' : W.CardinalLessOrEqual I K_sq κ := ⟨g_K, hg_K⟩
   have hκ_le_η : W.CardinalLessOrEqual I C_chk η := by
-    obtainₛ f_c, hf_c := ⟪invₛ(G_chk)⟫ via hChk.2.1
+    letₛ f_c := ⟪invₛ(G_chk)⟫ via hChk.2.1
     balance [ZF.exists_compositionInjection, hf_c.1]
   obtain_dep ⟨e', he', he'ω⟩ := hω.1.1
   have heq_e₀ : e₀ = e' := hZF.1.eq_of_same_members e₀ e' fun x => iff_of_false (he₀ x) (he' x)
@@ -340,24 +254,29 @@ theoremₛ ma_prep_rel_exists_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ
   obtain_dep ⟨R_ma, hR_graph, hR_entry, _, _⟩ := order_transport_l hZF hOdec hFswap
   exact_pack ⟨R_ma, e₀, A_κ, C_chk, G_chk, K_sq, P_chk, G_pair, T_triv, B_dec,
     P_κ, T_sp, Φ, sη, F, H, D_η, V_η, D_dec, V_dec, F_swap,
-    ⟨he₀, hA_κ, hChk, hPair, hTriv, hBdec, hP_κ, hP_eq, hTsp, hΦ_fn.1, hCof, hFib⟩,
+    ⟨he₀, hA_κ, hChk, hPair, hTriv, hBdec, hP_κ, hP_eq, hTsp, hΦ_fn.1,
+      fun τ hτ γ hγ => hCof τ γ hτ hγ, fun τ hτ => hFib τ hτ⟩,
     ⟨hsη, hIter, hDη, hVη, hDdec, hVdec⟩,
     ⟨hFswap, hFswap_e0, hR_graph, hR_entry⟩⟩
 
+end
 end Construction
 
 section ForcingConsequences
 
+section
+variable {W : Structure.{u}}
+local_alias "Z" => ZFC.models_zf_l hZFC
+local_alias "K" => ZF.modelsKP Z
+local_alias "I_k" => kpair_interpretation_l W hZFC.1 (KP.exists_pair K)
+
 /-- 对任意满足 `Ma_prep_rel_d I ω κ η R_ma` 的预备关系 `R_ma`，`(η, R_ma, η)` 满足
 `Cond_order_d` 与 ω-c.c.，且其每个泛型扩张均满足 `ZFC`、保持 `ω, ω₁, ω₂`、满足 `2^ω = e(η)` 与完整 `MA`。 -/
-theoremₛ ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ η R_ma : W.Domain}
-    (hω : W.IsOmega ω)
-    (hκ : W.IsHartogsNumber (kpair_interpretation_l W hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) κ ω)
-    (hη : W.IsCardinalSuccessor (kpair_interpretation_l W hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) η κ)
-    (hPrep : Ma_prep_rel_d (kpair_interpretation_l W hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC))))
-      ω κ η R_ma) :
-    let hZF := ZFC.models_zf_l hZFC
-    let I := kpair_interpretation_l W hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))
+theoremₛ ma_prep_rel_forcing_l (hZFC : W.Models ZFC) {ω κ η R_ma : W.Domain}
+    (hω : W.IsOmega ω) (hκ : W.IsHartogsNumber I_k κ ω) (hη : W.IsCardinalSuccessor I_k η κ)
+    (hPrep : Ma_prep_rel_d I_k ω κ η R_ma) :
+    let hZF := Z
+    let I := I_k
     ∃ (O_ma : Cond_order_d W η R_ma η),
       (∀ v, W.mem v R_ma → ∃ x y, KPair_d W v x y) ∧
       Ccc_d W I ω η R_ma η ∧
@@ -376,14 +295,18 @@ theoremₛ ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω �
           (∀ Pow_ω, E.IsPowerSetOf Pow_ω (e ω) → E.Equinumerous J Pow_ω (e η)) ∧
           Ma_d E J (e ω) (e η) := by
   classical
-  let hZF := ZFC.models_zf_l hZFC
-  let hKP := ZF.modelsKP hZF
-  let I := kpair_interpretation_l W hZFC.1 (KP.exists_pair hKP)
+  let hZF := Z
+  let hKP := K
+  let I := I_k
   obtain_dep ⟨e₀, A_κ, C_chk, G_chk, K_sq, P_chk, G_pair, T_triv, B_dec, P_κ, T_sp, Φ,
     sη, F, H, D_η, V_η, D_dec, V_dec, F_swap,
-    ⟨he₀, hA_κ, hChk, hPair, hTriv, hBdec, hP_κ, hP_eq, hTsp, hΦ_fn, hCof, hFib⟩,
+    ⟨he₀, hA_κ, hChk, hPair, hTriv, hBdec, hP_κ, hP_eq, hTsp, hΦ_fn, hCof', hFib'⟩,
     ⟨hsη, hIter, hDη, hVη, hDdec, hVdec⟩,
     ⟨hFswap, hFswap_e0, hR_graph, hR_entry⟩⟩ := hPrep
+  have hCof : ∀ τ γ, W.mem τ T_sp → W.mem γ η → ∃ α, W.mem α η ∧ W.mem γ α ∧ Entry_d W α τ Φ :=
+    fun τ γ hτ hγ => hCof' τ hτ γ hγ
+  have hFib : ∀ τ, W.mem τ T_sp → ∃ F_τ, W.IsSetInjectionFromTo I F_τ η η ∧
+      ∀ δ α, W.PairMember I δ α F_τ → W.PairMember I α τ Φ := hFib'
   obtain_dep ⟨hκInf, hηInf, _, _⟩ := succ_cardinal_inf_l hZF I hω hκ hη
   have hStage_η := hIter.1.stages η D_η V_η hDη hVη
   have hRule := ma_iter_rule_l hZF hω hκInf hΦ_fn he₀ hA_κ hPair hTriv
@@ -413,12 +336,7 @@ theoremₛ ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω �
        (hO_ma'.trans x y z hx hy hz ((hR_iff x y).mp hxy) ((hR_iff y z).mp hyz)),
      fun x hx hxη => hO_ma'.zero x hx ((hR_iff x η).mp hxη)⟩
   have hDense_swap : Dense_embed_d W D_dec V_dec D_dec η R_ma η F_swap := by
-    refine ⟨{
-      graph := hEmb_swap'.graph
-      total := hEmb_swap'.total
-      domain := hEmb_swap'.domain
-      functional := hEmb_swap'.functional
-      injective := hEmb_swap'.injective
+    refine ⟨{ hEmb_swap' with
       order := fun p q x y hp hq => (hR_iff x y).trans (hEmb_swap'.order p q x y hp hq)
       compat := fun p q x y hp hq => by
         constructor
@@ -437,12 +355,7 @@ theoremₛ ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω �
         have hpne : p ≠ D_dec := fun he => KP.mem_irrefl_d hKP D_dec (he ▸ hpD)
         exact ⟨p, q, hpD, hpne, hpq, hq, hqη, hO_ma.refl q hq⟩⟩
   have hDense_emb : Dense_embed_d W D_dec V_dec D_dec D_η V_η D_η F_emb := by
-    refine ⟨{
-      graph := hEmb'.embed.graph
-      total := hEmb'.embed.total
-      domain := hEmb'.embed.domain
-      functional := hEmb'.embed.functional
-      injective := hEmb'.embed.injective
+    refine ⟨{ hEmb'.embed with
       order := fun p q x y hp hq => (hEmb'.embed.order p q x y hp hq).trans (hVdec_iff p q).symm
       compat := fun p q x y hp hq => by
         refine (hEmb'.embed.compat p q x y hp hq).trans ⟨?_, ?_⟩
@@ -461,25 +374,25 @@ theoremₛ ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω �
     exact hA.2 p q hp hq ((hDense_emb.embed.compat p q p q hpp hqq).mp ⟨r, hr, hrq⟩)
   have hCCC_ma : Ccc_d W I ω η R_ma η := by
     intro A hA
-    obtainₛ B, specB := ⟪p ∈ D_dec | ∃ y ∈ A, entry_sat_l(p, y, F_swap)⟫
+    letₛ B := ⟪p ∈ D_dec | ∃ y ∈ A, entry_sat_l(p, y, F_swap)⟫
     have hBA : Antichain_d W D_dec V_dec D_dec B := by
-      refine ⟨fun p hp => let h := ((specB p).mp hp).1; ⟨h, fun he => KP.mem_irrefl_d hKP D_dec (he ▸ h)⟩,
+      refine ⟨fun p hp => let h := ((hB p).mp hp).1; ⟨h, fun he => KP.mem_irrefl_d hKP D_dec (he ▸ h)⟩,
         fun p₁ p₂ hp₁ hp₂ hcmp => ?_⟩
-      obtain_dep ⟨_, y₁, hy₁, hpy₁⟩ := (specB p₁).mp hp₁
-      obtain_dep ⟨_, y₂, hy₂, hpy₂⟩ := (specB p₂).mp hp₂
+      obtain_dep ⟨_, y₁, hy₁, hpy₁⟩ := (hB p₁).mp hp₁
+      obtain_dep ⟨_, y₂, hy₂, hpy₂⟩ := (hB p₂).mp hp₂
       have hy_eq := hA.2 y₁ y₂ hy₁ hy₂ ((hDense_swap.embed.compat p₁ p₂ y₁ y₂ hpy₁ hpy₂).mpr hcmp)
       subst y₂
       balance [hDense_swap.embed.injective]
     obtain_dep ⟨f_B, hf_B⟩ := hCCC_dec B hBA
-    obtainₛ f_AB, hf_ABFn, hf_AB := ⟪x ∈ A ↦ p ∈ B | Entry_d(p, x, F_swap)⟫ using I
-    case total =>
+    obtainₛ (point) f_AB, hf_ABFn, hf_AB := ⟪x ∈ A ↦ p ∈ B | Entry_d(p, x, F_swap)⟫ using I
+    case value =>
       intro x hx
       obtain_dep ⟨p, _, hpx⟩ := hFswap.2 x (hA.1 x hx).1
-      exact ⟨p, hpx⟩
-    case unique => exact fun x _ p₁ p₂ h₁ h₂ => hDense_swap.embed.injective p₁ p₂ x h₁ h₂
-    case bound =>
-      exact fun x p hx hpx => (specB p).mpr
-        ⟨(hDense_swap.embed.domain p x hpx).1, x, hx, hpx⟩
+      refine ⟨p, ?_, hpx, ?_⟩
+      · exact (hB p).mpr
+          ⟨(hDense_swap.embed.domain p x hpx).1, x, hx, hpx⟩
+      · intro p₂ h₂
+        exact hDense_swap.embed.injective p p₂ x hpx h₂
     have hInj_AB : W.IsSetInjectionFromTo I f_AB A B :=
       ⟨hf_ABFn, fun x₁ x₂ p h₁ h₂ => hDense_swap.embed.functional p x₁ x₂
         (((hf_AB x₁ p).mp h₁).2) (((hf_AB x₂ p).mp h₂).2)⟩
@@ -559,13 +472,6 @@ theoremₛ ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω �
       rw [hφ₂_right x, hφ₂_right y] at hm
       exact hm
     balance [h1.symm.trans, φ₁_mem, φ₂_inv]
-  have ψ_mem_pair : ∀ a y, E_ma.mem y (ψ a) ↔ ∃ c, E_η.mem c a ∧ ψ c = y := fun a y => by
-    constructor
-    · intro hy
-      obtain ⟨c, rfl⟩ := ψ_surj y
-      exact ⟨c, (ψ_mem c a).mpr hy, rfl⟩
-    · rintro ⟨c, hc, rfl⟩
-      exact (ψ_mem c a).mp hc
   have ψ_grd a : ψ (e_η a) = e_ma a := by
     have h1 : φ₂ (e_d a) = e_η a := by balance [φ₂_grd]
     have h2 : φ₁ (e_d a) = e_ma a := by balance [φ₁_grd e₀ e₀ he₀G_dec]
@@ -579,24 +485,13 @@ theoremₛ ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω �
   obtain_dep ⟨s_η, hs_η, _, _⟩ := zf_check_l W hZF hStage_η.base η
   have he'_ω : e' ω = e_η ω := by balance [qval_unique_l, hv', hv_η]
   have he'_η : e' η = e_η η := by balance [qval_unique_l, hv', hv_η]
-  have hPow_ma_base : E_ma.IsPowerSetOf (ψ Pow_ω_η) (e_ma ω) := fun z => by
-    obtain ⟨z', rfl⟩ := ψ_surj z
-    refine (ψ_mem z' Pow_ω_η).symm.trans ((hPow_η z').trans ?_)
-    refine ⟨fun hz y hy => ?_, fun hz y hy => ?_⟩
-    · obtain ⟨y', hy', rfl⟩ := (ψ_mem_pair z' y).mp hy
-      exact ψ_grd ω ▸ (ψ_mem y' (e_η ω)).mp (he'_ω ▸ hz y' hy')
-    · have hy' := hz (ψ y) ((ψ_mem y z').mp hy)
-      rw [← ψ_grd ω] at hy'
-      exact he'_ω.symm ▸ (ψ_mem y (e_η ω)).mpr hy'
+  have hPow_ma_base : E_ma.IsPowerSetOf (ψ Pow_ω_η) (e_ma ω) := by
+    rw [← ψ_grd ω]
+    transferₛ from (he'_ω ▸ hPow_η) via ψ reading Formula.satisfies_isPowerSet_iff
   have hPow_eq : E_ma.Equinumerous J_ma (ψ Pow_ω_η) (e_ma η) := by
-    obtain_dep ⟨f_eq, hf_eq⟩ := he'_η ▸ hEqui_η
-    obtainₛ g_eq, hg_eq := ⟪invₛ(f_eq)⟫ via hf_eq
-    have h1 := image_injection_l (hEM := hE_η.1) (hPM := KP.exists_pair hEKP_η)
-      (hEN := hE_ma.1) (hPN := KP.exists_pair hEKP_ma) ψ ψ_inj ψ_mem_pair hf_eq.1
-    have h2 := image_injection_l (hEM := hE_η.1) (hPM := KP.exists_pair hEKP_η)
-      (hEN := hE_ma.1) (hPN := KP.exists_pair hEKP_ma) ψ ψ_inj ψ_mem_pair hg_eq.1
-    exact ψ_grd η ▸ ZF.equinumerous_of_cardinalLessOrEqual hEZF_ma J_ma ⟨ψ f_eq, h1⟩ ⟨ψ g_eq, h2⟩
-  obtainₛ T_sp_dec, hT_sp_dec := ⟪τ ∈ T_sp | ma_task_sat_l(ω, K_sq, D_dec, τ)⟫ using I
+    rw [← ψ_grd η]
+    transferₛ from (he'_η ▸ hEqui_η) via ψ reading Formula.satisfies_equinumerous_iff
+  letₛ T_sp_dec := ⟪τ ∈ T_sp | ma_task_sat_l(ω, K_sq, D_dec, τ)⟫ using I
   have specT τ : W.mem τ T_sp_dec ↔ Ma_task_d I ω K_sq D_dec τ :=
     (hT_sp_dec τ).trans ⟨And.right, fun h =>
       ⟨(hTsp τ).mpr ⟨h.1, h.2.1, fun u S huS =>
@@ -618,6 +513,7 @@ theoremₛ ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω �
       (hPow z).trans (hPow_ma_base z).symm
     exact hPow_same ▸ hPow_eq
 
+end
 end ForcingConsequences
 
 end YesMetaZFC.SetTheory.Pmax.Prep

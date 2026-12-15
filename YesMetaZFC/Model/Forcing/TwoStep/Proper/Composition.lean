@@ -152,7 +152,7 @@ theoremₛ two_step_master_hit_l {ω χ H c J d N K q t μ v r p s D} {U}
     hB hR hz hF hFN hm hqU (ng_value_l O hZF hU hμ hZ) hY hyZ hyY
   obtain_dep ⟨j, _, _, _, _, _, hjr, hjx⟩ := two_step_common_l O hZF hU h L hQ hV hr.1 (hDC x hxD)
     hrp hxk hpU hkU ha' hl hua'.1 hua'.2.2 huy
-  exact_pack ⟨x, hxD, hxN, j, hjr, hjx.2.2⟩
+  balance via [hjx]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Witness

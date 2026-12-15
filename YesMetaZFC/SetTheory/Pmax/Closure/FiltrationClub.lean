@@ -190,8 +190,7 @@ private theoremₛ cl_filtration_capture_l (K) {ω κ θ U T A}
   obtain_dep ⟨B,_,jb⟩ := d.fn.2.1 j jκ
   refine ⟨j,B,jb,fun y ya => ?_⟩
   obtain_dep ⟨i,_,yi⟩ := fn.2.1 y ya
-  obtain_dep ⟨C,_,ic,yc⟩ := (sat y i).mp (read y i yi)
-  balance [d.inc, cap]
+  balance [d.inc, cap] via [(sat y i).mp (read y i yi)]
 
 private set_predicate Cl_stage_compare_d / cl_stage_compare_m (U V F G D κ i j) in M :=
   ⟪i ∈ j ∧ (∀ δ ∈ κ, rd_entry0_sat_l(i,δ,D) → δ ∈ j) ∧

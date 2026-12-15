@@ -71,8 +71,7 @@ theoremₛ Rk_table_d.extend_l (Z) {P a C T D f Y}
         (sat p).mpr ⟨x, hx, r, hr, pair, lab⟩⟩⟩
   have fn : Fn0_d Y E g := by
     refine ⟨fun p pg => ?_, fun x hx => ?_, fun x _ r hr s hs xr xs => ?_⟩
-    · obtain_dep ⟨x, hx, r, hr, pair, _⟩ := (sat p).mp ((read p).mp pg).2
-      exact ⟨x, hx, r, hr, pair⟩
+    · balance via [(sat p).mp ((read p).mp pg).2]
     · obtain_dep ⟨r, hr, lr⟩ := rk_label_exists_l (x := x) Z h suc
       exact ⟨r, hr, (entry x r).mpr ⟨hx, hr, lr⟩⟩
     · exact (((entry x r).mp xr).2.2).unique_l k (oe.mem hr) (oe.mem hs) ((entry x s).mp xs).2.2
@@ -115,7 +114,7 @@ theoremₛ Rk_table_d.extend_depth_l (Z) ..
       have inc : M.MemberSubset S B := fun x hx => (next x).mpr
         ⟨((read x).mp hx).1, Rd_depth_d.mono_l h.1 (Nat.le_succ m) ((read x).mp hx).2⟩
       obtain_dep ⟨F, g', fC, g'C, tab'⟩ := tab.extend_l Z oa lev eC gC bC inc (fun x hx => ((spec x).mp hx).2)
-      exact ⟨B, F, g', bC, fC, g'C, tab', next⟩
+      balance via []
   obtain_dep ⟨S, E, g, _, eC, gC, tab, read⟩ := levels n
   have eq := Z.1.eq_of_same_members S Y (fun x => (read x).trans (and_iff_left_of_imp (depth x)))
   exact ⟨E, g, eC, gC, eq ▸ tab⟩

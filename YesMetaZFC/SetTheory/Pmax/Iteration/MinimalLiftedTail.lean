@@ -125,10 +125,7 @@ theoremₛ il_min_lifted_tail_false_l {ω N c R T Q G Q' G' A F H b Y S j y f}
   let η : Lh.Domain := ⟨(a 2).val,ηH⟩
   let ρ : Env Lh 1 := ⟨fun _ => η,fun _ => η⟩
   have ηord : Lh.IsOrdinal η := by
-    apply (KP.ord0_sat_l kH ρ .newest).mp
-    apply (smem_delta_image_l I root trH (KP.ord0_delta_l .newest) ρ).mpr
-    apply (KP.ord0_sat_l K (image_env_l (fun x : Lh.Domain => x.val) ρ) .newest).mpr
-    exact oη
+    transferₛ from oη via root
   obtain_dep ⟨k,d,C,U,p,leg',κ₀,J₀,u,ζ,y',f',kγ,kd,mid,zp,kleg,κp,Jp,ηp,low,_,ζy,_,down,
     β,δ,T₀,Q₀,G₀,H₀,endβ,short,later,tail,lin,after,cover,root₀,last₀,leg₀⟩ :=
     il_bad_tail_l Z hw empty zw small linear endα limit steps limits start root.1 last dst leg ey κH JH kH ηord bad

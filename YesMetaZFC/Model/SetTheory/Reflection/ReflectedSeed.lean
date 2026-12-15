@@ -410,8 +410,7 @@ theoremₛ rg_graph_sat_l (hE : Extensional M) .. (φ) (ρ : Env M n) (A f : M.D
       obtain_dep ⟨x,hx,y,hy,code⟩ := shape p hp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M code pair
       exact ⟨hx,hy,(rule x hx y hy).mp ⟨p,pair,hp⟩⟩
-    · rintro ⟨ha,hb,hφ⟩
-      balance [Iff.mpr, rule]
+    · balance [Iff.mpr, rule] via []
   · rintro ⟨shape,rule⟩
     exact ⟨shape,fun a ha b hb => (rule a b).trans ((and_iff_right ha).trans (and_iff_right hb))⟩
 

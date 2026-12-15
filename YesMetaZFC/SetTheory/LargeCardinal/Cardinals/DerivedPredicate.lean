@@ -48,19 +48,11 @@ include hZF hω h hX hY
 
 theoremₛ ed_member_l {s s' t t'} (hs : M.PairMember I s s' j) (ht : M.PairMember I t t' j) :
     M.mem s t ↔ M.mem s' t' := by
-  have tr := spred_delta_l I hZF hω h hX hY (n := 2) (.mem (.bound 1) (.bound 0))
-    (by simp [Definitional.Formula.FreeClosed]) (.mem _ _)
-    ⟨Fin.cases t (fun _ => s), fun _ => s⟩ ⟨Fin.cases t' (fun _ => s'), fun _ => s'⟩ (Fin.cases ht (fun _ => hs))
-  simp only [Formula.satisfies_mem_iff] at tr
-  exact tr
+  transferₛ via h
 
 theoremₛ ed_subset_l {s s' t t'} (hs) (ht : M.PairMember I t t' j) :
     M.MemberSubset s t ↔ M.MemberSubset s' t' := by
-  have tr := spred_delta_l I hZF hω h hX hY (n := 2) (Formula.subset (.bound 1) (.bound 0))
-    (by simp) (.atom _ _ _)
-    ⟨Fin.cases t (fun _ => s), fun _ => s⟩ ⟨Fin.cases t' (fun _ => s'), fun _ => s'⟩ (Fin.cases ht (fun _ => hs))
-  simp only [Formula.satisfies_subset_iff] at tr
-  exact tr
+  transferₛ via h
 
 theoremₛ ed_empty_l {s s'} (hs) :
     (∀ x, ¬ M.mem x s) ↔ ∀ x, ¬ M.mem x s' := by
@@ -98,8 +90,7 @@ theoremₛ ed_trace_ultrafilter_l {D P D' a} (hP : FilterZF.Field_d D P) (hPX : 
   obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
   have h : Spred_emb_d I ω X A Y B j := ⟨c, R, d, S, hx, hy, hj⟩
   have image {s} (hs : M.mem s P) : ∃ t, M.PairMember I s t j := by
-    obtain_dep ⟨t, _, ht⟩ := hj.1.1.2.2 s (hPX s hs)
-    exact ⟨t, ht⟩
+    balance via [hj.1.1.2.2 s (hPX s hs)]
   have member {s t} (hs : M.mem s P) (ht : M.PairMember I s t j) : M.mem s U ↔ M.mem a t := by
     rw [hU s]
     exact ⟨fun ⟨_, v, hv, hav⟩ => hj.1.1.1.2 s v t hv ht ▸ hav, fun hat => ⟨hs, t, ht, hat⟩⟩
@@ -222,7 +213,7 @@ theoremₛ ed_source_model_l (hZF) ..
   obtain_dep ⟨s, R, hs, hR⟩ := smdl_membership_l I hZF ⟨D, hDX⟩
   obtain_dep ⟨f, hfX, hf⟩ := FilterZF.source_function_l (ZF.modelsKP hZF) hc hDX
   obtain_dep ⟨G, c, p, C, T, hG, hm⟩ := rp_family_model_l I hZF hU.base hfX hf R
-  exact_pack ⟨P, U, s, R, G, c, p, C, T, hP, hu, hU, hs, hR, hG, hm⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -360,9 +351,8 @@ theoremₛ ed_predicate_trace_l {ω c X A R d Y B S j f g H f' g' H'}
       Formula.satisfies ρ (decode φ) ↔ Formula.satisfies ⟨fun i => (ρ.bound i).val, fun i => (ρ.free i).val⟩ φ := by
     obtain_dep ⟨z, hz⟩ := he.1.2.1
     let hn : Nonempty {x // M.mem x Z} := ⟨⟨z, hz⟩⟩
-    let ρ' : Env (rt_model_l Z hn) n := ⟨ρ.bound, ρ.free⟩
-    exact (spred_core_sat_l I (ZF.modelsKP hZF) he hn (source_core_l φ) ρ').trans
-      ((source_core_sat_l φ ρ').trans (rt_model_delta_l ht hn hd ρ'))
+    transferₛ via [(spred_core_sat_l I (ZF.modelsKP hZF) he hn (source_core_l φ) ⟨ρ.bound, ρ.free⟩),
+      (source_core_sat_l φ), ht]
   let φ : Formula 1 3 := .forallE (.forallE (.forallE (.imp
     (decode (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 3)) (rd_entry0_m (.bound 2) .newest (.bound 4))))
     (.iff (decode (.mem (.bound 2) (.bound 5))) (.mem (.bound 1) .newest)))))

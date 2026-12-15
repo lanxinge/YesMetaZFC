@@ -67,8 +67,7 @@ theoremₛ operate_l {R S d} (r : Dj_good_d Λ ω δ j H R) (s : Dj_good_d Λ ω
       ∃ u : Dj_input_m Λ R S d a, Dj_slot_d a.i u.P B ∧ Dj_slot_d a.i u.Q C := by
     obtain_dep ⟨P, lp, cp, left, _⟩ := l.row a an
     obtain_dep ⟨Q, rq, cq, right, _⟩ := h.row a an
-    obtain_dep ⟨c, _, dc⟩ := ((t.base_l Z a).inject_l Z).1.2.2 d dl
-    exact ⟨⟨P, Q, c, left, right, dc, cp, cq⟩, lp, rq⟩
+    balance via [((t.base_l Z a).inject_l Z).1.2.2 d dl]
   have link {a b : Dj_node_m ω H} {u : Dj_input_m Λ R S d a} {v : Dj_input_m Λ R S d b}
       (an : ¬ M.mem a.i n) (ab : M.SuccessorOf b.i a.i) (up : Dj_slot_d a.i u.P B) (uq : Dj_slot_d a.i u.Q C)
       (vp : Dj_slot_d b.i v.P B) (vq : Dj_slot_d b.i v.Q C) : Dj_adjacent_d δ j u v := by

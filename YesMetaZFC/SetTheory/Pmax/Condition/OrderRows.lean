@@ -6,6 +6,17 @@ open Definitional.Project InnerModel Internal Ideal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
+/-- 表中每个 Kuratowski 对的两坐标都属于表的二重并。 -/
+theorem co_pair_bound_l (K : M.Models KP) {E U} (close : Rd_closed_d E) (uE : M.mem U E) :
+    ∃ V, M.mem V E ∧ ∀ p x y, M.mem p U → KPair_d M p x y → M.mem x V ∧ M.mem y V := by
+  letₛ V := ⟪⋃ (⋃ U as D)⟫
+  have dE := close .union U U U uE uE uE D hD
+  refine ⟨V,close .union D D D dE dE dE V hV,fun p x y pu pair => ?_⟩
+  have part q (hq : q = x ∨ q = y) : M.mem q V := by
+    obtain_dep ⟨s,sp,qs⟩ := (kpair_union_l M pair q).mpr hq
+    exact (hV q).mpr ⟨s,(hD s).mpr ⟨p,pu,sp⟩,qs⟩
+  exact ⟨part x (.inl rfl),part y (.inr rfl)⟩
+
 variable (K : M.Models KP) in
 private set_predicate Co_trace_row0_d / co_trace_row0_m (W A i C B Y V d h f) in M using K, K.1 :=
   ⟪C ⊆ W ∧ (∀ y ∈ W, y ∈ C ↔ rd_entry0_sat_l(i,y,A)) ∧
@@ -39,8 +50,9 @@ private theoremₛ co_trace_row0_unique_l {W A i C B Y V d h f C' B' Y' V' d' h'
     d = d' ∧ f = f' := by
   obtain_dep ⟨cs,cut,rel,iso,model,fn,inv⟩ := row
   obtain_dep ⟨ds,cut',rel',iso',model',fn',inv'⟩ := other
-  have eq : C = C' := Z.1.eq_of_same_members C C' fun x => ⟨fun xc =>
-    (cut' x (cs x xc)).mpr ((cut x (cs x xc)).mp xc),fun xd => (cut x (ds x xd)).mpr ((cut' x (ds x xd)).mp xd)⟩
+  have eq : C = C' := Z.1.eq_of_same_members C C' fun x =>
+    ⟨fun xc => (cut' x (cs x xc)).mpr ((cut x (cs x xc)).mp xc),
+     fun xd => (cut x (ds x xd)).mpr ((cut' x (ds x xd)).mp xd)⟩
   subst C'
   have eqB := rd_fun_unique_l Z.1 rel rel'
   subst B'
@@ -54,25 +66,27 @@ private theoremₛ co_trace_row0_unique_l {W A i C B Y V d h f C' B' Y' V' d' h'
   obtain_dep ⟨x,xC,yx⟩ := fn.2.1 y yY
   exact ⟨x,yx,by balance [Iff.mp, inv', Iff.mpr, inv]⟩
 
-/-- 有限个已在源内的参数可在源内用一个集合共同收集。 -/
-private theoremₛ co_row_box_inside_l {c E R} (src : Smem_d I c E R)
-    (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP) {n}
-    (u : Fin n → M.Domain) (owned : ∀ i, M.mem (u i) E) :
-    ∃ t, M.mem t E ∧ ∀ i, M.mem (u i) t := by
-  let N := smdl_structure_l I (R := R) src.1.2.1
-  let mem := smem_member_l I src.1 src.2
-  induction n with
-  | zero =>
-    obtainₛ t, _ht := ⟪∅[N]⟫
-    exact ⟨t.val,t.property,fun i => Fin.elim0 i⟩
-  | succ n ih =>
-    obtain_dep ⟨s,sE,contains⟩ := ih (fun i => u i.succ) (fun i => owned i.succ)
-    let s₀ : N.Domain := ⟨s,sE⟩
-    let x₀ : N.Domain := ⟨u 0,owned 0⟩
-    obtainₛ t, ins := ⟪s₀ ∪ {x₀}⟫
-    refine ⟨t.val,t.property,Fin.cases ((mem x₀ t).mp ((ins x₀).mpr (.inr rfl))) fun i => ?_⟩
-    let y : N.Domain := ⟨u i.succ,owned i.succ⟩
-    exact (mem y t).mp ((ins y).mpr (.inl ((mem y s₀).mpr (contains i))))
+/-- 逐项已有的原函数值可用有界判据收集成同一个实际函数图。 -/
+theoremₛ co_bounded_table_inside_l {c E R D F}
+    (tr : M.TransitiveSet E) (src : Smem_d I c E R)
+    (k : (smdl_structure_l I (R := R) src.1.2.1).Models KP)
+    (dE : M.mem D E) (fn : M.IsSetFunction I F) (dom : M.IsDomainOf I D F)
+    {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (params : ∀ i, M.mem (ρ.bound i) E)
+    (read : ∀ x y, M.mem x D → (φ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y F))
+    (inside : ∀ x y, M.mem x D → Rd_entry_d x y F → M.mem y E) :
+    M.mem F E := by
+  obtain_dep ⟨U,uE,coll⟩ := il_delta_collect_l Z src tr k φ ρ params dE (fun x xd => by
+    obtain_dep ⟨y,xy⟩ := (dom x).mp xd
+    exact ⟨y,inside x y xd xy,(read x y xd).mpr xy⟩)
+  obtain_dep ⟨B,bE,rel,graph⟩ := co_bounded_graph_inside_l Z tr src k dE uE φ ρ params
+  have eq : B = F := by
+    apply rel.eq_of_pairMember_iff Z.1 fn.1
+    intro x y
+    refine (graph x y).trans ⟨fun h => (read x y h.1).mp h.2.2,fun xy => ?_⟩
+    have xd := (dom x).mpr ⟨y,xy⟩
+    obtain_dep ⟨v,vu,h⟩ := coll x xd
+    exact ⟨xd,(fn.2 x v y ((read x v xd).mp h) xy) ▸ vu,(read x y xd).mpr xy⟩
+  exact eq ▸ bE
 
 /-- 逐行坍塌证书可以在同一加强模型里有界收集。
     结果以 `(i,(d,f))` 记录原模型码 d 与该行到末模型的原箭头 f。 -/
@@ -89,30 +103,14 @@ theoremₛ co_strength_joint_rows_l {ω α T N G l b W S A c E R}
       ∀ i d f, (∃ p, Rd_entry_d i p J ∧ KPair_d M p d f) ↔
         M.mem i α ∧ Rd_entry_d i d N ∧ It_map_d G i l f := by
   have close := il_kp_rudimentary_l Z src trE k
-  have arrow i (iα : M.mem i α) : ∃ f, It_map_d G i l f := by
-    rcases (hα i).mp iα with il | eq
-    · balance [diag.map_l, linear, hα.predecessor_mem]
-    · exact diag.map_l Z ((Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l hα.predecessor_mem)
   have make i (iα : M.mem i α) :
       ∃ t p d f, M.mem t E ∧ Co_trace_box0_d W A i t p ∧
         Rd_entry_d i d N ∧ It_map_d G i l f ∧ KPair_d M p d f := by
     obtain_dep ⟨d,Y,V,id,trY,sm⟩ := stage i iα
-    obtain_dep ⟨f,hf⟩ := arrow i iα
+    obtain_dep ⟨f,hf⟩ := diag.map_l Z (co_stage_last_l Z.1 diag.order hα linear iα)
     have tail := diag.elementary i l f d Y V b W S hf id lb sm.1 last.1
-    let φ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
-    let ρ : Env M 2 := ⟨Fin.cases i (fun _ => A),fun _ => i⟩
-    obtain_dep ⟨C,cE,cut⟩ := il_delta_separate_l Z src trE k φ ρ
-      (Fin.cases (trE α aE i iα) (Fin.cases AE (fun j => Fin.elim0 j))) wE
-    have rows y : M.mem y C ↔ M.mem y W ∧ Rd_entry_d i y A :=
-      (cut y).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
-    have range : M.IsRangeOf I C f := by
-      intro y
-      constructor
-      · intro h
-        obtain_dep ⟨_,g,x,hg,xy⟩ := (read i y).mp ((rows y).mp h).2
-        exact ⟨x,(diag.map_unique_l Z hg hf) ▸ xy⟩
-      · rintro ⟨x,xy⟩
-        exact (rows y).mpr ⟨tail.1.1.output_mem_of_pairMember xy,(read i y).mpr ⟨iα,f,x,hf,xy⟩⟩
+    obtain_dep ⟨C,cE,rows,range⟩ := co_stage_range_l Z diag hf
+      (fun xy => tail.1.1.output_mem_of_pairMember xy) trE src k (trE α aE i iα) wE AE read
     obtain_dep ⟨yE,fE,B,h,bE,hE,rel,iso,inv⟩ :=
       co_strength_range_collapse_l Z hw trY sm last tail trE src k (Co_zf_core_d.separates_l core) cE range
     have memRel : Rd_fun_d .mem Y Y Y V := by
@@ -136,21 +134,11 @@ theoremₛ co_strength_joint_rows_l {ω α T N G l b W S A c E R}
     have cert : Co_trace_row0_d W A i C B Y V d h f :=
       ⟨fun y hy => ((rows y).mp hy).1,fun y yW => (rows y).trans (and_iff_right yW),rel,iso,
         (co_member0_iff_l kp).mpr ⟨trY,sm⟩,fn0_of_function_l kp ff,fun y _ x _ => inv y x⟩
-    let u : Fin 8 → M.Domain := fun j => [C,B,Y,V,d,h,f,p].get j
-    obtain_dep ⟨t,tE,contains⟩ := co_row_box_inside_l Z src k u
-      (Fin.cases cE (Fin.cases bE (Fin.cases yE (Fin.cases vE (Fin.cases dE (Fin.cases hE
-        (Fin.cases fE (Fin.cases pE (fun n => Fin.elim0 n)))))))))
-    exact_pack ⟨t,p,d,f,tE,⟨contains 7,C,contains 0,B,contains 1,Y,contains 2,V,contains 3,d,contains 4,
-      h,contains 5,f,contains 6,pack,cert⟩,id,hf,pack⟩
-  have identifies {i t p d f} (iα : M.mem i α) (test : Co_trace_box0_d W A i t p)
-      (pack : KPair_d M p d f) : Rd_entry_d i d N ∧ It_map_d G i l f := by
-    obtain_dep ⟨t',p',d',f',_,fresh,di,fi,pack'⟩ := make i iα
-    obtain_dep ⟨_,C,_,B,_,Y,_,V,_,d₀,_,h,_,f₀,_,pc,cert⟩ := test
-    obtain_dep ⟨_,C',_,B',_,Y',_,V',_,d₁,_,h',_,f₁,_,pc',cert'⟩ := fresh
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pc pack
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pc' pack'
-    obtain ⟨rfl,rfl⟩ := co_trace_row0_unique_l Z cert cert'
-    exact ⟨di,fi⟩
+    let u : Fin 8 → {x // M.mem x E} := fun j =>
+      [⟨C,cE⟩,⟨B,bE⟩,⟨Y,yE⟩,⟨V,vE⟩,⟨d,dE⟩,⟨h,hE⟩,⟨f,fE⟩,⟨p,pE⟩].get j
+    obtain_dep ⟨t,tE,box⟩ := co_finite_inside_l trE src k u
+    exact_pack ⟨t,p,d,f,tE,⟨(box 7).2,C,(box 0).2,B,(box 1).2,Y,(box 2).2,V,(box 3).2,
+      d,(box 4).2,h,(box 5).2,f,(box 6).2,pack,cert⟩,id,hf,pack⟩
   let ψ : Delta0BinarySchema 2 := {
     code := closedₛ Formula.existsMem .newest (co_trace_box0_m (.bound 3) (.bound 4) (.bound 2) (.bound 1) .newest)
     delta0 := deltaₛ .existsMem _ (co_trace_box0_delta_l ..) }
@@ -158,72 +146,51 @@ theoremₛ co_strength_joint_rows_l {ω α T N G l b W S A c E R}
   have spec i t : ψ.toBinarySchema.denote η i t ↔ ∃ p, M.mem p t ∧ Co_trace_box0_d W A i t p := by
     simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,co_trace_box0_sat_l kp]
     rfl
-  obtain_dep ⟨D,dE,collect⟩ := il_delta_collect_l Z src trE k ψ η (Fin.cases wE (Fin.cases AE (fun n => Fin.elim0 n))) aE
-    (fun i iα => by
+  obtain_dep ⟨D,dE,collect⟩ := il_delta_collect_l Z src trE k ψ η
+    (Fin.cases wE (Fin.cases AE (fun n => Fin.elim0 n))) aE (fun i iα => by
       obtain_dep ⟨t,p,_,_,tE,tst,_,_,_⟩ := make i iα
       exact ⟨t,tE,(spec i t).mpr ⟨p,tst.1,tst⟩⟩)
-  obtainₛ U, un := ⟪⋃D⟫
-  have uE := close .union D D D dE dE dE U un
-  obtain_dep ⟨P,prod⟩ := rd_fun_exists_l kp .prod α U U
-  have pE := close .prod α U U aE uE uE P prod
-  let δ : Delta0UnarySchema 5 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (Formula.existsMem (.bound 5)
-        (co_trace_box0_m (.bound 7) (.bound 8) (.bound 2) .newest (.bound 1)))))
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (co_trace_box0_delta_l ..)))) }
-  let ρ : Env M 5 := ⟨fun j => [α,U,D,W,A].get j,fun _ => A⟩
-  have sat v : δ.toUnarySchema.denote ρ v ↔ ∃ i, M.mem i α ∧ ∃ p, M.mem p U ∧ KPair_d M v i p ∧
-      ∃ t, M.mem t D ∧ Co_trace_box0_d W A i t p := by
-    simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l Z.1,co_trace_box0_sat_l kp]
+  -- 有界收集得到证书族 D，所有实际记录 p 均落在其并集中。
+  letₛ U := ⟪⋃D⟫
+  have uE := close .union D D D dE dE dE U hU
+  let δ : Delta0BinarySchema 3 := {
+    code := closedₛ Formula.existsMem (.bound 2) (co_trace_box0_m (.bound 4) (.bound 5) (.bound 2) .newest (.bound 1))
+    delta0 := deltaₛ .existsMem _ (co_trace_box0_delta_l ..) }
+  let ρ := η.push D
+  obtain_dep ⟨J,jE,rel,graph⟩ := co_bounded_graph_inside_l Z trE src k aE uE δ ρ
+    (Fin.cases dE (Fin.cases wE (Fin.cases AE (fun n => Fin.elim0 n))))
+  have tab i p : Rd_entry_d i p J ↔ M.mem i α ∧ M.mem p U ∧ ∃ t, M.mem t D ∧ Co_trace_box0_d W A i t p := by
+    refine (graph i p).trans (and_congr Iff.rfl (and_congr Iff.rfl ?_))
+    simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,co_trace_box0_sat_l kp]
     rfl
-  obtain_dep ⟨J,jE,cut⟩ := il_delta_separate_l Z src trE k δ ρ
-    (Fin.cases aE (Fin.cases uE (Fin.cases dE (Fin.cases wE (Fin.cases AE (fun n => Fin.elim0 n)))))) pE
-  have tab i p : Rd_entry_d i p J ↔ M.mem i α ∧ ∃ t, M.mem t D ∧ Co_trace_box0_d W A i t p := by
-    constructor
-    · rintro ⟨v,vp,vJ⟩
-      obtain_dep ⟨i',i'α,p',_,vp',t,ht,test⟩ := (sat v).mp ((cut v).mp vJ).2
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M vp' vp
-      exact ⟨i'α,t,ht,test⟩
-    · rintro ⟨iα,t,ht,test⟩
-      obtain_dep ⟨v,vp⟩ := (I).total i p
-      have pU := (un p).mpr ⟨t,ht,test.1⟩
-      exact ⟨v,vp,(cut v).mpr ⟨(prod v).mpr ⟨i,p,iα,pU,vp⟩,(sat v).mpr ⟨i,iα,p,pU,vp,t,ht,test⟩⟩⟩
-  have pick i (iα : M.mem i α) : ∃ p t, M.mem t D ∧ Co_trace_box0_d W A i t p := by
+  have pick i (iα : M.mem i α) : ∃ p, Rd_entry_d i p J := by
     obtain_dep ⟨t,ht,ok⟩ := collect i iα
-    obtain_dep ⟨p,_,test⟩ := (spec i t).mp ok
-    exact ⟨p,t,ht,test⟩
-  refine ⟨J,jE,⟨?_,?_⟩,fun i => ⟨?_,?_⟩,fun i d f => ⟨?_,?_⟩⟩
-  · intro v vJ
-    obtain_dep ⟨i,_,p,_,vp,_⟩ := (sat v).mp ((cut v).mp vJ).2
-    exact ⟨i,p,vp⟩
+    obtain_dep ⟨p,pt,test⟩ := (spec i t).mp ok
+    exact ⟨p,(tab i p).mpr ⟨iα,(hU p).mpr ⟨t,ht,pt⟩,t,ht,test⟩⟩
+  -- 由坍塌的唯一性，收集到的证书与原图给出同一模型码和同一末腿。
+  have decode {i p} (ip : Rd_entry_d i p J) :
+      M.mem i α ∧ ∃ d f, KPair_d M p d f ∧ Rd_entry_d i d N ∧ It_map_d G i l f := by
+    obtain_dep ⟨iα,_,_,_,test⟩ := (tab i p).mp ip
+    obtain_dep ⟨t',p',d',f',_,fresh,di,fi,pack⟩ := make i iα
+    obtain_dep ⟨_,C,_,B,_,Y,_,V,_,d,_,h,_,f,_,pc,cert⟩ := test
+    obtain_dep ⟨_,C',_,B',_,Y',_,V',_,d₀,_,h',_,f₀,_,pc',cert'⟩ := fresh
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pc' pack
+    obtain ⟨rfl,rfl⟩ := co_trace_row0_unique_l Z cert cert'
+    exact ⟨iα,d,f,pc,di,fi⟩
+  refine ⟨J,jE,⟨rel,?_⟩,fun i => ⟨pick i,fun ⟨_,ip⟩ => (decode ip).1⟩,fun i d f => ⟨?_,?_⟩⟩
   · intro i p q ip iq
-    obtain_dep ⟨iα,_,_,hp⟩ := (tab i p).mp ip
-    obtain_dep ⟨_,_,_,hq⟩ := (tab i q).mp iq
-    have hp₀ := hp
-    have hq₀ := hq
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,d,_,_,_,f,_,pp,_⟩ := hp₀
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,d',_,_,_,f',_,qq,_⟩ := hq₀
-    obtain_dep ⟨id,fi⟩ := identifies iα hp pp
-    obtain_dep ⟨id',fi'⟩ := identifies iα hq qq
-    have ed := diag.model_function.2 i d' d id' id
-    have ef := diag.map_unique_l Z fi' fi
-    exact kpair_unique_l M Z.1 pp (ed ▸ ef ▸ qq)
-  · intro iα
-    obtain_dep ⟨p,t,tD,test⟩ := pick i iα
-    exact ⟨p,(tab i p).mpr ⟨iα,t,tD,test⟩⟩
-  · rintro ⟨p,ip⟩
-    exact ((tab i p).mp ip).1
-  · rintro ⟨p,ip,h⟩
-    obtain_dep ⟨iα,t,_,ok⟩ := (tab i p).mp ip
-    exact ⟨iα,identifies iα ok h⟩
+    obtain_dep ⟨_,d,f,pp,id,fi⟩ := decode ip
+    obtain_dep ⟨_,d',f',qq,id',fi'⟩ := decode iq
+    exact kpair_unique_l M Z.1 pp
+      ((diag.model_function.2 i d' d id' id) ▸ (diag.map_unique_l Z fi' fi) ▸ qq)
+  · rintro ⟨p,ip,pack⟩
+    obtain_dep ⟨iα,_,_,pc,di,fi⟩ := decode ip
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pc pack
+    exact ⟨iα,di,fi⟩
   · rintro ⟨iα,id,fi⟩
-    obtain_dep ⟨p,t,tD,test⟩ := pick i iα
-    have cert := test
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,d',_,_,_,f',_,pack,_⟩ := cert
-    obtain_dep ⟨id',fi'⟩ := identifies iα test pack
-    exact ⟨p,(tab i p).mpr ⟨iα,t,tD,test⟩,(diag.model_function.2 i d' d id' id) ▸
-      (diag.map_unique_l Z fi' fi) ▸ pack⟩
+    obtain_dep ⟨p,ip⟩ := pick i iα
+    obtain_dep ⟨_,d',f',pack,id',fi'⟩ := decode ip
+    exact ⟨p,ip,(diag.model_function.2 i d' d id' id) ▸ (diag.map_unique_l Z fi' fi) ▸ pack⟩
 
 /-- 原过渡箭头由同一末模型内的两条末腿唯一确定。 -/
 theoremₛ co_strength_edge_factor_l {ω α T N G i j l a X U d Y V b W S g f h}
@@ -254,10 +221,6 @@ theoremₛ co_strength_edge_inside_l {ω α T N G l b W S J c E R}
     (read : ∀ i d f, (∃ p, Rd_entry_d i p J ∧ KPair_d M p d f) ↔
       M.mem i α ∧ Rd_entry_d i d N ∧ It_map_d G i l f) :
     ∀ i j g, It_map_d G i j g → M.mem g E := by
-  have arrow i (iα : M.mem i α) : ∃ f, It_map_d G i l f := by
-    rcases (hα i).mp iα with il | eq
-    · balance [diag.map_l, linear, hα.predecessor_mem]
-    · exact diag.map_l Z ((Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l hα.predecessor_mem)
   have owned {i d f} (iα : M.mem i α) (id : Rd_entry_d i d N) (hf : It_map_d G i l f) :
       M.mem d E ∧ M.mem f E := by
     obtain_dep ⟨p,ip,pack⟩ := (read i d f).mpr ⟨iα,id,hf⟩
@@ -266,40 +229,26 @@ theoremₛ co_strength_edge_inside_l {ω α T N G l b W S J c E R}
   obtain ⟨iα,jα⟩ := diag.order.bound i j (diag.map_bound_l Z ig)
   obtain_dep ⟨a,X,U,ia,old⟩ := diag.model_l Z iα
   obtain_dep ⟨d,Y,V,jd,new⟩ := diag.model_l Z jα
-  obtain ⟨f,if₀⟩ := arrow i iα
-  obtain_dep ⟨h,jh⟩ := arrow j jα
+  obtain ⟨f,if₀⟩ := diag.map_l Z (co_stage_last_l Z.1 diag.order hα linear iα)
+  obtain_dep ⟨h,jh⟩ := diag.map_l Z (co_stage_last_l Z.1 diag.order hα linear jα)
   have gm := diag.elementary i j g a X U d Y V ig ia jd old new
   obtain_dep ⟨aE,fE⟩ := owned iα ia if₀
   obtain_dep ⟨dE,hE⟩ := owned jα jd jh
   have xE := (old.1.mem_l M trE aE).1
   have yE := (new.1.mem_l M trE dE).1
-  obtain_dep ⟨P,prod⟩ := rd_fun_exists_l kp .prod X Y X
-  have pE := il_kp_rudimentary_l Z src trE k .prod X Y X xE yE xE P prod
-  have same := co_strength_edge_factor_l Z diag ig if₀ jh ia jd lb old new last
-  let φ : Delta0UnarySchema 5 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (Formula.existsMem (.bound 5)
-        (.conj (rd_entry0_m (.bound 2) .newest (.bound 7)) (rd_entry0_m (.bound 1) .newest (.bound 8))))))
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
-      (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) }
-  let ρ : Env M 5 := ⟨fun i => [X,Y,W,f,h].get i,fun _ => f⟩
-  have sat p : φ.toUnarySchema.denote ρ p ↔ ∃ x, M.mem x X ∧ ∃ y, M.mem y Y ∧ KPair_d M p x y ∧
-      ∃ z, M.mem z W ∧ Rd_entry_d x z f ∧ Rd_entry_d y z h := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨B,bE,cut⟩ := il_delta_separate_l Z src trE k φ ρ
-    (Fin.cases xE (Fin.cases yE (Fin.cases wE (Fin.cases fE (Fin.cases hE (fun i => Fin.elim0 i)))))) pE
-  have eq : B = g := Z.1.eq_of_same_members B g fun p => ⟨fun pb => by
-    obtain_dep ⟨x,_,y,_,pair,hit⟩ := (sat p).mp ((cut p).mp pb).2
-    obtain_dep ⟨q,qp,qg⟩ := (same x y).mpr hit
-    exact kpair_unique_l M Z.1 qp pair ▸ qg,fun pg => by
-    obtain_dep ⟨x,y,pair⟩ := gm.1.1.1.1 p pg
-    have xy : Rd_entry_d x y g := ⟨p,pair,pg⟩
-    have xX := gm.1.1.input_mem_of_pairMember xy
-    have yY := gm.1.1.output_mem_of_pairMember xy
-    exact (cut p).mpr ⟨(prod p).mpr ⟨x,y,xX,yY,pair⟩,(sat p).mpr ⟨x,xX,y,yY,pair,(same x y).mp xy⟩⟩⟩
-  exact eq ▸ bE
+  -- 末腿在 W 中相遇便刻画过渡图。其值属于 Y，故由 E 的传递性直接得到内部性。
+  let φ : Delta0BinarySchema 3 := {
+    code := closedₛ Formula.existsMem (.bound 2)
+      (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 5)))
+    delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
+  let ρ : Env M 3 := ⟨fun i => [W,f,h].get i,fun _ => f⟩
+  refine co_bounded_table_inside_l Z trE src k xE gm.1.1.1 gm.1.1.2.1 φ ρ
+    (Fin.cases wE (Fin.cases fE (Fin.cases hE (fun i => Fin.elim0 i)))) ?_
+    (fun _ y _ xy => trE Y yE y (gm.1.1.output_mem_of_pairMember xy))
+  intro x y _
+  apply Iff.trans _ (co_strength_edge_factor_l Z diag ig if₀ jh ia jd lb old new last x y).symm
+  simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
+  rfl
 
 /-- 从联合表分离出实际模型表，所得集合精确等于原图中的模型表。 -/
 theoremₛ co_strength_model_table_inside_l {ω α T N G l J c E R}
@@ -307,79 +256,52 @@ theoremₛ co_strength_model_table_inside_l {ω α T N G l J c E R}
   have close := il_kp_rudimentary_l Z src trE k
   obtain_dep ⟨U,ran⟩ := rd_fun_exists_l kp .range J J J
   have uE := close .range J J J jE jE jE U ran
-  obtainₛ V, us := ⟪⋃U⟫
-  have vE := close .union U U U uE uE uE V us
-  obtainₛ B, vs := ⟪⋃V⟫
-  have bE := close .union V V V vE vE vE B vs
-  have coord {p d f} (pu : M.mem p U) (pf : KPair_d M p d f) :
-      M.mem d B ∧ M.mem f B := by
-    have all x (h : x = d ∨ x = f) : M.mem x B := by
-      obtain_dep ⟨r,rp,xr⟩ := (kpair_union_l M pf x).mpr h
-      exact (vs x).mpr ⟨r,(us r).mpr ⟨p,pu,rp⟩,xr⟩
-    exact ⟨all d (.inl rfl),all f (.inr rfl)⟩
-  obtain_dep ⟨P,prod⟩ := rd_fun_exists_l kp .prod α B α
-  have pE := close .prod α B α aE bE aE P prod
-  let φ : Delta0UnarySchema 4 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (Formula.existsMem (.bound 5)
-        (Formula.existsMem (.bound 5) (.conj (kpair0_m (.bound 1) (.bound 2) .newest)
-          (rd_entry0_m (.bound 3) (.bound 1) (.bound 8)))))))
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
-      (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)))))) }
-  let ρ : Env M 4 := ⟨fun n => [α,B,U,J].get n,fun _ => J⟩
-  have sat p : φ.toUnarySchema.denote ρ p ↔ ∃ i, M.mem i α ∧ ∃ d, M.mem d B ∧ KPair_d M p i d ∧
-      ∃ u, M.mem u U ∧ ∃ f, M.mem f B ∧ KPair_d M u d f ∧ Rd_entry_d i u J := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨D,dE,cut⟩ := il_delta_separate_l Z src trE k φ ρ
-    (Fin.cases aE (Fin.cases bE (Fin.cases uE (Fin.cases jE (fun i => Fin.elim0 i))))) pE
-  have eq : D = N := Z.1.eq_of_same_members D N fun p => ⟨fun pd => by
-    obtain_dep ⟨i,_,d,_,code,u,_,f,_,uf,iu⟩ := (sat p).mp ((cut p).mp pd).2
-    obtain_dep ⟨q,qid,qn⟩ := ((read i d f).mp ⟨u,iu,uf⟩).2.1
-    exact kpair_unique_l M Z.1 qid code ▸ qn,fun pn => by
-    obtain_dep ⟨i,d,code⟩ := diag.model_function.1 p pn
-    have id : Rd_entry_d i d N := ⟨p,code,pn⟩
-    have iα := (diag.model_domain i).mpr ⟨d,id⟩
-    have il : Rd_entry_d i l T := by
-      rcases (hα i).mp iα with lt | eq
-      · balance [linear, hα.predecessor_mem]
-      · exact (Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l hα.predecessor_mem
-    obtain ⟨f,if₀⟩ := diag.map_l Z il
-    obtain_dep ⟨u,iu,uf⟩ := (read i d f).mpr ⟨iα,id,if₀⟩
-    have hu := (ran u).mpr ⟨i,iu⟩
-    obtain_dep ⟨hd,hf⟩ := coord hu uf
-    exact (cut p).mpr ⟨(prod p).mpr ⟨i,d,iα,hd,code⟩,(sat p).mpr ⟨i,iα,d,hd,code,u,hu,f,hf,uf,iu⟩⟩⟩
-  exact eq ▸ dE
+  obtain_dep ⟨B,bE,coord⟩ := co_pair_bound_l kp close uE
+  -- 从 J 的值取第一坐标，只有见证 p、f 需要额外的有界量词。
+  let φ : Delta0BinarySchema 3 := {
+    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
+      (.conj (kpair0_m (.bound 1) (.bound 2) .newest) (rd_entry0_m (.bound 3) (.bound 1) (.bound 6))))
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))) }
+  let ρ : Env M 3 := ⟨fun n => [U,B,J].get n,fun _ => J⟩
+  have pack {i d} (iα : M.mem i α) (id : Rd_entry_d i d N) :
+      ∃ p, M.mem p U ∧ ∃ f, M.mem f B ∧ KPair_d M p d f ∧ Rd_entry_d i p J := by
+    obtain_dep ⟨f,hf⟩ := diag.map_l Z (co_stage_last_l Z.1 diag.order hα linear iα)
+    obtain_dep ⟨p,ip,pf⟩ := (read i d f).mpr ⟨iα,id,hf⟩
+    have pu := (ran p).mpr ⟨i,ip⟩
+    exact ⟨p,pu,f,(coord p d f pu pf).2,pf,ip⟩
+  refine co_bounded_table_inside_l Z trE src k aE diag.model_function diag.model_domain φ ρ
+    (Fin.cases uE (Fin.cases bE (Fin.cases jE (fun i => Fin.elim0 i)))) ?_ ?_
+  · intro i d iα
+    have sat : φ.toBinarySchema.denote ρ i d ↔
+        ∃ p, M.mem p U ∧ ∃ f, M.mem f B ∧ KPair_d M p d f ∧ Rd_entry_d i p J := by
+      simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+        kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
+      rfl
+    exact sat.trans ⟨fun ⟨p,_,f,_,pf,ip⟩ => ((read i d f).mp ⟨p,ip,pf⟩).2.1,pack iα⟩
+  · intro i d iα id
+    obtain_dep ⟨p,pu,f,_,pf,_⟩ := pack iα id
+    exact trE B bE d (coord p d f pu pf).1
 
 /-- 全序分枝上的原边域由阶段序数唯一确定，并在加强模型内有界分离得到。 -/
 theoremₛ co_strength_order_inside_l ..
     (order : It_order_d α T) (linear trE src k aE) :
     M.mem T E := by
-  obtain_dep ⟨P,prod⟩ := rd_fun_exists_l kp .prod α α α
-  have pE := il_kp_rudimentary_l Z src trE k .prod α α α aE aE aE P prod
-  let φ : Delta0UnarySchema 1 := {
-    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
-        (.disj (.mem (.bound 1) .newest) (Formula.extensionalEq (.bound 1) .newest))))
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.disj (.mem ..) (.atom ..)))) }
-  let ρ : Env M 1 := ⟨fun _ => α,fun _ => α⟩
-  have sat p : φ.toUnarySchema.denote ρ p ↔ ∃ i, M.mem i α ∧ ∃ j, M.mem j α ∧ KPair_d M p i j ∧
-      (M.mem i j ∨ i = j) := by
-    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l Z.1,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,
-      Formula.satisfies_extensionalEq_iff_eq Z.1]
-    rfl
-  obtain_dep ⟨B,bE,cut⟩ := il_delta_separate_l Z src trE k φ ρ (fun _ => aE) pE
-  have eq : B = T := Z.1.eq_of_same_members B T fun p => ⟨fun pb => by
-    obtain_dep ⟨i,iα,j,jα,pair,h⟩ := (sat p).mp ((cut p).mp pb).2
-    obtain_dep ⟨q,code,qt⟩ := h.elim (linear i j jα) (fun eq => eq ▸ order.refl i iα)
-    exact kpair_unique_l M Z.1 code pair ▸ qt,fun pt => by
-    obtain_dep ⟨i,j,pair⟩ := order.relation p pt
-    have ij : Rd_entry_d i j T := ⟨p,pair,pt⟩
-    obtain ⟨iα,jα⟩ := order.bound i j ij
-    exact (cut p).mpr ⟨(prod p).mpr ⟨i,j,iα,jα,pair⟩,(sat p).mpr
-      ⟨i,iα,j,jα,pair,(order.forward i j ij).elim Or.inr Or.inl⟩⟩⟩
+  let φ : Delta0BinarySchema 0 := {
+    code := closedₛ .disj (.mem (.bound 1) .newest) (Formula.extensionalEq (.bound 1) .newest)
+    delta0 := deltaₛ .disj (.mem ..) (.atom ..) }
+  let ρ : Env M 0 := ⟨Fin.elim0,fun _ => α⟩
+  obtain_dep ⟨B,bE,rel,read⟩ :=
+    co_bounded_graph_inside_l Z trE src k aE aE φ ρ (fun i => Fin.elim0 i)
+  have eq : B = T := by
+    apply rel.eq_of_pairMember_iff Z.1 order.relation
+    intro i j
+    have sat : φ.toBinarySchema.denote ρ i j ↔ M.mem i j ∨ i = j := by
+      simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,
+        Formula.satisfies_extensionalEq_iff_eq Z.1]
+      rfl
+    refine (read i j).trans ⟨?_,fun ij => ⟨(order.bound i j ij).1,(order.bound i j ij).2,
+      sat.mpr (or_comm.mp (order.forward i j ij))⟩⟩
+    exact fun ⟨hi,hj,h⟩ => (sat.mp h).elim (linear i j hj) (fun eq => eq ▸ order.refl i hi)
   exact eq ▸ bE
 
 end YesMetaZFC.SetTheory.Pmax

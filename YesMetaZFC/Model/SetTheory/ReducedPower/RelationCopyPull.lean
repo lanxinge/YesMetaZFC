@@ -78,7 +78,7 @@ theoremₛ rc_eval_exists_l {ω Y S D t G p C a}
     have gr := (rc_graph_native_l Kp ny ext ft fg ⟨f, hf⟩).mpr decode
     have hg := (family g).mpr ⟨fg, f, ff, gr⟩
     obtain_dep ⟨b, _, hgb⟩ := hp.2.2 g hg
-    exact ⟨b, ⟨f, hf, g, hg, hif, gr, hgb⟩⟩
+    balance via []
   case unique =>
     intro i _ b c hb hc
     obtain_dep ⟨f, _, g, hg, hif, gr, hgb⟩ := hb
@@ -88,8 +88,7 @@ theoremₛ rc_eval_exists_l {ω Y S D t G p C a}
     exact hp.1.2 g b c hgb (eg.symm ▸ hgc)
   case bound =>
     intro i B _ h
-    obtain_dep ⟨_, _, g, _, _, _, hgB⟩ := h
-    exact hp.output_mem_of_pairMember hgB
+    balance [hp.output_mem_of_pairMember] via [h]
   refine ⟨v, fv, fun i hi => ?_⟩
   obtain_dep ⟨B, _, hiB⟩ := fv.2.2 i hi
   obtain_dep ⟨f, _, g, _, hif, gr, hgB⟩ := ((graph i B).mp hiB).2

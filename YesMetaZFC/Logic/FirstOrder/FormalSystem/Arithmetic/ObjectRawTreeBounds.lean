@@ -45,18 +45,12 @@ theoremₛ tree_bound (base : Nat) (hBase : 2 ≤ base) (input)
     (hTokens : ∀ n, n ∈ treeTokens input → n ≤ base) : treeValue input ≤ base ^ (16 ^ cost input) := by
   cases input with
   | node tag children =>
-    have hTag := hTokens tag (by simp [treeTokens])
-    have hChildren := forest_bound base hBase children
-      (fun n hn => hTokens n (by simp only [treeTokens, List.mem_cons]; exact Or.inr (Or.inr hn)))
-    let bound := base ^ (16 ^ forestCost children)
-    have hBaseBound : base ≤ bound := Nat.le_pow (Nat.pow_pos (by decide))
-    have h := pair_succ_bound bound tag (forestValue children)
-      (Nat.le_trans hBase hBaseBound) (Nat.le_trans hTag hBaseBound) hChildren
-    change godel_pair_value tag (forestValue children) + 1 ≤ base ^ (16 ^ (forestCost children + 1))
-    calc
-      _ ≤ bound ^ 4 := h
-      _ ≤ bound ^ 16 := Nat.pow_le_pow_right (by omega) (by decide)
-      _ = _ := by rw [← Nat.pow_mul]; simp only [Nat.pow_succ]
+    rw [treeTokens, List.forall_mem_cons, List.forall_mem_cons] at hTokens
+    have hb : base ≤ base ^ (16 ^ forestCost children) := Nat.le_pow (Nat.pow_pos (by decide))
+    rw [cost, Nat.pow_succ, Nat.pow_mul]
+    exact Nat.le_trans (pair_succ_bound _ _ _ (Nat.le_trans hBase hb)
+      (Nat.le_trans hTokens.1 hb) (forest_bound base hBase children hTokens.2.2))
+      (Nat.pow_le_pow_right (by omega) (by decide))
 termination_by sizeOf input
 
 theoremₛ forest_bound (base hBase input)
@@ -65,26 +59,13 @@ theoremₛ forest_bound (base hBase input)
   cases input with
   | nil => change 1 ≤ base ^ (16 ^ 0); exact Nat.one_le_pow _ _ (by omega)
   | cons head tail =>
-    have hHead := tree_bound base hBase head
-      (fun n hn => hTokens n (by simp only [List.flatMap_cons, List.mem_append]; exact Or.inl hn))
-    have hTail := forest_bound base hBase tail
-      (fun n hn => hTokens n (by simp only [List.flatMap_cons, List.mem_append]; exact Or.inr hn))
-    let bound := base ^ (16 ^ (cost head + forestCost tail))
-    have hBaseBound : base ≤ bound := Nat.le_pow (Nat.pow_pos (by decide))
-    have hLeft : treeValue head ≤ bound := Nat.le_trans hHead
-      (Nat.pow_le_pow_right (by omega) (Nat.pow_le_pow_right (by decide) (by omega)))
-    have hRight : forestValue tail ≤ bound := Nat.le_trans hTail
-      (Nat.pow_le_pow_right (by omega) (Nat.pow_le_pow_right (by decide) (by omega)))
-    have hPair := pair_succ_bound bound _ _ (by omega) hLeft hRight
-    have hOuter := pair_succ_bound (bound ^ 4) 1 (godel_pair_value (treeValue head) (forestValue tail))
-      (Nat.le_trans (by omega : 2 ≤ bound) (Nat.le_pow (by decide)))
-      (Nat.one_le_pow _ _ (by omega)) (by omega)
-    change godel_pair_value 1 (godel_pair_value (treeValue head) (forestValue tail)) + 1 ≤
-      base ^ (16 ^ (cost head + forestCost tail + 1))
-    calc
-      _ ≤ (bound ^ 4) ^ 4 := hOuter
-      _ = _ := by rw [← Nat.pow_mul]; change (base ^ (16 ^ (cost head + forestCost tail))) ^ 16 = _
-                  rw [← Nat.pow_mul, Nat.pow_succ]
+    rw [List.flatMap_cons, List.forall_mem_append] at hTokens
+    have mono {m n : Nat} (h : m ≤ n) : base ^ (16 ^ m) ≤ base ^ (16 ^ n) :=
+      Nat.pow_le_pow_right (by omega) (Nat.pow_le_pow_right (by decide) h)
+    rw [forestCost, Nat.pow_succ, Nat.pow_mul]
+    exact cons_bound (Nat.le_trans hBase (Nat.le_pow (Nat.pow_pos (by decide))))
+      (Nat.le_trans (tree_bound base hBase head hTokens.1) (mono (Nat.le_add_right _ _)))
+      (Nat.le_trans (forest_bound base hBase tail hTokens.2) (mono (Nat.le_add_left _ _)))
 termination_by sizeOf input
 end
 
@@ -108,9 +89,8 @@ theoremₛ token_strict (n tail : Nat) (hTail : 0 < tail) : tail < ObjectPacket.
     omega
 
 theoremₛ tokens_tail_le (input tail) : tail ≤ tokens input tail := by
-  induction input with
-  | nil => exact Nat.le_refl _
-  | cons head rest ih => balance [Nat.le_trans, ObjectPacket.token_tail_le]
+  rw [tokens_bytes]
+  exact ObjectPacket.bytes_tail_le _ _
 
 theoremₛ tokens_length (input) : input.length < tokens input 1 := by
   induction input with
@@ -121,12 +101,9 @@ theoremₛ tokens_length (input) : input.length < tokens input 1 := by
     omega
 
 theoremₛ tokens_member (input n) (h : n ∈ input) : n ≤ tokens input 1 := by
-  induction input with
-  | nil => cases h
-  | cons head rest ih =>
-    rcases List.mem_cons.mp h with rfl | h
-    · exact ObjectPacket.token_number_le _ _
-    · balance [Nat.le_trans, (ih h), ObjectPacket.token_tail_le]
+  induction h with
+  | head => exact ObjectPacket.token_number_le _ _
+  | tail _ _ ih => exact Nat.le_trans ih (ObjectPacket.token_tail_le _ _)
 
 /-- 任意成功包的原始树码都低于由包本身计算的固定项。 -/
 theoremₛ packet_bound (input) : treeValue input ≤ tableBoundValue (NatPacket.encode input) := by

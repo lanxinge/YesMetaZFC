@@ -51,8 +51,7 @@ private theoremₛ mh_cofinal_union_l {ω θ cf μ A U} (hw : M.IsOmega ω)
 theoremₛ mh_cofinal_hmem_l {ω θ cf μ K A} (hw hc wθ μθ μc)
     (hK : H_d I θ K) (sub : M.MemberSubset A K) (size) : M.mem A K := by
   have row a : ∃ T, Tc_d a T := (ZF.tc_exists_l I Z a).imp fun _ h => h
-  obtainₛ C, rc, f, fn, graph := ⟪a ∈ A ↦ T | Tc_d(a, T)⟫ using I
-  case unique => exact fun a _ T U t u => tc_unique_l Z.1 t u
+  obtainₛ (via [tc_unique_l Z.1]) C, rc, f, fn, graph := ⟪a ∈ A ↦ T | Tc_d(a, T)⟫ using I
   have cμ := ZF.ordinal_image_bound_l I Z (hc.hasCofinalSequence.elim fun _ c => c.1.1.mem μθ) size fn
     (fun T tC => ((rc T).mp tC).imp fun a h => ⟨h.1,(graph a T).mpr h⟩)
   obtainₛ U, un := ⟪⋃C⟫

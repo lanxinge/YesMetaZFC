@@ -94,8 +94,7 @@ theoremₛ co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {
         (cC p).trans (and_congr_right fun _ => Formula.satisfies_restrictionMember_iff K _ _)
       have res : F.IsRestrictionOf K C D (h κ) := by
         refine ⟨fun p hp => ?_,fun x y => ⟨?_,?_⟩⟩
-        · obtain_dep ⟨_,x,y,xy,_⟩ := (read p).mp hp
-          exact ⟨x,y,xy⟩
+        · balance via [(read p).mp hp]
         · rintro ⟨p,xy,hp⟩
           obtain_dep ⟨pD,u,v,uv,uk⟩ := (read p).mp hp
           exact ⟨(kpair_injective_l F xy uv).1.symm ▸ uk,p,xy,pD⟩

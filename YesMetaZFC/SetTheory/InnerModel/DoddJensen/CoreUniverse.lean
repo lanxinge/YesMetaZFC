@@ -58,10 +58,7 @@ theoremₛ dj_core_bound_l (hw : M.IsOmega ω) (X : M.Domain) :
   let φ : UnarySchema 1 := ⟨closedₛ dj_core_m (.bound 1) .newest⟩
   have sat x : φ.denote ρ x ↔ Dj_core_d k ω x := readₛ dj_core_sat_l k ..
   obtain_dep ⟨B, sep⟩ := ZF.separation_exists_d Z φ ρ X
-  obtainₛ D, bound := ⟪∀ x ∈ B, ∃ r ∈ D, ∃ A, Dj_slice_d(ω, r, A) ∧ Dj_mouse_construct_d(A, x)⟫
-  case total =>
-    exact fun x xb =>
-      ((sat x).mp ((sep x).mp xb).2)
+  obtainₛ (via [sat, sep]) D, bound := ⟪∀ x ∈ B, ∃ r ∈ D, ∃ A, Dj_slice_d(ω, r, A) ∧ Dj_mouse_construct_d(A, x)⟫
   obtain_dep ⟨T, tr, dt⟩ := KPi.transitive_cover_l K₀ D
   obtain_dep ⟨b, ob, ord⟩ := KP.ordinal_part_l k tr
   obtain_dep ⟨U, u⟩ := dj_slice_l Z ω ob

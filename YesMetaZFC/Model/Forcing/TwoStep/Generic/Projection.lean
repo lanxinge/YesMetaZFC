@@ -87,7 +87,7 @@ theoremₛ two_step_fiber_l (h) (hb : U b)
     obtain_dep ⟨x, hx⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total p s
     have hxC := (two_step_mem_l h hx).mpr ⟨(supp_entry_l M h.closed h.root hsd).1,
       ⟨hp'.1, hp'.2, hpb⟩, (regular_mem_l O s A).1 r p hm.1 ⟨hp'.1, hp'.2, hpr⟩ hm⟩
-    exact_pack ⟨x, p, s, hxC, hp, hx, hs⟩
+    balance via []
   · rintro ⟨x, p, s, hx, hp, hxp, hs⟩
     exact (qval_mem_forcing_l O hZF hU hs hA).mp ⟨p, hp, ((two_step_mem_l h hxp).mp hx).2.2⟩
 

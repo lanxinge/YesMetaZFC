@@ -59,11 +59,7 @@ theoremₛ dj_stage_image_iff_l (k : M.Models KP) (l : N.Models KP)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {a D X U} (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) :
     Dj_stage_d D X U ↔ Dj_stage_d (e D) (e X) (e U) := by
-  let ρ : Env M 3 := ⟨fun i => [D, X, U].get i, fun _ => X⟩
-  have s : Dj_stage_local_d D X U ↔ Dj_stage_local_d (e D) (e X) (e U) :=
-    (dj_stage_local_sat_l k ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((delta0_image_l e ei full (dj_stage_local_delta_l (.bound 0) (.bound 1) (.bound 2)) ρ).trans
-        (dj_stage_local_sat_l l (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)))
+  have s : Dj_stage_local_d D X U ↔ Dj_stage_local_d (e D) (e X) (e U) := by transferₛ via e
   exact (dj_stage_local_iff_l ⟨a, oa, hX⟩).symm.trans (s.trans
     (dj_stage_local_iff_l ⟨e a, (KP.kp_ord_image_l k l e ei full).mp oa, hX.image_l e ei full⟩))
 

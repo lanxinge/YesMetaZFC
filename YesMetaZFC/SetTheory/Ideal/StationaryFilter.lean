@@ -32,17 +32,16 @@ include hw wk reg stat u
 theoremₛ meet_l {δ f} (dk : M.mem δ κ) (fn : Fn0_d δ U f) :
     ∃ x, M.mem x S ∧ ∀ i A, Rd_entry_d i A f → M.mem x A := by
   obtain_dep ⟨F,club⟩ := oc_club_filter_exists_l Z κ
-  obtainₛ g, fg, graph := ⟪A ∈ U ↦ B ∈ F | ∀ x, x ∈ B ↔ x ∈ κ ∧ (x ∈ S → x ∈ A)⟫ using I
-  case total =>
-    intro A _
+  obtainₛ (point) g, fg, graph := ⟪A ∈ U ↦ B ∈ F | ∀ x, x ∈ B ↔ x ∈ κ ∧ (x ∈ S → x ∈ A)⟫ using I
+  case value =>
+    intro A au
     obtainₛ B, eq := ⟪x ∈ κ | x ∈ S → x ∈ A⟫
-    exact ⟨B,eq⟩
-  case unique => exact fun _ _ _ _ a b => Z.1.eq_of_same_members _ _ (fun x => (a x).trans (b x).symm)
-  case bound =>
-    intro A B au spec
-    obtain_dep ⟨_,D,cd,sub⟩ := (u A).mp au
-    exact (club B).mpr ⟨fun x xb => ((spec x).mp xb).1,D,cd,
-      fun x xd => (spec x).mpr ⟨cd.1.1 x xd,fun xs => sub x xs xd⟩⟩
+    refine ⟨B, ?_, eq, ?_⟩
+    · obtain_dep ⟨_,D,cd,sub⟩ := (u A).mp au
+      exact (club B).mpr ⟨fun x xb => ((eq x).mp xb).1,D,cd,
+        fun x xd => (eq x).mpr ⟨cd.1.1 x xd,fun xs => sub x xs xd⟩⟩
+    · intro _ b
+      exact Z.1.eq_of_same_members _ _ (fun x => (eq x).trans (b x).symm)
   obtainₛ h, fh, comp := ⟪g ∘ f⟫ via (fn0_function_l k fn),fg
   obtain_dep ⟨D,cd,sub⟩ := oc_filter_small_inter_l C hw wk reg dk club (fn0_of_function_l k fh)
   obtain_dep ⟨x,xs,xd⟩ := stat.2 D cd

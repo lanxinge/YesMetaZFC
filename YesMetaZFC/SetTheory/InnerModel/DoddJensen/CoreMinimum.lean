@@ -108,8 +108,7 @@ theoremₛ la_generator_least_l (C : M.Models ZFC) {o t x} (ho : Nₛ.IsOmega o)
   have hs : La_d S s := by
     rcases least (e t) tm tx with eq | lt
     · exact eq.symm ▸ t.property
-    · obtain_dep ⟨B, hB, hs⟩ := lt.construct_l Z hw
-      balance [la_seed_mono_l, la_tc_l, t.property]
+    · balance [la_seed_mono_l, la_tc_l, t.property] via [lt.construct_l Z hw]
   let s₀ : Nₛ.Domain := ⟨s, hs⟩
   have sm₀ : Dj_mouse_code_d l o s₀ := ((la_inner_l Z tr).dj_mouse_l W Z ho hw).mpr sm
   have sx₀ : Dj_mouse_construct_d s₀ x := ((la_inner_l Z tr).dj_construct_l W Z).mpr sx

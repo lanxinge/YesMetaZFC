@@ -91,8 +91,7 @@ theoremₛ Td_column_d.domain_l (I : kpair_convention_l.Interpretation M) {n m b
   · obtain_dep ⟨a, ha⟩ := (dom i).mp hi
     obtain_dep ⟨x, hx⟩ := td_name_exists_l n m a
     exact ⟨x, (h.2 i x).mpr ⟨a, ha, hx⟩⟩
-  · obtain_dep ⟨a, ha, _⟩ := (h.2 i x).mp hx
-    exact (dom i).mpr ⟨a, ha⟩
+  · balance via [(h.2 i x).mp hx, dom]
 
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -165,7 +164,7 @@ theoremₛ Tt_realized_d.dcp_l ..
     ∃ s u, M.IsRestrictionOf I s r n ∧ Td_dcp_d I n m D t u ∧ Tt_realized_d I ω c X R n s δ U D u := by
   obtain_dep ⟨s, u, cut, project, small⟩ := type.project_l hZF hω
     (hω.transitive (ZF.modelsKP hZF) m type.finite n succ.predecessor_mem) (fun i hi => (succ i).mpr (Or.inl hi)) pool
-  exact ⟨s, u, cut, ⟨succ, project⟩, small⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.Internal
 

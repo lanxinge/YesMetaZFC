@@ -77,8 +77,7 @@ theoremₛ sat_l .. {φ} {hc} (mem : (⟨n, φ, hc⟩ : Lr_formula) ∈ Φ)
   let L := smdl_structure_l I (R := S) b.1.2.1
   let τ : Env L n := ⟨fun i => ⟨η.bound i, f.1.1.output_mem_of_pairMember (p i)⟩,
     fun _ => ⟨ω, f.1.1.output_mem_of_pairMember (h.omega_l Z hw)⟩⟩
-  exact (smem_formula_l I a h.ne_l φ ρ).trans
-    ((smap_source_l I Z hw a.1 b.1 f φ hc ⟨ρ.bound, ρ.free⟩ τ p).trans
-      (lr_model_l I b.1 b.2 tv φ hc (refl ⟨n, φ, hc⟩ mem) η τ (fun _ => rfl)).symm)
+  transferₛ via [(smem_formula_l I a h.ne_l φ ρ), f,
+    (lr_model_l I b.1 b.2 tv φ hc (refl ⟨n, φ, hc⟩ mem) η τ (fun _ => rfl))]
 
 end YesMetaZFC.SetTheory.Lr_map_d

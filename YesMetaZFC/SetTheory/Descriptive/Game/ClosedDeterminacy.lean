@@ -899,7 +899,6 @@ theoremₛ cg_tree_det_l {ω X F J B W T a} (hω : M.IsOmega ω)
 theoremₛ cg_closed_det_l {ω X F J B W O a} (hω space runs ha)
     (sub : M.MemberSubset W B) (complement : ∀ f, M.mem f O ↔ M.mem f B ∧ ¬ M.mem f W)
     (opened : Open_d F B O) : Cg_det_d K ω X F J B W := by
-  obtain_dep ⟨T, _, _, body⟩ := tree_of_closed_l (ZF.modelsKP hZF) sub complement opened
-  balance [cg_tree_det_l]
+  balance [cg_tree_det_l] via [tree_of_closed_l (ZF.modelsKP hZF) sub complement opened]
 
 end YesMetaZFC.SetTheory.Descriptive

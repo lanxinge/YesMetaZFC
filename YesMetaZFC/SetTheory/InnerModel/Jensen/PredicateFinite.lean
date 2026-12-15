@@ -178,8 +178,7 @@ theoremₛ ja_step_finite_l (Z) {ω A X Y} (hw)
       ∃ j V S, Rd_entry_d j V F ∧ M.SuccessorOf S U ∧ Ra_step_d A S V := by
     obtain_dep ⟨j, hj, hjω⟩ := hw.1.2 i (hf.input_mem_of_pairMember hi)
     obtain_dep ⟨V, _, hV⟩ := hf.2.2 j hjω
-    obtain_dep ⟨S, hs, ht⟩ := (ra_micro_iff_l h).mp (succ i j U V hj hi hV)
-    exact ⟨j, V, S, hV, hs, ht⟩
+    balance via [(ra_micro_iff_l h).mp (succ i j U V hj hi hV)]
   have closed : Ra_closed_d A W := by
     constructor
     · intro k a b c ha hb hc t hv

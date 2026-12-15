@@ -237,8 +237,7 @@ theoremₛ Oc_separating_d.size_l {F} (h : Oc_separating_d ω δ L T)
   obtain_dep ⟨_, tμ⟩ := small
   obtain_dep ⟨_, gf⟩ := ZF.exists_functionSpaceTransportInjection Z I seq space id' tμ
   obtain_dep ⟨_, ds⟩ := st.full_l Z I reg
-  obtain_dep ⟨_, dg⟩ := ZF.exists_compositionInjection Z I ds.1 inj
-  exact ZF.exists_compositionInjection Z I dg gf
+  balance [ZF.exists_compositionInjection Z I] via [ZF.exists_compositionInjection Z I ds.1 inj]
 
 end Ideal
 

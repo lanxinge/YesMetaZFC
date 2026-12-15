@@ -1,4 +1,5 @@
 import YesMetaZFC.Tactic.TableMem
+import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectTermAccept
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectFormulaSyntax
 
 /-! # 完整内核公式的有限接受证书 -/
@@ -25,143 +26,72 @@ noncomputable def formulaRow (bound free : Nat) (input : Tree) : Nat := nodeValu
 
 theoremₛ variable_accept (isFree : Bool) (bound free index : Nat)
     (hLt : index < if isFree then free else bound) :
-    Acceptance rules (termRow bound free (.node (if isFree then 1 else 0) [leaf index])) := by
-  have h := accept_rule (variableRule isFree) (by cases isFree <;> table_mem)
-    (fun i : Fin 3 => [bound, free, index][i])
-    (by
-      intro guard hGuard
-      have hGuard := List.mem_singleton.mp hGuard
-      subst guard
-      cases isFree <;> exact hLt)
-    (by intro premise h; cases h)
-  simpa [termRow, variableRule, variableRule.rawNodeVar, ObjectTermSyntax.node, Expr.eval, leaf] using h
+    Acceptance rules (termRow bound free (.node (if isFree then 1 else 0) [leaf index])) :=
+  TermPrefix.variable_row formulaRules isFree bound free index hLt
 
 theoremₛ application_accept (symbol : FunctionSymbol) (bound free) (input : List Tree)
     (hArgs : Acceptance rules (argumentRow bound free (signature.funcDomain symbol).length input)) :
-    Acceptance rules (termRow bound free (.node 2 (leaf symbol.ctorIdx :: input))) := by
-  have h := accept_rule (applicationRule symbol)
-    (by
-      have hMem : applicationRule symbol ∈ termRules :=
-        List.mem_append_right _ (List.mem_map.mpr ⟨symbol, symbol_mem symbol, rfl⟩)
-      balance [List.mem_append_left])
-    (fun i : Fin 3 => [bound, free, listValue (input.map treeValue)][i])
-    (by intro guard h; cases h)
-    (by
-      intro premise h
-      have h := List.mem_singleton.mp h
-      subst premise
-      exact hArgs)
-  simpa [applicationRule, ObjectTermSyntax.node, rawNode, cons, Expr.eval, termRow, leaf, listValue, nodeValue] using h
+    Acceptance rules (termRow bound free (.node 2 (leaf symbol.ctorIdx :: input))) :=
+  TermPrefix.app_row formulaRules symbol bound free input hArgs
 
-theoremₛ nil_accept (bound free) : Acceptance rules (argumentRow bound free 0 []) := by
-  exact accept_rule nilRule (by table_mem)
-    (fun i : Fin 2 => if i.val = 0 then bound else free)
-    (by intro guard h; cases h) (by intro premise h; cases h)
+theoremₛ nil_accept (bound free) : Acceptance rules (argumentRow bound free 0 []) :=
+  TermPrefix.nil_row formulaRules bound free
 
 theoremₛ cons_accept (bound free count : Nat) (head : Tree) (tail : List Tree)
     (hHead : Acceptance rules (termRow bound free head))
     (hTail : Acceptance rules (argumentRow bound free count tail)) :
-    Acceptance rules (argumentRow bound free (count + 1) (head :: tail)) := by
-  exact accept_rule consRule (by table_mem)
-    (fun i : Fin 5 => [bound, free, count, treeValue head, listValue (tail.map treeValue)][i])
-    (by intro guard h; cases h)
-    (by
-      intro premise h
-      dsimp only [consRule] at h
-      rcases List.mem_cons.mp h with rfl | h
-      · exact hHead
-      · have h := List.mem_singleton.mp h
-        subst premise
-        exact hTail)
+    Acceptance rules (argumentRow bound free (count + 1) (head :: tail)) :=
+  TermPrefix.cons_row formulaRules bound free count head tail hHead hTail
 
-mutual
-theoremₛ term_accept {bound free} : (input : SetTerm bound free) →
-    Acceptance rules (termRow bound.length free.length (SyntaxEncode.term input))
-  | .bvar entry => variable_accept false _ _ _ (SyntaxDecode.variable_lt entry)
-  | .fvar entry => variable_accept true _ _ _ (SyntaxDecode.variable_lt entry)
-  | .app symbol args => by
-    rw [SyntaxEncode.term_app]
-    balance [application_accept, arguments_accept]
-termination_by input => sizeOf (SyntaxEncode.term input)
-decreasing_by rw [SyntaxEncode.term_app]; simp_wf; omega
+theoremₛ term_accept {bound free} (input : SetTerm bound free) :
+    Acceptance rules (termRow bound.length free.length (SyntaxEncode.term input)) :=
+  TermPrefix.term formulaRules input
 
-theoremₛ arguments_accept {bound free : SetContext} :
-    {sorts : SetContext} → (input : Arguments signature bound free sorts) →
-    Acceptance rules (argumentRow bound.length free.length sorts.length (SyntaxEncode.argumentsList input))
-  | [] , .nil => nil_accept _ _
-  | .set :: _, .cons head tail => cons_accept _ _ _ _ _ (term_accept head) (arguments_accept tail)
-termination_by _ input => sizeOf (SyntaxEncode.argumentsList input)
-decreasing_by all_goals simp only [SyntaxEncode.argumentsList]; all_goals simp_wf; all_goals omega
-end
+theoremₛ arguments_accept {bound free : SetContext} {sorts : SetContext}
+    (input : Arguments signature bound free sorts) :
+    Acceptance rules (argumentRow bound.length free.length sorts.length (SyntaxEncode.argumentsList input)) :=
+  TermPrefix.args formulaRules input
 
 theoremₛ constant_accept (tag : Nat) (hTag : tag = 0 ∨ tag = 1) (bound free) :
     Acceptance rules (formulaRow bound free (.node tag [])) := by
-  apply accept_rule (constantRule tag)
-    (by rcases hTag with rfl | rfl <;> table_mem)
-    (fun i : Fin 2 => [bound, free][i])
-  · intro guard h; cases h
-  · intro premise h; cases h
+  exact accept_rule (constantRule tag) (by rcases hTag with rfl | rfl <;> table_mem)
+    (fun i : Fin 2 => [bound, free][i]) nofun nofun
 
 theoremₛ relation_accept (symbol bound free input)
     (hArgs : Acceptance rules (argumentRow bound free (signature.relDomain symbol).length input)) :
     Acceptance rules (formulaRow bound free (.node 2 (leaf symbol.ctorIdx :: input))) := by
-  have h := accept_rule (relationRule symbol)
-    (by
-      apply List.mem_append_right
-      apply List.mem_append_left
-      apply List.mem_append_right
-      exact List.mem_map.mpr ⟨symbol, relation_mem symbol, rfl⟩)
-    (fun i : Fin 3 => [bound, free, listValue (input.map treeValue)][i])
-    (by intro guard h; cases h)
-    (by
-      intro premise h
-      have h := List.mem_singleton.mp h
-      subst premise
-      exact hArgs)
-  simpa [relationRule, ObjectTermSyntax.node, rawNode, cons, Expr.eval, formulaRow, leaf, listValue, nodeValue] using h
+  have hs : relationRule symbol ∈ formulaRules :=
+    List.mem_append_left _ (List.mem_append_right _ (List.mem_map.mpr ⟨symbol, relation_mem symbol, rfl⟩))
+  have h := accept_rule (relationRule symbol) (List.mem_append_right _ hs)
+    (fun i : Fin 3 => [bound, free, listValue (input.map treeValue)][i]) nofun
+    (List.forall_mem_singleton.mpr hArgs)
+  simpa [relationRule, ObjectTermSyntax.node, rawNode, cons, Expr.eval, formulaRow,
+    leaf, listValue, nodeValue] using h
 
 theoremₛ equality_accept (bound free) (left right : Tree)
     (hLeft : Acceptance rules (termRow bound free left))
     (hRight : Acceptance rules (termRow bound free right)) :
     Acceptance rules (formulaRow bound free (.node 3 [left, right])) := by
-  apply accept_rule equalityRule (by table_mem)
-    (fun i : Fin 4 => [bound, free, treeValue left, treeValue right][i])
-  · intro guard h; cases h
-  · intro premise h
-    rcases List.mem_cons.mp h with rfl | h
-    · exact hLeft
-    · have h := List.mem_singleton.mp h
-      subst premise
-      exact hRight
+  exact accept_rule equalityRule (by table_mem)
+    (fun i : Fin 4 => [bound, free, treeValue left, treeValue right][i]) nofun
+    (List.forall_mem_cons.mpr ⟨hLeft, List.forall_mem_singleton.mpr hRight⟩)
 
 theoremₛ unary_accept (tag) (binder : Bool)
     (hRule : unaryRule tag binder ∈ formulaRules) (bound free) (body : Tree)
     (hBody : Acceptance rules (formulaRow (if binder then bound + 1 else bound) free body)) :
     Acceptance rules (formulaRow bound free (.node tag [body])) := by
-  have h := accept_rule (unaryRule tag binder) (List.mem_append_right _ hRule)
-    (fun i : Fin 3 => [bound, free, treeValue body][i])
-    (by intro guard h; cases h)
-    (by
-      intro premise h
-      have h := List.mem_singleton.mp h
-      subst premise
-      cases binder <;> exact hBody)
-  exact h
+  apply accept_rule (unaryRule tag binder) (List.mem_append_right _ hRule)
+    (fun i : Fin 3 => [bound, free, treeValue body][i]) nofun
+  cases binder <;> exact List.forall_mem_singleton.mpr hBody
 
 theoremₛ binary_accept (tag) (hRule : binaryRule tag ∈ formulaRules)
     (bound free left right)
     (hLeft : Acceptance rules (formulaRow bound free left))
     (hRight : Acceptance rules (formulaRow bound free right)) :
     Acceptance rules (formulaRow bound free (.node tag [left, right])) := by
-  apply accept_rule (binaryRule tag) (List.mem_append_right _ hRule)
-    (fun i : Fin 4 => [bound, free, treeValue left, treeValue right][i])
-  · intro guard h; cases h
-  · intro premise h
-    rcases List.mem_cons.mp h with rfl | h
-    · exact hLeft
-    · have h := List.mem_singleton.mp h
-      subst premise
-      exact hRight
+  exact accept_rule (binaryRule tag) (List.mem_append_right _ hRule)
+    (fun i : Fin 4 => [bound, free, treeValue left, treeValue right][i]) nofun
+    (List.forall_mem_cons.mpr ⟨hLeft, List.forall_mem_singleton.mpr hRight⟩)
 
 theoremₛ formula_accept {bound free} (input : SetFormula bound free) :
     Acceptance rules (formulaRow bound.length free.length (SyntaxEncode.formula input)) := by

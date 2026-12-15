@@ -43,8 +43,7 @@ theoremₛ small_range_l .. (fix : Rd_entry_d μ μ j)
     ∀ y, M.mem y b ↔ ∃ x, M.mem x a ∧ Rd_entry_d x y j := by
   obtain_dep ⟨f, fb, inj⟩ := h.index_l Z hw mem ab fix size
   obtain_dep ⟨_, _, _, _, _, tv, src, dst, map, _⟩ := h.graph
-  obtain_dep ⟨_, _, _, _, read⟩ := map.index_image_l Z hw h.trans tv src dst ab fix point fb om inj
-  exact read
+  balance via [map.index_image_l Z hw h.trans tv src dst ab fix point fb om inj]
 
 theoremₛ critical_l (om) (hk : M.IsHartogsNumber I δ μ)
     (lim : M.IsLimitOrdinal δ) (size : M.CardinalLessOrEqual I B μ)

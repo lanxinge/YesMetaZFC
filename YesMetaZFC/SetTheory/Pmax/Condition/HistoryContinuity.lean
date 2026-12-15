@@ -164,8 +164,7 @@ theoremₛ co_history_regular_l ..
     ∃ F, M.IsIncreasingOrdinalSequence I F α ∧
       (∀ i a, Rd_entry_d i a F ↔ M.mem i α ∧ ∃ p, It_map_d G z i p ∧ Rd_entry_d κ a p) ∧
       ∀ i j f a x, It_map_d G i j f → Rd_entry_d i a F → M.mem x a → Rd_entry_d x x f := by
-  obtain_dep ⟨F,inc,read,fix,_⟩ := co_history_geometry_l Z hw diag linear zero zc root stage steps limits
-  exact ⟨F,inc,read,fix⟩
+  balance via [co_history_geometry_l Z hw diag linear zero zc root stage steps limits]
 
 /-- 在给定的实际传递历史中，任一后继滤子可由起始于该步源行的末腿读取。
     后继目标的临界点严格更大，所以所有后续箭头都固定用来读取的旧临界点。 -/
@@ -228,8 +227,7 @@ theoremₛ co_history_filter_inside_l {ω α T Q G z c X R κ J P H i k l p r a 
   have eq : C = U := Z.1.eq_of_same_members C U (fun A => by
     refine ⟨fun AC => ?_,fun AU => ?_⟩
     · obtain_dep ⟨AW,h⟩ := (cut A).mp AC
-      obtain_dep ⟨y,_,Ay,ay⟩ := (val A).mp h
-      balance [Iff.mp, seed]
+      balance [Iff.mp, seed] via [(val A).mp h]
     · have AW := sub A AU
       obtain_dep ⟨y,yY,Ay⟩ := rmap.1.1.2.2 A (trB W (m.1.1.output_mem_of_pairMember pW) A AW)
       exact (cut A).mpr ⟨AW,(val A).mpr ⟨y,yY,Ay,(seed A y AW Ay).mpr AU⟩⟩)

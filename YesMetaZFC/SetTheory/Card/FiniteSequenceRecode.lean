@@ -68,18 +68,12 @@ theoremₛ ZF.fseq_recode_l (hZF) {ω X Y A B f} (hw : M.IsOmega ω)
       (∀ p q, M.PairMember I p q F ↔ M.mem p A ∧ Fseq_recode_d I f p q) ∧
       ∀ p q r s, M.PairMember I p r F → M.PairMember I q s F → (M.MemberSubset p q ↔ M.MemberSubset r s) := by
   have compose := fun {n p} (fp : M.IsSetFunctionFromTo I p n X) => ZF.fseq_compose_l I hZF hf.1.1 fp
-  obtainₛ F, fn, gr := ⟪p ∈ A ↦ q ∈ B | Fseq_recode_d(f, p, q)⟫ using I
-  case total =>
+  obtainₛ (point) F, fn, gr := ⟪p ∈ A ↦ q ∈ B | Fseq_recode_d(f, p, q)⟫ using I
+  case value =>
     intro p hp
-    obtain_dep ⟨n, _, fp⟩ := (sa p).mp hp
-    obtain_dep ⟨q, _, pq⟩ := compose fp
-    exact ⟨q, pq⟩
-  case unique => exact fun _ _ _ _ hq hr => hq.unique_l I hZF.1 hr
-  case bound =>
-    intro p q hp pq
     obtain_dep ⟨n, hn, fp⟩ := (sa p).mp hp
-    obtain_dep ⟨r, fr, pr⟩ := compose fp
-    exact pr.unique_l I hZF.1 pq ▸ (sb r).mpr ⟨n, hn, fr⟩
+    obtain_dep ⟨q, fr, pq⟩ := compose fp
+    exact ⟨q, (sb q).mpr ⟨n, hn, fr⟩, pq, fun _ hr => pq.unique_l I hZF.1 hr⟩
   have order p q r s (pr : M.PairMember I p r F) (qs : M.PairMember I q s F) :
       M.MemberSubset p q ↔ M.MemberSubset r s := by
     obtain_dep ⟨n, _, fp⟩ := (sa p).mp ((gr p r).mp pr).1

@@ -31,8 +31,7 @@ private theoremₛ il_graph_separate_l (sep : Sep0_schema_d M)
       exact ⟨p,c,(row p).mpr ⟨x,hx,y,hy,c,h⟩⟩
   refine ⟨G,⟨?_,?_,?_⟩,entries⟩
   · intro p hp
-    obtain_dep ⟨x,hx,y,hy,c,_⟩ := (row p).mp hp
-    exact ⟨x,hx,y,hy,c⟩
+    balance via [row]
   · intro x hx
     obtain_dep ⟨y,hy,h⟩ := total x hx
     exact ⟨y,hy,(entries x y).mpr ⟨hx,hy,h⟩⟩
@@ -161,8 +160,7 @@ theoremₛ il_param_archive_l (ext sep pair)
     refine_pack ⟨D,R,e,dw,rp,typed,bad,he,⟨G,hG⟩,U,hU,?_⟩
     intro q hq
     obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hq
-    obtain_dep ⟨i,_,ia,ix⟩ := fixed (p.1,p.2.val) (List.mem_map.mpr ⟨p,hp,rfl⟩)
-    balance [Iff.mpr, codeRead, read]
+    balance [Iff.mpr, codeRead, read] via [fixed (p.1,p.2.val) (List.mem_map.mpr ⟨p,hp,rfl⟩)]
   · rintro ⟨D,R,e,dw,rp,typed,bad,he,rank',H,hH,fixed⟩
     refine_pack ⟨I,J,h,E,S,k,iw,ew,rank,ref,D,R,e,dw,rp,typed,bad,he,rank',H,hH,?_⟩
     intro q hq

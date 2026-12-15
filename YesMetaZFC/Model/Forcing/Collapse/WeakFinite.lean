@@ -6,6 +6,7 @@ import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
 import YesMetaZFC.Model.SetTheory.ProjectBounded
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
+import YesMetaZFC.Tactic.Witness.Let
 
 /-! # KP 加幂集中的有限初段坍缩 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -15,59 +16,73 @@ variable {M : Structure.{u}} (kp : M.Models KP)
 local_alias "I" => kp_pair_l kp
 include kp
 
+private set_predicate Wfc_sub_d / wfc_sub_m (p q) in M := ⟪q ⊆ p⟫
+
 /-- 原有限初段条件族由 ω×X 的一个幂集分离。顺序仍为反向包含。 -/
 theoremₛ wfc_order_l {ω X}
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A) (hw : M.IsOmega ω) :
     ∃ B R, Fseq_space_d I ω X B ∧ Cond_order_d M B R B ∧
       ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p := by
-  obtain_dep ⟨B,space⟩ := KP.fseq_space_exists_l kp power hw X
-  let ψ : Delta0BinarySchema 0 := {code := closedₛ Formula.subset .newest (.bound 1),delta0 := deltaₛ .atom ..}
-  let η : Env M 0 := ⟨Fin.elim0,fun _ => B⟩
-  obtain_dep ⟨R,hR⟩ := rw_rel_exists_l kp ψ η B
+  obtain_dep ⟨B, space⟩ := KP.fseq_space_exists_l kp power hw X
+  let ψ : Delta0BinarySchema 0 := {
+    code := closedₛ wfc_sub_m (.bound 1) .newest
+    delta0 := deltaₛ .atom .. }
+  let η : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
+  obtain_dep ⟨R, hR⟩ := rw_rel_exists_l kp ψ η B
   have order p q : Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p :=
     (hR.entry_l kp).trans (and_congr_right fun _ => and_congr_right fun _ =>
-      readₛ Formula.satisfies_subset_iff ((η.push p).push q) .newest (.bound 1))
-  exact ⟨B,R,space,⟨fun p hp => (order p p).mpr ⟨hp,hp,fun _ h => h⟩,
-    fun p q r hp _ hr pq qr => (order p r).mpr ⟨hp,hr,fun x hx =>
+      readₛ wfc_sub_sat_l ((η.push p).push q) ..)
+  exact ⟨B, R, space, ⟨fun p hp => (order p p).mpr ⟨hp, hp, fun _ h => h⟩,
+    fun p q r hp _ hr pq qr => (order p r).mpr ⟨hp, hr, fun x hx =>
       ((order p q).mp pq).2.2 x (((order q r).mp qr).2.2 x hx)⟩,
-    fun p _ pB => (KP.mem_irrefl_d kp B ((order p B).mp pB).2.1).elim⟩,order⟩
+    fun p _ pB => (KP.mem_irrefl_d kp B ((order p B).mp pB).2.1).elim⟩, order⟩
+
+section
+variable (hE : Extensional M)
+
+private set_predicate Wfc_fill_d / wfc_fill_m (n p x i y) in M using hE :=
+  ⟪rd_entry0_sat_l(i, y, p) ∨ (i ∉ n ∧ Formula.satisfies_extensionalEq_iff_eq(y, x))⟫
+
+end
+
+omit M kp in
+private theoremₛ wfc_fill_delta_l {d} (n p x i y : Term d) :
+    (wfc_fill_m n p x i y).IsDelta0 :=
+  .disj (rd_entry0_delta_l ..) (.conj (.neg (.mem ..)) (.atom ..))
 
 /-- 整段补值一次分离。做法适用于所有内部有限长度。 -/
 theoremₛ wfc_fill_l {n m X p x} (fn : Fn0_d n X p)
     (nm : M.MemberSubset n m) (xX : M.mem x X) :
     ∃ q, Fn0_d m X q ∧ M.MemberSubset p q ∧
       ∀ i, M.mem i m → ¬ M.mem i n → Rd_entry_d i x q := by
-  let ρ : Env M 3 := ⟨fun i => [n,p,x].get i,fun _ => x⟩
+  let ρ : Env M 3 := ⟨fun i => [n, p, x].get i, fun _ => x⟩
   let φ : Delta0BinarySchema 3 := {
-    code := closedₛ .disj (rd_entry0_m (.bound 1) .newest (.bound 3))
-      (.conj (.neg (.mem (.bound 1) (.bound 2))) (Formula.extensionalEq .newest (.bound 4)))
-    delta0 := deltaₛ .disj (rd_entry0_delta_l ..) (.conj (.neg (.mem ..)) (.atom ..)) }
+    code := closedₛ wfc_fill_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    delta0 := deltaₛ wfc_fill_delta_l .. }
   have read i y : (S1_binary.of_delta0 φ).schema.denote ρ i y ↔
       Rd_entry_d i y p ∨ (¬ M.mem i n ∧ y = x) := by
-    rw [S1_binary.of_delta0_sat_l]
-    simp only [φ,schema_eval,Formula.satisfies_disj_iff,rd_entry0_sat_l kp.1,
-      Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,
-      Formula.satisfies_extensionalEq_iff_eq kp.1]
-    rfl
-  obtain_dep ⟨q,g,edge⟩ := s1_function_l kp (S1_binary.of_delta0 φ) ρ m X
+    have sat : φ.toBinarySchema.denote ρ i y ↔ Wfc_fill_d n p x i y := readₛ wfc_fill_sat_l kp.1 ..
+    simpa only [Wfc_fill_d] using (S1_binary.of_delta0_sat_l φ ρ i y).trans sat
+  obtain_dep ⟨q, g, edge⟩ := s1_function_l kp (S1_binary.of_delta0 φ) ρ m X
     (fun i _ => by
       classical
       by_cases hi : M.mem i n
-      · obtain_dep ⟨y,_,e⟩ := fn.2.1 i hi
-        exact ⟨y,(read i y).mpr (.inl e)⟩
-      · exact ⟨x,(read i x).mpr (.inr ⟨hi,rfl⟩)⟩)
+      · obtain_dep ⟨y, _, e⟩ := fn.2.1 i hi
+        exact ⟨y, (read i y).mpr (.inl e)⟩
+      · exact ⟨x, (read i x).mpr (.inr ⟨hi, rfl⟩)⟩)
     (fun i _ y z iy iz => by
-      rcases (read i y).mp iy with a | ⟨hn,ey⟩ <;> rcases (read i z).mp iz with b | ⟨hn',ez⟩
+      rcases (read i y).mp iy with a | ⟨hn, ey⟩ <;> rcases (read i z).mp iz with b | ⟨hn', ez⟩
       · exact (fn0_function_l kp fn).1.2 i y z a b
       · exact (hn' (fn.bound_l a).1).elim
       · exact (hn (fn.bound_l b).1).elim
       · exact ey.trans ez.symm)
     (fun i _ y h => ((read i y).mp h).elim (fun h => (fn.bound_l h).2) (fun h => h.2.symm ▸ xX))
-  refine ⟨q,g,fun a ha => ?_,fun i hm hn => (edge i x).mpr ⟨hm,(read i x).mpr (.inr ⟨hn,rfl⟩)⟩⟩
-  obtain_dep ⟨i,hi,y,_,pair⟩ := fn.1 a ha
-  obtain_dep ⟨b,hb,bq⟩ := (edge i y).mpr ⟨nm i hi,(read i y).mpr (.inl ⟨a,pair,ha⟩)⟩
+  refine ⟨q, g, fun a ha => ?_, fun i hm hn => (edge i x).mpr ⟨hm, (read i x).mpr (.inr ⟨hn, rfl⟩)⟩⟩
+  obtain_dep ⟨i, hi, y, _, pair⟩ := fn.1 a ha
+  obtain_dep ⟨b, hb, bq⟩ := (edge i y).mpr ⟨nm i hi, (read i y).mpr (.inl ⟨a, pair, ha⟩)⟩
   exact (kpair_unique_l M kp.1 hb pair) ▸ bq
 
+section
 variable {ω X B R : M.Domain} {G : M.Domain → Prop}
   (hw : M.IsOmega ω) (space : Fseq_space_d (kp_pair_l kp) ω X B)
   (order : ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
@@ -108,46 +123,33 @@ private theoremₛ wfc_extend_output_l {x p} (hx : M.mem x X) (hp) :
 theoremₛ wfc_generic_total_l (sep : Sep_schema_d M) (g : Generic_d M B R B G) (inh) :
     (∀ i, M.mem i ω → ∃ p, G p ∧ ∃ x, Rd_entry_d i x p) ∧
     ∀ x, M.mem x X → ∃ p, G p ∧ ∃ i, Rd_entry_d i x p := by
-  obtain_dep ⟨p,hp⟩ := g.inhabited
-  constructor
-  · intro i hi
-    let φ : UnarySchema 1 := {code := closedₛ .existsE (rd_entry0_m (.bound 2) .newest (.bound 1))}
-    let ρ : Env M 1 := ⟨fun _ => i,fun _ => i⟩
-    have sat q : φ.denote ρ q ↔ ∃ x, Rd_entry_d i x q := by
-      simp only [φ,schema_eval,Formula.satisfies_exists_iff,rd_entry0_sat_l kp.1]; rfl
-    exact generic_pick_sep_l sep g ⟨1,φ,ρ,sat⟩ hp (fun q hq =>
-      wfc_extend_input_l kp hw space order inh hi hq.1)
-  · intro x hx
-    let φ : UnarySchema 1 := {code := closedₛ .existsE (rd_entry0_m .newest (.bound 2) (.bound 1))}
-    let ρ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
-    have sat q : φ.denote ρ q ↔ ∃ i, Rd_entry_d i x q := by
-      simp only [φ,schema_eval,Formula.satisfies_exists_iff,rd_entry0_sat_l kp.1]; rfl
-    exact generic_pick_sep_l sep g ⟨1,φ,ρ,sat⟩ hp (fun q hq =>
-      wfc_extend_output_l kp hw space order hx hq.1)
+  obtain_dep ⟨p, hp⟩ := g.inhabited
+  have pick {P : M.Domain → Prop} (D : M.Domain) (hD : ∀ q, M.mem q D ↔ M.mem q B ∧ P q)
+      (dense : ∀ q, Below_d M B R B q p → ∃ r, Below_d M B R B r q ∧ P r) : ∃ q, G q ∧ P q := by
+    obtain_dep ⟨q, hq, hqD⟩ := g.meets p hp D fun q hq =>
+      (dense q hq).elim fun r ⟨hr, hrP⟩ => ⟨r, hr, (hD r).mpr ⟨hr.1, hrP⟩⟩
+    exact ⟨q, hq, ((hD q).mp hqD).2⟩
+  refine ⟨fun i hi => ?_, fun x hx => ?_⟩
+  · letₛ D := ⟪q ∈ B | ∃ x, rd_entry0_sat_l(i, x, q)⟫ via sep
+    exact pick D hD fun q hq => fillₛ wfc_extend_input_l via [inh, hi, hq.1]
+  · letₛ D := ⟪q ∈ B | ∃ i, rd_entry0_sat_l(i, x, q)⟫ via sep
+    exact pick D hD fun q hq => fillₛ wfc_extend_output_l via [hx, hq.1]
 
-omit hw space order in
+end
+
 /-- 有界函数图在成员满嵌入下保留。 -/
 theoremₛ image_fn0_weak_iff_l {N : Structure.{v}} (ext : Extensional N)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (full : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
     {n X p : M.Domain} : Fn0_d n X p ↔ Fn0_d (e n) (e X) (e p) := by
-  let ρ : Env M 3 := ⟨fun i => [n,X,p].get i,fun _ => n⟩
-  let φ := fn0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
-  exact (fn0_sat_l kp.1 ρ ..).symm.trans
-    ((delta0_image_l e ei full (fn0_delta_l ..) ρ (φ := φ)).trans (fn0_sat_l ext (image_env_l e ρ) ..))
+  transferₛ via e
 
-omit hw space order in
-theoremₛ image_fn0_weak_l {N : Structure.{v}} (ext : Extensional N)
-    (e : M.Domain → N.Domain) (ei : Function.Injective e)
-    (full : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
-    {n X p : M.Domain} (fn : Fn0_d n X p) : Fn0_d (e n) (e X) (e p) := by
-  balance [Iff.mp, image_fn0_weak_iff_l]
+theoremₛ image_fn0_weak_l {N : Structure.{v}} (ext e ei full)
+    {n X p : M.Domain} (fn : Fn0_d n X p) : Fn0_d (e n) (e X) (e p) :=
+  (image_fn0_weak_iff_l kp ext e ei full).mp fn
 
-omit hw space order in
 /-- 外部良基的自然数层上，每张背景有限函数图都有精确的地面图。 -/
-theoremₛ image_finite_function_weak_pull_l {N : Structure.{v}} (ext : Extensional N) (wf : WellFounded M.mem)
-    (e : M.Domain → N.Domain) (ei : Function.Injective e)
-    (full : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
+theoremₛ image_finite_function_weak_pull_l {N : Structure.{v}} (ext) (wf : WellFounded M.mem) (e ei full)
     {ω X n : M.Domain} {f : N.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω)
     (fn : Fn0_d (e n) (e X) f) : ∃ p, Fn0_d n X p ∧ e p = f := by
   have mem {a b} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei full
@@ -171,37 +173,29 @@ theoremₛ image_finite_function_weak_pull_l {N : Structure.{v}} (ext : Extensio
         refine ⟨r,fr,fun j z jz => ?_⟩
         rcases (s j).mp (fr.bound_l jz).1 with ji | same
         · obtain_dep ⟨v,_,u,c,hu⟩ := qq.2.1 j ji
-          have eq := (fn0_function_l kp fr).1.2 j v z ⟨u,c,qr u hu⟩ jz
-          exact eq ▸ read j v ⟨u,c,hu⟩
+          exact (fn0_function_l kp fr).1.2 j v z ⟨u,c,qr u hu⟩ jz ▸ read j v ⟨u,c,hu⟩
         · have eq := kp.1.eq_of_same_members j i same
           subst j
-          have eq := (fn0_function_l kp fr).1.2 i x z (fill i s.predecessor_mem (KP.mem_irrefl_d kp i)) jz
-          exact eq ▸ iy
+          exact (fn0_function_l kp fr).1.2 i x z (fill i s.predecessor_mem (KP.mem_irrefl_d kp i)) jz ▸ iy
   obtain_dep ⟨p,pp,read⟩ := pull n hn f (fun j hj => fn.2.1 (e j) (mem.mpr hj))
-  have eq : e p = f := (image_fn0_weak_l kp ext e ei full pp).ext_l ext fn (fun a ha => by
+  exact ⟨p,pp,(image_fn0_weak_l kp ext e ei full pp).ext_l ext fn (fun a ha => by
     obtain ⟨j,ji,rfl⟩ := (full n a).mp ha
     obtain_dep ⟨x,_,jx⟩ := pp.2.1 j ji
-    exact ⟨e x,lift jx,read j x jx⟩)
-  exact ⟨p,pp,eq⟩
+    exact ⟨e x,lift jx,read j x jx⟩)⟩
 
-omit hw space order in
 /-- 有限初段条件的规范像包含目标中的全部有限序列。沿旧 ω 的外部基础逐个取回前缀，
     地面只需 KP，目标只需外延性。逐坐标读取目标原函数图即可。 -/
-theoremₛ image_fseq_weak_l {N : Structure.{v}} (ext : Extensional N) (wf : _root_.WellFounded M.mem)
-    (e : M.Domain → N.Domain) (ei : Function.Injective e)
-    (full : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
+theoremₛ image_fseq_weak_l {ω X B : M.Domain} {N : Structure.{v}} (ext)
+    (wf : _root_.WellFounded M.mem) (e ei full)
     (hω : M.IsOmega ω) (hspace : Fseq_space_d (kp_pair_l kp) ω X B) :
     ∀ f, N.mem f (e B) ↔ ∃ n, N.mem n (e ω) ∧ Fn0_d n (e X) f := by
   have mem {a b} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei full
-  intro f
-  constructor
-  · intro hf
-    obtain ⟨p,hp,rfl⟩ := (full B f).mp hf
+  refine fun f => ⟨fun hf => ?_, fun ⟨n, nw, fn⟩ => ?_⟩
+  · obtain ⟨p,hp,rfl⟩ := (full B f).mp hf
     obtain_dep ⟨n,nw,fn⟩ := (hspace p).mp hp
-    exact ⟨e n,mem.mpr nw,by balance [image_fn0_weak_l, fn0_of_function_l]⟩
-  · rintro ⟨n,nw,fn⟩
-    obtain ⟨i,iw,rfl⟩ := (full ω n).mp nw
-    obtain_dep ⟨p,pp,eq⟩ := image_finite_function_weak_pull_l kp ext wf e ei full hω iw fn
+    exact ⟨e n,mem.mpr nw,image_fn0_weak_l kp ext e ei full (fn0_of_function_l kp fn)⟩
+  · obtain ⟨i,iw,rfl⟩ := (full ω n).mp nw
+    obtain_dep ⟨p,pp,eq⟩ := fillₛ image_finite_function_weak_pull_l via [iw, fn]
     exact (full B f).mpr ⟨p,(hspace p).mpr ⟨i,iw,fn0_function_l kp pp⟩,eq⟩
 
 end YesMetaZFC.Model.Forcing.Internal

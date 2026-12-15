@@ -39,10 +39,7 @@ private theoremₛ cr_collapse_transitive_l (z : E.Models ZF) {V : E.Domain} (tr
     obtain ⟨d,hd,rfl⟩ := (ff C s).mp hs
     exact (e d a S).symm.trans ((same d hd).trans (e d b S))
   obtain_dep ⟨X,J,c⟩ := wc_iso_exists_l (ZF.modelsKP zV) (ZF.separates_l zV) wf ext
-  let ρ : Env T 4 := ⟨fun i => [C,S,X,J].get i,fun _ => C⟩
-  have outer : Wc_iso_d C.val S.val X.val J.val := (wc_iso_sat_l z.1 (image_env_l f ρ) ..).mp
-    ((rt_model_delta_l tr nv (wc_iso_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3)) ρ).mp
-      ((wc_iso_sat_l zV.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr c))
+  have outer : Wc_iso_d C.val S.val X.val J.val := by transferₛ from c via tr
   exact ⟨(outer.unique_l z iso) ▸ X.property,(outer.graph_unique_l z iso) ▸ J.property⟩
 
 private set_predicate Cr_slice_value_d / cr_slice_value_m (s x q₀ q₁ j f) in M :=
@@ -135,8 +132,7 @@ theoremₛ cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
   case unique => exact fun _ _ _ _ hx hy => (compare hx hy).1.mp rfl
   case bound =>
     intro c x _ cx
-    obtain_dep ⟨_,p,_,_,_,ps,px⟩ := decode cx
-    exact (readY x).mpr ⟨p,ps,px⟩
+    balance via [decode cx, readY]
   have iso : Wc_iso_d C'.val S'.val Y F := by
     refine ⟨trY,by balance [fn0_of_function_l] ,?_,?_,?_⟩
     · intro x hx

@@ -184,7 +184,7 @@ theoremₛ It_ultra_d.strength_rank_l {ω κ K L X R F δ c d N S j θ}
   have power := (sc_power_iff_l hZ source.omega source.transitive nt hm hn hj).mp (sc_v_power_l (ZF.modelsKP hZ) height rank)
   have sizes' := ea_rank_size_l hZ sy power hierarchy source.transitive regular.isLimitOrdinal
     hW' level.member hw' level.hierarchy sizes
-  exact_pack ⟨W, K₀, K₁, hw, sx, sy, level, hW', hw', sizes', same⟩
+  balance via []
 
 /-- 原有界池的像中包含整个支撑秩段；秩历史与编号都属于同一容器。 -/
 theoremₛ It_ultra_d.owned_rank_l {ω κ K L X R F δ c d N S j θ α B}
@@ -255,7 +255,7 @@ theoremₛ It_ultra_d.owned_rank_l {ω κ K L X R F δ c d N S j θ α B}
       (v_subset_mem_l Jp hw (ZF.v_ordinal_mem_l Jp hZ hw hμ) sub), ?_⟩
     obtain_dep ⟨x, hx, sub, missing⟩ := es.2
     exact ⟨x, hx, sub, fun hy => missing (nt Y hYN x hy)⟩
-  exact_pack ⟨W, Y, A, Q, e, hw, level, hWN, rankWN, owned, hYX, hLY, hWY, rankWY, sizesY, small, image, exactness⟩
+  balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -694,8 +694,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
       Rd_entry_d y.val E t ↔ Rd_entry_d b E j := by
     have old := (images.constants x y hx).mpr hxy
     have lift E (hbE : Rd_entry_d b E j) : Rd_entry_d y.val E t := by
-      obtain_dep ⟨a, D₀, f, ff, fc, fv⟩ := constants b E hbE
-      balance [compare]
+      balance [compare] via [constants b E hbE]
     refine ⟨fun hyE => ?_, lift E⟩
     obtain_dep ⟨E', _, hbE'⟩ := embed.1.1.2.2 b (fk.1.output_mem_of_pairMember hxb)
     exact ft.1.1.2 y.val E' E (lift E' hbE') hyE ▸ hbE'

@@ -46,8 +46,7 @@ private theoremₛ wc_numeric_matrix_l (ext : Extensional M)
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair h
     exact ⟨aD,bD⟩
   · intro p hp
-    obtain_dep ⟨i,_,j,_,_,_,_,_,pair,_,_,_⟩ := ((hR p).mp hp).2
-    exact ⟨i,j,pair⟩
+    balance via [((hR p).mp hp).2]
   · intro i iD j jD x xT y yT ix jy
     constructor
     · rintro ⟨p,c,hp⟩
@@ -143,6 +142,6 @@ theoremₛ wc_numeric_from_surj_l (ext) (sep : Sep_schema_d M)
     · exact (b.2.2 i ij a.2.1).elim
     · exact (a.2.2 j ji b.2.1).elim
   obtain_dep ⟨R,_,typed,iso⟩ := wc_numeric_matrix_l ext pair (fun φ ρ A => sep φ.toUnarySchema ρ A) low square tr fn onto inj
-  exact_pack ⟨D,R,g,low,iso,typed,val⟩
+  balance via []
 
 end YesMetaZFC.SetTheory

@@ -27,8 +27,7 @@ theoremₛ check_map_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   have hbB := (hU.proper b hb).1
   have hall (a : M.Domain) : ∃ y : E.Domain, ∃ t, Check_d M b a t ∧ Qval_d M B R z U t y := by
     obtain_dep ⟨t, ht, hn, _⟩ := zf_check_l M hZF hbB a
-    obtain_dep ⟨y, hy⟩ := name_value_l (R := R) (z := z) (U := U) hn
-    exact ⟨y, t, ht, hy⟩
+    balance via [name_value_l (R := R) (z := z) (U := U) hn]
   obtain_dep ⟨e, he⟩ := Classical.axiomOfChoice hall
   have hv a t (ht : Check_d M b a t) : Qval_d M B R z U t (e a) := by
     obtain_dep ⟨s, hs, hv⟩ := he a
@@ -131,8 +130,7 @@ theoremₛ image_entries_l {f} (hf : ∀ p, M.mem p f → ∃ a b, KPair_d M p a
   · rintro ⟨q, hq, hqf⟩
     obtain ⟨p, hpf, rfl⟩ := (he f q).mp hqf
     obtain_dep ⟨a, b, hp⟩ := hf p hpf
-    obtain_dep ⟨ha, hb⟩ := kpair_injective_l N (image_kpair_l e he hp) hq
-    exact ⟨a, b, ⟨p, hp, hpf⟩, ha, hb⟩
+    balance via [kpair_injective_l N (image_kpair_l e he hp) hq]
   · rintro ⟨a, b, ⟨p, hp, hpf⟩, rfl, rfl⟩
     exact ⟨e p, image_kpair_l e he hp, (he f (e p)).mpr ⟨p, hpf, rfl⟩⟩
 
@@ -148,7 +146,7 @@ theoremₛ image_product_l {P X Y}
   · intro hp
     obtain ⟨q, hq, rfl⟩ := (he P p).mp hp
     obtain_dep ⟨x, hx, y, hy, hq⟩ := (hP q).mp hq
-    exact ⟨e x, (image_member_l e hi he).mpr hx, e y, (image_member_l e hi he).mpr hy, image_kpair_l e he hq⟩
+    balance via [image_member_l e hi he, image_kpair_l e he hq]
   · rintro ⟨x, hx, y, hy, hp⟩
     obtain ⟨a, ha, rfl⟩ := (he X x).mp hx
     obtain ⟨b, hb, rfl⟩ := (he Y y).mp hy
@@ -228,8 +226,7 @@ theoremₛ image_ordinal_l (hEM : Extensional M)
       obtain ⟨a, ha, rfl⟩ := (he α x).mp hx
       obtain ⟨b, hb, rfl⟩ := (he α y).mp hy
       obtain ⟨c, hc, rfl⟩ := (he α z).mp hz
-      exact (image_member_l e hi he).mpr (hα.wellOrder.linear.trans a ha b hb c hc
-        ((image_member_l e hi he).mp hxy) ((image_member_l e hi he).mp hyz))
+      balance [hα.wellOrder.linear.trans] via [image_member_l e hi he]
     · intro x hx y hy
       obtain ⟨a, ha, rfl⟩ := (he α x).mp hx
       obtain ⟨b, hb, rfl⟩ := (he α y).mp hy
@@ -258,8 +255,7 @@ theoremₛ image_omega_l (hZF hF)
     (hD : ∀ T, ∃ D, ∀ y, N.mem y D ↔ N.mem y (e ω) ∧ ¬ N.mem y T) : N.IsOmega (e ω) := by
   have hz a (ha : ∀ x, ¬ M.mem x a) : ∀ y, ¬ N.mem y (e a) := by
     intro y hy
-    obtain_dep ⟨x, hx, _⟩ := (he a y).mp hy
-    balance [ha]
+    balance [ha] via [(he a y).mp hy]
   constructor
   · constructor
     · obtain_dep ⟨a, ha, haω⟩ := hω.1.1
@@ -302,19 +298,13 @@ include hi in
 /-- 两侧满足 `KP` 时，成员满单射双向保持序数性。 -/
 theoremₛ image_ordinal_kp_iff_l (hM : M.Models KP) (hN : N.Models KP)
     {α} : M.IsOrdinal α ↔ N.IsOrdinal (e α) := by
-  let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
-  exact (KP.ord0_sat_l hM ρ .newest).symm.trans
-    ((delta0_image_l e hi he (KP.ord0_delta_l .newest) ρ).trans
-      (KP.ord0_sat_l hN (image_env_l e ρ) .newest))
+  transferₛ via e
 
 include hi in
 /-- 两侧满足 `KP` 时，成员满单射双向保持非零极限序数。 -/
 theoremₛ image_limit_kp_iff_l (hM) (hN : N.Models KP)
     {α} : M.IsLimitOrdinal α ↔ N.IsLimitOrdinal (e α) := by
-  let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
-  exact (KP.limit0_sat_l hM ρ .newest).symm.trans
-    ((delta0_image_l e hi he (KP.limit0_delta_l .newest) ρ).trans
-      (KP.limit0_sat_l hN (image_env_l e ρ) .newest))
+  transferₛ via e
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -346,8 +336,7 @@ theoremₛ gval_exists_l (hZF generic) (x : M.Domain) :
     ∃ a, Gval_d M B R z U x a := by
   obtain_dep ⟨b,hb⟩ := generic.inhabited
   obtain_dep ⟨t,ht,nt,_⟩ := zf_check_l M hZF (generic.proper b hb).1 x
-  obtain_dep ⟨a,ta⟩ := name_value_l (R := R) (z := z) (U := U) nt
-  exact_pack ⟨a,b,t,hb,ht,ta⟩
+  balance via [name_value_l (R := R) (z := z) (U := U) nt]
 
 /-- 固定基条件的规范嵌入与基条件无关的关系完全一致。 -/
 theoremₛ gval_check_map_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
@@ -396,7 +385,7 @@ theoremₛ image_pfn_l {hM} {pairM}
     exact by'.symm.trans ((congrArg j (h.1.2 a b d ab cd)).trans dz)
   · intro x y xy
     obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (entries x y).mp xy
-    exact ⟨(image_member_l j inj full).mpr (h.2 a b ab).1,(image_member_l j inj full).mpr (h.2 a b ab).2⟩
+    balance via [h.2, image_member_l j inj full]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -468,8 +457,7 @@ theoremₛ Fn_read_d.value_unique_l (hE : Extensional E)
     obtain_dep ⟨c',d',ec,ed,edge⟩ := (hy (k c) (k d)).mp ((hx (k c) (k d)).mpr ⟨c,d,rfl,rfl,ab⟩)
     exact ki ec ▸ ki ed ▸ edge
   have graph {F} (f : Fn0_d (j D) (j A) F) v (hv : E.mem v F) : ∃ a b, KPair_d E v a b := by
-    obtain_dep ⟨a,_,b,_,pair⟩ := f.1 v hv
-    exact ⟨a,b,pair⟩
+    balance via [f.1 v hv]
   exact entry_ext_l E hE (graph f) (graph g) (fun a b => ⟨forward f hx hy,forward g hy hx⟩)
 
 /-- 完整图解释把目标函数的值域收紧到背景实数的同一地值域。 -/
@@ -487,7 +475,7 @@ theoremₛ Fn_read_d.range_l (hM) (hE : E.Models KP)
   obtain_dep ⟨y,hy,ay⟩ := fn.2.2 (j a) hi
   obtain ⟨b,_,rfl⟩ := (jf A y).mp hy
   have edge := (read (k a) (k b)).mpr ⟨a,b,rfl,rfl,ay⟩
-  exact ⟨j b,(image_member_l j ji jf).mpr ((image_member_l k ki kf).mp (fx.output_mem_of_pairMember edge)),ay⟩
+  balance via [fx.output_mem_of_pairMember edge, image_member_l k ki kf, image_member_l j ji jf]
 
 theoremₛ function_read_l (hM hE)
     (k : N.Domain → M.Domain) (ki kf)
@@ -545,9 +533,7 @@ private theoremₛ bc_succ_image_l (hN : Extensional N) (hM : Extensional M)
     (e : N.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, M.mem y (e a) ↔ ∃ b, N.mem b a ∧ e b = y) (v k : N.Domain) :
     N.SuccessorOf v k ↔ M.SuccessorOf (e v) (e k) := by
-  let ρ : Env N 2 := ⟨Fin.cases v (fun _ => k),fun _ => v⟩
-  exact (KP.succ0_sat_l hN ρ (.bound 0) (.bound 1)).symm.trans
-    ((delta0_image_l e ei ef (KP.succ0_delta_l ..) ρ).trans (KP.succ0_sat_l hM _ _ _))
+  transferₛ via e
 
 /-- 自然数及规范编号属于地模型；新编码图只在其自然数坐标上读取。 -/
 private theoremₛ bc_entry_ground_l (hN hM e ei ef)
@@ -557,12 +543,9 @@ private theoremₛ bc_entry_ground_l (hN hM e ei ef)
         ∃ v, N.mem v ω ∧ N.SuccessorOf v k ∧ Entry_d M (e k) (e v) b := by
   have pair p : KPair_d N p n y ↔ KPair_d M (e p) (e n) (e y) := by
     let ρ : Env N 3 := ⟨fun i => [p,n,y].get i,fun _ => n⟩
-    exact (kpair0_sat_l hN ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((delta0_image_l e ei ef (kpair0_delta_l ..) ρ).trans (kpair0_sat_l hM _ _ _ _))
+    transferₛ via e
   have edge p k : Rd_entry_d p k F ↔ Rd_entry_d (e p) (e k) (e F) := by
-    let ρ : Env N 3 := ⟨fun i => [p,k,F].get i,fun _ => n⟩
-    exact (rd_entry0_sat_l hN ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((delta0_image_l e ei ef (rd_entry0_delta_l ..) ρ).trans (rd_entry0_sat_l hM _ _ _ _))
+    transferₛ via e
   constructor
   · rintro ⟨hn,hy,p,hp,pair',k,hk,pk,v,hv,succ,kv⟩
     obtain ⟨p,hp₀,rfl⟩ := (ef X p).mp hp
@@ -592,8 +575,7 @@ theoremₛ Fn_read_d.binary_decode_l (hN : N.Models ZF) (hM : M.Models ZF) (hE :
     obtain ⟨v,_,rfl⟩ := (kf ω y).mp (fb.bound_l ny).2
     rcases binary.2 (j a) (j v) ((code.entry_l ki a v).mp ny) with empty | succ
     · refine Or.inl (fun t ht => ?_)
-      obtain_dep ⟨s,hs,_⟩ := (kf v t).mp ht
-      balance [empty, j, Iff.mpr, image_member_l]
+      balance [empty, j, Iff.mpr, image_member_l] via [(kf v t).mp ht]
     · exact Or.inr ((bc_succ_image_l hN.1 hM.1 k ki kf v a).mp
         ((bc_succ_image_l hN.1 hE.1 j ji jf v a).mpr succ))
   obtainₛ Y, product := ⟪ω × ω⟫ using (kp_pair_l (ZF.modelsKP hN))

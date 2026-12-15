@@ -90,24 +90,17 @@ private theoremₛ ja_np_side_l (Z) {ω A α B ρ P} (hw oa hB lim nat sub) (pB 
     have nn := (nat' n).mp ((hw'.eq_l Z.1 hw).symm ▸ nw)
     exact ⟨x,y,v,ix,yr,pair,n,mem 0,l,mem 1,H,mem 2,G,mem 3,c,mem 4,nn,
       run.retarget_l tu (fun _ _ => hf) (fun _ _ => hg),fun j _ x _ jx => lim.1.mem (run.2.1.bound_l jx).2,fin⟩
-  obtainₛ J, fj, read := ⟪i ∈ n ↦ y ∈ ρ | ∃ w v, Rd_entry_d(i, w, R) ∧ KPair_d(w, y, v)⟫ using I
-  case total =>
+  obtainₛ (point) J, fj, read := ⟪i ∈ n ↦ y ∈ ρ | ∃ w v, Rd_entry_d(i, w, R) ∧ KPair_d(w, y, v)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨w,_,iw⟩ := fr.2.2 i hi
-    obtain_dep ⟨_,y,v,_,_,pair,_⟩ := row iw
-    exact ⟨y,⟨w,v,iw,pair⟩⟩
-  case unique =>
-    intro i _ y y' hy hy'
-    obtain_dep ⟨w,v,iw,pair⟩ := hy
+    obtain_dep ⟨_, y, v, _, yr, pair, _⟩ := row iw
+    refine ⟨y, yr, ⟨w,v,iw,pair⟩, ?_⟩
+    intro y' hy'
     obtain_dep ⟨w',v',iw',pair'⟩ := hy'
     have eq := fr.1.2 i w w' iw iw'
     subst w'
     exact (kpair_injective_l M pair pair').1
-  case bound =>
-    intro i y _ hy
-    obtain_dep ⟨w,v,iw,pair⟩ := hy
-    obtain_dep ⟨_,y',v',_,yr,pair',_⟩ := row iw
-    exact (kpair_injective_l M pair' pair).1 ▸ yr
   obtainₛ S, ran := ⟪ranₛ(J)⟫
   have small' y (hy : M.mem y S) := ((ran y).mp hy).elim fun _ => fj.output_mem_of_pairMember
   have image : M.IsSetFunctionFromTo I J n S := ⟨fj.1,fj.2.1,fun i hi =>

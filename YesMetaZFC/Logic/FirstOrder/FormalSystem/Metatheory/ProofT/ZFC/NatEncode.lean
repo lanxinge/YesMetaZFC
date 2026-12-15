@@ -41,6 +41,5 @@ theoremₛ intrinsic_zfc_derives_iff_nat_certificate (formula : SetSentence) :
     Derives intrinsic_zfc_theory [] formula ↔ ∃ code, intrinsic_zfc_nat_check code formula = true := by
   constructor
   · exact intrinsic_zfc_nat_check_complete
-  · rintro ⟨code, hCode⟩
-    exact intrinsic_zfc_nat_check_sound hCode
+  · balance [intrinsic_zfc_nat_check_sound] via []
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC

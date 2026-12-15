@@ -1,6 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.RepresentationCongruence
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.NatEncode
-import YesMetaZFC.Tactic.ObtainDep
 
 /-!
 # 三类公理模式的 quotation 边界审计

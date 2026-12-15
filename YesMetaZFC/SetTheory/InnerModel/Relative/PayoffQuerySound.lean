@@ -99,7 +99,7 @@ theoremₛ lr_ad_of_seed_det_l .. (hZF)
       Det_d (kp_pair_l (ZF.modelsKP (la_model_zf_l S hZF seed.2.1))) ω' B' T' A) :
     M.SatisfiesSentence Axioms.lr_ad := by
   apply lr_ad_of_seed_AD_d hZF seed
-  exact_pack ⟨ω', B', T', hB, hT, all⟩
+  balance via []
 
 end YesMetaZFC.SetTheory
 
@@ -320,17 +320,15 @@ theoremₛ jp_witness_read_l .. (hc)
     change M.mem r (ν.bound 8).val ↔ Fn0_d (ν.bound 6).val (ν.bound 6).val r at spec
     rw [values 8,values 6,ew] at spec
     exact spec.trans ⟨by balance [fn0_function_l] ,by balance [fn0_of_function_l]⟩
-  have shape := (rf_seed0_sat_l hZF.1 _ _ _ _).mp
-    ((rt_model_delta_l ht hn (rf_seed0_delta_l ..) ν).mp nativeSeed)
-  change Rf_seed0_d (ν.bound 6).val (ν.bound 8).val (ν.bound 7).val at shape
+  have shape : Rf_seed0_d (ν.bound 6).val (ν.bound 8).val (ν.bound 7).val := by
+    transferₛ from nativeSeed via ht using [hZF.1]
   rw [values 6,values 8,values 7,ew] at shape
   have seed : Lr_seed_d hZF ω (y 8) (y 7) := ⟨space,
     (rf_seed0_iff_l (ZF.modelsKP hZF) (basis.omega.transitive (ZF.modelsKP hZF))
       (fun r hr => fn0_of_function_l (ZF.modelsKP hZF) ((space.2 r).mp hr))
       ⟨x 4,(space.2 (x 4)).mpr (fn0_function_l (ZF.modelsKP hZF) basis.constant)⟩).mp shape⟩
-  have base := (gs_base_sat_l hZF.1 _ _ _ _ _ _).mp
-    ((rt_model_delta_l ht hn (gs_base_delta_l ..) ν).mp nativeBase)
-  change Gs_base_d (ν.bound 6).val (ν.bound 8).val (ν.bound 9).val (ν.bound 13).val (ν.bound 14).val at base
+  have base : Gs_base_d (ν.bound 6).val (ν.bound 8).val (ν.bound 9).val (ν.bound 13).val (ν.bound 14).val := by
+    transferₛ from nativeBase via ht using [hZF.1]
   rw [values 6,values 8,values 9,values 13,values 14,ew] at base
   let ρ : Env M 18 := ⟨fun i => y i.succ.succ.succ.succ.succ.succ,fun _ => ω⟩
   have truth : St_d U (jp_check0_m φ) ρ.bound :=
@@ -922,8 +920,7 @@ theoremₛ Lq_signed_d.native_l {φ} (hc : φ.FreeClosed) {p} {ω a x}
     exact (show u = w from Subtype.ext eq) ▸ hu
   have fn (r : L.Domain) : Fn0_d w w r ↔ Fn0_d ω ω r.val := by
     let ρ : Env L 3 := ⟨fun i => [w,w,r].get i,fun _ => w⟩
-    exact (fn0_sat_l hL.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((delta0_image_l Subtype.val inj full (fn0_delta_l ..) ρ).trans (fn0_sat_l hZF.1 _ _ _ _))
+    transferₛ via (Subtype.val : L.Domain → M.Domain) using [inj]
   have native : Baire_d J w b := by
     refine ⟨hw,fun r => ?_⟩
     change M.mem r.val b.val ↔ L.IsSetFunctionFromTo J r w w

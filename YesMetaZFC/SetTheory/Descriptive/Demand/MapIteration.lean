@@ -23,8 +23,7 @@ set_predicate Iv_d / iv_m (ω X F a n b) in M using I :=
 theoremₛ iv_exists_l (hZF : M.Models ZF) {ω X F a n} (hω : M.IsOmega ω)
     (hf : M.IsSetFunctionFromTo I F X X) (ha : M.mem a X) (hn : M.mem n ω) : ∃ b, Iv_d I ω X F a n b := by
   obtain_dep ⟨H, hH, hz, hs⟩ := ZFC.iterate_l I hZF hω hf ha
-  obtain_dep ⟨b, _, hb⟩ := hH.2.2 n hn
-  exact ⟨b, H, ⟨hH, hz, hs⟩, hb⟩
+  balance via [hH.2.2 n hn]
 
 theoremₛ iv_bound_l {ω X F a n b} (h : Iv_d I ω X F a n b) : M.mem b X :=
   h.elim fun _ h => h.1.1.output_mem_of_pairMember h.2

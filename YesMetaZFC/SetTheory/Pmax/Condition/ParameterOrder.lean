@@ -144,14 +144,7 @@ theoremₛ co_seed_order_image_l {N : Structure.{v}} (e : M.Domain → N.Domain)
     (E) (F : Extensional N) {κ a x S R : M.Domain}
     (seed) (ord : Co_seed_order0_d κ a x S R) :
     Co_parameter_seed0_d (e κ) (e a) (e x) (e S) ∧ Co_seed_order0_d (e κ) (e a) (e x) (e S) (e R) := by
-  let ρ : Env M 5 := ⟨fun i => [κ,a,x,S,R].get i,fun _ => S⟩
-  let η := image_env_l e ρ
-  exact ⟨(co_parameter_seed0_sat_l F η (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-    ((delta0_image_l e ei ef (co_parameter_seed0_delta_l ..) ρ).mp
-      ((co_parameter_seed0_sat_l E ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr seed)),
-    (co_seed_order0_sat_l F η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
-    ((delta0_image_l e ei ef (co_seed_order0_delta_l ..) ρ).mp
-      ((co_seed_order0_sat_l E ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr ord))⟩
+  exact ⟨by transferₛ from seed via e, by transferₛ from ord via e⟩
 
 /-- 有序种子在原相对构造类中，连同后续递归使用的实际配对码。 -/
 theoremₛ co_seed_order_in_la_l (K : M.Models KPi) {κ a x S} (ord aκ xκ seed) :

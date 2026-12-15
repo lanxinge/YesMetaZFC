@@ -86,8 +86,7 @@ theoremₛ infinite_union_two_l (hZF) {ω κ X Y U} (hω hκ hX hY)
       subst m
       balance [hG.2])
   obtainₛ J, hJ := ⟪idₛ(κ)⟫ using I
-  obtain ⟨K, hK⟩ := infinite_product_l I hZF hω hκ ⟨J, hJ.1⟩ ⟨J, hJ.1⟩ hW
-  balance [exists_compositionInjection]
+  balance [exists_compositionInjection] via [infinite_product_l I hZF hω hκ ⟨J, hJ.1⟩ ⟨J, hJ.1⟩ hW]
 
 /-- κ 小集合添加一个指定参数仍为 κ 小。 -/
 theoremₛ infinite_insert_l (hZF) {ω κ X S a} (hω hκ hX)

@@ -55,8 +55,7 @@ theoremₛ dj_lim_project_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F D i 
     obtain ⟨u, ux⟩ := I.total i x
     have uA := (sys.tags.nodes u).mpr ⟨i, x, (hq.bound_l ic).1, ux, c, X, S₀, ic, stage.1, hx⟩
     obtain_dep ⟨B, hB, uq⟩ := lim.projection.2.1 u uA
-    obtain_dep ⟨y, _, by'⟩ := iso.function.2.1 B hB
-    exact ⟨y, ⟨u, B, ux, uq, by'⟩⟩
+    balance via [iso.function.2.1 B hB]
   case bound =>
     intro x y _ hy
     obtain_dep ⟨_, _, _, _, by'⟩ := hy

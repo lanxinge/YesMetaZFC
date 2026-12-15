@@ -37,7 +37,20 @@ theoremₛ it_cut_pull_l {ω B R b K U S u J C V π T Q Q' G' E E' A A' D D'}
     obtain_dep ⟨Y, W, my, _⟩ := cuts.ranks i q a' β Y₀ W₀ hq ha' hβ my₀
     obtain_dep ⟨X₀, P₀, mx₀, hXY, _⟩ := ep_set_model_pull_l hZF hw sb.transitive su.transitive mb mu hj haa my.1
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I mx₀ mx.1
-    exact_pack ⟨a', Y, W, ha', my, hXY⟩
+    exact ⟨a', Y, W, ha', my, hXY⟩
+  have pullPay {i p κ ρ F} (hi : M.mem i ω) (hp : Rd_entry_d i p E) (pay : It_payload_d p κ ρ F) :
+      ∃ p' κ' ρ' F', Rd_entry_d i p' E' ∧ It_payload_d p' κ' ρ' F' ∧
+        Rd_entry_d κ κ' π ∧ Rd_entry_d ρ ρ' π ∧ Rd_entry_d F F' π := by
+    obtain_dep ⟨p', hp', hpp⟩ := image hE hEE hi hp
+    obtain_dep ⟨r, pr, rf⟩ := pay
+    have own := pr.mem_l M ct (rd_entry_transitive_l ct hE hp).2
+    have own' := rf.mem_l M ct own.2
+    obtain_dep ⟨κ', _, hκ⟩ := hj.1.1.2.2 κ (cb κ own.1)
+    obtain_dep ⟨r', _, hr⟩ := hj.1.1.2.2 r (cb r own.2)
+    obtain_dep ⟨ρ', _, hρ⟩ := hj.1.1.2.2 ρ (cb ρ own'.1)
+    obtain_dep ⟨F', _, hF⟩ := hj.1.1.2.2 F (cb F own'.2)
+    exact_pack ⟨p', κ', ρ', F', hp', ⟨r', (hj.kpair_l hZF hw sb.transitive su.transitive mb mu hpp hκ hr).mp pr,
+      (hj.kpair_l hZF hw sb.transitive su.transitive mb mu hr hρ hF).mp rf⟩, hκ, hρ, hF⟩
   refine_pack ⟨(fn0_function_l (ZF.modelsKP hZF) af).1, (fn0_function_l (ZF.modelsKP hZF) af).2.1,
     (fn0_function_l (ZF.modelsKP hZF) df).1, (fn0_function_l (ZF.modelsKP hZF) df).2.1, ?_, ?_, ?_, ?_⟩
   · intro i a ha
@@ -66,36 +79,18 @@ theoremₛ it_cut_pull_l {ω B R b K U S u J C V π T Q Q' G' E E' A A' D D'}
       (hj.member_l I hZF hw mb mu omega hZZ).mpr hzω⟩
   · intro i p κ ρ F a X P hp pay ha mx
     have hi := (df.bound_l ha).1
-    obtain_dep ⟨p', hp', hpp⟩ := image hE hEE hi hp
+    obtain_dep ⟨p', κ', ρ', F', hp', pay', _, hρ, hF⟩ := pullPay hi hp pay
     obtain_dep ⟨a', Y, W, ha', my, hXY⟩ := code ha mx
-    obtain_dep ⟨r, pr, rf⟩ := pay
-    have own := pr.mem_l M ct (rd_entry_transitive_l ct hE hp).2
-    have own' := rf.mem_l M ct own.2
-    obtain_dep ⟨κ', _, hκ⟩ := hj.1.1.2.2 κ (cb κ own.1)
-    obtain_dep ⟨r', _, hr⟩ := hj.1.1.2.2 r (cb r own.2)
-    obtain_dep ⟨ρ', _, hρ⟩ := hj.1.1.2.2 ρ (cb ρ own'.1)
-    obtain_dep ⟨F', _, hF⟩ := hj.1.1.2.2 F (cb F own'.2)
-    have pay' : It_payload_d p' κ' ρ' F' := ⟨r',
-      (hj.kpair_l hZF hw sb.transitive su.transitive mb mu hpp hκ hr).mp pr,
-      (hj.kpair_l hZF hw sb.transitive su.transitive mb mu hr hρ hF).mp rf⟩
     have h := cuts.contains i p' κ' ρ' F' a' Y W hp' pay' ha' my
     exact ⟨(hj.member_l I hZF hw mb mu hρ hXY).mpr h.1, (hj.member_l I hZF hw mb mu hF hXY).mpr h.2⟩
   · intro i j p κ ρ F a X P succ hp pay ha mx
     have hi := hw.transitive (ZF.modelsKP hZF) j (df.bound_l ha).1 i succ.predecessor_mem
-    obtain_dep ⟨p', hp', hpp⟩ := image hE hEE hi hp
+    obtain_dep ⟨p', κ', ρ', F', hp', pay', _, hρ, _⟩ := pullPay hi hp pay
     obtain_dep ⟨a', Y, W, ha', my, hXY⟩ := code ha mx
-    obtain_dep ⟨r, pr, rf⟩ := pay
-    have own := pr.mem_l M ct (rd_entry_transitive_l ct hE hp).2
-    have own' := rf.mem_l M ct own.2
-    obtain_dep ⟨κ', _, hκ⟩ := hj.1.1.2.2 κ (cb κ own.1)
-    obtain_dep ⟨r', _, hr⟩ := hj.1.1.2.2 r (cb r own.2)
-    obtain_dep ⟨ρ', _, hρ⟩ := hj.1.1.2.2 ρ (cb ρ own'.1)
-    obtain_dep ⟨F', _, hF⟩ := hj.1.1.2.2 F (cb F own'.2)
-    have pay' : It_payload_d p' κ' ρ' F' := ⟨r',
-      (hj.kpair_l hZF hw sb.transitive su.transitive mb mu hpp hκ hr).mp pr,
-      (hj.kpair_l hZF hw sb.transitive su.transitive mb mu hr hρ hF).mp rf⟩
-    have h := cuts.next i j p' κ' ρ' F' a' Y W succ hp' pay' ha' my
-    exact (hj.member_l I hZF hw mb mu hρ hXY).mpr h
+    exact (hj.member_l I hZF hw mb mu hρ hXY).mpr (cuts.next i j p' κ' ρ' F' a' Y W succ hp' pay' ha' my)
+
+private set_predicate It_drop_wit_d / it_drop_wit_m (β g γ ε) in M satisfies it_drop_wit_read_l :=
+  ⟪rd_entry0_sat_l(β, ε, g) ∧ γ ∈ ε⟫
 
 /-- 下降值属于给定边图所在的传递模型，故原存在见证也可回拉。 -/
 theoremₛ it_drop_pull_l {ω B R b U S u π G G' A A'}
@@ -118,13 +113,15 @@ theoremₛ it_drop_pull_l {ω B R b U S u π G G' A A'}
     hj.entry_l hZF hw bt ut mb mu hx hy hf
   obtain_dep ⟨ε', he, less⟩ := drop k l g' β' γ' ⟨r, pair, (entry fixed hgg hGG).mp hr⟩ hkl
     ((entry (nat k hk) hββ hAA).mp hβ) ((entry (nat l hl) hγγ hAA).mp hγ)
+  let ρ : Env M 3 := ⟨fun i => match i with | 0 => g | 1 => γ | 2 => β, fun _ => β⟩
+  let η : Env M 3 := ⟨fun i => match i with | 0 => g' | 1 => γ' | 2 => β', fun _ => β'⟩
   have tr := hj.exists_delta_l hZF hw bt ut mb mu
-    ((rd_entry0_m (.bound 3) (.newest : Term 4) (.bound 1)).conj (.mem (.bound 2) .newest))
-    (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]) (.conj (rd_entry0_delta_l ..) (.mem ..))
-    ⟨Fin.cases g (Fin.cases γ (fun _ => β)), fun _ => β⟩
-    ⟨Fin.cases g' (Fin.cases γ' (fun _ => β')), fun _ => β'⟩ (Fin.cases hgg (Fin.cases hγγ (fun _ => hββ)))
-  simp only [Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff] at tr
-  obtain_dep ⟨ε, _, he, less⟩ := tr.mpr ⟨ε', (rd_entry_transitive_l ut (hj.1.1.output_mem_of_pairMember hgg) he).2, he, less⟩
-  exact ⟨ε, he, less⟩
+    (it_drop_wit_m (.bound 3) (.bound 1) (.bound 2) .newest)
+    (it_drop_wit_m_freeClosed (.bound 3) (.bound 1) (.bound 2) .newest rfl rfl rfl rfl)
+    (.conj (rd_entry0_delta_l ..) (.mem ..))
+    ρ η (fun i => match i with | 0 => hgg | 1 => hγγ | 2 => hββ)
+  obtain_dep ⟨ε, _, wit⟩ := tr.mpr ⟨ε', (rd_entry_transitive_l ut (hj.1.1.output_mem_of_pairMember hgg) he).2,
+    (it_drop_wit_read_l hZF.1 (η.push ε') (.bound 3) (.bound 1) (.bound 2) .newest).mpr ⟨he, less⟩⟩
+  exact ⟨ε, (it_drop_wit_read_l hZF.1 (ρ.push ε) (.bound 3) (.bound 1) (.bound 2) .newest).mp wit⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

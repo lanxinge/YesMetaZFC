@@ -162,8 +162,7 @@ theoremₛ wf_bounded_recursion_ops_l (ext : Extensional M) (sep : Sep_schema_d 
     refine ⟨fun p hp => ((hg p).mp hp).elim fun H h => ((hC H).mp h.1).1.1 p h.2, ?_⟩
     intro a c d hc hd
     obtain_dep ⟨H, hH, hc⟩ := (pair a c).mp hc
-    obtain_dep ⟨F, hF, hd⟩ := (pair a d).mp hd
-    balance [wfr_agree_l]
+    balance [wfr_agree_l] via [(pair a d).mp hd]
   have part : Wfr_d I φ ρ X R Y G := by
     refine ⟨fn, fun a c hac => ?_⟩
     obtain_dep ⟨H, hH, hac⟩ := (pair a c).mp hac

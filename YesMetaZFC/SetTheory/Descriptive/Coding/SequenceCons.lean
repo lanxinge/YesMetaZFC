@@ -55,18 +55,15 @@ theoremₛ tail_omega_l {ω X z f} (hw) (hz : ∀ x, ¬ M.mem x z)
   obtain_dep ⟨z', hz', hzω⟩ := hw.1.1
   have eq := hZF.1.eq_of_same_members z' z fun x => iff_of_false (hz' x) (hz x); subst z'
   obtain_dep ⟨a, ha, za⟩ := ff.2.2 z hzω
-  obtainₛ g, fg, graph := ⟪i ∈ ω ↦ x ∈ X | ∃ j, Formula.satisfies_isSuccessor_iff(j, i) ∧ ⟨j, x⟩[_] ∈ f⟫ using I
-  case total =>
+  obtainₛ (point) g, fg, graph := ⟪i ∈ ω ↦ x ∈ X | ∃ j, Formula.satisfies_isSuccessor_iff(j, i) ∧ ⟨j, x⟩[_] ∈ f⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨j, sj, hj⟩ := hw.1.2 i hi
     obtain_dep ⟨x, _, jx⟩ := ff.2.2 j hj
-    exact ⟨x, ⟨j, sj, jx⟩⟩
-  case unique =>
-    intro i _ x y ix iy
-    obtain_dep ⟨j, sj, jx⟩ := ix
+    refine ⟨x, ff.output_mem_of_pairMember jx, ⟨j, sj, jx⟩, ?_⟩
+    intro y iy
     obtain_dep ⟨k, sk, ky⟩ := iy
     exact ff.1.2 j x y jx (sk.eq hZF.1 sj ▸ ky)
-  case bound => exact fun i x _ ix => ix.elim fun _ h => ff.output_mem_of_pairMember h.2
   refine_pack ⟨a, g, ha, fg, ff.1.1, fun j x => ⟨?_, ?_⟩⟩
   · intro jx
     rcases Internal.omega_cases_eq_l (ZF.modelsKP hZF) hw hz (ff.input_mem_of_pairMember jx) with rfl | ⟨i, hi, sj⟩
