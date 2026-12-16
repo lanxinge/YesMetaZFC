@@ -7,11 +7,11 @@
 1. 在每个相关极限点 $\nu$，只要选定一条短的无界序列，并让它的每个真初段在 $\nu$ 前的某一行出现。该行可以严格晚于截断点。参见[见证包和提前出现的截面 §§3–5](MS_APPROACHABILITY.md)。在无 Woodin 分支，这给出当前最短的候选路线。它从一个算对后继的 Mitchell–Steel 模型出发，仍需[弱覆盖](MS_LOCAL_COVERING.md)和[首次坍缩](MS_FIRST_COLLAPSE.md)的精细结构。
 2. 在 $\lambda<\aleph_{\omega_1}$ 时，甚至只需每个有关截止点有一条无界序列，它的任一共尾 $\omega_1$ 子列都能被一个较早的可数表无限命中。参见[只取上端点的排程定理](MAD_DEADLINE.md)。这给论文问题 10.1 一个较弱的充分条件，没有在 ZFC 中单独解决该问题。
 
-另有一条直接研究问题 10.1 的路线。把排程放宽到只截断 $\omega_2$ 个分歧，若目标失败，可在三角阵上得到大小恰为 $\aleph_1$ 的极大族，按块宽理想检验极大性，实际两两有限交。见[块抽取与整列分组](MAD_BLOCK_REDUCTION.md)。该必要条件不使用方阵，没有排除这种族的存在。
+另有一条直接研究问题 10.1 的路线。把排程放宽到只截断 $\omega_2$ 个分歧，若目标失败，可在三角阵上得到大小恰为 $\aleph_1$ 的极大族，按块宽理想检验极大性，实际两两有限交。在 $\mathfrak a_*>\aleph_1$ 时，[块抽取与整列分组 §§6–7](MAD_BLOCK_REDUCTION.md)还给出无穷多列上任意预置的可数多种权重同时趋零，以及完整三角阵上一条长 $\omega_1$ 的递降链。这些必要条件不使用方阵，没有排除这种族的存在。
 
 在无可测内模型分支，先做 [Dodd–Jensen 覆盖](DJ_COVERING.md)，再用[奇异前驱的直接构造 §9](DJ_SINGULAR_LISTS.md)简化第零级情形，正则前驱用 §3.1。这样可以把重叠扩张子理论留给较弱假设下的结论。若目标包括原稿**引理 9.3 本身**，见[宽度一的文献证明](MS_SQUARE.md)以及[按成功输入缩短序型](MS_WIDTH_ONE.md)。
 
-**无 Woodin 分支的读法。** [局部弱覆盖 §§1–2](MS_LOCAL_COVERING.md)固定高处的奇异强极限和低处的目标基数。先看[两壳反证的依赖次序](MS_ORDER.md)，遇到每个构造再读下表的专篇。反证结束后回到局部弱覆盖 §§3–5 作模型内计数，接首次坍缩和提前出现的截面。若单独恢复原稿较强的方阵，还可以研究下表中改变索引的路线。
+**无 Woodin 分支的读法。** 先看[两次覆盖的推导顺序](MS_COVER_ROUTE.md)。高处在一个奇异强极限算对后继，低处从这个见证为指定的 $\kappa$ 选背景。第二轮去掉可数闭包，见[两个壳](MS_ORDER.md)。结尾在选定的模型中直接作首次坍缩和提前出现的截面。若还要恢复原稿较强的方阵，再看改变索引的路线。
 
 **读两本书时的定位。** [向上延拓与整列捕获](DJ_UPWARD_MAPPING.md) 对照 Dodd 第 18–19 章和 Zeman §§5.6、7.5。§2 检查为什么下降列不必逐项选成同一列，§3 检查什么时候可以把整列临界点作为一个对象读回，§4 保留 Dodd 遇到无限列时的原证明。固定谓词的早期搜索采用[式 (7.1)](DJ_PREDICATE_LIFT.md) 的外部上界。
 
@@ -30,14 +30,23 @@
 | 如何得到一份属于 $K$ 的集合 | [低序数求值表](DJ_SHIFT_TABLE.md) | 只输出低关系，使用 `ambient_l` 与 `low_l` |
 | 无可测内模型时能否在奇异前驱处直接制表 | [从首次共尾到弱方阵](DJ_SINGULAR_LISTS.md) | 新推导。先定低级闭包，再按所需计算轨迹的最短长度稀疏化，计数积点截面 |
 | 没有 Woodin 内模型时怎样得到方阵 | [弱覆盖与短方阵](MS_SQUARE.md) | 本文给出弱覆盖到应用的推导。Jensen–Steel 与 Schimmerling–Zeman 的深层输入仍属文献定理 |
-| 弱覆盖最后的矛盾怎样在模型内数出来 | [局部背景和短值函数](MS_LOCAL_COVERING.md) | 明确区分共尾等式与比较给出的严格不等式，以及有限支撑编码的所在模型 |
+| 鲁棒构造在 MS 索引下怎样运作 | [构造次序](MS_ARRAY.md)、[高处壳认证](MS_CERTIFICATION.md)和[厚壳反射](MS_STATIONARY_CERTIFICATE.md) | 在一个集合高度检验可数测试，用[单个种子](MS_ONE_SMALL.md)先取得 1-小性 |
+| 缺失初段如何变成实际候选 | [生成元截点](MS_FIRST_SEGMENT.md)、[长片段的 Woodin 反证](MS_FRAGMENT_WOODIN.md)和[额外坐标](MS_EXTRA_COORDINATE.md) | 在非基数生成元处用[缺失截面开树](MS_OPENING_SLICE.md)，直接比较两图。原书临时第二型的语法核对保留在文献路线 |
+| 有机会加行时是否真能留下它 | [阶段定位](MS_STAGE_TIMING.md)、[双头唯一性](MS_NEXT_EXTENDER.md)、[末端树](MS_TERMINAL_TREE.md) | 用[可数端点](MS_COUNTABLE_TOP.md)处理 $\omega_1+1$，再按次数取得下一核心 |
+| 第三型内部行的像高于实际层时如何修正 | [被动层内的一级凝聚](MS_PASSIVE_CORRECTION.md) | 把目标行和作用段放进更高的被动层，只从较早的真实阶段传递凝聚 |
+| 堆栈高度为何有足够大的共尾度 | [堆栈起点](MS_STACK_BASE.md)、[普通次数](MS_STACK_ALIGN.md)、[压扁边界](MS_STACK_TOP.md) | 用两组递增的低表和真段的直接极限，第三型另按整片测试取回 |
+| 没有最大基数时怎样完成长比较 | [被动延续](MS_PASSIVE_STACK.md)、[最后分支](MS_LONG_BRANCH.md)、[堆栈延拓](MS_STACK_MAP.md)、[长比较](MS_LONG_END.md) | 先用短树排除被动延续出现新子集，延拓由[截段与反向恢复](MS_STACK_CUT.md)判断极大性 |
+| 怎样取得定义壳 | [厚壳坍塌](MS_HULL.md)、[最小实现像](MS_MIN_IMAGE.md) | 对指定序数比较同一已完成阶段中的两张实现图，再由[平稳取表](MS_STATIONARY_CERTIFICATE.md)得到足够长的定义段 |
+| 有最大基数的比较何时停止 | [稳定化](MS_STABILIZE.md)、[稳定高度](MS_STABLE_HEIGHT.md)、[共同固定点](MS_THICK_TRANSFER.md) | 预迭代后按[种子次序](MS_HIGH_SEEDS.md)恢复相等的来源图，在[首次分歧处](MS_FIRST_FORK.md)排除回到旧节点 |
+| 修正参数需要多强 | [两个共尾度](MS_REPAIR_BOUNDS.md)、[保留实际比较图](MS_GUARDED_SOURCE.md)、[按需取坐标](MS_DELAYED_COORDINATES.md) | 制表只用有限生成，首个失败若为集合型则不用修正 |
+| 弱覆盖最后的矛盾怎样在模型内数出来 | [低迹与共同后继](MS_LOW_TRACE.md)、[短值函数](MS_LOCAL_COVERING.md) | 集合型用缺失理论的两个界，高度型回拉同一个参数，再在原模型中读取有限支撑的表 |
 | 怎样安排两次比较以免循环 | [首次失败之前和之后](MS_ORDER.md) | 先用较早坐标的策略，再构造中间商的比较图。最后分别传递两种坏性 |
 | 没有可数闭包时怎样压缩反证 | [小壳和低表的回拉](MS_PULLBACK.md) | 处理商不良基的情形，给出高度型的共同低段和两张方向不同的因子图 |
 | 商良基而有坏迭代时怎样避免在商上凝聚 | [可数反例的真例表](MS_POSITIVE_DIAGRAM.md) | 候选推导。由[可数化时的分支选择](MS_BRANCH_ABSOLUTENESS.md)取得反例，反射低表，再用[两根复制](MS_TWO_ROOTS.md)拉回策略。限于正则高度以内的单树 |
 | 怎样防止压扁以后的复制越过目标序列 | [第三型自然长度的像](MS_TYPE3_SHIFT.md) | 在原表中增加一次比较，再沿后继、极限保持不等式 |
-| 共尾以后如何取回集合型下方模型 | [恢复生成参数与两个满同构](MS_SET_PULLBACK.md) | 仍用通常的前鼠壳定理、修正时的参数公式与良基性 |
+| 共尾以后如何取回集合型下方模型 | [恢复生成参数与两个满同构](MS_SET_PULLBACK.md) | 先用[两个共尾度](MS_REPAIR_BOUNDS.md)排除首次失败的修正，再用普通前鼠壳定理 |
 | 能否不选最小坏模型 | [集合型的直接比较](MS_DIRECT_COMPARISON.md) | 候选推导。在共用后继时按来源辨认末模型，以低片段的对角化处理不同界 |
-| 有最大基数的背景怎样结束反证 | [高度型的比较与重选](MS_WEASEL_COMPARISON.md)、[两种下降](MS_TERMINATION.md) | 将重启限制在完整初段。换根时降低低坐标像的上界，同根截短时降低构造阶段 |
+| 有最大基数的背景怎样结束反证 | [高度型的比较与重选](MS_WEASEL_COMPARISON.md)、[两种下降](MS_TERMINATION.md)和[最后一次复制](MS_LAST_COPY.md) | 只重启完整初段。换根时降低低坐标像的上界，同根截短时降低构造阶段。最后先在真实阶段求值再回溯 |
 | 同一节点的两个初段怎样送回背景 | [回溯](MS_RESURRECTION.md)、[两种单步改选](MS_CHANG_TRACE.md) | 先取共同段，再选保留主图或备用坐标。仍依赖 MS 索引的认证及凝聚 |
 | 多根树的整轮选择怎样接到下一轮 | [可数树的递推](MS_SURVIVAL.md)、[极限分支](MS_MULTI_BRANCH.md) | 区分必须保留指定分支与只需同一被动末模型的场合 |
 | 修正根和中间比较的备用根从何处得到 | [各批实际来源](MS_JOINT_SOURCES.md)、[特殊树的放大](MS_ENLARGEMENT.md) | 核对有限修正、回跳坐标与供体多测子集的第一步，仍用 MSS 的片段与次数计算 |
@@ -108,7 +117,7 @@ $$
 
 以下一步可直接接在仓库已有的 Shelah 归纳之后。设 $\lambda$ 正则。由 [`oc_small_ordinals_l`](../YesMetaZFC/SetTheory/Ideal/ClubSquareDirect.lean) 取小共尾度集 $T$，由 [`oc_shelah_filtration_table_l`](../YesMetaZFC/SetTheory/Ideal/ClubFiltrationTable.lean) 取 $G$。对每个 $i<\lambda$，只保留参数 $\chi=\omega_1$ 的一张 [`oc_shelah_candidates_l`](../YesMetaZFC/SetTheory/Ideal/ClubSquareRun.lean) 候选函数 $H_i$。定义
 $$
- \mathcal C_\beta=\{H_i(\beta):i<\lambda,\ 
+ \mathcal C_\beta=\{H_i(\beta):i<\lambda,\quad
        H_i(\beta)\text{ 是 }\beta\text{ 中的 club 且序型}\le\lambda\}.
 $$
 它的大小显然至多为 $\lambda$。
@@ -171,4 +180,4 @@ $$
 
 优先把 [`CoverPredicateHull.lean`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateHull.lean) 和[固定谓词篇](DJ_PREDICATE_LIFT.md)的首个缺口证明连起来。接着做[有限项图](DJ_EM_DIAGRAM.md)真正困难的限制与比较，落实[高层商](DJ_MOUSE_LIFT.md)和[统一低表](DJ_SHIFT_TABLE.md)。这些文件写的是对现有定义的数学推导。高层图的可迭代性须由真实历史或真初段限制构造，不能在 Lean 声明中无来源地加入一组全称假设。
 
-要保留原论文完整的引理 9.3，可直接用 Schimmerling–Zeman 2001 的定理。若要展开构造，[按成功输入缩短序型](MS_WIDTH_ONE.md)给出较短的相容化证明，仍须处理[迭代规则的差异](MS_INDEX_TRANSLATION.md)。若只证明无 Woodin 分支的应用，按[局部弱覆盖](MS_LOCAL_COVERING.md)、[首次坍缩](MS_FIRST_COLLAPSE.md)、[提前出现的截面](MS_APPROACHABILITY.md)、[排程](MAD_DEADLINE.md)依次推进。这一应用仍须核实[按依赖顺序的合成](MS_ORDER.md)所列的鲁棒构造、回溯及稳定比较输入。
+要保留原论文完整的引理 9.3，可直接用 Schimmerling–Zeman 2001 的定理。若要展开构造，[按成功输入缩短序型](MS_WIDTH_ONE.md)给出较短的相容化证明，仍须处理[迭代规则的差异](MS_INDEX_TRANSLATION.md)。若只证明无 Woodin 分支的应用，按[两轮覆盖](MS_COVER_ROUTE.md)、[首次坍缩](MS_FIRST_COLLAPSE.md)、[提前出现的截面](MS_APPROACHABILITY.md)、[排程](MAD_DEADLINE.md)推进。[来源篇 §§6–7](MS_JOINT_SOURCES.md)分开处理两批延续与多次重选。高处选行的[直接比较](MS_OPENING_SLICE.md)只处理本题的首个缺失截面。原书定义及反向改选所依赖的输入见[主线 §6](MS_COVER_ROUTE.md)。

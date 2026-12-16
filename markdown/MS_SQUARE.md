@@ -81,9 +81,11 @@ $$
 
 ### 4.1　局部构造
 
+下文保留原文的统一模型路线，便于按文献编号对照。只求论文的局部结论时，见[两次覆盖的顺序](MS_COVER_ROUTE.md)。该路线先预迭代再对新模型作反设，并在真实共同后继处改用[固定参数的低迹](MS_LOW_TRACE.md)。
+
 先固定一个**奇异强极限** $\kappa$，暂不把它等同于 §1 的任意奇异 $\lambda$。取 $\chi=\kappa^+$ 和正则 $\Omega$，使 $2^{<\chi}<\Omega$、$\chi^{++}<\Omega$，并使每个 $\alpha<\Omega$ 有 $|\alpha|^\omega<\Omega$。例如取大于前两个界的某个 $2^\xi$ 的后继，$\xi$ 无限。此处的 $W$ 是高度 $\Omega$ 的可迭代前鼠。
 
-使用禁止指定临界点共尾度的 robust $K^c$ 构造。若没有最大基数，调用原文 Theorem 4.19 取得堆栈 $S(W)$ 的厚性。若有最大基数 $\gamma_W$，看 $\eta_W=\operatorname{cf}^W\gamma_W$。若它带全测度，用序零测度作一次超幂并截到 $\Omega$，再应用稳定比较。参照原文 Proposition 4.4 与 Theorem 4.20，后一情形构造中还要排除相应的背景共尾度。不能把不稳定的原模型直接作为所有比较的起点。
+使用禁止指定临界点共尾度的 robust $K^c$ 构造。针对 JS 第 20 页脚注 13 的 MS 索引衔接，见[构造及次数次序](MS_ARRAY.md)、[壳认证](MS_CERTIFICATION.md)和[厚壳取表](MS_STATIONARY_CERTIFICATE.md)。下文仍按原文编号说明应取得的性质。若没有最大基数，调用原文 Theorem 4.19 取得堆栈 $S(W)$ 的厚性。若有最大基数 $\gamma_W$，看 $\eta_W=\operatorname{cf}^W\gamma_W$。若它带全测度，用序零测度作一次超幂并截到 $\Omega$，再应用稳定比较。参照原文 Proposition 4.4 与 Theorem 4.20，后一情形构造中还要排除相应的背景共尾度。不能把不稳定的原模型直接作为所有比较的起点。
 
 对合格的 $W$ 取
 $$

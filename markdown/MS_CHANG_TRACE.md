@@ -47,7 +47,7 @@ $$
 $$
 两目标在 $d'$ 以下的被动层也相同。这里 $e_D$ 来自当前行，而回溯篇用来取得 $e_R$ 的活动行是前驱节点较早选的那一行。这两个活动段一般不同。先在前驱处使用回溯篇，再沿两节点间的一致界传到当前行。立即后继时只须在同一节点计算。
 
-在 $\mathcal U_\gamma$ 中对 $q[\theta]$ 和所有上述测试表的像使用该行的鲁棒性，得严格递增的 $g:\theta\to d'$。具体用的是 [Stacking mice，Definition 2.5](https://www.math.cmu.edu/~eschimme/papers/54.pdf#page=7) 的 Chang 层测试，以及 [JS 第 20–21 页](https://math.berkeley.edu/~steel/papers/knombljune2013.pdf#page=20) 的 MS 索引读法。它同时保证
+在 $\mathcal U_\gamma$ 中对 $q[\theta]$ 和所有上述测试表的像使用该行的鲁棒性，得严格递增的 $g:\theta\to d'$。具体检验取[认证篇 §1](MS_CERTIFICATION.md)的两条式子，采用 [Stacking mice，Definition 2.5](https://www.math.cmu.edu/~eschimme/papers/54.pdf#page=7) 的子列要求和 [JS 第 20–21 页](https://math.berkeley.edu/~steel/papers/knombljune2013.pdf#page=20) 的 MS 坐标读法。它同时保证
 $$
  a\in F(X)\ \Longleftrightarrow\ g[a]\in e_D(X),\qquad
  g\!\upharpoonright d=q\!\upharpoonright d .

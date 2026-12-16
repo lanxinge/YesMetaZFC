@@ -14,19 +14,18 @@ $$
 $$
 最后一项用 $\operatorname{cf}\mu>\omega$ 把任何 $\omega$ 列界在某个较小的初段中，再把各初段上的计数相加。
 
-现在仅在**高处的 $\mu$** 使用 JS Theorem 3.1。由 [JS Lemma 6.1 的证明](https://math.berkeley.edu/~steel/papers/knombljune2013.pdf#page=32) 和 Corollary 6.2、Definition 6.3，可取高度 $\Omega$ 的稳定 collapsing weasel $W$，其最大基数为 $\mu$，且
+只在**高处的 $\mu$** 先取得一个算对后继的模型，见[两轮覆盖 §§1–5](MS_COVER_ROUTE.md)。若直接引用文献，使用 [JS Theorem 3.1](https://math.berkeley.edu/~steel/papers/knombljune2013.pdf#page=7)。截到 $\Omega$ 并按[稳定化篇](MS_STABILIZE.md)重新取这一次的构造输出及其定义壳，得高度为 $\Omega$ 的稳定 collapsing weasel $W$，满足
 $$
- \tau\subseteq\operatorname{Def}^W,\qquad
- W\!\upharpoonright\tau=K_*\!\upharpoonright\tau .
+ \operatorname{cf}^V\gamma_W=\tau,\qquad
+ \tau\subseteq\operatorname{Def}^W .
  \tag{1.1}
 $$
-这里的 $K_*$ 可先只取局部归纳定义给出的公共初段。它的存在性和拼合使用大奇异强极限版本，未在 $\kappa$ 处调用要证明的一般后继正确性。把拼合结论用到任意奇异 $\kappa$ 时，尚有以下工作。
+本篇只对这一只 $W$ 证明
+$$
+ \lambda=(\kappa^+)^W\le\kappa^+ . \tag{1.2}
+$$
+这里的目标是排除严格不等号。若另选 [JS 6.1–6.3](https://math.berkeley.edu/~steel/papers/knombljune2013.pdf#page=32) 的统一见证，$W$ 与 $K_*$ 在 $\tau$ 以下相同，因而 $\lambda=(\kappa^+)^{K_*}$。两边任何一张 $\kappa\to\beta$、$\kappa<\beta<\kappa^+$ 的满射都可在各自的 $\kappa^+$ 高度以下找到，故由低段即可判定。但本篇不要求两次选择的模型在所有高度拼合。
 
-**低后继相同。** 两边都把 $\kappa$ 看成基数，且 $\kappa^+$ 也是两边的基数。任何对 $\kappa<\beta<\kappa^+$ 的满射 $\kappa\to\beta$ 都可在所在模型的 $\kappa^+$ 高度以下找到，因为该图遗传大小至多 $\kappa$，两个前鼠的可接受性把它放在相应基数层。故由 (1.1)
-$$
- \lambda=(\kappa^+)^W=(\kappa^+)^{K_*}\le\kappa^+ .
- \tag{1.2}
-$$
 若严格小于，则 $|\lambda|=\kappa$，$\operatorname{cf}\lambda<\kappa$，后一个严格不等式由共尾度的正则性和 $\kappa$ 的奇异性给出。以下保留此反设。
 
 **高背景解决的第一件事。** 记 $P$ 为高度 $\Omega$ 的可迭代 collapsing weasel，$\gamma_P$ 为其最大基数，$\eta_P=(\operatorname{cf}\gamma_P)^P$。[JS Proposition 4.4(4)](https://math.berkeley.edu/~steel/papers/knombljune2013.pdf#page=8) 给出
@@ -35,7 +34,7 @@ $$
  \eta_P\ge\tau .
  \tag{1.3}
 $$
-后一个不等式只用模型内共尾图向外仍共尾。因此在已有的稳定模型之间组装 phalanx 时，若各交换界都小于 $\tau$，JS Definition 4.7(2) 的前件 $(\eta_P^+)^P\le\lambda_\xi$ 不可能成立。小于 $\Omega$ 的可迭代模型按 Definition 4.3 稳定。对已组装的稳定 phalanx，后续正规树的稳定性才用 Lemma 4.8。不能从交换界小直接推出每个单独的模型可迭代或稳定。
+后一个不等式只用模型内共尾图向外仍共尾。因此在已有的稳定模型之间组装 phalanx 时，若各交换界都小于 $\tau$，JS Definition 4.7(2) 的前件 $(\eta_P^+)^P\le\lambda_\xi$ 不可能成立。小于 $\Omega$ 的可迭代模型按 Definition 4.3 稳定。对已组装的稳定 phalanx，后续正规树的高度控制见[稳定高度篇 §§1–2](MS_STABLE_HEIGHT.md) 对 Lemma 4.8 的展开。不能从交换界小直接推出每个单独的模型可迭代或稳定。
 
 **高背景解决的第二件事。** 在 JS Claim 5.12 所考虑的无下降树模型 $P$ 中，若代表函数 $f:[d]^m\to\gamma_P$ 满足 $d<\kappa$，则其值域严格有界于 $\gamma_P$，因为 $|[d]^m|<\kappa<\tau$。就算只在一个正集上取低值，也可在其余处改成 $0$。因此该处的长超幂在最大基数上连续。无须对这些 $d$ 使用从额外的 $\nu$ 列闭包导出的测度完备性。这个结论只涉及最大基数的连续性，尚未排除由可数多行构成的下降链。
 
@@ -64,52 +63,39 @@ $$
 $$
 [JS 第 31 页](https://math.berkeley.edu/~steel/papers/knombljune2013.pdf#page=31) 在解释幂集相同时印成了严格小于。按同一稿前面的定义与选壳，那里不能使用该严格不等式。[MSS 第 30 页 Corollary 3.12 之后](https://arxiv.org/pdf/math/9702207#page=30) 明确把等式和由比较得到的反向严格界分成两步。这里沿用这个次序。仅仅在一个严格低于模型后继的截面上一致，不能推出已收齐该模型的 $\kappa$ 子集。
 
-## 3　最后一步只需一串包含
+## 3　只在共同的后继上作最后比较
 
-记 $S=S_{\beta_*}$。由前述归纳，$S$ 在 $\Lambda_{\beta_*}$ 以下与 $W$ 一致，且 $(W,S,\kappa)$ 可迭代。其与 $W$ 比较，得到正规树 $\mathcal U$ 和 $j:S\to H$，$H$ 为树末模型的初段，$j$ 固定 $\kappa$ 以下每个序数。这是 [MSS Lemma 3.9](https://arxiv.org/pdf/math/9702207#page=31) 与 JS 第 31 页联用的比较结论。
-
-由 (2.2) 和可接受性，$W$ 中的每个 $\kappa$ 子集已在 $W\!\upharpoonright\Lambda_{\beta_*}$ 中，故在 $S$ 中。对这样的 $x$，有 $j(x)\cap\kappa=x$，因为 $j$ 固定各个测试序数并保持隶属。因此
+记 $S=S_{\beta_*}$。由前述归纳，$S$ 在 $\Lambda_{\beta_*}$ 以下与 $W$ 一致，$\Lambda_{\beta_*}$ 在 $S$ 是 $\kappa$ 的后继或初始高度，且 $(W,S,\kappa)$ 可迭代。由 (2.2) 和可接受性，有
 $$
- \mathcal P(\kappa)\cap W\subseteq \mathcal P(\kappa)\cap S
- \subseteq\mathcal P(\kappa)\cap H .
- \tag{3.1}
+ \mathcal P(\kappa)\cap W\subseteq\mathcal P(\kappa)\cap S . \tag{3.1}
 $$
-这已经足够，不需要先声称 $j$ 固定整个幂集。
 
-**若 $S$ 是集合型前鼠。** MSS 3.10 的两种输出是真初段和使用恰在 $\Lambda_{\beta_*}$ 处的扩张子的超幂。后者要求 $E^W_{\Lambda_{\beta_*}}\ne\varnothing$。在 (2.2) 处该指标是 $W$ 的真基数，Mitchell–Steel 好序列没有以真基数为指标的扩张子。可对照 [Schimmerling 第 15 页](https://arxiv.org/pdf/math/9702205#page=15) 的同一索引性质。故 $S$ 是 $W$ 的真初段。在 $W$ 内，用 $S$ 的 $\kappa$-健全性和至多为 $\kappa$ 的投射序数，从 $\kappa$ 与有限标准参数枚举 $S$，至多需要 $\kappa$ 个有限公式和实参。结合 (3.1) 违反 $W$ 的 Cantor 定理。这里真正用到了 MSS 3.10 的无移动论证，即末次下降后两张逆坍塌对同一个标准壳的唯一性。单独的“集合型”不足以说明 $S$ 是 $W$ 的成员。
+比较 $W$ 和 $(W,S,\kappa)$。[稳定高度篇 §§2–4](MS_STABLE_HEIGHT.md)说明为何有最大基数的背景也能在 $\Omega$ 前结束比较。此处选 $W$ 为[构造输出的定义壳的坍塌](MS_THICK_TRANSFER.md)。它的所有元素均由任意一个 $\tau$-club 的有限参数定义。
 
-**若 $S$ 高度为 $\Omega$。** JS 第 31 页由厚像和定义性得到 $H$ 就是 $\mathcal U$ 的末模型，主分支无下降，且 $i^\mathcal U_{0,\infty}$ 的临界点小于 $\kappa$。一个具体理由是从 $W$ 经下方迭代、长超幂再经 $j$ 的复合图，其临界点 $d\le\operatorname{crit}(\pi)<\kappa$，像在 $H$ 中厚。这个像不可由 $d$ 以下参数生成 $d$，而 $W$ 在 $d$ 具有定义性。若主分支图固定 $\kappa$ 以下所有点，定义性会传到 $H$，矛盾。比较需要的厚性和定义性保持仍使用 JS 4.23、5.19 及末段的模型论论证。
+* 若 $S$ 为集合型，任何下降来源的末模型首次缺失理论的界至少为 $\lambda$，从 $S$ 无下降所得的相应界却至多为 $\kappa$。严格初段也由共同后继排除，详见[低迹篇 §1](MS_LOW_TRACE.md)。
+* 若 $S$ 高度为 $\Omega$，得同一末模型 $B$ 及无下降图 $i:W\to B$、$j:S\to B$，后者逐点固定 $\kappa$ 以下。还有从原树、有限修正和长超幂来的图 $u:W\to S$。由[共同固定点](MS_THICK_TRANSFER.md)得 $i=ju$，故 $d=\operatorname{crit}i\le\operatorname{crit}\pi<\kappa$。下节处理这种情况。
 
 ## 4　被使用的扩张子与使用后的模型
 
-令 $\eta+1$ 为 $\mathcal U$ 主分支上 $0$ 以后的第一点。写
+令 $\eta+1$ 为 $W$ 侧树 $\mathcal U$ 主分支上 $0$ 以后的第一点。写
 $$
  D=M^\mathcal U_\eta,\quad E=E^\mathcal U_\eta,\quad
  P=M^\mathcal U_{\eta+1}=\operatorname{Ult}(W,E),\quad d=\operatorname{crit}(E)<\kappa.
 $$
-$D$ 提供扩张子，树上的前驱却是 $0$。除非 $\eta=0$，选取扩张子的节点未必在这条主分支上。沿用 [MSS 第 33–35 页 Lemma 3.11 的 Claim 1](https://arxiv.org/pdf/math/9702207#page=33)，取得有限参数 $s$ 使 **$P$** 在 $\kappa$ 有带参数的壳性质。这里要按“第一个分支后继”理解 [JS 第 32 页](https://math.berkeley.edu/~steel/papers/knombljune2013.pdf#page=32) 的位置。等式 $s=[a,f]_E$ 和小超幂的因子图都在 $P$ 一侧读。$E$ 的序列位置则在 $D$ 一侧读。
+$D$ 提供扩张子，树上的前驱却是 $0$。除非 $\eta=0$，选取扩张子的节点未必在这条主分支上。式 $s=[a,f]_E$ 和小超幂的因子图在 $P$ 一侧读，$E$ 的序列位置则在 $D$ 一侧读。
 
-**回拉这份参数的计算。** 假如在 $P$ 上每个有限参数都失败，沿主分支归纳其失败持续。极限时将一份可能成功的有限参数置于某个较早的像中，取厚集的共同连续点。若较早模型有遗漏的 $\kappa$ 子集，末端用参数像和厚点像定义它的迹，就可沿图反射同一迹，矛盾。后继时将参数写成 $[a,f]_{E'}$。扩张子贴近被作用的模型，因子测度 $(E')_a$ 在该模型中。若后继能以新参数和厚点 $c$ 给出旧集合 $A\subseteq\kappa$ 的迹，取 $c$ 在映射固定点中。对每个 $\beta<\kappa$，
-$$
- \beta\in A\quad\Longleftrightarrow\quad
- \{u:\beta\in t(f(u),c,\vec b)\}\in (E')_a ,
-$$
-其中 $\vec b$ 是有限个 $\kappa$ 以下的参数。这样就在原模型由 $f,(E')_a$ 和这些低参数得到同一迹。与对这一组参数选的遗漏集冲突。后续箭头在 $\kappa$ 以下的固定性来自正规性及首步使用的长度界。共同厚集、固定点与贴近性是该论证的迭代理论输入。由末端存在 $j$ 搬出的壳参数知原来的失败不可能。
-
-取 $s=[a,f]_E$，$a$ 是自然长度以下有限支撑。让
+依[低迹篇 §§2–4](MS_LOW_TRACE.md)，式 (3.1) 中每个 $x$ 都可在 $P$ 中用像参数、$\kappa$ 以下的有限序数和同一个有限参数 $s$ 定义其成员关系。写 $s=[a,f]_E$，$a$ 是自然长度以下有限支撑。令
 $$
  A=(\kappa+1)\cup a,\qquad G=E\!\upharpoonright A,\qquad
- k:\operatorname{Ult}(W,G)\longrightarrow P
+ k:\operatorname{Ult}(W,G)\longrightarrow P .
 $$
-为包含这组支撑的因子图。此处 $a$ 的各坐标均可用。$A$ 包含序数 $\kappa$ 本身，故 $k$ 固定所有 $\xi\le\kappa$，且 $s\in\operatorname{ran} k$。因子图的像厚，因此壳性质将 $P$ 中每个 $\kappa$ 子集放入这个像的传递坍塌。具体说，取像内的厚集，$\kappa$ 以下种子和 $s$ 都在像中，生成壳仍在像中。其坍塌里的低集合 $x$ 由某个 $y$ 的低迹表示。在因子图的源中对 $k^{-1}(y)$ 截到 $\kappa$，得到 $x$。这一步只需逐点固定 $\kappa$ 以下和在源内能对 $\kappa$ 截取。
-
-对 (3.1) 的每个 $x\in W$，首步以后的迭代不再增加这里所需的低集合，按 JS 第 32 页所用的一致性给出
+因子图 $k$ 的像含全部这些参数和 $\kappa$，逐点固定 $\kappa$ 及以下，故
 $$
  \mathcal P(\kappa)\cap W\subseteq
- \mathcal P(\kappa)\cap \operatorname{Ult}(W,G).
- \tag{4.1}
+ \mathcal P(\kappa)\cap\operatorname{Ult}(W,G). \tag{4.1}
 $$
-还要取得该页所用的**片段编码结论**。将 $a\setminus(\kappa+1)$ 按递增序重标为有限个额外记号，$G$ 在 $W$ 中有一份 $\kappa$ 子集码。[片段码篇 §§2–5](MS_FRAGMENT_CODE.md) 给出本次推导，从树的一致性、度数下界和贴近性回拉 $\Sigma_1$ 关系。尤其允许 $\eta>0$。不能依赖 MSS 3.11 的 Claim 3 来强迫 $\eta=0$，因为 [Mitchell–Schimmerling 2019 年稿第 10 页脚注 4](https://www.math.cmu.edu/~eschimme/Measurables-in-K.pdf#page=10) 已指出那一步的缺口。下一节独立证明从这张代码如何真正数出矛盾。
+
+还要取得 [JS 第 32 页](https://math.berkeley.edu/~steel/papers/knombljune2013.pdf#page=32) 所用的片段编码。将 $a\setminus(\kappa+1)$ 按递增序重标为有限个额外记号，$G$ 在 $W$ 中有一份 $\kappa$ 子集码。[片段码篇 §§2–5](MS_FRAGMENT_CODE.md) 从树的一致性、次数下界和贴近性回拉 $\Sigma_1$ 关系，允许 $\eta>0$。这里不用 MSS 3.11 Claim 3 的 $\eta=0$，因为 [Mitchell–Schimmerling 2019 年稿第 10 页脚注 4](https://www.math.cmu.edu/~eschimme/Measurables-in-K.pdf#page=10) 已指出那一步的缺口。
 
 ## 5　只枚举短值函数即可违反 Cantor 定理
 
@@ -138,8 +124,8 @@ $$
 * **两个壳的回拉。** [低序数、共尾性及两张因子图](MS_PULLBACK.md) 给出高背景中的取表办法，单独排除商本身不良基且压缩图有界的情形。商良基时，[真例制表](MS_POSITIVE_DIAGRAM.md) 尝试直接在下方实现一份可数反例。
 * **还要成立的复制。** MS 2.1 的集合型 $Q_j$ 要证明压缩图在 $\Lambda_j$ 共尾，原文通过凝聚插入 $W$ 的真初段，复制坏树后矛盾。对长度小于 $\Omega$ 的单树，替代路线使用[可数坏树归约](MS_BRANCH_ABSOLUTENESS.md)和[两张图的跨根复制](MS_TWO_ROOTS.md)。共尾以后按[还原篇 §§4–6](MS_SET_PULLBACK.md) 核对高参数和两个满同构。MS 2.2 的高度 $\Omega$ 情形使用对 $\kappa_j$ 与单个参数的壳的有向极限。这里的 $W$ 有最大基数，不能无证明地把所得 $Q^*$ 当成满足完整 ZFC 的模型。[高度型比较篇](MS_WEASEL_COMPARISON.md) 用集合上的分离、替代和有限投射界给出另一种末分支分类。
 * **哪个系统要能迭代。** MS 2.8 是 $\vec P_i$ 以 $Q_i$ 收尾的可迭代性。2.11.1 是将中间超幂放大、复制到 $W$ 上的诸树后，再以 $Q_j$ 收尾。2.12.1 要在任意一次允许的迭代和末模型初段后仍能重复此复制。只验证 $(\bar W_i,Q_i)$ 两个模型的可迭代性，无法替代这一组共同的备用模型。
-* **最小坏模型。** MS Facts 3.2.1–2 分别要求替换为最短坏初段后仍能作下一轮、且不能无限进行这种迭代再截断。[集合型直接比较](MS_DIRECT_COMPARISON.md)尝试整个省掉这一段。高度型可只重选固定后继的完整初段，[终止篇](MS_TERMINATION.md)给出低坐标像上界和构造阶段的两种下降。每轮重选后怎样再用原备用根，见[来源篇 §5](MS_JOINT_SOURCES.md)。原文将这些事实追溯至 [Steel，The Core Model Iterability Problem，第 9 章](https://doi.org/10.1017/9781316716892.010) 的方法。[Schimmerling 的 Toolbox，第 52、55 页](https://www.math.cmu.edu/~eschimme/papers/Toolbox.pdf#page=52) 说明普通来源的 phalanx 怎样复制到背景构造，还特意指出存在修正模型时要用广义版本。单个模型上的可迭代性并非这些事实的证明。
+* **最小坏模型。** MS Facts 3.2.1–2 分别要求替换为最短坏初段后仍能作下一轮、且不能无限进行这种迭代再截断。[集合型直接比较](MS_DIRECT_COMPARISON.md)尝试整个省掉这一段。高度型可只重选固定后继的完整初段，[终止篇](MS_TERMINATION.md)给出低坐标像上界和构造阶段的两种下降。每轮重选后怎样再用原备用根，见[来源篇 §7](MS_JOINT_SOURCES.md)。对唯一需要排除的完整段，见[最后一次复制](MS_LAST_COPY.md)。原文将这些事实追溯至 [Steel，The Core Model Iterability Problem，第 9 章](https://doi.org/10.1017/9781316716892.010) 的方法。[Schimmerling 的 Toolbox，第 52、55 页](https://www.math.cmu.edu/~eschimme/papers/Toolbox.pdf#page=52) 说明普通来源的 phalanx 怎样复制到背景构造，还特意指出存在修正模型时要用广义版本。单个模型上的可迭代性并非这些事实的证明。
 
-**重建时先读[归纳和比较的次序](MS_ORDER.md)。** 对严格早于首次失败的坐标，先用各自已有的上方两根策略，经过[共同来源](MS_JOINT_SOURCES.md)与[放大](MS_ENLARGEMENT.md)，得到中间商的比较。再把比较的结果用于首次失败处。对于已经给出一棵树的情形，[回溯](MS_RESURRECTION.md)处理两次调用的共同段，[单步改选](MS_CHANG_TRACE.md)处理一条边，[递推](MS_SURVIVAL.md)处理一整轮和重启，[多根分支](MS_MULTI_BRANCH.md)处理极限时要保留什么。最后用次序篇 §§5–6 区分集合型与高度型，核实 MS 2.6 的坏性传递。
+**重建时先读[两个共尾度](MS_REPAIR_BOUNDS.md)和[归纳与比较的次序](MS_ORDER.md)。** 对严格早于首次失败的坐标，先用各自已有的上方两根策略，经过[共同来源](MS_JOINT_SOURCES.md)与[放大](MS_ENLARGEMENT.md)，得到中间商的比较。再把比较的结果用于首次失败处。对于已经给出一棵树的情形，[回溯](MS_RESURRECTION.md)处理两次调用的共同段，[单步改选](MS_CHANG_TRACE.md)处理一条边，[递推](MS_SURVIVAL.md)处理一整轮和重启，[多根分支](MS_MULTI_BRANCH.md)处理极限时要保留什么。最后用次序篇 §§5–6 区分集合型与高度型，核实 MS 2.6 的坏性传递。
 
-这给出了到 §2 所需反证的候选推导。未独立消去的输入包括 JS 高处的鲁棒构造、MS 索引下活动行的认证和带次数的凝聚，以及稳定比较的长度与厚集传输。正式对外引用一般弱覆盖时仍应引用 [JS Theorem 1.1(5)](https://math.berkeley.edu/~steel/papers/knombljune2013.pdf#page=2)。
+这给出了到 §2 所需反证的候选推导。高处的认证与逐次凝聚另按[MS 数组篇](MS_ARRAY.md)展开。还用到该篇 §5 所列的精细结构输入，以及[按需保留坐标](MS_DELAYED_COORDINATES.md)时对同一批测试的实现。正式对外引用一般弱覆盖时仍应引用 [JS Theorem 1.1(5)](https://math.berkeley.edu/~steel/papers/knombljune2013.pdf#page=2)。

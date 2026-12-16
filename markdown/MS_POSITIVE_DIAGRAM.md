@@ -11,7 +11,7 @@ $$
  (\pi,\kappa,\lambda,Q,S)=(\pi_j,\kappa_j,\lambda_j,Q_j,S_j),\qquad
  \zeta=\pi(\kappa),\qquad \Lambda=\sup\pi[\lambda].
 $$
-$Q$ 为集合型，$\rho_{n+1}(Q)\le\kappa<\rho_n(Q)$。以下用的是修正后 $S=\operatorname{Ult}_n(Q,E_\pi\!\upharpoonright\zeta)$ 为前鼠的情况。以 $\chi:C_0(Q)\to C_0(S)$ 记自然图，第三型取压扁结构。用 [MSS，§2.5 和 Lemma 3.13 的 Claim](https://arxiv.org/pdf/math/9702207#page=36) 给的次数、$\kappa$-健全性、$\zeta$-健全性和 $n$-嵌入。$Q$ 的生成参数连同需要的低阶参数在 $\chi$ 下送到 $S$ 的生成参数。若起初只得到末谓词为片段的结构，须先完成 MSS 的修正，不能对片段直接用下文。
+$Q$ 为集合型，$\rho_{n+1}(Q)\le\kappa<\rho_n(Q)$。以下用的是修正后 $S=\operatorname{Ult}_n(Q,E_\pi\!\upharpoonright\zeta)$ 为前鼠的情况。以 $\chi:C_0(Q)\to C_0(S)$ 记自然图，第三型取压扁结构。用 [MSS，§2.5 和 Lemma 3.13 的 Claim](https://arxiv.org/pdf/math/9702207#page=36) 的次数、低段一致性和 $n$-嵌入计算。这里只要求[有限修正篇式 (3)](MS_REPAIR_BOUNDS.md)的有限生成。$Q$ 的生成参数连同需要的低阶参数在 $\chi$ 下送到 $S$ 的生成参数。若起初只得到末谓词为片段的结构，须先完成 MSS 的修正，不能对片段直接用下文。
 
 记 $r=\rho_n(Q)$、$r'=\rho_n(S)$，用到
 $$
@@ -38,7 +38,7 @@ $$
 
 ## 2　正次数时，一份理论怎样读另一份理论
 
-设 $n>0$。在 $C_0(Q)$ 中固定一个参数组 $p$，包括 $\vec p_n$、$\kappa$-健全性所给的参数和所用的规范 Skolem 程序参数。对 $\kappa<\eta<r$ 取
+设 $n>0$。在 $C_0(Q)$ 中固定一个参数组 $p$，包括 $\vec p_n$、有限生成式中的参数和所用的规范 Skolem 程序参数。对 $\kappa<\eta<r$ 取
 $$
  t_\eta=\operatorname{Th}_{r\Sigma_n}^{Q}(\eta\cup\{p\})\in C_0(Q).
 $$
@@ -56,7 +56,7 @@ $$
 
 ## 3　从任意大小的名字域缩到一张低表
 
-取 $\kappa$-健全性给出的规范 $r\Sigma_{n+1}$ 偏满射 $h:\kappa\rightharpoonup C_0(Q)$。输入包含语法码及有限个小序数，参数用 $p$。为使两边用同一个程序，可在输入中写明使用哪一项 Skolem 运算与哪几个参数位置。若旧式参数 $u_n$ 出现，也按参数位置传递。令
+取该生成式给出的规范 $r\Sigma_{n+1}$ 偏满射 $h:\kappa\rightharpoonup C_0(Q)$。输入包含语法码及有限个小序数，参数用 $p$。为使两边用同一个程序，可在输入中写明使用哪一项 Skolem 运算与哪几个参数位置。若旧式参数 $u_n$ 出现，也按参数位置传递。令
 $$
  h_\eta(v)=\xi\quad\Longleftrightarrow\quad
  v<\kappa,\quad \xi<\eta,\quad t_\eta\text{ 给出 }h(v)=\xi\text{ 的成功证书}.

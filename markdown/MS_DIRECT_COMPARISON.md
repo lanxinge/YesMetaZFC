@@ -4,7 +4,7 @@
 
 写 $k=\kappa_i$，$l=\lambda_i$，$B=Q_i$，$C=Q^*$。共同的备用列为 $\vec P_i$，低基数为 $d_\beta=\kappa_\beta^i<k$，交换界为 $(d_\beta^+)^{W_i}$。原来选平稳集时再按 $Q_i$ 的类型及原始高度是否等于 $\lambda_i$ 作有限划分，在一块平稳集上工作。于是 $B,C$ 这两项标记相同，第三型的高度由[还原篇 §3](MS_SET_PULLBACK.md)读出。两者在 $l$ 以下与 $W_i$ 一致。
 
-本文使用下列文献输入。
+这里已先按[修正界篇 §4](MS_REPAIR_BOUNDS.md)排除首次失败需要有限修正的情形。本文使用下列文献输入。
 
 * [MS Fact 2.8 和 Lemma 2.11](https://www.math.cmu.edu/~eschimme/papers/Published/Covering2.pdf#page=8) 给出以 $B,C$ 收尾的两套系统均可迭代。需要它们的正规比较成功，末模型可按初段比较。比较中两棵树不能分别用相容扩张子，见 [Steel，Theorem 3.11 的子断言](https://math.berkeley.edu/~steel/papers/steel1.pdf#page=28)。
 * 保留稳定比较的高度控制。需要末模型不高于 $\Omega$，从高度 $\Omega$ 的根无下降到末端的图把 $\Omega$ 以下送到 $\Omega$ 以下，且可用 JS 4.23 的厚集传输。这里的 $\Omega$ 是[局部背景](MS_LOCAL_COVERING.md)所选的高正则基数。

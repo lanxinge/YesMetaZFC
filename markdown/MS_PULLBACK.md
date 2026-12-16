@@ -33,7 +33,7 @@ $$
 
 设 $Q_j$ 为集合型，$n$ 满足 $\rho_{n+1}(Q_j)\le\kappa_j<\rho_n(Q_j)$。在可顺从的第 $n$ 编码结构 $P$ 中工作。用到的精细结构事实如下。
 
-* $L_j\subseteq |P|\subseteq |Q_j|$，$|P|$ 中的 $\kappa_j$ 子集都已在 $L_j$。由 $\kappa_j$ 以上的健全性，$P$ 可由 $\kappa_j$ 以下序数与有限参数通过一级 Skolem 函数生成。令 $h:\kappa_j\rightharpoonup |P|$ 为其一张规范偏满射。$\kappa_j$ 以下的低标准参数并入输入。
+* $L_j\subseteq |P|\subseteq |Q_j|$，$|P|$ 中的 $\kappa_j$ 子集都已在 $L_j$。由[修正界篇式 (3)](MS_REPAIR_BOUNDS.md)及有限降阶，$P$ 可由 $\kappa_j$ 以下序数与有限参数通过一级 Skolem 函数生成。令 $h:\kappa_j\rightharpoonup |P|$ 为其一张规范偏满射。$\kappa_j$ 以下的低标准参数并入输入。
 * $Q_j$ 中的每个元素有在 $P$ 中的有限名字。第 $n$ 次超幂允许的代表函数在输入处的成功、等值和成员比较，可在 $P$ 上用标准码读出。对第零次直接读函数图。对正次数用 $n$ 层的名称消去，每一步把参数的 Skolem 图与下一层待查公式合并成同一次标准码判定。参照 [Zeman，§1.3，第 9–11 页](https://doi.org/10.1515/9783110857818) 与[有限降阶](MS_FIRST_COLLAPSE.md)。对变动的公式编号要用统一的该级 Skolem 图，不能把分别存在的可数多张图直接收为一个层内对象。
 * 在 $P$ 内不存在从 $\kappa_j$ 的一部分到 $\lambda_j$ 的无界函数。若 $\lambda_j$ 是高度，则由值域的并直接得出。若是内部后继，则由[小满射的统一枚举](MS_APPROACHABILITY.md)得出。
 

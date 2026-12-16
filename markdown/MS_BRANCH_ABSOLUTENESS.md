@@ -8,7 +8,7 @@
 
 沿用[两根复制篇](MS_TWO_ROOTS.md) 的 $(A,B;\delta)$。第一根在无下降、次数 $\omega$ 的分支上给出完全初等图，第一根没有 Woodin 基数。第二根可以是同样的高度型，也可以是 $\delta$-健全的集合型，次数取 $n(B,\delta)$。只用正规极大迭代，以最后一次下降指最后一次模型或次数下降。计入填充时，先把只剩填充的情形单独按已有模型结束。
 
-以下说明为何要用 $1$-小性，即每个序列扩张子 $F$ 满足 $J_{\operatorname{crit}F}$ 没有 Woodin 基数，包括活动顶端。按 [Steel，§7](https://math.berkeley.edu/~steel/papers/steel1.pdf#page=72) 的约定。对来自可迭代背景 $W$ 的来源，若违反这一条，对相应活动段迭代顶端，沿序数取极限，得到有 Woodin 的真类模型。这是 [Caicedo–Zeman 第 13 页](https://arxiv.org/pdf/1204.1006#page=13) 使用的反证。这里保留背景的全长可迭代性及这项真类迭代定理作为文献输入。
+以下说明为何要用 $1$-小性，即每个序列扩张子 $F$ 满足 $J_{\operatorname{crit}F}$ 没有 Woodin 基数，包括活动顶端。按 [Steel，§7](https://math.berkeley.edu/~steel/papers/steel1.pdf#page=72) 的约定。对来自可迭代背景 $W$ 的来源，若违反这一条，对相应活动段迭代顶端，沿序数取极限，得到有 Woodin 的真类模型。这是 [Caicedo–Zeman 第 13 页](https://arxiv.org/pdf/1204.1006#page=13) 使用的反证。若是正在构造中的新行，可改用[只取一个种子的证明](MS_ONE_SMALL.md)。该证明从可数完备性和弱可顺从性直接出发，不预先使用当前阶段的树策略。
 
 **从临界点到索引。** 若 $F$ 的索引为 $\eta$、临界点为 $\mu$，则被动的 $J_\eta$ 也不能有 Woodin。取该行的零次超幂 $i$，在它里面 $\eta=(\nu(F)^+)$ 且 $\eta\le i(\mu)$，被动层一直相同到 $\eta$。若 $D<\eta$ 在 $J_\eta$ 是 Woodin，在 $J_{i(\mu)}$ 仍是。因为 $\eta$ 是超幂中的基数，所有 $D$ 子集已在旧层，固定小高度的反射见证也在旧层，低测试相同。把“存在 Woodin”在集合层 $J_{i(\mu)}$ 的真值反射到 $J_\mu$ 就矛盾。这一论证允许 $\mu\le D$。仅比较 $D$ 和 $\eta$ 推不出 $D<\mu$。
 

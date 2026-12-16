@@ -11,7 +11,7 @@
 * **有界谓词。** 有 $R\subseteq\lambda^2$，对每个 $0<\zeta<\theta$，$J_\theta[R]$ 含一张 $\lambda\to\zeta$ 的满射。
 * **单测度层。** 对无界多个 $\lambda<\zeta<\theta$，有一份真实的可迭代单测度 Jensen 层，临界点严格高于 $\zeta$，载体中有一张 $\lambda\to\zeta$ 的满射。这里用 [`Dj_iterable_d`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/MeasureHistoryRecursion.lean) 的实际迭代，测度取载体迹。
 
-第二项不要求同一个层适用于所有 $\zeta$。对更小的正序数，截断值域并把越界值改成 $0$ 即可。对每个 $\zeta$ 先取一份实例，再统一选一个超过全部载体大小的正则点。若纯 $L$ 已正确计算后继，则用第一项。否则进入 §2.2。两项都不以覆盖定理、无可测假设或内模型方阵为前提。§1 只负责从本项目的反大基数假设取得这些实例。§§2–7 是局部论证。
+第二项不要求同一个层适用于所有 $\zeta$。对更小的正序数，截断值域并把越界值改成 $0$ 即可。对每个 $\zeta$ 先由实际实例取得大小至多 $\lambda$ 的壳。只比较这些壳，故可以直接用 $\theta=\lambda^+$。若纯 $L$ 已正确计算后继，则用第一项。否则进入 §2.2。两项都不以覆盖定理、无可测假设或内模型方阵为前提。§1 只负责从本项目的反大基数假设取得这些实例。§§2–7 是局部论证。
 
 **与已有结果比较。** [Koepke–Welch，On the strength of mutual stationarity，第 2–3 页](https://www.math.uni-bonn.de/people/koepke/Preprints/On_the_strength_of_mutual_stationarity.pdf#page=3) 明确把 Dodd–Jensen 核心模型中的全局方阵归于 Welch，且说明文中对该模型只给转移思路。[Welch 本人目录，第 3 页](https://people.maths.bris.ac.uk/~mapdw/cv-02-2018-abbrev.pdf#page=3) 列出的 1979 年牛津博士论文为 *Some Combinatorial Principles in the Core Model*。[Cummings–Friedman，第 2 页及文献 13](https://www.math.cmu.edu/users/jcumming/papers/james_sy_2008_revision_jun11.pdf#page=2) 另有记载。[Koepke–Welch，Global square and mutual stationarity，第 4 页及 §§2–3](https://www.math.uni-bonn.de/people/koepke/Preprints/Global_square_and_mutual_stationarity_at_the_aleph_n.pdf#page=4) 给出经奇异化结构、参数保持和凝聚作全局方阵的另一种方法。本篇未取得 Welch 学位论文全文，不能据这些记载断定证明方法相同或不同。可比较的具体环节是 §5 的首次共尾长度与 §6.2 的有限支撑类型计数。
 
@@ -52,11 +52,11 @@ $$
 
 ### 2.2　单测度共同层
 
-还剩 $(\lambda^+)^L<\theta$ 且 [`dj_local_structure_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoreLocalStructure.lean) 给出含 $H_\theta^K$ 的单测度可迭代层 $Y$，其临界点为 $\theta$。在 §0 的局部版本中逐个选取相应的 $Y_\zeta$ 即可。下面的 $\Theta$ 是另一个正则基数，严格大于 $\theta$ 和 $|Y|$。记 $F_\Theta$ 为背景中的 club 滤子。
+还剩 $(\lambda^+)^L<\theta$ 且 [`dj_local_structure_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoreLocalStructure.lean) 给出含 $H_\theta^K$ 的单测度可迭代层 $Y$，其临界点为 $\theta$。在 §0 的局部版本中逐个选取相应的 $Y_\zeta$ 即可。下面以 $\Theta$ 标记计算项表的正则点，直接取 $\Theta=\theta$。记 $F_\Theta$ 为背景中的 club 滤子。
 
 考虑所有由 $\lambda+1$ 的全体成员与有限参数在其本级生成、临界界大于 $\lambda$ 的有限项图，简称本节的候选。对候选 $s$ 写 $d(s)$ 为根临界界，$b(s)$ 为在 $\Theta$ 处的宏层号。允许所有有限等级。因为每个根的大小至多 $\lambda$，$d(s)<\theta$。
 
-**比较点。** 取任一满足上述界的正则 $\Theta$，再取任一更大的正则 $\Omega$。候选都是 $\eta=\lambda+\omega$ 的短图。由[有限项图式 (5.3)](DJ_EM_DIAGRAM.md)，两候选在 $\Omega$ 处宏层号严格下降，当且仅当其中一个从另一个的早期真初段取得，故在 $\Theta$ 处也严格下降。这一结论不受等级顺序影响。
+**比较点。** 从每一份原始 $Y$ 只取它的零级迭代读法和一个小壳。由[有限项图 §2.2](DJ_EM_DIAGRAM.md)，限制图的各个长度直接嵌入原模型实际的相应迭代，所以这个步骤不要求 $|Y|<\Theta$。用 club 滤子读表时才要求根小于 $\Theta$，而这时根已经缩到大小至多 $\lambda$。所有待固定的 $\beta,\xi,\zeta$ 都严格低于 $\theta$，§6.2 加入尾列以前的壳也至多 $\lambda$ 大，所以实际的一个后继正则点就够。候选都是 $\eta=\lambda+\omega$ 的短图。由[有限项图式 (5.3)–(5.6)](DJ_EM_DIAGRAM.md)，低层号和低等级可以在这同一个正则点分别判断。
 
 **计数事实。** 对任一实际出现的宏层号 $b$，满足 $b(s)\le b$ 的候选至多 $\lambda$ 个。确实，对每个在 $b$ 处出现的等级 $r$ 取一个代表，取它的 $\operatorname{Loc}_{\lambda+\omega}$。由[局部比较式 (5.2)](DJ_EM_DIAGRAM.md)，至少一个这样的集合已含所有严格较低的候选，同级同高的也全在相应集合中。每份大小至多 $\lambda$，取可数并仍至多 $\lambda$。这里不要求 $b<\theta$。
 
@@ -74,9 +74,9 @@ $$
 
 现在若 $f\in M$ 从 $\lambda$ 无界映入 $\beta$，取它首次出现的 $J_{c+1}[F_\Theta]$。由上一段，对**所有** $\lambda<\zeta<\beta$ 必有 $b(t_\zeta)\le c$，否则该层就已含 $f$。于是 $W=J_c[F_\Theta]$ 同时含有所有这些小满射。特别是 $c\ge b(t_{(\lambda^+)^L})>\Theta$，因为 $J_\Theta$ 是纯可构造层，不能有从 $\lambda$ 到 $(\lambda^+)^L$ 的满射。
 
-宏后继名字消去及[谓词切取翻译](DJ_MOUSE_LIFT.md)将 $f$ 的图化为 $W$ 上的一个有限级测试。以 $\lambda+1$、$\beta$ 及定义参数在 $W$ 中取一个足够高的有限级壳。它包含每个 $f(x)$，因为唯一的输出可用再高一级的选值找出。对每个这样的正输出 $\zeta$，用基本选值取一张 $\lambda\to\zeta$ 满射，故 $\zeta$ 以下每个序数也在壳中。共尾性使壳包含 $\beta$ 的所有成员。连同种子 $\beta$，坍塌后的临界界严格大于 $\beta$。由[真初段提取](DJ_EM_DIAGRAM.md)得到一个新候选。它在更大的共同正则点处嵌入 $W$ 的像，是严格较低的比较高度。
+宏后继名字消去及[谓词切取翻译](DJ_MOUSE_LIFT.md)将 $f$ 的图化为 $W$ 上的一个有限级测试。以 $\lambda+1$、$\beta$ 及定义参数在 $W$ 中取一个足够高的有限级壳。它包含每个 $f(x)$，因为唯一的输出可用再高一级的选值找出。对每个这样的正输出 $\zeta$，用基本选值取一张 $\lambda\to\zeta$ 满射，故 $\zeta$ 以下每个序数也在壳中。共尾性使壳包含 $\beta$ 的所有成员。连同种子 $\beta$，坍塌后的临界界严格大于 $\beta$。由[真初段提取](DJ_EM_DIAGRAM.md)得到一个新候选。
 
-确切地说，在 $\Omega$ 处对新候选作解释，它的终点嵌入 $W$ 在原图 $\Theta+\Omega=\Omega$ 阶段的像。该像是原图终点的真初段，所以宏层号严格下降。用式 (5.3) 将这一严格下降送回 $\Theta$，违背 $s$ 的选择。这证明第二项。此处若仅知带等级的字典序变小，就不能排除宏层号相同的情形。
+将 $W$、层号和全部定义参数一起用[有限项图式 (5.5)](DJ_EM_DIAGRAM.md)放回 $\Theta$ 以前的一站，取同一只壳。它在 $\Theta$ 的终点嵌入原来的 $W$。因 $W$ 是 $M$ 的真初段，宏层号严格下降，违背 $s$ 的选择。这证明第二项。此处若仅知带等级的字典序变小，就不能排除宏层号相同的情形。
 
 ## 3　必须保留的最弱闭壳
 
@@ -98,7 +98,7 @@ $$
 
 在每一种闭壳中再加入下面一条规则。对已在壳中的 $0<\zeta<\beta$，加入 $M$ 中最小的满射 $\lambda\to\zeta$，并对函数求值闭合。因为 $\lambda$ 的每个成员都在壳内，故壳与 $\beta$ 的交是初段。若 $\beta$ 恰为层高，条件 $\zeta<\beta$ 就是序数测试。若 $\beta\in M$，把 $\beta$ 列为一个固定参数。
 
-这条额外规则在第 $0$ 级及以上是现成的见证选择，在底层单独加。它不进入底层未来点语法。以后把底层壳送至 $\Omega$ 时，拿**已经做过这条闭包的全体元素**作种子，再只取 §3.1 的闭包。对每个仍需使用的小序数，原有最小满射已经在种子中，故在逆坍塌下仍可识别。
+这条额外规则在第 $0$ 级及以上是现成的见证选择，在底层单独加。它不进入底层未来点语法。以后给底层壳补入临界列的尾部时，拿**已经做过这条闭包的全体元素**作种子，再只取 §3.1 的闭包。对每个仍需使用的小序数，原有最小满射已经在种子中，故在逆坍塌下仍可识别。
 
 ### 3.3　消去最高级的未来点
 
@@ -106,22 +106,22 @@ $$
 
 这种替换对全部 $\vec x$ 同时有效。不能对一次无界搜索的所有候选 $z\in M$ 声称有同一支撑界。故搜索体内的低级测试保留原样。若程序等级为 $0$，无界的基本选值只读原来带谓词的 $\Sigma_1$ 语法，里面没有未来点程序，此时可以消去所有未来点。对底层程序同理。
 
-### 3.4　弱闭壳升至正则点时，哪些运算仍然交换
+### 3.4　在同一正则点补上尾列
 
-设 $H\subseteq P_\Theta^s$ 含端点，且对底层或某个完整的前一级闭合。记此级为 $r$，允许 $r=-$。沿 $e:P_\Theta^s\to P_\Omega^s$ 加入新点，令
+设 $H\subseteq P_\Theta^s$，$|H|<\Theta$，含端点且对底层或某个完整的前一级闭合。记此级为 $r$，允许 $r=-$。按[有限项图式 (5.5)](DJ_EM_DIAGRAM.md)取 $\zeta<\Theta$，使 $H$ 的元素都来自 $\zeta$ 站，且 $d_\zeta>\beta$。令
 $$
- D=\{d_\alpha^s:\Theta\le\alpha<\Omega\},\quad
- A=\operatorname{Hull}_r^{P_\Omega^s}(e[H]\cup D).
+ D=\{d_\alpha^s:\zeta\le\alpha<\Theta\},\qquad
+ A=\operatorname{Hull}_r^{P_\Theta^s}(H\cup D).
 $$
-壳只使用该级的普通操作及 $Q,R$，§3.2 额外规则不参加本次运算。若 $z\in A\cap\Theta$，只需有限多个 $D$ 的点就能写出 $z$。在支撑开头加上 $\Theta$ 这个位置，对该项用低返回，就得到 $H$ 中同一个 $z$。若没有新支撑，直接由 $e$ 在 $\Theta$ 下恒等得到。于是 $A\cap\Theta=H\cap\Theta$。这正是[有限项图式 (2.3)](DJ_EM_DIAGRAM.md)中不需要无界选值的一部分。
+壳只使用该级的普通操作及 $Q,R$，§3.2 额外规则不参加这一次闭包。由[低返回式 (5.6)](DJ_EM_DIAGRAM.md)有 $A\cap d_\zeta=H\cap d_\zeta$，特别是 $A\cap\beta=H\cap\beta$。不要求 $A\cap\Theta=H\cap\Theta$。
 
-由 §3.1 得到逆坍塌 $k:N\to A$，$N$ 是某个谓词迹上的真实 Jensen 层。因为 $\Omega=e(\Theta)\in A$ 且 $D$ 长为 $\Omega$，$\operatorname{otp}(A\cap\Omega)=\Omega$，故 $k(\Omega)=\Omega$。记 $\bar d_\alpha=k^{-1}(d_\alpha^s)$，$\Theta\le\alpha<\Omega$。这条列仍严格递增、连续且共尾。事实上若 $\delta>\Theta$ 为极限，$z<\bar d_\delta$，则 $k(z)<d_\delta^s$，故有 $\Theta\le\alpha<\delta$ 使 $k(z)<d_\alpha^s$。这就给出连续性。列长为正则的 $\Omega$，所以 $\bar D=k^{-1}[D]$ 是 club。并未假定 $k$ 对所有极限连续。
+由 §3.1 得到逆坍塌 $k:N\to A$，$N$ 是某个谓词迹上的真实 Jensen 层。因为 $\Theta\in A$ 且 $D$ 长为 $\Theta$，$\operatorname{otp}(A\cap\Theta)=\Theta$，故 $k(\Theta)=\Theta$。记 $\bar d_\alpha=k^{-1}(d_\alpha^s)$，$\zeta\le\alpha<\Theta$。这条列仍严格递增、连续且共尾。若 $\delta>\zeta$ 为极限，$z<\bar d_\delta$，则 $k(z)<d_\delta^s$，故有 $\zeta\le\alpha<\delta$ 使 $k(z)<d_\alpha^s$。这给出连续性。列长为正则的 $\Theta$，所以 $\bar D=k^{-1}[D]$ 是 club。并未假定 $k$ 对所有极限连续。
 
-任取 $x\in N$，有界初等性判定 $x\subseteq\Omega$ 当且仅当 $k(x)\subseteq\Omega$。在这种情况下，$k(x)$ 或其补含 $D$ 的一段尾部。对应地 $x$ 或其补含 $\bar D$ 的一段尾部。于是
+任取 $x\in N$，有界初等性判定 $x\subseteq\Theta$ 当且仅当 $k(x)\subseteq\Theta$。在这种情况下，$k(x)$ 或其补含 $D$ 的一段尾部。对应地 $x$ 或其补含 $\bar D$ 的一段尾部。于是
 $$
- x\in F_\Omega\quad\Longleftrightarrow\quad k(x)\in F_\Omega .
+ x\in F_\Theta\quad\Longleftrightarrow\quad k(x)\in F_\Theta .
 $$
-所以 $N=J_{a'}[F_\Omega]$，而且 $k$ 保持这级程序在 $N$ 与大层上的**实际**读法。普通底层操作由 §3.1。前一级含完整选值时，每个成功者按闭包已在像中，按等级和子式归纳即可。对未来点操作须另给出证明。
+所以 $N=J_{a'}[F_\Theta]$，而且 $k$ 保持这级程序在 $N$ 与大层上的**实际**读法。普通底层操作由 §3.1。前一级含完整选值时，每个成功者按闭包已在像中，按等级和子式归纳即可。对未来点操作须另给出证明。
 
 * 对 $Q^\ell$，将参数送到大层。由有限支撑，子测试在 $D$ 的一个尾部上对每个递增 $\ell$ 元组恒真或恒假。按归纳假设，它在 $N$ 中对 $\bar D$ 相应尾部有同一真值。两边用嵌套 club 量词读出相同结论。
 * 对 $R^\ell$，若在大层返回 $y$，因 $A$ 闭合有 $y\in A$。把等值测试和低于第一点的测试一起拉回，$N$ 返回 $k^{-1}(y)$。若在 $N$ 中有返回值 $\bar y$，对固定参数 $k(\bar y)$ 作同一等值测试。大层若不返回 $k(\bar y)$，这条测试在 $D$ 的某个尾部恒假，拉回后与 $N$ 的返回判定冲突。故失败也一致。
@@ -181,27 +181,21 @@ $$
 
 若 $\beta$ 是原层高度，则 $\omega\cdot a'=\xi$。若 $\beta$ 在原层中，则逆坍塌把 $\xi$ 送到 $\beta$。此时 $a'<b_\xi$，否则 $N$ 包含预选的 $\lambda\to\xi$ 满射，有界初等性给出原层的 $\lambda\to\beta$ 满射，与 §2 矛盾。故可能的 $a'$ 被一个严格小于 $\theta$ 的序数统一界住。各层大小至多 $\lambda$，因为每一宏后继只作有限 rud 运算，极限取并。每个截面只用层号、有限参数、程序码、等级、端点标记和 $l<\lambda$。至多 $\lambda$ 种。式 (1.2) 成立。
 
-### 6.2　单测度时必须把截面再升一次
+### 6.2　在同一层上复原单测度截面
 
-不能直接把 $H_l$ 的坍塌计为一只由 $\lambda$ 和有限参数生成的低级鼠。它的种子里有 $l$ 行数据，可能无限。做法如下。
-
-令 $e:P_\Theta^s\to P_\Omega^s$ 为初段图。它固定 $\Theta$ 以下每个序数。取
+不能直接把 $H_l$ 的坍塌计为一只由 $\lambda$ 和有限参数生成的低级鼠。它的种子里有 $l$ 行数据，可能无限。但 $|H_l|\le\lambda<\Theta$，故 §3.4 对这个壳可选一处 $\zeta<\Theta$，使 $d_\zeta>\beta$ 且
 $$
- A=\operatorname{Hull}_{\rm prev}^{P_\Omega^s}
-       \bigl(e[H_l]\cup\{d^s_\alpha:\Theta\le\alpha<\Omega\}\bigr).
- \tag{6.2}
+ A=\operatorname{Hull}_{\rm prev}^{P_\Theta^s}
+       \bigl(H_l\cup\{d^s_\alpha:\zeta\le\alpha<\Theta\}\bigr),
+ \qquad A\cap\beta=\xi . \tag{6.2}
 $$
-这里用前一级的普通操作及其未来点操作，不在取这个壳时另加 §3.2 的满射规则。由低返回，$A\cap\Theta=H_l\cap\Theta$，故 $A\cap\beta=\xi$。该论证在 $n=0$ 时只用 §3.1 的底层返回。$A$ 包含长为 $\Omega$ 的临界列尾部，所以坍塌后的界仍是 $\Omega$。取逆坍塌
-$$
- k:N=J_{a'}[F_\Omega]\longrightarrow P_\Omega^s .
-$$
-由 §3.4，$k$ 保持前一级的全部实际运算，固定 $\xi$ 以下的序数并将 $\xi$ 送到 $\beta$。
+取逆坍塌 $k:N=J_{a'}[F_\Theta]\longrightarrow P_\Theta^s$。由 §3.4 它保持前一级的全部实际运算，固定 $\xi$ 以下各点并把 $\xi$ 送到 $\beta$。
 
-由 $e$ 保持全部原程序及基本选值，$e[s_i]$ 的各项是大层中同一计算的真实值。这里按分量取像，$i<l$。它们全在 $A$ 中。§3.3 已消去外层的未来点操作，故比较新选值只需保持前一级测试。§6 开头的复原论证适用。对每个 $j<l$，小层重算壳的像是 $e[H_j]$，不含式 (6.2) 中额外加入的那一长列新点。那些点只用于产生有正确谓词迹的 $N$。
+前 $l$ 行的每个实际值都在 $H_l$ 中，因而在 $A$ 中。§3.3 已消去外层的未来点操作，故比较新选值只需保持前一级测试。§6 开头的复原论证适用。对每个 $j<l$，小层重算壳的像恰是 $H_j$。补入的长列只用于使 $N$ 有正确的谓词迹，不参与重算。
 
-**严格上界。** 令 $T=P_\Omega^{t_\xi}$，其中 $t_\xi$ 是 §2.2 为 $\xi$ 预选的候选。若 $N$ 的宏高度不低于 $T$，则 $T\subseteq N$，故 $N$ 有 $\lambda\to\xi$ 的满射。经 $k$ 得到 $P_\Omega^s$ 中的 $\lambda\to\beta$ 满射。存在这样的满射是带参数的 $\Sigma_1$ 断言，$e$ 固定 $\lambda,\beta$ 且保持并反射 $\Sigma_1$，所以原层 $M$ 也有这样的满射，矛盾。因此 $N$ 是 $T$ 的真初段，特别是 $N\in T$。这里没有要求底层的 $k$ 反射 $\Sigma_1$。
+**严格上界。** 令 $T=P_\Theta^{t_\xi}$，其中 $t_\xi$ 为 §2.2 预选的候选。若 $N$ 的宏高度不低于 $T$，则 $T\subseteq N$，故 $N$ 有 $\lambda\to\xi$ 的满射。经 $k$ 立即在原来的 $M$ 中得到 $\lambda\to\beta$ 的满射，与 §2 矛盾。因此 $N$ 是 $T$ 的真初段，特别是 $N\in T$。只需要底层的有界初等性。
 
-**固定 $\xi$ 后只剩 $\lambda$ 种可能。** 把 $N$、它的层号以及重算所需的有限参数作为 $T$ 的一组有限元素。它们在 $t_\xi$ 的 $\Omega$ 阶段由有限多个根常数、程序码和有限递增支撑表示。根大小至多 $\lambda$，所以忘掉位置的具体数值、只保留合并支撑的相对次序，至多有 $\lambda$ 种表示类型。
+**固定 $\xi$ 后只剩 $\lambda$ 种可能。** 把 $N$、它的层号以及重算所需的有限参数作为 $T$ 的一组有限元素。它们在 $t_\xi$ 的 $\Theta$ 阶段由有限多个根常数、程序码和有限递增支撑表示。根大小至多 $\lambda$，所以忘掉位置的具体数值、只保留合并支撑的相对次序，至多有 $\lambda$ 种表示类型。
 
 为何这次遗忘不会改变截面？对同一类型的两次实现，压到同一个有限长度的项商，再分别按两种位置嵌入 $T$。因为 $d(t_\xi)>\xi$，每个 $\xi$ 以下的测试点和 $\lambda$ 的输入都被固定。两端的真初段及其索引由同一个有限支撑对象给出。依[真初段提取引理](DJ_EM_DIAGRAM.md)，该初段上任意一个固定有限程序的读法都通过这两个图保持，哪怕它的等级超过 $t_\xi$ 自己的等级。对每个 $i<l$，实际输入相同，故重算的轨迹相应。对每个 $z<\xi$，它属于重算壳当且仅当某个有限项、有限多个输入和有限多行轨迹给出 $z$。对每份见证分别搬运，反向同样成立。因此各个 $\gamma_j$ 相同。这个论证没有把一列长度 $l$ 的参数随意编码为一个小序数。
 
@@ -241,7 +235,7 @@ $$
 
 ### 9.1　单测度情形，对根临界界的一个严格比较
 
-沿用 §2.2 的候选、$t_\zeta,\Theta,\Omega$。对任一候选 $h$，定义位置重编号为 $m\mapsto m+1$ 对 $m<\omega$，其余位置不动。它是 $\Theta$ 上的严格递增映射，诱导
+沿用 §2.2 的候选、$t_\zeta,\Theta$。对任一候选 $h$，定义位置重编号为 $m\mapsto m+1$ 对 $m<\omega$，其余位置不动。它是 $\Theta$ 上的严格递增映射，诱导
 $$
  a:P_\Theta^h\longrightarrow P_\Theta^h,\qquad
  a(d(h))=d_1^h>d(h),\qquad a\!\upharpoonright d(h)=\mathrm{id}.
@@ -266,7 +260,7 @@ $$
 
 取 $\max(w,\lambda)<\zeta<\beta$。若 $b(s)$ 为极限，在 $M$ 的一个共同真初段内放入 $x,w,\zeta$ 和 $\lambda\to\zeta$ 的满射，且使该初段含端点 $\Theta$，这可由 §2.2 中 $(\lambda^+)^L$ 的满射所在层做到。若 $b(s)=c+1$，取 $J_c[F_\Theta]$，这些小满射都已在其中。若 $x$ 还不在前驱中，按[单测度篇式 (4.2)](DJ_MOUSE_LIFT.md) 的名字消去，在该前驱上用某个有限等级测试 $z\in x$，并保留定义参数。
 
-在所取真初段以 $\lambda+1$ 的成员和上述有限参数作足够等级的壳，得候选 $h$。选入的满射及其求值使 $\zeta$ 以下全部序数落在壳中，连同 $\zeta$ 本身，故 $d(h)>\zeta$。按[有限项图式 (5.3)](DJ_EM_DIAGRAM.md) 先升到 $\Omega$ 比较，再回到 $\Theta$，有 $b(h)<b(s)$，所以 $d(h)<\beta$。因 $w$ 以下测试点被固定，根中的同一测试读出 $x$，即 $x\in\mathcal B_{d(h)}$。$\square$
+在所取真初段以 $\lambda+1$ 的成员和上述有限参数作足够等级的壳，得候选 $h$。选入的满射及其求值使 $\zeta$ 以下全部序数落在壳中，连同 $\zeta$ 本身，故 $d(h)>\zeta$。按[有限项图式 (5.5)](DJ_EM_DIAGRAM.md)从较早的支撑位置取壳，在 $\Theta$ 直接比较，有 $b(h)<b(s)$，所以 $d(h)<\beta$。因 $w$ 以下测试点被固定，根中的同一测试读出 $x$，即 $x\in\mathcal B_{d(h)}$。$\square$
 
 **有界谓词情形的对应结论。** 对 §2.1 的 $M=J_a[R]$，若 $x\in M$ 且 $x\subseteq w<\beta$，则 $x\in J_\beta[R]$。否则取首次出现层 $J_{c+1}[R]$，有 $\beta\le c<a$。在 $J_c[R]$ 上用名字消去定义 $x$，取保持此测试和全部低坐标的有限级壳。与上段一样，取 $\zeta>w,\lambda$ 且 $\zeta<\beta$，把 $\lambda\to\zeta$ 的满射、$w,\zeta,R$ 及定义参数放进种子。坍塌为 $J_{c'}[R]$，$c'\le c$。若 $c'<c$，$x$ 在 $J_{c'+1}[R]$ 出现，与首次性冲突。若 $c'=c$，$J_c[R]$ 由 $\lambda+1$ 和有限个坍塌参数在固定等级生成。其在 $\beta$ 中的输出共尾，因 $\operatorname{cf}\beta>\omega$，有一个固定程序对变动的低实参给出无界值。其图在 $J_c[R]$ 上一阶可定义，与 §2.1 选择 $a$ 的最小性冲突。因此有界谓词情形在第 $d$ 行枚举 $J_d[R]$ 中的 $d$ 的子集即可。
 
@@ -276,6 +270,6 @@ $$
 
 用[最小见证包的式 (3.1)–(3.2)](MS_APPROACHABILITY.md)，得到短共尾列 $A_\beta$。由该篇 §4 的有界计算，每个真初段 $x$ 都是 $M$ 的成员且包含于某个 $w<\beta$。在那篇证明中，到取得 $x\in M$ 为止只用可顺从性、序初段和没有层内无界图。接着改用本节的有界子集引理，得到一个早于 $\beta$ 的实际行。按[允许截面晚出现的排程](MS_APPROACHABILITY.md)收尾。
 
-若第零级不共尾，§5 的最小 $n$ 至少是 $1$。前一级 $n-1$ 是完整等级，所有有限参数的前一级壳都不共尾，直接由最小性得到。此时只用 §§5–6 中完整等级的部分。§6.2 在更高正则点取壳时可直接用[有限项图 §2.2、§3](DJ_EM_DIAGRAM.md)，不需第零级以下的弱坍塌。将两种情形在同一位置的列表合并，仍至多 $\lambda$ 项。
+若第零级不共尾，§5 的最小 $n$ 至少是 $1$。前一级 $n-1$ 是完整等级，所有有限参数的前一级壳都不共尾，直接由最小性得到。此时只用 §§5–6 中完整等级的部分。§6.2 在同一正则点补入临界列的尾部时可直接用[有限项图 §2.2、§3 和 §5.1](DJ_EM_DIAGRAM.md)，不需第零级以下的弱坍塌。将两种情形在同一位置的列表合并，仍至多 $\lambda$ 项。
 
 因此只为论文应用时，§3.1 的特殊底层、§3.4 中对弱坍塌的额外论证及 §4 的底层有界性都可以退出主线。它们仍用于 §§1–7 所称的完整弱方阵。此处的代价仅是第零级允许截面在较晚的位置出现。§9.1 的比较与 §§5–6 的完整等级部分仍依赖真实有限项图的限制、低返回及比较。
