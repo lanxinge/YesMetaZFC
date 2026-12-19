@@ -17,7 +17,7 @@ $$
 
 ## 2　构造和短树
 
-在当前工作高度内按[数组篇](MS_ARRAY.md)取禁止指定临界点共尾度的极大构造。新行先由[单个正规测度](MS_ONE_SMALL.md)排除临界点以下的 Woodin。以实际构造阶段和次数为归纳指标。在求下一核心之前，先对可数原像证明相应次数的迭代。这里使用[活动段回溯](MS_RESURRECTION.md)、[被动层内部校正](MS_PASSIVE_CORRECTION.md)、[单步改选](MS_CHANG_TRACE.md)、[整轮递推](MS_SURVIVAL.md)和[可数根的最后一步](MS_COUNTABLE_TOP.md)。在同一高度有两个候选时，用[双头](MS_TERMINAL_TREE.md)及[好核心反证](MS_NEXT_EXTENDER.md)。真正要落到某被动层加行时，再用[最早永久出现的阶段](MS_STAGE_TIMING.md)。
+在当前工作高度内按[数组篇](MS_ARRAY.md)取禁止指定临界点共尾度的极大构造。新行先由[单个正规测度](MS_ONE_SMALL.md)排除临界点以下的 Woodin。以实际构造阶段和次数为归纳指标。在求下一核心之前，先对可数原像证明相应次数的迭代。先按[有限指派与参数反射](MS_RECORD_REALIZATION.md)取可改变的背景。迭代时使用[活动段回溯](MS_RESURRECTION.md)、[被动层内部校正](MS_PASSIVE_CORRECTION.md)、[单步改选](MS_CHANG_TRACE.md)、[整轮递推](MS_SURVIVAL.md)和[可数根的最后一步](MS_COUNTABLE_TOP.md)。在同一高度有两个候选时，用[双头](MS_TERMINAL_TREE.md)及[好核心反证](MS_NEXT_EXTENDER.md)。真正要落到某被动层加行时，再用[最早永久出现的阶段](MS_STAGE_TIMING.md)。
 
 在没有低后继结论以前就要能够排除一种配置。对临界点 $d$ 处的壳图，若它看到了实际 $H_{d^+}$，由[第一个未被吸收的截点](MS_FIRST_SEGMENT.md)和[内部片段的 Woodin 反证](MS_FRAGMENT_WOODIN.md)取得候选。非基数生成元采用[再取一个坐标](MS_EXTRA_COORDINATE.md)，其中[最大基数以下整片](MS_HEAD_SLICE.md)处理分支反射。[以缺失截面开树](MS_OPENING_SLICE.md)直接比较同一可数根的两棵树。高处可数闭合壳给直接认证，厚壳要用[平稳取表](MS_STATIONARY_CERTIFICATE.md)。二者在此以前只需要相同的选行和极大性计算。
 
@@ -70,6 +70,7 @@ $$
 
 ## 6　哪些部分还不能直接当作已完成的库定理
 
-* 构造阶段仍使用 Jensen 的反射背景、Chang 语言的可表达性，以及普通 MS 的凝聚、次数超幂、坚实性及 Dodd 理论。本文重建其连接和若干局部证明，没有从公理重新开发整套精细结构。
-* [以缺失截面开树](MS_OPENING_SLICE.md)是在本题假设下新推导的比较方案。关键是按测试层分行保存整表的缺失、用先前的内部行处理第三型边界回跳，最后从共同终点认出两图。若引用 [Schlutzenberg 6.18 证明中 Claim 4](https://arxiv.org/pdf/1506.04116#page=62) 及 [10.6](https://arxiv.org/pdf/2011.10037#page=86)，还缺 Mitchell–Steel 10.0.1 的逐条对应。独立的[双模型路线](MS_TWO_HEIGHT_TREES.md)在极限处右临界点等于用过的行号上确界的情形仍有截面缺口。两条备选路线均未充当直接比较的前提。
-* [来源篇 §§6–7](MS_JOINT_SOURCES.md)与[末段求值](MS_LAST_COPY.md)给出了两批记录的传递及重启计算。这里最敏感的是[按需取坐标 §§3–5](MS_DELAYED_COORDINATES.md)中对额外支撑的反向改选。它同时使用子列认证及 Jensen 的反射背景，不能只用通常的可数完备性。
+* 构造中需要的两类记录及反射性见[有限指派篇](MS_RECORD_REALIZATION.md)。用地面可数集和固定高度的删点递归给出其 Chang 公式，按实际需要的层数取遗传大小截面。通常 MS 前鼠的凝聚、坚实性、次数超幂及 Dodd 理论仍是文献输入。
+* [以缺失截面开树](MS_OPENING_SLICE.md)是在本题假设下新推导的比较方案。关键是按测试层分行保存整表的缺失、用先前的内部行处理第三型边界回跳，最后从共同终点认出两图。若引用 [Schlutzenberg 6.18 证明中 Claim 4](https://arxiv.org/pdf/1506.04116#page=62) 及 [10.6](https://arxiv.org/pdf/2011.10037#page=86)，还缺 Mitchell–Steel 10.0.1 的逐条对应。这项原书核对并非直接比较的前提。
+* [两个高度的树](MS_TWO_HEIGHT_TREES.md)给出另一条候选证明。只认证原截点以下的支撑，用[两份记录](MS_DUAL_RECORDS.md)处理保留与退出。在极限的右临界点等于行号上确界时，用[一个反射失败函数的闭点](MS_SPECIAL_CROSSING.md)到供体历史上找普通截面。这一方案依赖 S 4.5、4.17，不借用前一方案的临时第二型。
+* [来源篇 §§6–7](MS_JOINT_SOURCES.md)与[末段求值](MS_LAST_COPY.md)给出了两批记录的传递及重启计算。[两次认证式 (4)](MS_DELAYED_COORDINATES.md)在同一复合支撑上完成两步求值，到末端才反向改选。这要求两种子列认证、较低背景的高度关系及[固定高度绝对性](MS_RECORD_REALIZATION.md)。普通可数完备性不足。

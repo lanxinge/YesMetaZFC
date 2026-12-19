@@ -1,12 +1,12 @@
 # 从 Mitchell–Steel 索引取出避开活动行的 club
 
-[方阵篇 §2](MS_SQUARE.md) 引用 2001 年的定理直接得到原稿引理 9.3。这里试从较详细的 [Schimmerling–Zeman 2004，以下简称 SZ](https://doi.org/10.1142/S0219061304000310) 恢复内部构造。SZ 使用 Jensen 索引。下文先取出其 Theorem 3.1 所需的 club，再把两种迭代规则间的一个问题化为投射序数计算。最后一节列出尚未得到的结构条件。仅做 MAD 排程时可直接走[首次坍缩](MS_FIRST_COLLAPSE.md)。
+[方阵篇 §2](MS_SQUARE.md) 引用 2001 年的定理直接得到原稿引理 9.3。这里从 [Schimmerling–Zeman 2004，以下简称 SZ](https://doi.org/10.1142/S0219061304000310) 的构造反推所需前提。SZ 使用 Jensen 索引。下面先取出其 Theorem 3.1 所需的 club，再说明怎样对同一截面取到其真段的弱可迭代性。§§3–4 是新推导的入口，仍依赖列明的精细结构定理。仅做 MAD 排程时可直接走[首次坍缩](MS_FIRST_COLLAPSE.md)。
 
 记 [Fuchs，Translating the models](https://www.math.csi.cuny.edu/~fuchs/TranslatingTheModels.pdf) 为 F1，[Translating the iteration strategies](https://www.math.csi.cuny.edu/~fuchs/TranslatingTheStrategies.pdf) 为 F2，[Schlutzenberg，Background construction for $\lambda$-indexed mice](https://arxiv.org/pdf/2101.00889) 为 S。用 $s(F)$ 表自然长度，$\ell(F)$ 表 Jensen 行号，$\lambda(F)=i_F(\operatorname{crit}F)$。$s^+(F)$ 是在最大延续中取的 $s(F)$ 的后继基数，若不存在则取高度。对 Jensen 活动段，它是该段内的基数或段高。层号按 F1 计，涉及活动行和无穷基数时 $\omega\alpha=\alpha$。
 
 ## 1　高度和纯集合不变
 
-设 $\kappa$ 是目标奇异基数，由[弱覆盖](MS_LOCAL_COVERING.md)取 $\theta=(\kappa^+)^{K_*}=(\kappa^+)^V$。先按 F2 §7.1，使用 *-超幂意义下的、每行都满足 $s(F)<\lambda(F)$ 的可迭代 MS 结构。取 $N=K_*\parallel\theta$ 的被动截面。它是模型内 $H_\theta$，在带序列语言中满足 KP。F2 7.2 的引理保证各活动段的最大延续良基。由 F1 8.32 得
+设 $\kappa$ 是目标奇异基数，由[局部弱覆盖](MS_LOCAL_COVERING.md)取 $\theta=(\kappa^+)^W=(\kappa^+)^V$，其中 $W$ 为第二只稳定模型。也可直接取方阵篇的 $K_*$ 作背景。按 F2 §7.1，使用星号超幂意义下的、每条行均满足 $s(F)<\lambda(F)$ 的 MS 结构。取 $N=W\parallel\theta$ 的被动截面。它是模型内 $H_\theta$，在带序列语言中满足 KP。按[遮挡篇 §4](MS_EXPOSE_SEGMENT.md)有其可数坍塌上的正规迭代，F2 §7.2 的引理保证各活动段的最大延续良基。由 F1 8.32 得
 $$
  M=\Lambda(N),\qquad S(M)=N .
 $$
@@ -21,9 +21,9 @@ $$
  |J_{\eta'+\delta}^{E^N}|\subseteq |J_{\eta+\delta}^{E^M}|
  \subseteq |J_{\eta+\delta+1}^{E^N}|,\qquad 0<\delta<\theta .
 $$
-在 $\delta$ 上取并即得相等。这里用 $\eta,\eta'<\theta$ 以及 $\theta$ 对序数加法封闭。若需在上层取壳和作替代，先对 $K_*$ 中更高的正则基数作同一计算。在较高翻译的 $M'$ 中，$\theta$ 是基数，任何更晚的活动段都不能将 $\theta$ 投射到更小的序数。故 $S(M'\Vert\theta)$ 是 $N$ 本身。也可直接用 F1 4.15(d) 证明中被动前段的递归相容性。
+在 $\delta$ 上取并即得相等。这里用 $\eta,\eta'<\theta$ 以及 $\theta$ 对序数加法封闭。若需在上层取壳和作替代，先对 $W$ 中更高的正则基数作同一计算。在较高翻译的 $M'$ 中，$\theta$ 是基数，任何更晚的活动段都不能将 $\theta$ 投射到更小的序数。故 $S(M'\Vert\theta)$ 是 $N$ 本身。也可直接用 F1 4.15(d) 证明中被动前段的递归相容性。
 
-## 2　只能对翻译可见的行使用长度不等式
+## 2　取 club 时只需对可见行使用长度不等式
 
 F1 3.13 定义
 $$
@@ -45,28 +45,21 @@ $$
 $$
 这正是[宽度一构造](MS_WIDTH_ONE.md)的行号条件。没有用 $\kappa$ 在模型内奇异。
 
-## 3　反向列举扩张子如何满足 F2 5.1 的选行条件
+## 3　怎样从一棵增强树读回一棵普通树
 
-本节局部计算从 S 2.2–2.6 所用的 **Jensen 前鼠** 出发。每个活动真段 $P$ 满足 $\rho_\omega(P)\le s(F^P)$，按序数高度记投射。不可预先把第 1 节的带谓词结构当成已经满足全部条件。
+不能把 §1 的结构直接当成 SZ 所说的前鼠。需要分别处理以下三步。
 
-在当前模型 $R$ 中欲用行 $E$ 时，由 $P=R\Vert\ell(E)$ 开始向上列出投射 $\rho_\omega$ 严格创下新低的第一批段，末尾也列入 $R$。沿该有限列保留起点和每个自然长度小于前一段投射的活动段，然后按行号从大到小排列。这是 S 2.2 的 reverse-e-dropdown。S 2.3、2.5–6 保证每次实际用行时，尚余的列正是此时模型相应的完整反向列。
+1. [移走遮挡行](MS_EXPOSE_SEGMENT.md)在一棵有限 $s$ 树中取出任意指定的带行真段，再在 MS 一侧作一次真正截短。于是每个指定段的可数坍塌都有增强的单树策略。用[完整切点](MS_WHOLE_CUT.md)将这一结论应用于隐藏行，排除 Zeman 意义下的完整限制，并区分两种内部序列的写法。
+2. [可见位置谓词](MS_VISIBLE_PREDICATE.md)处理有最大基数的情形。[交错取约化](MS_ALTERNATING_REDUCTS.md)和[星号代表函数](MS_STAR_FUNCTIONS.md)进一步说明，不论中间各投射是否相等，最终投射和星号超幂的代表总是相同。这足够在同一实际作用段比较超幂。标准参数要到 §4 单独处理。
+3. 普通树按 $\lambda$ 选前驱，增强树按 $s$ 选。借鉴 [S §2](https://arxiv.org/pdf/2101.00889#page=3)，用[星号合成](MS_STAR_COMPOSITION.md)处理 $s\le c<\lambda$ 的一次回跳。然后按[展开树](MS_COLUMN_TREE.md)从指定行向上取 $s^+$ 最小的行，用过以后降低行号上界。极限按[反复出现的最小列长](MS_COLUMN_LIMIT.md)读回分支。只要根在普通语言中已经是前鼠，就得到普通正规策略。没有预用根本身的健全性。
 
-**当前首行 $F$ 必可用。** 否则有更大的行 $G$ 满足 $s^+(G)<s^+(F)$。对于 $\ell(F)\le\operatorname{ht}P<\ell(G)$ 的每个段 $P$，有
-$$
- \rho_\omega(P)\ge s^+(G).
-$$
-否则该段上的投射会在下一层压低 $s^+(G)$，违反它在 $G$ 所在段中的基数性。由于 $s(G)<s^+(G)$，$G$ 若在真段就严格刷新了最低投射，若在末段也会被列入。它还满足保留活动行的严格条件，应排在 $F$ 以前，与完整列的首行是 $F$ 矛盾。这给出 F2 5.1(d)。
+## 4　普通前鼠条件和换树
 
-**同一列中连续用 $F,G$，则 $s^+(F)\le s(G)$。** 在整列开始的模型中令 $P$ 为行 $F$ 下方投射下降列的最后一段，令 $r=\rho_\omega(P)$。由 S 2.3，
-$$
- s(F)<r\le s(G)<\ell(G)\le\operatorname{ht}P<\ell(F).
-$$
-$r$ 在 $F$ 所在段中仍是基数。具体地，从 $P$ 起到该行之前，没有段投射到 $r$ 以下。因此对每个 $\delta<r$，这些层都没有在 $P$ 之外加入 $\delta$ 的新子集。若有从 $\delta$ 到 $r$ 的满射，把它与 $P$ 上由健全性给出的从 $r$ 到 $P$ 的偏满射复合。若前一图就在 $P$ 中，直接在 $P$ 上定义对角子集。否则取低于 $\ell(F)$ 的首个可定义该满射的层，在这一层上对复合偏满射作对角化。所得 $\delta$ 子集不在 $P$，与各层的投射界矛盾。故 $s^+(F)\le r$。这里使用了 $P$ 是真段，并且层间可定义集在后继层出现。
+[普通迭代篇](MS_ORDINARY_ITERATION.md)先排除第一只不健全的普通真段。若有，它已经是前鼠，且可对它用 Jensen 3.8.18，把 §3 的正规策略换成完整策略。普通坚实性给出其普通核心。
 
-由此同一列中每个较早的 $s^+$ 都严格小于后来用的行号。不同列之间，前一列末行号严格小于后一列末行号，而后一列末行号又是该列最小行号，故 F2 5.1(b) 也成立。前驱由首个严格超过临界点的自然长度决定，正是 S 2.4(8) 和 F2 5.1(c) 的共同规则。
+* [活动段](MS_ACTIVE_CORE.md)按最大生成元的 Dodd 坚实性定位普通一级标准参数的最大坐标。再从普通核心中的坚实性见证读回第二型额外常元。
+* [被动段](MS_PASSIVE_CORE.md)把核心和原段比较到同一末模型。把好参数沿一臂向前传，再由另一臂反射。这样不用先求出两边最小标准参数间的公式。
 
-## 4　还要核实哪一种可迭代性
+两种情形都由增强健全性推出普通核心的图是满的。排除反例以后，在整个高度 $\theta$ 再用一次 Jensen 的定理。这一次靠最大基数与无 Woodin 排除例外。由完整游戏允许的开头截段和沿初等图复制，给出 SZ 所需的每个真段的弱可迭代性。
 
-* [F2 §6、§7.2](https://www.math.csi.cuny.edu/~fuchs/TranslatingTheStrategies.pdf#page=65) 给出带 $D$ 结构的正规 $s$ 策略。F1 3.11 说明良基的增强超幂会带上正确的 $D$。这项结论本身没有说忘掉 $D$ 时所有次数的可用函数相同。还要核对 SZ 的初段条件、标准参数及每次截断时两套次数所取的超幂。
-* [S §2](https://arxiv.org/pdf/2101.00889#page=3) 在同一只 Jensen 前鼠上转换 lifting-MS 树与通常 Jensen 树。第 3 节只解决了该转换到 F2 时的行号和前驱。对跨树的截断，F2 §7.2 还要求不存在 $s^+(F)\le\eta\le\ell(F)$ 的行。特别要处理等于左端点和从被遮住的段开始的情形。
-* SZ 第 1 节要每个真初段的可数初等原像有 $(\omega_1+1,\omega_1)$ 迭代策略。若不用这项总定理，需要逐个提供其在 §§2–3 消费的健全性、坚实性和凝聚。前两节的 club 结论与第 3 节的选行计算都不能代替这些事实。
+最后按[局部凝聚](MS_LOCAL_SQUARE.md)核对普通凝聚和所需集合的范围。由[除子小段](MS_DIVISOR_HULL.md)、[公式换算](MS_PROTO_FORMULAS.md)和[原鼠凝聚](MS_PROTO_CONDENSATION.md)识别插值所得结构。[取行](MS_SQUARE_ROWS.md)和[选取的稳定性](MS_DIVISOR_TAIL.md)给出[宽度一构造](MS_WIDTH_ONE.md)需要的两种闭尾。这里仍用 Zeman 的参数普遍性及凝聚，SZ 的分型超幂、插值、广义见证与直极限规则。交错约化、展开树的极限、普通核心的比较及参数反射是新推导。

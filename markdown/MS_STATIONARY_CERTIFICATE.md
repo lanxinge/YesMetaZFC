@@ -31,7 +31,7 @@ $$
 
 ## 2　不通过较高底层解读较低底层
 
-按[自然截点篇](MS_FIRST_SEGMENT.md)取得最早未被吸收的非 Z 型截点，再按[额外坐标篇](MS_EXTRA_COORDINATE.md)确定实际送测的行 $F_\nu$。在问题截点是生成元且在 $W$ 内非基数时，送测的是多一个坐标的临时头，其余情形就是原候选。记其 MS 行号为 $\ell_\nu$，所需坐标界为 $b(F_\nu)$，见[认证篇 §1](MS_CERTIFICATION.md)。这些界都不高于 $\sigma_\nu(\nu)$。对每张低表 $X$ 和所用支撑 $a$，
+按[自然截点篇](MS_FIRST_SEGMENT.md)取得最早未被吸收的非 Z 型截点，再按[额外坐标篇](MS_EXTRA_COORDINATE.md)确定实际送测的行 $F_\nu$。在问题截点 $v$ 是生成元且在 $W$ 内非基数时，可送测多一个坐标的临时头，也可在[两个高度方案](MS_TWO_HEIGHTS.md)中直接送测 $F_v$。后一情形 $b(F_v)=v$，因子图在 $v$ 以下逐点固定，底恰为 $W\parallel v$ 的相应限制。其余情形送测原候选。记其 MS 行号为 $\ell_\nu$，所需坐标界为 $b(F_\nu)$，见[认证篇 §1](MS_CERTIFICATION.md)。这些界都不高于 $\sigma_\nu(\nu)$。对每张低表 $X$ 和所用支撑 $a$，
 $$
  a\in F_\nu(X)\quad\Longleftrightarrow\quad a\in\sigma_\nu(X).
  \tag{1}
@@ -86,4 +86,4 @@ $$
 
 ## 4　这一证明的确切结论
 
-在遗漏高度的反设下，若平稳多个位置都有未被吸收的合格初段，就不能在这些位置逐个找出失败的可数测试。按[构造篇 §4](MS_ARRAY.md)的应用次序，直接行通过时用阶段定位及两个头的唯一性，临时行通过时用[缺失截面的直接比较](MS_OPENING_SLICE.md)。因此在这些迭代输入成立时，非坍缩情形得到 $\operatorname{otp}(\operatorname{Def}^W\cap\Omega)\ge\tau$。本篇只使用厚壳的三个前提及读入的候选，不独立证明它们。
+在遗漏高度的反设下，若平稳多个位置都有未被吸收的合格初段，就不能在这些位置逐个找出失败的可数测试。按[构造篇 §4](MS_ARRAY.md)的应用次序，直接行通过时用阶段定位及两个头的唯一性，临时行通过时用[缺失截面的直接比较](MS_OPENING_SLICE.md)。若在非基数生成元处直接送测 $F_v$，则在其通过时改用[配对树 §6](MS_TWO_HEIGHT_TREES.md)的矛盾。因此在这些迭代输入成立时，非坍缩情形得到 $\operatorname{otp}(\operatorname{Def}^W\cap\Omega)\ge\tau$。本篇只使用厚壳的三个前提及读入的候选，不独立证明它们。

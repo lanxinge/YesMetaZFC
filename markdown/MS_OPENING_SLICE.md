@@ -115,18 +115,18 @@ $$
 
 **在 $\delta$ 处实际求值。** 写 $E$ 为这次回跳的行，$p$ 为从启动记录取回的 $P$ 图，$q$ 为当前供体的行图。$q$ 与 $p$ 的序数列及被动底相合到 $v$，故 $q(\delta)=p(\delta)$。对 $P_1$ 中每张 $\delta$ 有限幂上的表 $X$，由 $v=(\delta^+)^{P_1}$ 知 $X\in J_v$，按低层规范名字有 $q(X)=p(X)$。这里的上界是 $v$，没有使用 $q$ 在 $\theta$ 上的值。
 
-对 $E$ 先取实际支撑列 $g$，然后在 $F^Q$ 上允许
-$$
- u=p[\delta]\cup\operatorname{ran}g\subseteq p(\delta).
-$$
-按需坐标篇式 (3) 给出一次实现 $p_1$，满足 $u\subseteq p_1(\delta)$ 及 $p_1(X)\cap[u]^k=p(X)\cap[u]^k$，$k$ 为相应元数。因而对每份有限支撑 $a$，
+先对 $E$ 选 $g$，再对 $F^Q$ 在含 $\operatorname{ran}g$ 的支撑上选 $h$，写 $k=h\circ g$。因为 $g\upharpoonright\delta=p\upharpoonright\delta$，首步的全部原支撑都已包括在内。按[两次认证式 (2)](MS_DELAYED_COORDINATES.md)取得 $p_1$，满足 $\operatorname{ran}k\subset p_1(\delta)$。对每份有限支撑 $a$ 和相应的测试 $X$，
 $$
  (a,X)\in E\quad\Longleftrightarrow\quad
- g[a]\in q(X)\quad\Longleftrightarrow\quad g[a]\in p_1(X).
+ g[a]\in q(X)=p(X)\quad\Longleftrightarrow\quad k[a]\in p_1(X).
 $$
-于是 $[a,f]^{P_1}_E\mapsto p_1(f)(g[a])$ 保持所有有界公式，是真正从 $P_1$ 的零次商出发的图。即使公式使用临时顶行的可顺从谓词，它的点态真值表仍是 $P_1$ 的一个集合，所以上式照用。对像参数的一级双向保持按[末端篇式 (1)](MS_TERMINAL_TREE.md)取得。其它记录依[按需坐标篇 §5](MS_DELAYED_COORDINATES.md) 先后通过 $E$ 和 $F^Q$，只用这一步延续，不涉及延续的极限选择。
+于是直接使用
+$$
+ [a,[u,f]_{F^Q}]_E\longmapsto p(f)(h[p[u]])(k[a]).
+$$
+即使公式使用临时顶行的可顺从谓词，点态有界真值表仍是 $P_1$ 的一个集合，故此图有界初等。对像参数的一级双向保持按[末端篇式 (1)](MS_TERMINAL_TREE.md)取得。其它记录及新末图的理论一起用[两次认证式 (4)](MS_DELAYED_COORDINATES.md)。这里只用一条延续边，没有延续的极限问题。
 
-$P_1$ 在这里仅作外部根。从未断言 $p_1(\delta)=p(\delta)$，也未要求 $p_1$ 与最初的外部图交换。§6 要求交换的是实际树的超幂图。
+$P_1$ 在这里仅作外部根。给 $L$ 这个零号位置最小编号，终点直接用[递推篇 §3](MS_SURVIVAL.md)的保留前缀断言取得。这样从 $P_1$ 发出的边都允许重新选图，实际复合坐标 $k$ 在 $\delta$ 以下也可以移动。要恢复供体前缀时才对最终结果作一次反向改选。没有要求 $p_1(\delta)=p(\delta)$，也不需要这张外部图和初始图交换。§6 用的是实际树中两条分支各自的超幂图。
 
 因此每条无下降边均对所用源弱可顺从。其后普通边用[后继篇 §3](MS_TYPE3_SHIFT.md)。未下降顶端的保持用[整片篇 §§1–4](MS_HEAD_SLICE.md)，只读 $B$ 的像。真下降以后各段都是通常的前鼠。两条分支的交错计算从充分晚处开始，不读特殊首边。故[整轮递推](MS_SURVIVAL.md)与[可数根的最后一步](MS_COUNTABLE_TOP.md)照用。这里不需要将左树抬成一棵以整行 $G$ 开头的新树。
 

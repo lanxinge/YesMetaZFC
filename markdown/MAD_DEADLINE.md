@@ -123,6 +123,8 @@ $$
 
 特别地，在问题 10.1 的 $\mathfrak s=\aleph_{\omega+1}$，**只有 $\aleph_\omega$ 这一处**需要新假设。甚至只要有 Fuchino–Soukup 包含式的共尾度 $\omega_1$ 部分就够。反过来，若所问的 $P$ 失败，则每一套 §3 的较早表都在平稳多个 $\gamma\in\aleph_{\omega+1}\cap\operatorname{cof}(\omega_1)$ 处失败。确切地，对每个这样的 $\gamma$，**任给**无界 $A\subseteq\gamma$，都可取一条严格递增共尾的 $\omega_1$ 子列，使每一张较早且包含于 $\gamma$ 的表只命中有限多个点。否则成功点将包含相对 club，恰为式 (3.1)。这是一个可直接检验的反例要求，尚未证明这种反例在 ZFC 中不能存在。若把对分歧集的要求改为只处理序型 $\omega_2$，可以从原稿 4.1 的另一个方向着手。[三角阵上的必要条件](MAD_BLOCK_REDUCTION.md)把此时的剩余问题压到 $\aleph_1$ 个两两有限交的集合。
 
+还可以把**普通搜索**和**块搜索**的截止高度分开。若 $\mathfrak s(\mathrm{ED}_{\rm fin})<\aleph_{\omega+1}$，只要排程到 $\aleph_\omega$，再用 $\mathfrak s\le\mathfrak a$ 处理普通搜索即可，见[三角阵分裂数篇](MAD_COLUMN_SPLITTING.md)。假想反例给出的极大族还必须通过[同步取列](MAD_SIMULTANEOUS_COLUMNS.md)的检验。
+
 ## 6　移植选择
 
 若目标是原稿引理 9.3，就要[宽度一的方阵](MS_SQUARE.md)。若目标是推论 1.5 的无 Woodin 分支，纸面上可以只作 §3 的单列命中。给定较强输入，[基本截面计数](MS_TRACE_LISTS.md)后用 §4.2 就能接入。另一方面，若后续直接从前鼠给出了较早的可数表，定理 3.1 不再要求保存生成这些表的结构或整条相容序列。这里只比较逻辑上充分的输入，没有给出它们之间严格的独立性分离。

@@ -7,7 +7,9 @@
 1. 在每个相关极限点 $\nu$，只要选定一条短的无界序列，并让它的每个真初段在 $\nu$ 前的某一行出现。该行可以严格晚于截断点。参见[见证包和提前出现的截面 §§3–5](MS_APPROACHABILITY.md)。在无 Woodin 分支，这给出当前最短的候选路线。它从一个算对后继的 Mitchell–Steel 模型出发，仍需[弱覆盖](MS_LOCAL_COVERING.md)和[首次坍缩](MS_FIRST_COLLAPSE.md)的精细结构。
 2. 在 $\lambda<\aleph_{\omega_1}$ 时，甚至只需每个有关截止点有一条无界序列，它的任一共尾 $\omega_1$ 子列都能被一个较早的可数表无限命中。参见[只取上端点的排程定理](MAD_DEADLINE.md)。这给论文问题 10.1 一个较弱的充分条件，没有在 ZFC 中单独解决该问题。
 
-另有一条直接研究问题 10.1 的路线。把排程放宽到只截断 $\omega_2$ 个分歧，若目标失败，可在三角阵上得到大小恰为 $\aleph_1$ 的极大族，按块宽理想检验极大性，实际两两有限交。在 $\mathfrak a_*>\aleph_1$ 时，[块抽取与整列分组 §§6–7](MAD_BLOCK_REDUCTION.md)还给出无穷多列上任意预置的可数多种权重同时趋零，以及完整三角阵上一条长 $\omega_1$ 的递降链。这些必要条件不使用方阵，没有排除这种族的存在。
+**问题 10.1 的进一步限制。** 若三角阵有界列宽理想 $J$ 的分裂数小于 $\mathfrak s$，[把块搜索提前结束](MAD_COLUMN_SPLITTING.md)直接给出 $P_{\mathfrak c}$。反例必须有 $\mathfrak s(J)=\mathfrak s=\aleph_{\omega+1}$ 且 $\mathfrak a(J)=\aleph_1$。[三角阵归约](MAD_BLOCK_REDUCTION.md)和[同步取列](MAD_SIMULTANEOUS_COLUMNS.md)还把反例变成 $\aleph_1$ 张两两只有有限条公共边的局部有限图，任意向前邻居数无界的边集与其中某张图的交仍有无界向前邻居数。这个结论和[严格递降链](MAD_BLOCK_REDUCTION.md)都不需要 $\mathfrak a_*>\aleph_1$。同一批列上的可数权重估计仍保留该附加条件。
+
+**问题 10.2 的进一步限制。** 在 $\mathfrak s<\mathfrak b$ 时，若有大小 $\mathfrak s$ 的分裂族及一条预先给定的趋于无穷的速度，使每个无限集都能被某项分成两边、两边计数同时无穷多次达到该速度，则有 $P_{\mathfrak c}$。见[分裂计数 §§1–3](MAD_SLOW_SPLITTING.md)。在 $\mathfrak s=\aleph_{\omega_1}$ 的假想反例中，[该篇 §4](MAD_SLOW_SPLITTING.md)还把每个有界前缀的反侧限制到可数多种模有限取值，但不同前缀所取子列不能直接合并。
 
 在无可测内模型分支，先做 [Dodd–Jensen 覆盖](DJ_COVERING.md)，再用[奇异前驱的直接构造 §9](DJ_SINGULAR_LISTS.md)简化第零级情形，正则前驱用 §3.1。这样可以把重叠扩张子理论留给较弱假设下的结论。若目标包括原稿**引理 9.3 本身**，见[宽度一的文献证明](MS_SQUARE.md)以及[按成功输入缩短序型](MS_WIDTH_ONE.md)。
 
@@ -32,6 +34,7 @@
 | 没有 Woodin 内模型时怎样得到方阵 | [弱覆盖与短方阵](MS_SQUARE.md) | 本文给出弱覆盖到应用的推导。Jensen–Steel 与 Schimmerling–Zeman 的深层输入仍属文献定理 |
 | 鲁棒构造在 MS 索引下怎样运作 | [构造次序](MS_ARRAY.md)、[高处壳认证](MS_CERTIFICATION.md)和[厚壳反射](MS_STATIONARY_CERTIFICATE.md) | 在一个集合高度检验可数测试，用[单个种子](MS_ONE_SMALL.md)先取得 1-小性 |
 | 缺失初段如何变成实际候选 | [生成元截点](MS_FIRST_SEGMENT.md)、[长片段的 Woodin 反证](MS_FRAGMENT_WOODIN.md)和[额外坐标](MS_EXTRA_COORDINATE.md) | 在非基数生成元处用[缺失截面开树](MS_OPENING_SLICE.md)，直接比较两图。原书临时第二型的语法核对保留在文献路线 |
+| 能否不增坐标就处理非基数生成元 | [两个高度](MS_TWO_HEIGHTS.md)、[双模型树](MS_TWO_HEIGHT_TREES.md)、[两份记录](MS_DUAL_RECORDS.md)、[特殊交错](MS_SPECIAL_CROSSING.md) | 候选证明。把一个指定子集的迹沿供体历史移动，只截取真正前鼠的行 |
 | 有机会加行时是否真能留下它 | [阶段定位](MS_STAGE_TIMING.md)、[双头唯一性](MS_NEXT_EXTENDER.md)、[末端树](MS_TERMINAL_TREE.md) | 用[可数端点](MS_COUNTABLE_TOP.md)处理 $\omega_1+1$，再按次数取得下一核心 |
 | 第三型内部行的像高于实际层时如何修正 | [被动层内的一级凝聚](MS_PASSIVE_CORRECTION.md) | 把目标行和作用段放进更高的被动层，只从较早的真实阶段传递凝聚 |
 | 堆栈高度为何有足够大的共尾度 | [堆栈起点](MS_STACK_BASE.md)、[普通次数](MS_STACK_ALIGN.md)、[压扁边界](MS_STACK_TOP.md) | 用两组递增的低表和真段的直接极限，第三型另按整片测试取回 |
@@ -47,6 +50,7 @@
 | 共尾以后如何取回集合型下方模型 | [恢复生成参数与两个满同构](MS_SET_PULLBACK.md) | 先用[两个共尾度](MS_REPAIR_BOUNDS.md)排除首次失败的修正，再用普通前鼠壳定理 |
 | 能否不选最小坏模型 | [集合型的直接比较](MS_DIRECT_COMPARISON.md) | 候选推导。在共用后继时按来源辨认末模型，以低片段的对角化处理不同界 |
 | 有最大基数的背景怎样结束反证 | [高度型的比较与重选](MS_WEASEL_COMPARISON.md)、[两种下降](MS_TERMINATION.md)和[最后一次复制](MS_LAST_COPY.md) | 只重启完整初段。换根时降低低坐标像的上界，同根截短时降低构造阶段。最后先在真实阶段求值再回溯 |
+| 换背景时如何认出同一份记录 | [传递初等子结构与有限指派](MS_RECORD_REALIZATION.md)、[复合支撑](MS_DELAYED_COORDINATES.md) | 固定背景高度作删点递归。用两次认证合并第三型内部行和后续回跳的求值，到最后才反向选择 |
 | 同一节点的两个初段怎样送回背景 | [回溯](MS_RESURRECTION.md)、[两种单步改选](MS_CHANG_TRACE.md) | 先取共同段，再选保留主图或备用坐标。仍依赖 MS 索引的认证及凝聚 |
 | 多根树的整轮选择怎样接到下一轮 | [可数树的递推](MS_SURVIVAL.md)、[极限分支](MS_MULTI_BRANCH.md) | 区分必须保留指定分支与只需同一被动末模型的场合 |
 | 修正根和中间比较的备用根从何处得到 | [各批实际来源](MS_JOINT_SOURCES.md)、[特殊树的放大](MS_ENLARGEMENT.md) | 核对有限修正、回跳坐标与供体多测子集的第一步，仍用 MSS 的片段与次数计算 |
@@ -55,8 +59,11 @@
 | 如何跳过方阵生成 | [从局部一级坍缩到可逼近性](MS_APPROACHABILITY.md) | 候选推导。用最小成功见证的出现次序得到已在早期层中的截面 |
 | 若仍想沿用原文的提升分类 | [只在孤立指标读取超幂](MS_DEADLINE.md) | 候选推导。保留普通凝聚，绕开中间超幂的第三型补全 |
 | 若还要得到完整弱方阵 | [一次因子分解重算截面](MS_TRACE_LISTS.md) | 候选推导。保留第三型补全，在给定积点按有限参数制表 |
-| 原稿若要宽度一，怎样只留一行 | [索引和选行](MS_INDEX_TRANSLATION.md)、[闭尾和最小缺号](MS_WIDTH_ONE.md) | 还用 SZ 的凝聚与强除子理论。两套索引下完整策略的衔接未解决 |
+| 原稿若要宽度一，怎样只留一行 | [索引转换](MS_INDEX_TRANSLATION.md)、[普通可迭代性](MS_ORDINARY_ITERATION.md)、[局部凝聚](MS_LOCAL_SQUARE.md)、[缩短序型](MS_WIDTH_ONE.md) | 已有从单树到各真段的候选证明。仍使用 Jensen 的完整可迭代性定理 |
+| 原鼠上的选择如何沿各行传递 | [除子小段](MS_DIVISOR_HULL.md)、[公式与投射换算](MS_PROTO_FORMULAS.md)、[一次普通凝聚](MS_PROTO_CONDENSATION.md)、[低迹共同界](MS_DOMAIN_CLOSURE.md)、[正反判定表](MS_DIVISOR_TESTS.md)、[选取的稳定性](MS_DIVISOR_TAIL.md) | 只对这里出现的 A 型及被动段作推导。使用 Zeman 的参数普遍性和凝聚，保留 SZ 的分型 Łoś 定理、插值及广义见证判据 |
 | 排程条件还能弱到哪里 | [截止前命中及包含式](MAD_DEADLINE.md) | 与 $P(\mathfrak s,\omega_1)$ 的等价、单个上端点与提前读取 |
+| 问题 10.1 还能加什么限制 | [商代数分裂数](MAD_COLUMN_SPLITTING.md)、[同步取列](MAD_SIMULTANEOUS_COLUMNS.md) | 前者让块搜索在 $\aleph_\omega$ 以内分裂，后者从假想反例得到同时增宽的可数子族。没有在 ZFC 中排除全部取值 |
+| 问题 10.2 的反例对每个分裂族有什么要求 | [分裂计数与子列](MAD_SLOW_SPLITTING.md) | 同一无限集上每个预置切集都有一侧慢于全部预置速度，速度族可任取小于 $\mathfrak b$ 的大小 |
 | 怎样喂给论文的排程 | 本篇 §§1–5 | 计数、正则前驱列表和分情形收尾 |
 
 “已有”指当前源码中有对应声明。“纸面推导”指文中写出了证明，但这些新增步骤没有 Lean 核验。特别是有限项图的论证属于待检验的新方案，不能把这几篇笔记当作已经完成形式化的证明。下一轮最应优先检验的是[低返回与限制](DJ_EM_DIAGRAM.md)及[高层返回运算的保持](DJ_MOUSE_LIFT.md)。若只取排程，[短列表 §9](DJ_SINGULAR_LISTS.md) 已可绕开第零级以下的弱坍塌。较高等级的有限支撑类型计数仍用该篇 §6.2。
@@ -176,8 +183,18 @@ $$
 
 取逆否即得所需的 Woodin 内模型下界。这里不用任意高度分支中从可测基数假设推出的 $k(\rho)=\rho$。
 
-## 6　实施范围
+## 6　从纸面证明进入仓库
+
+下表按证明依赖区分已有声明、这批笔记的候选推导和仍要建立的基础定理。引用文献可以完成数学上的应用。在仓库内移植时，文献编号本身不能充当 Lean 证明。
+
+| 目标 | 已有切入点 | 本次推导落在哪里 | 仍需的数学输入 |
+|---|---|---|---|
+| 无可测内模型下的覆盖 | [缺失壳](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverMissingExtension.lean)、[固定谓词壳](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateHull.lean)、[短鼠缺口](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverTightMouse.lean) | [有限项图式 (2.3)、(5.2)](DJ_EM_DIAGRAM.md)及[双向搬运](DJ_MOUSE_LIFT.md)将最早缺失转为统一低表 | 仓库的单测度迭代、谓词层凝聚、有限支撑移位。须将较高等级的限制和返回操作逐级证明 |
+| 无 Woodin 内模型时只求推论 1.5 | 共用 Jensen 层、秩段及谓词计算 | [两轮覆盖](MS_COVER_ROUTE.md)只要一个正确后继，再用[可提前出现的截面](MS_APPROACHABILITY.md)接排程 | MS 前鼠、次数超幂、比较、坚实性和凝聚。两次认证各自需要[全体实数和子列的范围](MS_CERTIFICATION.md) |
+| 原稿引理 9.3 的内部方阵 | [传输](../YesMetaZFC/SetTheory/Ideal/CardinalSquareTransfer.lean)及[无贯穿](../YesMetaZFC/SetTheory/Ideal/CardinalSquare.lean)已有声明 | [索引转换](MS_INDEX_TRANSLATION.md)后以[两种行](MS_SQUARE_ROWS.md)和[参数稳定性](MS_DIVISOR_TAIL.md)得到闭尾，再按[成功编号](MS_WIDTH_ONE.md)缩短 | Fuchs 的模型和策略翻译，Jensen 3.8.18，Zeman 9.2.15、9.3.1–2，SZ 的分型超幂、插值与直极限。方阵的额外统一可定义性不在目标中 |
+
+本轮采用的原鼠推导有一条容易混淆的先后关系。先以[截面对角化](MS_DIVISOR_HULL.md)认出给定除子的小段。对插值产生的**新**结构，[式 (5) 的移位](MS_PROTO_CONDENSATION.md)先给良基性，再由[公式换算](MS_PROTO_FORMULAS.md)确定投射。此时可用普通凝聚的第一部分得到坚实性，之后才可比标准参数、认出健全性并使用凝聚分类。最后[两张判定表](MS_DIVISOR_TESTS.md)只比较同一个有界问题的答案。问题 10.1 和 10.2 的附加条件都不参与这条证明。
 
 优先把 [`CoverPredicateHull.lean`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateHull.lean) 和[固定谓词篇](DJ_PREDICATE_LIFT.md)的首个缺口证明连起来。接着做[有限项图](DJ_EM_DIAGRAM.md)真正困难的限制与比较，落实[高层商](DJ_MOUSE_LIFT.md)和[统一低表](DJ_SHIFT_TABLE.md)。这些文件写的是对现有定义的数学推导。高层图的可迭代性须由真实历史或真初段限制构造，不能在 Lean 声明中无来源地加入一组全称假设。
 
-要保留原论文完整的引理 9.3，可直接用 Schimmerling–Zeman 2001 的定理。若要展开构造，[按成功输入缩短序型](MS_WIDTH_ONE.md)给出较短的相容化证明，仍须处理[迭代规则的差异](MS_INDEX_TRANSLATION.md)。若只证明无 Woodin 分支的应用，按[两轮覆盖](MS_COVER_ROUTE.md)、[首次坍缩](MS_FIRST_COLLAPSE.md)、[提前出现的截面](MS_APPROACHABILITY.md)、[排程](MAD_DEADLINE.md)推进。[来源篇 §§6–7](MS_JOINT_SOURCES.md)分开处理两批延续与多次重选。高处选行的[直接比较](MS_OPENING_SLICE.md)只处理本题的首个缺失截面。原书定义及反向改选所依赖的输入见[主线 §6](MS_COVER_ROUTE.md)。
+要保留原论文完整的引理 9.3，可直接用 Schimmerling–Zeman 2001 的定理。若要展开构造，[按成功输入缩短序型](MS_WIDTH_ONE.md)给出较短的相容化证明，迭代规则的换算见[展开树](MS_COLUMN_TREE.md)和[极限分支](MS_COLUMN_LIMIT.md)。若只证明无 Woodin 分支的应用，按[两轮覆盖](MS_COVER_ROUTE.md)、[首次坍缩](MS_FIRST_COLLAPSE.md)、[提前出现的截面](MS_APPROACHABILITY.md)、[排程](MAD_DEADLINE.md)推进。[来源篇 §§6–7](MS_JOINT_SOURCES.md)分开处理两批延续与多次重选。高处选行的[直接比较](MS_OPENING_SLICE.md)只处理本题的首个缺失截面。原书定义及反向改选所依赖的输入见[主线 §6](MS_COVER_ROUTE.md)。

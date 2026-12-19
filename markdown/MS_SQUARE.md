@@ -26,7 +26,7 @@ $$
 
 由 [Schimmerling–Zeman，Square in Core Models，Theorem 2](https://doi.org/10.2307/2687750)，在 Mitchell–Steel 核心模型的每个无限基数处有宽度一的方阵。仅取 $\lambda$ 的那一列。此处不能把针对 Jensen 索引、以非 subcompact 为条件的另一个结论直接套用到 $K_*$。
 
-若要拆开内部构造，[索引转换篇](MS_INDEX_TRANSLATION.md)尝试在相同纯集合上取得一个避开活动行的 club。[宽度一篇](MS_WIDTH_ONE.md)以该类 club 为起点，按 SZ 2004 的两类凝聚取得闭尾，再按最小缺失的成功输入缩短普通行。该篇 §§2、4 的相容性和序型论证不需要改变迭代规则。要把整个构造用于此处，仍须验证翻译后的初段条件及弱可迭代性。
+若要拆开内部构造，[索引转换篇](MS_INDEX_TRANSLATION.md)在相同纯集合上取得一个避开活动行的 club。[普通迭代篇](MS_ORDINARY_ITERATION.md)给出从一个正规 $s$ 策略到所有普通真段弱可迭代性的新推导。再用[两个凝聚例外](MS_LOCAL_SQUARE.md)及 SZ 2004 的原鼠理论，在 $W$ 内作[宽度一构造](MS_WIDTH_ONE.md)。这条路线只需第二次弱覆盖取得的 $W$。以下关于向上转移的推理对它同样适用。
 
 若文献序列只在 $(\lambda,\nu)$ 上给出，先把这些行都截到严格高于 $\lambda$ 的尾段。仍是 club，新的积点仍严格大于 $\lambda$，相容性由取交交换。再对每个非零极限 $\beta\le\lambda$ 放入 $C_\beta=\beta$。这些短行彼此相容，与尾段行没有交叉的积点条件。这样才与仓库 [`Oc_card_square_d`](../YesMetaZFC/SetTheory/Ideal/CardinalSquare.lean) 的全定义域要求相同。
 
