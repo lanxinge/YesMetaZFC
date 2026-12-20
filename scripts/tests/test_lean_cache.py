@@ -191,6 +191,7 @@ class CacheTests(unittest.TestCase):
 
     def prepare_pack(self):
         (self.root / "YesMetaZFC.lean").write_text("import Init\n")
+        (self.root / "lakefile.toml").write_text('name = "YesMetaZFC"\n')
         for name in ("LICENSE", "NOTICE"):
             (self.root / name).write_text("test notice\n")
         toolchain = self.root / "toolchain"
@@ -216,6 +217,44 @@ class CacheTests(unittest.TestCase):
         self.assertNotIn("lib/lean/DeletedModule.olean", names)
         self.assertIn("share/YesMetaZFC/LICENSE", names)
         self.assertIn("share/YesMetaZFC/third-party/lean4/LICENSES", names)
+
+    def test_precompiled_imports_survive_both_profiles(self):
+        output = self.prepare_pack()
+        root = "YesMetaZFC.Tactic.Flow"
+        child = root + ".Index"
+        (self.root / "lakefile.toml").write_text(
+            f'[[lean_lib]]\nname = "ProofSearch"\nroots = ["{root}"]\nprecompileModules = true\n')
+        targets = {
+            "ProofSearch:modules": [child, root], f"+{root}:precompileImports": [child],
+            "ProofSearch:shared": "lib/libYesMetaZFC_ProofSearch.so",
+            f"+{child}:o.export": "ir/YesMetaZFC/Tactic/Flow/Index.c.o.export",
+            f"+{root}:o.export": "ir/YesMetaZFC/Tactic/Flow.c.o.export",
+            f"+{child}:dynlib": "lib/lean/YesMetaZFC_YesMetaZFC_Tactic_Flow_Index.so",
+        }
+        required = {f + ext for f in targets.values() if isinstance(f, str)
+                    for ext in ("", ".hash", ".trace")}
+        ordinary, stale = "ir/YesMetaZFC.c.o.export", "lib/lean/YesMetaZFC_Deleted.so"
+        for name in required | {ordinary, stale}:
+            path = self.build / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+
+        def command(directory, *args, **kwargs):
+            if args[0] != "lake":
+                return self.pack_command(directory, *args, **kwargs)
+            self.assertEqual(args[1:4], ("--no-build", "--json", "query"))
+            return "\n".join(json.dumps(str(self.build / v) if isinstance(v, str) else v)
+                             for v in (targets[t] for t in args[4:]))
+
+        with patch.object(cache, "identity", return_value=self.info), \
+                patch.object(cache, "run", side_effect=command), patch.object(cache, "build_all"):
+            for kind in ("lean", "full"):
+                archive = cache.pack_cache(self.root, output, kind)
+                with tarfile.open(archive) as bundle:
+                    names = {member.name for member in cache.safe_members(bundle, kind)}
+                self.assertFalse(required - names, required - names)
+                self.assertEqual(ordinary in names, kind == "full")
+                self.assertNotIn(stale, names)
 
     def test_source_change_during_pack_preserves_previous_archive(self):
         output = self.prepare_pack()

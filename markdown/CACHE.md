@@ -7,8 +7,8 @@ CI 在 Linux x86-64 和 ARM64 上为指定提交和 Lean 工具链分别生成 `
 
 | 类型 | 内容 | 适用场景 |
 | --- | --- | --- |
-| `lean`（默认） | 全部独立模块的 `.olean`、`.ilean`、Lake 跟踪文件，以及默认 `leanArts` 要求的生成 C/LLVM 文件和元数据 | 编辑器、阅读证明、继续形式化开发 |
-| `full` | `lean` 的内容，加原生对象文件、静态库、共享库 | 原生链接及完整开发环境 |
+| `lean`（默认） | 全部模块的 `.olean`、`.ilean`、C/LLVM 文件和 Lake 记录，以及导入预编译战术所需的对象文件、插件和共享库 | 编辑器、阅读证明、继续形式化开发 |
+| `full` | `lean` 的内容，加全库的原生对象文件、静态库和共享库 | 原生链接及完整开发环境 |
 
 两个类型都包含本项目的 `LICENSE` 和 `NOTICE`，以及 `share/YesMetaZFC/third-party/lean4/`
 下的工具链 `LICENSE`、`LICENSES`，保留相应第三方组件的许可说明。
