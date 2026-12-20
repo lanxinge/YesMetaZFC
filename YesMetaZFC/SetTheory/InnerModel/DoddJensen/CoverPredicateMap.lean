@@ -2,9 +2,9 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CorePredicateRegion
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverSpan
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverElementary
 
-/-! # 固定有界关系谓词后的 Jensen 层映射
+/-! # 有界关系谓词下的 Jensen 层映射
 
-只反射层值这一条公式，同时得到所有较低层上的原像。
+层值只需反射一条公式。两个谓词可以不同，因而也适用于早期壳。
 -/
 
 namespace YesMetaZFC.SetTheory.InnerModel
@@ -32,10 +32,10 @@ theoremₛ Dj_hull_map_d.fix_relation_l (h : Dj_hull_map_d k ω μ δ κ B j Φ)
   exact ⟨ik,eq ▸ yr⟩
 
 variable (read : (⟨3,ja_value_m .newest (.bound 1) (.bound 2),
-    by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ) (rr : Rd_entry_d R R j)
+    by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ) (rr : Rd_entry_d R P j)
 include read rr in
 theoremₛ lr_predicate_map_l {a b} (m : Lr_map_d k ω B j Φ) (ab : Rd_entry_d a b j) (level : Ja_value_d R a X) :
-    ∃ Y, Rd_entry_d X Y j ∧ Ja_value_d R b Y := by
+    ∃ Y, Rd_entry_d X Y j ∧ Ja_value_d P b Y := by
   let N := rt_model_l B m.ne_l
   let r : N.Domain := ⟨R,m.src_l rr⟩
   let u : N.Domain := ⟨a,m.src_l ab⟩
@@ -45,7 +45,7 @@ theoremₛ lr_predicate_map_l {a b} (m : Lr_map_d k ω B j Φ) (ab : Rd_entry_d 
   obtain rfl := ja_value_unique_l K level raw
   obtain_dep ⟨Y,ly⟩ := m.value_l L.property
   let ρ : Env N 3 := ⟨Fin.cases r (Fin.cases u (fun _ => L)),fun _ => r⟩
-  let σ : Env M 3 := ⟨Fin.cases R (Fin.cases b (fun _ => Y)),fun _ => R⟩
+  let σ : Env M 3 := ⟨Fin.cases P (Fin.cases b (fun _ => Y)),fun _ => P⟩
   have eq := m.sat_l Z hw read ρ σ (Fin.cases rr (Fin.cases ab (fun _ => ly)))
   exact ⟨Y,ly,(ja_value_sat_l σ .newest (.bound 1) (.bound 2)).mp
     (eq.mp ((ja_value_sat_l ρ .newest (.bound 1) (.bound 2)).mpr lev))⟩

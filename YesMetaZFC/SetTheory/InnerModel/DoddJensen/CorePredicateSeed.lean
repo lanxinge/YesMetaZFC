@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreLocalStructure
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreHullCollapse
 import YesMetaZFC.SetTheory.InnerModel.OrdinalPresentation
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateBoundedGap
 
 /-! # 把传递底集压成一个小序数上的关系谓词
 
@@ -22,13 +23,7 @@ local_alias "I" => kp_pair_l k
 theoremₛ ja_relation_self_l (oa : M.IsOrdinal a) (rel : M.IsSetRelationOn I R a) :
     Ja_member_d R R := by
   obtain_dep ⟨b,B,ob,lev,ab⟩ := ja_member_ordinal_l Z R oa
-  have cl := ja_value_closed_l L ob lev
-  obtain_dep ⟨Q,qb,sq⟩ := ja_prod_l k cl.1 ab ab
-  have sub : M.MemberSubset R Q := by
-    intro p pr
-    obtain_dep ⟨u,v,pair⟩ := rel.1 p pr
-    balance via [rel.2 u v ⟨p,pair,pr⟩, sq]
-  exact ⟨b,B,ob,lev,cl.2 Q qb R ⟨fun p pr => ⟨sub p pr,pr⟩,fun _ _ h => h⟩⟩
+  exact ⟨b,B,ob,lev,(ja_value_closed_l L ob lev).relation_l k ab rel⟩
 
 theoremₛ ja_relation_seed_l (oa rel) (code : Wc_map_d a R T f) (at' : M.mem A T)
     (hx : Dj_mouse_construct_d A x) : Ja_member_d R x := by

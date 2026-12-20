@@ -62,18 +62,21 @@ private theoremₛ pr_swi_read_l (Z : M.Models ZF) {ω A B α c C R n F r}
   · rintro ⟨x, truth, pair⟩
     balance via [check]
 
-/-- 第一投影无法在原层内单射到任何严格较小的序数。 -/
-theoremₛ Ra_pr1_d.no_small_injection_l (Z) {ω A B α c C R ρ κ f}
+/-- 沿层内单射把任意域上的 Σ₁ 截面压到投影以下。保留解码式，
+使得像一旦落到更早的层，原表也能在那里复原。 -/
+theoremₛ Ra_pr1_d.image_separation_l (Z) {ω A B α c C R ρ κ f X D}
     (hw oa hC hs same)
-    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (lt : M.mem κ ρ) (fC : M.mem f C) :
-    ¬ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f ρ κ := by
+    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (lt : M.mem κ ρ)
+    (low : M.MemberSubset κ C) (fC : M.mem f C)
+    (hf : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f X κ)
+    (defD : Ra_s1_subset_d (kp_pair_l (ZF.modelsKP Z)) ω c C X D) :
+    ∃ E, M.mem E C ∧ M.MemberSubset E κ ∧
+      ∀ x, M.mem x D ↔ ∃ y, M.mem y E ∧ Rd_entry_d x y f := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
-  intro hf
   have tr := ja_value_trans_l K hC
-  have sub : M.MemberSubset ρ C := fun x hx => (hf.1.2.2 x hx).elim fun y q => (rd_entry_transitive_l tr fC q.2).1
-  obtain_dep ⟨D, no, a, n, F, r, b, s, u, i, ha, bw, fn, uC, iw, spec⟩ := hρ.2.1
+  obtain_dep ⟨a,n,F,r,b,s,u,i,ha,bw,fn,uC,iw,spec⟩ := defD
   have aC := ja_sformula_mem_l Z hw oa hC uC ha.1
   have sC := rd_finite_seq_mem_l Z hw (ja_value_closed_l K oa hC).1 uC bw fn
   obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
@@ -86,7 +89,7 @@ theoremₛ Ra_pr1_d.no_small_injection_l (Z) {ω A B α c C R ρ κ f}
   obtain_dep ⟨E, eC, es⟩ := hρ.separation_l Z lt ha' bw' fn' uC iw'
   have image y : M.mem y E ↔ M.mem y κ ∧ ∃ x, M.mem x D ∧ Rd_entry_d x y f := by
     refine (es y).trans (and_congr_right fun hy => ?_)
-    let z : {y // M.mem y C} := ⟨y, sub y (hρ.1.transitive κ lt y hy)⟩
+    let z : {y // M.mem y C} := ⟨y, low y hy⟩
     have sat : Formula.satisfies (ρ₀.push z) pr_swi_m ↔ ∃ x : {v // M.mem v C},
         Ssk_wit_d I ω c C u a i s x.val ∧ Rd_entry_d x.val y f :=
       pr_swi_read_l Z hw oa hC hs same (ρ₀.push z) ha iw
@@ -95,7 +98,19 @@ theoremₛ Ra_pr1_d.no_small_injection_l (Z) {ω A B α c C R ρ κ f}
       exact ⟨x.val, (spec _).mpr ⟨hf.1.input_mem_of_pairMember h, q⟩, h⟩
     · rintro ⟨x, dx, h⟩
       have q := (spec x).mp dx
-      exact ⟨⟨x, sub x q.1⟩, q.2, h⟩
+      exact ⟨⟨x, (rd_entry_transitive_l tr fC h).1⟩, q.2, h⟩
+  refine ⟨E,eC,fun y hy => ((image y).mp hy).1,fun x => ⟨?_,?_⟩⟩
+  · intro dx
+    obtain_dep ⟨y,yκ,xy⟩ := hf.1.2.2 x ((spec x).mp dx).1
+    exact ⟨y,(image y).mpr ⟨yκ,x,dx,xy⟩,xy⟩
+  · rintro ⟨y,ye,xy⟩
+    obtain_dep ⟨_,z,zd,zy⟩ := (image y).mp ye
+    exact (hf.2 x z y xy zy).symm ▸ zd
+
+/-- 只用图和像所在的层作有界分离，函数的定义域无需另外给出。 -/
+theoremₛ ja_preimage_mem_l (Z) {A α C f E D} (oa hC fC) (eC : M.mem E C)
+    (dec : ∀ x, M.mem x D ↔ ∃ y, M.mem y E ∧ Rd_entry_d x y f) : M.mem D C := by
+  let k := ZF.modelsKP Z
   obtain_dep ⟨T, tC, tt, ft⟩ := ja_transitive_enclosure_l Z hC fC
   let ψ : Delta0UnarySchema 2 := {
     code := closedₛ (Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)))
@@ -108,14 +123,23 @@ theoremₛ Ra_pr1_d.no_small_injection_l (Z) {ω A B α c C R ρ κ f}
   have eq : U = D := by
     apply Z.1.eq_of_same_members
     intro x
-    refine ((us x).trans (and_congr_right fun _ => cut x)).trans ⟨?_, ?_⟩
-    · rintro ⟨_, y, ye, xy⟩
-      obtain_dep ⟨_, z, zd, zy⟩ := (image y).mp ye
-      exact (hf.2 x z y xy zy).symm ▸ zd
-    · intro dx
-      obtain_dep ⟨y, yκ, xy⟩ := hf.1.2.2 x ((spec x).mp dx).1
-      exact ⟨(rd_entry_transitive_l tt ft xy).1, y, (image y).mpr ⟨yκ, x, dx, xy⟩, xy⟩
-  exact no (eq ▸ hU)
+    rw [us x,cut x,dec x]
+    exact and_iff_right_of_imp fun ⟨_,_,xy⟩ => (rd_entry_transitive_l tt ft xy).1
+  exact eq ▸ hU
+
+/-- 第一投影无法在原层内单射到任何严格较小的序数。 -/
+theoremₛ Ra_pr1_d.no_small_injection_l (Z) {ω A B α c C R ρ κ f}
+    (hw oa hC hs same)
+    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (lt : M.mem κ ρ) (fC : M.mem f C) :
+    ¬ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f ρ κ := by
+  let K := ZF.models_kpi_l Z
+  intro hf
+  have tr := ja_value_trans_l K hC
+  have sub : M.MemberSubset ρ C := fun x hx => (hf.1.2.2 x hx).elim fun y q => (rd_entry_transitive_l tr fC q.2).1
+  obtain_dep ⟨D,no,defD⟩ := hρ.2.1
+  obtain_dep ⟨E,eC,_,dec⟩ := hρ.image_separation_l Z hw oa hC hs same lt
+    (fun y hy => sub y (hρ.1.transitive κ lt y hy)) fC hf defD
+  exact no (ja_preimage_mem_l Z oa hC fC eC dec)
 
 /-- 可接受性把投影以下的序数子集从原层降到第一归约的载体。 -/
 theoremₛ Ra_r1_d.small_subset_mem_l (Z) {ω A α c C R ρ p β B Q d S ξ D}

@@ -33,6 +33,16 @@ theoremₛ ja_inner_limit_l (ie : M.mem i η) :
   exact ⟨s,(read s).mpr ⟨rd_succ_closed_l k (ja_value_closed_l K ob lb).1
     ((read x).mp xu).1 xs,os⟩,xs.predecessor_mem⟩
 
+/-- 极限界可以同时越过两个指定的低序数。 -/
+theoremₛ ja_inner_limit_pair_l (ie) (ve : M.mem v η) :
+    ∃ u, M.mem u η ∧ M.IsLimitOrdinal u ∧ M.mem i u ∧ M.mem v u := by
+  rcases KP.ordinal_trichotomy_l k (lim.1.mem ie) (lim.1.mem ve) with rfl | lt | gt
+  · balance via [ja_inner_limit_l Z lim lev ht ve]
+  · obtain_dep ⟨u,ue,h,vu⟩ := ja_inner_limit_l Z lim lev ht ve
+    exact ⟨u,ue,h,h.1.transitive v vu i lt,vu⟩
+  · obtain_dep ⟨u,ue,h,iu⟩ := ja_inner_limit_l Z lim lev ht ie
+    exact ⟨u,ue,h,iu,h.1.transitive i iu v gt⟩
+
 /-- 同时越过谓词支撑与新关系的域。每个真后层中都能读出 η 到该界的单射。 -/
 theoremₛ Ra_first_gap_d.number_l (hw : M.IsOmega ω) (ie) (rel : M.IsSetRelationOn I R i)
     (gap : Ra_first_gap_d R η L a X Y) :
@@ -41,14 +51,7 @@ theoremₛ Ra_first_gap_d.number_l (hw : M.IsOmega ω) (ie) (rel : M.IsSetRelati
       ∀ {c W}, M.IsOrdinal c → Ja_value_d R c W → M.mem Y W →
         ∃ f, M.mem f W ∧ M.IsSetInjectionFromTo I f η u := by
   obtain_dep ⟨v,ve,x,xy,low,new⟩ := gap.new
-  have both : ∃ u, M.mem u η ∧ M.IsLimitOrdinal u ∧ M.mem i u ∧ M.mem v u := by
-    rcases KP.ordinal_trichotomy_l k (lim.1.mem ie) (lim.1.mem ve) with rfl | lt | gt
-    · balance via [ja_inner_limit_l Z lim lev ht ve]
-    · obtain_dep ⟨u,ue,h,vu⟩ := ja_inner_limit_l Z lim lev ht ve
-      exact ⟨u,ue,h,h.1.transitive v vu i lt,vu⟩
-    · obtain_dep ⟨u,ue,h,iu⟩ := ja_inner_limit_l Z lim lev ht ie
-      exact ⟨u,ue,h,iu,h.1.transitive i iu v gt⟩
-  obtain_dep ⟨u,ue,h,iu,vu⟩ := both
+  obtain_dep ⟨u,ue,h,iu,vu⟩ := ja_inner_limit_pair_l Z lim lev ht ie ve
   have sub := low.mono_l (h.1.transitive v vu)
   obtain_dep ⟨s,us,gen⟩ := gap.generated_l Z hw lim.1 (h.1.transitive i iu) ue rel xy sub new
   refine ⟨u,s,x,iu,ue,h,us,xy,sub,new,gen,?_⟩

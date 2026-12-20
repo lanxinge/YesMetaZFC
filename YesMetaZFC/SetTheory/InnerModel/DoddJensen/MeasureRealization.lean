@@ -47,27 +47,27 @@ theoremₛ dj_real_const_graph_l (Z) ..
     exact and_congr ((spec x B).trans (and_iff_right hx)) Iff.rfl
 
 /-- 同一坍塌图把商内的原公式真值变为传递像内的真值。 -/
-theoremₛ dj_collapse_delta_l (Z) {D X U R c G p C T Y F}
-    (h : Rp_model_d (kp_pair_l (ZF.modelsKP Z)) D X U R c G p C T) (hF)
+theoremₛ wc_collapse_delta_l (Z) {C T c Y F}
+    (src : Smdl_d (kp_pair_l (ZF.modelsKP Z)) c C T) (hF)
     {n} {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
-    (ρ : Env (Dj_quotient_l Z h) n) (η : Env M n)
+    (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := T) src.2.1) n) (η : Env M n)
     (link : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i) F) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨ω, hw, _⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
-  obtain_dep ⟨q, hq⟩ := h.code.2.1
+  obtain_dep ⟨q, hq⟩ := src.2.1
   obtain_dep ⟨y, hy, _⟩ := hF.function.2.1 q hq
   obtain_dep ⟨d, S, hdY, read⟩ := smdl_membership_l I Z ⟨y, hy⟩
   have ny : Smem_d I d Y S := ⟨hdY, read⟩
-  have iso := smap_of_iso_l I Z hw h.code hdY (hF.bijection_l k) (fun a b v w ha hb => by
+  have iso := smap_of_iso_l I Z hw src hdY (hF.bijection_l k) (fun a b v w ha hb => by
     have av := hF.function.bound_l ha
     have bw := hF.function.bound_l hb
     exact (hF.member a av.1 b bw.1 v av.2 w bw.2 ha hb).trans ((read v w).trans
       ((and_iff_right av.2).trans (and_iff_right bw.2))).symm)
   let η' : Env (smdl_structure_l I (R := S) hdY.2.1) n :=
     ⟨fun i => ⟨η.bound i, (hF.function.bound_l (link i)).2⟩, fun _ => ⟨y, hy⟩⟩
-  exact (smap_source_l I Z hw h.code hdY iso φ hc ρ η' link).trans
+  exact (smap_source_l I Z hw src hdY iso φ hc ρ η' link).trans
     ((smem_delta_image_l I ny hF.transitive hd η').trans (Formula.closed_env_l φ hc rfl))
 
 theoremₛ dj_realized_los_l (Z) {U a X D R c G p C T Y F}
@@ -81,7 +81,7 @@ theoremₛ dj_realized_los_l (Z) {U a X D R c G p C T Y F}
   let ρ : Env (Dj_quotient_l Z h) n :=
     ⟨fun i => ⟨Classical.choose (rep i), (hF.function.bound_l (Classical.choose_spec (rep i)).2).1⟩,
       fun _ => ⟨q, hq⟩⟩
-  exact (dj_collapse_delta_l Z h hF hd hc ρ η (fun i => (Classical.choose_spec (rep i)).2)).symm.trans
+  exact (wc_collapse_delta_l Z h.code hF hd hc ρ η (fun i => (Classical.choose_spec (rep i)).2)).symm.trans
     (dj_los_delta_l Z oa hX hD hU hG h hr hd hc f ρ (fun i => (Classical.choose_spec (rep i)).1))
 
 theoremₛ dj_real_const_delta_l (Z) {U a X D R c G p C T Y F}
@@ -106,7 +106,7 @@ theoremₛ dj_real_const_delta_l (Z) {U a X D R c G p C T Y F}
     Formula.closed_env_l φ hc (funext (fun _ => rfl))
   exact same.trans (abs.symm.trans
     ((dj_const_delta_l Z oa hX hD hU hG h hr graph hd hc ξ τ link).trans
-      (dj_collapse_delta_l Z h hF hd hc τ η (fun i => (Classical.choose_spec (rep i)).2))))
+      (wc_collapse_delta_l Z h.code hF hd hc τ η (fun i => (Classical.choose_spec (rep i)).2))))
 
 theoremₛ dj_real_ordinal_l (Z) {U a X D R c G p C T Y F x y}
     (oa hX hD hU hG)

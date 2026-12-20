@@ -69,7 +69,7 @@ theoremₛ swap_l (mv : M.mem μ v.val) (reg : M.IsRegularCardinal I v.val) (vr 
   obtain_dep ⟨f, base, cof, move, fix, above⟩ :=
     h.tail_action_l Z (fun x xv => (cut.trace.1 x xv).1) si sj sv ij jv hw rank left right vu vw
   obtain ⟨rt, inside, outside⟩ := out.rank_data_l C hw wk card cut atv vr
-  have rs := base.rank_l Z atv.stage_l.level cof rt rt inside inside outside outside
+  have rs := base.rank_l Z cof rt rt inside inside outside outside
   refine ⟨f, base, rs, move, ?_, ?_⟩
   · intro x xa
     have ar := (out.rank_data_l C hw wk card cut ati ai).1

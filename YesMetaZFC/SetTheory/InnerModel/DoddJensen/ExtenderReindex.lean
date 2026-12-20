@@ -31,6 +31,18 @@ theoremₛ Dj_frame_d.dichotomy_l {ξ S} (s : Dj_frame_d k κ X δ Y j)
   obtain ⟨ik, miss⟩ := (src i).mp ia
   exact (sat S i).mp miss ((read i).mpr ⟨ik, p⟩)
 
+/-- 沿坐标投影预合成的函数通过相等测试。 -/
+theoremₛ Dj_ext_d.reindex_eq_l (s : Dj_ext_d k κ X θ δ Y j A G)
+    {x y : Dj_term_m G δ} {p} (proj : Dj_proj_d κ j y.pt x.pt p)
+    (cp : Cp0_d κ κ A p x.fn y.fn) : x.test y κ j Eq := by
+  obtain_dep ⟨q,zq,id⟩ := s.identity_l Z (s.sub _ y.index)
+  apply (s.test_l Z (s.sub _ y.index) proj zq (s.equal _ _ x.member y.member)).mpr
+  refine (s.principal_l Z (s.sub _ y.index)).mono_l fun i ik a b ia ib => ?_
+  have ff := s.functions _ x.member
+  obtain_dep ⟨w,_,aw⟩ := ff.2.1 a (proj.1.bound_l ia).2
+  have iw := (cp.value_l proj.1 ff ia).mpr aw
+  exact ⟨w,w,aw,(fn0_function_l k zq.1).1.2 i i b (id i ik) ib ▸ iw,rfl⟩
+
 namespace Dj_real_d
 variable (s : Dj_real_d k κ X θ δ Y j A G T F)
   {n : Nat} {φ ψ : Formula 1 n}
@@ -46,14 +58,7 @@ theoremₛ reindex_l {f u} (zd : M.mem ζ δ) (xd) (xp : Dj_proj_d κ j ζ ξ p)
   obtain_dep ⟨g, gg, comp⟩ := s.reduce_l Z (x := x) s.project xp
   let y : Dj_term_m G δ := ⟨g, ζ, gg, zd⟩
   obtain_dep ⟨v, _, gv⟩ := s.value_l Z y
-  obtain_dep ⟨q, zq, id⟩ := s.identity_l Z (s.sub _ zd)
-  have eq : x.test y κ j Eq := by
-    apply (s.test_l Z (s.sub _ zd) xp zq (s.equal _ _ fg gg)).mpr
-    refine (s.principal_l Z (s.sub _ zd)).mono_l fun i ik a b ia ib => ?_
-    have ff := s.functions _ fg
-    obtain_dep ⟨w, _, aw⟩ := ff.2.1 a (xp.1.bound_l ia).2
-    have iw := (comp.value_l xp.1 ff ia).mpr aw
-    exact ⟨w, w, aw, (fn0_function_l k zq.1).1.2 i i b (id i ik) ib ▸ iw, rfl⟩
+  have eq := s.reindex_eq_l Z (x := x) (y := y) xp comp
   have same := (s.eq_l Z (x := x) (y := y) fu gv).mpr eq
   exact ⟨g, gg, comp, same.symm ▸ gv⟩
 

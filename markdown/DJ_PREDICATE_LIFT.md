@@ -1,6 +1,15 @@
 # 固定有界关系上的提升　从首个遗漏层到覆盖矛盾
 
-**纸面命题。** 在[主文](DJ_COVERING.md)的最小反例记号下，若 $H_\delta^K$ 有 `Dj_local_seed_d` 所述的小传递底集，则反例不存在。本篇给出相对 [`Dj_predicate_gap_d`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateHull.lean) 的论证。第 2 节以后的有限级选值、两个提升及同步选壳仍需在 Lean 中实现。
+**纸面命题。** 在[主文](DJ_COVERING.md)的最小反例记号下，若 $H_\delta^K$ 有 `Dj_local_seed_d` 所述的小传递底集，则反例不存在。本篇给出相对 [`Dj_predicate_gap_d`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateHull.lean) 的论证。
+
+**Lean 入口。** [`Dj_failure_d.seed_alternative_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateLift.lean) 在给定局部底集后先固定 $i,R$，再允许指定任意 $\mu$ 小的预留集 $V$。它保留同一个反例壳，给出以下两种可能之一。
+
+* 有一条模型内的代表下降链。它用到的目标坐标至多可数，其中至少一个在壳的值域外，因而也在 $V$ 外。
+* 有实际的第一投影 $\rho\ge\eta$ 和第一标准参数。每个 $v<\eta$、内部 $n\in\omega$ 和带参数的内部 $\Sigma_1$ 公式在 $v^n$ 上都有属于 $L$ 的真值表。
+
+第一投影低于 $\eta$ 时，[生成定理](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateGapProjection.lean) 给出式 (2.3) 的一级规范壳版本。[变支撑商](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateQuotient.lean) 和 [有界 Łoś 定理](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateLos.lean) 在良基性之前建立。若商良基，[常值图的坍塌](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateImage.lean) 延伸低序数上的原图，[小壳估计](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateRange.lean) 由此推出矛盾。
+
+[早期壳预留](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateReserve.lean) 和 [候选压回](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateTransport.lean) 给出式 (7.1) 以及交换图和坐标命中条件下的良基性。仍需构造满足这些条件的双链，把顶层下降反证压回早期。式 (2.1) 已证 [可定义子集属于宏后继](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateDefinable.lean)，反向名字消去、含失败标记的测试层级与第 4 节的高阶提升尚未完成。投影分类只使用内部 $\Sigma_1$ 截面，不能据此把第二种可能直接认作 $\neg D_1$。
 
 这里沿用 [Magidor §1](https://www.academia.edu/84292804/Representing_Sets_of_Ordinals_as_Countable_Unions_of_Sets_in_the_Core_Model) 的有限复杂度思想，但改为**最小化新关系的测试等级**，不再对全部壳和过渡图取有向极限。低一级比较表恰好因此可以搬运。它和[单测度分支](DJ_MOUSE_LIFT.md)共用同一种取商方式，均不要求 $\operatorname{cf}\eta>\omega$。
 

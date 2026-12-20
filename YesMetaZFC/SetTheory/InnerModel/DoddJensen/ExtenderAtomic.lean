@@ -34,12 +34,8 @@ theoremₛ neg_l (h) : Dj_los_d δ j G F (.neg φ) := by
 
 end Dj_los_d
 
-namespace Dj_real_d
-variable (s : Dj_real_d k κ X θ δ Y j A G T F)
-  {n : Nat} {φ ψ : Formula 1 n}
-include s
-
-theoremₛ simultaneous_l {ξ : M.Domain} {x y : Dj_term_m G δ} {P : M.Domain → M.Domain → Prop}
+/-- 固定坐标上的原子测试只用到比较表，先于商的良基坍塌成立。 -/
+theoremₛ Dj_ext_d.simultaneous_l (s : Dj_ext_d k κ X θ δ Y j A G) {ξ : M.Domain} {x y : Dj_term_m G δ} {P : M.Domain → M.Domain → Prop}
     (xd : M.mem ξ δ) (xe : x.pt = ξ) (ye : y.pt = ξ)
     (mat : Dj_matrix_in_d κ X (Dj_apply_d x.fn y.fn P)) :
     Dj_at_seed_d j ξ (fun i => ∀ u v, Rd_entry_d i u x.fn → Rd_entry_d i v y.fn →
@@ -51,6 +47,11 @@ theoremₛ simultaneous_l {ξ : M.Domain} {x y : Dj_term_m G δ} {P : M.Domain �
     obtain_dep ⟨v, va, iv⟩ := fg.2.1 i ik
     exact ⟨i, ik, v, va, same i ik, iv, iv⟩
   exact s.truth_l Z xd (xe.symm ▸ id) (ye.symm ▸ id) mat (comp _ x.member) (comp _ y.member)
+
+namespace Dj_real_d
+variable (s : Dj_real_d k κ X θ δ Y j A G T F)
+  {n : Nat} {φ ψ : Formula 1 n}
+include s
 
 theoremₛ mem_l (u v : Term n) (cu : u.freeSupport = []) (cv : v.freeSupport = []) :
     Dj_los_d δ j G F (.mem u v) := by

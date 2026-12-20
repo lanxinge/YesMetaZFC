@@ -3,8 +3,8 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTraceSigma
 
 /-! # 相对 Jensen 层之间的共尾嵌入
 
-把目标的有限见证放在一个传递集合里，再用共尾性放入一个传递像界。
-该界内的谓词由同一张图带来的迹表示，故有界初等性已经能够反射 Σ₁。
+共尾性给目标的每个见证一个像界。在源层合并有限个界并取传递容器，
+将界和谓词迹一起搬到目标，即可反射 Σ₁。目标只需传递。
 -/
 
 namespace YesMetaZFC.SetTheory.InnerModel
@@ -21,28 +21,37 @@ set_predicate Ra_cofinal_d / ra_cofinal_m (Y j) in M using Z.1 :=
 namespace Ra_fin_map_d
 variable {X A Y B j : M.Domain}
 
-theoremₛ cover_l (f : Ra_fin_map_d k X A Y B j) (lx : Ra_level_d A X) (ly : Ra_level_d B Y)
+theoremₛ cover_l (f : Ra_fin_map_d k X A Y B j) (lx : Ra_level_d A X)
     (co : Ra_cofinal_d Y j) (L : List M.Domain) (hL : ∀ y ∈ L, M.mem y Y) (ne : ∃ y, M.mem y Y) :
     ∃ U V, Rd_entry_d U V j ∧ M.TransitiveSet U ∧ M.TransitiveSet V ∧ ∀ y ∈ L, M.mem y V := by
-  obtain_dep ⟨_, _, hx⟩ := lx
-  obtain_dep ⟨a, oa, hy⟩ := ly
-  obtain_dep ⟨y, yy⟩ := ne
-  obtain_dep ⟨T, ty, tt, _⟩ := ja_transitive_enclosure_l Z hy yy
-  obtain_dep ⟨D, dy, td, _, all⟩ := rd_finite_enclosed_l k (ja_value_closed_l K oa hy).1 ty tt L
-    (fun t ht => ja_transitive_enclosure_l Z hy (hL t ht))
-  obtain_dep ⟨x, z, xz, dz⟩ := co D dy
-  obtain_dep ⟨U, ux, tu, xu⟩ := ja_transitive_enclosure_l Z hx (f.inject.1.input_mem_of_pairMember xz)
-  obtain_dep ⟨V, _, uv⟩ := f.inject.1.2.2 U ux
-  have tv := f.transitive uv tu
-  exact ⟨U, V, uv, tu, tv, fun t ht => tv D (tv z ((f.member xz uv).mp xu) D dz) t (all t ht)⟩
+  obtain_dep ⟨a,oa,hx⟩ := lx
+  have cl := (ja_value_closed_l K oa hx).1
+  induction L with
+  | nil =>
+    obtain_dep ⟨y,yy⟩ := ne
+    obtain_dep ⟨x,z,xz,_⟩ := co y yy
+    obtain_dep ⟨U,ux,tu,_⟩ := ja_transitive_enclosure_l Z hx (f.inject.1.input_mem_of_pairMember xz)
+    obtain_dep ⟨V,_,uv⟩ := f.inject.1.2.2 U ux
+    exact ⟨U,V,uv,tu,f.transitive uv tu,fun _ h => (List.not_mem_nil h).elim⟩
+  | cons y L ih =>
+    obtain_dep ⟨U,V,uv,_,_,old⟩ := ih (fun z hz => hL z (List.mem_cons_of_mem _ hz))
+    obtain_dep ⟨W,D,wd,yd⟩ := co y (hL y (List.mem_cons_self ..))
+    have get x (xx : M.mem x X) := ja_transitive_enclosure_l Z hx xx
+    obtain_dep ⟨B,bx,tb,ub⟩ := get U (f.inject.1.input_mem_of_pairMember uv)
+    obtain_dep ⟨P,px,tp,sub,all⟩ := rd_finite_enclosed_l k cl bx tb [W] fun z hz =>
+      get z ((List.mem_singleton.mp hz).symm ▸ f.inject.1.input_mem_of_pairMember wd)
+    obtain_dep ⟨Q,_,pq⟩ := f.inject.1.2.2 P px
+    have tq := f.transitive pq tp
+    refine ⟨P,Q,pq,tp,tq,fun z hz => ?_⟩
+    rcases List.mem_cons.mp hz with rfl | h
+    · exact tq D ((f.member wd pq).mp (all W (List.mem_singleton.mpr rfl))) _ yd
+    · exact tq V ((f.member uv pq).mp (sub U ub)) z (old z h)
 
-theoremₛ sigma1_l {c R d S} (f lx ly co)
+theoremₛ sigma1_l {c R d S} (f lx) (ty : M.TransitiveSet Y) (co)
     (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) :
     Spred_s1map_d I c R d S j sx.1 sy.1 := by
   obtain_dep ⟨a, oa, hx⟩ := lx
-  obtain_dep ⟨b, ob, hy⟩ := ly
   have tx := ja_value_trans_l K hx
-  have ty := ja_value_trans_l K hy
   have g := f.s0_l Z ⟨a, oa, hx⟩ ty sx sy
   refine ⟨f.inject, ?_⟩
   intro n p cp dp ρ η par
@@ -55,7 +64,7 @@ theoremₛ sigma1_l {c R d S} (f lx ly co)
   obtain ⟨L, hit⟩ := (read k sy ty η).2 h
   let D : List {y // M.mem y Y} := List.append (List.ofFn η.bound) L
   obtain_dep ⟨U, V, uv, tu, tv, all⟩ :=
-    f.cover_l Z ⟨a, oa, hx⟩ ⟨b, ob, hy⟩ co (D.map Subtype.val) (by
+    f.cover_l Z ⟨a, oa, hx⟩ co (D.map Subtype.val) (by
       intro y yy
       obtain ⟨v, _, rfl⟩ := List.mem_map.mp yy
       exact v.property) sy.1.2.1

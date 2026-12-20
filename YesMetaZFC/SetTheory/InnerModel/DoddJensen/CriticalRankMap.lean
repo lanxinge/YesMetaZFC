@@ -19,7 +19,7 @@ private theoremₛ Dj_rank_inside_d.sub_l (inside : Dj_rank_inside_d κ R)
   intro x xr
   balance [outside] via [inside x xr]
 
-theoremₛ Dj_base_d.rank_l (p : Dj_base_d k κ X U δ Y V j) (ly : Ra_level_d V Y) (co : Ra_cofinal_d Y j)
+theoremₛ Dj_base_d.rank_l (p : Dj_base_d k κ X U δ Y V j) (co : Ra_cofinal_d Y j)
     (rx : M.mem R X) (sy : M.mem S Y)
     (ir : Dj_rank_inside_d κ R) (is' : Dj_rank_inside_d δ S)
     (sl : ∀ B, M.mem B X → Dj_rank_outside_d κ R B)
@@ -34,7 +34,7 @@ theoremₛ Dj_base_d.rank_l (p : Dj_base_d k κ X U δ Y V j) (ly : Ra_level_d V
   obtain_dep ⟨_, _, _, _, src, dst, m⟩ := p.graph
   obtain_dep ⟨_, _, lx⟩ := p.level
   have fin := m.fin_map_l k src dst (ja_value_trans_l K lx) p.trans
-  obtain_dep ⟨B, C, bc, _, tr, has⟩ := fin.cover_l Z p.level ly co [S] (by
+  obtain_dep ⟨B, C, bc, _, tr, has⟩ := fin.cover_l Z p.level co [S] (by
     intro x hx
     exact (List.mem_singleton.mp hx).symm ▸ sy) ⟨S, sy⟩
   have sc := tr S (has S (List.mem_singleton.mpr rfl))

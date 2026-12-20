@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateCollapse
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverMissingExtension
-import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGapGeneration
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateSupport
 
 /-! # 最小覆盖反例在有界关系谓词上的首个遗漏层
 -/
@@ -9,16 +9,7 @@ namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} {ω μ κ δ τ η i R L N B j A a X Y T b f H E F P Q S U V : M.Domain}
-  {Φ : List Lr_formula} (C : M.Models ZFC)
-local_alias "Z" => ZFC.models_zf_l C
-local_alias "k" => ZF.modelsKP Z
-local_alias "K" => ZF.models_kpi_l Z
-local_alias "I" => kp_pair_l k
-local_alias "D" => dj_core_model_l Z ω
-variable (hw : M.IsOmega ω)
-local_alias "W" => dj_core_zf_l Z hw
-local_alias "l" => ZF.modelsKP W
-local_alias "J" => kp_pair_l l
+  {Φ : List Lr_formula}
 
 structure Dj_predicate_gap_d (p : M.Models KP) (ω i R κ η τ j L N a X Y : M.Domain) : Prop where
   support : M.mem i κ
@@ -32,6 +23,36 @@ structure Dj_predicate_gap_d (p : M.Models KP) (ω i R κ η τ j L N a X Y : M.
   cardinal : Dj_no_collapse_d p η X
   recover : ∀ {T b f}, M.mem b η → M.TransitiveSet T → M.mem T X → M.mem f X →
     M.IsSetInjectionFromTo (kp_pair_l p) f T b → M.mem T L
+
+section
+variable (Z : M.Models ZF)
+local_alias "k" => ZF.modelsKP Z
+local_alias "K" => ZF.models_kpi_l Z
+local_alias "I" => kp_pair_l k
+
+/-- 将原图限制到低层。比较时只搬运低层的表。 -/
+theoremₛ Dj_predicate_gap_d.restrict_l (hw : M.IsOmega ω)
+    (g : Dj_predicate_gap_d k ω i R κ η τ j L N a X Y) :
+    ∃ r, M.IsRestrictionOf I r j L ∧ Dj_gap_map_d k ω R η L a X Y N r := by
+  obtain_dep ⟨_,_,_,_,r,src,dst,res,map⟩ := g.elementary
+  haveₛ
+    tr := (ja_value_trans_l K) via [g.source]
+    tn := (ja_value_trans_l K) via [g.target]
+  exact ⟨r,res,g.gap,hw,g.source,g.height,map.1,
+    fun {_ φ} d c => smap_delta_l I Z hw tr tn src dst map φ c d⟩
+
+end
+
+variable (C : M.Models ZFC)
+local_alias "Z" => ZFC.models_zf_l C
+local_alias "k" => ZF.modelsKP Z
+local_alias "K" => ZF.models_kpi_l Z
+local_alias "I" => kp_pair_l k
+local_alias "D" => dj_core_model_l Z ω
+variable (hw : M.IsOmega ω)
+local_alias "W" => dj_core_zf_l Z hw
+local_alias "l" => ZF.modelsKP W
+local_alias "J" => kp_pair_l l
 
 variable (inf : M.IsInfiniteCardinal I ω μ) (hd : M.IsHartogsNumber I δ μ)
   (id' : M.mem i δ) (pred : Dj_local_pred_d k ω i δ R)

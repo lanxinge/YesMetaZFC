@@ -12,6 +12,17 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {ω η δ κ a b R L X Y T x i Q : M.Domain}
 
+/-- 关系的支撑已在层内时，在它的平方上取谓词迹就得到整个关系。 -/
+theoremₛ Ra_closed_d.relation_l (k : M.Models KP) (cl : Ra_closed_d R X)
+    (ix : M.mem i X) (rel : M.IsSetRelationOn (kp_pair_l k) R i) : M.mem R X := by
+  obtain_dep ⟨Q,qb,sq⟩ := cl.1.exists_l k .prod ix ix ix
+  have sub : M.MemberSubset R Q := by
+    intro p pr
+    obtain_dep ⟨u,v,pair⟩ := rel.1 p pr
+    have ⟨ui,vi⟩ := rel.2 u v ⟨p,pair,pr⟩
+    exact (sq p).mpr ⟨u,v,ui,vi,pair⟩
+  exact cl.2 Q qb R ⟨fun p pr => ⟨sub p pr,pr⟩,fun _ _ h => h⟩
+
 set_predicate Ra_bounded_d / ra_bounded_m (i x) in M :=
   ⟪x ⊆ i ∨ ∀ p ∈ x, ∃ u ∈ i, ∃ v ∈ i, kpair0_sat_l(p,u,v)⟫
 
@@ -38,6 +49,20 @@ structure Ra_first_gap_d (R η L a X Y : M.Domain) : Prop where
   step : Ja_step_d R X Y
   old : ∀ ⦃i x⦄, M.mem i η → M.mem x X → Ra_bounded_d i x → M.mem x L
   new : ∃ i, M.mem i η ∧ ∃ x, M.mem x Y ∧ Ra_bounded_d i x ∧ ¬ M.mem x L
+
+/-- 首先变化的指标、前驱和后继都唯一，无须指定哪一个新编码作见证。 -/
+theoremₛ Ra_first_gap_d.unique_l (K : M.Models KPi) {U V}
+    (g : Ra_first_gap_d R η L a X Y) (h : Ra_first_gap_d R η L b U V) :
+    a = b ∧ X = U ∧ Y = V := by
+  have no {d e B C D F} (s : Ra_first_gap_d R η L d B C) (t : Ra_first_gap_d R η L e D F)
+      (de : M.mem d e) : False := by
+    obtain_dep ⟨v,ve,w,wc,low,out⟩ := s.new
+    exact out (t.old ve ((ja_value_equation_l K t.level w).mpr ⟨d,de,B,s.level,C,s.step,wc⟩) low)
+  rcases KP.ordinal_trichotomy_l (KPi.models_iff_l.mp K).1 g.ordinal h.ordinal with rfl | lt | gt
+  · obtain rfl := ja_value_unique_l K g.level h.level
+    exact ⟨rfl,rfl,ja_step_unique_l K g.step h.step⟩
+  · exact (no g h lt).elim
+  · exact (no h g gt).elim
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z

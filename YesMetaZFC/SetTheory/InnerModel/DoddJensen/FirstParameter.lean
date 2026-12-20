@@ -142,21 +142,23 @@ theoremₛ Dj_stage_d.acceptable_reduct_l (Z) {ω D X U a}
   exact ⟨c,A,R,ρ,p,β,B,Q,d,S,hA,model,hp,red,no,
     red.column_amen_l Z hw oa hA model.2 hp.1 accA hp.2.1.1⟩
 
-/-- 允许投影下的有限序数实参时，同一个缺失子集仍强制纯 J 的第一核逐点固定。 -/
-theoremₛ Dj_p1_d.empty_sound_l (Z) {ω A α c C R ρ p H B D j b}
+/-- 允许投影下的有限序数实参时，带低关系谓词的第一核仍逐点固定。 -/
+theoremₛ Dj_p1_d.rel_sound_l (Z) {ω A α c C R ρ T p H B D j b}
     (hw oa hC)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (empty : ∀ x, ¬ M.mem x A)
-    (hp : Dj_p1_d (ZF.modelsKP Z) ω c C ρ p) (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b) :
+    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R)
+    (tr : M.TransitiveSet T) (rel : M.IsSetRelationOn (kp_pair_l (ZF.modelsKP Z)) A T)
+    (low : M.MemberSubset ρ T)
+    (hp : Dj_p1_d (ZF.modelsKP Z) ω c C ρ p) (h : Ra_c1_d (ZF.modelsKP Z) ω A α C T p H B D j b) :
     b = α ∧ B = C ∧ D = A ∧ H = C ∧ (∀ x, M.mem x C → Rd_entry_d x x j) := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨_, fin, ord, W, no, a, n, F, r, i, iw, e, ew, s, ha, fn, spec⟩ := hp.2.1
-  obtain ⟨be, ce⟩ := h.empty_height_of_missing_l Z hw oa hC hs empty hp.1 no ha iw ew fn spec
-  have de := h.empty_mark_l k empty
+  have nt : M.MemberSubset ω T := fun x hx => low x (ja_pr1_omega_l Z hw oa hC hp.1 x hx)
+  obtain ⟨be,ce,de⟩ := h.height_of_missing_l Z hw oa hC hs tr rel nt hp.1.1 low no ha iw ew fn spec
   subst B
   subst D
   have pp : Rd_entry_d p p j := by
-    obtain_dep ⟨u, d, S, hS, up, fu, ou, le, read⟩ := h.parameter_preimage_l Z hw oa hC hs hp.1 fin ord
+    obtain_dep ⟨u, d, S, hS, up, fu, ou, le, read⟩ := h.parameter_preimage_l Z hw oa hC hs tr nt fin ord
     rcases le with rfl | lt
     · exact up
     obtain ⟨dc, sr⟩ := spred_unique_l I Z.1 hS hs
@@ -164,20 +166,22 @@ theoremₛ Dj_p1_d.empty_sound_l (Z) {ω A α c C R ρ p H B D j b}
     subst S
     have q : Dj_p1_candidate_d k ω c C ρ u := ⟨h.range.1.1.input_mem_of_pairMember up, fu, ou,
       W, no, a, n, F, r, i, iw, e, ew, s, ha, fn, fun x => (spec x).trans
-        (and_congr_right fun xr => (read xr ha iw ew fn).symm)⟩
+        (and_congr_right fun xr => (read (low x xr) ha iw ew (fn.mono_target_l I low)).symm)⟩
     rcases hp.2.2 u q with eq | gt
     · exact eq.symm ▸ up
     · exact (lt.asymm_l k ord gt).elim
-  exact ⟨be, rfl, rfl, by balance [h.self_sound_l, hp.1]⟩
+  exact ⟨be, rfl, rfl, h.self_sound_l Z hw oa hC hs nt pp⟩
 
 /-- 纯层直接由 Mitchell 的第一标准参数生成，无需另给投影或壳。 -/
 theoremₛ ja_dj_empty_sound_l (Z) {ω A α c C R}
-    (hw oa hC hs empty) :
+    (hw oa hC hs) (empty : ∀ x, ¬ M.mem x A) :
     ∃ ρ p j, Dj_p1_d (ZF.modelsKP Z) ω c C ρ p ∧ Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p C C A j α ∧
       (∀ x, M.mem x C → Rd_entry_d x x j) := by
   obtain_dep ⟨ρ, p, hp, sub⟩ := ja_dj_p1_exists_l Z hw oa hC hs (fun _ _ => Iff.rfl)
   obtain_dep ⟨H, B, D, j, b, h⟩ := ra_c1_exists_l Z hw oa hC hs hp.1.1.transitive sub hp.2.1.1
-  obtain ⟨rfl, rfl, rfl, rfl, fix⟩ := hp.empty_sound_l Z hw oa hC hs empty h
+  have rel : M.IsSetRelationOn (kp_pair_l (ZF.modelsKP Z)) A ρ :=
+    ⟨fun x hx => (empty x hx).elim,fun _ _ ⟨x,_,hx⟩ => (empty x hx).elim⟩
+  obtain ⟨rfl, rfl, rfl, rfl, fix⟩ := hp.rel_sound_l Z hw oa hC hs hp.1.1.transitive rel (fun _ h => h) h
   exact ⟨ρ, p, j, hp, h, fix⟩
 
 end YesMetaZFC.SetTheory.InnerModel

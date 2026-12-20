@@ -25,6 +25,8 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.LowerCode
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureRegularity
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureIterableCopy
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreSeedChoice
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateLift
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateTransport
 import YesMetaZFC.SetTheory.InnerModel.OD
 import YesMetaZFC.SetTheory.InnerModel.HOD
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffQuerySound
@@ -59,6 +61,8 @@ HOD[A] 的有界序数关系呈现与总坍塌已构造。弱齐性力迫的 HOD
 由内部超限历史给出，各层可用该层上的谓词截断重建，层并包含全部序数并保存谓词迹。
 宏后继是内部有限微后继的并，微后继沿带谓词初等图保持。任意基数界内的种子
 都有实际的带谓词初等壳，传递坍塌保持谓词迹、rudimentary 闭性和内部初等性。
+Dodd–Jensen 覆盖反例在有局部底集时，由 Dj_failure_d.seed_alternative_l 归约到
+变支撑下降链或内部 Σ₁ 低表。早期壳的预留和候选压回见 Dj_gap_reserve_d.pull_l。
 宏层的有界历史在包含该层的传递 rudimentary 闭包内构造。有限生成的见证可统一
 界在同一个微层，逐元素的 Σ₁ 查询由此把坍塌识别为拉回谓词的 Jensen 层。
 `Relative.lr_model_l` 以 TC({ℝ}) 为起层构造规范 L(ℝ)，保留全部序数与实数；

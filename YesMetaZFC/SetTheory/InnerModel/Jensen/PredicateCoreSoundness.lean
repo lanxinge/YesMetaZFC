@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCoreParameter
 
-/-! # 纯 Jensen 层的第一层健全性
+/-! # 固定谓词支撑的 Jensen 层的第一层健全性
 
 在高度和标准参数均已固定后，逆坍塌是原层到自身的 Σ₁ 初等图。它的不动点
 形成同一规范 Skolem 图的闭壳，因而包含最小壳。再由逆坍塌的实际值域和单射性，
@@ -38,7 +38,7 @@ private theoremₛ spred_fixed_rud_l (k : M.Models KP) {c C A R j Q}
 /-- 第一核与原结构相同时，固定标准参数即强制整个逆坍塌为恒等图。 -/
 theoremₛ Ra_c1_d.self_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H j b}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ)
+    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C A R) (nat : M.MemberSubset ω ρ)
     (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H C A j b) (pp : Rd_entry_d p p j) :
     H = C ∧ ∀ x, M.mem x C → Rd_entry_d x x j := by
   let k := ZF.modelsKP Z
@@ -58,7 +58,7 @@ theoremₛ Ra_c1_d.self_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H j b}
   have low : M.MemberSubset ρ Q := fun x hx => (mem x).mpr
     ⟨emb.inject.1.input_mem_of_pairMember (h.fixed x hx), h.fixed x hx⟩
   have pq : M.mem p Q := (mem p).mpr ⟨emb.inject.1.input_mem_of_pairMember pp, pp⟩
-  have nt : M.MemberSubset ω Q := fun x hx => low x (ja_pr1_omega_l Z hw oa hC hρ x hx)
+  have nt : M.MemberSubset ω Q := fun x hx => low x (nat x hx)
   have tr := ja_value_trans_l K hC
   have cl := spred_fixed_rud_l k hs emb tr (ja_value_closed_l K oa hC).1 mem
   have fixed_closed : Ra_sw_closed_d k ω A C L Q := by
@@ -88,26 +88,29 @@ theoremₛ Ra_c1_d.self_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H j b}
   exact ⟨Z.1.eq_of_same_members H C fun x => ⟨hull.2.1.1 x,
     fun hx => h.range.1.1.output_mem_of_pairMember (all x hx)⟩, all⟩
 
-/-- 纯 J 的第一规范 Skolem 壳穷尽原层，且逆坍塌逐点为恒等。 -/
-theoremₛ Ra_c1_d.empty_sound_l (Z) {ω A α c C R ρ p H B D j b}
-    (hw oa hC hs) (empty : ∀ x, ¬ M.mem x A)
-    (hp : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) (h : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b) :
+/-- 同一传递种子只要包含投影并支撑全部关系，第一标准参数就能生成整层。 -/
+theoremₛ Ra_c1_d.rel_sound_l (Z) {ω A α c C R ρ T p H B D j b}
+    (hw oa hC hs) (tr : M.TransitiveSet T)
+    (rel : M.IsSetRelationOn (kp_pair_l (ZF.modelsKP Z)) A T) (low : M.MemberSubset ρ T)
+    (hp : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) (h : Ra_c1_d (ZF.modelsKP Z) ω A α C T p H B D j b) :
     b = α ∧ B = C ∧ D = A ∧ H = C ∧ (∀ x, M.mem x C → Rd_entry_d x x j) := by
-  obtain ⟨be, ce⟩ := h.empty_height_l Z hw oa hC hs empty hp
-  have de := h.empty_mark_l (ZF.modelsKP Z) empty
-  have pp := h.empty_p1_fixed_l Z hw oa hC hs empty hp
+  obtain ⟨be,ce,de⟩ := h.p1_height_l Z hw oa hC hs tr rel low hp
   subst B
   subst D
-  exact ⟨be, rfl, rfl, by balance [h.self_sound_l, hp.1]⟩
+  haveₛ pp := h.p1_fixed_l via [hp]
+  have nt : M.MemberSubset ω T := fun x hx => low x (ja_pr1_omega_l Z hw oa hC hp.1 x hx)
+  exact ⟨be,rfl,rfl,h.self_sound_l Z hw oa hC hs nt pp⟩
 
 /-- 非空 (J_α) 的第一核、标准参数和恒等逆图一并取到。 -/
 theoremₛ ja_empty_sound_l (Z) ..
-    (hw oa hC hs empty) :
+    (hw oa hC hs) (empty : ∀ x, ¬ M.mem x A) :
     ∃ ρ p j, Ra_p1_d (ZF.modelsKP Z) ω c C ρ p ∧ Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p C C A j α ∧
       (∀ x, M.mem x C → Rd_entry_d x x j) := by
   obtain_dep ⟨ρ, p, hp, sub⟩ := ja_p1_exists_l Z hw oa hC hs (fun _ _ => Iff.rfl)
   obtain_dep ⟨H, B, D, j, b, h⟩ := hp.core_l Z hw oa hC hs sub
-  obtain ⟨rfl, rfl, rfl, rfl, fix⟩ := h.empty_sound_l Z hw oa hC hs empty hp
+  have rel : M.IsSetRelationOn (kp_pair_l (ZF.modelsKP Z)) A ρ :=
+    ⟨fun x hx => (empty x hx).elim,fun _ _ ⟨x,_,hx⟩ => (empty x hx).elim⟩
+  obtain ⟨rfl, rfl, rfl, rfl, fix⟩ := h.rel_sound_l Z hw oa hC hs hp.1.1.transitive rel (fun _ h => h) hp
   exact ⟨ρ, p, j, hp, h, fix⟩
 
 end YesMetaZFC.SetTheory.InnerModel

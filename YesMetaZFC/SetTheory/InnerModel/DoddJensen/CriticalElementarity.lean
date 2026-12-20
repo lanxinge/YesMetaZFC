@@ -57,7 +57,7 @@ theoremₛ rank_arrow_l {i j T P B N} {r u R S} (ij : M.mem i j)
   obtain_dep ⟨_, _, lb⟩ := q.stage_l.level
   have base : Dj_base_d k r.val T P u.val B N f :=
     ⟨p.stage_l.level, ja_value_trans_l K lb, ⟨c, L, e, F, src, dst, m.s0_l I⟩, h.critical i j f _ _ leg s.1 t.1⟩
-  have rs := base.rank_l Z q.stage_l.level (h.cofinal_l Z hw leg s t) rt sb ri si ro so
+  have rs := base.rank_l Z (h.cofinal_l Z hw leg s t) rt sb ri si ro so
   refine ⟨f, base, rs, ?_⟩
   intro x xr
   have im := dj_core_inner_l Z ω
