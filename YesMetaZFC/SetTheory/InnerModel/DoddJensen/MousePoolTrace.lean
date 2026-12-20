@@ -26,7 +26,7 @@ theoremₛ Dj_basis_layers_d.order_l {t s : N.Domain} (ht : N.mem t S) (ss : N.m
   have front := pool.2.1.front_l Z hw h basis lim su
   have mouse s hs := (front s hs).1.mouse_l
   have up {x y : N.Domain} (xs : N.mem x S) (ys : N.mem y S) (lt : Dj_mouse_lt_d l o x y) :=
-    lt.read_l C hw h (mouse _ xs) (mouse _ ys) (pool.2.2.1 x xs) (pool.2.2.1 y ys)
+    lt.read_l C hw h (mouse _ xs) (mouse _ ys) (pool.hulls_l xs) (pool.hulls_l ys)
   refine ⟨up ht ss,fun lt => ?_⟩
   rcases pool.2.2.2.1 t ht s ss with rfl | hit | rev
   · exact (lt.asymm_l Z lt).elim

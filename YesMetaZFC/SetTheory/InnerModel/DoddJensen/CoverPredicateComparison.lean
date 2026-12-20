@@ -9,14 +9,14 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateSupport
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω R η L a X Y N r v δ G : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {Ξ ω R η L a X Y N r v δ G : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
-variable {x y z : Dj_gap_term_m η X r} {p q : Dj_term_m G δ}
+variable {x y z : Dj_gap_term_m η X Ξ r} {p q : Dj_term_m G δ}
   {P : M.Domain → M.Domain → Prop}
 
 /-- 一个在目标坐标上命中的低表，逐点保证所问的关系。 -/
-defₛ Dj_gap_term_m.test (x y : Dj_gap_term_m η X r) (P : M.Domain → M.Domain → Prop) : Prop :=
+defₛ Dj_gap_term_m.test (x y : Dj_gap_term_m η X Ξ r) (P : M.Domain → M.Domain → Prop) : Prop :=
   ∃ E F, Rd_entry_d E F r ∧ Rd_entry_d x.pt y.pt F ∧ ∀ ⦃i j⦄,
     Rd_entry_d i j E → Dj_apply_d x.fn y.fn P i j
 
@@ -126,22 +126,22 @@ theoremₛ matrix_l (xp yq) (mat : Dj_matrix_in_d v L (Dj_apply_d p.fn q.fn P)) 
   exact ⟨E,F,w.inject.1.input_mem_of_pairMember ef,ef,table,w.rect_read_l Z ef table⟩
 
 end Dj_ext_d
-namespace Dj_gap_map_d
-variable (m : Dj_gap_map_d k ω R η L a X Y N r)
+namespace Dj_family_d
+variable (m : Dj_family_d k R η L a X N r Ξ)
 include m
 
-theoremₛ pair_l (x y : Dj_gap_term_m η X r) :
-    ∃ v δ G, M.mem v η ∧ Dj_window_d k v L δ N r X G ∧
+theoremₛ pair_l (x y : Dj_gap_term_m η X Ξ r) :
+    ∃ v δ G, M.mem v η ∧ Dj_window_d k v L δ N r X Ξ G ∧
       ∃ p q : Dj_term_m G δ, x.pads p ∧ y.pads q := by
-  obtain_dep ⟨v,ve,lv,xv,yv⟩ := ja_inner_limit_pair_l Z (m.limit_l Z) m.source m.height x.low y.low
-  obtain_dep ⟨δ,G,w⟩ := m.window_l Z ve lv
+  obtain_dep ⟨v,ve,lv,xv,yv⟩ := m.two_l Z x.low y.low
+  obtain_dep ⟨δ,G,w⟩ := m.window ve lv
   obtain_dep ⟨p,xp⟩ := w.pad_l Z x xv lv
   obtain_dep ⟨q,yq⟩ := w.pad_l Z y yv lv
   exact ⟨v,δ,G,ve,w,p,q,xp,yq⟩
 
 /-- 对定义域可不同的两个代表，等号和隶属表均在 L 中。
 只将比较表送入目标，不要求函数属于 L。 -/
-theoremₛ compare_l (x y : Dj_gap_term_m η X r) (atom : P = Eq ∨ P = M.mem) :
+theoremₛ compare_l (x y : Dj_gap_term_m η X Ξ r) (atom : P = Eq ∨ P = M.mem) :
     ∃ E F, M.mem E L ∧ Rd_entry_d E F r ∧
       (∀ i j, Rd_entry_d i j E ↔ Dj_apply_d x.fn y.fn P i j) ∧
       (x.test y P ↔ Rd_entry_d x.pt y.pt F) := by
@@ -156,11 +156,11 @@ theoremₛ symm_l (xy : x.test y Eq) : y.test x Eq := by
   exact (w.test_iff_l Z yq xp).mpr (w.symm_l Z ((w.test_iff_l Z xp yq).mp xy))
 
 /-- 等号可以在隶属关系的任意一侧替换。三者一次延长到共同界。 -/
-theoremₛ subst_l (xy) (z : Dj_gap_term_m η X r) :
+theoremₛ subst_l (xy) (z : Dj_gap_term_m η X Ξ r) :
     (z.test x M.mem ↔ z.test y M.mem) ∧ (x.test z M.mem ↔ y.test z M.mem) := by
   let d : Fin 3 → M.Domain := Fin.cases x.dom (Fin.cases y.dom (fun _ => z.dom))
   obtain_dep ⟨v,ve,lv,low⟩ := m.bound_l Z d (Fin.cases x.low (Fin.cases y.low (fun _ => z.low)))
-  obtain_dep ⟨δ,G,w⟩ := m.window_l Z ve lv
+  obtain_dep ⟨δ,G,w⟩ := m.window ve lv
   obtain_dep ⟨p,xp⟩ := w.pad_l Z x (low 0) lv
   obtain_dep ⟨q,yq⟩ := w.pad_l Z y (low 1) lv
   obtain_dep ⟨t,zt⟩ := w.pad_l Z z (low 2) lv
@@ -174,17 +174,17 @@ theoremₛ subst_l (xy) (z : Dj_gap_term_m η X r) :
     fun qt => w.compose_l Z pq qt (mem p t) (fun _ _ _ e h => e.symm ▸ h)⟩⟩
 
 /-- 不同支撑的代表具有相同的成员，当且仅当相等表在这两个坐标上命中。 -/
-theoremₛ ext_iff_l (x y : Dj_gap_term_m η X r) :
-    x.test y Eq ↔ ∀ z : Dj_gap_term_m η X r, z.test x M.mem ↔ z.test y M.mem := by
+theoremₛ ext_iff_l (x y : Dj_gap_term_m η X Ξ r) :
+    x.test y Eq ↔ ∀ z : Dj_gap_term_m η X Ξ r, z.test x M.mem ↔ z.test y M.mem := by
   refine ⟨fun h z => (m.subst_l Z h z).1,fun eq => ?_⟩
   obtain_dep ⟨v,δ,G,ve,w,p,q,xp,yq⟩ := m.pair_l Z x y
   apply (w.test_iff_l Z xp yq).mpr
   apply w.ext_l Z w.project w.distinguish
   intro t
-  let z : Dj_gap_term_m η X r :=
-    ⟨v,δ,t.fn,t.pt,ve,w.move,t.index,((w.pool.2 _).mp t.member).2,w.functions _ t.member⟩
+  let z : Dj_gap_term_m η X Ξ r :=
+    ⟨v,δ,t.fn,t.pt,ve,w.move,t.index,((w.pool _).mp t.member).2,w.functions _ t.member⟩
   have zt : z.pads t := ⟨rfl,fun _ _ h => h⟩
   exact (w.test_iff_l Z zt xp).symm.trans ((eq z).trans (w.test_iff_l Z zt yq))
 
-end Dj_gap_map_d
+end Dj_family_d
 end YesMetaZFC.SetTheory.InnerModel

@@ -62,28 +62,26 @@ structure Lr_map_d (k : M.Models KP) (ω B j : M.Domain) (Φ : List Lr_formula) 
     Smem_d (kp_pair_l k) d V S ∧ Smap_d (kp_pair_l k) ω c d B V j ∧
     ∀ q ∈ Φ, Lr_reflect_d q.2.val V
 
-theoremₛ ZFC.lr_small_model_l (C : M.Models ZFC) {ω μ A} (hw : M.IsOmega ω)
-    (inf : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) ω μ)
-    (Φ : List Lr_formula) (size : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) A μ)
-    (sub : M.MemberSubset ω A) (wa : M.mem ω A) :
-    let k := ZF.modelsKP (ZFC.models_zf_l C)
-    ∃ B j, Lr_map_d k ω B j Φ ∧ M.CardinalLessOrEqual (kp_pair_l k) B μ ∧ Lr_trace_d k ω μ j ∧
-      ∀ y, M.mem y A → ∃ x, M.mem x B ∧ Rd_entry_d x y j := by
-  let Z := ZFC.models_zf_l C
-  let k := ZF.modelsKP Z
-  let I := kp_pair_l k
-  obtain_dep ⟨δ, V, rank, lim, wd, hh, av, refl⟩ := ZFC.lr_hereditary_l C hw Φ A
-  have tv := v_transitive_l I rank
-  obtain_dep ⟨d, S, hs⟩ := smdl_membership_l I Z ⟨A, av⟩
-  have dst : Smem_d I d V S := hs
-  obtain_dep ⟨Y, b, Q, sy, cover, low, elem, trace⟩ := selem_high_hull_l I C hw inf tv dst.1 (tv A av) size
+section
+variable (C : M.Models ZFC)
+local_alias "Z" => ZFC.models_zf_l C
+local_alias "k" => ZF.modelsKP Z
+local_alias "I" => kp_pair_l k
+
+/-- 初等壳给出反射图，并保留图到该壳的满射性。选壳时可以另行控制其交迹。 -/
+theoremₛ ZFC.lr_map_of_hull_l {ω δ V d S b Y Q} {Φ : List Lr_formula}
+    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal δ) (wd : M.mem ω δ) (hh : H_d I δ V)
+    (tv : M.TransitiveSet V) (dst : Smem_d I d V S) (sy : Ssub_d I d b V S Y Q)
+    (elem : Selem_d I ω d b) (refl : ∀ p ∈ Φ, Lr_reflect_d p.2.val V)
+    (sub : M.MemberSubset ω Y) (wa : M.mem ω Y) :
+    ∃ B j, Lr_map_d k ω B j Φ ∧ M.IsSetBijectionFromTo I j B Y ∧
+      ∀ x y u v, Rd_entry_d x u j → Rd_entry_d y v j → (M.mem x y ↔ M.mem u v) := by
   obtain_dep ⟨B, F, j, c, R, tr, iso, bij, inv, src, graph⟩ := selem_collapse_l Z hw tv dst sy elem
-  have lift := fun y hy => bij.2 y (cover y hy)
   have rel x y u v (xu : Rd_entry_d x u j) (yv : Rd_entry_d y v j) : M.mem x y ↔ M.mem u v :=
     (iso.member u v x y ((inv u x).mp xu) ((inv v y).mp yv)).symm
   obtain_dep ⟨_, fix⟩ := mem_embedding_fixed_l Z tr bij.1 rel (hw.isOrdinal k).transitive
-    (fun x hx => (lift x (sub x hx)).imp fun _ h => h.2)
-  obtain_dep ⟨w, wb, wj⟩ := lift ω wa
+    (fun x hx => (bij.2 x (sub x hx)).imp fun _ h => h.2)
+  obtain_dep ⟨w, wb, wj⟩ := bij.2 ω wa
   have eq : w = ω := by
     apply Z.1.eq_of_same_members
     intro y
@@ -103,8 +101,29 @@ theoremₛ ZFC.lr_small_model_l (C : M.Models ZFC) {ω μ A} (hw : M.IsOmega ω)
     intro f
     exact (smem_formula_l I src ne s.formula ⟨Fin.elim0, f⟩).mpr
       ((Structure.satisfiesSentence_iff _ s).mp (mdl.2 s hs) f)
+  exact ⟨B,j,⟨tr,wb,rt_model_kpi_l Z tr ne kp,⟨c,R,d,V,S,tv,src,dst,graph,refl⟩⟩,bij,rel⟩
+
+end
+
+theoremₛ ZFC.lr_small_model_l (C : M.Models ZFC) {ω μ A} (hw : M.IsOmega ω)
+    (inf : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) ω μ)
+    (Φ : List Lr_formula) (size : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l C))) A μ)
+    (sub : M.MemberSubset ω A) (wa : M.mem ω A) :
+    let k := ZF.modelsKP (ZFC.models_zf_l C)
+    ∃ B j, Lr_map_d k ω B j Φ ∧ M.CardinalLessOrEqual (kp_pair_l k) B μ ∧ Lr_trace_d k ω μ j ∧
+      ∀ y, M.mem y A → ∃ x, M.mem x B ∧ Rd_entry_d x y j := by
+  let Z := ZFC.models_zf_l C
+  let k := ZF.modelsKP Z
+  let I := kp_pair_l k
+  obtain_dep ⟨δ, V, rank, lim, wd, hh, av, refl⟩ := ZFC.lr_hereditary_l C hw Φ A
+  have tv := v_transitive_l I rank
+  obtain_dep ⟨d, S, hs⟩ := smdl_membership_l I Z ⟨A, av⟩
+  have dst : Smem_d I d V S := hs
+  obtain_dep ⟨Y, b, Q, sy, cover, low, elem, trace⟩ := selem_high_hull_l I C hw inf tv dst.1 (tv A av) size
+  obtain_dep ⟨B,j,m,bij,rel⟩ := ZFC.lr_map_of_hull_l C hw lim wd hh tv dst sy elem refl
+    (fun x hx => cover x (sub x hx)) (cover ω wa)
   obtain_dep ⟨g, gi⟩ := low
-  exact ⟨B, j, ⟨tr, wb, rt_model_kpi_l Z tr ne kp, ⟨c, R, d, V, S, tv, src, dst, graph, refl⟩⟩, ZF.exists_compositionInjection Z I bij.1 gi,
-    by balance [ZF.lr_trace_l] , lift⟩
+  exact ⟨B,j,m,ZF.exists_compositionInjection Z I bij.1 gi,ZF.lr_trace_l Z hw m.trans bij rel trace,
+    fun y hy => bij.2 y (cover y hy)⟩
 
 end YesMetaZFC.SetTheory

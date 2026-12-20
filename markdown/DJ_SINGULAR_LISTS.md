@@ -19,12 +19,14 @@
 
 ## 1　先把后继和共尾度算对
 
-取 $K=K_{\rm DJ}$。在本篇只需覆盖式 (C) 在小于 $\lambda$ 的不可数正则大小处成立。令 $\theta_0=(\lambda^+)^K$。若 $\theta_0<\theta$，则 $|\theta_0|^V=\lambda$，故 $\operatorname{cf}^V\theta_0<\lambda$。取外部共尾子集，用 $\max(\aleph_1,\operatorname{cf}^V\theta_0)$ 大小的覆盖，截到 $\theta_0$。所得 $y\in K$ 在 $V$ 中大小小于 $\lambda$，故在 $K$ 中也小于 $\lambda$。共尾性对同一序数绝对，这与 $K$ 中后继基数的正则性矛盾。因此
+取 $K=K_{\rm DJ}$。只需覆盖式 (C) 在小于 $\lambda$ 的不可数正则大小处成立。[dj_regular_high_l](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoveringSuccessor.lean) 证明，若 $\alpha\ge\lambda$ 在 $K$ 中是正则基数，则 $\operatorname{cf}^V\alpha>\lambda$。事实上，共尾度正则，不能等于 $\lambda$。若它小于 $\lambda$，就在二者之间取一个不可数正则基数，用这个大小覆盖 $\alpha$ 的一条短共尾列，并把覆盖截到 $\alpha$。所得 $y\in K$ 在 $V$ 中大小小于 $\lambda$，故在 $K$ 中也小于 $\lambda$。它在 $K$ 中有界，与共尾性矛盾。
+
+作用于 $\lambda$ 自身即得它在 $K$ 中仍奇异。再令 $\theta_0=(\lambda^+)^K$。由后继的正则性，$\operatorname{cf}^V\theta_0>\lambda$，故 $\theta_0\ge\theta$。反向不等式来自 $K$ 中的单射在 $V$ 中仍是单射。因此
 $$
  (\lambda^+)^K=\theta.
  \tag{1.1}
 $$
-同样覆盖 $\lambda$ 自身的短共尾列也给出 $K$ 中 $\lambda$ 奇异。下文只使用式 (1.1)。每个 $0<\xi<\theta$ 都有 $K$ 中的满射 $\lambda\to\xi$，图属于 $H_\theta^K$。
+这两步已分别实现为 [dj_core_singular_l 和 dj_singular_successor_l](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoveringSuccessor.lean)。下文只使用式 (1.1)。每个 $0<\xi<\theta$ 都有 $K$ 中的满射 $\lambda\to\xi$，图属于 $H_\theta^K$。
 
 先在一个 club $\Gamma\subseteq\theta$ 上处理 $\beta\in\Gamma$、$\operatorname{cf}^V\beta=\omega_1$。预先使 $\beta>\lambda+\omega$ 且 $\omega\cdot\beta=\beta$。以下还会对 $\Gamma$ 取有限次交。目标是给这些 $\beta$ 指定 $C_\beta$，并证明
 $$

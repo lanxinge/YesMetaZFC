@@ -79,6 +79,7 @@ private theoremₛ dj_below_l {Φ} (hw)
 theoremₛ dj_cover_hull_l (hw) (inf : M.IsInfiniteCardinal I ω μ)
     (hd : M.IsHartogsNumber I δ μ) (size : M.CardinalLessOrEqual I X μ) (Φ : List Lr_formula) :
     ∃ B j κ, Dj_hull_map_d k ω μ δ κ B j Φ ∧
+      (M.mem ω μ → M.IsRegularCardinal I μ → Dj_prepared_d k ω μ B j) ∧
       ∀ y, M.mem y X → ∃ x, Rd_entry_d x y j := by
   let p : Lr_formula := ⟨2, Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1),
     by simp -implicitDefEqProofs⟩
@@ -94,7 +95,7 @@ theoremₛ dj_cover_hull_l (hw) (inf : M.IsInfiniteCardinal I ω μ)
   have low := ZF.infinite_insert_l I Z hw inf (ZF.infinite_union_two_l I Z hw inf small size ts) as'
   have va : M.MemberSubset ν A := fun x hx => (as' x).mpr (.inl ((ts x).mpr (.inl hx)))
   have wv := (add ω).mpr (((ZF.omega_cardinal_l I Z hw).eq_or_mem_of_cardinalLessOrEqual Z I inf.1 inf.2).elim Or.inr Or.inl)
-  obtain_dep ⟨B, j, h, pull, shrink, trace, bμ, cover⟩ := dj_pull_hull_l C hw inf (p :: q :: r :: Φ) low
+  obtain_dep ⟨B, j, h, pull, shrink, trace, prepared, bμ, cover⟩ := dj_pull_hull_l C hw inf (p :: q :: r :: Φ) low
     (fun i hi => va i (ov.transitive ω wv i hi)) (va ω wv)
   obtain_dep ⟨_, fixed⟩ := h.fixed_l Z hw ov.transitive (fun x hx => (cover x (va x hx)).imp fun _ h => h.2)
   obtain_dep ⟨κ, _, mv⟩ := cover δ ((as' δ).mpr (.inr rfl))
@@ -108,7 +109,7 @@ theoremₛ dj_cover_hull_l (hw) (inf : M.IsInfiniteCardinal I ω μ)
     pull, shrink, trace, bμ, lim, mk, kd, mv, pt, (fun xy ab => h.index_l Z hw (List.mem_cons_self ..) xy ab),
     fun xy ym z => (take xy ym z).mp,
     fun move => dj_below_l C hw h' shrink move (List.mem_cons_self ..) (List.mem_cons_of_mem _ (List.mem_cons_self ..))⟩,
-    fun y hy => (cover y ((as' y).mpr (.inl ((ts y).mpr (.inr hy))))).imp fun _ h => h.2⟩
+    prepared,fun y hy => (cover y ((as' y).mpr (.inl ((ts y).mpr (.inr hy))))).imp fun _ h => h.2⟩
 
 /-- 反射层中包含的 K 幂集，其原像在 K 中且每个成员都是临界点的子集。 -/
 theoremₛ Dj_hull_map_d.power_l {P} {Φ}

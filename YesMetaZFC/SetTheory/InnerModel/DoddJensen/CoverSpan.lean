@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MouseFirst
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateBoundedGap
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreSpan
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverBoundaries
@@ -38,12 +39,6 @@ theoremₛ Dj_lift_d.low_code_l {α x y} (ae : M.mem α η)
   have pv := ZF.v_product_mem_l I Z rank lim bv bv prod
   have yv := low.elim (v_subset_mem_l I rank bv) (v_subset_mem_l I rank pv)
   exact (m.mem_l Z hw xy ag).mpr ((read y yv).mpr cy)
-
-/-- 在给定生成界 d 下，t 是第一个没有进入 S 的鼠模型。 -/
-def Dj_first_d (p : M.Models KP) (ω d S t : M.Domain) : Prop :=
-  Dj_short_d p ω d t ∧ ¬ M.mem t S ∧
-    (∀ s, M.mem s S → Dj_mouse_lt_d p ω s t) ∧
-    ∀ s, Dj_short_d p ω d s → Dj_mouse_lt_d p ω s t → M.mem s S
 
 end
 

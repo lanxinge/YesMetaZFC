@@ -48,17 +48,18 @@ include inf wm in
 theoremₛ extend_l {R} (no : ¬ Im_measurable_d Z)
     (extra : M.CardinalLessOrEqual I R μ) (Ψ : List Lr_formula) :
     ∃ ν ξ N p L D V G H f, Dj_reduction_d Z hw hd.1 bad.ordinal μ ν ξ N p L D V G P H F Ψ ∧
+      (M.IsRegularCardinal I μ → Dj_prepared_d k ω μ N p) ∧
       Dj_transition_d k ω κ ν η ξ B j N p S G E H U f ∧
       (∀ y, M.mem y X → ∃ x, Rd_entry_d x y p) ∧ ∀ y, M.mem y R → ∃ x, Rd_entry_d x y p := by
   obtain_dep ⟨T, tm, reserve⟩ := g.toDj_lift_d.factor_reserve_l C hw inf
   obtainₛ W, un := ⟪T ∪ R⟫
-  obtain_dep ⟨ν, ξ, N, p, L, D, V, G, P', H, F', h, cov, hit⟩ :=
+  obtain_dep ⟨ν, ξ, N, p, L, D, V, G, P', H, F', h, prepared, cov, hit⟩ :=
     bad.reduce_l C hw inf wm hd no (ZF.infinite_union_two_l I Z hw inf tm extra un) Ψ
   have pe : P' = P := Z.1.eq_of_same_members _ _ fun x => (h.basis x).trans (g.basis x).symm
   have fe : F' = F := Z.1.eq_of_same_members _ _ fun x => (h.targetPart x).trans (g.targetPart x).symm
   subst P' F'
   obtain_dep ⟨f, q⟩ := reserve h.toDj_lift_d (fun y yt => hit y ((un y).mpr (.inl yt)))
-  exact ⟨ν, ξ, N, p, L, D, V, G, H, f, h, g.transition_l C hw hd bad h q, cov,
+  exact ⟨ν, ξ, N, p, L, D, V, G, H, f, h, prepared, g.transition_l C hw hd bad h q, cov,
     fun y yr => hit y ((un y).mpr (.inr yr))⟩
 
 end Dj_reduction_d

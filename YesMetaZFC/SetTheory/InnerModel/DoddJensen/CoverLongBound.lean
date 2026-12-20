@@ -46,7 +46,7 @@ theoremₛ long_bound_l {R} (no : ¬ Im_measurable_d Z)
   obtainₛ R₄, a₄ := ⟪R₃ ∪ {B'}⟫
   have size := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf
     (ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf extra a₁) a₂) a₃) a₄
-  obtain_dep ⟨ν,ξ,N,p,L,D,V,G,H,f,h,q,_,hit⟩ := g.extend_l C hw inf wm hd bad no size Ψ
+  obtain_dep ⟨ν,ξ,N,p,L,D,V,G,H,f,h,_,q,_,hit⟩ := g.extend_l C hw inf wm hd bad no size Ψ
   have keep₃ y hy := hit y ((a₄ y).mpr (.inl hy))
   have keep₂ y hy := keep₃ y ((a₃ y).mpr (.inl hy))
   have keep₁ y hy := keep₂ y ((a₂ y).mpr (.inl hy))

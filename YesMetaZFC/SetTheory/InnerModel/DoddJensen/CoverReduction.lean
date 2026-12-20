@@ -95,6 +95,7 @@ theoremₛ Dj_failure_d.reduce_l {R} (inf : M.IsInfiniteCardinal I ω μ) (wm : 
     (hd : M.IsHartogsNumber I δ μ) (h : Dj_failure_d k ω μ τ X) (no : ¬ Im_measurable_d Z)
     (extra : M.CardinalLessOrEqual I R μ) (Φ : List Lr_formula) :
     ∃ κ η B j A Q U S P E F, Dj_reduction_d Z hw hd.1 h.ordinal μ κ η B j A Q U S P E F Φ ∧
+      (M.IsRegularCardinal I μ → Dj_prepared_d k ω μ B j) ∧
       (∀ y, M.mem y X → ∃ x, Rd_entry_d x y j) ∧
       (∀ y, M.mem y R → ∃ x, Rd_entry_d x y j) := by
   let p : Lr_formula := ⟨3, dj_basis_layers_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩
@@ -113,7 +114,7 @@ theoremₛ Dj_failure_d.reduce_l {R} (inf : M.IsInfiniteCardinal I ω μ) (wm : 
   obtain_dep ⟨R₁, low₁, incl, reserve⟩ := h.reserve_l C hw inf hd no low₂
   obtain_dep ⟨R₀, low, sub, alt⟩ := dj_seed_reserve_l C hw hd inf low₁
   obtainₛ M₀, add := ⟪R₀ ∪ {P}⟫
-  obtain_dep ⟨c, κ, η, σ, B, j, A, Q, U, cd, g, sq, u, cover, hit, sc, wide, kind, cases', next⟩ :=
+  obtain_dep ⟨c, κ, η, σ, B, j, A, Q, U, cd, g, prepared, sq, u, cover, hit, sc, wide, kind, cases', next⟩ :=
     h.window_l C hw inf wm hd no (ZF.infinite_insert_l I Z hw inf low add) (p :: r :: e :: m :: Φ)
   obtain_dep ⟨S, sp⟩ := hit P ((add P).mpr (.inr rfl))
   have span := dj_span_l C hw g.toLr_map_d (List.mem_cons_self ..)
@@ -148,7 +149,7 @@ theoremₛ Dj_failure_d.reduce_l {R} (inf : M.IsInfiniteCardinal I ω μ) (wm : 
       v ((m.mem_l Z hw yv xu).mp yx))
   have elem := chart.elementary_l C hw g.toDj_hull_map_d reach ef₀ ⟨κ, ke⟩
   refine ⟨κ, η, B, j, A, Q, U, S, P, E₀, F.val,
-    ⟨small, basis, sp, span, sq, u, wide, dj_region_l Z hw hf, ef₀, ce, F.property, te, tf, ke, sub₀, part, elem, ?_⟩, cover, keep⟩
+    ⟨small, basis, sp, span, sq, u, wide, dj_region_l Z hw hf, ef₀, ce, F.property, te, tf, ke, sub₀, part, elem, ?_⟩, prepared, cover, keep⟩
   have wk := g.limit.1.transitive μ g.lower ω wm
   unfold Dj_cases_d
   rcases kind with ⟨v, vk, cv, nv⟩ | gap

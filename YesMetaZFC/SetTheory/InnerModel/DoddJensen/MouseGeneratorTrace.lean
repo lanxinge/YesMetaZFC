@@ -38,16 +38,16 @@ private theoremₛ dj_hull_gen_l {D X U ρ p H a R T}
   · exact (KP.mem_irrefl_d k X (ra_order_mem_l K ob lt ord order)).elim
   · exact (KP.mem_irrefl_d k X (ra_order_mem_l K oa gt order ord)).elim
 
-theoremₛ Dj_mouse1_d.hulls_l {D X U} (hw : M.IsOmega ω) (m : Dj_mouse1_d k ω D X U) :
+theoremₛ Dj_stage_d.hulls_l {D X U} (hw : M.IsOmega ω) (st : Dj_stage_d D X U)
+    (sub : M.MemberSubset U X) :
     Dj_hulls_d k ω D X U := by
   intro ρ rd p px fin op
-  have st := dj_stage0_iff_l.mp m.1
   obtain_dep ⟨a, oa, ly⟩ := st.level
   have tx := ja_value_trans_l K ly
   obtain_dep ⟨T, b, R, H, seed, ob, ord, hull⟩ := ra_sw_projectum_hull_l Z oa hw ly
     (tx ρ (tx D st.index ρ rd)) px
   exact ⟨H, ⟨b, R, T, ob, ord, seed, hull.1, hull.2.1, hull.run_l Z hw ob ord⟩,
-    dj_hull_gen_l Z m.2.2.1 rd fin op ob ord seed hull⟩
+    dj_hull_gen_l Z sub rd fin op ob ord seed hull⟩
 
 variable (tr : M.TransitiveSet B) (ne : Nonempty {x // M.mem x B})
 local_alias "N" => rt_model_l B ne

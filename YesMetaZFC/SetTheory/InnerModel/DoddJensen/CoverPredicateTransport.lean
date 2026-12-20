@@ -29,7 +29,6 @@ private theoremₛ dj_change_delta_l {n} (η L X Y : Term n) : (dj_change_m η L
 /-- 式 (7.1)。只把原像指标和外部 μ 比较，谓词不必固定，
 也不要求前驱层是第一次逆坍塌的定义域的成员。 -/
 theoremₛ lr_first_gap_pull_l (hw : M.IsOmega ω) (m : Lr_map_d k ω B σ Φ)
-    (read : (⟨3,ja_value_m .newest (.bound 1) (.bound 2),by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
     (pr : Rd_entry_d P R σ) (et : Rd_entry_d η θ σ) (ab : Rd_entry_d a b σ)
     (cm : M.IsCardinal I μ) (small : ∃ d, M.mem d μ ∧ M.CardinalLessOrEqual I B d)
     (lev : Ja_value_d R θ N) (gap : Ra_first_gap_d R θ N b X Y) :
@@ -51,8 +50,8 @@ theoremₛ lr_first_gap_pull_l (hw : M.IsOmega ω) (m : Lr_map_d k ω B σ Φ)
     · exact (no (oa.transitive μ gt)).elim
   obtain_dep ⟨L,ll⟩ := ja_value_exists_l K P η
   obtain_dep ⟨U,lu⟩ := ja_value_exists_l K P a
-  obtain_dep ⟨N',ln,ln'⟩ := lr_predicate_map_l Z hw read pr m et ll
-  obtain_dep ⟨X',ux,lx'⟩ := lr_predicate_map_l Z hw read pr m ab lu
+  obtain_dep ⟨N',ln,ln'⟩ := lr_predicate_map_l Z hw pr m et ll
+  obtain_dep ⟨X',ux,lx'⟩ := lr_predicate_map_l Z hw pr m ab lu
   obtain rfl := ja_value_unique_l K lev ln'
   obtain rfl := ja_value_unique_l K gap.level lx'
   let D := rt_model_l B m.ne_l
@@ -67,7 +66,7 @@ theoremₛ lr_first_gap_pull_l (hw : M.IsOmega ω) (m : Lr_map_d k ω B σ Φ)
   obtain_dep ⟨t,st⟩ := m.value_l s.property
   have bt : M.SuccessorOf t b := by transferₛ from as' via map.delta using [st,ab] reading KP.succ0_sat_l
   obtain_dep ⟨V,lv⟩ := ja_value_exists_l K P s.val
-  obtain_dep ⟨Y',vy,ly'⟩ := lr_predicate_map_l Z hw read pr m st lv
+  obtain_dep ⟨Y',vy,ly'⟩ := lr_predicate_map_l Z hw pr m st lv
   obtain rfl := ja_step_unique_l K gap.step (ja_successor_l K gap.ordinal bt gap.level ly')
   have change : Dj_change_d θ N X Y := ⟨fun _ h _ hx => gap.old h hx,gap.new⟩
   have back : Dj_change_d η L U V := by
@@ -76,11 +75,10 @@ theoremₛ lr_first_gap_pull_l (hw : M.IsOmega ω) (m : Lr_map_d k ω B σ Φ)
     fun v x hv hx => back.1 v hv x hx,back.2⟩
 
 /-- 沿交换图识别早期候选。后壳命中预留坐标，就得到实际压回来的源上的良基性。
-被压缩的前驱层只须在第二次坍塌的像内。 -/
-theoremₛ Dj_gap_reserve_d.pull_l {j p A C O τ Q T : M.Domain} {Ψ Δ : List Lr_formula}
+被压缩的宏后继只须在第二次坍塌的像内。 -/
+theoremₛ Dj_gap_reserve_d.pull_l {j p A C V O τ Q T : M.Domain} {Δ : List Lr_formula}
     (hw : M.IsOmega ω) (dc : Dc_d I ω)
-    (early : Lr_map_d k ω A j Ψ) (m : Lr_map_d k ω B σ Φ) (top : Lr_map_d k ω C p Δ)
-    (read : (⟨3,ja_value_m .newest (.bound 1) (.bound 2),by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
+    (early : M.IsSetInjectionFromTo I j A V) (m : Lr_map_d k ω B σ Φ) (top : Lr_map_d k ω C p Δ)
     (pr) (et) (ab) (cm) (small) (lev) (gap)
     (reserve : Dj_gap_reserve_d k ω μ τ Q T j O)
     (pq : Rd_entry_d P Q j) (ht : Rd_entry_d η τ j) (nt : Rd_entry_d N T p)
@@ -89,16 +87,15 @@ theoremₛ Dj_gap_reserve_d.pull_l {j p A C O τ Q T : M.Domain} {Ψ Δ : List L
     (hit : ∀ s, M.mem s O → ∃ u, Rd_entry_d u s p) :
     ∃ L U V, Ja_value_d P η L ∧ Rd_entry_d L T j ∧ Rd_entry_d U X σ ∧ Rd_entry_d V Y σ ∧
       Ra_first_gap_d P η L a U V ∧
-      ∀ ⦃r D E⦄, M.IsRestrictionOf I r j L → Dj_gap_raw_d η U r D E → Wf_rel_d D E := by
-  obtain_dep ⟨am,L,U,V,ll,ln,ux,vy,first⟩ := lr_first_gap_pull_l Z hw m read pr et ab cm small lev gap
+      ∀ ⦃r D E⦄, M.IsRestrictionOf I r j L → Dj_gap_raw_d η V V r D E → Wf_rel_d D E := by
+  obtain_dep ⟨am,L,U,V,ll,ln,ux,vy,first⟩ := lr_first_gap_pull_l Z hw m pr et ab cm small lev gap
   obtain_dep ⟨H,ht'⟩ := seen
   obtain_dep ⟨W,hw',wt⟩ := commute ht'
   have hn : Rd_entry_d H N σ := top.inj_l wt nt ▸ hw'
   have lt : Rd_entry_d L T j := m.inj_l hn ln ▸ ht'
-  obtain_dep ⟨_,_,_,_,_,_,_,_,f,_⟩ := early.graph
   refine ⟨L,U,V,ll,lt,ux,vy,first,?_⟩
   intro r D E cut raw
-  exact reserve.well_founded_l Z f.1 ht pq lt ll am first cut hw dc m top ux
+  exact reserve.well_founded_l Z early ht pq lt ll am first cut hw dc m top vy
     (fun _ _ _ h => commute h) hit raw
 
 end YesMetaZFC.SetTheory.InnerModel

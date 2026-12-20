@@ -59,18 +59,6 @@ theoremₛ cut_l {A x y}
   exact h.insert_l Z t (fun z zy => h.tr _ xd _ (xy.1 z zy).1)
     (p.congr_l fun _ _ _ _ => (ra_cut_iff_l.mp xy _).symm)
 
-/-- 先添入参数本身，才能在下一次微后继中把它与旧成员一并作为输入。 -/
-theoremₛ successor_l {x y} (xd) (sy : M.SuccessorOf y x) :
-    ∃ E, Rj_coded_d L G E ∧ M.MemberSubset D E ∧ M.mem y E := by
-  obtain ⟨h⟩ := cd.chart_l
-  obtain_dep ⟨a, al, rfl⟩ := h.onto x xd
-  have v := t.const_l Z al
-  have p := (h.member.post_l t v).or_l t ((h.equal_l Z t).post_l t v)
-  have read z : M.mem z y ↔ M.mem z (h.π a) ∨ z = h.π a :=
-    (sy z).trans (or_congr_right ⟨Z.1.eq_of_same_members _ _, fun e => e ▸ fun _ => Iff.rfl⟩)
-  exact h.insert_l Z t (fun z zy => ((read z).mp zy).elim (h.tr _ xd z) (fun e => e.symm ▸ xd))
-    (p.congr_l fun _ _ _ _ => (read _).symm)
-
 end Rj_coded_d
 
 end YesMetaZFC.SetTheory.InnerModel

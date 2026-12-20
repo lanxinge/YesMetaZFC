@@ -11,6 +11,14 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
+/-- 只要求沿实际使用的投影能重标代表。 -/
+def Dj_relabel_d (κ A G p : M.Domain) : Prop :=
+  ∀ f, M.mem f G → ∃ g, M.mem g G ∧ Cp0_d κ κ A p f g
+
+def Dj_joint_d (κ δ j A G : M.Domain) : Prop :=
+  ∀ ⦃ξ η⦄, M.mem ξ δ → M.mem η δ → ∃ ζ p q, M.mem ζ δ ∧
+    Dj_proj_d κ j ζ ξ p ∧ Dj_proj_d κ j ζ η q ∧ Dj_relabel_d κ A G p ∧ Dj_relabel_d κ A G q
+
 namespace Dj_ext_d
 variable (s : Dj_ext_d k κ X θ δ Y j A G)
 include s
@@ -42,11 +50,19 @@ theoremₛ reduce_l (proj : Dj_projectable_d κ X A G) (xp) :
   obtain_dep ⟨fp, _, pp, _⟩ := xp
   exact proj p x.fn (s.inject.1.input_mem_of_pairMember pp) fp x.member
 
-theoremₛ ext_l (proj) (dist : Dj_distinguish_d G)
+theoremₛ joint_project_l (proj : Dj_projectable_d κ X A G) : Dj_joint_d κ δ j A G := by
+  intro a b ad bd
+  obtain_dep ⟨u,p,q,ud,ap,bq⟩ := s.joint ad bd
+  have lift {p t} (h : Dj_proj_d κ j u t p) : Dj_relabel_d κ A G p := by
+    obtain_dep ⟨fp,_,pp,_⟩ := h
+    exact fun f => proj p f (s.inject.1.input_mem_of_pairMember pp) fp
+  exact ⟨u,p,q,ud,ap,bq,lift ap,lift bq⟩
+
+theoremₛ ext_l (joint : Dj_joint_d κ δ j A G) (dist : Dj_distinguish_d G)
     (same : ∀ z : Dj_term_m G δ, z.test x κ j M.mem ↔ z.test y κ j M.mem) : x.test y κ j Eq := by
-  obtain_dep ⟨ξ, p, q, xd, xp, yq⟩ := s.joint x.index y.index
-  obtain_dep ⟨f, fg, cf⟩ := s.reduce_l Z proj xp
-  obtain_dep ⟨g, gg, cg⟩ := s.reduce_l Z proj yq
+  obtain_dep ⟨ξ,p,q,xd,xp,yq,left,right⟩ := joint x.index y.index
+  obtain_dep ⟨f,fg,cf⟩ := left x.fn x.member
+  obtain_dep ⟨g,gg,cg⟩ := right y.fn y.member
   obtain_dep ⟨r, rg, witness⟩ := dist f g fg gg
   let z : Dj_term_m G δ := ⟨r, ξ, rg, xd⟩
   obtain_dep ⟨l, zl, id⟩ := s.identity_l Z (s.sub _ xd)

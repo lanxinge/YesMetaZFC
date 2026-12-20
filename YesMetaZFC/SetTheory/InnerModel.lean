@@ -25,8 +25,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.LowerCode
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureRegularity
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureIterableCopy
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreSeedChoice
-import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateLift
-import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateTransport
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoveringSuccessor
 import YesMetaZFC.SetTheory.InnerModel.OD
 import YesMetaZFC.SetTheory.InnerModel.HOD
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffQuerySound
@@ -61,8 +60,15 @@ HOD[A] 的有界序数关系呈现与总坍塌已构造。弱齐性力迫的 HOD
 由内部超限历史给出，各层可用该层上的谓词截断重建，层并包含全部序数并保存谓词迹。
 宏后继是内部有限微后继的并，微后继沿带谓词初等图保持。任意基数界内的种子
 都有实际的带谓词初等壳，传递坍塌保持谓词迹、rudimentary 闭性和内部初等性。
-Dodd–Jensen 覆盖反例在有局部底集时，由 Dj_failure_d.seed_alternative_l 归约到
-变支撑下降链或内部 Σ₁ 低表。早期壳的预留和候选压回见 Dj_gap_reserve_d.pull_l。
+谓词属于原层时，ja_step_def_iff_l 由内部名字消去刻画宏后继新增的可定义子集。
+无带可测基数的真类内模型时，`dj_cover_l` 给出任意不可数基数大小的 Dodd–Jensen 单份覆盖。
+`Dj_core_d.cover_l` 允许输入为任一 K 集合的外部子集，大小界在背景宇宙中计算。
+正则情形从同一最小反例出发。固定谓词提升排除小底集，普通短鼠的同长复制给出商的良基性。
+活动分支在首次出现壳外低表的后继选取最小检测等级。全长壳与可数壳在有限位置的坍塌
+临界点一致，第二次反射读回整列，给出 `Dj_mouse_hull_d.generated_l` 的单参数生成性。
+目标的可迭代宏后继保存这一级的运算，由 `Dj_regular_lift_d.cover_l` 取得 K 中的小覆盖。
+奇异大小用共尾多个正则界分块，再覆盖所选小集族。
+`dj_core_singular_l` 和 `dj_singular_successor_l` 进一步证明 K 识别背景奇异基数并正确计算其后继。
 宏层的有界历史在包含该层的传递 rudimentary 闭包内构造。有限生成的见证可统一
 界在同一个微层，逐元素的 Σ₁ 查询由此把坍塌识别为拉回谓词的 Jensen 层。
 `Relative.lr_model_l` 以 TC({ℝ}) 为起层构造规范 L(ℝ)，保留全部序数与实数；

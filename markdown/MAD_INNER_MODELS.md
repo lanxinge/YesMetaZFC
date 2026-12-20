@@ -24,12 +24,12 @@
 | 问题 | 证明入口 | 当前地位 |
 |---|---|---|
 | 怎样把真类内模型见证落实为一个集合参数 | [序数关系与秩截面](INNER_MODEL_RANK_CODE.md) | 对可测取含测度的传递集，对 Woodin 保留 $V_{\Delta+1}$ |
-| 如何给最小反例选一个同时能做良基性论证的壳 | [覆盖主文 §§2–4](DJ_COVERING.md) | 已有 `missing_hull_l`。预置两个对象和双向搬运为纸面推导 |
+| 如何给最小反例选一个同时能做良基性论证的壳 | [覆盖主文 §§2–4](DJ_COVERING.md) | [双链同步](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverMouseSync.lean)和[可数序型列读回](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverMouseProjectedLine.lean)已形式化 |
 | 如何处理向上延拓中潜在的坏序列 | [两次搬运与整列捕获](DJ_UPWARD_MAPPING.md) | 两本原书的页码、证明区别及替代引理 |
-| $H_\delta^K$ 有小传递底集时怎么办 | [固定谓词提升](DJ_PREDICATE_LIFT.md) | 从工作区的 `predicate_hull_l` 等继续，写到生成覆盖矛盾 |
-| 没有小底集时如何越过临界点 | [单测度鼠的提升](DJ_MOUSE_LIFT.md) | 新推导。用全体同高候选，先截断临界列再取高层商 |
-| 如何识别早期候选 | [有限项图 §§2–6](DJ_EM_DIAGRAM.md) | 新推导。把有限支撑补到第 $\eta$ 层，一次提取严格较低的候选 |
-| 如何得到一份属于 $K$ 的集合 | [低序数求值表](DJ_SHIFT_TABLE.md) | 只输出低关系，使用 `ambient_l` 与 `low_l` |
+| $H_\delta^K$ 有小传递底集时怎么办 | [固定谓词提升](DJ_PREDICATE_LIFT.md) | 已由 `dj_seed_cover_l` 证明不可数正则大小的单份覆盖 |
+| 没有小底集时如何越过临界点 | [活动提升](DJ_MOUSE_ACTIVE.md) | 有限程序壳的两次坍塌与临界点消去已通过 Lean |
+| 如何识别早期候选 | [普通短鼠的提升](DJ_MOUSE_ORDINARY.md)、[第 $\omega$ 站](DJ_MOUSE_ACTIVE.md) | 首只普通短鼠由完整基族的真实初段识别，推导秩保证参数给出的序型列正确 |
+| 如何得到一份属于 $K$ 的集合 | [目标小壳](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverActiveRange.lean) | 在实际生成鼠中取规范壳，逆坍塌固定要覆盖的低序数 |
 | 无可测内模型时能否在奇异前驱处直接制表 | [从首次共尾到弱方阵](DJ_SINGULAR_LISTS.md) | 新推导。先定低级闭包，再按所需计算轨迹的最短长度稀疏化，计数积点截面 |
 | 没有 Woodin 内模型时怎样得到方阵 | [弱覆盖与短方阵](MS_SQUARE.md) | 本文给出弱覆盖到应用的推导。Jensen–Steel 与 Schimmerling–Zeman 的深层输入仍属文献定理 |
 | 鲁棒构造在 MS 索引下怎样运作 | [构造次序](MS_ARRAY.md)、[高处壳认证](MS_CERTIFICATION.md)和[厚壳反射](MS_STATIONARY_CERTIFICATE.md) | 在一个集合高度检验可数测试，用[单个种子](MS_ONE_SMALL.md)先取得 1-小性 |
@@ -189,12 +189,12 @@ $$
 
 | 目标 | 已有切入点 | 本次推导落在哪里 | 仍需的数学输入 |
 |---|---|---|---|
-| 无可测内模型下的覆盖 | [缺失壳](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverMissingExtension.lean)、[固定谓词壳](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateHull.lean)、[短鼠缺口](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverTightMouse.lean) | [有限项图式 (2.3)、(5.2)](DJ_EM_DIAGRAM.md)及[双向搬运](DJ_MOUSE_LIFT.md)将最早缺失转为统一低表 | 仓库的单测度迭代、谓词层凝聚、有限支撑移位。须将较高等级的限制和返回操作逐级证明 |
+| 无可测内模型下的覆盖 | [dj_cover_l](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoveringTheorem.lean) | [固定谓词](DJ_PREDICATE_LIFT.md)和[活动提升](DJ_MOUSE_ACTIVE.md)排除正则大小的反例，再以小集族归约奇异大小 | 覆盖定理已形式化 |
 | 无 Woodin 内模型时只求推论 1.5 | 共用 Jensen 层、秩段及谓词计算 | [两轮覆盖](MS_COVER_ROUTE.md)只要一个正确后继，再用[可提前出现的截面](MS_APPROACHABILITY.md)接排程 | MS 前鼠、次数超幂、比较、坚实性和凝聚。两次认证各自需要[全体实数和子列的范围](MS_CERTIFICATION.md) |
 | 原稿引理 9.3 的内部方阵 | [传输](../YesMetaZFC/SetTheory/Ideal/CardinalSquareTransfer.lean)及[无贯穿](../YesMetaZFC/SetTheory/Ideal/CardinalSquare.lean)已有声明 | [索引转换](MS_INDEX_TRANSLATION.md)后以[两种行](MS_SQUARE_ROWS.md)和[参数稳定性](MS_DIVISOR_TAIL.md)得到闭尾，再按[成功编号](MS_WIDTH_ONE.md)缩短 | Fuchs 的模型和策略翻译，Jensen 3.8.18，Zeman 9.2.15、9.3.1–2，SZ 的分型超幂、插值与直极限。方阵的额外统一可定义性不在目标中 |
 
 本轮采用的原鼠推导有一条容易混淆的先后关系。先以[截面对角化](MS_DIVISOR_HULL.md)认出给定除子的小段。对插值产生的**新**结构，[式 (5) 的移位](MS_PROTO_CONDENSATION.md)先给良基性，再由[公式换算](MS_PROTO_FORMULAS.md)确定投射。此时可用普通凝聚的第一部分得到坚实性，之后才可比标准参数、认出健全性并使用凝聚分类。最后[两张判定表](MS_DIVISOR_TESTS.md)只比较同一个有界问题的答案。问题 10.1 和 10.2 的附加条件都不参与这条证明。
 
-优先把 [`CoverPredicateHull.lean`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateHull.lean) 和[固定谓词篇](DJ_PREDICATE_LIFT.md)的首个缺口证明连起来。接着做[有限项图](DJ_EM_DIAGRAM.md)真正困难的限制与比较，落实[高层商](DJ_MOUSE_LIFT.md)和[统一低表](DJ_SHIFT_TABLE.md)。这些文件写的是对现有定义的数学推导。高层图的可迭代性须由真实历史或真初段限制构造，不能在 Lean 声明中无来源地加入一组全称假设。
+覆盖定理的三个入口是 [dj_regular_cover_l](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoveringRegular.lean)、[Dj_core_d.cover_l 和 dj_cover_l](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoveringTheorem.lean)。它们分别覆盖正则大小、任意不可数大小的 $K$ 集合的外部子集、任意不可数大小的序数集。 从正则大小覆盖已推出[奇异性与后继正确性](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoveringSuccessor.lean)，即[局部列表 §1](DJ_SINGULAR_LISTS.md) 的起点。
 
 要保留原论文完整的引理 9.3，可直接用 Schimmerling–Zeman 2001 的定理。若要展开构造，[按成功输入缩短序型](MS_WIDTH_ONE.md)给出较短的相容化证明，迭代规则的换算见[展开树](MS_COLUMN_TREE.md)和[极限分支](MS_COLUMN_LIMIT.md)。若只证明无 Woodin 分支的应用，按[两轮覆盖](MS_COVER_ROUTE.md)、[首次坍缩](MS_FIRST_COLLAPSE.md)、[提前出现的截面](MS_APPROACHABILITY.md)、[排程](MAD_DEADLINE.md)推进。[来源篇 §§6–7](MS_JOINT_SOURCES.md)分开处理两批延续与多次重选。高处选行的[直接比较](MS_OPENING_SLICE.md)只处理本题的首个缺失截面。原书定义及反向改选所依赖的输入见[主线 §6](MS_COVER_ROUTE.md)。

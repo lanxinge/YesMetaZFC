@@ -20,7 +20,7 @@ theoremₛ Dj_frame_d.combine_l {p q ξ η} (s : Dj_frame_d k κ X δ Y j)
     (px : M.mem p X) (qx : M.mem q X) (fp : Fn0_d κ κ p) (fq : Fn0_d κ κ q)
     (hit : ∀ i, M.mem i κ → ∀ m, M.mem m κ → ∃ t, M.mem t κ ∧ Rd_entry_d t i p ∧ Rd_entry_d t m q)
     (xd : M.mem ξ δ) (yd : M.mem η δ) :
-    ∃ ζ p q, M.mem ζ δ ∧ Dj_proj_d κ j ζ ξ p ∧ Dj_proj_d κ j ζ η q := by
+    ∃ ζ, M.mem ζ δ ∧ Dj_proj_d κ j ζ ξ p ∧ Dj_proj_d κ j ζ η q := by
   have fn := s.inject.1
   obtain_dep ⟨P, _, pp⟩ := fn.2.2 p px
   obtain_dep ⟨Q, _, qq⟩ := fn.2.2 q qx
@@ -51,7 +51,8 @@ theoremₛ directed_l {ω} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ)
   obtain_dep ⟨_, oa, lx⟩ := s.level
   have fn := (s.inject_l Z).1
   obtain_dep ⟨p, q, px, qx, fp, fq, hit⟩ := ja_coordinates_l Z hw oa lx lim (fn.input_mem_of_pairMember s.move)
-  exact (s.frame_l Z).combine_l Z px qx fp fq hit xd yd
+  obtain_dep ⟨t,row⟩ := (s.frame_l Z).combine_l Z px qx fp fq hit xd yd
+  exact ⟨t,p,q,row⟩
 
 end Dj_base_d
 

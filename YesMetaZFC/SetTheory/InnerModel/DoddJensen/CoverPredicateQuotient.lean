@@ -10,15 +10,15 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderRaw
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal FilterZF
 universe u
-variable {M : Structure.{u}} {ω R η L a X Y N r D E c T S F : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {Ξ ω R η L a X Y N r D E c T S F : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
-local_alias "Rep" => Dj_gap_term_m η X r
+local_alias "Rep" => Dj_gap_term_m η X Ξ r
 
 variable (e : Extensional M) in
-set_predicate Dj_gap_code_d / dj_gap_code_m (η X r p) in M using e :=
-  ⟪∃ f ∈ X, ∃ s, kpair0_sat_l(p,f,s) ∧ ∃ v ∈ η, ∃ δ, rd_entry0_sat_l(v,δ,r) ∧
+set_predicate Dj_gap_code_d / dj_gap_code_m (η X Ξ r p) in M using e :=
+  ⟪∃ f ∈ Ξ, ∃ s, kpair0_sat_l(p,f,s) ∧ ∃ v ∈ η, ∃ δ, rd_entry0_sat_l(v,δ,r) ∧
     s ∈ δ ∧ Fn0_d(v,X,f)⟫
 
 variable (e : Extensional M) in
@@ -28,12 +28,12 @@ set_predicate Dj_gap_edge_d / dj_gap_edge_m (r p q) in M using e :=
     ∀ i j, rd_entry0_sat_l(i,j,H) →
       ∃ x y, rd_entry0_sat_l(i,x,f) ∧ rd_entry0_sat_l(j,y,g) ∧ x ∈ y⟫
 
-structure Dj_gap_raw_d (η X r D E : M.Domain) : Prop where
+structure Dj_gap_raw_d (η X Ξ r D E : M.Domain) : Prop where
   domain : ∀ p, M.mem p D ↔ ∃ x : Rep, KPair_d M p x.fn x.pt
   edge : ∀ ⦃p q⦄, Rd_entry_d p q E ↔ M.mem p D ∧ M.mem q D ∧ Dj_gap_edge_d r p q
 
 theoremₛ Dj_gap_raw_d.test_l {x y : Rep} {p q}
-    (h : Dj_gap_raw_d η X r D E) (px : KPair_d M p x.fn x.pt) (qy : KPair_d M q y.fn y.pt) :
+    (h : Dj_gap_raw_d η X Ξ r D E) (px : KPair_d M p x.fn x.pt) (qy : KPair_d M q y.fn y.pt) :
     Rd_entry_d p q E ↔ x.test y M.mem := by
   rw [h.edge]
   constructor
@@ -45,7 +45,7 @@ theoremₛ Dj_gap_raw_d.test_l {x y : Rep} {p q}
     exact ⟨(h.domain p).mpr ⟨x,px⟩,(h.domain q).mpr ⟨y,qy⟩,x.fn,x.pt,y.fn,y.pt,H,K,px,qy,rest⟩
 
 /-- F 是从代表对到商点的图，(T,S) 是编码结构 c 的载体和隶属关系。 -/
-structure Dj_gap_quot_d (l : M.Models KP) (η X r c T S F : M.Domain) : Prop where
+structure Dj_gap_quot_d (l : M.Models KP) (η X Ξ r c T S F : M.Domain) : Prop where
   model : Smdl_d (kp_pair_l l) c T S
   total : ∀ x : Rep, ∃ b, M.mem b T ∧ Dj_realize_d F x.fn x.pt b
   onto : ∀ b, M.mem b T → ∃ x : Rep, Dj_realize_d F x.fn x.pt b
@@ -54,34 +54,41 @@ structure Dj_gap_quot_d (l : M.Models KP) (η X r c T S F : M.Domain) : Prop whe
   member : ∀ {x y : Rep} {b d}, Dj_realize_d F x.fn x.pt b → Dj_realize_d F y.fn y.pt d →
     (Rd_entry_d b d S ↔ x.test y M.mem)
 
-namespace Dj_gap_map_d
-variable (m : Dj_gap_map_d k ω R η L a X Y N r)
-include m
-
-theoremₛ raw_l : ∃ D E, Dj_gap_raw_d η X r D E := by
-  letₛ U := ⟪⋃ N⟫ with un
-  obtainₛ V,prod := ⟪X ×ₖ U⟫
-  obtainₛ D,cut := ⟪p ∈ V | Dj_gap_code_d(η,X,r,p)⟫
+include Z in
+/-- 只给出映射图就能收集全部代表。早期壳的限制图无需满足完整提升条件。 -/
+theoremₛ dj_gap_raw_l (η X Ξ r : M.Domain) : ∃ D E, Dj_gap_raw_d η X Ξ r D E := by
+  obtainₛ A,ua := ⟪⋃ r⟫
+  obtainₛ B,ub := ⟪⋃ A⟫
+  obtainₛ U,un := ⟪⋃ B⟫
+  obtainₛ V,prod := ⟪Ξ ×ₖ U⟫
+  obtainₛ D,cut := ⟪p ∈ V | Dj_gap_code_d(η,X,Ξ,r,p)⟫
   obtainₛ E,_rel,edge := ⟪p,q ∈ D | Dj_gap_edge_d(r,p,q)⟫ using I
   refine ⟨D,E,fun p => (cut p).trans ⟨?_,?_⟩,fun _ _ => edge _ _⟩
   · rintro ⟨_,f,fx,s,tag,v,ve,δ,vd,sd,fn⟩
     exact ⟨⟨v,δ,f,s,ve,vd,sd,fx,fn⟩,tag⟩
   · rintro ⟨x,tag⟩
-    have st := (un x.pt).mpr ⟨x.image,m.inject.1.output_mem_of_pairMember x.move,x.index⟩
+    obtain_dep ⟨q,hq,qr⟩ := x.move
+    obtain_dep ⟨z,zq,dz⟩ := (kpair_union_l M hq x.image).mpr (.inr rfl)
+    have db := (ub _).mpr ⟨z,(ua _).mpr ⟨q,qr,zq⟩,dz⟩
+    have st := (un x.pt).mpr ⟨x.image,db,x.index⟩
     exact ⟨(prod p).mpr ⟨x.fn,x.member,x.pt,st,tag⟩,x.fn,x.member,x.pt,tag,
       x.dom,x.low,x.image,x.move,x.index,x.graph⟩
+
+namespace Dj_family_d
+variable (m : Dj_family_d k R η L a X N r Ξ)
+include m
 
 /-- 常值代表可取任意非空低界。 -/
 theoremₛ constant_l {v δ b} (ve : M.mem v η) (mv : Rd_entry_d v δ r)
     (ne : ∃ s, M.mem s δ) (bx : M.mem b X) :
     ∃ x : Rep, x.dom = v ∧ Rs_const_d x.dom b x.fn := by
   obtain_dep ⟨s,sd⟩ := ne
-  have vx := ja_value_ordinals_l K m.ordinal m.level v (m.above v ve)
+  have vx := m.inside v ve
   obtain_dep ⟨f,fx,fn,read⟩ := source_constant_l k (ja_value_closed_l K m.ordinal m.level).1 vx bx
-  exact ⟨⟨v,δ,f,s,ve,mv,sd,fx,fn⟩,rfl,fun i iv => (read i b).mpr ⟨iv,rfl⟩⟩
+  exact ⟨⟨v,δ,f,s,ve,mv,sd,m.admit ve fx fn,fn⟩,rfl,fun i iv => (read i b).mpr ⟨iv,rfl⟩⟩
 
-theoremₛ quotient_l (h : Dj_gap_raw_d η X r D E) :
-    ∃ c T S F, Dj_gap_quot_d k η X r c T S F ∧ (Wf_rel_d T S ↔ Wf_rel_d D E) := by
+theoremₛ quotient_l (h : Dj_gap_raw_d η X Ξ r D E) :
+    ∃ c T S F, Dj_gap_quot_d k η X Ξ r c T S F ∧ (Wf_rel_d T S ↔ Wf_rel_d D E) := by
   obtainₛ P,pow := ⟪𝒫(D)⟫
   obtainₛ (point) F,fn,row := ⟪p ∈ D ↦ B ∈ P | ∀ q, q ∈ B ↔ q ∈ D ∧ rd_entry0_sat_l(q,p,E)⟫ using I
   case value =>
@@ -123,10 +130,10 @@ theoremₛ quotient_l (h : Dj_gap_raw_d η X r D E) :
     · intro xy
       exact Z.1.eq_of_same_members b d fun p => (pred xb p).trans
         ((exists_congr fun z => and_congr_right fun _ => (m.subst_l Z xy z).1).trans (pred yd p).symm)
-  obtain_dep ⟨v,ve,_⟩ := m.new
-  obtain_dep ⟨u,ue,lu,_⟩ := ja_inner_limit_l Z (m.limit_l Z) m.source m.height ve
-  obtain_dep ⟨δ,G,w⟩ := m.window_l Z ue lu
-  obtain_dep ⟨x,_,_⟩ := m.constant_l Z ue w.move w.ne w.pool.1.1
+  obtain_dep ⟨v,ve⟩ := m.limit.2.1
+  obtain_dep ⟨u,ue,lu,_⟩ := m.raise ve
+  obtain_dep ⟨δ,G,w⟩ := m.window ue lu
+  obtain_dep ⟨x,_,_⟩ := m.constant_l Z ue w.move w.ne (m.inside u ue)
   obtain_dep ⟨b,bt,_⟩ := total x
   obtain_dep ⟨c,tag⟩ := I.total T S
   have mem {x y : Rep} {b d} (xb : Dj_realize_d F x.fn x.pt b) (yd : Dj_realize_d F y.fn y.pt d) :
@@ -149,5 +156,5 @@ theoremₛ quotient_l (h : Dj_gap_raw_d η X r D E) :
   obtain_dep ⟨y,qy⟩ := (h.domain q).mp (ft.bound_l qv).1
   exact (mem (x := x) (y := y) ⟨p,px,pu⟩ ⟨q,qy,qv⟩).trans (h.test_l px qy).symm
 
-end Dj_gap_map_d
+end Dj_family_d
 end YesMetaZFC.SetTheory.InnerModel

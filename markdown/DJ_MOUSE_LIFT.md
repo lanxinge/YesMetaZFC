@@ -1,6 +1,8 @@
 # 单测度鼠的提升　选择最早缺失的有限项图
 
-**地位。** 这是针对当前缺口提出的纸面证明，尤其是 §§3–8 的改写尚未经 Lean 检查。它在 [Dodd–Jensen，§§3–5](https://doi.org/10.1016/0003-4843(82)90013-4) 处理最小坍塌鼠与鼠巢的位置，改用[有限项图的局部比较](DJ_EM_DIAGRAM.md)、[主文的双向搬运](DJ_COVERING.md)和[统一输出表](DJ_SHIFT_TABLE.md)。文献结论可用作交叉对照，以下推导不调用覆盖定理本身。
+**与 Lean 的对应。** 本篇保留最初的高阶项图路线。已经完成的证明见[普通短鼠的提升](DJ_MOUSE_ORDINARY.md)和[活动提升](DJ_MOUSE_ACTIVE.md)。Lean 仅比较普通短鼠，用第 $\omega$ 站上的一族参数同时预留所有候选临界列，省去了下文对任意高阶项图的全局比较。
+
+下文在 [Dodd–Jensen，§§3–5](https://doi.org/10.1016/0003-4843(82)90013-4) 处理最小坍塌鼠与鼠巢的位置，改用[有限项图的局部比较](DJ_EM_DIAGRAM.md)、[主文的双向搬运](DJ_COVERING.md)和[统一输出表](DJ_SHIFT_TABLE.md)。文献结论可用作交叉对照，以下推导不调用覆盖定理本身。
 
 主要变化是把提升放到一个很高的正则点。那里仍能用真实的不可辨元检验未来点操作，且低输入的整张输出表可落回 $K$。因此无须先断言提升的整个模型在 $K$ 中。读下文时 $j$ 总表示反例壳的逆坍塌，$e$ 表示沿不可辨元的映射，$j^*$ 表示本篇新构造的高层提升。
 
@@ -10,9 +12,11 @@
 
 [`Dj_tight_d`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverTightMouse.lean) 只给 $v<D<(v^+)^K$ 和 $\kappa\le D$，不能推出 $D\ge\eta$，也不能把 $v+1$ 的生成界误作临界点。另一方面，[`short_gap_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverTightMouse.lean) 已给了所需的起点。直接取 $v=\kappa$，上界取 $\delta$。引理所需的是 $\delta$ 在 $K$ 中为基数、$\kappa<\delta$，没有要求 $\delta=(\kappa^+)^K$。$\eta$ 是极限，故 $\kappa+2<\eta$。由主文引理 3.1 的遗漏关系、共同层和 `pool_l`，得到一只实际 $\eta$ 短鼠 $s\notin S$。
 
-**把遗漏从 $S$ 移到 $B$。** 取大壳前把鼠的定义及以下有限反射要求一并列入公式表。若 $s\in B$ 且它在背景中确实可迭代，则 $B$ 对其每个内部长度能重作迭代。后继所需的图由当前载体上的函数、等价关系与良基坍塌确定，极限由给定历史的直极限确定。逐步都用内部有限或集合递归。外部良基的集合关系在传递模型中不能有内部无最小元的子集。对已经取得的历史，可用有界历史方程和唯一性与外部历史对齐。若 $B$ 认为首次在某步失败，对更早历史取其内部唯一并，下一次的真实良基性排除失败。这里要求反射集合满足这些**固定递归**的分离、替代、集合上的良基坍塌和最小反例原理。仅有一个孤立的 `KPi` 标签不足以替代这段检查。
-
-生成证书等价于每个元素被有限项命中，故在 $B$ 中也成立。由选入的鼠公式及层界条件，$j(s)$ 是实际 $\tau$ 短鼠，于是 $j(s)\in j(S)$，这与 $s\notin S$ 冲突。因此 $s\notin B$。由[有限项图 §2](DJ_EM_DIAGRAM.md)，给 $s$ 配上零级迭代表可得到一个不在 $B$ 的 $\eta$ 短图。根由代码读出，故整张表码若在 $B$ 中则 $s$ 也在其中。
+**把遗漏从 $S$ 移到 $B$。** 这一步已在 [Dj_failure_d.mouse_hull_l](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverMouseHull.lean) 形式化。壳里反射的是[生成壳和迭代停点的两条规则](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/MouseInternal.lean)。若一只真实短鼠属于 $B$，它的临界点、谓词和载体都在 $B$。层号至多是载体的序数部，故可由传递性和有界分离放进 $B$。用内部 Jensen 递归和层值的向上绝对性认回同一载体。若内部有不良基停点，连同该点之前的整段历史一起送至背景，仍是实际的不良基停点，违反原鼠的可迭代性。用反射进来的无停点判据得到内部可迭代性。内部生成壳的记录读回后也与实际生成壳相同。于是
+$$
+ s\in S\quad\Longleftrightarrow\quad s\in B\ \land\ s\text{ 是真实的 }\eta\text{ 短鼠}.
+$$
+在 $\eta$ 短鼠的实际良序中取第一个不在 $S$ 的 $s$，即得 $s\notin B$。由[有限项图 §2](DJ_EM_DIAGRAM.md)，给 $s$ 配上零级迭代表可得到一个不在 $B$ 的 $\eta$ 短图。根由代码读出，故整张表码若在 $B$ 中则 $s$ 也在其中。
 
 以下取**所有**不在 $B$ 的 $\eta$ 短图中共同高度、等级字典对最小的那些图，记作 $\mathcal A(B,\eta)$。没有在同高候选中再选一个最小有限参数。对任意 $t\in\mathcal A(B,\eta)$，由[单层提取式 (6.1)](DJ_EM_DIAGRAM.md)该族恰为 $\operatorname{Loc}_\eta(t)\setminus B$。尤其早期壳 $B_\xi$ 的相应候选族大小不超过 $\max(\omega,|\eta_\xi|)$，严格小于 $\mu$。
 
@@ -20,7 +24,7 @@
 
 采用主文的链，额外加入下列要求。以下记 $j_\xi(\eta_\xi)=\tau$。取某个正则 $\Theta$ 严格大于 $\tau$、共同可迭代层的大小以及 $\delta$。各步都用**同一个外部 $\Theta$** 作计算，不要求 $j_\xi$ 固定它。
 
-1. 同时为纯谓词 $R=\varnothing$ 运行[固定谓词篇 §7](DJ_PREDICATE_LIFT.md) 的早期选择，预留 $J_\tau$ 的图表。还要预留相应的空谓词。若存在 $u<\eta$ 的可构造子集或二元关系不在 $J_\eta$，它在 $H_\delta^K$ 中，故由 [`predicate_part_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CorePredicateRegion.lean) 属于 $J_\delta$。由 [`ra_first_gap_l`](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateBoundedGap.lean) 取得首个缺口。空谓词的层值映射、[高度与基数性](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateCollapse.lean) 仍适用，因它们只用 $R\in K$、关系界、目标基数性和两端层值。这样可直接使用固定谓词篇的证明。故从现在起有
+1. [固定谓词完备性](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicate.lean) 适用于同一壳中的空关系。其支撑和关系本身均为 $0$，由临界点以下的固定性给出。于是 [该壳的 `constructible` 结论](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverMouseHull.lean) 已给出
    $$
    u<\eta\quad\Longrightarrow\quad
    \mathcal P^L(u)\cup\mathcal P^L(u^2)\subseteq J_\eta\subseteq B .

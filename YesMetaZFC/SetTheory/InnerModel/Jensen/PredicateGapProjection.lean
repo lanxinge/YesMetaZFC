@@ -39,6 +39,26 @@ include lev gap
 private set_predicate Ra_low_image_d / ra_low_image_m (y T f) bound in M :=
   ⟪∃ x ∈ T, rd_entry0_sat_l(x,y,f)⟫
 
+omit lev gap in
+/-- 在给定 Jensen 层内沿单射给子集编号，并保留原像的精确刻画。 -/
+theoremₛ ja_compress_subset_l (oa : M.IsOrdinal a) (lx : Ja_value_d R a X)
+    (vx : M.mem v X) (fx : M.mem f X) (inj : M.IsSetInjectionFromTo I f D v)
+    (tx : M.mem T X) (td : M.MemberSubset T D) :
+    ∃ E, M.mem E X ∧ M.MemberSubset E v ∧ ∀ x, M.mem x T ↔ ∃ y, M.mem y E ∧ Rd_entry_d x y f := by
+  let φ : Delta0UnarySchema 2 := {
+    code := closedₛ ra_low_image_m
+    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
+  let σ : Env M 2 := ⟨Fin.cases T (fun _ => f),fun _ => f⟩
+  have read y : φ.denote σ y ↔ Ra_low_image_d y T f := readₛ ra_low_image_sat_l Z.1 _
+  obtain_dep ⟨E,ex,sep⟩ := ja_separation_l Z oa lx vx φ σ (Fin.cases tx (fun _ => fx))
+  refine ⟨E,ex,fun y ey => ((sep y).mp ey).1,fun x => ⟨?_,?_⟩⟩
+  · intro xt
+    obtain_dep ⟨y,yv,xy⟩ := inj.1.2.2 x (td x xt)
+    exact ⟨y,(sep y).mpr ⟨yv,(read y).mpr ⟨x,xt,xy⟩⟩,xy⟩
+  · rintro ⟨y,ey,xy⟩
+    obtain_dep ⟨z,zt,zy⟩ := (read y).mp ((sep y).mp ey).2
+    exact inj.2 z x y zy xy ▸ zt
+
 /-- 前驱层中任意已存在的表，只要域在 Jη 内有小编号，就能完整降回 Jη。
 这里不使用投影假设。 -/
 theoremₛ Ra_first_gap_d.old_table_l (oe : M.IsOrdinal η)
@@ -46,20 +66,8 @@ theoremₛ Ra_first_gap_d.old_table_l (oe : M.IsOrdinal η)
     (tx : M.mem T X) (td : M.MemberSubset T D) : M.mem T L := by
   have fx := ja_value_mono_l K gap.above lev gap.level f fl
   have vx := ja_value_ordinals_l K gap.ordinal gap.level v (gap.above v ve)
-  let φ : Delta0UnarySchema 2 := {
-    code := closedₛ ra_low_image_m
-    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let σ : Env M 2 := ⟨Fin.cases T (fun _ => f),fun _ => f⟩
-  have read y : φ.denote σ y ↔ Ra_low_image_d y T f := readₛ ra_low_image_sat_l Z.1 _
-  obtain_dep ⟨E,ex,sep⟩ := ja_separation_l Z gap.ordinal gap.level vx φ σ (Fin.cases tx (fun _ => fx))
-  have el := gap.old ve ex (.inl fun y ey => ((sep y).mp ey).1)
-  refine ja_preimage_mem_l Z oe lev fl el fun x => ⟨?_,?_⟩
-  · intro xt
-    obtain_dep ⟨y,yv,xy⟩ := inj.1.2.2 x (td x xt)
-    exact ⟨y,(sep y).mpr ⟨yv,(read y).mpr ⟨x,xt,xy⟩⟩,xy⟩
-  · rintro ⟨y,ey,xy⟩
-    obtain_dep ⟨z,zt,zy⟩ := (read y).mp ((sep y).mp ey).2
-    exact inj.2 z x y zy xy ▸ zt
+  obtain_dep ⟨E,ex,sub,read⟩ := ja_compress_subset_l Z gap.ordinal gap.level vx fx inj tx td
+  exact ja_preimage_mem_l Z oe lev fl (gap.old ve ex (.inl sub)) read
 
 include hw hs
 

@@ -9,23 +9,23 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateReindex
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω R η L a X Y N r c T S F : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {Ξ ω R η L a X Y N r c T S F : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
 namespace Dj_gap_quot_d
 
 /-- ρ 中各参数由同一目标坐标上的函数行表示。 -/
-defₛ los_d {l : M.Models KP} (q : Dj_gap_quot_d l η X r c T S F) (L N : M.Domain)
+defₛ los_d {l : M.Models KP} (q : Dj_gap_quot_d l η X Ξ r c T S F) (L N : M.Domain)
     {n} (φ : Formula 1 n) : Prop :=
-  ∀ ⦃v δ G⦄, Dj_window_d l v L δ N r X G → M.mem v η → ∀ ξ, M.mem ξ δ →
+  ∀ ⦃v δ G⦄, Dj_window_d l v L δ N r X Ξ G → M.mem v η → ∀ ξ, M.mem ξ δ →
     ∀ h : Fin n → M.Domain, (∀ j, M.mem (h j) G) →
     ∀ ρ : Env (smdl_structure_l (kp_pair_l l) (R := S) q.model.2.1) n,
     (∀ j, Dj_realize_d F (h j) ξ (ρ.bound j).val) →
       Dj_at_seed_d r ξ fun i => ∀ e : Fin n → M.Domain, (∀ j, Rd_entry_d i (e j) (h j)) →
         (Formula.satisfies (⟨e,fun _ => i⟩ : Env M n) φ ↔ Formula.satisfies ρ φ)
 
-variable (q : Dj_gap_quot_d k η X r c T S F) (m : Dj_gap_map_d k ω R η L a X Y N r)
+variable (q : Dj_gap_quot_d k η X Ξ r c T S F) (m : Dj_family_d k R η L a X N r Ξ)
   {n : Nat} {φ ψ χ : Formula 1 n}
 local_alias "Q" => smdl_structure_l I (R := S) q.model.2.1
 include q
@@ -106,7 +106,7 @@ private theoremₛ exists_l (t ct) {θ : Formula 1 (n+1)} (d : θ.IsDelta0) (c' 
     simp only [χ,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Definitional.Term.eval_newest,
       Definitional.Term.eval_weaken]
   intro v δ G w ve ξ xd g hg ρ rep
-  have step {u γ H} (b : Dj_window_d k u L γ N r X H) (ue : M.mem u η) ζ (zd : M.mem ζ γ)
+  have step {u γ H} (b : Dj_window_d k u L γ N r X Ξ H) (ue : M.mem u η) ζ (zd : M.mem ζ γ)
       (f : Fin n → M.Domain) (hf : ∀ i, M.mem (f i) H)
       (val : ∀ i, Dj_realize_d F (f i) ζ (ρ.bound i).val) (h : M.Domain) (hh : M.mem h H)
       (z : Q.Domain) (hv : Dj_realize_d F h ζ z.val) :=
@@ -126,14 +126,14 @@ private theoremₛ exists_l (t ct) {θ : Formula 1 (n+1)} (d : θ.IsDelta0) (c' 
         hi.1 e he φ).mp hi.2) hit
     apply (w.dichotomy_l Z xd al read).resolve_right
     intro no
-    obtain_dep ⟨u,ue,lu,vu,yu⟩ := ja_inner_limit_pair_l Z (m.limit_l Z) m.source m.height ve y.low
-    obtain_dep ⟨γ,H,b⟩ := m.window_l Z ue lu
+    obtain_dep ⟨u,ue,lu,vu,yu⟩ := m.two_l Z ve y.low
+    obtain_dep ⟨γ,H,b⟩ := m.window ue lu
     have og : M.IsOrdinal γ := by transferₛ from lu.1 via b.delta using [b.move] reading KP.ord0_sat_l
     have dg : M.mem δ γ := by transferₛ from vu via b.delta using [w.move,b.move] reading Formula.satisfies_mem_iff
     have yg : M.mem y.image γ := by transferₛ from yu via b.delta using [y.move,b.move] reading Formula.satisfies_mem_iff
-    obtain_dep ⟨ζ,p,l,zd,xp,yl⟩ := b.joint (og.transitive δ dg ξ xd) (og.transitive y.image yg y.pt y.index)
-    obtain_dep ⟨f,rows⟩ := q.args_l Z b ue lu zd w ve vu xd xp g hg (fun j => (ρ.bound j).val) rep
-    obtain_dep ⟨h,hh,hz,_⟩ := q.reindex_l Z b ue lu zd yu yl yz
+    obtain_dep ⟨ζ,p,l,zd,xp,yl,cp,clp⟩ := b.project (og.transitive δ dg ξ xd) (og.transitive y.image yg y.pt y.index)
+    obtain_dep ⟨f,rows⟩ := q.args_l Z b ue lu zd w ve vu xd xp cp g hg (fun j => (ρ.bound j).val) rep
+    obtain_dep ⟨h,hh,hz,_⟩ := q.reindex_l Z b ue lu zd yu yl clp yz
     have hf j := (rows j).1
     have test := step b ue ζ zd f hf (fun j => (rows j).2.1) h hh z hz
     obtain_dep ⟨i,⟨j,ij,jv,miss⟩,ok⟩ :=

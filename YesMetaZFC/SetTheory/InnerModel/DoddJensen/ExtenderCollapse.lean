@@ -72,7 +72,7 @@ theoremₛ member_l (xu) (yv : y.value F v) :
   let t : Dj_term_m G δ := ⟨g, η, gg, yd⟩
   let w : Dj_term_m G δ := ⟨h, ζ, hg, zd⟩
   have same : t.test r κ j Eq := by
-    apply s.ext_l Z s.project s.distinguish
+    apply s.ext_l Z (s.toDj_ext_d.joint_project_l Z s.project) s.distinguish
     intro z
     obtain_dep ⟨l, lz⟩ := I.total z.fn z.pt
     have ld := (prod l).mpr ⟨_, z.member, _, z.index, lz⟩
@@ -85,7 +85,7 @@ theoremₛ member_l (xu) (yv : y.value F v) :
 theoremₛ eq_l (xu yv) : u = v ↔ x.test y κ j Eq := by
   constructor
   · intro e
-    apply s.ext_l Z s.project s.distinguish
+    apply s.ext_l Z (s.toDj_ext_d.joint_project_l Z s.project) s.distinguish
     intro z
     obtain_dep ⟨w, _, zw⟩ := s.value_l Z z
     exact (s.member_l Z zw xu).symm.trans (e.symm ▸ s.member_l Z zw yv)

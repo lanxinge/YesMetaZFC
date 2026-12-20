@@ -58,25 +58,24 @@ theoremₛ Dj_cover_d.shrink_l (hw : M.IsOmega ω) (cov : Dj_cover_d k ω μ X)
   exact ⟨Y.val, Y.property, fun x hx => (read x).mpr ⟨xt x hx, xa x hx⟩,
     fun x hx => ((read x).mp hx).2, ZF.exists_compositionInjection Z I inc tf⟩
 
-namespace Dj_failure_d
-variable (hw : M.IsOmega ω) (om : M.IsOrdinal μ) (h : Dj_failure_d k ω μ τ X)
-include h
-
-include hw om in
-/-- 大小由 K 内部计算的最小性。先把 X 的像放到较小的序数上，取覆盖后
-    在 K 中按原图取逆像。第二次的大小界仍在背景中计算。 -/
-theoremₛ no_short_l {Y α f} (hy : Dj_core_d k ω Y) (xy : M.MemberSubset X Y)
-    (at' : M.mem α τ) (hf : Dj_core_d k ω f) (inj : M.IsSetInjectionFromTo I f Y α) : False := by
+/-- 用 K 中的单射把待覆盖集换成指标集，再将一份覆盖取逆像。
+覆盖大小的两次估计都在背景中进行。 -/
+theoremₛ Dj_core_d.cover_index_l (hw : M.IsOmega ω) (om : M.IsOrdinal μ) {Y α f}
+    (hy : Dj_core_d k ω Y) (xy : M.MemberSubset X Y) (sm : M.CardinalLessOrEqual I X μ)
+    (hf : Dj_core_d k ω f) (inj : M.IsSetInjectionFromTo I f Y α) :
+    ∃ A, M.MemberSubset A α ∧ M.CardinalLessOrEqual I A μ ∧
+      (Dj_cover_d k ω μ A → Dj_cover_d k ω μ X) := by
   obtainₛ g, res := ⟪f ↾ X⟫ using I
   have fg := res.isSetFunctionFromTo inj.1 xy
   obtainₛ A, ran := ⟪ranₛ(g)⟫
   have ga : M.IsSetFunctionFromTo I g X A :=
     ⟨fg.1, fg.2.1, fun x hx => ((fg.2.1 x).mp hx).imp fun y h => ⟨(ran y).mpr ⟨x, h⟩, h⟩⟩
-  have size := ZF.ordinal_image_bound_l I Z om h.size ga
+  have size := ZF.ordinal_image_bound_l I Z om sm ga
     (fun y hy => ((ran y).mp hy).imp fun x r => ⟨ga.input_mem_of_pairMember r, r⟩)
   have sub : M.MemberSubset A α := fun y hy =>
     ((ran y).mp hy).elim fun _ r => fg.output_mem_of_pairMember r
-  obtain_dep ⟨T, ht, inc, _, small⟩ := h.prior α at' A sub size
+  refine ⟨A,sub,size,?_⟩
+  rintro ⟨T,ht,inc,_,small⟩
   let W := dj_core_zf_l Z hw
   let F : D.Domain := ⟨f, hf⟩
   let t : D.Domain := ⟨T, ht⟩
@@ -102,7 +101,18 @@ theoremₛ no_short_l {Y α f} (hy : Dj_core_d k ω Y) (xy : M.MemberSubset X Y)
     let a : D.Domain := ⟨x, Q.property.transitive_l Z hx⟩
     obtain_dep ⟨_, b, bt, ab⟩ := (test a).mp hx
     exact ⟨b.val, bt, (part.2 x b.val).mpr ⟨hx, (edge a b).mp ab⟩⟩
-  exact h.bad ⟨Q.val, Q.property, xq, ZF.exists_compositionInjection Z I qt small⟩
+  exact ⟨Q.val, Q.property, xq, ZF.exists_compositionInjection Z I qt small⟩
+
+namespace Dj_failure_d
+variable (hw : M.IsOmega ω) (om : M.IsOrdinal μ) (h : Dj_failure_d k ω μ τ X)
+include h
+
+include hw om in
+/-- 最小反例在 K 中也不能注入更小的序数。 -/
+theoremₛ no_short_l {Y α f} (hy : Dj_core_d k ω Y) (xy : M.MemberSubset X Y)
+    (at' : M.mem α τ) (hf : Dj_core_d k ω f) (inj : M.IsSetInjectionFromTo I f Y α) : False := by
+  obtain_dep ⟨A,sub,size,back⟩ := hy.cover_index_l Z hw om xy h.size hf inj
+  exact h.bad (back (h.prior α at' A sub size))
 
 include hw om in
 theoremₛ cardinal_l : D.IsCardinal (kp_pair_l (ZF.modelsKP (dj_core_zf_l Z hw)))

@@ -47,6 +47,7 @@ theoremₛ Dj_failure_d.window_l {R} (no : ¬ Im_measurable_d Z)
     (extra : M.CardinalLessOrEqual I R μ) (Φ : List Lr_formula) :
     ∃ (c : D.Domain) (κ η σ B j A Q U : M.Domain),
       D.IsHartogsNumber J c d ∧ Dj_lift_d k ω μ δ κ τ η B j A Φ ∧
+      (M.IsRegularCardinal I μ → Dj_prepared_d k ω μ B j) ∧
       M.IsCartesianProduct I Q κ κ ∧ Ed_filter_d I j κ κ U ∧
       (∀ y, M.mem y X → ∃ x, Rd_entry_d x y j) ∧
       (∀ y, M.mem y R → ∃ x, Rd_entry_d x y j) ∧ Rd_entry_d σ c.val j ∧ Lr_wide_d ω κ ∧
@@ -78,7 +79,7 @@ theoremₛ Dj_failure_d.window_l {R} (no : ¬ Im_measurable_d Z)
   have small := ZF.infinite_insert_l I Z hw inf
     (ZF.infinite_insert_l I Z hw inf
       (ZF.infinite_insert_l I Z hw inf extra ins) add) add'
-  obtain_dep ⟨κ, η, B, j, A, g, cover, hit⟩ := h.hull_l C hw inf hd small Φ
+  obtain_dep ⟨κ, η, B, j, A, g, prepared, cover, hit⟩ := h.hull_l C hw inf hd small Φ
   obtain_dep ⟨S, sp⟩ := hit P ((add' P).mpr (.inl ((add P).mpr (.inr rfl))))
   obtain_dep ⟨σ, sc⟩ := hit c.val ((add' c.val).mpr (.inr rfl))
   obtain_dep ⟨z, zu⟩ := hit u ((add' u).mpr (.inl ((add u).mpr (.inl ((ins u).mpr (.inr rfl))))))
@@ -90,7 +91,7 @@ theoremₛ Dj_failure_d.window_l {R} (no : ¬ Im_measurable_d Z)
   have high := Fc_high_d.of_bound_l I reg.isLimitOrdinal (fun _ sub => ZF.small_subset_bounded_l I Z reg sub md)
   have wide := g.trace wm κ δ g.move high
   have keep y yr := hit y ((add' y).mpr (.inl ((add y).mpr (.inl ((ins y).mpr (.inl yr))))))
-  refine ⟨c, κ, η, σ, B, j, A, Q, U, next, g, sq, u, cover, keep, sc, wide, ?_, ?_, ?_⟩
+  refine ⟨c, κ, η, σ, B, j, A, Q, U, next, g, prepared wm, sq, u, cover, keep, sc, wide, ?_, ?_, ?_⟩
   · exact mark.imp_left fun ⟨v, eq, hv⟩ => ⟨v, eq.symm ▸ uk, hv⟩
   · rcases h.next_high_l C hw inf hd wo id' next with same | ⟨lt, big⟩
     · exact .inl ⟨same, g.toLr_map_d.inj_l (same ▸ sc) g.image⟩

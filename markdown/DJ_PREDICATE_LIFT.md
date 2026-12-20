@@ -1,34 +1,29 @@
 # 固定有界关系上的提升　从首个遗漏层到覆盖矛盾
 
-**纸面命题。** 在[主文](DJ_COVERING.md)的最小反例记号下，若 $H_\delta^K$ 有 `Dj_local_seed_d` 所述的小传递底集，则反例不存在。本篇给出相对 [`Dj_predicate_gap_d`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateHull.lean) 的论证。
+**已形式化的命题。** 在[主文](DJ_COVERING.md)的假设下，令 $\mu$ 不可数正则，$\delta=\mu^+$。若 $H_\delta^K$ 有 `Dj_local_seed_d` 所述的小传递底集，则每个大小至多 $\mu$ 的序数集合都被一份同样大小界的 $K$ 中集合覆盖。Lean 入口为 [`dj_seed_cover_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicate.lean)。同文件的 `Dj_failure_d.stage_l` 将剩余反例归到[单测度鼠分支](DJ_MOUSE_LIFT.md)。
 
-**Lean 入口。** [`Dj_failure_d.seed_alternative_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateLift.lean) 在给定局部底集后先固定 $i,R$，再允许指定任意 $\mu$ 小的预留集 $V$。它保留同一个反例壳，给出以下两种可能之一。
-
-* 有一条模型内的代表下降链。它用到的目标坐标至多可数，其中至少一个在壳的值域外，因而也在 $V$ 外。
-* 有实际的第一投影 $\rho\ge\eta$ 和第一标准参数。每个 $v<\eta$、内部 $n\in\omega$ 和带参数的内部 $\Sigma_1$ 公式在 $v^n$ 上都有属于 $L$ 的真值表。
-
-第一投影低于 $\eta$ 时，[生成定理](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateGapProjection.lean) 给出式 (2.3) 的一级规范壳版本。[变支撑商](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateQuotient.lean) 和 [有界 Łoś 定理](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateLos.lean) 在良基性之前建立。若商良基，[常值图的坍塌](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateImage.lean) 延伸低序数上的原图，[小壳估计](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateRange.lean) 由此推出矛盾。
-
-[早期壳预留](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateReserve.lean) 和 [候选压回](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateTransport.lean) 给出式 (7.1) 以及交换图和坐标命中条件下的良基性。仍需构造满足这些条件的双链，把顶层下降反证压回早期。式 (2.1) 已证 [可定义子集属于宏后继](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateDefinable.lean)，反向名字消去、含失败标记的测试层级与第 4 节的高阶提升尚未完成。投影分类只使用内部 $\Sigma_1$ 截面，不能据此把第二种可能直接认作 $\neg D_1$。
+**证明次序。** [`predicate_tables_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateLift.lean) 在首个遗漏层上给出第一投影的下界和一个新的一元定义。第一投影只控制正 $\Sigma_1$ 截面。为排除含失败标记的全部一级测试，还要用 [§5 的提升](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateImage.lean) 和[生成定理](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateTestGeneration.lean)。高阶情形由 [`high_target_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverTestLift.lean) 形成实际的商，再用[逐点真值](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverTestSigma.lean)、[层识别](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverTestLevel.lean)及[常值保持](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverTestPreservation.lean)取得矛盾。奇异大小需另用主文 §6。
 
 这里沿用 [Magidor §1](https://www.academia.edu/84292804/Representing_Sets_of_Ordinals_as_Countable_Unions_of_Sets_in_the_Core_Model) 的有限复杂度思想，但改为**最小化新关系的测试等级**，不再对全部壳和过渡图取有向极限。低一级比较表恰好因此可以搬运。它和[单测度分支](DJ_MOUSE_LIFT.md)共用同一种取商方式，均不要求 $\operatorname{cf}\eta>\omega$。
 
 ## 1　真正的起点
 
-固定 $R\subseteq i^2$，$i<\delta$，$R\in K$，使 $H_\delta^K\subseteq J[R]=\bigcup_a J_a[R]$。由 [`predicate_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CorePredicateSeed.lean) 有此关系。在取壳前放入 $i,R$、$J_\tau[R]$ 及相应真值图表。由主文引理 3.1 预置遗漏条件，按主文 §4 的链取壳，§7 将说明早期要收集哪些坐标。记
+固定 $R\subseteq i^2$，$i<\delta$，$R\in K$，使 $H_\delta^K\subseteq J[R]=\bigcup_a J_a[R]$。由 [`predicate_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CorePredicateSeed.lean) 有此关系。在取壳前只需额外放入 $i,R$。由主文引理 3.1 预置遗漏条件，按主文 §4 的链取壳，§7 将说明早期要收集哪些坐标。记
 
 $$
  L=J_\eta[R],\qquad N=J_\tau[R],\qquad
  M=J_a[R],\qquad M^+=J_{a+1}[R].
 $$
 
-这里 $M^+$ 只表示再作一次宏后继。由工作区的 [`predicate_gap_l` 及 `predicate_hull_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateHull.lean) 的构造可读出
+这里 $M^+$ 只表示再作一次宏后继。[层值的向上绝对性](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateMap.lean)和[首个遗漏层的构造](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateHull.lean)给出下列性质。
 
-* $i<\kappa$，$j(R)=R$，$j(L)=N$，$j\!\upharpoonright L:L\prec N$，$\mathrm{Ord}\cap L=\eta$，$\eta$ 是极限序数。
-* $\eta\le a<\delta$。对 $v<\eta$，$M$ 中的 $v$ 的子集和 $v^2$ 的子集均在 $L$ 中。$M^+$ 中至少有一份这种有界编码 $x\notin L$。
+* $i<\kappa$，$j(R)=R$，$j(L)=N$，$j\!\upharpoonright L$ 保持有界公式，$\mathrm{Ord}\cap L=\eta$，$\eta$ 是极限序数。
+* $\eta\le a$。对 $v<\eta$，$M$ 中的 $v$ 的子集和 $v^2$ 的子集均在 $L$ 中。$M^+$ 中至少有一份这种有界编码 $x\notin L$。
 * 对每个 $v<\eta$，$M$ 中没有 $\eta\hookrightarrow v$。更强地，若 $T\in M$ 传递且 $M$ 有 $T\hookrightarrow v$，则 $T\in L$。
 
 第二点是 [`Ra_first_gap_d.old` 与 `new`](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateBoundedGap.lean)，第三点是 [`gap_small_l` 与 `gap_cardinal_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateCollapse.lean)。将小单射的值域和被拉回的隶属矩阵送回 $L$，在目标中取真实良基坍塌。其传递像既在 $J[R]$ 中又在 $H_\tau^K$ 中，故由 [`predicate_part_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CorePredicateRegion.lean) 属于 $N$。经 $j$ 反射回 $L$。这里不需要 $\tau$ 在 $K$ 中正则。
+
+**单测度分支也可用的结论。** [`Dj_lift_d.predicate_complete_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicate.lean) 只用 $i<\kappa$、$R\in K$、$j(R)=R$ 和壳的共同条件。若任何 $v<\eta$ 上的有界编码在 $J[R]$ 中出现而不在 $L$ 中，取超过其出现位置的极限，再取首个缺口。以下证明不使用 $a<\delta$，故排除了这样的编码。底集假设只在选出一份能生成所缺编码的 $R$ 时使用。
 
 **唯一性。** 对固定的 $(\eta,R,L)$，若 $a<a'$ 都满足第二点，则 $J_{a+1}[R]\subseteq J_{a'}[R]$，前者的 `new` 与后者的 `old` 冲突。因此 $a$ 是唯一的。不需要指定某个“最小的新关系”。
 
@@ -50,6 +45,8 @@ $$
 反过来，对构造一个对象的有限 rud 表达式给出名字。常数 $c\in U$ 用基名，整个 $U$ 用族名 $\{z:z\in U\}$。族名由有限多个分支组成，每个分支在 $U$ 的一个有限幂上用公式选参数，返回较低深度的名字。比较两个基名用原子公式。比较其他名字时，把 $s\in t$ 展开为 $s$ 等于 $t$ 的某个成员名，把 $s=t$ 展开为两边成员名互相有相等的代表。若一侧是基名 $c$，枚举其成员就是枚举满足 $z\in c$ 的基名。先按名字深度之和定义等号测试，两个基名直接停止，再用等号定义隶属测试。
 
 逐个运算检查此表示封闭。配对添两个分支，差集在分支上添不属于右侧的测试，并集展开两次枚举，乘积与坐标置换把返回值改为有序对或三元组名。取值域从对名读第二坐标，隶属关系加上述隶属测试。取纤维先固定左坐标，再把右坐标满足配对测试的分支组成一个新的族名。若配对的形状不显式，可枚举二重并中的两坐标，再用配对等式核对。谓词切取测试是否属于基名 $R$。因而对任何后继层对象 $t$，$z\in t$ 在 $z\in U$ 上有一个 $U$ 公式。取 $t\subseteq U$ 得反包含。以上“有限”均为背景中的有限。
+
+**形式化中的名字。** [截面构造](../YesMetaZFC/Model/SetTheory/Internal/DefinableRange.lean) 用满射 $f:U\to B$ 命名传递集 $B$ 中的元素。只要求关系 $Q(s,t)\iff f(s)\in f(t)$ 由 $U$ 上的一条内部程序判定。给定可定义的 $H$，令 $g(p)=\{f(s):H(p,s)\}$。检查 $g(p)\in g(q)$ 时，寻找 $H(q,s)$ 且 $g(p)=f(s)$ 的旧名字 $s$。比较 $g(p)$ 与 $f(s)$ 时用 $Q$ 比较旧名字的前驱集，就能处理同一对象有多个名字的情形。每轮[保留原元素与旧名字，同时加入全部三参数截面](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateNameExtension.lean)。由[截面族定理](../YesMetaZFC/SetTheory/InnerModel/Jensen/RelationRudimentary.lean)，这样的族容纳全部十三种基本运算以及整轮微后继。[可命名性](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateNameRudimentary.lean) 是背景模型内的公式，因此可以沿内部 $\omega$ 作归纳。最后把集合的名字作为一个参数传入，只需判定 $Q(\langle0,z\rangle,p)$。
 
 对 §1 的 $x$，因 $v^2\subseteq M$，式 (2.1) 给出定义 $x$ 的单个公式及参数 $p$。$x$ 自身未必在 $M$。直接把它当作 $M$ 中的 Skolem 参数会使证明失效。
 
@@ -154,7 +151,7 @@ $$
 $$
 种子只含 $j[u]$ 和**单个端点** $j(u)$。若改成 $j(u)$ 的所有成员，最终的大小估计可能失效。
 
-由 [`Dj_core_d.jensen_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoreIterates.lean)，$M'\in K$。规范序和有限程序的求值由该层、$R,n$ 在 $K$ 内重作。绝对性可按语法验证，量词只遍历同一集合结构，有限赋值在两个模型中一致。故全部求值图在 $K$ 中组成一个由 $\omega$ 编号的族。$j^*[p]$ 是有限多个 $K$ 元素组成的集合，亦属 $K$。将这些额外常数打成一个有限参数，应用主文引理 5.1 即得矛盾。
+**形式化中对 §6 的简化。** 每一固定等级的操作图在 $M'$ 上可定义，且每个有序对都是 $M'$ 的元素。由式 (2.1)，[整张图](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateTestGraphs.lean)属于 $M'^+$。据 [`Dj_core_d.jensen_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoreIterates.lean)，$M'^+\in K$。把这张图作为一个元素加入种子，在 $K$ 中对宏后继取普通规范壳，再与 $M'$ 相交。所得小集对本级操作闭合，其逆像包含全部源种子。由生成性得式 (6.1)，应用 [`Dj_hit_d.test_generated_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverTestRange.lean) 即与 `large` 矛盾。这一步不要求在 $K$ 中重算整个等级递归。
 
 ## 7　良基性从何而来
 
@@ -165,14 +162,12 @@ $$
 把 $\delta,\tau,N,i,R$ 作为对象列入所有 $Y_\xi$。后四者在 $j_\xi$ 下的唯一原像记为 $\eta_\xi,L_\xi,i_\xi,R_\xi$。所有后续运算在背景中进行。
 
 1. 核对 $L_\xi=J_{\eta_\xi}[R_\xi]$，在**外部的** $\eta_\xi\le a_\xi<\mu$ 中寻找 §1 的 `old` 与 `new` 同时成立的首个后继。这里 $\mu$ 是两条链共同使用的背景正则基数。因 $|B_\xi|<\mu$，有 $\eta_\xi<\mu$。有解时唯一。$R_\xi$ 不必等于 $R$。不能用 $j_\xi^{-1}(\delta)$ 截断搜索，因为 $\delta<\tau$，这个原像严格小于 $\eta_\xi=j_\xi^{-1}(\tau)$。
-2. 按式 (2.2) 取最小 $n_\xi$。一级用层中实际函数，高一级用低一级程序。允许所有有限参数，并不预选某个生成参数。
-3. 若前面的运算无定义就跳过。否则只要有合法的源代表列、相邻比较表和目标坐标能逐行给出式 (4.1) 或 (5.1) 的下降，便取一条这样的列，将其目标坐标逐点加入 $Y_{\xi+1}$。每张实际用到的表和定义域都必须在 $B_\xi$ 中。无需假设早期已经形成完整的商。
-
-这里的“无定义”只涉及源侧条件和表能否由 $j_\xi$ 读出。不能加入“早期壳也须为最小反例的完整归约”这样的检验，早期壳甚至不一定含 $\mu$ 的每个成员。
+2. 在 $M_\xi^+$ 中允许**所有**低序数到 $M_\xi^+$ 的层内函数图。边只要求有一张能由 $j_\xi$ 读取、在目标坐标上命中且逐行见证隶属的正表。存在下降链时取一条，将其全部目标坐标加入 $Y_{\xi+1}$。否则跳过。
+3. 这个更大的原始关系无须先有等号表或外延商。普通代表的图属于 $M_\xi$，高阶项的[限制图](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateTestStock.lean)属于 $M_\xi^+$，故同一次预留适用于两者。早期壳不需要计算最小测试等级。
 
 ### 7.2　为何第二条链会命中这份候选
 
-反设顶层提升不良基。把反证的源函数或源程序及有限参数、各定义域、相邻比较表逐个放进 $Z_0$。两种情形都加入 $B,\eta,L,i,R,a,M,M^+,n,\kappa$ 和构造的读法。无须把 $j$ 放入源参数中。
+反设顶层宏后继上的原始关系不良基。把下降函数图、代表域和低层限制图作为对象加入第二条链的初始参数。再加入 $B,\eta,R,L,a,N$。层值随初等图搬运，第二次坍塌的额外反射表可取空。具体参数见 [`Dj_prepared_d.successor_wf_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateSync.lean)。
 
 按主文式 (2) 取 $\xi,\sigma$。$\sigma$ 把早期四个原像送到顶层相应对象。例如 $j\sigma(L_\xi)=j_\xi(L_\xi)=N=j(L)$，故 $\sigma(L_\xi)=L$。先将早期搜索的上界算清楚。$a\in Z$ 是序数，故
 $$
@@ -184,19 +179,22 @@ $$
 最后一个严格不等式使用 $\mu$ 是背景中的初始序数。这里完全无需 $a\in B$，也无需 $\sigma$ 固定 $\mu$ 或 $\delta$。再逐项核对其余对象。
 
 * 在 $\bar Z$ 中，$\bar M,\bar M^+$ 是按 $\bar a,\bar a+1$ 构造的层。层的递归历史有界读回，故在 $V$ 中仍是真实的层。`old` 与 `new` 只量化给定集合的成员，故在外部仍成立。由式 (7.1) 和 §1 的唯一性，$\bar a=a_\xi$，$\bar M=M_\xi$。不需要把 $\bar Z$ 的极小判断直接上推到 $V$。
-* 式 (2.2) 可把候选关系限制在 $M^+$。它只涉及给定集合的成员、有限程序、有限实参列及其求值。$M,M^+$ 的原像都是传递集合。对所有给定有限实参，计算由实际的内部程序真值表决定。用这些真值表的有界核对条件和唯一性，得早期选取的 $n_\xi$ 正是 $\bar n=n$。
-* 对 $n>1$，各行的源程序、有限参数、输入界的原像确定了早期测试。对 $n=1$，取实际函数图的原像。两者的真值表都是唯一的，压下来的相邻表属于 $\sigma^{-1}(B)=B_\xi$。故早期不会跳过这组反证。
+* 由层值和后继的唯一性，$\bar M^+=M_\xi^+$。代表的函数性、下降链的各行和低表的见证都能在给定集合界内检查。[有界行证书](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateRows.lean)沿 $\sigma$ 回拉后，通过交换图把目标坐标放回早期图使用的坐标。早期搜索必有合法候选。
 
 因此顶层反证压到早期时其**目标坐标保持不变**。早期必已自行选择一个反证。按主文式 (3)把这第二份反证送回 $M$，得到真实的无限隶属下降链，矛盾。至此 §4、§5 所用的良基性均已消去。结合 §6，固定谓词分支结束。
 
-## 8　低成本的形式化次序
+## 8　Lean 中的证明入口
 
-| 先证的数学事实 | 最容易误用的条件 | 现有依据 |
-|---|---|---|
-| 宏后继名字和 §2.2 的求值公式 | 只固定一个内部等级，不能假设前驱层有全真理谓词 | [有限步](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateFinite.lean)、[规范见证](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateSkolem.lean) |
-| 低表引理 | 先把多元输入重排为一元，再用最小性 | [选值图](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateSkolemImage.lean)、[序数配对](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateOrdinalCompression.lean) |
-| 函数表的读法和有界选择 | 仅对比较表应用 $j$ | [层内选择](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateChoice.lean)、[测度超幂的闭性证明](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/MeasureAmenability.lean) |
-| 两种候选在式 (2) 下的识别 | $j_\xi$ 不必固定 $R_\xi$，也不能假定 $M_\xi\in B_\xi$ | [首个遗漏](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateBoundedGap.lean)、[初等子结构](../YesMetaZFC/Model/SetTheory/Internal/README.md) |
-| 式 (4.1) 多保持一级 | 用表的非空性反射，不能要求见证有原像 | [初等映射底座](../YesMetaZFC/Model/SetTheory/Embedding/README.md) |
+| 数学内容 | 模块与定理 |
+|---|---|
+| 宏后继和可定义子集 | [`ja_step_def_iff_l`](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateDefinability.lean) |
+| 每个内部等级的两张图 | [`ra_grade_exists_l`、`Ra_grade_d.unique_l`](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateTestHierarchy.lean) |
+| 定义和测试互换 | [`Ra_def_subset_d.test_l`、`Ra_test_d.def_l`](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateTestDefinition.lean) |
+| 最小性与生成性 | [`ra_degree_exists_l`](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateTestMinimum.lean)、[`Ra_degree_d.generated_l`](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateTestGeneration.lean) |
+| 低表 | [`Ra_degree_d.table_l`、`power_l`、`product_l`](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateTestLow.lean) |
+| 普通与高阶代表共用的商 | [坐标与函数族](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateSupport.lean)、[高阶矩阵](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverTestMatrix.lean)、[外延商](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateQuotient.lean) |
+| 双链和良基性 | [早期预留](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateReserve.lean)、[连续链](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateChain.lean)、[同步](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateSync.lean) |
+| 动态项码与高一级保持 | [`Dj_tracks_d.run_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverTestExecution.lean)、[`Dj_target_m.preserve_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverTestPreservation.lean) |
+| 单份覆盖及另一分支的入口 | [`dj_seed_cover_l`、`Dj_failure_d.stage_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicate.lean) |
 
-本篇使用最小有限级数，未从 `Ra_first_gap_d.number_l` 给出的更高层单射反推前驱层已有该单射。那样会直接违背 `gap_cardinal_l`。
+Lean 以 $0$ 表示纸面第一级，后续下标数的是额外选值次数。成功返回 $\{x\}$，失败返回 $\varnothing$。程序稍作展开后只用常量、配对、复合、取并与本级操作，实际的 rud 运算和赋值更新都有相应的项。这个记法区分了“成功返回空集”与“没有见证”。

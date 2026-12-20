@@ -2,9 +2,9 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderChoice
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderSeparation
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGapProjection
 
-/-! # 首个遗漏处的代表函数和低表
+/-! # 实际层内函数的代表族和低表
 
-代表是前驱层 X 中的函数 v → X。函数图不必在 L 中，只有真值表和
+代表是 Jensen 层 X 中的函数 v → X。函数图不必在 L 中，只有真值表和
 比较表需要降到 L。每次只给有限个实际函数的值找共同的传递容器。
 -/
 
@@ -85,48 +85,65 @@ theoremₛ Dj_pool_d.self_distinguish_l : Dj_distinguish_d G := by
   exact ⟨r,rg,fun i x y z ix iy iz => (read z i).mp (sel i z iz)
     x (val i x 0 ix) y (val i y 1 iy) ix iy⟩
 
-variable (gap : Ra_first_gap_d R η L a X Y) (ve : M.mem v η)
-include gap ve
+variable (known : ∀ ⦃x⦄, M.mem x X → Ra_bounded_d v x → M.mem x L)
+include known
 
 /-- 有界式的真值表在 L 中，逐行选出的全域见证函数仍在前驱层。 -/
-theoremₛ Ra_first_gap_d.choice_l : Dj_choice_d v L G := by
+theoremₛ Dj_pool_d.self_choice_l : Dj_choice_d v L G := by
+  obtain_dep ⟨_,_,oa,lev⟩ := pool.1.2
   have vx := pool.1.1
   have fx {n} (h : Fin n → M.Domain) (hg : ∀ i, M.mem (h i) G) i := ((pool.2 _).mp (hg i)).2
   constructor
   · intro n h hg φ d c
-    obtain_dep ⟨S,sx,read⟩ := dj_trace_l Z gap.ordinal gap.level vx h (fx h hg) φ d c
-    exact ⟨S,gap.old ve sx (.inl fun i hi => ((read i).mp hi).1),read⟩
+    obtain_dep ⟨S,sx,read⟩ := dj_trace_l Z oa lev vx h (fx h hg) φ d c
+    exact ⟨S,known sx (.inl fun i hi => ((read i).mp hi).1),read⟩
   · intro n h hg t ht φ d c
-    obtain_dep ⟨S,sx,read⟩ := dj_trace_l Z gap.ordinal gap.level vx h (fx h hg)
+    obtain_dep ⟨S,sx,read⟩ := dj_trace_l Z oa lev vx h (fx h hg)
       (Formula.existsMem t φ) (.existsMem t d) ((Formula.existsMem_freeClosed t φ).mpr ⟨ht,c⟩)
-    obtain_dep ⟨g,gx,fn,pick⟩ := dj_choose_witness_l Z gap.ordinal gap.level vx sx
+    obtain_dep ⟨g,gx,fn,pick⟩ := dj_choose_witness_l Z oa lev vx sx
       (fun i hi => ((read i).mp hi).1) h (fx h hg) t ht φ d c (fun i hi => ((read i).mp hi).2)
     exact ⟨g,(pool.2 g).mpr ⟨fn,gx⟩,fun i iv val => pick i ((read i).mpr ⟨iv,val⟩)⟩
 
-/-- 同一低界上的代表使用前驱层的参数。把每两个函数局部化，
-只将其相等和隶属矩阵交给原映射。 -/
-theoremₛ Ra_first_gap_d.extender_l {ω δ N j} (hw : M.IsOmega ω) (oe : M.IsOrdinal η)
-    (lev : Ja_value_d R η L) (lim : M.IsLimitOrdinal v) (base : Dj_frame_d k v L δ N j) :
-    Dj_ext_d k v L δ δ N j X G := by
-  have vl := base.inject.1.input_mem_of_pairMember base.move
-  obtain_dep ⟨p,q,pl,ql,fp,fq,joint⟩ := fillₛ ja_coordinates_l via [lim,vl]
-  have dir : Dj_directed_d v δ j := fun _ _ => base.combine_l Z pl ql fp fq joint
-  obtain_dep ⟨x,xv⟩ := lim.2.1
-  obtain_dep ⟨y,_,xy⟩ := base.inject.1.2.2 x (ja_value_trans_l K lev v vl x xv)
-  have ne : ∃ y, M.mem y δ := by
-    refine ⟨y,?_⟩
-    transferₛ from xv via base.delta using [xy,base.move] reading Formula.satisfies_mem_iff
+omit pool in
+/-- 共同坐标只需能沿 X 中的两张低投影重标。 -/
+theoremₛ Dj_host_d.joint_l {ω δ N j} (host : Dj_host_d v X) (hw : M.IsOmega ω)
+    (lim : M.IsLimitOrdinal v) (base : Dj_frame_d k v L δ N j)
+    (pre : Dj_projectable_d v X X G) : Dj_joint_d v δ j X G := by
+  obtain_dep ⟨_,_,oa,lev⟩ := host.2
+  obtain_dep ⟨p,q,px,qx,fp,fq,joint⟩ := ja_coordinates_l Z hw oa lev lim host.1
+  have pl := known px (.inr fp.1)
+  have ql := known qx (.inr fq.1)
+  intro i l id ld
+  obtain_dep ⟨t,td,tp,tq⟩ := base.combine_l Z pl ql fp fq joint id ld
+  exact ⟨t,p,q,td,tp,tq,fun f => pre p f px fp,fun f => pre q f qx fq⟩
+
+/-- 在 X 中编码两个低坐标。投影图是有界二元关系，故 L 能读出它们，
+而预合成仍在 X 中进行。 -/
+theoremₛ Dj_pool_d.self_extender_l {ω δ N j} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal v)
+    (base : Dj_frame_d k v L δ N j) : Dj_ext_d k v L δ δ N j X G ∧ Dj_joint_d v δ j X G := by
+  obtain_dep ⟨_,_,oa,lev⟩ := pool.1.2
   obtainₛ Q,sq := ⟪v ×ₖ v⟫
   have qx := pool.1.product_l Z pool.1.1 pool.1.1 sq
   have full T (low : M.MemberSubset T Q) (tx : M.mem T X) :=
-    gap.old ve tx ((ra_bounded_iff_l sq).mpr (.inr low))
+    known tx ((ra_bounded_iff_l sq).mpr (.inr low))
+  have share := pool.1.joint_l Z known hw lim base (pool.self_reindex_l Z (L := X) (fun _ h => h))
+  have dir : Dj_directed_d v δ j := by
+    intro i l id ld
+    obtain_dep ⟨t,a,b,td,ta,tb,_⟩ := share id ld
+    exact ⟨t,a,b,td,ta,tb⟩
+  obtain_dep ⟨x,xv⟩ := lim.2.1
+  have xl := known (pool.1.trans_l Z v pool.1.1 x xv) (.inl (lim.1.transitive x xv))
+  obtain_dep ⟨y,_,xy⟩ := base.inject.1.2.2 x xl
+  have ne : ∃ y, M.mem y δ := by
+    refine ⟨y,?_⟩
+    transferₛ from xv via base.delta using [xy,base.move] reading Formula.satisfies_mem_iff
   have both f g (fg : M.mem f G) (gg : M.mem g G) :
       Dj_matrix_in_d v L (Dj_apply_d f g Eq) ∧ Dj_matrix_in_d v L (Dj_apply_d f g M.mem) := by
     obtain_dep ⟨T,H,tx,_,_,part,hit,_⟩ := pool.enclose_l Z
       (Fin.cases f (fun _ : Fin 1 => g)) (Fin.cases fg (fun _ => gg))
     have cut := (part.stock_l Z).extender_l Z base (fun _ h => h) ne dir sq qx full tx (fun _ h => h)
     exact ⟨cut.equal f g (hit 0) (hit 1),cut.member f g (hit 0) (hit 1)⟩
-  exact ⟨base,fun _ h => h,ne,dir,fun f fg => ((pool.2 f).mp fg).1,
-    fun f g fg gg => (both f g fg gg).1,fun f g fg gg => (both f g fg gg).2⟩
+  exact ⟨⟨base,fun _ h => h,ne,dir,fun f fg => ((pool.2 f).mp fg).1,
+    fun f g fg gg => (both f g fg gg).1,fun f g fg gg => (both f g fg gg).2⟩,share⟩
 
 end YesMetaZFC.SetTheory.InnerModel

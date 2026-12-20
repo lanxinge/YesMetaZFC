@@ -10,6 +10,7 @@ variable {M : Structure.{u}} {ω θ η S U B j : M.Domain} {Φ : List Lr_formula
 
 structure Dj_span_d (k : M.Models KP) (ω η S j : M.Domain) : Prop where
   front : Dj_front_d k ω η S
+  capture : ∀ {s t}, Rd_entry_d s t j → Dj_short_d k ω η s → M.mem s S
   closed : ∀ {s t}, M.mem t S → Dj_short_d k ω η s → Dj_height_le_d k ω s t → M.mem s S
   layers : ∀ {r a A T Y}, M.mem r η → M.mem a η → Dj_front_d k ω r A → M.MemberSubset A S →
     Tc_d A T → Relative.Ja_value_d T a Y → ∃ W, Rd_entry_d Y W j ∧ Dj_core_d k ω W
@@ -45,11 +46,14 @@ theoremₛ dj_span_l (mem : (⟨3, dj_basis_layers_m .newest (.bound 1) (.bound 
   have pool : Dj_basis_layers_d l w b a := (dj_basis_layers_sat_l l ρ .newest (.bound 1) (.bound 2)).mp
     (eq.mpr ((dj_basis_layers_sat_l k ξ .newest (.bound 1) (.bound 2)).mpr (basis.pool_l C hw lim.1)))
   have le := (h.limit_l Z hw et).mpr lim
-  exact ⟨pool.2.1.front_l Z hw h basis le su,
+  refine ⟨pool.2.1.front_l Z hw h basis le su,?_,
     fun ht hs le' => (pool.2.1.height_l Z hw h basis le su _ ht).2 _ hs le', fun hr ha f sub tc ly =>
     by
       obtain_dep ⟨V,rfl,cv⟩ := pool.recover_l C hw h basis su le hr ha f sub tc ly
       obtain_dep ⟨W,vw⟩ := h.value_l V.property
       exact ⟨W,vw,lr_core_image_l C hw h (V := V) core vw cv⟩⟩
+  intro s t st short
+  let r : N.Domain := ⟨s,h.src_l st⟩
+  exact (pool.1 r).mpr (pool.2.2.1.short_l Z h.trans h.ne_l h.native hw short)
 
 end YesMetaZFC.SetTheory.InnerModel

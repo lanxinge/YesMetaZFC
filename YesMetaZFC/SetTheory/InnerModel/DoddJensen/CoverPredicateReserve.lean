@@ -4,7 +4,8 @@ import YesMetaZFC.Model.SetTheory.LevyReflection.SmallImage
 /-! # 早期壳预留下降链的目标坐标
 
 用外部上界 μ 搜索首个遗漏。谓词、层和高度均按早期图取原像，
-不要求早期图固定谓词。只预留一份反证的坐标即可排除同一源上的全部反证。
+不要求早期图固定谓词。把候选放宽到宏后继中的任意函数图，边仍须由低层中的正表见证。
+因此只预留一份反证就能同时处理普通函数与任意测试等级，不用在早期壳计算最小等级。
 -/
 
 namespace YesMetaZFC.SetTheory.InnerModel
@@ -27,7 +28,7 @@ set_predicate Dj_first0_d / dj_first0_m (P η L a X Y) in M using l,l.1 :=
 set_predicate Dj_gap_scan_d / dj_gap_scan_m (ω μ τ R N j O) in M using l,l.1,(kp_pair_l l) :=
   ⟪∃ η P L, rd_entry0_sat_l(η,τ,j) ∧ rd_entry0_sat_l(P,R,j) ∧ rd_entry0_sat_l(L,N,j) ∧
     Ja_value_d(P,η,L) ∧ ∃ a ∈ μ, ∃ X Y, Dj_first0_d(P,η,L,a,X,Y) ∧
-    ∃ r w, Formula.satisfies_isRestriction_iff(r,j,L) ∧ Dj_gap_bad_d(ω,η,X,r,w,O)⟫
+    ∃ r w, Formula.satisfies_isRestriction_iff(r,j,L) ∧ Dj_gap_bad_d(ω,η,Y,r,w,O)⟫
 
 set_predicate Dj_gap_reserve_d / dj_gap_reserve_m (ω μ τ R N j O) in M using l :=
   ⟪Dj_gap_scan_d(ω,μ,τ,R,N,j,O) ∨ ((¬ ∃ U, Dj_gap_scan_d(ω,μ,τ,R,N,j,U)) ∧ ∀ x, x ∉ O)⟫
@@ -65,7 +66,7 @@ variable {B V : M.Domain} (res : Dj_gap_reserve_d k ω μ τ R N j O)
 include res inj et pr ln lev am gap cut
 
 /-- 给定一条压回来的反证，取回预留时自行选取的反证。两条链可以不同。 -/
-theoremₛ replay_l {w C} (bad : Dj_gap_bad_d ω η X r w C) : ∃ w', Dj_gap_bad_d ω η X r w' O := by
+theoremₛ replay_l {w C} (bad : Dj_gap_bad_d ω η Y r w C) : ∃ w', Dj_gap_bad_d ω η Y r w' O := by
   have scan : Dj_gap_scan_d k ω μ τ R N j C :=
     ⟨η,P,L,et,pr,ln,lev,a,am,X,Y,dj_first0_iff_l.mpr gap,r,w,cut,bad⟩
   obtain_dep ⟨b,Q,H,bt,qr,hn,_,d,_,U,W,first,s,z,part,test⟩ :=
@@ -73,7 +74,7 @@ theoremₛ replay_l {w C} (bad : Dj_gap_bad_d ω η X r w C) : ∃ w', Dj_gap_ba
   obtain rfl := inj.2 b η τ bt et
   obtain rfl := inj.2 Q P R qr pr
   obtain rfl := inj.2 H L N hn ln
-  obtain ⟨_,rfl,_⟩ := gap.unique_l K (dj_first0_iff_l.mp first)
+  obtain ⟨_,_,rfl⟩ := gap.unique_l K (dj_first0_iff_l.mp first)
   obtain rfl := Structure.IsRestrictionOf.eq Z.1 part cut
   exact ⟨z,test⟩
 
@@ -81,9 +82,9 @@ theoremₛ replay_l {w C} (bad : Dj_gap_bad_d ω η X r w C) : ∃ w', Dj_gap_ba
 theoremₛ well_founded_l {A B' σ p U : M.Domain} {Φ Ψ : List Lr_formula}
     (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (src : Lr_map_d k ω A σ Φ) (dst : Lr_map_d k ω B' p Ψ)
-    (xu : Rd_entry_d X U σ)
+    (yu : Rd_entry_d Y U σ)
     (commute : ∀ ⦃x z⦄, M.mem x L → Rd_entry_d x z j → ∃ y, Rd_entry_d x y σ ∧ Rd_entry_d y z p)
-    (hit : ∀ s, M.mem s O → ∃ u, Rd_entry_d u s p) (raw : Dj_gap_raw_d η X r D E) : Wf_rel_d D E := by
+    (hit : ∀ s, M.mem s O → ∃ u, Rd_entry_d u s p) (raw : Dj_gap_raw_d η Y Y r D E) : Wf_rel_d D E := by
   apply wf_of_no_desc_l Z dc
   intro w fn desc
   obtain_dep ⟨C,pts,_⟩ := raw.points_l Z hw fn
@@ -94,7 +95,8 @@ theoremₛ well_founded_l {A B' σ p U : M.Domain} {Φ Ψ : List Lr_formula}
   obtain_dep ⟨_,_,_,T,_,_,_,_,t,_⟩ := dst.graph
   have left : Ra_delta_map_d k A S σ := ⟨s.1,fun {_ φ} d c => src.delta_l Z hw φ c d⟩
   have right : Ra_delta_map_d k B' T p := ⟨t.1,fun {_ φ} d c => dst.delta_l Z hw φ c d⟩
-  refine h.escape_l Z hw f down left right xu ?_ (src.trans X (src.src_l xu)) points hit
+  refine h.escape_l Z hw f down left right (fun x z => ⟨Y,src.src_l yu,x.graph,z.graph⟩)
+    ?_ (src.trans Y (src.src_l yu)) points hit
   intro x u xg
   obtain ⟨xl,xu'⟩ := (cut.2 _ _).mp xg
   exact commute xl xu'

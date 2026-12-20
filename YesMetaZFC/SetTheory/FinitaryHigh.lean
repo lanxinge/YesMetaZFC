@@ -23,10 +23,10 @@ def Fc_countable_trace_d (ω a H : M.Domain) : Prop :=
   ∀ D, M.MemberSubset D H → M.MemberSubset D a → M.CardinalLessOrEqual I D ω →
     ∃ b, M.mem b a ∧ M.mem b H ∧ M.MemberSubset D b
 
-private set_predicate Fc_seen_d / fc_seen_m (R x) in M using I :=
+set_predicate Fc_seen_d / fc_seen_m (R x) in M using I :=
   ⟪∃ i B, Formula.satisfies_orderedPairMem_iff(i,B,R) ∧ x ∈ B⟫
 
-private set_predicate Fc_above_d / fc_above_m (R a b) in M using I :=
+set_predicate Fc_above_d / fc_above_m (R a b) in M using I :=
   ⟪b ∈ a ∧ ∀ x ∈ a, Fc_seen_d(R,x) → x ∈ b⟫
 
 private set_predicate Fc_raise_d / fc_raise_m (ω μ X A T K R Y) in M using I :=
@@ -63,7 +63,7 @@ variable {ω μ X A T D K R i : M.Domain}
   (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
 
 include C hw inf in
-private theoremₛ fc_prefix_l (im : M.MemberSubset i μ) (seq : M.IsSequenceOfLength I R i)
+theoremₛ fc_prefix_l (im : M.MemberSubset i μ) (seq : M.IsSequenceOfLength I R i)
     (rows : ∀ j B, M.PairMember I j B R → M.MemberSubset B X ∧ M.CardinalLessOrEqual I B μ) :
     ∃ L U, M.IsRangeOf I L R ∧ M.IsUnionOf U L ∧ M.MemberSubset U X ∧
       M.CardinalLessOrEqual I U μ ∧ ∀ x, M.mem x U ↔ Fc_seen_d I R x := by
@@ -85,7 +85,7 @@ private theoremₛ fc_prefix_l (im : M.MemberSubset i μ) (seq : M.IsSequenceOfL
       exact ⟨B, (hl B).mpr ⟨j, jb⟩, xb⟩
 
 include C inf in
-private theoremₛ fc_upper_l {U} (tr : M.TransitiveSet X) (ux : M.MemberSubset U X)
+theoremₛ fc_upper_l {U} (tr : M.TransitiveSet X) (ux : M.MemberSubset U X)
     (um : M.CardinalLessOrEqual I U μ) (seen : ∀ x, M.mem x U ↔ Fc_seen_d I R x) :
     ∃ S, M.MemberSubset S X ∧ M.CardinalLessOrEqual I S μ ∧
       ∀ a, Fc_seen_d I R a → Fc_high_d I μ a → ∃ b, M.mem b S ∧ Fc_above_d I R a b := by
@@ -132,11 +132,11 @@ private theoremₛ fc_raise_l (tr) (ax : M.MemberSubset A X)
   intro a ha high
   exact (upper a ha high).imp fun b hb => ⟨h.1 b ((he b).mpr (.inr hb.1)), hb.2⟩
 
-private set_predicate Fc_enter_d / fc_enter_m (R x i) in M using I :=
+set_predicate Fc_enter_d / fc_enter_m (R x i) in M using I :=
   ⟪∃ B, Formula.satisfies_orderedPairMem_iff(i,B,R) ∧ x ∈ B⟫
 
 include C in
-private theoremₛ fc_seen_bound_l {θ H L} (reg : M.IsRegularCardinal I θ)
+theoremₛ fc_seen_bound_l {θ H L} (reg : M.IsRegularCardinal I θ)
     (wt : M.mem ω θ) (seq : M.IsSequenceOfLength I R θ) (seen : ∀ x, M.mem x H ↔ Fc_seen_d I R x)
     (lh : M.MemberSubset L H) (lw : M.CardinalLessOrEqual I L ω) :
     ∃ i, M.mem i θ ∧ ∀ x, M.mem x L → ∃ j, M.mem j i ∧ Fc_enter_d I R x j := by
@@ -149,6 +149,28 @@ private theoremₛ fc_seen_bound_l {θ H L} (reg : M.IsRegularCardinal I θ)
     exact ⟨i, (seq.2.2 i).mpr ⟨B, ib⟩, (sat x i).mpr ⟨B, ib, xb⟩⟩)
   obtain_dep ⟨i, it, low⟩ := ZF.ord_range_bound_l I Z reg wt lw fn
   exact ⟨i, it, fun x hx => (low.2.2 x hx).imp fun j hj => ⟨hj.1, (sat x j).mp (sel x j hj.2)⟩⟩
+
+include C hw in
+/-- 每一步越过此前的高共尾度序数迹，则并壳上每个可数迹都有壳内上界。 -/
+theoremₛ ZFC.fc_seen_trace_l {θ H} (reg : M.IsRegularCardinal I θ) (wt : M.mem ω θ)
+    (seq : M.IsSequenceOfLength I R θ) (seen : ∀ x, M.mem x H ↔ Fc_seen_d I R x)
+    (read : ∀ {i Y}, M.PairMember I i Y R → ∃ S, M.IsRestrictionOf I S R i ∧
+      ∀ a, Fc_seen_d I S a → Fc_high_d I μ a → ∃ b, M.mem b Y ∧ Fc_above_d I S a b) :
+    ∀ a, M.mem a H → Fc_high_d I μ a → Fc_countable_trace_d I ω a H := by
+  intro a ah high D dh da dw
+  obtainₛ E, he := ⟪D ∪ {a}⟫
+  have eh : M.MemberSubset E H := fun x xe => ((he x).mp xe).elim (dh x) (fun eq => eq.symm ▸ ah)
+  have ew := ZF.infinite_insert_l I Z hw
+    ⟨ZF.omega_cardinal_l I Z hw, ZF.exists_inclusionInjection Z I (fun _ p => p)⟩ dw he
+  obtain_dep ⟨i, it, low⟩ := fc_seen_bound_l I C reg wt seq seen eh ew
+  obtain_dep ⟨B, ib⟩ := (seq.2.2 i).mp it
+  obtain_dep ⟨S, sr, raise⟩ := read ib
+  have prior x (xe : M.mem x E) : Fc_seen_d I S x := by
+    obtain_dep ⟨j, ji, Y, jy, xy⟩ := low x xe
+    exact ⟨j, Y, (sr.2 j Y).mpr ⟨ji, jy⟩, xy⟩
+  obtain_dep ⟨b, bb, ba, up⟩ := raise a (prior a ((he a).mpr (.inr rfl))) high
+  exact ⟨b, ba, (seen b).mpr ⟨i, B, ib, bb⟩, fun x xd =>
+    up x (da x xd) (prior x ((he x).mpr (.inl xd)))⟩
 
 include C hw inf in
 /-- 对所有已经进入壳的高共尾度序数，壳在该序数上的迹都没有可数共尾子集。 -/
@@ -200,19 +222,9 @@ theoremₛ ZFC.fc_high_hull_l (wm : M.mem ω μ) (tr ax am fn tm) :
   · intro B bl
     obtain_dep ⟨i, ib⟩ := (ran B).mp bl
     balance via [read rs ib]
-  · intro a ah high D dh da dw
-    obtainₛ E, he := ⟪D ∪ {a}⟫
-    have eh : M.MemberSubset E H := fun x xe => ((he x).mp xe).elim (dh x) (fun eq => eq.symm ▸ ah)
-    have ew := ZF.infinite_insert_l I Z hw
-      ⟨ZF.omega_cardinal_l I Z hw, ZF.exists_inclusionInjection Z I (fun _ p => p)⟩ dw he
-    obtain_dep ⟨i, it, low⟩ := fc_seen_bound_l I C reg wt rs.1 seen eh ew
-    obtain_dep ⟨B, ib⟩ := (rs.1.2.2 i).mp it
-    obtain_dep ⟨S, sr, raise⟩ := read rs ib
-    have prior x (xe : M.mem x E) : Fc_seen_d I S x := by
-      obtain_dep ⟨j, ji, Y, jy, xy⟩ := low x xe
-      exact ⟨j, Y, (sr.2 j Y).mpr ⟨ji, jy⟩, xy⟩
-    obtain_dep ⟨b, bb, ba, up⟩ := raise.2.2.2.2.2 a (prior a ((he a).mpr (.inr rfl))) high
-    exact ⟨b, ba, (seen b).mpr ⟨i, B, ib, bb⟩, fun x xd =>
-      up x (da x xd) (prior x ((he x).mpr (.inl xd)))⟩
+  · apply ZFC.fc_seen_trace_l I C hw reg wt rs.1 seen
+    intro i Y iy
+    obtain_dep ⟨S,sr,raise⟩ := read rs iy
+    exact ⟨S,sr,raise.2.2.2.2.2⟩
 
 end YesMetaZFC.SetTheory

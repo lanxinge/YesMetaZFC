@@ -1,6 +1,6 @@
 # Dodd–Jensen 覆盖引理　从最小反例到可提升的壳
 
-本篇对接 `YesMetaZFC.SetTheory.InnerModel.DoddJensen`。主问题是给出**一份**属于仓库核心模型的覆盖集。下文先用现有反例归约，再处理提升的良基性。[固定谓词](DJ_PREDICATE_LIFT.md)与[单测度鼠](DJ_MOUSE_LIFT.md)分别说明如何实现提升。[论文应用](MAD_INNER_MODELS.md)说明覆盖和方阵的用途。
+**Lean 入口。** [dj_cover_l](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoveringTheorem.lean) 已证明无含可测基数的真类内模型时，任意不可数基数大小的序数集有一份 $K_{\rm DJ}$ 覆盖。同文件的 `Dj_core_d.cover_l` 允许输入为任意一个 $K$ 集合的外部子集。正则大小的证明分为[固定谓词](DJ_PREDICATE_LIFT.md)、[普通短鼠](DJ_MOUSE_ORDINARY.md)与[活动提升](DJ_MOUSE_ACTIVE.md)。[论文应用](MAD_INNER_MODELS.md)说明覆盖和方阵的用途。
 
 **原书与本篇。** [向上延拓中必须保存什么](DJ_UPWARD_MAPPING.md) 逐项对照 Dodd 18.1–19.26 和 Zeman 7.5.1–3，给出 §4 中允许两次选取不同下降列的证明及捕获整条临界点列的取值次序。原书分别使用规范坏序列与频繁延拓，本文只在具体两类源上作比较。
 
@@ -19,13 +19,13 @@ $$
 
 这里的真类内模型在 Lean 中用 [`Im_measurable_d`](../YesMetaZFC/SetTheory/InnerModel/MeasurableClass.lean) 表达。如何把任意传递见证替换成带参数定义的类，见[秩段编码](INNER_MODEL_RANK_CODE.md)。
 
-原论文只用 $\mu=\aleph_1^V$。下文长为 $\mu$ 的连续链论证先取**不可数正则** $\mu$。在任意不可数基数处引用全覆盖时，须另行处理奇异大小。覆盖集可以有很大的 $K$ 内基数。把外部大小界换成 $K$ 中的单射会改变命题。
+原论文只用 $\mu=\aleph_1^V$。下文长为 $\mu$ 的连续链论证先取**不可数正则** $\mu$。§6 将已经证明的正则情形推广到奇异大小。覆盖集可以有很大的 $K$ 内基数。把外部大小界换成 $K$ 中的单射会改变命题。
 
 **记号。** $\delta=(\mu^+)^V$。$\tau$ 表示最小反例高度，$\eta$ 是它在小壳中的原像，$\kappa$ 是逆坍塌的临界点。这里的 $\tau$ 与原论文固定的 $\aleph_{\omega_1}$ 无关。$J_a[R]$ 用仓库的宏层号，序数高度为 $\omega\cdot a$。$J_a(T)$ 表示从传递底集出发的 `Relative.Ja_value_d`。两者的初值和后继运算不同。$j[A]$ 表示逐点像，$j(A)$ 表示对象像。
 
 ## 2　已证明的归约
 
-下列名称是工作区里的 Lean 声明。第 3 节起给出纸面推导。
+第 3 至 5 节保留原先的纸面归约。Lean 中针对两类实际提升分别实现取壳，活动分支的生成性改用[两次坍塌与临界点消去](DJ_MOUSE_ACTIVE.md)。
 
 1. 若 (C) 失败，给反例取一个序数上界，用 [`dj_first_failure_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/Covering.lean) 选最小 $\tau$ 和 $X\subseteq\tau$。每个真初段中的 $\mu$ 小集合都有覆盖。所以 $X$ 共尾于 $\tau$，$\operatorname{cf}^V\tau\le\mu$。若 $K$ 内有从 $\tau$ 到 $\alpha<\tau$ 的单射，先覆盖 $X$ 的像，在 $K$ 中取逆像，便得矛盾。这给出 `Dj_failure_d.cardinal_l`。由 [`successor_below_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPrior.lean) 有 $\delta<\tau$。
 2. [`Dj_failure_d.reduce_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverReduction.lean) 给出传递集合 $B$ 上的逆坍塌 $j$，及其在 $A,E$ 上的限制。$j(A)$ 是 $K$ 的秩切片，在 $V_\tau$ 内恰好读出 $K$，$j(E)=F=H_\tau^K$。$E$ 传递，$E\subseteq A$，且 $E\subseteq H_\eta^K$ 按仓库的遗传大小读法。尚无 $E=H_\eta^K$。$j\!\upharpoonright E$ 到 $F$ 的初等性由 [`Dj_chart_d.elementary_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverElementary.lean) 给出。
@@ -38,6 +38,7 @@ $$
    前一半用 $j[u]\subseteq j(u)<\tau$ 和最小性，后一半用 $X\subseteq j[\eta]$。大小界始终是 $\mu$。在 Lean 中分别为 `small` 与 `large`。
 4. 记 $Q=\kappa\times\kappa$。完整性 `Dj_agree_d` 说 $K$ 中每个 $\kappa$ 的子集或 $Q$ 的子集都是 $A$ 的成员。[`Dj_failure_d.missing_hull_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverMissingExtension.lean) 已能在预留任意 $\mu$ 小参数集之后选取不完整的壳。其证明中真正使用的否定结论是 [`Dj_reduction_d.not_closed_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPointBound.lean)。下节把该结论用于一整族壳。
 5. 由 [`dj_local_structure_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoreLocalStructure.lean)，在 $K$ 中正则的 $\delta$ 处，有下列至少一个见证。一种是 $K$ 中大小严格小于 $\delta$ 的传递底集，生成 $H_\delta^K$。另一种是以 $\delta$ 为临界点并含有 $H_\delta^K$ 全部成员的可迭代层。前一个见证由 [`Dj_local_seed_d.predicate_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CorePredicateSeed.lean) 编为 $K$ 中某个 $i<\delta$ 上的关系 $R$。第二个见证中的测度只对所给的层起作用。
+6. 对上述第一种见证及不可数正则 $\mu$，[固定谓词篇](DJ_PREDICATE_LIFT.md) 已在 Lean 中完成。由 [`Dj_failure_d.no_seed_l` 与 `stage_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicate.lean)，任何实际的最小反例都排除了第一种见证，并且有第二种见证。
 
 ## 3　把遗漏要求改写为预先指定的参数
 
@@ -129,26 +130,26 @@ $$
 
 若给的是由 $K$ 中的集合结构和固定有限参数统一计算的可数函数族，先在 $K$ 中分离出图，再用引理。只知道对每个 $n$ 有一个 $f_n\in K$ 不够，必须保证整族或统一求值图在 $K$ 中。此区别也适用于可数个不可辨元。
 
-**推论 5.2。** 在固定谓词分支，[固定谓词篇](DJ_PREDICATE_LIFT.md) 的构造得到式 (4)。因此尚需对付的情形可以加上“没有小底集生成 $H_\delta^K$”。在这额外结论下，由 `dj_local_structure_l` 必有共同可迭代层。关于这一步之后的论证范围见[单测度鼠篇](DJ_MOUSE_LIFT.md)。
+**推论 5.2。** 在固定谓词分支，[固定谓词篇](DJ_PREDICATE_LIFT.md)给出单份覆盖。若没有小底集生成 $H_\delta^K$，由 `dj_local_structure_l` 得到共同可迭代层。[活动提升 §6](DJ_MOUSE_ACTIVE.md)在一个实际生成鼠中取小壳，沿逆坍塌把它送入提升目标，完成同一个反例的排除。
 
 **应用。** 覆盖小于 $\lambda$ 的正则大小已经足够证明 $K$ 正确计算奇异 $\lambda$ 的后继。将这个较短的推论与局部结构放在一起，可尝试[直接构造奇异前驱的短列表](DJ_SINGULAR_LISTS.md)，消去无可测内模型分支中的重叠扩张子理论。
 
 ## 6　从正则大小到任意大小
 
-以下是对 (C) 的一般归约，独立于选择何种壳。若已经在所有不可数正则大小证明 (C)，则对奇异 $\mu$ 也成立。
+[CoveringPieces](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoveringPieces.lean) 和 [CoveringTheorem](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoveringTheorem.lean) 实现了下述归约。
 
 令 $\nu=\operatorname{cf}\mu$，将 $X$ 写成 $\bigcup_{\xi<\nu}X_\xi$，其中 $|X_\xi|\le\mu_\xi<\mu$，每个 $\mu_\xi$ 是不可数后继基数。各取 $K$ 覆盖 $Y_\xi$，在 $K$ 中与某个共同的序数界 $\theta>\sup X$ 相交。因为 $|Y_\xi|^V<\mu$，必有 $|Y_\xi|^K<\mu$，否则 $K$ 内从 $\mu$ 到 $Y_\xi$ 的单射也是 $V$ 中的单射。
 
-在 $K$ 中良序 $\mathcal P^K(\theta)$，用该良序给 $Y_\xi$ 编序数号 $a_\xi$。对号集使用大小 $\max(\aleph_1,\nu)$ 的覆盖，得 $D\in K$。在 $K$ 中只解读 $D$ 中合法且所指集合的 $K$ 内大小小于 $\mu$ 的号，再取并。这一集合包含全部 $X_\xi$，在 $V$ 中大小至多 $|D|^V\cdot\mu=\mu$。无需把序列 $\langle Y_\xi\rangle$ 本身放入 $K$。
+在 $K$ 中先形成 $P=\{y\subseteq\theta:|y|^K\le\mu\}$ 并取单射到一个序数。[cover_index_l](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/Covering.lean) 将对指标集的覆盖拉回原集合。给定 $\nu$ 以上、$\mu$ 以下的不可数正则大小界，对各 $Y_\xi$ 组成的集合用正则大小覆盖，再在 $K$ 中与 $P$ 相交，得 $D\in K$。在背景中 $|\bigcup D|\le |D|\cdot\mu\le\mu$，且 $\bigcup D$ 包含 $X$。无需把序列 $\langle Y_\xi\rangle$ 本身放入 $K$。
 
-## 7　形式化时先做什么
+## 7　形式化进度
 
-| 数学任务 | 已有入口 | 需要补的实质 |
-|---|---|---|
-| 锁定同一个壳 | [`point_l`、`not_closed_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPointBound.lean) | 对 $P_0$ 取带默认值的最小见证函数，证明引理 3.1 |
-| 连续链与反证 | [高共尾度壳](../YesMetaZFC/Model/SetTheory/LevyReflection/High.lean)、[内部 Skolem 系统](../YesMetaZFC/Model/SetTheory/Internal/README.md) | 对固定构造选出实际下降见证，证明式 (2)，先在固定谓词的两种代表上用式 (3) |
-| 新子集与定义复杂度 | [`Ra_first_gap_d`](../YesMetaZFC/SetTheory/InnerModel/Jensen/PredicateBoundedGap.lean)、[`Dj_predicate_gap_d`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateHull.lean) | 后继层的名字消去、内部有限选值层级和比较表所在层 |
-| 迭代与缺失鼠 | [`Dj_tight_d`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverTightMouse.lean)、[`Dj_span_d`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/MouseSpan.lean) | 比较时分清生成界、实际临界点、共同迭代高度和 $\eta$ |
-| 取最终覆盖 | [`Dj_hit_d`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverEmbedding.lean)、[`Dj_cover_d`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/Covering.lean) | 用同一份 $K$ 内求值图取闭包，最后在 $V$ 中计数 |
-
-**证明书写。** [新战术的用法](../YesMetaZFC/Tactic/README.md) 对这条路线有三个直接用途。用 `obtainₛ (point)` 逐点给出比较表和最小值图，明确无解时的默认值。用 `haveₛ`、`fillₛ`、`balance via` 承接 `gap`、`recover` 和层内编号的证据。用 `transferₛ` 传输的是已有满足性读法，须同时给出赋值图、闭合性和许可的方向。式 (2) 对两种源构造的识别仍是数学证明。不能把它交给一个无实例的“良好提升”参数。
+| 数学任务 | Lean 中的结果 |
+|---|---|
+| 锁定同一反例壳 | [`Dj_failure_d.missing_hull_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverMissingExtension.lean) 在放入预留集后取得遗漏 |
+| 两条连续链 | [`Dj_prepared_d.sync_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicateSync.lean) 给出早期壳与第二次坍塌间的交换图 |
+| 固定谓词提升 | [`dj_seed_cover_l`](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverPredicate.lean) 完成不可数正则大小、有局部底集这一支 |
+| 迭代与缺失鼠 | [普通提升](DJ_MOUSE_ORDINARY.md)给出首次遗漏，[活动提升](DJ_MOUSE_ACTIVE.md)给出程序保持、单参数生成性与小覆盖 |
+| 不可数正则大小 | [dj_regular_cover_l](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoveringRegular.lean) 排除最小反例 |
+| 任意不可数大小 | [dj_cover_l](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoveringTheorem.lean) 合并所有块，只输出一份覆盖 |
+| 奇异基数的后继 | [dj_singular_successor_l](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoveringSuccessor.lean) 用下方的正则大小覆盖证明[后继正确性](DJ_SINGULAR_LISTS.md) |

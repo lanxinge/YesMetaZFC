@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreRecovery
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateChain
 
 /-! # 任意核心模型集合的逆坍塌
 
@@ -92,17 +93,18 @@ end
 theoremₛ dj_pull_hull_l {μ A} (inf : M.IsInfiniteCardinal I ω μ)
     (Φ : List Lr_formula) (size : M.CardinalLessOrEqual I A μ)
     (sub : M.MemberSubset ω A) (wa : M.mem ω A) :
-    ∃ B j, Lr_map_d k ω B j Φ ∧ Dj_pull_d k ω j ∧ Dj_pull_size_d k ω j ∧ Lr_trace_d k ω μ j ∧ M.CardinalLessOrEqual I B μ ∧
+    ∃ B j, Lr_map_d k ω B j Φ ∧ Dj_pull_d k ω j ∧ Dj_pull_size_d k ω j ∧ Lr_trace_d k ω μ j ∧
+      (M.mem ω μ → M.IsRegularCardinal I μ → Dj_prepared_d k ω μ B j) ∧ M.CardinalLessOrEqual I B μ ∧
       ∀ y, M.mem y A → ∃ x, M.mem x B ∧ Rd_entry_d x y j := by
   let p : Lr_formula := ⟨2, dj_description_m .newest (.bound 1), by simp -implicitDefEqProofs⟩
   let q : Lr_formula := ⟨3, dj_basis_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩
   let r : Lr_formula := ⟨3, dj_core_small_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩
   let s : Lr_formula := ⟨2, dj_core_m .newest (.bound 1), by simp -implicitDefEqProofs⟩
-  obtain_dep ⟨X, g, h, small, trace, all⟩ := ZFC.lr_small_model_l C hw inf (p :: q :: r :: s :: Φ) size sub wa
+  obtain_dep ⟨X,g,h,small,trace,prepared,all⟩ := dj_reflection_hull_l C hw inf (p :: q :: r :: s :: Φ) size sub wa
   have pull := dj_pull_l C hw h (List.mem_cons_self ..) (List.mem_cons_of_mem _ (List.mem_cons_self ..))
   have h' := h.small_l (Ψ := r :: s :: Φ) (fun _ ha => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ ha))
   exact ⟨X, g, h'.small_l (fun _ ha => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ ha)), pull,
     dj_pull_size_l C hw h' pull (List.mem_cons_self ..) (List.mem_cons_of_mem _ (List.mem_cons_self ..)),
-    trace, small, all⟩
+    trace,prepared,small,all⟩
 
 end YesMetaZFC.SetTheory.InnerModel
