@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tomllib
 import urllib.error
 import urllib.request
 
@@ -111,6 +112,29 @@ def confined(path: Path, root: Path) -> Path:
     return resolved
 
 
+def precompiled_files(root: Path, build: Path) -> set[PurePosixPath]:
+    """由 Lake 确定预编译库的对象、库内导入的插件和跨库导入的共享库。"""
+    config = tomllib.loads((root / "lakefile.toml").read_text(encoding="utf-8"))
+
+    def query(*targets: str) -> list:
+        output = run(root, "lake", "--no-build", "--json", "query", *targets, capture=True)
+        return [json.loads(line) for line in output.splitlines()]
+
+    files = set()
+    for lib in config.get("lean_lib", []):
+        if not lib.get("precompileModules", False):
+            continue
+        name = lib["name"]
+        roots = lib.get("roots", [name])
+        modules, *imports = query(f"{name}:modules", *(f"+{m}:precompileImports" for m in roots))
+        plugins = set(modules) & {m for group in imports for m in group}
+        for file in query(f"{name}:shared", *(f"+{m}:o.export" for m in modules),
+                          *(f"+{m}:dynlib" for m in sorted(plugins))):
+            path = (root / file).relative_to(build).as_posix()
+            files.update(PurePosixPath(path + ext) for ext in ("", ".hash", ".trace"))
+    return files
+
+
 def selected(path: PurePosixPath, kind: str) -> bool:
     if kind == "full":
         return path.parts[0] in {"lib", "ir", "bin", "share"}
@@ -148,10 +172,17 @@ def pack_cache(root: Path, output: Path, kind: str, *, allow_dirty: bool = False
     output.mkdir(parents=True, exist_ok=True)
     archive = output / archive_name(info, kind)
     active = {p.relative_to(root).with_suffix("").as_posix() for p in sources(root)}
+    native = precompiled_files(root, build)
     paths = []
     for path in sorted(build.rglob("*")):
         relative = PurePosixPath(path.relative_to(build).as_posix())
-        if not path.is_file() or not selected(relative, kind):
+        if not path.is_file():
+            continue
+        # 模块插件的文件名由 Lake 编码，不能按源码路径过滤。
+        if relative in native:
+            paths.append(path)
+            continue
+        if not selected(relative, kind):
             continue
         # 增量目录可能残留已删除或迁移的模块，公开包只保留当前模块的产物。
         parts = relative.parts
@@ -202,13 +233,20 @@ def validate_metadata(info: dict, metadata: dict, kind: str) -> None:
         raise ValueError("缓存清单缺少源码状态")
 
 
+def precompiled_path(path: PurePosixPath) -> bool:
+    # 恢复前尚无可查询的构建目录，仅允许原生目标及其 Lake 记录。
+    file = path.with_suffix("") if path.suffix in {".hash", ".trace"} else path
+    return (file.parts[0] == "ir" and file.name.endswith((".c.o.export", ".bc.o"))
+            or file.parent == PurePosixPath("lib") and file.suffix in {".so", ".dylib", ".dll"})
+
+
 def safe_members(bundle: tarfile.TarFile, kind: str) -> Iterator[tarfile.TarInfo]:
     names: set[str] = set()
     for member in bundle:
         path = PurePosixPath(member.name)
         if (path.is_absolute() or ".." in path.parts or ":" in member.name
                 or "\\" in member.name or not path.parts
-                or not selected(path, kind) or not member.isfile()):
+                or not (selected(path, kind) or precompiled_path(path)) or not member.isfile()):
             raise ValueError(f"缓存包含不允许的路径或文件类型：{member.name}")
         name = path.as_posix().casefold() if os.name == "nt" else path.as_posix()
         if name in names:
