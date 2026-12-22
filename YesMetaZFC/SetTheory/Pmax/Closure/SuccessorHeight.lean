@@ -68,8 +68,7 @@ theoremₛ co_history_successor_height_l {ω Ω z q P α T N G H i k b X R d Y S
   obtain_dep ⟨U,_,step⟩ := hist.steps.2 k i kα sk
   have one := step f η J b X R d Y S g zf kη jJ ib src.1 kd dst.1 ig
   obtain_dep ⟨v,_,ηv⟩ := (one.arrow_l Z).2.1.1.2.2 η row.kappa_mem
-  have eq := (hist.diagram.elementary z k h Q.c Q.D Q.R d Y S zh hist.first kd Q.src.1 dst.1).1.1.1.2
-    Q.k.val v ν (hist.diagram.comp z i k f g h zf ig zh Q.k.val η v kη ηv) kν
+  have eq : v = ν := by chaseₛ [hist.diagram, hist.first]
   exact eq ▸ co_successor_height_l Z wf hw Q row map kη dst trY one ηv
 
 end YesMetaZFC.SetTheory.Pmax

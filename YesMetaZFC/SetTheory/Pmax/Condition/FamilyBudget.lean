@@ -167,8 +167,7 @@ theoremₛ co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ} (hw : M.IsOmega 
       obtain_dep ⟨_,T,S,t,s,_,_,_,_,_,read⟩ := templates n φ
       refine_pack ⟨T,S,intoA t,intoA s,fun x h => (read.1 x h).1,?_⟩
       intro v vB
-      obtain_dep ⟨a,b,seq,bB,pack,pos,_,_,_⟩ := read.2 v vB
-      exact ⟨a,b,seq,bB,pack,pos⟩,
+      balance via [read.2 v vB]
     test_templates := fun n φ => by
       obtain_dep ⟨_,T,S,t,s,_,_,_,_,_,read⟩ := templatesE n φ
       refine_pack ⟨T,S,intoE t,intoE s,fun x h => (read.1 x h).1,?_⟩
@@ -228,14 +227,12 @@ theoremₛ co_prepare_budget_l {ω Ω Λ A z X R c κ J P₀ r x p₀}
     (tr _ (tr _ kH _ (inside 6))) d.count_measures d.pair d.words d.baire d.tree d.pool d.represent
     d.infinite d.measure_lt d.measure_lt d.real_size hk d.test d.real_words d.count_words d.n_pair
     d.test_eq d.nonanalytic orig (fun nS _ px pC => seed nS px pC)
-  obtain_dep ⟨q,keep,oldTrace⟩ := co_family_prepared_l CM h hw wf hΩ d.woodin d.regular d.omega_lt d.strong
-    d.layer d.source hK dst₁ strong cf d.prepare_lt d.first_lt zero orig wX rX xX param
-    d.baire d.words d.pos d.neg d.pos_eq d.complement d.templates
+  obtain_dep ⟨q,keep,oldTrace⟩ := fillₛ co_family_prepared_l via [h, d.woodin, d.regular, d.omega_lt, d.strong,
+    d.layer, d.source, d.prepare_lt, d.first_lt, d.baire, d.words, d.pos, d.neg, d.pos_eq, d.complement, d.templates]
   have eq := rt_tuple_unique_l Z.1 h.original_code code
   subst p₀
-  have mark := pull h.shells.trD (ZF.h_transitive_l I Z d.layer) h.shells.src₀ d.source h.shells.map₀
-    (h.shells.map₀.1.1.input_mem_of_pairMember h.shells.omega₀) cert ej h.height_image (images 23)
-    h.ns_image fixed keep oldTrace q.A_trace
+  haveₛ mark := pull via [h.shells.trD, ZF.h_transitive_l I Z d.layer, h.shells.src₀, d.source, h.shells.map₀,
+    h.shells.map₀.1.1.input_mem_of_pairMember h.shells.omega₀, h.height_image, images 23, h.ns_image, q.A_trace]
   exact_pack ⟨h.v,h.archive,q,h.init.1,h.init.2.1,h.init.2.2.1,h.init.2.2.2.1,h.init.2.2.2.2,q.height_eq.symm ▸ mark⟩
 
 /-- 用实际树和测度预算准备原条件，保留原档案用于再次运输。 -/

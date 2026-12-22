@@ -33,8 +33,7 @@ theoremₛ Cl_native_terminal_d.history_parameter_l {ω Ω z q : M.Domain} {P : 
   obtain_dep ⟨hist,len,tip,tr,last,j,crit,ab,ij,_⟩ := cl_limit_record_read_l Z hw Q root record
   refine_pack ⟨Y,L,v,iY,iL,record,own,vY,vL,fun B trace => ⟨v 1,v 2,v 3,v 4,v 5,P.k.val,v 11,v 12,v 13,v 14,v 15,len,hist.diagram,
     hist.linear,hist.first,hist.steps,hist.limits,tip,tr,last,j,own 14,own 12,ab,ij,vY.symm ▸ vL.symm ▸ trace⟩,?_⟩
-  have em := hist.diagram.elementary z P.k.val (v 14) Q.c Q.D Q.R (v 11) (v 12) (v 13)
-    j hist.first tip Q.src.1 last.1
+  haveₛ em := hist.diagram.elementary via [hist.first, Q.src.1, last.1]
   obtain_dep ⟨x,param⟩ := Q.parameter
   have wQ : M.mem ω Q.D := by simpa only [Q.omega_eq] using Q.w.property
   have wEq : (⟨ω,wQ⟩ : W[Q.src,Q.R].Domain) = Q.w := Subtype.ext Q.omega_eq.symm

@@ -159,8 +159,7 @@ theoremₛ Cl_limit_row_table_d.limit_step_data_lr_l
     (h wf hw zero hΩ hΛ wΛ cof Λm meas baire tc chain dom iy iL ay pos aΩ) (ip : Rd_entry_d i p E) {v : Fin 19 → M.Domain} (prior : Cl_limit_record_d ω z δ a p v) :
     ∃ q, ∃ P : Co_pmax_condition_d Z ω Ω z q,
       Cl_limit_step_data_d ω z α E p δ A (v 14) q P.D P.J.val P.a.val P.k.val := by
-  obtain_dep ⟨q,P,high,lower,seed⟩ := h.seeded_lower_bound_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas
-    baire tc chain dom iy iL ay pos aΩ
+  obtain_dep ⟨q,P,high,lower,seed⟩ := fillₛ h.seeded_lower_bound_lr_l via []
   have archives j r (jr : Rd_entry_d j r E) : Kh_counted_in_d P.D ω r ∧
       Cl_saved_archive_d P.D ω z P.k.val P.a.val P.J.val r := by
     have jw := (dom j).mpr ⟨r,jr⟩
@@ -169,16 +168,14 @@ theoremₛ Cl_limit_row_table_d.limit_step_data_lr_l
     obtain_dep ⟨r',Q,_,_,jr',_⟩ := h.row j Y L jY jL
     have eq := chain.2 j r' r jr' jr
     subst r'
-    obtain_dep ⟨lt,saved⟩ := lower j r jr Q
-    exact ⟨lt.1,saved⟩
+    balance via [lower j r jr Q]
   refine_pack ⟨q,P,P.code,cl_condition_height_l Z P,high,?_,?_⟩
   · intro j jw
     obtain_dep ⟨r,jr⟩ := (dom j).mp jw
     have a := archives j r jr
     exact ⟨r,a.1.mem_l P.transitive,jr,a⟩
   · obtain_dep ⟨w,own,record,ideal⟩ := (archives i p ip).2
-    obtain_dep ⟨s,U,succ,sk,sU,aU,zf,kf⟩ := seed p ip v w prior record
-    obtain_dep ⟨k,zt,kf'⟩ := zf
+    obtain_dep ⟨s, U, succ, sk, sU, aU, ⟨k,zt,kf'⟩, kf⟩ := seed p ip v w prior record
     exact_pack ⟨s,sk,succ,w,own,record,ideal,U,(rd_entry_transitive_l P.transitive (own 5) sU).2,sU,aU,
       (rd_entry_transitive_l P.transitive (own 4) kf').2,⟨k,zt,kf'⟩,kf⟩
 

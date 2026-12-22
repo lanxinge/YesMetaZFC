@@ -99,15 +99,13 @@ theoremₛ il_iteration_image_l {ω α T Q G z κ J H c X R}
       ∃ j b A S, Rd_entry_d j b Q ∧ Smdl_d I b A S ∧ e j = i ∧ e b = a ∧ e A = B ∧ e S = V := by
     obtain_dep ⟨j,b,jb,hj,rfl⟩ := (image_entries_l e ef diag.model_function.1 i a).mp ia
     obtain_dep ⟨A,S,old⟩ := diag.models j b jb
-    obtain_dep ⟨hA,hS⟩ := smdl_unique_l I' (image_smdl_l e ei ef K L old) model
-    exact_pack ⟨j,b,A,S,jb,old,hj,rfl,hA,hS⟩
+    balance via [smdl_unique_l I' (image_smdl_l e ei ef K L old) model]
   have leg {i j f : N.Domain} (h : It_map_d (e G) i j f) :
       ∃ a b g, It_map_d G a b g ∧ e a = i ∧ e b = j ∧ e g = f := by
     obtain_dep ⟨p,ip,pf⟩ := h
     obtain_dep ⟨r,g,rg,rfl,eg⟩ := (image_entries_l e ef diag.map_function.1 p f).mp pf
     obtain_dep ⟨a,b,rp⟩ := diag.order.relation r ((diag.map_domain r).mpr ⟨g,rg⟩)
-    obtain_dep ⟨ha,hb⟩ := kpair_injective_l N (image_kpair_l e ef rp) ip
-    balance via []
+    balance via [kpair_injective_l N (image_kpair_l e ef rp) ip]
   have oldLeg {i j : M.Domain} {f : N.Domain} (h : It_map_d (e G) (e i) (e j) f) :
       ∃ g, It_map_d G i j g ∧ e g = f := by
     obtain_dep ⟨a,b,g,ab,hi,hj,hf⟩ := leg h
@@ -124,9 +122,8 @@ theoremₛ il_iteration_image_l {ω α T Q G z κ J H c X R}
   have gS := tc.1 D tc.2.1 G ((pair G).mpr (.inr rfl))
   have core := il_history_core0_archive_l Z tc.1 qS gS diag linear
   let ρ : Env M 5 := ⟨fun k => [S,α,T,Q,G].get k,fun _ => S⟩
-  have core' := (il_history_core0_sat_l W.1 L (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
-    ((delta0_image_l e ei ef (il_history_core0_delta_l ..) ρ).mp
-      ((il_history_core0_sat_l Z.1 K ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr core))
+  have core' : Il_history_core0_d (e (ρ.bound 0)) (e (ρ.bound 1)) (e (ρ.bound 2)) (e (ρ.bound 3)) (e (ρ.bound 4)) := by
+    transferₛ from core via e
   obtain ⟨diag',lin'⟩ := Il_history_core0_d.read_l W (image_transitive_l e ef tc.1) (mem.mpr gS) core' (by
     intro i j f a A U b B V ij ia jb src' dst'
     obtain_dep ⟨i₀,a₀,A₀,U₀,ia₀,ma,rfl,rfl,rfl,rfl⟩ := row ia src'
@@ -180,9 +177,8 @@ theoremₛ il_bad_window_image_l {ω α z κ J i η c X R}
   have entry := image_entry_iff_l e ei ef (KP.exists_pair K) W.1
   obtain_dep ⟨p,pr,pj⟩ := leg
   let ρ : Env M 5 := ⟨fun k => [ω,B,S,y,f].get k,fun _ => y⟩
-  have down' := (il_descent0_sat_l W.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
-    ((delta0_image_l e ei ef (il_descent0_delta_l ..) ρ).mp
-      ((il_descent0_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr down))
+  have down' : Il_descent0_d (e (ρ.bound 0)) (e (ρ.bound 1)) (e (ρ.bound 2)) (e (ρ.bound 3)) (e (ρ.bound 4)) := by
+    transferₛ from down via e
   refine_pack ⟨e T,e Q,e G,e H,e b,e B,e S,e j,e y,e f,d,lin,(image_member_l e ei ef).mpr zα,?_,
     (entry z c Q).mp root,succ,lim,image_successor_l (hEN := W.1) e ei ef Z.1 end',
     ⟨e p,image_kpair_l e ef pr,(entry p j G).mp pj⟩,(entry i b Q).mp last,

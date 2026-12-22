@@ -21,9 +21,7 @@ theoremₛ cl_work_tail_l {ω δ X U d W T J Q}
   let ρ : Env L 1 := ⟨fun _ => k,fun _ => k⟩
   let η : Env M 1 := ⟨fun _ => δ,fun _ => δ⟩
   have mem := smem_member_l I work.model.1 work.model.2
-  have lim : L.IsLimitOrdinal k := (KP.limit0_sat_l work.kp ρ (.bound 0)).mp
-    ((smem_delta_image_l I work.model work.transitive (KP.limit0_delta_l (.bound 0)) ρ).mpr
-      ((KP.limit0_sat_l K η (.bound 0)).mpr work.limit))
+  have lim : L.IsLimitOrdinal k := by transferₛ from work.limit via work.model
   obtain_dep ⟨H,club,ht⟩ := oc_tail_club_l work.kp lim ((mem a k).mpr nδ)
   have out := (oc_club_transfer_l Subtype.val (fun _ _ h => Subtype.ext h)
     (smem_full_l I work.model work.transitive) k H).mpr club
@@ -50,8 +48,7 @@ theoremₛ cl_seed_class_l {ω δ X U G P C}
   have into : M.MemberSubset δ X := fun x hx => sub x (work.transitive δ work.kappa_mem x hx)
   obtain_dep ⟨d,_,fd⟩ := map.projection.2.2 f ((pool f).mpr ⟨sub f fW,fn.mono_target_l into⟩)
   refine ⟨f,d,fn,fd,fun i hi => ?_⟩
-  obtain_dep ⟨y,_,iy⟩ := fn.2.1 i hi
-  exact (sat i y).mp (read i y iy) ▸ iy
+  chaseₛ
 
 /-- 共同种子以下恰是旧序数的常值类。正规性应用于工作行内实际限制后的函数。 -/
 theoremₛ cl_seed_below_l {ω δ X U G P C R c T f d}
@@ -83,8 +80,7 @@ theoremₛ cl_seed_below_l {ω δ X U G P C R c T f d}
         obtain_dep ⟨n,ni,ig⟩ := restrict i hi
         exact ⟨n,by balance [work.limit.1.transitive, u.base.bounds] ,(sat i n).mpr ig⟩)
     obtain_dep ⟨n,nδ,B,bu,_,hit⟩ := norm A r au (into r rW) rf (fun i n ir => by
-      obtain_dep ⟨m,mi,ig⟩ := restrict i (rf.bound_l ir).1
-      exact (fn0_function_l K (model.map.functions g gg)).1.2 i m n ig ((sat i n).mp (read i n ir)) ▸ mi)
+      chaseₛ)
     have nX := into n (work.transitive δ work.kappa_mem n nδ)
     obtain_dep ⟨g₀,gX,gf,gc⟩ := cl_constant_cover_l Z kp δX nX
     have fg := (pool g₀).mpr ⟨gX,gf⟩
@@ -135,8 +131,7 @@ theoremₛ cl_seed_collapse_l {δ X U R G c P C T f d V e}
     obtain_dep ⟨q,_,gq⟩ := model.map.projection.2.2 g gg
     exact ⟨q,g,gg,gq,fun i hi => (gc i n).mpr ⟨hi,rfl⟩⟩
   have range {n q} (h : Cl_const0_d δ G P n q) : M.mem q C := by
-    obtain_dep ⟨g,_,gq,_⟩ := h
-    exact model.map.projection.output_mem_of_pairMember gq
+    balance [model.map.projection.output_mem_of_pairMember] via [h]
   have down {n q r} (nδ : M.mem n δ) (h : Cl_const0_d δ G P n q) (rc : M.mem r C)
       (rq : Rd_entry_d r q T) : Rd_entry_d r d T := by
     have qd := (below q (range h)).mpr ⟨n,nδ,h⟩
@@ -159,8 +154,7 @@ theoremₛ cl_seed_collapse_l {δ X U R G c P C T f d V e}
         · rintro ⟨r,rc,rq,ra⟩
           obtain_dep ⟨m,mδ,old⟩ := (below r rc).mp (down nδ const rc rq)
           have mn := (cl_const_mem_l Z u rel model old const).mp rq
-          have ma := (fn0_function_l K iso.function).1.2 r m a (ih m mn mδ r old) ra
-          exact ma ▸ mn
+          chaseₛ [iso]
         · intro an
           have aδ := ord.transitive n nδ a an
           obtain_dep ⟨r,old⟩ := constants aδ
@@ -171,8 +165,7 @@ theoremₛ cl_seed_collapse_l {δ X U R G c P C T f d V e}
   have eq : v = δ := Z.1.eq_of_same_members v δ fun a => by
     refine ((iso.graph_l.2 d v dv).2.2 a).trans ⟨?_,?_⟩
     · rintro ⟨q,qc,qd,qa⟩
-      obtain_dep ⟨n,nδ,old⟩ := (below q qc).mp qd
-      exact (fn0_function_l K iso.function).1.2 q n a (fixed n nδ q old) qa ▸ nδ
+      chaseₛ [iso]
     · intro aδ
       obtain_dep ⟨q,old⟩ := constants aδ
       exact ⟨q,range old,(below q (range old)).mpr ⟨a,aδ,old⟩,fixed a aδ q old⟩
@@ -218,8 +211,6 @@ theoremₛ Cl_limit_row_table_d.common_seed_l {ω Ω z δ a E F N J X U R G c P 
   refine_pack ⟨f,d,j,fd,id,de,jf,read,δβ,(trace δ β (fun _ h => h) δβ).mpr u.base.top,?_,trace⟩
   intro n hn
   have nX := h.transitive δ kX n hn
-  obtain_dep ⟨y,_,ny⟩ := jf.1.2.2 n nX
-  obtain_dep ⟨_,q,cq,qy⟩ := (read n y).mp ny
-  exact (read n n).mpr ⟨nX,q,cq,nfix n hn q cq⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

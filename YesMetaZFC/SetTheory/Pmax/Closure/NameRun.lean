@@ -250,10 +250,7 @@ theoremₛ Co_prepared_q_d.name_run_l
     have sb := (image_successor_iff_l k K.1 e ei full).mp succ
     have olim : M.IsLimitOrdinal Q'.k.val := by
       have kn := co_hartogs_omega_limit_l Q'.kpD Q'.omega Q'.height
-      let ρ₀ : Env (smdl_structure_l I (R := Q'.R) Q'.src.1.2.1) 1 := ⟨fun _ => Q'.k,fun _ => Q'.k⟩
-      exact (KP.limit0_sat_l K (image_env_l Subtype.val ρ₀) .newest).mp
-        ((smem_delta_image_l I Q'.src Q'.transitive (KP.limit0_delta_l _) ρ₀).mp
-          ((KP.limit0_sat_l Q'.kpD ρ₀ .newest).mpr kn))
+      transferₛ from kn via Q'.src
     obtain_dep ⟨j,jk,ij⟩ := olim.2.2 i.val hi
     have sub : M.MemberSubset β.val j := fun t h => ((sb t).mp h).elim
       ((olim.1.mem jk).transitive i.val ij t) (fun eq => (Z.1.eq_of_same_members t i.val eq).symm ▸ ij)

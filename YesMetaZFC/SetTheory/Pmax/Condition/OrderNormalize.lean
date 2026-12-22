@@ -102,7 +102,6 @@ theoremₛ co_strength_normalized_inside_l {ω Ω z p q P₀}
   -- 整张箭头表已在传递的加强模型内，逐项归属直接从表中读出。
   have owned : ∀ h k f, It_map_d K h k f → M.mem f Q.D := fun _ _ _ ⟨_,_,pf⟩ =>
     (rd_entry_transitive_l Q.transitive kQ pf).2
-  exact_pack ⟨α,T,N,K,H',i,d,Y,S,j,J',A,F,C,hα,new,linear,zc',succ,lim,id',trY,last,zj',jQ,yQ,ab,jJ,trace,aQ,AQ,
-    reads,stage,keep,filters,tQ,nQ,kQ,hQ,fQ,fn,dom,joint,owned,cQ,checked⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

@@ -50,8 +50,7 @@ theoremₛ cl_lpowerset_archive_l {ω Ω μ P S H NS}
   have ord : N.IsOrdinal Ω₀ :=
     (Model.Forcing.Internal.image_ordinal_kp_iff_l e ei full k K).mpr hΩ.1
   obtainₛ D, rd := ⟪b ∈ p | ∃ x, Cl_hvalue_d(Ω₀, z₀, b, x)⟫
-  obtainₛ H₀, rh := ⟪b ∈ D ↦ x | Cl_hvalue_d(Ω₀, z₀, b, x)⟫
-  case unique => exact fun b _ x y hx hy => cl_hvalue_unique_l W hx hy
+  obtainₛ (via [cl_hvalue_unique_l W]) H₀, rh := ⟪b ∈ D ↦ x | Cl_hvalue_d(Ω₀, z₀, b, x)⟫
   obtainₛ ι, idΩ := ⟪idₛ(Ω)⟫ using I
   have Ωμ := (hμ.2 Ω hΩ.1).mpr ⟨ι,idΩ.1⟩
   have hEq : e H₀ = H := Z.1.eq_of_same_members _ _ fun x => by
@@ -99,8 +98,7 @@ theoremₛ cl_lpowerset_archive_l {ω Ω μ P S H NS}
     constructor
     · intro hx
       obtain ⟨b,bn,rfl⟩ := (full NS₀ x).mp hx
-      obtain_dep ⟨bp,h⟩ := (rn b).mp bn
-      exact (actual bp).mp h
+      balance via [(rn b).mp bn, actual]
     · intro hx
       obtain ⟨b,bp,rfl⟩ := (full p x).mp ((pow x).mpr ((ns x).mp hx).1)
       exact (full NS₀ _).mpr ⟨b,(rn b).mpr ⟨bp,(actual bp).mpr hx⟩,rfl⟩
@@ -121,9 +119,7 @@ theoremₛ cl_lpowerset_real_seed_l {ω Ω μ P S H B T}
   have ow : N.IsOmega w := la_omega_l S Z seed.1 hw
   obtain_dep ⟨b,bb⟩ := baire_exists_l (kp_pair_l k) W ow
   have real (a : N.Domain) : Fn0_d w w a ↔ Fn0_d ω ω (e a) := by
-    let ρ : Env N 2 := ⟨Fin.cases w (fun _ => a),fun _ => w⟩
-    exact (fn0_sat_l k.1 ρ (.bound 0) (.bound 0) (.bound 1)).symm.trans
-      ((delta0_image_l e ei full (fn0_delta_l ..) ρ).trans (fn0_sat_l Z.1 (image_env_l e ρ) ..))
+    transferₛ via e
   obtainₛ i, idω := ⟪idₛ(ω)⟫ using I
   obtainₛ g, idΩ := ⟪idₛ(Ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨i,idω.1⟩
@@ -148,10 +144,7 @@ theoremₛ cl_lpowerset_real_seed_l {ω Ω μ P S H B T}
   obtainₛ j, idw := ⟪idₛ(w)⟫ using (kp_pair_l k)
   have nonempty : ∃ r, N.mem r b := ⟨j,(bb.2 j).mpr idw.1.1⟩
   have shape := (rf_seed0_iff_l k (ow.transitive k) (fun x hx => fn0_of_function_l k ((bb.2 x).mp hx)) nonempty).mpr ts
-  let ρ : Env N 3 := ⟨fun i => [w,b,s].get i,fun _ => b⟩
-  have shaped : Rf_seed0_d ω (e b) (e s) :=
-    (rf_seed0_sat_l Z.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e ei full (rf_seed0_delta_l ..) ρ).mp ((rf_seed0_sat_l W.1 ρ ..).mpr shape))
+  have shaped : Rf_seed0_d ω (e b) (e s) := by transferₛ from shape via e
   have ne : ∃ r, M.mem r B := ⟨i,(baire.2 i).mpr idω.1.1⟩
   have ts' := (rf_seed0_iff_l K (hw.transitive K) (fun x hx => fn0_of_function_l K ((baire.2 x).mp hx)) ne).mp (same ▸ shaped)
   exact (tc_unique_l Z.1 ts' tc) ▸ s.property

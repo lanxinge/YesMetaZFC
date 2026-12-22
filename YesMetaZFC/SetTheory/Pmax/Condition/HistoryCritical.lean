@@ -51,16 +51,9 @@ theoremₛ co_critical_trace_l {ω α T Q G z c X R κ}
   case total =>
     intro i iα
     obtain_dep ⟨p,zp⟩ := diag.map_l Z (diag.order.root_l Z zero i iα)
-    obtain_dep ⟨d,Y,S,id,dst⟩ := diag.model_l Z iα
-    balance via [(diag.elementary z i p c X R d Y S zp zc id src dst).1.1.2.2 κ κX]
+    chaseₛ [diag]
   case unique =>
-    intro i iα a b ha hb
-    obtain_dep ⟨p,zp,ka⟩ := ha
-    obtain_dep ⟨q,zq,kb⟩ := hb
-    have e := diag.map_unique_l Z zq zp
-    subst q
-    obtain_dep ⟨d,Y,S,id,dst⟩ := diag.model_l Z iα
-    exact (diag.elementary z i p c X R d Y S zp zc id src dst).1.1.1.2 κ a b ka kb
+    chaseₛ [diag]
   exact ⟨F,⟨diag.order.ordinal,fn.1,fn.2.1⟩,read⟩
 
 /-- 相邻后继的临界点严格增长，经其余实际初等箭头保持。 -/
@@ -87,10 +80,7 @@ theoremₛ co_critical_increasing_l {ω α T Q G z c X R κ F}
     obtain_dep ⟨d,V,S,jd,vt,sj⟩ := stage j jα
     have jm := diag.elementary z i p c X R e U L zp zc ie src.1 si.1
     have tail := diag.elementary i j f e U L d V S ij ie jd si.1 sj.1
-    obtain_dep ⟨b',_,ab'⟩ := tail.1.1.2.2 a (jm.1.1.output_mem_of_pairMember κa)
-    have jn := diag.elementary z j q c X R d V S zq zc jd src.1 sj.1
-    have eq := jn.1.1.1.2 κ b' b (diag.comp z i j p f q zp ij zq κ a b' κa ab') κb
-    have ab : Rd_entry_d a b f := eq ▸ ab'
+    have ab : Rd_entry_d a b f := by chaseₛ [diag]
     exact ⟨ab,tail.ordinal_le_l Z hw ut vt si sj ab (ord i a ia)⟩
   refine ⟨⟨seq,fun i _ a ia => ord i a ia⟩,?_⟩
   intro i iα j jα ij a b ia jb
@@ -107,10 +97,8 @@ theoremₛ co_critical_increasing_l {ω α T Q G z c X R κ F}
   obtain_dep ⟨f,if'⟩ := diag.map_l Z (linear i k kα sk.predecessor_mem)
   have ad := jump i k f a d sk if' ia kd (edge i k f a d if' ia kd).1
   rcases le with eq | kj
-  · subst k
-    exact seq.2.1.2 j d b kd jb ▸ ad
-  · obtain_dep ⟨g,kg⟩ := diag.map_l Z (linear k j jα kj)
-    exact (edge k j g d b kg kd jb).2 a ad
+  · chaseₛ
+  · chaseₛ [diag.map_l]
 
 /-- 在一个实际传递极限中，旧临界点以下的固定性沿全部极限腿保持。
     任一低于末临界点的元素经满覆盖回到某一行，因此极限没有额外前驱。 -/
@@ -150,9 +138,7 @@ theoremₛ co_critical_limit_l {ω α T Q G z c X R κ F d Y S P b r}
     exact ⟨fun h => ⟨v,((sj.2 v x).mp h).2.2,by balance [fix, ot.transitive, ((sj.2 v x).mp h).2.2]⟩,
       fun ⟨w,wx,wv⟩ => by
         have eq := emb.1.1.1.2 w v w wv (fix i j g a w ig ia (ot.transitive x xa w wx))
-        subst v
-        have xV := emb.1.1.output_mem_of_pairMember xx
-        exact (sj.2 w x).mpr ⟨vt x xV w wx,xV,wx⟩⟩
+        chaseₛ⟩
   have rootMap := cone.elementary z r c X R zr zc src
   have bY := rootMap.1.1.output_mem_of_pairMember κb
   have row i f a (ip : Rd_entry_d i f P) (ia : Rd_entry_d i a F) : Rd_entry_d a b f := by

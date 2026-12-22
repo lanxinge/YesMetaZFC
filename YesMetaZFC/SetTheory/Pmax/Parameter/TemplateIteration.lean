@@ -67,8 +67,7 @@ theoremₛ kq_stage_chart_l {n : Nat} {ω A B X c R Y d S j l P F T L T₀ U S�
   let ψ : Formula 1 3 := mh_tree_m (.bound 0) (.bound 1) (.bound 2)
   let ρ : Env M 3 := ⟨fun i => [ω,L,T₀].get i,fun _ => ω⟩
   let η : Env M 3 := ⟨fun i => [ω,P₁,T₁].get i,fun _ => ω⟩
-  have tr' := smap_delta_l I Z hw trX trY src dst map ψ (mh_tree_m_freeClosed _ _ _ rfl rfl rfl)
-    (mh_tree_delta_l ..) ρ η (Fin.cases ww (Fin.cases pj (Fin.cases tj fun i => Fin.elim0 i)))
+  have tr' : Formula.satisfies ρ ψ ↔ Formula.satisfies η ψ := by transferₛ along j
   have tree' : Tree_d F₁ T₁ := (mh_tree_iff_l Z hw fp₁).mp
     ((mh_tree_sat_l Z.1 η (.bound 0) (.bound 1) (.bound 2)).mp
       (tr'.mp ((mh_tree_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 2)).mpr ((mh_tree_iff_l Z hw fl).mpr tree))))

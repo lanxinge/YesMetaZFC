@@ -388,8 +388,7 @@ theoremₛ ns_nice_fam_name_val_l {M : Structure.{u}} {B R z e₀ δ F_row A_nam
   · intro hx
     obtain_dep ⟨τ, q, ⟨w, hKw, hwA⟩, _, hτx⟩ := (qval_mem_l O hZF hG hVal).mp hx
     obtain_dep ⟨ξ, τ', hξ, hEntry, hKw'⟩ := hFam.1 w hwA
-    obtain ⟨rfl, _⟩ := kpair_injective_l M hKw hKw'
-    exact ⟨ξ, τ, hξ, hEntry, hτx⟩
+    chaseₛ
   · rintro ⟨ξ, τ, hξ, hEntry, hτx⟩
     exact (qval_mem_l O hZF hG hVal).mpr ⟨τ, e₀, hFam.2 ξ τ hξ hEntry, he₀G, hτx⟩
 

@@ -56,8 +56,7 @@ private theoremₛ co_bad_proj_force_l {B R p c μ s ν σ : M.Domain}
   have sat : Formula.satisfies ξ co_bad_proj_m :=
     (co_bad_projection_sat_l (kp_pair_l (ZF.modelsKP ZE)) ZE.1 ξ
       (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr proj
-  have val : ∀ i, Qval_d M B R B G (ρ.bound i) (ξ.bound i) :=
-    Fin.cases ck (Fin.cases vH (Fin.cases vD (Fin.cases vf (fun _ => vT))))
+  have val : ∀ i, Qval_d M B R B G (ρ.bound i) (ξ.bound i) := by rowₛ
   obtain_dep ⟨q,qg,qp,pf⟩ := co_force_below_l CM O g pg co_bad_proj_m closed ρ ξ val names sat
   let φ : Formula 1 2 := oc_stationary_m (.bound 0) (.bound 1)
   have closedS : φ.FreeClosed := oc_stationary_m_freeClosed _ _ rfl rfl
@@ -141,10 +140,7 @@ private theoremₛ co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w 
   let ξ := co_bad_row_env_l (N := E) (a ω) (a κ) X
   have read : ∀ i, Qval_d M B R B U ((co_bad_row_env_l w k A).bound i) (ξ.bound i) :=
     Fin.cases (av' ω w cw) (Fin.cases (av' κ k ck) (fun _ => vX))
-  let ρ₀ : Env M 3 := ⟨Surface.sp_cons w (Surface.sp_cons k (fun _ => A)),fun _ => w⟩
-  have bad₀ : Forces_d M B R B co_bad_row_body_m (co_bad_row_env_l w k A) p := by
-    refine (forces_env_l (B := B) (R := R) (z := B) Z.1 co_bad_row_body_m co_bad_row_closed_l
-      ρ₀ (co_bad_row_env_l w k A) (fun _ => rfl) p).mp bad
+  have bad₀ : Forces_d M B R B co_bad_row_body_m (co_bad_row_env_l w k A) p := by balance via []
   have sat := (forcing_closed_truth_l Z O gu co_bad_row_body_m co_bad_row_closed_l
     (co_bad_row_env_l w k A) ξ read).mp ⟨p,pu,bad₀⟩
   let ZE := preserves_zf_l O Z gu

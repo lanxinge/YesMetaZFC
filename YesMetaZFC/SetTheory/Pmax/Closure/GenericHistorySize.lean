@@ -71,10 +71,9 @@ theoremₛ Co_generic_root_d.terminal_tables_small_l {ω Ω z p} {j} {G}
   have ec := ZF.h_subsets_l I Z lim layer yyC e (fun p hp => (pYY p).mpr ((fn0_of_function_l K em.1.1).1 p hp))
   have insert {B x} (bC : E.mem B C) (xC : E.mem x C) :
       ∃ A, E.mem A C ∧ ∀ y, E.mem y A ↔ E.mem y B ∨ y = x := by
-    obtainₛ S, ss := ⟪{x, x}⟫
-    obtainₛ A, aa := ⟪B ∪ S⟫
-    exact ⟨A,ZF.h_union_two_limit_l Z hw lim wμ layer bC (ZF.h_pair_limit_l Z hw lim wμ layer xC xC ss) aa,
-      fun y => (aa y).trans (or_congr Iff.rfl ((ss y).trans ⟨fun h => h.elim id id,Or.inl⟩))⟩
+    letₛ A := ⟪B ∪ ({x, x} as S)⟫ with aa
+    exact ⟨A,ZF.h_union_two_limit_l Z hw lim wμ layer bC (ZF.h_pair_limit_l Z hw lim wμ layer xC xC hS) aa,
+      fun y => (aa y).trans (or_congr Iff.rfl ((hS y).trans ⟨fun h => h.elim id id,Or.inl⟩))⟩
   obtain_dep ⟨D',d'C,rd⟩ := insert dC dc
   obtainₛ J, jn := ⟪D ∪ Lr⟫
   obtain_dep ⟨J',j'C,rj⟩ := insert (ZF.h_union_two_limit_l Z hw lim wμ layer dC rC jn) ec
@@ -109,8 +108,7 @@ theoremₛ Co_generic_root_d.terminal_tables_small_l {ω Ω z p} {j} {G}
       · exact .inl ((jn f).mpr (.inr ((ran f).mpr ⟨i,(into i f iΩ).mp fi⟩)))
       · exact .inr (a.map_unique_l Z fi oe))
   exact_pack ⟨β,T',Q',F',d,R,L,succ,hist,tip,trY,sm,cone,zu,ku,
-    Fin.cases βC (Fin.cases tc (Fin.cases qc (Fin.cases gc (Fin.cases hC (Fin.cases dc
-      (Fin.cases yC (Fin.cases rc (Fin.cases lC (Fin.cases uC fun i => Fin.elim0 i)))))))))⟩
+    Fin.cases βC (by rowₛ)⟩
 
 omit W in
 theoremₛ cl_h_tuple_limit_l {ω μ C : E.Domain} (hw : E.IsOmega ω) (lim)

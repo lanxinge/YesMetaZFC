@@ -299,8 +299,7 @@ theoremₛ co_slice_force_l .. (hw lim wχ hH src)
   let ζ : Env L' (4+n) := ⟨Fin.addCases (fun i => [q,r,v,h].get i) σ.bound,fun _ => e⟩
   have ev (i : Fin (4+n)) : (u i).eval η = (ζ.bound i).val := Fin.addCases
     (motive := fun i => (u i).eval η = (ζ.bound i).val)
-    (fun j => by simp only [u,ζ,Fin.addCases_left]; exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (fun i => Fin.elim0 i)))) j)
+    (fun j => by simp only [u,ζ,Fin.addCases_left]; exact Fin.cases rfl (by rowₛ) j)
     (fun j => by simp only [u,ζ,Fin.addCases_right]; rfl) i
   have yes : Formula.satisfies η Φ := (lr_rel_decode_l in₀ src'.1 src'.2 (ZF.h_transitive_l in₀ zn hχ)
     θ θc ζ η (a 2) u rfl ev).mpr ((force_at_anchor_sat_l k'.1 φ closed ζ t (s 0) (s 1) (s 2) (s 3) (s 0)).mpr
@@ -311,8 +310,7 @@ theoremₛ co_slice_force_l .. (hw lim wχ hH src)
   let ρ₀ : Env L (4+n) := ⟨Fin.addCases (fun i => [B,R,z,p].get i) ρ.bound,fun _ => B⟩
   have ev₀ (i : Fin (4+n)) : (u i).eval τ = (ρ₀.bound i).val := Fin.addCases
     (motive := fun i => (u i).eval τ = (ρ₀.bound i).val)
-    (fun j => by simp only [u,ρ₀,Fin.addCases_left,head]; exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (fun i => Fin.elim0 i)))) j)
+    (fun j => by simp only [u,ρ₀,Fin.addCases_left,head]; exact Fin.cases rfl (by rowₛ) j)
     (fun j => by simp only [u,ρ₀,Fin.addCases_right,tail]) i
   have k := mh_h_kp_l CM hw lim wχ hH src
   have read := (lr_rel_decode_l I src.1 src.2 (ZF.h_transitive_l I Z hH) θ θc ρ₀ τ (a 2) u h2 ev₀).mp

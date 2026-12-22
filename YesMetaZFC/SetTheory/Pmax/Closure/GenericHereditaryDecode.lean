@@ -47,17 +47,14 @@ theoremₛ cl_hvalue_unique_l {κ z B x y : M.Domain}
       (h' : Cl_hread_d κ z L F' B D R' r')
       (marks : ∀ i j, Cl_hmark0_d L F B i j → Cl_hmark0_d L F' B i j) : M.MemberSubset R R' := by
     intro p hp
-    have pL := h.2.2.1 p hp
-    obtain_dep ⟨i,iD,j,jD,ne,tag,hit⟩ := (h.2.2.2.1 p pL).mp hp
-    exact (h'.2.2.2.1 p pL).mpr ⟨i,iD,j,jD,ne,tag,marks i j hit⟩
+    chaseₛ [h.2.2, h.2.2.2, h'.2.2.2]
   have eq : R = R' := Z.1.eq_of_same_members _ _ fun p =>
     ⟨move h h' (fun _ _ => bits.mp) p,move h' h (fun _ _ => bits.mpr) p⟩
   subst R'
   have eq := h'.2.2.2.2.2.2 r h.2.2.2.2.1 (bits.mp h.2.2.2.2.2.1)
   subst r'
   have rY : Rd_entry_d r y f := (iso.graph_unique_l Z iso').symm ▸ ry
-  balance [iso.function.2.2, (iso.function.bound_l rx).1, (iso.function.bound_l rx).2,
-    (iso.function.bound_l rY).2]
+  chaseₛ [iso]
 
 section Image
 variable {N : Structure.{v}} (k : N.Models KP)
@@ -77,9 +74,7 @@ theoremₛ cl_hvalue_image_l {κ z B x} (h : Cl_hvalue_d κ z B x) :
     ((delta0_image_l e ei ef (cl_hread_delta_l ..) ρ).mp
       ((cl_hread_sat_l (hE := k.1) ρ
         (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)).mpr h))
-  have hi := (wc_iso_sat_l Z.1 (image_env_l e σ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-    ((delta0_image_l e ei ef (wc_iso_delta_l ..) σ).mp
-      ((wc_iso_sat_l k.1 σ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr iso))
+  have hi : Wc_iso_d (e (σ.bound 0)) (e (σ.bound 1)) (e (σ.bound 2)) (e (σ.bound 3)) := by transferₛ from iso via e
   exact_pack ⟨e L,e η,e F,e D,e R,e r,e V,e f,(oc_square_image_l e ei ef k K).mp sq,hr,hi,
     (image_entry_iff_l e ei ef (KP.exists_pair k) Z.1 ..).mp rx⟩
 
@@ -96,18 +91,11 @@ theoremₛ cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B} (ord : N.IsOrdinal
   have eq := cl_hgrid_eq_l Z sq'.2.1 sq.2.1
   subst L
   have mark (i j : N.Domain) : Cl_hmark0_d U G B i j ↔ Cl_hmark0_d (e U) F (e B) (e i) (e j) := by
-    let ρ : Env N 5 := ⟨fun k => [U,G,B,i,j].get k,fun _ => z⟩
-    exact (cl_hmark0_sat_l (hE := k.1) ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
-      ((delta0_image_l e ei ef (cl_hmark0_delta_l ..) ρ).trans
-        ((cl_hmark0_sat_l (hE := Z.1) (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).trans
-          (cl_hmark_square_l Z sq' sq)))
+    transferₛ via e using [cl_hmark_square_l Z sq' sq]
   obtainₛ D₀, ds := ⟪i ∈ κ | Cl_hmark0_d(U, G, B, i, i)⟫ via₀ k
   have dEq : e D₀ = D := Z.1.eq_of_same_members _ _ fun i => by
     constructor
-    · intro hi
-      obtain ⟨j,hj,rfl⟩ := (ef D₀ i).mp hi
-      obtain_dep ⟨jk,test⟩ := (ds j).mp hj
-      exact (read.2.1 (e j) (mem.mpr jk)).mpr ((mark j j).mp test)
+    · chaseₛ [read.2]
     · intro hi
       obtain ⟨j,jk,rfl⟩ := (ef κ i).mp (read.1 i hi)
       exact mem.mpr ((ds j).mpr ⟨jk,(mark j j).mpr ((read.2.1 (e j) (mem.mpr jk)).mp hi)⟩)
@@ -150,15 +138,11 @@ theoremₛ cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B} (ord : N.IsOrdinal
   let τ : Env N 1 := ⟨fun _ => f₀,fun _ => z⟩
   have val b i : θ.toBinarySchema.denote τ b i ↔ Rd_entry_d i b f₀ := readₛ rd_entry0_sat_l k.1 ..
   obtain_dep ⟨p,fn,inv⟩ := co_bounded_graph_l k θ τ (A := V₀) (B := κ) (fun b hb => by
-    obtain_dep ⟨i,hi,ib⟩ := iso₀.onto b hb
-    exact ⟨i,rh.1 i hi,(val b i).mpr ib⟩) (fun b hb i j hi hj =>
+    chaseₛ [iso₀]) (fun b hb i j hi hj =>
       iso₀.injective i (iso₀.function.bound_l ((val b i).mp hi)).1 j
         (iso₀.function.bound_l ((val b j).mp hj)).1 b hb ((val b i).mp hi) ((val b j).mp hj))
   have inj : N.IsSetInjective (kp_pair_l k) p := fun b c i bi ci => by
-    have ib := (val b i).mp ((inv b i).mp bi).2
-    have ic := (val c i).mp ((inv c i).mp ci).2
-    balance [iso₀.function.2.2, (iso₀.function.bound_l ib).1, (iso₀.function.bound_l ib).2,
-      (iso₀.function.bound_l ic).2]
+    chaseₛ [iso₀]
   exact_pack ⟨a,ex,⟨U,ν,G,D₀,R₀,r₀,V₀,f₀,grid,rh,iso₀,ra⟩,V₀,exactTc,p,fn0_function_l k fn,inj⟩
 
 end Image

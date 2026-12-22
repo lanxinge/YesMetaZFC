@@ -54,8 +54,7 @@ theoremₛ co_family_hc_image_l {ω Ω Λ A W τ}
   intro n φ v hv
   have codes (i : Fin n) : ∃ b, Fn0_d ω ω b ∧ Kh_name_d ω o f g b (v i) := by
     obtain_dep ⟨T,h,cv⟩ := hv i
-    obtain_dep ⟨b,D,F,bin,iso⟩ := kc_object_encode_l Z hw ow index cv
-    exact_pack ⟨b,bin.1,D,T,F,iso⟩
+    balance via [kc_object_encode_l Z hw ow index cv]
   obtain_dep ⟨r,hr⟩ := Classical.axiomOfChoice codes
   let m := n+2
   let w : Fin m → M.Domain := Fin.cases f (Fin.cases g r)
@@ -250,8 +249,7 @@ theoremₛ co_family_budget_image_l {ω Ω Λ A V W τ Y W' μ B R b}
     apply (eTruth 4 kh_analytic_m _ sv).mpr
     exact (show (e ∘ fun i : Fin 4 => [ω,d.Fω,L,d.Jω].get i) =
         (fun i : Fin 4 => [e ω,e d.Fω,e L,e d.Jω].get i) by
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun j => Fin.elim0 j))) i) ▸ sat'.mpr h
+      rowₛ) ▸ sat'.mpr h
   obtainₛ w, wi := ⟪(e ω) ↪ (e d.χ)⟫ using J via (reg.isCardinal.1.transitive.memberSubset (mem.mpr d.omega_lt))
   obtain_dep ⟨u,ui⟩ := d.count_trees
   let d' : Co_family_budget_d CE (e ω) Ω' (e Λ) A' := {

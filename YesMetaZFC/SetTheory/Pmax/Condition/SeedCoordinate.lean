@@ -102,11 +102,7 @@ theoremₛ co_ult_id_class_l {ω κ D c R P H J E t A U o F π B S j}
     obtain_dep ⟨C,ch,cut⟩ := pull vu
     obtain ⟨cD,cκ⟩ := (pow C).mp (ultra.admissible C ch)
     have reg i (iC : M.mem i C) y (iy : Rd_entry_d i y f) : M.mem y i := by
-      obtain_dep ⟨s,si⟩ := lifts (cκ i iC)
-      obtain_dep ⟨v,_,w,_,sv,sw,vw⟩ := read s ((cut s i si).mpr iC)
-      have v_y := (fn0_function_l kp gg).1.2 s v y sv ((val s i y si).mpr iy)
-      have w_i := tf.1.2 s w i sw si
-      exact v_y ▸ w_i ▸ ((src.2 v w).mp vw).2.2
+      chaseₛ
     obtain_dep ⟨r,rD,rr,restrict⟩ := co_restrict_inside_l Z tr src kD κD cD fD
       (ff.mono_target_l (tr Q qD)) cκ
       (fun i iC y iy => lim.1.transitive i (cκ i iC) y (reg i iC y iy))

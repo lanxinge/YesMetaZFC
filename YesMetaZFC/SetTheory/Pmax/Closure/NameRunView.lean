@@ -91,8 +91,7 @@ theoremₛ Co_prepared_q_d.name_run_rows_l {ω Ω A z X p₀ u x B R : M.Domain}
     exact_pack ⟨ph,D,J,b,ν,T,ew ▸ coords,high,ew ▸ en,(ord.relation.2 _ _ ((order p p ph ph).mp self)).1⟩
   have stage {i p : W.Domain} (ip : Rd_entry_d i p C) :
       ∃ a, Rd_entry_d i a E ∧ Cl_name_read_d F i p a := by
-    obtain_dep ⟨a,ia⟩ := (es.2.2 i).mp ((cs.2.2 i).mpr ⟨p,ip⟩)
-    exact ⟨a,ia,(col i p a).mpr ⟨ip,ia⟩⟩
+    chaseₛ [es.2, cs.2, col]
   have coords {i p a : W.Domain} (entry : Cl_name_read_d F i p a)
       (P : Co_pmax_condition_d Z₀ ω Ω z p.val) :
       M.mem i.val P.k.val ∧ ∃ T, Cl_name_enum_d ω P.D P.k.val P.J.val T a.val := by
@@ -112,8 +111,7 @@ theoremₛ Co_prepared_q_d.name_run_rows_l {ω Ω A z X p₀ u x B R : M.Domain}
   · intro i p ip
     obtain_dep ⟨i,p,ip',rfl,rfl⟩ := pull ip
     obtain_dep ⟨_,_,h⟩ := stage ip'
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,pB⟩ := row h
-    exact (ord.carrier p.val).mp pB
+    balance via [row h, ord.carrier]
   · intro i p ip
     obtain_dep ⟨i,p,ip',rfl,rfl⟩ := pull ip
     obtain_dep ⟨_,_,h⟩ := stage ip'

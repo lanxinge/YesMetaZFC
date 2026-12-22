@@ -63,13 +63,12 @@ theoremₛ co_partition_predense_rows_l {ω κ η S J F P}
         fun x hx => ((hV x).mp hx).1,fun x hx => ((hV x).mp hx).2⟩
     · obtain_dep ⟨B,V,bW,vp,vb,vd⟩ := part.2.2.2 D ⟨dκ,dn⟩ (fun x hx => ((hD x).mp hx).2)
       exact_pack ⟨B,V,(spec B).mpr (.inl bW),(ns_pos_iff_stationary_l ns V).mp vp,fun x hx => ((hD x).mp (vd x hx)).1,vb⟩
-  obtainₛ U, pU := ⟪𝒫(P)⟫
-  obtainₛ (point) A, af, ac := ⟪n ∈ ω ↦ A ∈ U | Co_part_row_d(n, F, C, A)⟫ using I
+  letₛ (point) A := ⟪n ∈ ω ↦ A ∈ (𝒫(P) as U) | Co_part_row_d(n, F, C, A)⟫ using I with af, ac
   case value =>
     intro n hn
     obtain_dep ⟨W,nW⟩ := seq.2.2.1 n hn
     obtain_dep ⟨A,hA⟩ := KP.exists_insert K W C
-    refine ⟨A, (pU A).mpr fun B hB => (power B).mpr ((fields hn ⟨W,nW,hA⟩).2.1 B hB), ⟨W,nW,hA⟩, ?_⟩
+    refine ⟨A, (hU A).mpr fun B hB => (power B).mpr ((fields hn ⟨W,nW,hA⟩).2.1 B hB), ⟨W,nW,hA⟩, ?_⟩
     intro B b
     obtain_dep ⟨V,nV,bV⟩ := b
     obtain rfl := seq.2.2.2.1 n W V nW nV
@@ -88,8 +87,7 @@ theoremₛ co_partition_predense_rows_l {ω κ η S J F P}
     obtainₛ j, ji := ⟪h ∘ g⟫ via gi, hi
     obtain_dep ⟨f,ff,fe⟩ := ZF.injection_retract_l I Z ji (fun _ h => h) cU
     have onto : M.IsSetSurjectiveOnto I f η U := fun B hB => by
-      obtain_dep ⟨i,hi,bi⟩ := ji.1.2.2 B hB
-      exact ⟨i,hi,fe B i bi⟩
+      chaseₛ
     have fQ := (pQ f).mpr (fun p hp => by
       obtain_dep ⟨i,hi,B,hB,c⟩ := (fn0_of_function_l K ff).1 p hp
       exact (prod p).mpr ⟨i,hi,B,(power B).mpr (uκ B hB),c⟩)
@@ -165,8 +163,7 @@ theoremₛ co_lcoll_partition_names_l {ω κ η V B R b} (hw : M.IsOmega ω)
   let ρ := arr_env5_d w k a t u (fun _ => B)
   let σ := arr_env5_d (e ω) (e κ) (e η) T U (fun _ => T)
   have sat' : Formula.satisfies σ φ :=
-    (Formula.closed_env_l φ closed (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))).mp sat
+    (Formula.closed_env_l φ closed (funext (by rowₛ))).mp sat
   have read : ∀ i, Qval_d M B R B G (ρ.bound i) (σ.bound i) := Fin.cases (ev ω w cw)
     (Fin.cases (ev κ k ck) (Fin.cases (ev η a ca) (Fin.cases vt (fun _ => vu))))
   obtain_dep ⟨p,pg,force⟩ := (forcing_closed_truth_l Z O g φ closed ρ σ read).mpr sat'

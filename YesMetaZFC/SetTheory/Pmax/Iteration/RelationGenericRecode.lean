@@ -36,8 +36,7 @@ theoremₛ il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H}
     ⟨And.right,fun ⟨x,hx,xy⟩ => ⟨bij.1.1.output_mem_of_pairMember xy,x,hx,xy⟩⟩
   have paired x y (xy : Rd_entry_d x y π) : M.mem x H ↔ M.mem y H' :=
     ⟨fun h => (values y).mpr ⟨x,h,xy⟩,fun h => by
-      obtain_dep ⟨a,ha,ay⟩ := (values y).mp h
-      exact bij.1.2 a x y ay xy ▸ ha⟩
+      chaseₛ⟩
   refine ⟨H',fun _ h => ((sep _).mp h).1,values,paired,?_⟩
   intro q' s' pos' order'
   have mem {a b : L.Domain} {x y : K.Domain} (ax : Rd_entry_d a.val x.val π) (by₀ : Rd_entry_d b.val y.val π) :

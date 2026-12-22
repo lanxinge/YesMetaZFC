@@ -104,12 +104,10 @@ private set_predicate Mh_drive_d / mh_drive_m (B D g Y) in M :=
 theoremₛ mh_past_exists_l {a B g U} (fn : M.IsSetFunctionFromTo I g a U) :
     ∃ X, Mh_past_d B g X := by
   let kp := ZF.modelsKP Z
-  obtainₛ E, range := ⟪ranₛ(g)⟫
-  obtainₛ V, un := ⟪⋃E⟫
-  obtainₛ X, h := ⟪B ∪ V⟫
-  exact ⟨X,fun x => (h x).trans (or_congr Iff.rfl ((un x).trans
-    ⟨fun ⟨Y,hY,xy⟩ => ((range Y).mp hY).imp (fun i hi => ⟨Y,hi,xy⟩),
-     fun ⟨i,Y,iy,xy⟩ => ⟨Y,(range Y).mpr ⟨i,iy⟩,xy⟩⟩))⟩
+  letₛ X := ⟪B ∪ (⋃(ranₛ(g) as E) as V)⟫ with h
+  exact ⟨X,fun x => (h x).trans (or_congr Iff.rfl ((hV x).trans
+    ⟨fun ⟨Y,hY,xy⟩ => ((hE Y).mp hY).imp (fun i hi => ⟨Y,hi,xy⟩),
+     fun ⟨i,Y,iy,xy⟩ => ⟨Y,(hE Y).mpr ⟨i,iy⟩,xy⟩⟩))⟩
 
 /-- 每一步读取严格前驱的并，并用序数索引命中已经选定的实际后继图。 -/
 theoremₛ mh_task_run_l {τ H U B A D} (oτ : M.IsOrdinal τ)
@@ -122,8 +120,7 @@ theoremₛ mh_task_run_l {τ H U B A D} (oτ : M.IsOrdinal τ)
   have sat g Y : φ.denote ρ g Y ↔ Mh_drive_d B D g Y := readₛ mh_drive_sat_l Z.1 ..
   have into : M.MapsSequencesInBelowInto I (φ.denote ρ) τ U := by
     intro g Y _ h
-    obtain_dep ⟨_,_,u,_,_,_,uy⟩ := (sat g Y).mp h
-    exact choice.output_mem_of_pairMember uy
+    balance [choice.output_mem_of_pairMember] via [(sat g Y).mp h]
   have functional : M.IsClassFunctionOnSequencesInBelow I (φ.denote ρ) τ U := by
     rintro g ⟨_,i,it,_,fn⟩
     obtain_dep ⟨X,past⟩ := mh_past_exists_l Z (a := i) fn
@@ -204,8 +201,7 @@ private theoremₛ mh_past_hull_l {ω μ c H R C B a g U Y}
       · exact ⟨X,xE,fun _ h => h,eq.symm ▸ (atlas X xE).1⟩
     · exact ⟨Y,yE,eq.symm ▸ (atlas Y yE).1,fun _ h => h⟩
   obtain_dep ⟨d,S,sub,elem⟩ := mh_elementary_union_l I Z hw model ⟨B,bE⟩ union directed (fun X h => by
-    obtain_dep ⟨_,d,S,sub,elem,_,_⟩ := atlas X h
-    exact ⟨d,S,sub,elem⟩)
+    balance via [atlas])
   have fV : M.IsSetFunctionFromTo I g a V := ⟨fn.1,fn.2.1,fun i hi =>
     (fn.2.2 i hi).imp fun X h => ⟨(range X).mpr ⟨i,h.2⟩,h.2⟩⟩
   obtain_dep ⟨h,hi⟩ := ZFC.surjection_bound_l I CM fV (fun X h => ((range X).mp h).imp fun i ix =>
@@ -213,8 +209,7 @@ private theoremₛ mh_past_hull_l {ω μ c H R C B a g U Y}
   obtainₛ j, ji := ⟪a ↪ μ⟫ using I via am
   have eμ := ZF.infinite_insert_l I Z hw inf (ZF.exists_compositionInjection Z I hi ji) ins
   have size := ZFC.infinite_union_l I CM hw inf eμ union (fun X hx => by
-    obtain_dep ⟨_,_,_,_,_,size,_⟩ := atlas X hx
-    exact size)
+    balance via [atlas])
   refine_pack ⟨fun x hx => (past x).mpr (.inl hx),d,S,sub,elem,size,fun x xc => ⟨?_,fun hx => (past x).mpr (.inl hx)⟩⟩
   intro hx
   rcases (past x).mp hx with h | ⟨i,X,ix,h⟩
@@ -241,8 +236,7 @@ theoremₛ mh_task_hull_l {ω χ H c R B P Q F U_t L C σ μ ν k τ J G}
   have bU : M.mem B U := by
     obtain_dep ⟨_,_,_,sub,_,_,_⟩ := base
     exact (power B).mpr sub.subset
-  obtain_dep ⟨A,D,prod,choice,read⟩ := mh_task_choice_l CM hw reg wχ hH model base wB pB qB cB realWords oldWords
-    oldPool pair words pool inf μσ νσ smallC fG tasks power
+  obtain_dep ⟨A,D,prod,choice,read⟩ := fillₛ mh_task_choice_l via []
   obtain_dep ⟨K,fn,run⟩ := mh_task_run_l Z oτ power bU prod choice
   let ρ : Env M 11 := ⟨fun i => [K,G,Q,P,B,C,R,H,c,μ,ω].get i,fun _ => B⟩
   let ψ : UnarySchema 11 := {code := closedₛ (mh_stage_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)

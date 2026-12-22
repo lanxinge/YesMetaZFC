@@ -128,8 +128,7 @@ theoremₛ cl_paired_terminal_l {ω Ω z c X R κ J P m NS A B B₁}
   have full := hist
   obtain_dep ⟨diag,lin,zc,stages,_,_,hf,steps,limits,sched⟩ := hist
   have stage i (hi : M.mem i η) : ∃ d Y R', Rd_entry_d i d Q ∧ M.TransitiveSet Y ∧ Smem_d I d Y R' := by
-    obtain_dep ⟨d,Y,R',id,tr,src,_⟩ := stages i hi
-    exact_pack ⟨d,Y,R',id,tr,src⟩
+    balance via [stages i hi]
   let hist₀ : Co_trans_history_d Z ω z c κ J η T Q G H := ⟨diag,lin,zc,stage,steps,limits,hf⟩
   have read i d Y R' (iΩ : M.mem i Ω) (id : Rd_entry_d i d Q) (src : Smem_d I d Y R') :=
     co_enum_read_l Z ((co_stage_read_l Z diag stages ((diag.model_domain i).mpr ⟨d,id⟩) id src).2 iΩ)

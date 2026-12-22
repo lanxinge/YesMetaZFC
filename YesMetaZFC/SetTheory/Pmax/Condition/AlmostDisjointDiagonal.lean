@@ -235,8 +235,7 @@ theoremₛ co_ad_available_l (K wf) {ω F c}
           rcases (sa i).mp is with ia | eq
           · balance [subb, prior]
           · have ie := K.1.eq_of_same_members i a eq
-            have yu := fn.2 y u a (ie ▸ yi) ua
-            exact subd m (one m mv (yu ▸ my))
+            chaseₛ
         · refine ⟨b,bw,fun y yF i is yi m mv my => ?_⟩
           rcases (sa i).mp is with ia | eq
           · balance [prior]
@@ -364,43 +363,33 @@ theoremₛ co_ad_count_prefix_l (K) {S ω κ α Z}
       KPair_d M p y j ∧ Rd_entry_d i y Z ∧ Rd_entry_d i j g := by
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l kp.1,rd_entry0_sat_l kp.1]
     rfl
-  have pars : ∀ i, La_d S (ρ.bound i) :=
-    Fin.cases hF (Fin.cases hω (Fin.cases hA (Fin.cases hZ (Fin.cases hg (fun i => Fin.elim0 i)))))
+  have pars : ∀ i, La_d S (ρ.bound i) := by rowₛ
   obtain_dep ⟨c,hc,cs⟩ := la_separation_l S K tr φ ρ pars hP
   have typed p (pc : M.mem p c) := (sat p).mp ((cs p).mp pc).2
   have entry y j : Rd_entry_d y j c ↔ M.mem y F ∧ M.mem j ω ∧ ∃ i, M.mem i α ∧ Rd_entry_d i y Z ∧ Rd_entry_d i j g := by
     constructor
     · rintro ⟨p,tag,pc⟩
-      obtain_dep ⟨v,hv,k,hk,i,hi,tag',iv,ik⟩ := typed p pc
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag' tag
-      exact_pack ⟨hv,hk,i,hi,iv,ik⟩
+      chaseₛ
     · rintro ⟨yF,jw,i,ia,iy,ij⟩
       obtain_dep ⟨p,tag⟩ := I.total y j
       exact ⟨p,tag,(cs p).mpr ⟨(pr p).mpr ⟨y,j,yF,jw,tag⟩,(sat p).mpr ⟨y,yF,j,jw,i,ia,tag,iy,ij⟩⟩⟩
   have total y (yF : M.mem y F) : ∃ j, M.mem j ω ∧ Rd_entry_d y j c := by
     obtain_dep ⟨i,iy⟩ := (rang y).mp yF
-    have ia := (seq.2.2 i).mpr ⟨y,iy⟩
-    obtain_dep ⟨j,jw,ij⟩ := inj.1.2.2 i ia
-    exact ⟨j,jw,(entry y j).mpr ⟨yF,jw,i,ia,iy,ij⟩⟩
+    chaseₛ [seq.2, entry]
   have cf : M.IsSetFunctionFromTo I c F ω := by
     refine ⟨⟨fun p pc => ?_,fun y j k yj yk => ?_⟩,
       fun y => ⟨fun yF => (total y yF).imp (fun _ h => h.2),fun ⟨j,jy⟩ => ((entry y j).mp jy).1⟩,total⟩
     · balance via [typed p pc]
-    · obtain_dep ⟨_,_,i,_,iy,ij⟩ := (entry y j).mp yj
-      obtain_dep ⟨_,_,i',_,iy',ik⟩ := (entry y k).mp yk
-      exact inj.1.1.2 i j k ij ((dis i i' y iy iy').symm ▸ ik)
+    · chaseₛ
   have cz : M.IsSetInjectionFromTo I c F ω := ⟨cf,fun u v j uj vj => by
-    obtain_dep ⟨_,_,i,_,iu,ij⟩ := (entry u j).mp uj
-    obtain_dep ⟨_,_,k,_,kv,kj⟩ := (entry v j).mp vj
-    exact seq.2.1.2 i u v iu ((inj.2 i k j ij kj).symm ▸ kv)⟩
+    chaseₛ [seq.2.1, inj]⟩
   have full : Fn0_d α F Z := fn0_of_function_l kp ⟨seq.2.1,seq.2.2,fun i ia => by
     obtain_dep ⟨y,iy⟩ := (seq.2.2 i).mp ia
     exact ⟨y,(rang y).mpr ⟨i,iy⟩,iy⟩⟩
   obtain_dep ⟨B,hs⟩ := res0_exists_l kp Z ω F
   have restr := res0_restriction_l kp full hs
   have ff : Fn0_d ω F B := ⟨hs.2.1,fun i iw => by
-    obtain_dep ⟨y,yF,iy⟩ := full.2.1 i (wα i iw)
-    exact ⟨y,yF,(restr.2 i y).mpr ⟨iw,iy⟩⟩,
+    chaseₛ,
     fun i _ y _ v _ iy iv => seq.2.1.2 i y v ((restr.2 i y).mp iy).2 ((restr.2 i v).mp iv).2⟩
   exact_pack ⟨F,c,rang,hF,hc,cz,B,fn0_function_l kp ff,fun i j y iy jy =>
     dis i j y ((restr.2 i y).mp iy).2 ((restr.2 j y).mp jy).2⟩

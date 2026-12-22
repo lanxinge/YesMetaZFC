@@ -42,9 +42,7 @@ theoremₛ cl_name_bit_m_freeClosed {n} (ω A z f g p α i : Term n)
     (hω : ω.freeSupport = []) (hA : A.freeSupport = []) (hz : z.freeSupport = [])
     (hf : f.freeSupport = []) (hg : g.freeSupport = []) (hp : p.freeSupport = [])
     (hα : α.freeSupport = []) (hi : i.freeSupport = []) : (cl_name_bit_m ω A z f g p α i).FreeClosed :=
-  co_name_stage_form_l.native_closed_l _ _ _
-    (Fin.cases hω (Fin.cases hz (Fin.cases hf (Fin.cases hg (Fin.cases hp (Fin.cases hα
-      (Fin.cases hi (fun j => j.elim0)))))))) hω hA
+  co_name_stage_form_l.native_closed_l _ _ _ (by rowₛ) hω hA
 
 theoremₛ cl_name_bit_sat_l (ext) .. (ρ) (ω A z f g p α i : Term d) :
     Formula.satisfies ρ (cl_name_bit_m ω A z f g p α i) ↔
@@ -52,8 +50,7 @@ theoremₛ cl_name_bit_sat_l (ext) .. (ρ) (ω A z f g p α i : Term d) :
         (fun j => [ω.eval ρ,z.eval ρ,f.eval ρ,g.eval ρ,p.eval ρ,α.eval ρ,i.eval ρ].get j) := by
   have vals : (fun j : Fin 7 => ([ω,z,f,g,p,α,i].get j).eval ρ) =
       (fun j : Fin 7 => [ω.eval ρ,z.eval ρ,f.eval ρ,g.eval ρ,p.eval ρ,α.eval ρ,i.eval ρ].get j) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (fun j => j.elim0))))))))
+    funext (by rowₛ)
   simpa only [cl_name_bit_m,vals] using cl_name_hc_truth_l ext co_name_stage_form_l ρ
     (fun j => [ω,z,f,g,p,α,i].get j) ω A
 

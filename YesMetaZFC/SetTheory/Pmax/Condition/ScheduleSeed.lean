@@ -39,8 +39,7 @@ theoremₛ co_stage_enum_kp_l (K : M.Models KP) {ω D a}
   obtain_dep ⟨e,fn,edge⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := D) (by
     intro n _
     by_cases h : ∃ x, M.mem x D ∧ Rd_entry_d x n q
-    · obtain_dep ⟨x,xD,xn⟩ := h
-      exact ⟨x,xD,(read n x).mpr (.inl xn)⟩
+    · chaseₛ
     · exact ⟨a,aD,(read n a).mpr (.inr ⟨fun x xD xn => h ⟨x,xD,xn⟩,rfl⟩)⟩) (by
     intro n _ x y nx ny
     rcases (read n x).mp nx with xn | hx <;> rcases (read n y).mp ny with yn | hy
@@ -49,8 +48,7 @@ theoremₛ co_stage_enum_kp_l (K : M.Models KP) {ω D a}
     · exact (hx.1 y (inj.1.input_mem_of_pairMember yn) yn).elim
     · exact hx.2.trans hy.2.symm)
   refine ⟨e,fn,fun x xD => ?_⟩
-  obtain_dep ⟨n,nω,xn⟩ := inj.1.2.2 x xD
-  exact ⟨n,nω,(edge n x).mpr ⟨nω,(read n x).mpr (.inl xn)⟩⟩
+  chaseₛ
 
 theoremₛ co_stage_enum_l {ω D a} (count : M.CardinalLessOrEqual I D ω) (aD) :
     ∃ e, M.IsSetFunctionFromTo I e ω D ∧ M.IsRangeOf I D e := by
@@ -78,9 +76,7 @@ theoremₛ co_seed_request_unique_l {ω α T Q G S E ξ κ J A B}
   have fg := diag.map_unique_l Z jg if'
   subst g
   have ⟨iα,ξα⟩ := diag.order.bound i ξ (diag.map_bound_l Z if')
-  obtain_dep ⟨c,V,R,ic,src⟩ := diag.model_l Z iα
-  obtain_dep ⟨d,W,L,ξd,dst⟩ := diag.model_l Z ξα
-  exact (diag.elementary i ξ f c V R d W L if' ic ξd src dst).1.1.1.2 X A B xA yB
+  chaseₛ [diag]
 
 /-- 真正候选一定属于当前行的相对幂集。默认种子由原理想的真性保证为正。 -/
 theoremₛ co_seed_selection_l {ω α T Q G S E ξ κ J c D R P}

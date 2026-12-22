@@ -29,9 +29,8 @@ private theoremₛ co_woodin_ng_name_l {ω δ L X R A V N S F i δ' : M.Domain}
       (KP.exists_pair (ZF.modelsKP ZX)) Z.1 s a p).trans
       ((name.2 s.val a.val).trans (and_congr_right fun _ =>
         and_congr (rt_name_iff_l Z tr nx ZX) Iff.rfl)))⟩
-  let ρ : Env D 3 := ⟨Fin.cases B (Fin.cases H (fun _ => p)),fun _ => B⟩
   let φ : Formula 1 3 := ng_name_m (.bound 0) (.bound 1) (.bound 2)
-  have sat : Formula.satisfies ρ φ := by balance [Iff.mpr, ng_name_sat_l, ZX.1]
+  have sat : Formula.satisfies envₛ[B, H, p] φ := by balance [Iff.mpr, ng_name_sat_l, ZX.1]
   transferₛ from sat via strong.embedding
 
 /-- 坏壳目录的准确性与主条件的目录隶属力迫进入同一个传递目标。

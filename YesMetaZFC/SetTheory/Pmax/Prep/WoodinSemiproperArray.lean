@@ -100,8 +100,7 @@ private theoremₛ arr_union_in_v_eta_l
   let hZF := Z
   have hCleqκ : M.CardinalLessOrEqual I C_fam κ := by
     have hSurj : M.IsSetSurjectiveOnto I F κ C_fam := fun P hP => by
-      obtain ⟨α, hαP⟩ := (hCfam P).mp hP
-      exact ⟨α, hF.input_mem_of_pairMember hαP, hαP⟩
+      chaseₛ
     have hSubF : M.IsSetFunctionFromTo I F κ C_fam :=
       ⟨hF.1, hF.2.1, fun α hα => let ⟨P, _, hαP⟩ := hF.2.2 α hα; ⟨P, (hCfam P).mpr ⟨α, hαP⟩, hαP⟩⟩
     balance [ZFC.surjection_bound_l]
@@ -109,8 +108,7 @@ private theoremₛ arr_union_in_v_eta_l
     obtain ⟨α, hαP⟩ := (hCfam P).mp hPC
     have hPη := arr_v_eta_card_lt_l hZFC hω hωη hRegη hStrη hVη (hF.output_mem_of_pairMember hαP)
     balance [ZF.ordinal_small_bound_l, hRegη.isCardinal.1])
-  exact lcoll_small_sub_v_eta_l hZFC hω hωη hRegη hVη hUsubV
-    (arr_card_lt_of_le_mem_l hZFC hRegη hνη hUleq)
+  balance [lcoll_small_sub_v_eta_l, arr_card_lt_of_le_mem_l]
 
 private theoremₛ arr_forces_sp_iff_env4_l (hE : Extensional M)
     {B R z c_α c_ξ c_n α_F p : M.Domain} {f g : Nat → M.Domain} :
@@ -180,20 +178,17 @@ private theoremₛ arr_row_build_l
       obtain_dep ⟨μ_α, hμαη, hAleq⟩ := ZF.ordinal_small_bound_l I hZF hRegη.isCardinal.1 hAless
       obtainₛ (via [I.total c_α, kpair_unique_l M hZF.1]) P_α, hPα, G_p, hGpFun, hGpSpec :=
         ⟪q ∈ A_α ↦ w | KPair_d(w, c_α, q)⟫ using I
-      have hcαV := lcoll_check_v_mem_l hZFC hRegη hVη he₀ α c_α
-        (hRegη.isCardinal.1.transitive κ hκη α hα) hcα
+      haveₛ hcαV := lcoll_check_v_mem_l via [hRegη.isCardinal.1.transitive κ hκη α hα]
       have hPsubV : M.MemberSubset P_α V_η := fun w hw => by
         obtain_dep ⟨q, hqA, hKw⟩ := (hPα w).mp hw
         have hqB := ((hD_α q).mp (hAsub q hqA)).1
         balance [wd_pair_mem_l, hBsubV, hRegη.isLimitOrdinal]
       have hPleq : M.CardinalLessOrEqual I P_α μ_α := by
         have hSurj : M.IsSetSurjectiveOnto I G_p A_α P_α := fun w hw => by
-          obtain_dep ⟨q, hqA, hKw⟩ := (hPα w).mp hw
-          exact ⟨q, hqA, (hGpSpec q w).mpr ⟨hqA, hKw⟩⟩
+          chaseₛ
         obtain_dep ⟨gA, hgA⟩ := hAleq
         balance [ZF.exists_compositionInjection] via [ZFC.surjection_bound_l I hZFC hGpFun hSurj]
-      have hPV := lcoll_small_sub_v_eta_l hZFC hω hωη hRegη hVη hPsubV
-        (arr_card_lt_of_le_mem_l hZFC hRegη hμαη hPleq)
+      haveₛ hPV := lcoll_small_sub_v_eta_l via [arr_card_lt_of_le_mem_l hZFC hRegη hμαη hPleq]
       exact ⟨P_α, hPV, (hAlSpec α P_α).mpr ⟨c_α, A_α, hcα,
         fun q hq => let hqD := (hD_α q).mp (hAsub q hq)
           ⟨hqD.1, hqD.2.1, hqD.2.2.1, (arr_forces_sp_iff_env4_l hZFC.1).mpr hqD.2.2.2⟩,
@@ -205,8 +200,7 @@ private theoremₛ arr_row_build_l
       obtain_dep ⟨P, hPC, hwP⟩ := (hP_ξ w).mp hw
       obtain ⟨α, hαP⟩ := (hC_fam P).mp hPC
       obtain_dep ⟨c_α, A_α, hcα, hAsub, _, _, hPspec⟩ := (hAlSpec α P).mp (hFαSpec α P hαP)
-      obtain_dep ⟨q, hqA, hKw⟩ := (hPspec w).mp hwP
-      exact_pack ⟨α, c_α, q, hFα.input_mem_of_pairMember hαP, hcα, (hAsub q hqA).1, (hAsub q hqA).2.1, hKw⟩
+      chaseₛ
     have hPξSubV : M.MemberSubset P_ξ V_η := fun w hw => by
       obtain_dep ⟨α, s, q, hακ, hs, hqB, _, hKw⟩ := hPξNice w hw
       balance [wd_pair_mem_l, lcoll_check_v_mem_l, hRegη.isCardinal.1.transitive, hBsubV,
@@ -280,8 +274,7 @@ private theoremₛ arr_row_build_l
     intro ξ hξ τ hEnt α hα c_ξ c_α r hcξ hcα hr hfrc
     obtain_dep ⟨_, P_ξ, _, hPξCmp, hEq0, hNeq0⟩ := (hXiSpec ξ τ).mp
       (hFnSpec ξ τ ((prep_pm_iff_l hZF.1 I F_n ξ τ).mpr hEnt))
-    obtain_dep ⟨q, ⟨w, hKw, hwP⟩, hCmp⟩ := hPξCmp α hα c_ξ c_α r hcξ hcα hr
-      ((arr_forces_sp_iff_env4_l hZFC.1).mpr hfrc)
+    obtain_dep ⟨q, ⟨w, hKw, hwP⟩, hCmp⟩ := fillₛ hPξCmp via [(arr_forces_sp_iff_env4_l hZFC.1).mpr hfrc]
     refine ⟨q, ⟨w, hKw, ?_⟩, hCmp⟩
     by_cases hξ0 : ∀ x, ¬ M.mem x ξ
     · exact (hEq0 hξ0 w).mpr (Or.inl hwP)
@@ -378,9 +371,7 @@ theoremₛ ns_nice_array_from_ext_l
       ∃ α s a, M.mem α κ ∧ Check_d M e₀ α s ∧ M.mem a A_perp ∧ KPair_d M w s a := fun w hw => by
     obtain_dep ⟨P, hPC, hwP⟩ := (hK_perp w).mp hw
     obtain ⟨α, hαP⟩ := (hC_perp P).mp hPC
-    obtain_dep ⟨s, hs, hPspec⟩ := (hPerpSpec α P).mp (hFperpSpec α P hαP)
-    obtain_dep ⟨a, haAp, hKw⟩ := (hPspec w).mp hwP
-    exact_pack ⟨α, s, a, hFperp.input_mem_of_pairMember hαP, hs, haAp, hKw⟩
+    chaseₛ
   have hKperpNice : Lcoll_nice_sub_d M e₀ κ B_η K_perp := fun w hw => by
     obtain_dep ⟨α, s, a, hα, hs, haAp, hKw⟩ := hKperpMem w hw
     exact_pack ⟨α, s, a, hα, hs, (hPerpD.1 a haAp).1, (hPerpD.1 a haAp).2.1, hKw⟩
@@ -458,9 +449,7 @@ theoremₛ ns_nice_array_from_ext_l
       (hTSpec n F_n).mp (hTSat n F_n hnFn)
     obtain_dep ⟨A_n, hFam⟩ := ns_nice_fam_name_exists_l hZF e₀ η F_n
     have hAnN := ns_nice_fam_name_name_l hZF he₀B hNiceRow hFam
-    have hForceRow := arr_row_force_predense_l hZFC O he₀B he₀Bne hTop hp₀B hp₀ne hnω
-      hcω hcκ hcη hcn hcκN hAAN hAFN hAnN hForceExt hPerpD hFnFun hFnDom hNiceRow hFam
-      hSoundRow hCompRow hTopCovRow
+    haveₛ hForceRow := arr_row_force_predense_l via []
     exact_pack ⟨hFnFun, hFnDom,
       fun ξ τ hPm => ⟨hNiceRow ξ τ ((hFnDom ξ).mpr ⟨τ, hPm⟩) ((prep_pm_iff_l hZF.1 I F_n ξ τ).mp hPm),
         by balance [hRowTauV]⟩,
@@ -472,8 +461,7 @@ theoremₛ ns_nice_array_from_ext_l
     let E := extension_l M hZF B_η R_η B_η U
     let hEext := extension_ext_l O hZF hU
     let J := kpair_interpretation_l E hEext (internal_pair_l O hZF hU)
-    have hPerpDisj : ∀ a, M.mem a A_perp → ¬ Cmp_d M B_η R_η B_η a p₀ :=
-      fun a ha => (hPerpD.1 a ha).2.2
+    have hPerpDisj : ∀ a, M.mem a A_perp → ¬ Cmp_d M B_η R_η B_η a p₀ := by chaseₛ
     let σExt : Env M 5 := arr_env5_d c_ω c_κ c_η α_A α_F (fun _ => α_A)
     let ξExt : Env E 5 := arr_env5_d (e ω) (e κ) (e η) α_A_val α_F_val (fun _ => α_A_val)
     have hEnvExt : Env_val_d hZF σExt ξExt := fun v => by

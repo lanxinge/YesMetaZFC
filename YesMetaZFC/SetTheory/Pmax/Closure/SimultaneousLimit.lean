@@ -119,10 +119,7 @@ theoremₛ Cl_stage_columns_d.limit_rows_l {ω Ω z α T Qs Gs H As L E C}
       obtain_dep ⟨c,Y,R,sc,sm⟩ := d.model_l Z hs
       have eq := (cone.elementary s g c Y R sg sc sm).1.1.1.2 y y x (fixed sk sg (sub y yb)) yx
       exact ⟨s,b,sb,eq ▸ yb⟩
-    · rintro ⟨s,b,sb,xb⟩
-      obtain_dep ⟨g,sg⟩ := (cone.domain s).mp ((h.parameters.2 s).mpr ⟨b,sb⟩)
-      obtain_dep ⟨k,sk,sub,mem⟩ := src sb sg
-      exact (mem x x (fixed sk sg (sub x xb))).mp xb
+    · chaseₛ [cone.domain, h.parameters]
   obtain ⟨U,hu'⟩ := Classical.axiomOfChoice (fun i : A => by
     obtain_dep ⟨_,_,_,src,_⟩ := old.theory i.val (u i 1) (u i 3) (hu i).2.1 (hu i).2.2.1
     exact (em i).1.1.2.2 (u i 3) src.ideal_mem)
@@ -159,8 +156,7 @@ theoremₛ Cl_stage_columns_d.limit_rows_l {ω Ω z α T Qs Gs H As L E C}
     exact ⟨r,(sat i r).mpr ⟨p,w,ip,tag,rec⟩⟩)
   have codes i r (ir : Rd_entry_d i r F') := (sat i r).mp (cert i r ir)
   have records i r (ir : Rd_entry_d i r F') : ∃ w : Fin 19 → M.Domain, Rt_tuple_d w r := by
-    obtain_dep ⟨p,w,_,tag,_⟩ := codes i r ir
-    exact ⟨w,tag⟩
+    balance via [codes i r ir]
   obtain_dep ⟨N',nf,nd,nr⟩ := cl_record_column_l CM ff records 12
   obtain_dep ⟨J',jf,jd,jr⟩ := cl_record_column_l CM ff records 15
   have record (i : A) r (ir : Rd_entry_d i.val r F') : ∃ p, ∃ _ : Co_pmax_condition_d Z ω Ω z p, ∃ w : Fin 19 → M.Domain,
@@ -215,9 +211,7 @@ theoremₛ Cl_stage_columns_d.limit_rows_l {ω Ω z α T Qs Gs H As L E C}
       have b := jf.2 i _ B (names i₀).2 ib
       have e := jf.2 l _ D (names l₀).2 ld
       exact y ▸ d ▸ b ▸ e ▸ ⟨xy,trace,inj,p,r,w,ip,hc,rr,tag,rec,wy,wb⟩
-    · intro x
-      exact (un x).trans ⟨fun ⟨i,Y,iy,xy⟩ => ⟨i,full.input_mem_of_pairMember iy,Y,iy,xy⟩,
-        fun ⟨i,_,Y,iy,xy⟩ => ⟨i,Y,iy,xy⟩⟩
+    · chaseₛ
     · intro x xx y yx
       obtain_dep ⟨i,Y,iy,xy⟩ := (un x).mp xx
       let j : A := ⟨i,full.input_mem_of_pairMember iy⟩

@@ -87,8 +87,7 @@ theoremₛ co_trace_club_l {ω κ B R z b k K C}
     obtainₛ D, cert := ⟪a ∈ B | a ≠ z ∧ Co_trace_decides_d(B, R, z, b, κ, k, s, a)⟫
     obtain_dep ⟨U,uX,u⟩ := (h₁ X x₁).2 s s sX sX
       ⟨D,sets D (fun a aD => ((cert a).mp aD).1),(read s D).mpr cert⟩
-    obtain_dep ⟨q,qX,qU,qg⟩ := mstr_generic_l Z g pg master uX
-      (co_trace_dense_l Z O ck ((read s U).mp u))
+    obtain_dep ⟨q,qX,qU,qg⟩ := fillₛ mstr_generic_l via [Z, co_trace_dense_l Z O ck ((read s U).mp u)]
     rcases (((read s U).mp u q).mp qU).2.2 with yes | no
     · obtain ⟨γ,hγ⟩ := yes
       obtain_dep ⟨η,ηX,eq⟩ := (h₂ X x₂).2 s q sX qX
@@ -163,8 +162,7 @@ theoremₛ co_woodin_trace_value_l
     have βκ := aSub β.val βα
     have βX := (trace β.val βκ).mpr βα
     obtain_dep ⟨s,sX,cs⟩ := checks β.val βX βκ
-    have sW := lcoll_check_v_mem_l CM rδ rankδ empty β.val s
-      (rδ.isCardinal.1.transitive _ κδ _ βκ) cs
+    haveₛ sW := lcoll_check_v_mem_l via [rδ, rankδ, rδ.isCardinal.1.transitive _ κδ _ βκ, cs]
     have fixed := strong.low_fixed_l Z hw rank lim rankL limL δL rankδ s sW
     obtain_dep ⟨_,_,src,dst,map,_,_⟩ := strong.models
     let s₀ : E.Domain := ⟨s,map.1.1.output_mem_of_pairMember fixed⟩
@@ -179,7 +177,6 @@ theoremₛ co_woodin_trace_value_l
       ground β ▸ vals s n _ vs
     have βX := upper a₀ hi hf hv β.val s.val βκ (new s sY) v
     exact (ef a (e β)).mpr ⟨β,(trace β.val βκ).mp βX,rfl⟩
-  exact ⟨incl,fun z => ⟨fun h => ⟨incl z (lower z h).1,(lower z h).2⟩,fun h => upper₀ z h.2 h.1⟩,
-    fun z zk => ⟨fun h => (lower z (upper₀ z zk h)).1,incl z⟩⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

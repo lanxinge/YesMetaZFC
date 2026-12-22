@@ -67,8 +67,7 @@ private theoremₛ Co_history_filters0_d.read_l {B α H i U}
     M.mem i α ∧ M.mem U B ∧ ∃ k, M.SuccessorOf i k := by
   obtain_dep ⟨p,tag,pH⟩ := iu
   obtain_dep ⟨j,jα,V,vB,tag',k,_,sk⟩ := h.1 p pH
-  obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
-  exact ⟨jα,vB,k,sk⟩
+  chaseₛ
 
 theoremₛ Co_history_filters0_d.function_l (K : M.Models KP) {B α H}
     (h : Co_history_filters0_d B α H) : M.IsSetFunction (kp_pair_l K) H := by
@@ -125,12 +124,9 @@ theoremₛ co_history_eval_bound_l {ω α T N G H z c X R κ J P B}
     · intro p pt f pf
       obtain_dep ⟨i,j,ij⟩ := diag.order.relation p pt
       exact fB (show It_map_d G i j f from ⟨p,ij,pf⟩)
-    · intro i iα d db id
-      obtain_dep ⟨Y,yB,S,sB,old,_⟩ := members i iα d db id
-      exact ⟨Y,yB,S,sB,old.1⟩
+    · balance via [members]
     · exact fun i _ f _ m x _ y _ xy => diag.identity i f (it_map0_iff_l.mp m) x y xy
-    · exact fun i _ j _ l _ f _ g _ h _ ij jl il x _ y _ v _ xy yv =>
-        diag.comp i j l f g h (it_map0_iff_l.mp ij) (it_map0_iff_l.mp jl) (it_map0_iff_l.mp il) x y v xy yv
+    · balance [diag.comp, it_map0_iff_l.mp]
   have atoms : Co_history_atoms0_d B α N G := by
     intro i _ j _ c _ X _ R _ d _ Y _ S _ f _ ic old jd new hf
     obtain_dep ⟨_,mx⟩ := (co_member0_iff_l kp).mp old
@@ -152,11 +148,9 @@ theoremₛ co_history_eval_bound_l {ω α T N G H z c X R κ J P B}
   obtain_dep ⟨b,W,V,ib,trW,sw⟩ := stage i iα
   obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear empty zα tα
   obtain_dep ⟨f,tf⟩ := diag.map_l Z (linear t i iα ti)
-  obtain_dep ⟨ζ,K,P',kζ,jK,_,row⟩ := root.image_l Z hw trY sy
-    (diag.elementary z t p c X R a Y S zp zc ta root.model.1 sy.1)
+  obtain_dep ⟨ζ,K,P',kζ,jK,_,row⟩ := fillₛ root.image_l via [diag.elementary z t p c X R a Y S zp zc ta root.model.1 sy.1]
   obtain_dep ⟨U,iu,step⟩ := steps.2 i t iα si
-  obtain_dep ⟨gen,eval⟩ := co_succ_graph_of_step_l Z hw row trW sw
-    (step p ζ K a Y S b W V f zp kζ jK ta sy.1 ib sw.1 tf)
+  obtain_dep ⟨gen,eval⟩ := fillₛ co_succ_graph_of_step_l via [step p ζ K a Y S b W V f zp kζ jK ta sy.1 ib sw.1 tf]
   obtain_dep ⟨yB,sB,yb⟩ := charts ta sy.1
   obtain_dep ⟨wB,vB,_⟩ := charts ib sw.1
   exact_pack ⟨a,dB ta,Y,yB,S,sB,b,dB ib,W,wB,V,vB,p,fB zp,f,fB tf,ζ,yb ζ row.kappa_mem,K,yb K row.ideal_mem,

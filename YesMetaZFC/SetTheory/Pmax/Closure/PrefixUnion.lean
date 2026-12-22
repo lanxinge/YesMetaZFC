@@ -173,9 +173,7 @@ theoremₛ cl_history_prefix_union_l {ω z c κ J δ D Q₀ G₀ H₀}
     obtain_dep ⟨n,α,T',Q',G',H',s,za⟩ := cover z zl
     exact ((stage s z za).model c).mp s.history.first
   refine_pack ⟨T,Q,G,H,⟨diag,linear,root,?_,?_,?_,?_⟩,(fun s => stage s),tread,Qmem,Gmem,Hmem⟩
-  · intro i il
-    obtain_dep ⟨a,ia⟩ := (modelDom i).mp il
-    balance via [models i a ia]
+  · chaseₛ
   · refine ⟨⟨fun p hp => ?_,fun i u v iu iv => ?_⟩,?_⟩
     · obtain_dep ⟨n,A,nA,hA⟩ := (Hmem p).mp hp
       obtain_dep ⟨α,T',Q',G',H',s⟩ := rows n ((hd n).mpr ⟨A,nA⟩)

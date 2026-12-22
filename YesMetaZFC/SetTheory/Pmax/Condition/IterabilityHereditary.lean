@@ -141,8 +141,7 @@ theoremₛ co_hc_short_bad_l {ω Ω z c X R κ J HC}
   subst A V
   obtain_dep ⟨ed,fix⟩ := (rows.bounds z q c X R d Y W σ base.archive root src base.code base.new_model).1 rfl
   subst d
-  obtain_dep ⟨H',root',steps',hread⟩ := il_recode_successors_l CM hw diag recode arrows root src src base.archive base.code
-    κX JX (fix κ κX) (fix J JX) kx th un steps
+  obtain_dep ⟨H',root',steps',hread⟩ := fillₛ il_recode_successors_l via [base.archive, base.code, fix κ κX, fix J JX]
   have limits' := il_recode_limits_l Z diag recode arrows limits
   obtainₛ C, cu := ⟪X ∪ ω⟫
   have xC : M.MemberSubset X C := fun x hx => (cu x).mpr (.inl hx)
@@ -190,9 +189,7 @@ theoremₛ co_hc_short_bad_l {ω Ω z c X R κ J HC}
     have ep := (kpair_injective_l M qcode node.code).2
     subst π
     refine ⟨u,ZF.h_subsets_l I Z reg.isLimitOrdinal hc (cap node.new_entry node.new_model) u ?_,ju⟩
-    intro x hx
-    obtain_dep ⟨y,_,yx⟩ := (read x).mp hx
-    exact node.bij.1.1.output_mem_of_pairMember yx⟩
+    chaseₛ [node.bij.1]⟩
   obtain_dep ⟨m,A,V,p,b',B',S',π,row⟩ := recode.node_l Z diag last.predecessor_mem
   have em := diag.model_function.2 i m b row.old_entry ib
   subst m

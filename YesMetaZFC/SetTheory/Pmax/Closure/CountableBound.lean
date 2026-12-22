@@ -32,9 +32,7 @@ theoremₛ cl_countable_domain_bound_l (K : M.Models KP) {ω κ X f} (wκ : M.me
         (∀ x, M.mem x X → ¬ Rd_entry_d x n e) ∧ y = ω := readₛ cl_countable_eval_sat_l K.1 ..
   obtain_dep ⟨g,gg,read⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := κ) (fun n _ => by
     by_cases h : ∃ x, M.mem x X ∧ Rd_entry_d x n e
-    · obtain_dep ⟨x,xX,xn⟩ := h
-      obtain_dep ⟨y,yκ,xy⟩ := fn.2.1 x xX
-      exact ⟨y,yκ,(sat n y).mpr (.inl ⟨x,xX,xn,xy⟩)⟩
+    · chaseₛ
     · exact ⟨ω,wκ,(sat n ω).mpr (.inr ⟨fun x xX xn => h ⟨x,xX,xn⟩,rfl⟩)⟩)
     (fun n _ y z hy hz => by
       rcases (sat n y).mp hy with ⟨x,xX,xn,xy⟩ | ⟨hy,eqy⟩ <;>
@@ -45,9 +43,7 @@ theoremₛ cl_countable_domain_bound_l (K : M.Models KP) {ω κ X f} (wκ : M.me
       · exact eqy.trans eqz.symm)
   obtain_dep ⟨b,bκ,cap⟩ := bound gg
   refine ⟨b,bκ,fun x y xy => ?_⟩
-  have xX := (fn.bound_l xy).1
-  obtain_dep ⟨n,nw,xn⟩ := inj.1.2.2 x xX
-  exact cap n y ((read n y).mpr ⟨nw,(sat n y).mpr (.inl ⟨x,xX,xn,xy⟩)⟩)
+  chaseₛ
 
 private set_predicate Cl_count_inj_d / cl_count_inj_m (κ ω F i f) in M using (Extensional M) :=
   ⟪∃ a ∈ κ, rd_entry0_sat_l(i,a,F) ∧ Co_inj0_d(a,ω,f)⟫
@@ -91,16 +87,13 @@ theoremₛ cl_countable_bound_l (K)
   have good x g : Rd_entry_d x g R ↔ M.mem x α ∧ M.mem g B ∧ Cl_count_inj_d κ ω F x g := by
     constructor
     · rintro ⟨q,tag,hq⟩
-      obtain_dep ⟨a,ha,b,hb,c,h⟩ := ((cut q).mp hq).2
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag c
-      exact ⟨ha,hb,h⟩
+      chaseₛ
     · rintro ⟨ha,hb,h⟩
       obtain_dep ⟨q,tag⟩ := (kp_pair_l K).total x g
       exact ⟨q,tag,(cut q).mpr ⟨(ww q).mpr ⟨x,ha,g,hb,tag⟩,⟨x,ha,g,hb,tag,h⟩⟩⟩
   obtain_dep ⟨ν,e,ord,bj⟩ := choice B
   obtain_dep ⟨G,gf,sub⟩ := co_ordinal_bounded_choice_l K ord bj (R := R) (A := α) (fun x hx => by
-    obtain_dep ⟨g,hg,h⟩ := box x hx
-    exact ⟨g,hg,(good x g).mpr ⟨hx,hg,h⟩⟩)
+    chaseₛ)
   have inj {x a g} (xa : Rd_entry_d x a F) (xg : Rd_entry_d x g G) :
       M.IsSetInjectionFromTo (kp_pair_l K) g a ω := by
     obtain_dep ⟨a',_,xa',h⟩ := ((good x g).mp (by
@@ -129,8 +122,7 @@ theoremₛ cl_countable_bound_l (K)
     constructor
     · rintro ⟨q,tag,hq⟩
       obtain_dep ⟨n',nw,x,xa,a,aw,b,bw,t,tP,g,gB,y',yκ,c,tg,tn,xf,xg,yg⟩ := ((cutL q).mp hq).2
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag c
-      balance via []
+      chaseₛ
     · rintro ⟨nw,yκ,x,xa,a,aw,b,bw,t,tP,g,gB,tg,tn,xf,xg,yg⟩
       obtain_dep ⟨q,tag⟩ := (kp_pair_l K).total n y
       exact ⟨q,tag,(cutL q).mpr ⟨(dd q).mpr ⟨n,nw,y,yκ,tag⟩,
@@ -153,15 +145,7 @@ theoremₛ cl_countable_bound_l (K)
     have tP := (prod t).mpr ⟨d,dw,b,bw,tag⟩
     obtain_dep ⟨n,nw,tn⟩ := pair.1.2.2 t tP
     exact ⟨n,nw,(rr n y).mpr ⟨nw,yκ,x,xa,d,dw,b,bw,t,tP,g,gB,tag,tn,xd,xg,yb⟩⟩
-  · intro n y z _ _ _ ny nz
-    obtain_dep ⟨_,_,i,_,a,_,b,_,t,_,g,_,tag,tn,ia,ig,yg⟩ := (rr n y).mp ny
-    obtain_dep ⟨_,_,j,_,a',_,b',_,t',_,g',_,tag',tn',ja,jg,zg⟩ := (rr n z).mp nz
-    obtain rfl := pair.2 t t' n tn tn'
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
-    obtain rfl := fi.2 i j a ia ja
-    obtain rfl := (fn0_function_l K gf).1.2 i g g' ig jg
-    obtain_dep ⟨c,_,ic⟩ := fn.2.1 i (fi.1.input_mem_of_pairMember ia)
-    exact (inj ic ig).2 y z b yg zg
+  · chaseₛ
 
 /-- 传递工作模型自身的自然数配对实现了可数有界性所需的计数图。 -/
 theoremₛ cl_countable_bound_inside_l {L : Structure.{u}} (Z : M.Models ZF)

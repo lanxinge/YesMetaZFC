@@ -91,9 +91,7 @@ theoremₛ co_iterable_hc_truth_l {ω Ω z c X R κ J P L C A}
   have down x (hx : S x) y (hy : M.mem y x) : S y :=
     (small y).mpr (ZF.h_transitive_l I Z hH x ((small x).mp hx) y hy)
   have own : ∀ i, M.mem (v i) H :=
-    Fin.cases wH (Fin.cases LH (Fin.cases CH (Fin.cases zH
-      (Fin.cases (ZF.h_transitive_l I Z hH X xH κ κX)
-        (Fin.cases (ZF.h_transitive_l I Z hH X xH J jX) (Fin.cases cH fun i => i.elim0))))))
+    (by rowₛ)
   have valid i := (small (v i)).mpr (own i)
   refine ⟨valid,?_⟩
   have read B (bH : S B) :
@@ -121,8 +119,7 @@ theoremₛ co_iterable_hc_truth_l {ω Ω z c X R κ J P L C A}
     have extra : (fun j => u (Fin.natAdd 10 j)) = a := funext fun j => Fin.addCases_right ..
     exact h ⟨U,uMem,(read U uMem).mpr ⟨u,fun j => (entries _).mpr ⟨j,rfl⟩,extra.symm ▸ arc⟩⟩
   · rintro it ⟨U,uH,truth⟩
-    obtain_dep ⟨u,inside,chk⟩ := (read U uH).mp truth
-    obtain_dep ⟨hist,_,root,last,mdl,desc⟩ := chk
+    obtain_dep ⟨u, inside, hist, _, root, last, mdl, desc⟩ := (read U uH).mp truth
     have sm := (smdl0_iff_l K).mp mdl
     obtain_dep ⟨diag,line,steps,limits⟩ := Il_history0_d.read_l Z hw root src.1 kx pair ops codes hist
     have aΩ := Prep.h_ordinal_lt_of_mem_l CM reg.isCardinal hH diag.order.ordinal

@@ -50,8 +50,7 @@ private theoremₛ kc_relation_native_l {X c R ω L f g b}
   constructor
   · rintro ⟨e,eij,he⟩
     obtain_dep ⟨a,_,c,_,eac,ac⟩ := (hs e).mp ((hS e).mp he).2
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M eij eac
-    exact ac
+    chaseₛ
   · intro h
     obtain_dep ⟨e,code⟩ := (I).total i j
     have iw := (ends h.1).1
@@ -273,13 +272,9 @@ theoremₛ Kc_index_d.owned_l {X c R ω f g} (index : Kc_index_d I ω f g)
   obtain_dep ⟨f',g',fX,gX,new⟩ := kc_index_native_l Z src tr sep hw wX L.property J.property prod tbl
   have read {k i j} (ki : Rd_entry_d k i f) (kj : Rd_entry_d k j g) := (new.read k i j).mpr ((index.read k i j).mp ⟨ki,kj⟩)
   have ef := index.fst.ext_l Z.1 new.fst (fun k kw => by
-    obtain_dep ⟨i,_,ki⟩ := index.fst.2.1 k kw
-    obtain_dep ⟨j,_,kj⟩ := index.snd.2.1 k kw
-    exact ⟨i,ki,(read ki kj).1⟩)
+    chaseₛ [index.fst.2, index.snd.2])
   have eg := index.snd.ext_l Z.1 new.snd (fun k kw => by
-    obtain_dep ⟨i,_,ki⟩ := index.fst.2.1 k kw
-    obtain_dep ⟨j,_,kj⟩ := index.snd.2.1 k kw
-    exact ⟨j,kj,(read ki kj).2⟩)
+    chaseₛ [index.fst.2, index.snd.2])
   exact ⟨L.val,L.property,prod,ef.symm ▸ fX,eg.symm ▸ gX⟩
 
 end YesMetaZFC.SetTheory.Pmax

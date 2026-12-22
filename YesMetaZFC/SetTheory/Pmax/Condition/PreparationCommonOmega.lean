@@ -28,8 +28,7 @@ theoremₛ co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {
   have hf a x : F.mem x (h a) ↔ ∃ b, A.mem b a ∧ h b = x := by
     refine (jf (e a) x).trans ⟨?_,?_⟩
     · rintro ⟨b,hb,rfl⟩
-      obtain ⟨c,hc,rfl⟩ := (ef a b).mp hb
-      exact ⟨c,hc,rfl⟩
+      balance via [(ef a b).mp hb]
     · rintro ⟨b,hb,rfl⟩
       exact ⟨e b,(image_member_l e ei ef).mpr hb,rfl⟩
   have reflect (D : E.Domain) (inj : F.IsSetInjectionFromTo K (j D) (j (e κ)) (j (e ω))) :
@@ -64,8 +63,7 @@ theoremₛ co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {
       have edge : F.PairMember K a b D := ⟨p,ab,hp⟩
       obtain ⟨i,iκ,rfl⟩ := (hf κ a).mp (dD.1.input_mem_of_pairMember edge)
       obtain ⟨j₀,jω,rfl⟩ := (hf ω b).mp (dD.1.output_mem_of_pairMember edge)
-      obtain ⟨q,hq⟩ := I.total i j₀
-      obtain_dep ⟨s,t,si,st,tq⟩ := hq
+      obtain_dep ⟨q, s, t, si, st, tq⟩ := I.total i j₀
       have sT := (pow s).mpr (fun x hx => ((si x).mp hx).symm ▸ iκ)
       have tT := (pow t).mpr (fun x hx => ((st x).mp hx).elim (fun eq => eq.symm ▸ iκ)
         (fun eq => eq.symm ▸ sub j₀ jω))
@@ -88,8 +86,7 @@ theoremₛ co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {
     · exact ak
     · apply False.elim
       let φ := UnarySchema.restrictionMember kpair_convention_l
-      let ρ : Env F 1 := ⟨fun _ => h κ,fun _ => h κ⟩
-      obtain ⟨C,cC⟩ := sep φ ρ D
+      obtain ⟨C,cC⟩ := sep φ envₛ[h κ] D
       have read p : F.mem p C ↔ F.mem p D ∧ ∃ x y, KPair_d F p x y ∧ F.mem x (h κ) :=
         (cC p).trans (and_congr_right fun _ => Formula.satisfies_restrictionMember_iff K _ _)
       have res : F.IsRestrictionOf K C D (h κ) := by

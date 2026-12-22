@@ -140,9 +140,7 @@ theoremₛ cl_root_run_native_l {ω Ω z δ a E F N J X B}
     ⟨qf,qd,gf,gd,af.1,af.2.1,?_,packages,?_,?_,?_,?_,?_,?_,hf.1,hf.2.1,lg.1,lg.2.1,?_,?_,?_⟩,
     (hr z δ).mpr ⟨hα.predecessor_mem,rfl⟩,(ar z a).mpr ⟨hα.predecessor_mem,rfl⟩,
     (common z z e).mpr ⟨order.refl z hα.predecessor_mem,rfl⟩,wp,(sread z p).mpr ⟨hα.predecessor_mem,rfl⟩,charts⟩
-  · intro i Q G iq ig
-    obtain_dep ⟨_,_,_,_,_,_,d,_⟩ := col i Q G iq ig
-    exact d
+  · chaseₛ
   · intro i l Q G Q' G' iq ig lq lg t s f g tf tg
     obtain_dep ⟨f₀,c,Y,R,iy,sm,_,qs,gs,fs⟩ := col i Q G iq ig
     obtain_dep ⟨g₀,d,V,S,iv,sn,_,qv,gv,vs⟩ := col l Q' G' lq lg
@@ -160,24 +158,14 @@ theoremₛ cl_root_run_native_l {ω Ω z δ a E F N J X B}
   · intro i Q t s j c Y R d V S iq tj tc sd sy sv
     obtain_dep ⟨G,ig⟩ := (gd i).mp ((qd i).mpr ⟨Q,iq⟩)
     obtain_dep ⟨_,c₀,Y₀,R₀,iy,sm,_,qs,_,_⟩ := col i Q G iq ig
-    have eY := (smdl_unique_l I (((qs t c).mp tc).2 ▸ sy) sm.1).1
-    have eV := (smdl_unique_l I (((qs s d).mp sd).2 ▸ sv) sm.1).1
-    exact ((common t s j).mp tj).2.symm ▸ eY.symm ▸ eV.symm ▸ (es Y₀ Y₀).mpr ⟨row_member iy,rfl⟩
-  · intro i G t s g k l ig tg tk sl
-    obtain_dep ⟨Q,iq⟩ := (qd i).mp ((gd i).mpr ⟨G,ig⟩)
-    exact ((hr t k).mp tk).2.symm ▸ ((hr s l).mp sl).2.symm ▸ (values i Q G t s g iq ig tg).1
-  · intro i G t s g k ig tg tk x xk
-    obtain_dep ⟨Q,iq⟩ := (qd i).mp ((gd i).mpr ⟨G,ig⟩)
-    exact (values i Q G t s g iq ig tg).2.1 x (((hr t k).mp tk).2 ▸ xk)
-  · intro i G t s g b d ig tg tb sd
-    obtain_dep ⟨Q,iq⟩ := (qd i).mp ((gd i).mpr ⟨G,ig⟩)
-    exact ((ar t b).mp tb).2.symm ▸ ((ar s d).mp sd).2.symm ▸ (values i Q G t s g iq ig tg).2.2
+    chaseₛ
+  · chaseₛ
+  · chaseₛ
+  · chaseₛ
   · intro t s hs ts
     exact (zero t (one hs ▸ ts)).elim
-  · intro t f tf x y xy
-    exact ((es x y).mp (((common t t f).mp tf).2 ▸ xy)).2
-  · intro t k tk
-    exact ((hr t k).mp tk).2.symm ▸ δΩ
+  · chaseₛ
+  · chaseₛ
   · intro t s k l ts tk sl
     exact (zero t (one ((hr s l).mp sl).1 ▸ ts)).elim
 

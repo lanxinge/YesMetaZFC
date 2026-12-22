@@ -99,19 +99,14 @@ theoremₛ co_succ_graph_read_l {ω D c R κ J P H q Y d S j}
       obtain_dep ⟨b,bB,fb⟩ := model.map.projection.2.2 f ((pool f).mpr fy.1)
       exact ⟨b,bB,leg fb fy⟩
   have iso := smap_of_iso_l I Z hw model.code dst.1 bij (fun b v x y bx vy => by
-    obtain_dep ⟨f,fb,fx⟩ := get bx
-    obtain_dep ⟨g,gv,gy⟩ := get vy
-    exact (model.relation f g b v fb gv).trans ((cmp fx gy).2.symm.trans
-      ⟨fun h => (dst.2 x y).mpr ⟨fx.2.1,gy.2.1,h⟩,fun h => ((dst.2 x y).mp h).2.2⟩))
+    chaseₛ [model])
   have const {x b y} (xb : Rd_entry_d x b e) (xy : Rd_entry_d x y j) : Rd_entry_d b y ν := by
     obtain_dep ⟨xD,f,fF,hf,fb⟩ := (rows x b).mp xb
     have sf := (pool f).mp fF
     exact leg fb (constant x xD f sf.1 y (jf.bound_l xy).2 sf hf xy)
   have comp : It_comp_d e ν j := ⟨(fn0_function_l kp jf).1.1,fun x y => ⟨fun xy => by
-    obtain_dep ⟨b,_,xb⟩ := elem.1.1.2.2 x (jf.bound_l xy).1
-    exact ⟨b,xb,const xb xy⟩,fun ⟨b,xb,by₀⟩ => by
-    obtain_dep ⟨v,_,xv⟩ := jf.2.1 x (elem.1.1.input_mem_of_pairMember xb)
-    exact (fn.1.2 b v y (const xb xv) by₀) ▸ xv⟩⟩
+    chaseₛ,fun ⟨b,xb,by₀⟩ => by
+    chaseₛ⟩⟩
   have los : Il_los_d Z ω κ D c R H o π B :=
     fun _ _ _ _ _ hc space ha he ha' hz =>
       rs_satisfies_l Z hw row.transitive row.model row.theory row.uniform row.kappa_mem row.power ultra rep model
@@ -207,11 +202,7 @@ theoremₛ co_succ_graph_of_step_l {ω D c R κ J P H Y d S j}
       Rd_entry_d s v g ↔ Rd_entry_d i v f :=
     (fg s i v si).trans (rf_val_mem_l I Z.1 row.transitive row.model ff.1)
   refine_pack ⟨⟨q,raw.1,raw⟩,fn0_of_function_l kp jm.1.1,?_,?_,?_,?_⟩
-  · intro f _ ff
-    obtain_dep ⟨g,gF,fg⟩ := rep ff
-    obtain_dep ⟨b,bB,gb⟩ := model.map.projection.2.2 g gF
-    obtain_dep ⟨x,xY,bx⟩ := iso.1.1.2.2 b bB
-    exact ⟨x,xY,evaluate (source.mp ff) fg gb bx⟩
+  · chaseₛ [model.map.projection.2, iso.1.1.2]
   · intro x xY
     obtain_dep ⟨b,bB,bx⟩ := bij.2 x xY
     obtain_dep ⟨g,gb⟩ := (model.map.range b).mp bB
@@ -220,8 +211,7 @@ theoremₛ co_succ_graph_of_step_l {ω D c R κ J P H Y d S j}
   · intro f _ g _ x _ y _ fx gy
     obtain_dep ⟨g₀,b,fg,gb,bx⟩ := repr fx
     obtain_dep ⟨g₁,v,gg,gv,vy⟩ := repr gy
-    have eq : x = y ↔ b = v :=
-      ⟨fun h => bij.1.2 b v y (h ▸ bx) vy,fun h => iso.1.1.1.2 v x y (h ▸ bx) vy⟩
+    have eq : x = y ↔ b = v := by chaseₛ
     refine ⟨eq.trans ((rp_kernel_l I Z.1 hu.base model.map gb gv).trans ?_),
       (move bx vy).symm.trans ((model.relation g₀ g₁ b v gb gv).trans ?_)⟩
     · apply pull

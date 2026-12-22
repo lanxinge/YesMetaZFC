@@ -193,8 +193,7 @@ theoremₛ co_lcoll_bad_hull_factor_l {ω κ δ θ γ V Vγ B R C S} (hw : M.IsO
   obtain_dep ⟨q,qu⟩ := gu.inhabited
   have b₀u := gu.upward q b₀ qu bB (top q (gu.proper q qu).1)
   have av₀ := check_map_change_l O Z gu bu b₀u a av
-  obtain_dep ⟨_,wE,kE,_,_⟩ := lcoll_on_preserves_omega1_stationary_l CM O hw hκ
-    (lcoll_on_closed_l CM hw early).1 gu bu a ai af av
+  obtain_dep ⟨_,wE,kE,_,_⟩ := fillₛ lcoll_on_preserves_omega1_stationary_l via [hκ, (lcoll_on_closed_l CM hw early).1, av]
   have kept X : Oc_stationary_d (a κ) X ↔ Oc_stationary_d (d κ) (j X) := by
     have r := (closed_stationary_l OT CE gt wE kE close tg k ki kf kv X).symm.trans
       (prep_iso_stationary_l inv ent inv_onto (κ := k (a κ)) (S := k X)).symm

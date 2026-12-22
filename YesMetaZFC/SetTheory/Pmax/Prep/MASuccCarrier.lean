@@ -257,11 +257,7 @@ theoremₛ ma_succ_from_kappa_carrier_l (hE : E.Models ZFC)
   let J := J_k
   intro P R 𝒟 ⟨p₀, hp₀⟩ O hCcc hSm hD
   have h𝒟κ : E.CardinalLessOrEqual J 𝒟 κ_E := card_le_pred_of_lt_succ_l hE J hηE hκE.1 hSm
-  letₛ A₁ := ⟪𝒟 ∪ {ω_E}⟫
-  letₛ A₂ := ⟪A₁ ∪ {κ_E}⟫
-  letₛ A₃ := ⟪A₂ ∪ {P}⟫
-  letₛ A₄ := ⟪A₃ ∪ {R}⟫
-  letₛ A := ⟪A₄ ∪ {p₀}⟫
+  letₛ A := ⟪((((𝒟 ∪ {ω_E} as A₁) ∪ {κ_E} as A₂) ∪ {P} as A₃) ∪ {R} as A₄) ∪ {p₀}⟫
   have hAκ : E.CardinalLessOrEqual J A κ_E := ZF.infinite_insert_l J hZF hωE hκE
     (ZF.infinite_insert_l J hZF hωE hκE (ZF.infinite_insert_l J hZF hωE hκE
       (ZF.infinite_insert_l J hZF hωE hκE (ZF.infinite_insert_l J hZF hωE hκE h𝒟κ hA₁) hA₂) hA₃) hA₄) hA
@@ -306,10 +302,7 @@ theoremₛ ma_succ_from_kappa_carrier_l (hE : E.Models ZFC)
       (((⟨fun _ => ⟨P, hSubN.subset P hPN⟩, fun _ => ⟨P, hSubN.subset P hPN⟩⟩ :
         Env (smdl_structure_l J (R := T) hSubN.source.2.1) 1).push
         ⟨R, hSubN.subset R hRN⟩).push ⟨p, hSubN.subset p hpN⟩).push ⟨q, hSubN.subset q hqN⟩
-    let ηW : Env (smdl_structure_l J (R := S') hSubN.target.2.1) 4 :=
-      (((⟨fun _ => ⟨P, hPN⟩, fun _ => ⟨P, hPN⟩⟩ :
-        Env (smdl_structure_l J (R := S') hSubN.target.2.1) 1).push
-        ⟨R, hRN⟩).push ⟨p, hpN⟩).push ⟨q, hqN⟩
+    let ηW := envₛ[(smdl_structure_l J (R := S') hSubN.target.2.1) | q, p, R, P]
     let φW : UnarySchema 4 := {
       code := closedₛ .conj (.mem .newest (.bound 4))
         (.conj (.neg (Formula.extensionalEq .newest (.bound 4)))
@@ -332,8 +325,7 @@ theoremₛ ma_succ_from_kappa_carrier_l (hE : E.Models ZFC)
       (specRN r'.val p).mpr ⟨hr'PN, (hP_N p).mpr ⟨hpP, hpN⟩, hr'p⟩⟩,
       (specRN r'.val q).mpr ⟨hr'PN, (hP_N q).mpr ⟨hqP, hqN⟩, hr'q⟩⟩
   -- 3. 映入截断稠密集族 `𝒟_N = { D ∩ P_N : D ∈ 𝒟 }`
-  letₛ PowN := ⟪𝒫(P_N)⟫
-  obtainₛ (point) Ψ, hΨFn, hΨ := ⟪D ∈ 𝒟 ↦ E₀ ∈ PowN | ∀ x, x ∈ E₀ ↔ x ∈ P_N ∧ x ∈ D⟫ using J
+  letₛ (point) Ψ := ⟪D ∈ 𝒟 ↦ E₀ ∈ (𝒫(P_N) as PowN) | ∀ x, x ∈ E₀ ↔ x ∈ P_N ∧ x ∈ D⟫ using J with hΨFn, hΨ
   case value =>
     intro D _
     letₛ E₀ := ⟪x ∈ P_N | x ∈ D⟫
@@ -362,10 +354,7 @@ theoremₛ ma_succ_from_kappa_carrier_l (hE : E.Models ZFC)
       (((⟨fun _ => ⟨P, hSubN.subset P hPN⟩, fun _ => ⟨P, hSubN.subset P hPN⟩⟩ :
         Env (smdl_structure_l J (R := T) hSubN.source.2.1) 1).push
         ⟨R, hSubN.subset R hRN⟩).push ⟨D, hSubN.subset D hDN⟩).push ⟨p, hSubN.subset p hpN⟩
-    let ηW : Env (smdl_structure_l J (R := S') hSubN.target.2.1) 4 :=
-      (((⟨fun _ => ⟨P, hPN⟩, fun _ => ⟨P, hPN⟩⟩ :
-        Env (smdl_structure_l J (R := S') hSubN.target.2.1) 1).push
-        ⟨R, hRN⟩).push ⟨D, hDN⟩).push ⟨p, hpN⟩
+    let ηW := envₛ[(smdl_structure_l J (R := S') hSubN.target.2.1) | p, D, R, P]
     let φW : UnarySchema 4 := {
       code := closedₛ .conj (.mem .newest (.bound 4))
         (.conj (.neg (Formula.extensionalEq .newest (.bound 4)))

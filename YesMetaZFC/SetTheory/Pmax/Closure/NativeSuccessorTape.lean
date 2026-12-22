@@ -56,8 +56,7 @@ theoremₛ cl_tape_successor_next_l {ω Ω z E S G k r s β b F' N' J' V C H j U
   obtain_dep ⟨_,run,old,_,_⟩ := cl_tape_state_read_l K tape ir slots
   have old' : Cl_stage_package_d K ω z E (v 2) (v 4) (v 5) k
       (fun i : Fin 6 => [w 0,w 1,w 2,w 3,w 4,w 5].get i) := by
-    obtain_dep ⟨h,p,rows,chart⟩ := old
-    exact ⟨h,p,rows,chart⟩
+    balance via [old]
   obtain_dep ⟨C₀,D₀,incoming,kj⟩ := cl_native_successor_legs_l K hw len uniform run old' next (ord.mem lt)
     jfn move param fix hf hd image legs
   have higher t δ (tδ : Rd_entry_d t δ (v 4)) : M.mem δ β := by
@@ -70,11 +69,7 @@ theoremₛ cl_tape_successor_next_l {ω Ω z E S G k r s β b F' N' J' V C H j U
     cl_native_run_append_l K hw codes uniform run next βΩ higher incoming
   have zj := (read k j len.predecessor_mem).mpr kj
   let v' : Fin 7 → M.Domain := fun i => [η,T,Q,A,D,B,L].get i
-  obtain_dep ⟨_,_,_,nd,_,_,_,_,union⟩ := next.1
-  obtain_dep ⟨o,_,ow⟩ := hw.1.1
-  obtain_dep ⟨Y,oy⟩ := (nd o).mp ow
-  obtain_dep ⟨_,_,_,_,βY,_⟩ := next.root_fields_l K oy
-  have βV := (union β).mpr ⟨o,ow,Y,oy,βY⟩
+  have βV : M.mem β V := by chaseₛ
   obtain_dep ⟨g,gi⟩ := next.2
   obtain_dep ⟨e,ef,onto⟩ := co_stage_enum_kp_l K ⟨g,(co_inj0_iff_l K).mp gi⟩ βV
   have ok := tape.1.1.mem len.predecessor_mem

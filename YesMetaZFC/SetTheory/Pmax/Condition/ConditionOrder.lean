@@ -103,13 +103,7 @@ theoremₛ co_strength_last_height_l {ω Ω z p q α T Q₀ G i d Y S j J'}
     Rd_entry_d P.k.val Q.k.val j := by
   have e := diag.elementary z i j P.c P.D P.R d Y S edge root last P.src.1 dst.1
   obtain_dep ⟨k,kY,kj⟩ := e.1.1.2.2 P.k.val P.k.property
-  let ρ : Env M 2 := ⟨Fin.cases P.k.val (fun _ => P.J.val),fun _ => P.k.val⟩
-  let η : Env M 2 := ⟨Fin.cases k (fun _ => J'),fun _ => k⟩
-  let φ := id_bounded_m (.bound (0 : Fin 2)) (.bound 1)
-  have move := smap_delta_l I Z hw P.transitive tr P.src dst e φ
-    (id_bounded_m_freeClosed _ _ rfl rfl) (id_bounded_delta_l ..) ρ η (Fin.cases kj (fun _ => jJ))
-  have bJ := (id_bounded_sat_l η (.bound 0) (.bound 1)).mp
-    (move.mp ((id_bounded_sat_l ρ (.bound 0) (.bound 1)).mpr P.bounded))
+  have bJ : Id_bounded_d k J' := by transferₛ from P.bounded via e using [P.transitive, P.src]
   have ord {D c R} (s : Smem_d I c D R) (tr : M.TransitiveSet D)
       (k : (smdl_structure_l I (R := R) s.1.2.1).Domain)
       (kpD : (smdl_structure_l I (R := R) s.1.2.1).Models KP)

@@ -40,8 +40,7 @@ private theoremₛ cl_indexed_product_l (K : W.Models KP) {ω ν B P f j Q}
     have ec := count.1.1.2 b c c' bc bc'
     subst c'
     have eq := kpair_unique_l W K.1 ac ac'
-    subst q'
-    balance [index.1.1.2])
+    chaseₛ)
   refine ⟨h,fn0_function_l K fn,?_⟩
   intro p p' n pn p'n
   obtain_dep ⟨a,_,b,_,c,_,q,_,ab,bc,ac,qn⟩ := (read p n).mp ((edge p n).mp pn).2
@@ -87,9 +86,8 @@ theoremₛ co_scode_circle_l (Z : M.Models ZF) (K)
     (sep : Sep_schema_d W) : ∃ C, Scode_d (kp_pair_l K) ω C := by
   obtain_dep ⟨B,j,b,ij⟩ := co_ad_nat_index_l Z K sep e ei full hw nw
   have pair := (oc_grid_read_l K.1 (KP.exists_pair K)).mp b
-  obtainₛ Q, q := ⟪ω ×ₖ B⟫
-  obtainₛ D, d := ⟪ω ×ₖ Q⟫
-  obtain_dep ⟨f,fi⟩ := cl_indexed_product_l K pair (fun _ h => h) ij ij q
+  letₛ D := ⟪ω ×ₖ (ω ×ₖ B as Q)⟫ with d
+  obtain_dep ⟨f,fi⟩ := cl_indexed_product_l K pair (fun _ h => h) ij ij hQ
   obtain_dep ⟨g,gi⟩ := cl_indexed_product_l K pair (fun _ h => h) ij fi d
   obtain_dep ⟨r,rf,read⟩ := fn0_identity_l K ω
   have wκ := (height.2 ω (hw.isOrdinal K)).mpr ⟨r,fn0_function_l K rf,fun i j n h k =>
@@ -98,6 +96,6 @@ theoremₛ co_scode_circle_l (Z : M.Models ZF) (K)
     ⟨fn0_function_l K ((fn0_of_function_l K gi.1).mono_target_l (height.1.transitive ω wκ)),gi.2⟩
   obtain_dep ⟨U,u⟩ := co_power_of_index_l K inj power
   obtainₛ A, a := ⟪U ×ₖ ω⟫
-  exact scode_collect_l (kp_pair_l K) K sep hw pair q d u a
+  exact scode_collect_l (kp_pair_l K) K sep hw pair hQ d u a
 
 end YesMetaZFC.SetTheory.Pmax

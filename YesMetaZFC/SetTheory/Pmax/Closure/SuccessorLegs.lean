@@ -63,9 +63,7 @@ theoremₛ cl_last_legs_kp_l {α T G k e}
   have edge t f : Rd_entry_d t f D ↔ M.mem t α ∧ ψ.schema.denote ρ t f := by
     constructor
     · rintro ⟨p,tag,pD⟩
-      obtain_dep ⟨s,hs,g,hg,tag'⟩ := (read p).mp pD
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
-      exact ⟨hs,hg⟩
+      chaseₛ
     · rintro ⟨ht,hf⟩
       obtain_dep ⟨p,tag⟩ := (I).total t f
       exact ⟨p,tag,(read p).mpr ⟨t,ht,f,hf,tag⟩⟩
@@ -89,10 +87,6 @@ theoremₛ cl_last_fan_kp_l {ω α T Q G k c Y R d A S e}
     obtain_dep ⟨g,tg,gf⟩ := (read t f).mp tf
     obtain_dep ⟨f₀,lift,law⟩ := smap_comp_kp_l K (diag.elementary t k g b X V c Y R tg tb kc sm src) em
     exact (It_comp_d.unique_l K.1 ⟨lift.1.1.1.1,law⟩ gf) ▸ lift
-  · intro t s g f h tg tf sh x y z xy yz
-    obtain_dep ⟨p,tp,pc⟩ := (read t f).mp tf
-    obtain_dep ⟨q,sq,qc⟩ := (read s h).mp sh
-    obtain_dep ⟨m,ym,mz⟩ := (qc.2 y z).mp yz
-    exact (pc.2 x z).mpr ⟨m,by balance [diag.comp] ,mz⟩
+  · chaseₛ [diag]
 
 end YesMetaZFC.SetTheory.Pmax

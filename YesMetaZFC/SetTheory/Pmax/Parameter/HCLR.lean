@@ -45,9 +45,7 @@ theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
         ((bit k).mpr ((code.2.1 (e k) (mem.mpr kw)).mp h))⟩
   have de : e D₀ = D := W.1.eq_of_same_members _ _ fun k => by
     constructor
-    · intro h
-      obtain ⟨i,hi,rfl⟩ := (ef D₀ k).mp h
-      exact (dom i).mp hi
+    · chaseₛ
     · intro h
       obtain ⟨i,_,rfl⟩ := (ef ω k).mp (code.1 k h)
       exact mem.mpr ((dom i).mpr h)
@@ -68,22 +66,15 @@ theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
     exact (entry i₀ j₀ R₀).symm.trans (edge i₀ j₀ hi hj)
   have graph : Wc_graph_d D (e R₀) F := by
     refine ⟨fun p hp => ?_,fun i a ia => ?_⟩
-    · obtain_dep ⟨i,_,a,_,pair⟩ := code.fn_l.1 p hp
-      exact ⟨i,a,pair⟩
+    · balance via [code.fn_l.1]
     · have bound := code.fn_l.bound_l ia
       refine ⟨bound.1,fun j jD _ => (code.fn_l.2.1 j jD).imp fun _ h => h.2,fun y => ?_⟩
-      constructor
-      · intro ya
-        obtain_dep ⟨j,jD,jy⟩ := code.2.2.2.2.2.1 y (code.2.2.2.1 a bound.2 y ya)
-        exact ⟨j,jD,by balance [Iff.mpr, read, bound.1, code.edge_l] ,jy⟩
-      · rintro ⟨j,jD,ji,jy⟩
-        balance [Iff.mp, code.edge_l, read, bound.1]
+      chaseₛ [code.2.2.2.2.2, code.2.2.2, bound]
   have well := wf_of_collapse_l W code.fn_l graph
   have well₀ : Wf_rel_d D₀ R₀ := by
     intro A sub ne
     have eA : N.MemberSubset (e A) D := fun y ye => by
-      obtain ⟨a,ha,rfl⟩ := (ef A y).mp ye
-      balance [Iff.mp, dom, sub]
+      chaseₛ
     obtain_dep ⟨a,aA⟩ := ne
     obtain_dep ⟨y,ye,min⟩ := well (e A) eA ⟨e a,mem.mpr aA⟩
     obtain ⟨s,sA,rfl⟩ := (ef A y).mp ye

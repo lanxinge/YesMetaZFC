@@ -31,8 +31,7 @@ private theoremₛ cl_aligned_slice_type_l {ω i β p d Y S b W V f}
   have sat y x : ψ.toBinarySchema.denote η y x ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l Z.1 ..
   obtain_dep ⟨r,rf,read⟩ := co_bounded_graph_l K ψ η (A := A) (B := θ) (fun y yA => by
     obtain ⟨yβ,v⟩ := slice.carrier_l.mp yA
-    obtain_dep ⟨x,xy⟩ := (align y yβ).mp v
-    exact ⟨x,(height x).mpr ⟨map.1.1.input_mem_of_pairMember xy,(ord xy).mpr ((βW y).mp yβ).2⟩,(sat y x).mpr xy⟩)
+    chaseₛ)
     (fun y _ x t xy ty => map.1.2 x t y ((sat y x).mp xy) ((sat y t).mp ty))
   have rev {x y} (yx : Rd_entry_d y x r) : Rd_entry_d x y f := (sat y x).mp ((read y x).mp yx).2
   have iso : Wc_iso_d A R θ r := by
@@ -42,8 +41,7 @@ private theoremₛ cl_aligned_slice_type_l {ω i β p d Y S b W V f}
       have yβ := (βW y).mpr ⟨yW,(ord xy).mp ((height x).mp xθ).2⟩
       have yA := slice.carrier_l.mpr ⟨yβ,(align y yβ).mpr ⟨x,xy⟩⟩
       exact ⟨y,yA,(read y x).mpr ⟨yA,(sat y x).mpr xy⟩⟩
-    · intro y _ v _ x _ yx vx
-      exact map.1.1.1.2 x y v (rev yx) (rev vx)
+    · chaseₛ
     · intro y yA v vA x _ u _ yx vu
       exact (cl_mem_graph_l K slice.2.2.1).trans ((and_iff_right yA).trans
         ((and_iff_right vA).trans (Smap_d.member_l I Z hw row last map (rev yx) (rev vu)).symm))
@@ -91,7 +89,6 @@ theoremₛ cl_history_common_club_inside_l
   obtain_dep ⟨f,it⟩ := a.leg_l Z hα.predecessor_mem (.inr il)
   refine cl_aligned_slice_type_l Z hw trY trW row last
     (a.diagram.elementary i l f d Y S b W V it id lb row.1 last.1) oβ βW (fun y yβ => ?_)
-  exact (align y yβ).trans ⟨fun ⟨g,x,ig,xy⟩ => ⟨x,a.diagram.map_unique_l Z ig it ▸ xy⟩,
-    fun ⟨x,xy⟩ => ⟨f,x,it,xy⟩⟩
+  chaseₛ [a.diagram]
 
 end YesMetaZFC.SetTheory.Pmax

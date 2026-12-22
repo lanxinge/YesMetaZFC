@@ -35,8 +35,7 @@ theoremₛ Cl_limit_row_table_d.root_frames_l {ω Ω z δ a E F N J X}
   · intro i j p s ij ip js
     have hj : j = z := ((hα j).mp ((read j s).mp js).1).elim (fun h => (zero j h).elim) (Z.1.eq_of_same_members j z)
     exact (zero i (hj ▸ ij)).elim
-  · intro t ht
-    exact_pack ⟨z,r,v,zr,tag,ht⟩
+  · balance via []
 
 /-- 从原严格下降链直接进入第一份实际前段列。 -/
 theoremₛ cl_descending_root_frames_l {ω Ω z E}

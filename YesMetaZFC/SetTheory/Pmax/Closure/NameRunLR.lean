@@ -101,8 +101,7 @@ theoremₛ co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z}
     have move := cl_name_truth_image_l Z Q.src Q.transitive k₀ Q.w A' z' f' g' r s i
     rw [Q.omega_eq,ez',ef',eg'] at move
     have own : ∀ j : Fin 7, Kh_counted_in_d Q.D ω ([ω,z,f,g,r.val,s.val,i.val].get j) :=
-      Fin.cases wh (Fin.cases zh (Fin.cases fh (Fin.cases gh (Fin.cases rh
-        (Fin.cases sh (Fin.cases ih (fun j => j.elim0)))))))
+      (by rowₛ)
     exact move.trans ((co_name_stage_bit_truth_l Z.1 (fun _ h _ m => h.transitive_l m)
       Q.A₀ ω z f g r.val s.val i.val own))
   have ordread (r s : W₀.Domain) (rh : Kh_counted_in_d Q.D ω r.val) (sh : Kh_counted_in_d Q.D ω s.val) :
@@ -196,9 +195,7 @@ theoremₛ co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z}
         (fun h => (bits r α rh ah).2.1.mpr h)
   refine_pack ⟨P,q,a,x,v,Q,code,pq,z',f',g',o',t',p',L,T,S,F,C,E,Y,D₀,h,U₀,b₀,D₁,ez',ef',eg',eo',et',ep',
     prod,fs,stat,run,cs,es,columns,view,hf,heights,club,closed,parameters,range,?_,?_,yesLaw,noLaw,complement,?_⟩
-  · intro r rY
-    obtain_dep ⟨i,ir⟩ := (range r).mp rY
-    exact counted ir
+  · chaseₛ
   · intro α
     refine (read α).trans (and_congr_right fun aκ => exists_congr fun β =>
       and_congr_right fun _ => and_congr_right fun _ => exists_congr fun r => ?_)

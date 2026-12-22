@@ -139,7 +139,6 @@ theoremₛ co_pmax_generic_ideal_lr_l {ω Ω Λ m B₀ K₀ z}
     have empty (t : E.Domain) : ¬ E.mem t (j z₀) := fun h => ((jf z₀ t).mp h).elim (fun a ha => zeroN a ha.1)
     obtain_dep ⟨b,L,η,C,D,R,r,V,f,sub,sq,read,iso,rx,tc⟩ := cl_hsmall_encode_l ZE ow ok empty small
     obtain_dep ⟨p,b₀,gp,P,bD,T,Q,F,H,u,Y,root,bu⟩ := values b sub
-    obtain_dep ⟨a,ha,ax⟩ := root.hsmall_value_l W ZE j ji jf nw ow zeroN P bD bu sq read iso rx tc
-    exact_pack ⟨p,gp,P,a,ha,T,Q,F,H,u,Y,root,ax⟩
+    balance via [root.hsmall_value_l W ZE j ji jf nw ow zeroN P bD bu sq read iso rx tc]
 
 end YesMetaZFC.SetTheory.Pmax

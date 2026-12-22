@@ -47,18 +47,8 @@ private theoremₛ co_image_card_iff_l {A B} :
     obtain_dep ⟨q,hq⟩ := (I).total x y
     have eq := inj (kpair_unique_l N ZN.1 (image_kpair_l e full hq) ab)
     exact ⟨x,y,eq ▸ hq⟩
-  · intro a
-    constructor
-    · intro aa
-      obtain_dep ⟨b,bB,h⟩ := gg.1.2.2 (e a) (mem.mpr aa)
-      obtain ⟨x,_,rfl⟩ := (full B b).mp bB
-      exact ⟨x,(edge a x).mpr h⟩
-    · rintro ⟨b,h⟩
-      exact mem.mp (gg.1.input_mem_of_pairMember ((edge a b).mp h))
-  · intro a aa
-    obtain_dep ⟨b,bB,h⟩ := gg.1.2.2 (e a) (mem.mpr aa)
-    obtain ⟨x,hx,rfl⟩ := (full B b).mp bB
-    exact ⟨x,hx,(edge a x).mpr h⟩
+  · chaseₛ
+  · chaseₛ
 
 private theoremₛ co_image_capture_iff_l {κ A Y} :
     Sp_capture_d κ A Y ↔ Sp_capture_d (e κ) (e A) (e Y) := by

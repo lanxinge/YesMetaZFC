@@ -36,9 +36,7 @@ theoremₛ il_pos_generic_recode_l {ω c X R d Y S π κ τ J K q H}
   let η : Env P 3 := ⟨fun i => [a,⟨K,bij.1.1.output_mem_of_pairMember jj⟩,⟨τ,bij.1.1.output_mem_of_pairMember kk⟩].get i,
     fun _ => a⟩
   let φ := id_pos_carrier_m (.bound (2 : Fin 3)) (.bound 1) .newest
-  have mapped := smap_source_l I Z hw src dst map φ
-    (id_pos_carrier_m_freeClosed _ _ _ rfl rfl rfl) ξ η
-    (Fin.cases pv (Fin.cases jj (Fin.cases kk (fun i : Fin 0 => Fin.elim0 i))))
+  have mapped : Formula.satisfies ξ φ ↔ Formula.satisfies η φ := by transferₛ along π
   have pc := (id_pos_carrier_sat_l η (.bound 2) (.bound 1) .newest).mp
     (mapped.mp ((id_pos_carrier_sat_l ξ (.bound 2) (.bound 1) .newest).mpr pos))
   obtain_dep ⟨r',order',_,_⟩ := id_quotient_order_l kY a
@@ -111,18 +109,10 @@ theoremₛ il_succ_recode_l
   obtain_dep ⟨j₁,je,jc⟩ := it_comp_elementary_l Z elem ν'e
   have square x x' y y' (xx : Rd_entry_d x x' π) (xy : Rd_entry_d x y j₀) (yy : Rd_entry_d y y' σ) :
       Rd_entry_d x' y' j₁ := by
-    obtain_dep ⟨z,xz,zy⟩ := (oldComp.2 x y).mp xy
-    obtain_dep ⟨u,uB,x'u⟩ := elem.1.1.2.2 x' (bij.1.1.output_mem_of_pairMember xx)
-    have zu := comm x x' z u xx xz x'u
-    have uy := (fs u y).mpr ⟨uB,z,(e₀' u z).mpr zu,zy⟩
-    exact (jc.2 x' y').mpr ⟨u,x'u,(ν's u y').mpr ⟨uB,y,uy,yy⟩⟩
+    chaseₛ
   refine ⟨H',j₁,⟨q',D,u,A',U',a',G,p',B',T',j',ν',gen',power',tgt,⟨ν'e.1,surj⟩,ν'e,jc⟩,
     filterImg,fun x' y' => ⟨?_,?_⟩⟩
-  · intro xy
-    obtain_dep ⟨x,hx,xx⟩ := bij.2 x' (je.1.1.input_mem_of_pairMember xy)
-    obtain_dep ⟨y,hy,xy₀⟩ := oldArrow.1.1.2.2 x hx
-    obtain_dep ⟨z,_,yz⟩ := outBij.1.1.2.2 y hy
-    exact ⟨x,y,xx,xy₀,je.1.1.1.2 x' z y' (square x x' y z xx xy₀ yz) xy ▸ yz⟩
+  · chaseₛ
   · balance [square] via []
 
 end YesMetaZFC.SetTheory.Pmax
@@ -164,12 +154,8 @@ theoremₛ il_arrow_copy_l {ω c X R a Y d P S b Q π f σ}
   obtain_dep ⟨g,eg,gs⟩ := smap_comp_l I Z ue map
   obtain_dep ⟨l,el,ls⟩ := smap_comp_l I Z eg out
   refine ⟨l,el,el.1.1.1.1,fun x y => (ls x y).trans ⟨?_,?_⟩⟩
-  · rintro ⟨_,b,xb,by₀⟩
-    obtain_dep ⟨_,a,xa,ab⟩ := (gs x b).mp xb
-    exact ⟨a,b,(us x a).mp xa,ab,by₀⟩
-  · rintro ⟨a,b,ax,ab,by₀⟩
-    have xP := pi.1.1.output_mem_of_pairMember ax
-    exact ⟨xP,b,(gs x b).mpr ⟨xP,a,(us x a).mpr ax,ab⟩,by₀⟩
+  · chaseₛ
+  · chaseₛ
 
 end
 
@@ -218,13 +204,7 @@ theoremₛ il_history_recode_arrows_l {ω α T Q G E N}
   have sr := kpair_unique_l M Z.1 code pair
   subst s
   obtain_dep ⟨i',j',f',p',q',c',d',π',σ',pair',rf',ip',jq',pc',qd',test⟩ := (spec r l).mp (read r l sl)
-  obtain_dep ⟨ei,ej⟩ := kpair_injective_l M pair' pair
-  subst i' j'
-  have ep := rows.archives.2 i p' p ip' ip
-  have eq := rows.archives.2 j q' q jq' jq
-  have ef := diag.map_function.2 r f' f rf' rf
-  subst p' q' f'
-  exact (kpair_injective_l M pc' pc).2 ▸ (kpair_injective_l M qd' qd).2 ▸ test
+  chaseₛ [rows.archives, diag.map_function]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryNumericArrows

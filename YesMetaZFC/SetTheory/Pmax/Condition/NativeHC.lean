@@ -47,17 +47,10 @@ theoremₛ co_value_hc_iff_l {ω χ U c Q} (hw : M.IsOmega ω)
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := smem_full_l I src tr
   have mem (a b : N.Domain) := smem_member_l I src.1 src.2 a b
-  have trans : N.TransitiveSet T ↔ M.TransitiveSet T.val := by
-    let ρ : Env N 1 := ⟨fun _ => T,fun _ => T⟩
-    exact (Formula.satisfies_isTransitive_iff ρ .newest).symm.trans
-      ((smem_delta_image_l I src tr (Formula.isTransitive_delta0 _) ρ).trans
-        (Formula.satisfies_isTransitive_iff (image_env_l e ρ) .newest))
+  have trans : N.TransitiveSet T ↔ M.TransitiveSet T.val := by transferₛ via src
   have sub : N.MemberSubset P T ↔ M.MemberSubset P.val T.val := (image_subset_iff_l e ei full).symm
   have chart (b R : N.Domain) : Co_member0_d b T R ↔ Co_member0_d b.val T.val R.val := by
-    let ρ : Env N 3 := ⟨fun i => [b,T,R].get i,fun _ => T⟩
-    exact (co_member0_sat_l K₀.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((smem_delta_image_l I src tr (co_member0_delta_l ..) ρ).trans
-        (co_member0_sat_l Z.1 (image_env_l e ρ) ..))
+    transferₛ via src
   have words (J : N.Domain) : Sh_sequences_check_d w T J ↔ Fseq_space_d I ω T.val J.val :=
     we ▸ kh_words_iff_l CM layer reg src K₀ w T J (we.symm ▸ hw) (we.symm ▸ wχ)
   have query (R J y : N.Domain) (hb : Fseq_space_d I ω T.val J.val)
@@ -224,8 +217,7 @@ theoremₛ co_sep_hc_iff_l {ω χ U c Q P} (hw : M.IsOmega ω)
     let A₁ : N.Domain := ⟨A,tr _ X.property A aX⟩
     refine ⟨A₁,(mem A₁ X).mpr aX,fun x xX => ?_⟩
     have xX' := (mem x X).mp xX
-    have query := kh_unary_hc_l CM hw reg wχ layer src K₀ w X R J L n F r i f x
-      we words pg check'.2.2.1 hr' space f₀ hi' xX'
+    haveₛ query := kh_unary_hc_l via [R, check'.2.2.1]
     exact (entry x A₁ R).trans ((read x.val xX').trans (and_congr (entry x D R).symm query.symm))
 
 end YesMetaZFC.SetTheory.Pmax
@@ -301,31 +293,19 @@ theoremₛ co_native_hc_iff_l {ω χ U d Q P} (hw : M.IsOmega ω)
       funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun i => i.elim0)))
     have d₁ : (fun i : Fin 3 => (t i).eval (image_env_l e ρ)) = (fun i => [X.val,J.val,a.val].get i) :=
       funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun i => i.elim0)))
-    have h := (rt_tuple0_sat_l K₀.1 ρ t (.bound 3)).symm.trans
-      ((smem_delta_image_l I src tr (rt_tuple0_delta_l t (.bound 3)) ρ).trans
-        (rt_tuple0_sat_l Z.1 (image_env_l e ρ) t (.bound 3)))
-    change @Rt_tuple_d N 2 (fun i => (t i).eval ρ) p ↔
-      @Rt_tuple_d M 2 (fun i => (t i).eval (image_env_l e ρ)) p.val at h
+    have h : @Rt_tuple_d N 2 (fun i => (t i).eval ρ) p ↔ @Rt_tuple_d M 2 (fun i => (t i).eval (image_env_l e ρ)) p.val := by
+      transferₛ via src using [K₀.1]
     exact (Iff.of_eq (congrArg (fun v => @Rt_tuple_d N 2 v p) d₀)).symm.trans
       (h.trans (Iff.of_eq (congrArg (fun v => @Rt_tuple_d M 2 v p.val) d₁)))
-  have root : Co_member0_d c X R ↔ Co_member0_d c.val X.val R.val := by
-    let ρ : Env N 3 := ⟨fun i => [c,X,R].get i,fun _ => w⟩
-    exact (co_member0_sat_l K₀.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((smem_delta_image_l I src tr (co_member0_delta_l ..) ρ).trans (co_member0_sat_l Z.1 (image_env_l e ρ) ..))
+  have root : Co_member0_d c X R ↔ Co_member0_d c.val X.val R.val := by transferₛ via src
   have inj (f : N.Domain) : Co_inj0_d X w f ↔ Co_inj0_d X.val ω f.val := by
-    let ρ : Env N 3 := ⟨fun i => [X,w,f].get i,fun _ => w⟩
-    exact we ▸ (co_inj0_sat_l K₀.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((smem_delta_image_l I src tr (co_inj0_delta_l ..) ρ).trans (co_inj0_sat_l Z.1 (image_env_l e ρ) ..))
+    transferₛ via src
   have trans : Sc_trans_cover_d X ↔ Sc_trans_cover_d X.val := by
     let ρ : Env N 1 := ⟨fun _ => X,fun _ => X⟩
     have δ : (sc_trans_cover_m (.newest : Term 1)).IsDelta0 :=
       .forallMem _ (.existsMem _ (.conj (Formula.isTransitive_delta0 _) (.mem ..)))
-    exact (sc_trans_cover_sat_l ρ .newest).symm.trans
-      ((smem_delta_image_l I src tr δ ρ).trans (sc_trans_cover_sat_l (image_env_l e ρ) .newest))
-  have bound : Id_bounded_d k J ↔ Id_bounded_d k.val J.val := by
-    let ρ : Env N 2 := ⟨Fin.cases k (fun _ => J),fun _ => k⟩
-    exact (id_bounded_sat_l ρ (.bound 0) (.bound 1)).symm.trans
-      ((smem_delta_image_l I src tr (id_bounded_delta_l ..) ρ).trans (id_bounded_sat_l (image_env_l e ρ) ..))
+    transferₛ via src reading sc_trans_cover_sat_l
+  have bound : Id_bounded_d k J ↔ Id_bounded_d k.val J.val := by transferₛ via src
   have fixed := kh_rr_truth_iff_l CM src tr K₀ X R co_circle_axioms_m (fun _ : Fin 1 => k)
   let v := Surface.sp_cons w (Surface.sp_cons k (Surface.sp_cons J (Surface.sp_cons a Fin.elim0)))
   have native := kh_rr_truth_iff_l CM src tr K₀ X R co_native_fields_m v
@@ -337,10 +317,7 @@ theoremₛ co_native_hc_iff_l {ω χ U d Q P} (hw : M.IsOmega ω)
     we ▸ kh_words_iff_l CM layer reg src K₀ w X D (we.symm ▸ hw) (we.symm ▸ wχ)
   have product (E : N.Domain) :
       N.IsCartesianProduct (kp_pair_l K₀) E X X ↔ M.IsCartesianProduct I E.val X.val X.val := by
-    let ρ : Env N 2 := ⟨Fin.cases E (fun _ => X),fun _ => X⟩
-    exact (sh_product_sat_l K₀ ρ (.bound 0) (.bound 1) (.bound 1)).symm.trans
-      ((smem_delta_image_l I src tr (sh_product_delta_l ..) ρ).trans
-        (sh_product_sat_l K (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 1)))
+    transferₛ via src reading sh_product_sat_l
   have cover := co_collect_hc_iff_l CM hw reg wχ layer src K₀ w X L we pair letters
   constructor
   · rintro ⟨tp,ch,⟨f,fi⟩,wX,kX,jX,aX,fx,tc,col,nt,bd,D,E,seq,pr,sep,branch⟩

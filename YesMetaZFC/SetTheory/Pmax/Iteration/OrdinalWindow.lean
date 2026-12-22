@@ -65,8 +65,7 @@ theoremₛ il_h_local_rank_l {ω θ X c R}
     refine ⟨tc.2.1,tc.1,oβ,fn',?_⟩
     intro a _ b _ γ _ δ _ ab ag bd
     balance [ZF.rk_member_l, ((read a γ).mp ag).2, ((read b δ).mp bd).2]
-  have cert := (il_rank_window_sat_l kp ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-    ((smem_delta_image_l I src tr (il_rank_window_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3)) ρ).mpr good)
+  have cert : Il_rank_window_d x ⟨A, ax⟩ ⟨β, βx⟩ ⟨F, fx⟩ := by transferₛ from good via src
   exact ⟨a,b,f,cert⟩
 
 /-- 局部秩的原句沿实际初等图双向传递，包括坍塌与未判良基的行。 -/
@@ -74,9 +73,6 @@ theoremₛ il_local_rank_iff_l {ω c X R a Y S j} (hw)
     (src : Smdl_d I c X R) (dst : Smdl_d I a Y S) (map : Smap_d I ω c a X Y j)
     (kp : (smdl_structure_l I (R := R) src.2.1).Models KP) :
     Il_local_rank_d (M := smdl_structure_l I (R := R) src.2.1) ↔
-      Il_local_rank_d (M := smdl_structure_l I (R := S) dst.2.1) := by
-  obtain_dep ⟨x,hx⟩ := src.2.1
-  obtain_dep ⟨y,hy,xy⟩ := map.1.1.2.2 x hx
-  transferₛ via map reading il_local_rank_sat_l
+      Il_local_rank_d (M := smdl_structure_l I (R := S) dst.2.1) := by transferₛ via map
 
 end YesMetaZFC.SetTheory.Pmax

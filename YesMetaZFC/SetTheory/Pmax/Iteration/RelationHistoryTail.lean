@@ -76,8 +76,7 @@ theoremₛ il_ordinal_tail_l (Z : M.Models ZF) {α γ k z} (oγ : M.IsOrdinal γ
   · intro u v i j ui vj s
     have ou := oβ.mem (fn.bound_l ui).1
     obtain_dep ⟨t,at',st⟩ := (ZF.ordinalAddition_successor_iff Z I ou s).mp ((val _ _).mp vj).2
-    obtain_dep ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique Z I k ou
-    exact ((unique t at').trans (unique i ((val _ _).mp ui).2).symm) ▸ st
+    chaseₛ
   · intro u j uj lu
     obtain_dep ⟨S,range,union⟩ := (ZF.ordinalAddition_limit_iff Z I lu).mp ((val _ _).mp uj).2
     have oj := oα.mem (fn.bound_l uj).2
@@ -213,27 +212,11 @@ theoremₛ il_tail_diagram_l {ω α T Q G k z β F}
       exact ((diag.model_domain i).mp iα).imp fun c h => (qAt u i c ui).mpr h
     · obtain_dep ⟨_,ui,_⟩ := (qread u c).mp uc
       exact (tail.graph.bound_l ui).1
-  · intro u c uc
-    obtain_dep ⟨i,_,ic⟩ := (qread u c).mp uc
-    balance [diag.models]
-  · intro p
-    refine ⟨fun hp => ?_,fun ⟨f,pf⟩ => ?_⟩
-    · obtain_dep ⟨q,qT,pq⟩ := ef.2.1 p hp
-      obtain_dep ⟨f,qf⟩ := (diag.map_domain q).mp qT
-      exact ⟨f,(gread p f).mpr ⟨q,pq,qf⟩⟩
-    · obtain_dep ⟨_,pq,_⟩ := (gread p f).mp pf
-      exact (ef.bound_l pq).1
-  · intro u v f c X R d Y S uv uc vd mc md
-    obtain_dep ⟨i,j,ui,vj,ij⟩ := (arrows u v f).mp uv
-    balance [diag.elementary, Iff.mp, qAt]
-  · intro u f uu x y xy
-    obtain_dep ⟨i,j,ui,uj,ij⟩ := (arrows u u f).mp uu
-    exact diag.identity i f ((il_tail_value_l tail.graph ui uj).symm ▸ ij) x y xy
-  · intro u v w f g h uv vw uw x y z xy yz
-    obtain_dep ⟨i,j,ui,vj,ij⟩ := (arrows u v f).mp uv
-    obtain_dep ⟨k,l,vk,wl,kl⟩ := (arrows v w g).mp vw
-    exact diag.comp i j l f g h ij ((il_tail_value_l tail.graph vk vj) ▸ kl)
-      ((gAt u w i l h ui wl).mp uw) x y z xy yz
+  · chaseₛ [diag]
+  · chaseₛ [diag]
+  · chaseₛ [diag]
+  · chaseₛ [diag]
+  · chaseₛ [diag]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryTail

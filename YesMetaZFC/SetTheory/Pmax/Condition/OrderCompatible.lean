@@ -87,16 +87,11 @@ theoremₛ co_strength_transport_join_l {ω Ω z p q r}
   obtain_dep ⟨t,qt⟩ := a'.map_l Z (lin' Q.k.val R.k.val wa qrκ)
   have tmap := a'.elementary Q.k.val R.k.val t (v 11) (v 12) (v 13) (w 11) (w 12) (w 13) qt end' wd mv.1 mw.1
   have leg i g (hi : M.mem i Q.k.val) : It_map_d (v 4) i Q.k.val g ↔ It_map_d (w 4) i Q.k.val g := by
-    obtain_dep ⟨f,hf⟩ := a.map_l Z (lin i Q.k.val va hi)
-    obtain_dep ⟨h,hh⟩ := a'.map_l Z (lin' i Q.k.val wa₀ hi)
-    have e := legs i hi f h hf hh
-    exact ⟨fun hg => (a.map_unique_l Z hf hg) ▸ e.symm ▸ hh,
-      fun hg => (a'.map_unique_l Z hh hg) ▸ e ▸ hf⟩
+    chaseₛ [a.map_l, a'.map_l]
   have pair x y (xv : M.mem x (v 12)) (xy : Rd_entry_d x y e) : Rd_entry_d x y t := by
     obtain_dep ⟨i,hi,f,u,hf,ux⟩ := lv Q.k.val (v 11) (v 12) (v 13) va lim vd mv.1 x xv
     obtain_dep ⟨c,D,S,ic,sm⟩ := a.model_l Z (a.order.ordinal.transitive Q.k.val va i hi)
-    have fm := a.elementary i Q.k.val f c D S (v 11) (v 12) (v 13) hf ic vd sm mv.1
-    have uu := (pre i hi).2.2 c D S ic sm u (fm.1.1.input_mem_of_pairMember ux)
+    have uu : Rd_entry_d u u e := by chaseₛ [a]
     have fQ : M.mem f Q.D := by
       obtain_dep ⟨k,_,kf⟩ := hf
       exact (rd_entry_transitive_l Q.transitive (em.1.1.input_mem_of_pairMember (img 4)) kf).2
@@ -116,8 +111,7 @@ theoremₛ co_strength_transport_join_l {ω Ω z p q r}
     refine_pack ⟨dia,linear,root,?_,steps,limits,fun _ _ h => cert.2.2.2.1.index_l h⟩
     intro i hi
     obtain_dep ⟨d,id⟩ := (dia.model_domain i).mp hi
-    obtain_dep ⟨Y,S,tr,sm⟩ := co_eval_transitive_row_l CM dia cert id
-    exact_pack ⟨d,Y,S,id,tr,sm⟩
+    balance via [co_eval_transitive_row_l CM dia cert id]
   refine_pack ⟨v,w,b,W,V,e,t,old,new,inside,by balance [read] ,by balance [read] ,vi,wi,vzj,vK,vA,wzj,wK,wA,
     sw,trW,em,moveA,img,end',qt,?_,?_,kr,?_⟩
   · intro x y
@@ -140,11 +134,8 @@ theoremₛ co_strength_transport_join_l {ω Ω z p q r}
           have hm := a'.elementary _ _ h _ _ _ _ _ _ hh end' end' mv.1 mv.1
           have eq : f = h := (fn0_of_function_l K₀ fm.1.1).ext_l Z.1 (fn0_of_function_l K₀ hm.1.1) (by
             intro x hx
-            obtain_dep ⟨y,_,xy⟩ := fm.1.1.2.2 x hx
-            obtain_dep ⟨u,_,xu⟩ := hm.1.1.2.2 x hx
-            exact ⟨x,(a.identity _ _ hf _ _ xy).symm ▸ xy,(a'.identity _ _ hh _ _ xu).symm ▸ xu⟩)
-          exact ⟨fun g' => (a.map_unique_l Z hf g') ▸ eq.symm ▸ hh,
-            fun g' => (a'.map_unique_l Z hh g') ▸ eq ▸ hf⟩
+            chaseₛ [a, a'])
+          chaseₛ
         · balance [leg]
       · intro U
         have no {B α H} (F : Co_history_filters0_d B α H) (h : Rd_entry_d Q.k.val U H) : False := by
@@ -152,9 +143,7 @@ theoremₛ co_strength_transport_join_l {ω Ω z p q r}
           exact it_successor_not_limit_l Z.1 (lim.1.mem s.predecessor_mem) s lim
         exact iff_of_false (no ev.2.2.2.1) (no ew.2.2.2.1)
   · obtain_dep ⟨_,qrow⟩ := Q.row_l Z wf hw
-    obtain_dep ⟨N,G,H,diag,zc,ld,zj,rows,steps,limits,shape⟩ :=
-      co_strength_normalize_l CM hw dia βl line zero zb qrow stp lim₁ lb trW sw ze
-    balance via []
+    balance via [co_strength_normalize_l CM hw dia βl line zero zb qrow stp lim₁ lb trW sw ze]
 
 /-- 同一根的两个加强有共同严格加强时，两条原历史都是同一实际传递历史的初段。 -/
 theoremₛ co_strength_directed_histories_l {ω Ω z p q q' r}

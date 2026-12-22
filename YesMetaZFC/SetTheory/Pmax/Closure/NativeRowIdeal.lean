@@ -39,11 +39,8 @@ theoremₛ cl_ideal_row_pull_l (K : M.Models KP) (k : W.Models KP)
   let ρ : Env L 2 := ⟨Fin.cases δ₀ (fun _ => J₀),fun _ => δ₀⟩
   have hi : Id_ideal_d (f δ₀) (f J₀) := eqδ.symm ▸ eqJ.symm ▸ ideal
   have hn : Id_normal_d (f δ₀) (f J₀) := eqδ.symm ▸ eqJ.symm ▸ normal
-  exact_pack ⟨c,R,ty,src,kpL,δ₀,J₀,hδ,hJ,
-    (id_ideal_sat_l ρ (.bound 0) (.bound 1)).mp
-      ((formula_image_l f fs fr _ ρ).mpr ((id_ideal_sat_l (image_env_l f ρ) (.bound 0) (.bound 1)).mpr hi)),
-    (id_normal_sat_l kpL.1 ρ (.bound 0) (.bound 1)).mp
-      ((formula_image_l f fs fr _ ρ).mpr ((id_normal_sat_l kp.1 (image_env_l f ρ) (.bound 0) (.bound 1)).mpr hn))⟩
+  exact_pack ⟨c, R, ty, src, kpL, δ₀, J₀, hδ, hJ, by transferₛ from hi via f,
+    by transferₛ from hn via f using [kpL.1]⟩
 
 /-- 行表的原生有界链接提供载体包含和精确理想迹。直接在该行表上形成共同正规超滤子。 -/
 theoremₛ Cl_countable_rows_native_d.seed_l (K) (sep : Sep_schema_d M)

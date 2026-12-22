@@ -292,9 +292,7 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
   have pack := (rt_tuple0_sat_l ke.1 ρ t .newest).mp
     ((smem_delta_image_l I gD trD (rt_tuple0_delta_l t .newest) ρ).mpr
       ((rt_tuple0_sat_l Z.1 ρ₀ t .newest).mpr h.record))
-  have cert := (co_c1_cert0_sat_l ke ρ t).mp
-    ((smem_delta_image_l I gD trD (co_c1_cert0_delta_l t) ρ).mpr
-      ((co_c1_cert0_sat_l kp ρ₀ t).mpr h.cert))
+  have cert : Co_c1_cert0_d ke fun j ↦ Definitional.Term.eval ρ (t j) := by transferₛ from h.cert via gD
   obtain_dep ⟨_,_,_,_,_,crit,_,par,_⟩ := h.cert.2
   have p₀_code : Rt_tuple_d (fun i : Fin 3 => [X,h.v 10,h.v 26].get i) h.original := by
     rw [eqJ,eqr]

@@ -20,8 +20,7 @@ theoremₛ co_c1_cert0_pull_l {ω K X d c S R f p q : M.Domain} {v : Fin 29 → 
   let η : Env M 29 := ⟨v,fun _ => v 0⟩
   let e : Fin 29 → Term 29 := fun i => .bound i
   let φ : Formula 1 29 := co_c1_cert0_m e
-  have pull := smap_delta_l I Z hw trX trK src dst map φ
-    (co_c1_cert0_m_freeClosed e (fun _ => rfl)) (co_c1_cert0_delta_l e) ρ η images
+  have pull : Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by transferₛ along f
   exact ⟨w,decoded,images,(co_c1_cert0_sat_l kp ρ e).mp (pull.mpr ((co_c1_cert0_sat_l kp η e).mpr cert))⟩
 
 /-- 实际壳回嵌固定根和程序表，保留原条件的全部泛型后继、极限腿及末理想迹。 -/
@@ -60,8 +59,7 @@ theoremₛ co_condition_history_collapse_l {ω χ K X d c S R f p q Pow c₀ A R
     intro i
     have rhs (t : Fin 29 → M.Domain) : co_fixed_slots_l t i = t (k i) := by
       apply show ∀ i : Fin 9, co_fixed_slots_l t i = t (k i) from
-        Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun j => Fin.elim0 j))))))))
+        (by rowₛ)
     rw [rhs w,rhs v]
     exact map.1.2 _ _ _ (images (k i)) (agrees _ (rhs v ▸ inside i))
   have wω : w 1 = ω := (pins 0).trans w₀
@@ -82,8 +80,7 @@ theoremₛ co_condition_history_collapse_l {ω χ K X d c S R f p q Pow c₀ A R
   have zc₀ : Rd_entry_d (w 8) c₀ (w 6) := wc ▸ zc
   obtain_dep ⟨diag,linear,steps,limits⟩ := hist.read_l Z hw' zc₀ root kpRoot prod' ops' codes'
   have itrace := co_ns_trace0_iff_l.mp cert.2.2.2.2.2.2.2.2.2
-  obtain_dep ⟨localNS,trace⟩ := co_hchi_ns_collapse_l Z hw χlim layer Ωχ pow powK ns trX src dst map
-    (images 18) (images 19) (images 21) (images 24) itrace
+  obtain_dep ⟨localNS,trace⟩ := fillₛ co_hchi_ns_collapse_l via [images 18, images 19, images 21, images 24]
   change Il_input_successors_d Z (w 1) (w 4) (w 6) (w 7) (w 8) (w 9) (w 10) (w 11) at steps
   refine_pack ⟨w,decoded,images,pulled,pins,sup,smallCount,wω ▸ diag,linear,?_,limits,?_⟩
   · exact wJ ▸ wk ▸ wz ▸ wω ▸ steps

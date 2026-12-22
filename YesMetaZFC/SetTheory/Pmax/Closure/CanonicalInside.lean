@@ -43,8 +43,7 @@ private theoremₛ cl_otp_s1_sat_l (K : M.Models KP) (β p i θ : M.Domain) :
 theoremₛ cl_canonical_exists_l (K) (sep : Sep_schema_d M) {κ β p}
     (o : M.IsOrdinal β) : ∃ f, M.IsSetFunction (kp_pair_l K) f ∧
       ∀ i θ, Rd_entry_d i θ f ↔ M.mem i κ ∧ Cl_otp_d i β p θ := by
-  let ρ : Env M 2 := ⟨Fin.cases β (fun _ => p),fun _ => p⟩
-  obtain ⟨f,rows⟩ := KP.s1_graph_l K cl_otp_s ρ κ (fun i _ => by
+  obtain ⟨f,rows⟩ := KP.s1_graph_l K cl_otp_s envₛ[β, p] κ (fun i _ => by
     obtain_dep ⟨A,R,θ,F,h⟩ := cl_slice_exists_l K sep (i := i) (p := p) o
     exact ⟨θ,(cl_otp_s1_sat_l K β p i θ).mpr ⟨A,R,F,h⟩⟩) (fun i _ x y hx hy => by
     obtain_dep ⟨A,R,F,h⟩ := (cl_otp_s1_sat_l K β p i x).mp hx
@@ -206,9 +205,7 @@ theoremₛ cl_canonical_inside_l .. (src tr K)
     have tag := image_kpair_l e full ab
     have de := direct a.val b.val ⟨q.val,tag,tf⟩
     exact ⟨a.val,de.1,b.val,b.property,tag⟩
-  · rintro ⟨ik,h⟩
-    obtain_dep ⟨y,_,iy⟩ := total i ik
-    exact unique i y θ (direct i y iy).2 h ▸ iy
+  · chaseₛ
 
 /-- 在容纳 h 与正集 C 的工作行内构造正规性所需的回归图。 -/
 theoremₛ cl_regressive_inside_l .. (src tr K sep) {κ β p h C}

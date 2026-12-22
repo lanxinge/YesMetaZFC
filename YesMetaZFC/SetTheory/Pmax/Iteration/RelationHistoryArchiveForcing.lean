@@ -37,12 +37,10 @@ theoremₛ il_archive_some_forces_l {B R z} (O : Cond_order_d M B R z)
   refine (countable_some_forces_l O enumerate onto kp sep wf (ground_setlike_l M) empty φ fc ρ names).trans ?_
   constructor
   · rintro ⟨U,g,η,values,h⟩
-    let K := kpair_interpretation_l (ext_structure_l N U) (ext_extensional_l N U)
-      (val_pair_l kp wf (ground_setlike_l M) empty g)
+    let K := fillₛ kpair_interpretation_l .. (ext_extensional_l N U) (val_pair_l kp wf (ground_setlike_l M) empty g)
     exact ⟨U,g,η,values,by balance [Iff.mp, il_archive_sat_l, ext_extensional_l]⟩
   · rintro ⟨U,g,η,values,h⟩
-    let K := kpair_interpretation_l (ext_structure_l N U) (ext_extensional_l N U)
-      (val_pair_l kp wf (ground_setlike_l M) empty g)
+    let K := fillₛ kpair_interpretation_l .. (ext_extensional_l N U) (val_pair_l kp wf (ground_setlike_l M) empty g)
     exact ⟨U,g,η,values,by balance [Iff.mpr, il_archive_sat_l, ext_extensional_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

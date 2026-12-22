@@ -93,8 +93,7 @@ theoremₛ cl_countable_family_surjection_l (K : M.Models KP)
     exact (valid is sf iA).2 y x n yn xm
   obtain_dep ⟨p,pf,values⟩ := co_bounded_graph_l K T ξ (A := κ) (B := θ) (fun t _ => by
     by_cases h : ∃ y, M.mem y θ ∧ Cl_union_value_d P X ω U F ν J e d D t y
-    · obtain_dep ⟨y,yθ,r⟩ := h
-      exact ⟨y,yθ,(read t y).mpr (.inl r)⟩
+    · chaseₛ
     · exact ⟨b,bθ,(read t b).mpr (.inr ⟨rfl,fun x hx r => h ⟨x,hx,r⟩⟩)⟩)
     (fun t _ y x hy hx => by
       rcases (read t y).mp hy with q | ⟨yb,no⟩ <;> rcases (read t x).mp hx with r | ⟨xb,none⟩

@@ -101,8 +101,7 @@ theoremₛ Cl_limit_row_table_d.limit_link_l
     have qW := (rd_entry_transitive_l work.transitive (own 3) tq).2
     have aW := (sm.1.mem_l M work.transitive qW).1
     obtain_dep ⟨e,eW,inj⟩ := counts t q A S td tq sm
-    obtain_dep ⟨aa,points,_⟩ := map.countable_fixed_l Z hw work.transitive tr work.model dst wW aW trB eW inj
-    exact ⟨aa,points⟩
+    balance via [map.countable_fixed_l Z hw work.transitive tr work.model dst wW aW trB eW inj]
   have truth : Cl_delta_truth_d g := fun φ closed delta ρ η paired => transfer φ closed delta ρ η paired
   obtain_dep ⟨models,arrows,filters⟩ := cl_history_coordinates_fixed_l Z old len eval work.transitive
     (fun _ h => h) (own 3) (own 4) (own 5) map.1.1 truth fixed

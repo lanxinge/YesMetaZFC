@@ -58,7 +58,6 @@ theoremₛ cl_pmax_paired_prepare_l {ω Ω Λ m B₀ K₀ A z p U V W}
         have inside i := keep _ (map.1.1.input_mem_of_pairMember (img i))
         exact_pack ⟨w 0,inside 0,w 1,inside 1,w 2,inside 2,w 3,inside 3,w 4,inside 4,w 5,inside 5,checks⟩)
   obtain ⟨p₁,code⟩ := q.code
-  obtain ⟨count,at₀⟩ := q.lt_at_l CM P code hz hc hk hJ ha
-  exact_pack ⟨p₁,v 23,q.condition_l CM code,count,at₀,mark⟩
+  balance via [q.lt_at_l CM P code hz hc hk hJ ha]
 
 end YesMetaZFC.SetTheory.Pmax

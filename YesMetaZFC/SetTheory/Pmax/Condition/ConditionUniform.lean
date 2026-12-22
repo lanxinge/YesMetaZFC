@@ -20,17 +20,12 @@ theoremₛ co_bounded_graph_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) 
     (fun x hx y z hy hz => unique x hx y z ((sat x y).mp hy) ((sat x z).mp hz))
   have read x y : Rd_entry_d x y F ↔ M.mem x A ∧ φ.toBinarySchema.denote ρ x y := by
     refine ⟨fun ⟨p,tag,pF⟩ => ?_,fun ⟨xA,h⟩ => ?_⟩
-    · obtain_dep ⟨a,aA,b,h,tag'⟩ := (spec p).mp pF
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
-      exact ⟨aA,(sat x y).mp h⟩
+    · chaseₛ
     · obtain_dep ⟨p,tag⟩ := (kp_pair_l K).total x y
       exact ⟨p,tag,(spec p).mpr ⟨x,xA,y,(sat x y).mpr h,tag⟩⟩
   refine ⟨F,⟨?_,fun x hx => (total x hx).imp fun y h => ⟨h.1,(read x y).mpr ⟨hx,h.2⟩⟩,
     fun x hx y _ z _ xy xz => unique x hx y z ((read x y).mp xy).2 ((read x z).mp xz).2⟩,read⟩
-  intro p pF
-  obtain_dep ⟨x,hx,y,hy,tag⟩ := (spec p).mp pF
-  obtain_dep ⟨z,zB,hz⟩ := total x hx
-  exact ⟨x,hx,y,(unique x hx z y hz ((sat x y).mp hy)) ▸ zB,tag⟩
+  chaseₛ
 
 /-- 在给定序数枚举中取每个非空纤维的最小指标。全图由有界公式构造。 -/
 theoremₛ co_ordinal_bounded_choice_l (K) {A B R ν e}

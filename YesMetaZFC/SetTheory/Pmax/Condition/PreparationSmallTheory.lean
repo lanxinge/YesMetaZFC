@@ -125,10 +125,7 @@ theoremₛ co_small_sentence_collapse_l {ω χ θ H C N c d S T f Q' R' z'} (hw 
   have b'Q := (map.member_l I Z hw src dst (graph b) (graph Q)).mp
     ((smem_member_l I src.1 src.2 b Q).mp (g.proper b bg).1)
   have bn : (j b).val ≠ (j z).val := fun h => (g.proper b bg).2 (Pe_d.injective_l kp.1 kv.1 elem (Subtype.ext h))
-  let η : Env L 3 := ⟨fun i => [Q,a,t].get i,fun _ => Q⟩
-  let ψ : Formula 1 3 := ng_name_m (.bound 0) (.bound 1) (.bound 2)
-  have nv : Ng_name_d V (j Q) (j a) (j t) := (ng_name_sat_l V kv.1 (image_env_l j η) (.bound 0) (.bound 1) (.bound 2)).mp
-    ((elem ψ (ng_name_m_freeClosed _ _ _ rfl rfl rfl) η).mp ((ng_name_sat_l L kp.1 η (.bound 0) (.bound 1) (.bound 2)).mpr canon))
+  have nv : Ng_name_d V (j Q) (j a) (j t) := by transferₛ from canon via elem
   have forced := co_small_sentence_force_l CM hw lim wθ hH dst reg wχ hC
     (Q := j Q) (R := j R) (z := j z) (b := j b) (t := j t) (by simpa only [eq qf,eq rf,eq zf] using O')
     b'Q bn (by simpa only [eq qf] using qC) (by simpa only [eq af] using co_slice_ng_image_l CM hw lim wθ hH dst nv) s valid

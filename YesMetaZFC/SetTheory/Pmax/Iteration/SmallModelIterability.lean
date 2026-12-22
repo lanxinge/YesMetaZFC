@@ -50,10 +50,8 @@ theoremₛ il_small_history_wf_l
   have good b B W (ib : Rd_entry_d i b Q') (dst : Smdl_d I b B W) :
       WellFounded (smdl_structure_l I (R := W) dst.2.1).mem := by
     rcases bound with rfl | hi
-    · exact il_history_omega1_wf_l CM wf hw src trN theory wω κ J oκ ideal points prec
-        uN large linear hz zc largeSteps largeLimits hΩ inside ib dst
-    · exact il_history_wf_l CM wf hw src trN theory wω κ J oκ ideal points prec
-        uN large linear hz zc largeSteps largeLimits (inside i hi) ib dst
+    · balance [il_history_omega1_wf_l]
+    · balance [il_history_wf_l, inside]
   refine ⟨good,fun b B W ib dst => ?_⟩
   have iα := (small.model_domain i).mpr ⟨b,ib⟩
   obtain_dep ⟨b',C,E,ib',largeDst⟩ := large.model_l Z iα

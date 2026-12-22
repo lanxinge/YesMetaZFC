@@ -52,8 +52,7 @@ theoremₛ cl_history_canonical_cut_l
   have lim' := co_hartogs_omega_limit_l K hω hh
   have lim : M.IsLimitOrdinal l := by transferₛ from lim' via src
   have zE := tr l lE z (lim.1.empty_mem_of_nonempty K₀ lim.2.1 zero)
-  have kw : M.mem l W := (hist.diagram.elementary z l j P.c P.D P.R b W V zj hist.first lb
-    P.src.1 last.1).1.1.output_mem_of_pairMember κl
+  have kw : M.mem l W := by chaseₛ [hist.diagram, hist.first]
   have rootE := (own z P.c P.D P.R j hist.first P.transitive P.src zj).1
   have κE := tr P.D rootE P.k.val P.k.property
   let φ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq (.bound 1) .newest,delta0 := deltaₛ .atom ..}
@@ -73,8 +72,7 @@ theoremₛ cl_history_canonical_cut_l
   obtain ⟨J,jf⟩ := co_injection_restrict_l K (X := U) (Y := S) (fun t ht => by
     obtain_dep ⟨a,ak,b,bw,p⟩ := (cart t).mp ht
     exact (sq t).mpr ⟨a,ak,b,hh.1.transitive ω₀ wk b bw,p⟩) pack
-  obtain_dep ⟨β,B,F,filtration,height,_⟩ := cl_history_filtration_counted_inside_l Z hw zero root hist hα lim lb trW last
-    zj κl tr src K wE jE ωE lE own count
+  obtain_dep ⟨β,B,F,filtration,height,_⟩ := fillₛ cl_history_filtration_counted_inside_l via []
   have kβ : L.mem k β := (mem k β).mpr ((height l).mpr ⟨kw,lim.1⟩)
   obtain_dep ⟨π,pf,onto⟩ := cl_countable_family_surjection_l K choice filtration.fn filtration.count
     filtration.cover cart jf kβ

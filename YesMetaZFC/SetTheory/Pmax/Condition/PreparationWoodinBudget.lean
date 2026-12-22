@@ -232,8 +232,7 @@ theoremₛ co_woodin_array_budget_l {ω η X A F₀ F₂ F₃ ν}
   obtain_dep ⟨L,R,V,N,S,B,i,δ',Lη,δL,_,_,_,_,vL,strong,_⟩ := windows ν νη
   have measure := strong.measurable_l Z hw rank limit δL
   have ωδ := ed_critical_omega_l I Z hw strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
-  obtain_dep ⟨o,_,oω⟩ := hw.1.1
-  have oδ := strong.critical.ordinal.transitive ω ωδ o oω
+  obtain_dep ⟨o, oδ⟩ : ∃ o, M.mem o δ := by chaseₛ
   have oη := limit.1.transitive δ δη o oδ
   obtain_dep ⟨a,aη,oa⟩ := fn.2.2 o oη
   have νa := (read o a oa).2.2.1

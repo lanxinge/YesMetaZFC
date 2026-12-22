@@ -164,8 +164,7 @@ theoremₛ cl_frame_view_union_l
       intro j Q G Q' G' jq jg jq' jg'
       have e := (old i).models.1.2 j Q Q' jq jq'
       have e' := (old i).arrows.1.2 j G G' jg jg'
-      subst Q' G'
-      exact ⟨fun _ _ _ => Iff.rfl,fun _ _ _ _ => Iff.rfl⟩
+      chaseₛ
     · exact h.grows i.val l.val (r i) (r l) il (ir i) (ir l) (v i) (v l) (hv i).1 (hv l).1
   have compare (i l : A) : (i = l ∨ M.mem i.val l.val) ∨ M.mem l.val i.val := by
     rcases h.index.wellOrder.linear.compare i.val i.property l.val l.property with eq | il | li
@@ -238,8 +237,7 @@ theoremₛ cl_frame_view_union_l
       (x y : M.Domain) : Rd_entry_d x y F ↔ ∃ i : A, Rd_entry_d x y (W i) := by
     constructor
     · rintro ⟨p,tag,hp⟩
-      obtain_dep ⟨i,hi⟩ := (read p).mp hp
-      exact ⟨i,p,tag,hi⟩
+      balance via [(read p).mp hp]
     · rintro ⟨i,p,tag,hi⟩
       exact ⟨p,tag,(read p).mpr ⟨i,hi⟩⟩
   have at_stage {F : M.Domain} {W : A → M.Domain} (read : ∀ x, M.mem x F ↔ ∃ i : A, M.mem x (W i))
@@ -271,8 +269,7 @@ theoremₛ cl_frame_view_union_l
     have value t s f : It_map_d F t s f ↔ ∃ i : A, It_map_d (W i) t s f := by
       constructor
       · rintro ⟨p,tag,pf⟩
-        obtain_dep ⟨i,hi⟩ := (entries read p f).mp pf
-        exact ⟨i,p,tag,hi⟩
+        balance via [(entries read p f).mp pf]
       · rintro ⟨i,p,tag,pf⟩
         exact ⟨p,tag,(entries read p f).mpr ⟨i,pf⟩⟩
     refine ⟨fun i t s f hs => (value t s f).trans ⟨?_,fun tf => ⟨i,tf⟩⟩,?_⟩
@@ -281,14 +278,7 @@ theoremₛ cl_frame_view_union_l
       · balance [Iff.mp _ tf, pres]
       · obtain_dep ⟨p,tag,pf⟩ := tf
         exact (pres l i (.inr li) t s f ((tt l).bound t s ⟨p,tag,(domain l p).mpr ⟨f,pf⟩⟩).2).mpr ⟨p,tag,pf⟩
-    · intro p
-      refine (ord_mem p).trans ⟨?_,?_⟩
-      · rintro ⟨i,ip⟩
-        obtain_dep ⟨f,pf⟩ := (domain i p).mp ip
-        exact ⟨f,(entries read p f).mpr ⟨i,pf⟩⟩
-      · rintro ⟨f,pf⟩
-        obtain_dep ⟨i,ip⟩ := (entries read p f).mp pf
-        exact ⟨i,(domain i p).mpr ⟨f,ip⟩⟩
+    · chaseₛ
   obtain_dep ⟨l_at,ld⟩ := at_arrow lmem (fun i l il => (before i l il).2.common) (fun i => (old i).common_keys.2)
   have garrow (j : B) := at_arrow (gmem j)
     (fun i l il => ((before i l il).2.columns j.val _ _ _ _ (iq₀ i j) (ig₀ i j) (iq₀ l j) (ig₀ l j)).2)
@@ -313,13 +303,8 @@ theoremₛ cl_frame_view_union_l
       (dom : ∀ i, M.IsDomainOf I (v i 0) (W i)) : M.IsDomainOf I α F := by
     intro t
     constructor
-    · intro ht
-      obtain_dep ⟨i,hi⟩ := cover ht
-      obtain_dep ⟨a,ia⟩ := (dom i t).mp hi
-      exact ⟨a,(entries read t a).mpr ⟨i,ia⟩⟩
-    · rintro ⟨a,ta⟩
-      obtain_dep ⟨i,ia⟩ := (entries read t a).mp ta
-      exact (hv i).2.1 t ((dom i t).mpr ⟨a,ia⟩)
+    · chaseₛ
+    · chaseₛ
   have hd := in_dom hmem (fun i => (old i).heights.2)
   have ad := in_dom amem (fun i => (old i).parameters.2)
   have fn_arrow {F : M.Domain} {W : A → M.Domain} (read : ∀ x, M.mem x F ↔ ∃ i : A, M.mem x (W i))

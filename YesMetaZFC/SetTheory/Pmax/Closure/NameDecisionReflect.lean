@@ -72,8 +72,7 @@ theoremₛ co_name_stage_index_l {ω Ω X H A A' f g}
       Kh_truth_d B P co_name_index_core_l (Fin.cases J (Fin.cases L (Fin.cases g (Fin.cases f (Fin.cases w Fin.elim0))))) ↔
         Co_name_index_d w f g L J := by
     let v : Fin 5 → M.Domain := Fin.cases J (Fin.cases L (Fin.cases g (Fin.cases f (Fin.cases w Fin.elim0))))
-    have own : ∀ i, P (v i) :=
-      Fin.cases pj (Fin.cases pl (Fin.cases pg (Fin.cases pf (Fin.cases pw (fun i => Fin.elim0 i)))))
+    have own : ∀ i, P (v i) := by rowₛ
     exact (kh_delta0_truth_l Z.1 B tr co_name_index_body_l co_name_index_closed_l
       (co_name_index_delta_l ..) v own pw).trans (co_name_index_sat_l K (⟨v,fun _ => w⟩ : Env M 5) ..)
   have exist : Kh_truth_d A (Hmem_d I Ω) co_name_index_form_l Fin.elim0 := (co_name_index_form_sat_l ..).mpr
@@ -197,13 +196,10 @@ theoremₛ co_name_order_family_move_l {ω z f g i c X R d Y S j T T' A A'}
     (co_name_stage_form_l.native_l terms (.bound 3) (.bound 2)))
   have closed : φ.FreeClosed := by
     refine ⟨⟨rfl,rfl⟩,kh_counted_closed_l _ _ rfl rfl,co_name_stage_form_l.native_closed_l terms _ _ ?_ rfl rfl⟩
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun k => k.elim0)))))))
+    exact by rowₛ
   let env {D b U B C : M.Domain} (sm : Smem_d I b D U) (hB : M.mem B D) (hC : M.mem C D)
       (hw : M.mem ω D) (hz : M.mem z D) (hf : M.mem f D) (hg : M.mem g D) (hi : M.mem i D) :
-      Env (smdl_structure_l I (R := U) sm.1.2.1) 7 :=
-    ⟨Fin.cases ⟨B,hB⟩ (Fin.cases ⟨C,hC⟩ (Fin.cases ⟨ω,hw⟩ (Fin.cases ⟨z,hz⟩
-      (Fin.cases ⟨f,hf⟩ (Fin.cases ⟨g,hg⟩ (fun _ => ⟨i,hi⟩)))))),fun _ => ⟨ω,hw⟩⟩
+      Env (smdl_structure_l I (R := U) sm.1.2.1) 7 := envₛ[(smdl_structure_l I (R := U) sm.1.2.1) | B, C, ω, z, f, g, i]
   have read {D b U B C : M.Domain} (sm : Smem_d I b D U) (tr : M.TransitiveSet D)
       (hB : M.mem B D) (hC : M.mem C D) (hw : Kh_counted_in_d D ω ω)
       (hz : Kh_counted_in_d D ω z) (hf : Kh_counted_in_d D ω f) (hg : Kh_counted_in_d D ω g)
@@ -217,15 +213,13 @@ theoremₛ co_name_order_family_move_l {ω z f g i c X R d Y S j T T' A A'}
           Kh_counted_in_d D ω p.val ∧ Co_name_stage_bit_d (Kh_counted_in_d D ω) C ω z f g p.val p.val i := by
       have value : (fun k => ((terms k).eval (ρ.push p)).val) =
           (fun k : Fin 7 => [ω,z,f,g,p.val,p.val,i].get k) :=
-        funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (Fin.cases rfl (fun k => k.elim0))))))))
+        funext (by rowₛ)
       have h := co_name_stage_form_l.native_sat_l Z sm tr (ρ.push p) terms (.bound 3) (.bound 2)
       rw [value] at h
       exact (Formula.satisfies_conj_iff ..).trans ((and_congr
         (kh_counted_native_sat_l Z sm tr (ρ.push p) (.bound 3) .newest) h).trans
           (and_congr_right fun hp => co_name_stage_bit_truth_l Z.1 kh_counted_trans_l C ω z f g p.val p.val i
-            (Fin.cases hw (Fin.cases hz (Fin.cases hf (Fin.cases hg
-              (Fin.cases hp (Fin.cases hp (Fin.cases hi (fun k => k.elim0))))))))))
+            (by rowₛ)))
     change Formula.satisfies ρ φ ↔ _
     simp only [φ,Formula.satisfies_forallMem_iff,test]
     exact ⟨fun h p pB => h ⟨p,tr B hB p pB⟩ ((smem_member_l I sm.1 sm.2 _ ⟨B,hB⟩).mpr pB),
@@ -237,10 +231,8 @@ theoremₛ co_name_order_family_move_l {ω z f g i c X R d Y S j T T' A A'}
   have fix {p} (hp : Kh_counted_in_d X ω p) := hp.fixed_l Z hw trX trY src dst map (wH.mem_l trX)
   let ρ := env src hT hA (wH.mem_l trX) (zH.mem_l trX) (fH.mem_l trX) (gH.mem_l trX) (iH.mem_l trX)
   let η := env dst hT' hA' (wH'.mem_l trY) (zH'.mem_l trY) (fH'.mem_l trY) (gH'.mem_l trY) (iH'.mem_l trY)
-  have paired k : Rd_entry_d (ρ.bound k).val (η.bound k).val j :=
-    Fin.cases tt (Fin.cases aa (Fin.cases (fix wH) (Fin.cases (fix zH)
-      (Fin.cases (fix fH) (Fin.cases (fix gH) (fun _ => fix iH)))))) k
-  have move := smap_source_l I Z hw src.1 dst.1 map φ closed ρ η paired
+  have move := smap_source_l I Z hw src.1 dst.1 map φ closed ρ η
+    (by rowₛ [fix wH, fix zH, fix fH, fix gH, fix iH])
   exact (read src trX hT hA wH zH fH gH iH).symm.trans
     (move.trans (read dst trY hT' hA' wH' zH' fH' gH' iH'))
 
@@ -300,9 +292,7 @@ private theoremₛ co_name_chain_schema_read_l {ω z f g o A C κ D c S}
     let η := ((ρ.push α).push β).push p
     have value : (fun j => ((co_name_chain_terms_l j).eval (((ρ.push α).push β).push p)).val) =
         (fun j : Fin 7 => [ω,z,f,g,p.val,α.val,o].get j) := by
-      funext j
-      refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun j => Fin.cases ?_ (fun j => Fin.cases ?_ (fun j =>
-        Fin.cases ?_ (fun j => Fin.cases ?_ (fun j => Fin.cases ?_ (fun j => Fin.elim0 j) j) j) j) j) j) j) j <;> rfl
+      rowₛ
     have bits := co_name_stage_form_l.native_sat_l Z sm tr η co_name_chain_terms_l (.bound 10) (.bound 9)
     change (fun j => ((co_name_chain_terms_l j).eval η).val) = _ at value
     rw [value] at bits

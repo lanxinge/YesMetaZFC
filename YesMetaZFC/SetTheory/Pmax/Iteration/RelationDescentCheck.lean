@@ -63,9 +63,7 @@ theoremₛ il_descent0_drop_l {ω X R b f z} (hw : M.IsOmega ω)
       apply (holds m).mpr
       intro l lw lm x hx lx
       have mw := hw.transitive kp l lw m lm.predecessor_mem
-      obtain_dep ⟨c,cX,mc⟩ := d.1.2.1 m mw
-      balance [trans, (d.2.1 l lw x hx lx), (d.2.1 m mw c cX mc), (d.2.2 m mw l lw lm c cX x hx mc lx),
-        ((holds n).mp ih m mw mn c cX mc)]
+      chaseₛ [d.1.2, d.2]
   obtainₛ (point) g, fn, read := ⟪n ∈ ω ↦ x ∈ X |
     ∃ s ∈ ω, Formula.satisfies_isSuccessor_iff(s, n) ∧ Rd_entry_d(s, x, f)⟫ using I
   case value =>
@@ -78,8 +76,7 @@ theoremₛ il_descent0_drop_l {ω X R b f z} (hw : M.IsOmega ω)
     exact d.1.2.2 s sw x (d.1.bound_l sx).2 c (d.1.bound_l tc).2 sx
       ((Structure.SuccessorOf.eq Z.1 ns tn).symm ▸ tc)
   refine_pack ⟨y,g,yX,zy,yb,fn0_of_function_l kp fn,?_,?_⟩
-  · intro n nw x hx nx
-    balance [below] via [((read n x).mp nx).2]
+  · chaseₛ
   · intro n _ m _ mn x hx c hc nx mc
     obtain_dep ⟨s,sw,sn,sx⟩ := ((read n x).mp nx).2
     obtain_dep ⟨t,tw,tm,tc⟩ := ((read m c).mp mc).2

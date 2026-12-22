@@ -90,10 +90,9 @@ theoremₛ co_transport_counted_prefix_l {ω c d X Y R S e α T N G H B z κ J l
       exact (map.entry_l Z hw xt yt mx my (index i il) (filterFix il iu) hh).mp iu
     · intro iu
       let φ := rd_entry0_m (.bound (2 : Fin 3)) .newest (.bound 1)
-      let ρ : Env M 2 := ⟨Fin.cases H (fun _ => i),fun _ => i⟩
       let η : Env M 2 := ⟨Fin.cases H' (fun _ => i),fun _ => i⟩
       have back := map.exists_delta_l Z hw xt yt mx my φ (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl)
-        (rd_entry0_delta_l ..) ρ η (Fin.cases hh (fun _ => index i il))
+        (rd_entry0_delta_l ..) envₛ[H, i] η (Fin.cases hh (fun _ => index i il))
       have uY := (rd_entry_transitive_l yt (map.1.1.output_mem_of_pairMember hh) iu).2
       obtain_dep ⟨v,_,iv⟩ := back.mpr ⟨U,uY,(rd_entry0_sat_l Z.1 ..).mpr iu⟩
       have iv₀ : Rd_entry_d i v H := (rd_entry0_sat_l Z.1 ..).mp iv
@@ -144,9 +143,7 @@ theoremₛ co_strength_root_fixed_l {ω Ω z p d Y S b W V e}
   have zz := em.natural_l Z hw ty trW sy sw wY z zω
   obtain_dep ⟨C,cQ,h,hQ,cover⟩ := count
   have fn := fn0_function_l kp cover.2.2.1
-  have inj : M.IsSetInjectionFromTo I h C ω := ⟨fn,fun a b i ai bi =>
-    cover.2.2.2 a (fn.input_mem_of_pairMember ai) b (fn.input_mem_of_pairMember bi) i
-      (fn.output_mem_of_pairMember ai) ai bi⟩
+  have inj : M.IsSetInjectionFromTo I h C ω := by chaseₛ [cover.2.2, fn]
   obtain_dep ⟨cc,fix,h',h'W,hi⟩ := em.countable_fixed_l Z hw ty trW sy sw wY cQ cover.1 hQ inj
   have insideRoot := Rt_tuple_d.members_l P.code cover.1 cover.2.1
   have dC : M.mem P.D C := insideRoot 0
@@ -214,10 +211,8 @@ theoremₛ co_strength_check_move_l {ω Ω z p q r P₀}
   let ρ : Env M 19 := ⟨v,fun _ => B⟩
   let η : Env M 19 := ⟨w,fun _ => B⟩
   let t : Fin 19 → Term 19 := .bound
-  have checked' := (co_strength_check0_sat_l kp η t).mp
-    ((smap_delta_l I Z hw Q.transitive trW Q.src sw em (co_strength_check0_m t)
-      (co_strength_check0_m_freeClosed _ (fun _ => rfl)) (co_strength_check0_delta_l t) ρ η img).mp
-      ((co_strength_check0_sat_l kp ρ t).mpr cert))
+  have checked' : Co_strength_check0_d fun j ↦ Definitional.Term.eval η (t j) := by
+    transferₛ from cert via em using [Q.transitive, Q.src]
   have yW : M.mem (w 12) W := em.1.1.output_mem_of_pairMember (img 12)
   have lastIdeal : w 18 = K := em.1.1.1.2 _ _ _ (img 18) ideal
   have low' : Co_ns_trace0_d (w 15) (w 12) K := lastIdeal ▸ checked'.2.2.2.2.2.2.2.2
@@ -235,8 +230,7 @@ theoremₛ co_strength_check_move_l {ω Ω z p q r P₀}
   intro wf
   have kq := co_strength_last_height_l Z hw P Q diag zc id trY sy zj jJ low
   have kr := co_strength_last_height_l Z hw Q R upper zb lb trW sw ze ideal high
-  obtain_dep ⟨ei,counts,small⟩ := co_strength_end_index_l Z wf hw empty P Q row pq.1 diag hα lin zc rows steps limits
-    id sy zj kq aQ nQ gQ bQ checked
+  obtain_dep ⟨ei,counts,small⟩ := fillₛ co_strength_end_index_l via [pq.1]
   have fixed k (ki : M.mem k i) : Rd_entry_d k k e := by
     obtain_dep ⟨s,sQ,si⟩ := small k ki
     exact (em.countable_fixed_l Z hw Q.transitive trW Q.src sw wQ

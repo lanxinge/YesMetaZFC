@@ -75,14 +75,13 @@ theoremₛ co_ad_step_sat_l (K) (S s ω κ B G r : M.Domain) :
     · obtainₛ W, h := ⟪{i, F}⟫
       exact ⟨W,(read W).mpr ⟨i,(h i).mpr (.inl rfl),F,(h F).mpr (.inr rfl),iκ,ord,fn,range,.inl base⟩⟩
     · obtain_dep ⟨T,h⟩ := (ja_order_least0_iff_l K co_ad_next_s (co_ad_env_l ω F)).mp p
-      obtainₛ P, pa := ⟪{i, F}⟫
-      obtainₛ W, un := ⟪P ∪ T⟫
+      letₛ W := ⟪({i, F} as P) ∪ T⟫ with un
       have lift (p : Ja_order_least0_d co_ad_next_s (co_ad_env_l ω F) S s r T) :
           Ja_order_least0_d co_ad_next_s (co_ad_env_l ω F) S s r W := by
         obtain_dep ⟨cand,a,aT,b,bT,U,uT,R,rT,q,qT,V,vT,J,jT,data⟩ := p
         have inc x (hx : M.mem x T) := (un x).mpr (.inr hx)
         exact_pack ⟨cand,a,inc a aT,b,inc b bT,U,inc U uT,R,inc R rT,q,inc q qT,V,inc V vT,J,inc J jT,data⟩
-      exact ⟨W,(read W).mpr ⟨i,(un i).mpr (.inl ((pa i).mpr (.inl rfl))),F,(un F).mpr (.inl ((pa F).mpr (.inr rfl))),
+      exact ⟨W,(read W).mpr ⟨i,(un i).mpr (.inl ((hP i).mpr (.inl rfl))),F,(un F).mpr (.inl ((hP F).mpr (.inr rfl))),
         iκ,ord,fn,range,.inr ⟨n,lift h⟩⟩⟩
 
 theoremₛ co_ad_step_unique_l (K : M.Models KPi) (wf : WellFounded M.mem) {S O s ω κ B}
@@ -257,8 +256,7 @@ theoremₛ co_ad_base_image_l (k) (l : M.Models KP) (e ei ef)
     let ρ : Env N 3 := ⟨fun i => [A,R,T].get i,fun _ => T⟩
     transferₛ from fn via e
   let ρ : Env N 2 := ⟨fun i => [w,X].get i,fun _ => w⟩
-  have g := (oc_grid_sat_l (hE := l.1) (image_env_l e ρ) (.bound 0) (.bound 1)).mp
-    ((delta0_image_l e ei ef (oc_grid_delta_l ..) ρ).mp ((oc_grid_sat_l (hE := k.1) ρ ..).mpr grid))
+  have g : Oc_grid_d (e (ρ.bound 0)) (e (ρ.bound 1)) := by transferₛ from grid via e
   refine_pack ⟨e X,e C,e Y,g,push fn,push b,?_,?_⟩
   · intro p hp n hn pn
     obtain ⟨q,hq,rfl⟩ := (ef X p).mp hp

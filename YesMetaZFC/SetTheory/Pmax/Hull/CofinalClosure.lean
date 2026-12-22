@@ -33,8 +33,7 @@ private theoremₛ mh_cofinal_union_l {ω θ cf μ A U} (hw : M.IsOmega ω)
     (fun x hx => ((rg x).mp hx).imp fun _ h => ⟨fn.input_mem_of_pairMember h,h⟩)
   have rθ : M.MemberSubset R θ := fun x hx => ((rg x).mp hx).elim fun _ h => fn.output_mem_of_pairMember h
   obtain_dep ⟨β,βθ,ub⟩ := (ZF.small_subset_bounded_l I Z hc rθ μc rμ).exists_bound
-  obtain_dep ⟨ν,νθ,inf,μν,βν⟩ := ZF.common_cardinal_l I Z lim.1 wθ μθ βθ
-  obtain_dep ⟨j,ji⟩ := μν
+  obtain_dep ⟨ν, νθ, inf, ⟨j,ji⟩, βν⟩ := ZF.common_cardinal_l I Z lim.1 wθ μθ βθ
   obtain_dep ⟨g,gi⟩ := size
   have aν := ZF.exists_compositionInjection Z I gi ji
   refine ⟨ν,νθ,ZFC.infinite_union_l I CM hw inf aν un (fun T ta => ?_)⟩

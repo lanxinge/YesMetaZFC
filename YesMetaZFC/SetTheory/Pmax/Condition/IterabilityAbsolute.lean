@@ -95,8 +95,7 @@ theoremₛ co_short_archive_hc_l {ω Ω z c X R κ J HC P L C}
   have wΩ := (hΩ.2 ω ow).mpr ⟨d,id.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,d,id.1⟩ hΩ
   have zα := diag.order.ordinal.empty_mem_of_nonempty kp ⟨i,last.predecessor_mem⟩ zero
-  obtain_dep ⟨V,D,W,A,U,K,_,_,_,_,arch,_⟩ := il_history0_l CM hw diag lin zα zero root src κX JX kx th un
-    steps limits ((hΩ.2 α diag.order.ordinal).mp aΩ) count pr ops codes
+  obtain_dep ⟨V,D,W,A,U,K,_,_,_,_,arch,_⟩ := fillₛ il_history0_l via [(hΩ.2 α diag.order.ordinal).mp aΩ]
   have wH := ZF.h_ordinal_l I Z reg.isLimitOrdinal hc wΩ
   have zH := ZF.h_transitive_l I Z hc α (small 0) z zα
   have cH := (rd_entry_transitive_l (ZF.h_transitive_l I Z hc) (small 2) root).2

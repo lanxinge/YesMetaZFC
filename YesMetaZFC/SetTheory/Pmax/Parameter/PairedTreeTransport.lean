@@ -73,11 +73,7 @@ theoremₛ Ka_rank_d.no_overlap_l {ω P Q F G T U D α H x}
   have jw := fj.input_mem_of_pairMember jq
   have step : Ka_step_d ω P Q T U p q := ⟨s,st,t,tu,v,vt,w,wu,pair,code,
     ⟨i,iw,j,jw,fs,fv,ij,sv⟩,⟨i,iw,j,jw,ft,fw,ij,tw⟩⟩
-  have pd := fj.output_mem_of_pairMember ip
-  have qd := fj.output_mem_of_pairMember jq
-  have aα := fr.output_mem_of_pairMember ia
-  have bα := fr.output_mem_of_pairMember jb
-  exact (edges b a).mpr ⟨bα,aα,rank.2.2.2 p pd q qd a aα b bα pa qb step⟩
+  chaseₛ [rank.2.2]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_PairedTreeCertificate
@@ -144,12 +140,8 @@ theoremₛ ka_rank_collapse_l {ω θ N c R K d S j P Q T U P' Q' T' U' D α H}
   let L := smdl_structure_l I (R := R) src.1.2.1
   let W := smdl_structure_l I (R := S) dst.1.2.1
   let f := map.1.1
-  let ρ : Env L 5 := ⟨fun i => [⟨ω,f.input_mem_of_pairMember ww⟩,⟨P,f.input_mem_of_pairMember pp⟩,
-    ⟨Q,f.input_mem_of_pairMember qq⟩,⟨T,f.input_mem_of_pairMember tt⟩,⟨U,f.input_mem_of_pairMember uu⟩].get i,
-    fun _ => ⟨ω,f.input_mem_of_pairMember ww⟩⟩
-  let σ : Env W 5 := ⟨fun i => [⟨ω,f.output_mem_of_pairMember ww⟩,⟨P',f.output_mem_of_pairMember pp⟩,
-    ⟨Q',f.output_mem_of_pairMember qq⟩,⟨T',f.output_mem_of_pairMember tt⟩,⟨U',f.output_mem_of_pairMember uu⟩].get i,
-    fun _ => ⟨ω,f.output_mem_of_pairMember ww⟩⟩
+  let ρ := envₛ[L | ω, P, Q, T, U]
+  let σ := envₛ[W | ω, P', Q', T', U']
   let φ := ka_rank_m (.bound (3 : Fin 8)) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 2) (.bound 1) .newest
   have closed : φ.FreeClosed := by balance [ka_rank_m_freeClosed, Eq.refl]
   have delta : φ.IsDelta0 := ka_rank_delta_l ..

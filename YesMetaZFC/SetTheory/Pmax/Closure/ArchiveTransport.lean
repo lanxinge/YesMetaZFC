@@ -38,8 +38,7 @@ theoremₛ cl_record0_iff_l (K) {ω z δ a p : M.Domain} {v : Fin 19 → M.Domai
   · rintro ⟨h,zv,dv,av,edge,D,S,tag,model,height⟩
     have pair := ((co_member0_iff_l K).mp model).2.1.1
     obtain_dep ⟨A,ha,da⟩ := (kpair_union_l M pair D).mpr (.inl rfl)
-    obtain_dep ⟨B,hb,sb⟩ := (kpair_union_l M pair S).mpr (.inr rfl)
-    balance via []
+    balance via [(kpair_union_l M pair S).mpr (.inr rfl)]
 
 /-- 根模型两坐标受其原配对码界定，整个原档案可沿成员满嵌入双向运输。 -/
 theoremₛ cl_limit_record_image_l (K k e ei)

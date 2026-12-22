@@ -44,10 +44,9 @@ theoremₛ co_hchi_ma_l {χ H η} (lim : M.IsLimitOrdinal χ) (hH : H_d I χ H)
     exact ⟨p,(hH p).mpr (ZF.hmem_of_subset_l I Z lim t
       (fun q hq => ((hp q).mp hq).elim (fun e => e.symm ▸ h 0) (fun e => e.symm ▸ h 1)) μχ sz),hp⟩
   let J := rt_pair_l tr nh Z.1 pair
-  let ρ : Env L 2 := ⟨Fin.cases w (fun _ => κ),fun _ => w⟩
   have entry (p q R : L.Domain) : Entry_d L p q R ↔ Entry_d M p.val q.val R.val := rt_entry_l tr nh Z.1 p q R
   have injection := rt_injection_l tr nh Z.1 (KP.exists_pair K) pair
-  apply (co_ma_le_sat_l J ext ρ (.bound 0) (.bound 1)).mpr
+  apply (co_ma_le_sat_l J ext envₛ[w, κ] (.bound 0) (.bound 1)).mpr
   intro P R D ne order ccc small dense
   have orderM : Cond_order_d M P.val R.val P.val := by
     refine ⟨fun p hp => (entry ..).mp (order.refl (lift P p hp) hp), ?_, ?_⟩

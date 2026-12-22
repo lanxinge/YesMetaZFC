@@ -68,9 +68,7 @@ theoremₛ cl_ns_raw_functions_l {ω Ω C γ π J Q R} {U}
       exact ⟨v,Fin.cases (hc i hi) (Fin.cases (diag i hi) fun _ => ib),
         (cl_ind_next_sat_l (⟨v,fun _ => Ω⟩ : Env M 3) ..).mpr ((fs i b).mp ib).2⟩)
     exact ⟨nu_pred_class_l I hU c,⟨c,hc,rfl⟩,(cl_ind_next_sat_l ρ ..).mp sat⟩
-  · intro A sub
-    obtain_dep ⟨_,t,_,_,read⟩ := subsets A sub
-    exact ⟨t,read⟩
+  · chaseₛ
   · apply ordinalClass fr
     intro i hi
     obtain_dep ⟨x,hx,ix⟩ := ff.2.1 i hi
@@ -230,8 +228,7 @@ theoremₛ cl_ns_syntax_l {ω Ω} {U} (hU s) (hw : M.IsOmega ω) (wΩ : M.mem ω
     intro a l F r hf
     have aD := (d a).mpr ⟨l,F,r,hf⟩
     obtain_dep ⟨b,bC,ba⟩ := (cl_ns_bounded_const_l CM hU s wΩ ⟨k,ck⟩ seed D iD a).mp aD
-    obtain_dep ⟨j,G,t,bf⟩ := (hC b).mp bC
-    exact_pack ⟨b,j,G,t,bf,ba⟩
+    balance via [(hC b).mp bC]
 
 /-- 短项的序数标签对应。低段取地面常值类，余下的每个指标由同一个自然数
     偏移得到。两个成员关系逐对相同。 -/

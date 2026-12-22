@@ -117,7 +117,6 @@ theoremₛ cl_real_next_l {ω Ω x B S κ} (hw : M.IsOmega ω) (acc : Acc M.mem 
     · intro y hy
       obtain_dep ⟨b,bA,yb⟩ := (un y).mp (fix.symm ▸ hy)
       obtain_dep ⟨i,ib⟩ := (hA b).mp bA
-      obtain ⟨iΩ,ij⟩ := (hr.2 i b).mp ib
-      exact ⟨b,(c b).mpr ⟨jf.output_mem_of_pairMember ij,small i b iΩ ij⟩,yb⟩
+      chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

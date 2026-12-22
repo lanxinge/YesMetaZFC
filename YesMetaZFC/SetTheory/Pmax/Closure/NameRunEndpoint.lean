@@ -49,10 +49,7 @@ theoremₛ Co_prepared_q_d.name_run_endpoint_l {ω Ω A z X p₀ u x E : M.Domai
   have full := smem_full_l I Q.src Q.transitive
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
   have lim := co_hartogs_omega_limit_l k Q.omega Q.height
-  let η : Env W 1 := ⟨fun _ => Q.k,fun _ => Q.k⟩
-  have limK : M.IsLimitOrdinal Q.k.val := (KP.limit0_sat_l K (image_env_l e η) .newest).mp
-    ((smem_delta_image_l I Q.src Q.transitive (KP.limit0_delta_l _) η).mp
-      ((KP.limit0_sat_l k η .newest).mpr lim))
+  have limK : M.IsLimitOrdinal Q.k.val := by transferₛ from lim via Q.src
   have κΩ := co_critical_countable_l Z hΩ Q.transitive Q.count limK.1 Q.k.property
   obtain_dep ⟨T₀,N₀,G₀,H,h₀,order,lin,cofinal,preserve,counted⟩ := Q.name_run_prefinal_l CM wf hw zero ez cs view ip P
   obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
@@ -113,7 +110,6 @@ theoremₛ Co_prepared_q_d.name_run_endpoint_l {ω Ω A z X p₀ u x E : M.Domai
     exact ⟨fun d => (old.model d).trans (new.model d),fun a at' f => (old.arrows a at' f).trans (new.arrows a at' f),
       fun F => (old.filter F).trans (new.filter F)⟩
   · intro l q il lq R v vR
-    obtain_dep ⟨_,f,endR,zR,_,_,rf,_,ab,fix⟩ := tail il lq R vR
-    exact_pack ⟨endR,zR,f,rf,ab,fix⟩
+    balance via [tail il lq R vR]
 
 end YesMetaZFC.SetTheory.Pmax

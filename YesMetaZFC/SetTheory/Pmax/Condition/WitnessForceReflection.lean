@@ -96,10 +96,7 @@ theoremₛ kh_hmem_elem_l (e : N.Domain → M.Domain)
     {Ω} (card : N.IsCardinal J Ω) (A : N.Domain) {n} (φ) (v : Fin n → N.Domain) :
     Kh_truth_d A (Hmem_d J Ω) φ v ↔ Kh_truth_d (e A) (Hmem_d I (e Ω)) φ (e ∘ v) := by
   obtain_dep ⟨H,hH⟩ := ZF.h_exists_l J W card
-  let σ : Env N 2 := ⟨Fin.cases Ω (fun _ => H),fun _ => Ω⟩
-  have hH' : H_d I (e Ω) (e H) := (h_sat_l I Z.1 (image_env_l e σ) (.bound 0) (.bound 1)).mp
-    ((elem (h_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1)) (h_m_freeClosed _ _ rfl rfl) σ).mp
-      ((h_sat_l J W.1 σ (.bound 0) (.bound 1)).mpr hH))
+  have hH' : H_d I (e Ω) (e H) := by transferₛ from hH via elem
   let ρ : Env N (n+2) := ⟨Fin.cases A (Fin.cases H v),fun _ => A⟩
   let t (i : Fin n) : Term (n+2) := .bound i.succ.succ
   let θ : Formula 1 (n+2) := rt_lower_m φ.guard_l (.bound 0) (.bound 1) t
@@ -157,8 +154,7 @@ theoremₛ co_witness_root_pull_l (e elem)
       S'.D = D ∧ S'.c = c ∧ S'.R = R ∧ S'.k.val = κ ∧ S'.J.val = J₀ ∧ S'.a.val = a := by
   let v : Fin 9 → N.Domain := fun i => [ω,p,D,J₀,a,c,R,κ,L].get i
   let s : Fin 9 → M.Domain := fun i => [e ω,e p,S.D,S.J.val,S.a.val,S.c,S.R,S.k.val,e L].get i
-  have align : e ∘ v = s := funext (Fin.cases rfl (Fin.cases rfl (Fin.cases id (Fin.cases ij (Fin.cases ia
-    (Fin.cases ic (Fin.cases ir (Fin.cases ik (Fin.cases rfl fun i => i.elim0)))))))))
+  have align : e ∘ v = s := funext (by rowₛ)
   obtainₛ g, gg := ⟪idₛ(e ω)⟫ using I
   have wΩ := (hΩ.2 _ (hw.isOrdinal K)).mpr ⟨g,gg.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,g,gg.1⟩ hΩ
@@ -185,8 +181,7 @@ theoremₛ co_witness_root_pull_l (e elem)
   have base := (co_base_hc_truth_l CN hw' hΩ' pr' ops' hc).mp bo
   let v' : Fin 7 → N.Domain := fun i => [ω,L,C,z,κ,J₀,c].get i
   have align' : e ∘ v' = (fun i : Fin 7 => [e ω,e L,e C,e z,S.k.val,S.J.val,S.c].get i) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases ik (Fin.cases ij (Fin.cases ic fun i => i.elim0)))))))
+    funext (by rowₛ)
   have it := (co_base_iter_hc_l CM (A := e A) wf hw hΩ zero (co_condition_base_of_l Z wf hw S) pr ops codes).mpr S.iterable
   have it' := (kh_hmem_elem_l Z W e elem (hΩ'.isCardinal W J) A co_iterable_hc_m v').mpr (align'.symm ▸ it)
   balance [co_condition_base_make_l, Iff.mp, co_base_iter_hc_l]
@@ -273,9 +268,7 @@ theoremₛ co_witness_forced_reflect_l {ω Ω Λ A z p x S L C B R b V W τ Y W'
     funext fun i => (congrArg e (evalN i)).trans rfl
   have sat := (co_w_forcing_input_sat_l K (image_env_l e ζ) k (.bound 0) (.bound 1)).mpr (evalM.symm ▸ inM)
   have inN : Co_w_forcing_input_d KN a' d'.η d'.β := by
-    have h : Co_w_forcing_input_d KN (fun i => (k i).eval ζ) d'.η d'.β :=
-      (co_w_forcing_input_sat_l KN ζ k (.bound 0) (.bound 1)).mp
-        ((elem α (co_w_forcing_input_m_freeClosed _ _ _ (fun _ => rfl) rfl rfl) ζ).mpr sat)
+    have h : Co_w_forcing_input_d KN (fun i => (k i).eval ζ) d'.η d'.β := by transferₛ from sat via elem
     rwa [funext evalN] at h
   obtain_dep ⟨hwN,hΩN,zeroN,xDN,pairN,lettersN,codesN,ON,hbN,rankN,bVN,rVN,oβN,powN,sizeN,τβN,
     prodN,powN',sizeN',ρβN⟩ := inN
@@ -309,9 +302,7 @@ theoremₛ co_witness_forced_reflect_l {ω Ω Λ A z p x S L C B R b V W τ Y W'
   have eq : e ∘ u = co_rw_source_l ω z p x P.c P.k.val P.J.val P.a.val S L C := by
     dsimp only [u]
     rw [show P'.c = a' 8 from ce,show P'.k.val = a' 10 from ke,show P'.J.val = a' 11 from je,show P'.a.val = a' 12 from ae]
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun j => j.elim0)))))))))) i
+    rowₛ
   exact eq ▸ out
 
 end YesMetaZFC.SetTheory.Pmax

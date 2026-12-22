@@ -143,16 +143,11 @@ private theoremₛ cl_lpowerset_ground_seed_l {ω B₀ U} {w Ω} {j}
   let t : (LR).Domain := ⟨U,(lr_iff_l Z hseed U).mpr seedU⟩
   let b : (LR).Domain := ⟨B₀,by balance [Iff.mpr, lr_iff_l, la_transitive_l, tc.1, tc.2.1]⟩
   have real (a : (LR).Domain) : Fn0_d w w a ↔ Fn0_d ω ω (e a) := by
-    let ρ : Env LR 2 := ⟨Fin.cases w (fun _ => a),fun _ => a⟩
-    have transport : Fn0_d w w a ↔ Fn0_d (e w) (e w) (e a) :=
-      (fn0_sat_l W.1 ρ (.bound 0) (.bound 0) (.bound 1)).symm.trans
-        ((delta0_image_l e ei full (fn0_delta_l ..) ρ).trans (fn0_sat_l Z.1 (image_env_l e ρ) ..))
+    have transport : Fn0_d w w a ↔ Fn0_d (e w) (e w) (e a) := by transferₛ via e using [W.1, Z.1]
     rw [show e w = ω from ew] at transport
     exact transport
   have real' (a : (LR).Domain) : Fn0_d w w a ↔ Fn0_d (j w) (j w) (j a) := by
-    let ρ : Env LR 2 := ⟨Fin.cases w (fun _ => a),fun _ => a⟩
-    exact (fn0_sat_l W.1 ρ (.bound 0) (.bound 0) (.bound 1)).symm.trans
-      ((delta0_image_l j ji jf (fn0_delta_l ..) ρ).trans (fn0_sat_l ZE.1 (image_env_l j ρ) ..))
+    transferₛ via j using [W.1, ZE.1]
   obtain_dep ⟨C,hc⟩ := ZF.h_exists_l I ZE (hΩ.isCardinal ZE I)
   obtainₛ i, idw := ⟪idₛ(j w)⟫ using I
   have wΩ := (hΩ.2 (j w) (hw.isOrdinal K)).mpr ⟨i,idw.1⟩
@@ -271,10 +266,7 @@ theoremₛ co_pmax_powerset_lr_l {ω Ω Λ m B₀ K₀ z}
   obtain_dep ⟨X,xL,read⟩ := cl_lpowerset_filter_l ZE ωE hκE hμ oz pow seed layer ns (ground B) aΩ
   have imageG x : E.mem x X ↔ ∃ p, G p ∧ j p = x := by
     constructor
-    · intro h
-      obtain_dep ⟨xB,hx⟩ := (read x).mp h
-      obtain ⟨p,pB,rfl⟩ := (jf B x).mp xB
-      exact ⟨p,(cert p pB).mpr hx,rfl⟩
+    · chaseₛ
     · rintro ⟨p,gp,rfl⟩
       have pB := (gen.proper p gp).1
       exact (read (j p)).mpr ⟨(image_member_l j ji jf).mpr pB,(cert p pB).mp gp⟩

@@ -344,8 +344,7 @@ theoremₛ ma_two_atom_task_l .. (hZF) {ω κ e₀ B_dec T_sp K_sq R_two}
     intro _ D _ h
     apply (hPowB D).mpr
     rcases h with ⟨_, hs⟩ | ⟨_, hs⟩
-    · intro z hz
-      exact ((hs z).mp hz).symm ▸ he₀B
+    · chaseₛ
     · intro z hz
       exact False.elim (hs z hz)
   have hTmem : M.mem τ_two T_sp := by
@@ -382,8 +381,7 @@ theoremₛ ma_dec_rel_val_l {M : Structure.{u}} (hZF) {B R e₀ κ K_sq P_chk G_
       ∃ u S p, M.mem u K_sq ∧ M.PairMember I u S τ ∧ M.mem p S ∧ U p ∧ e u = w := by
     constructor
     · intro hw
-      obtain_dep ⟨π, p, hpT, hpU, hπw⟩ := (qval_mem_l O hZF hU hVd).mp hw
-      obtain_dep ⟨v, hvp, hvT⟩ := hpT
+      obtain_dep ⟨π, p, ⟨v, hvp, hvT⟩, hpU, hπw⟩ := (qval_mem_l O hZF hU hVd).mp hw
       obtain_dep ⟨u, π', S, p', hv', huπ, huS, hpS, _⟩ := (hDec v).mp hvT
       obtain ⟨hπeq, hpeq⟩ := kpair_injective_l M hvp hv'
       obtain_dep ⟨huK, huchk⟩ := (hPair.2.2.2 u π').mp huπ
@@ -397,8 +395,7 @@ theoremₛ ma_dec_rel_val_l {M : Structure.{u}} (hZF) {B R e₀ κ K_sq P_chk G_
   · rintro ⟨w, hwkp, hwV⟩
     obtain_dep ⟨u, S, p, huK, huS, hpS, hpU, rfl⟩ := (hm w).mp hwV
     obtain_dep ⟨x, hxκ, y, hyκ, hukp⟩ := (hPair.1 u).mp huK
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l E (image_kpair_l e he hukp) hwkp
-    exact_pack ⟨x, y, u, S, p, hxκ, hyκ, hukp, rfl, rfl, huS, hpS, hpU⟩
+    balance via [kpair_injective_l E (image_kpair_l e he hukp) hwkp]
   · rintro ⟨x, y, u, S, p, hxκ, hyκ, hukp, rfl, rfl, huS, hpS, hpU⟩
     exact ⟨e u, image_kpair_l e he hukp,
       (hm (e u)).mpr ⟨u, S, p, (hPair.1 u).mpr ⟨x, hxκ, y, hyκ, hukp⟩, huS, hpS, hpU, rfl⟩⟩
@@ -467,9 +464,7 @@ private theoremₛ ma_succ_stage_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   letₛ s_α := ⟪succₛ(α)⟫
   have hsα_η : M.mem s_α η := by balance [infinite_cardinal_succ_mem_l hZF I]
   have hSub_sαη : M.MemberSubset s_α η := fun z hz => by
-    rcases (hs_α z).mp hz with hzα | hSame
-    · exact hη.1.1.transitive α hαη z hzα
-    · exact (hZF.1.eq_of_same_members z α hSame) ▸ hαη
+    balance [hη.1.1.transitive, hZF.1.eq_of_same_members]
   have hsα_sη : M.mem s_α sη := (hsη s_α).mpr (Or.inl hsα_η)
   obtain ⟨D_sα, hD_sα⟩ := (hIter.1.conditions.2.2 s_α).mp hsα_sη
   obtain ⟨V_sα, hV_sα⟩ := (hIter.1.relations.2.2 s_α).mp hsα_sη
@@ -693,8 +688,7 @@ private theoremₛ ma_two_atom_contradiction_l {M : Structure.{u}} (hZFC : M.Mod
       have hS_τ : M.PairMember I v S_one τ_two :=
         (hτ_two v S_one).mpr ⟨hvK, Or.inl ⟨⟨x, y, hxκ, hyκ, hvkp, ⟨v, hvkp, hvR⟩⟩, hS_one⟩⟩
       exact (hDec_val.1 (e_α v)).mpr ⟨v, S_one, e₀, hvK, hS_τ, (hS_one e₀).mpr rfl, he₀Gα, rfl⟩
-  have hTwoGood := ma_two_atom_good_l hZF hE_α hω he₀κ hOne hTwo_ord htwoω h10 h20 h12
-    hR_graph hR_two e_α hi_α he_α
+  haveₛ hTwoGood := ma_two_atom_good_l via [hE_α]
   have hEKP := ZF.modelsKP (ZFC.models_zf_l hE_α)
   let J_Eα := kpair_interpretation_l E_α hE_α.1 (KP.exists_pair hEKP)
   have hωEα : E_α.IsOmega (e_α ω) := by balance [image_omega_kp_l]
@@ -876,9 +870,8 @@ theoremₛ ma_decided_continuum_lower_l .. (hZFC)
   obtain_dep ⟨H_η, hHη, _⟩ := Generic_d.value_set_l hZF hStage_η.order hGη e
     (fun a => (gval_check_map_l hStage_η.order hZF hGη he₀G e hv a (e a)).mpr rfl)
   let eomega := e ω; let eQ2 := e Q_fun₂; let eeta := e η
-  letₛ Pow_ω := ⟪𝒫(eomega)⟫
-  obtainₛ F_cont, hF_fn, hF_spec := ⟪d ∈ eeta ↦ S ∈ Pow_ω |
-    ∀ n', n' ∈ S ↔ n' ∈ eomega ∧ ∃ w' q', KPair_d(w', d, n') ∧ ⟨w', q'⟩[_] ∈ eQ2 ∧ q' ∈ H_η⟫ using J
+  letₛ F_cont := ⟪d ∈ eeta ↦ S ∈ (𝒫(eomega) as Pow_ω) |
+    ∀ n', n' ∈ S ↔ n' ∈ eomega ∧ ∃ w' q', KPair_d(w', d, n') ∧ ⟨w', q'⟩[_] ∈ eQ2 ∧ q' ∈ H_η⟫ using J with hF_fn, hF_spec
   case total =>
     intro d _
     letₛ S := ⟪n' ∈ eomega | ∃ w' q', KPair_d(w', d, n') ∧ ⟨w', q'⟩[_] ∈ eQ2 ∧ q' ∈ H_η⟫ using J

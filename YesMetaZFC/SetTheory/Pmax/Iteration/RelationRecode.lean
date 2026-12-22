@@ -27,9 +27,7 @@ theoremₛ il_coordinate_map_l {ω c X R d Y S π κ ζ E D t}
     obtain_dep ⟨x,_,xy⟩ := πb.2 y ((my.2.2.2 y ζ ((coords y).mp hy)).1)
     obtain_dep ⟨s,sx⟩ := onto x ((πe.relation_l I Z hw mx my xy k).mpr ((coords y).mp hy))
     exact ⟨s,ft.input_mem_of_pairMember sx,(spec s y).mpr ⟨ft.input_mem_of_pairMember sx,x,sx,xy⟩⟩
-  · intro s x y sx sy
-    obtain_dep ⟨_,x',sx',xy⟩ := (spec s y).mp sy
-    exact ft.1.2 s x' x sx' sx ▸ xy
+  · chaseₛ
 
 /-- 同一滤子的成员迹沿实际坐标图逐点对应。双向覆盖只量化滤子成员。 -/
 noncomputable def Il_filter_recode_d (b U V : M.Domain) : Prop :=

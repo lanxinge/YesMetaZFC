@@ -27,8 +27,7 @@ theoremₛ cl_mem_graph_l (K : M.Models KP) {A R x y} (h : Rd_fun_d .mem A A A R
   constructor
   · rintro ⟨t,tag,ht⟩
     obtain_dep ⟨a,b,ha,hb,ab,code⟩ := (h t).mp ht
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag code
-    exact ⟨ha,hb,ab⟩
+    chaseₛ
   · rintro ⟨hx,hy,xy⟩
     obtain_dep ⟨t,tag⟩ := (kp_pair_l K).total x y
     exact ⟨t,tag,(h t).mpr ⟨x,y,hx,hy,xy,tag⟩⟩
@@ -117,15 +116,9 @@ theoremₛ cl_initial_rank_l (K sep)
     intro b v bv
     obtain_dep ⟨hb,bv'⟩ := read.mp bv
     refine ⟨hb,fun c hc _ => ?_,fun t => ?_⟩
-    · obtain_dep ⟨w,_,cw⟩ := hi.function.2.1 c (nested c hc)
-      exact ⟨w,read.mpr ⟨hc,cw⟩⟩
+    · chaseₛ [hi]
     · refine ((hi.graph_l.2 b v bv').2.2 t).trans ?_
-      constructor
-      · rintro ⟨c,hc,cb,ct⟩
-        have ca := down b hb c hc cb
-        exact ⟨c,ca,(same c b ca hb).mpr cb,read.mpr ⟨ca,ct⟩⟩
-      · rintro ⟨c,hc,cb,ct⟩
-        exact ⟨c,nested c hc,(same c b hc hb).mp cb,(read.mp ct).2⟩
+      chaseₛ
   exact wc_value_unique_l K.1 sep (lo.well_founded_l K) ⟨F,lo.graph_l,ax⟩
     ⟨L,graph,read.mpr ⟨(lo.function.bound_l ax).1,ay⟩⟩
 

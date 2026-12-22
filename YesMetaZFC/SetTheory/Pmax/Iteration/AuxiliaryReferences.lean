@@ -72,10 +72,7 @@ theoremₛ il_aux_surjection_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨n,hn,fn⟩ := type hp
     obtain_dep ⟨i,hi,x,hx,pair⟩ := fn.1 c cp
     exact ⟨e i,mem.mpr (hw.transitive kp n hn i hi),e x,mem.mpr hx,image_kpair_l e full pair⟩
-  · intro i hi
-    obtain ⟨n,hn,rfl⟩ := (full ω i).mp hi
-    obtain_dep ⟨p,hp,y,ny⟩ := total n hn
-    exact ⟨e y,mem.mpr (bounds hp ny).2,(edge (e n) (e y)).mpr ⟨p,hp,n,y,ny,rfl,rfl⟩⟩
+  · chaseₛ
   · intro i _ x _ y _ ix iy
     obtain_dep ⟨p,hp,n,a,na,rfl,rfl⟩ := (edge i x).mp ix
     obtain_dep ⟨q,hq,m,c,mc,nm,rfl⟩ := (edge (e n) y).mp iy
@@ -86,10 +83,7 @@ theoremₛ il_aux_surjection_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have lift {s i j} (h : Entry_d M r s R) : Rd_entry_d i j s → Rd_entry_d i j r :=
       fun ⟨v,pair,vs⟩ => ⟨v,pair,((order r s).mp h).2.2 v vs⟩
     exact congrArg e ((fn0_function_l kp fn).1.2 _ _ _ (lift rp na) (lift rq mc))
-  · intro y hy
-    obtain ⟨x,hx,rfl⟩ := (full X y).mp hy
-    obtain_dep ⟨p,hp,i,ix⟩ := onto x hx
-    exact ⟨e i,mem.mpr (bounds hp ix).1,(edge (e i) (e x)).mpr ⟨p,hp,i,x,ix,rfl,rfl⟩⟩
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_AuxiliaryCollapse

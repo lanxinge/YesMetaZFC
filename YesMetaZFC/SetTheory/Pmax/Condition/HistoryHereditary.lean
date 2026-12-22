@@ -35,8 +35,7 @@ theoremₛ co_terminal_size_l {ω Ω γ T Q G H E z c₀ κ₀ J₀ S d Y R}
       obtain_dep ⟨ev,ew⟩ := kpair_injective_l M src.1.1 pair
       subst V W
       obtain_dep ⟨f,_,if',fn,_,onto⟩ := row iΩ
-      have eq := ef.2 i f e if' ie
-      exact eq ▸ ⟨fn,onto⟩
+      chaseₛ
   obtain_dep ⟨A,f,prod,fn,onto,_⟩ := cone.enumeration_l Z pre (fun _ h => h) en
   exact ZF.ordinal_image_bound_l I Z lim.1 (ZF.infinite_product_l I Z hw inf
     (ZF.exists_inclusionInjection Z I (fun _ h => h)) inf.2 prod) fn onto
@@ -78,10 +77,7 @@ theoremₛ co_history_hchi_l {ω Ω γ T Q G H E z c₀ X₀ R₀ κ₀ J₀ S d
     rcases ((hγ i).mp iγ).imp id (Z.1.eq_of_same_members i Ω) with iΩ | eq
     · have data := co_stage_read_l Z diag stages iγ ic src
       exact (layer X).mpr (ZF.hmem_of_subset_l I Z kl data.1 (fun _ h => h) wχ (co_enum_read_l Z (data.2 iΩ)).1)
-    · subst i
-      have eq := diag.model_function.2 Ω c d ic Ωd
-      subst c
-      exact (smdl_unique_l I src.1 dst.1).1.symm ▸ YK
+    · chaseₛ [diag]
   have relation {X W f} (XK : M.mem X K) (WK : M.mem W K) (fn : M.IsSetFunctionFromTo I f X W) : M.mem f K :=
     ZFC.h_function_l CM hw reg wχ layer XK (fn.mono_target_l I (closed W WK))
   have TK := ZFC.h_relation_l CM hw reg wχ layer γK γK (R := T) (fun p pT => by
@@ -99,8 +95,7 @@ theoremₛ co_history_hchi_l {ω Ω γ T Q G H E z c₀ X₀ R₀ κ₀ J₀ S d
       exact ⟨x,hx,y,hy,pair⟩)
     balance [ZFC.h_kpair_l, src.1.1]
   have QK := ZFC.h_function_l CM hw reg wχ layer γK (F := Q) ⟨diag.model_function,diag.model_domain,fun i hi => by
-    obtain_dep ⟨c,ic⟩ := (diag.model_domain i).mp hi
-    exact ⟨c,codeK i c ic,ic⟩⟩
+    chaseₛ [diag]⟩
   have GK := ZFC.h_function_l CM hw reg wχ layer TK (F := G) ⟨diag.map_function,diag.map_domain,fun p pT => by
     obtain_dep ⟨i,j,pair⟩ := diag.order.relation p pT
     obtain ⟨iγ,jγ⟩ := diag.order.bound i j ⟨p,pair,pT⟩
@@ -182,12 +177,10 @@ theoremₛ co_history_run_hchi_l {ω Ω z c κ J S γ F T Q G H E r χ K}
       fun j k f jf => (same.2.1 j k f (diag.order.bound j k (diag.map_bound_l Z jf)).2).mpr jf)
     have hK := small (v 4) H HK (il_table_subset_l Z steps.1.1 fun j u ju => (same.2.2.1 j (hb j u ju).1 u).mpr ju)
     have eK := small (v 5) E EK (il_table_subset_l Z ef.1 fun j e je => (same.2.2.2 j (eb j e je).1 e).mpr je)
-    exact co_hchi_tuple_l CM hw reg wχ layer cv (Fin.cases aK (Fin.cases tK (Fin.cases qK
-      (Fin.cases gK (Fin.cases hK (Fin.cases eK (fun i => Fin.elim0 i)))))))
+    exact co_hchi_tuple_l CM hw reg wχ layer cv (by rowₛ)
   · subst i
     have eq := run.1.2.1.2 Ω s r is last
-    exact eq.symm ▸ co_hchi_tuple_l CM hw reg wχ layer code (Fin.cases γK (Fin.cases TK (Fin.cases QK
-      (Fin.cases GK (Fin.cases HK (Fin.cases EK (fun i => Fin.elim0 i)))))))
+    exact eq.symm ▸ co_hchi_tuple_l CM hw reg wχ layer code (by rowₛ)
 
 /-- 用一份位于受保护 Hχ 内的实际元组交付 NS 正确历史，供参数壳纳入初始对象。 -/
 theoremₛ co_condition_hchi_archive_l {ω Ω z c X R κ J P NS χ K}
@@ -230,9 +223,7 @@ theoremₛ co_condition_hchi_archive_l {ω Ω z c X R κ J P NS χ K}
   have CK := sub C club.1.1
   let v : Fin 14 → M.Domain := fun i => [S,γ,F,T,Q,G,H,E,d,Y,W,r,J',C].get i
   have slots : ∀ i, M.mem (v i) K :=
-    Fin.cases SK (Fin.cases γK (Fin.cases FK (Fin.cases TK (Fin.cases QK (Fin.cases GK (Fin.cases HK
-      (Fin.cases EK (Fin.cases dK (Fin.cases YK (Fin.cases WK (Fin.cases rK (Fin.cases JK
-      (Fin.cases CK (fun i => Fin.elim0 i))))))))))))))
+    (by rowₛ)
   obtain_dep ⟨a,ca⟩ := rt_tuple_exists_l kp v
   exact_pack ⟨a,S,γ,F,T,Q,G,H,E,d,Y,W,r,J',C,by balance [co_hchi_tuple_l] ,ca,
     hγ,run,hist,Ωd,tr,dst,⟨p,pair,pr⟩,kΩ,jJ,club,trace⟩

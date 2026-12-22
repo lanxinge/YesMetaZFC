@@ -41,11 +41,9 @@ theoremₛ Il_pair_rows_d.cut_l {ω B Q G Q' G' A F i m f c X R d Y S}
   obtain_dep ⟨y,_,xy⟩ := ff.1.2.2 x hx
   obtain_dep ⟨D,e,V,sub,cut⟩ := il_cut_exists_l Z my ⟨y,(onto y).mpr ⟨x,xy⟩⟩
   have fd : M.IsSetFunctionFromTo I f X D := ⟨ff.1.1,ff.1.2.1,fun x hx => by
-    obtain_dep ⟨y,_,xy⟩ := ff.1.2.2 x hx
-    exact ⟨y,(cut y).mpr ((onto y).mpr ⟨x,xy⟩),xy⟩⟩
+    chaseₛ⟩
   have fd' : M.IsSetBijectionFromTo I f X D := ⟨⟨fd,ff.2⟩,fun y hy => by
-    obtain_dep ⟨x,xy⟩ := (onto y).mp ((cut y).mp hy)
-    exact ⟨x,fd.input_mem_of_pairMember xy,xy⟩⟩
+    chaseₛ⟩
   have iso := smap_of_iso_l I Z hw mx sub.target fd' (fun x y a b xa yb =>
     (rel x y a b xa yb).trans ((sub.relation a b).trans
       ((and_iff_right (fd.output_mem_of_pairMember xa)).trans (and_iff_right (fd.output_mem_of_pairMember yb)))).symm)
@@ -90,20 +88,8 @@ theoremₛ il_pair_root_l {ω d D V c N R m} (hw)
       obtain ⟨hx,rfl⟩ := (fs x a).mp xa
       obtain ⟨hy,rfl⟩ := (fs y b).mp yb
       exact (sub.relation x y).trans ((and_iff_right hx).trans (and_iff_right hy))
-  · intro i j k a b ik ia jb
-    have ea := ((as i a).mp ia).2
-    have eb := ((as j b).mp jb).2
-    have ek := ((gt i j k).mp ik).2
-    subst a b k
-    exact (gr m m).mpr ⟨hm,rfl⟩
-  · intro i j a b u v ia ib iu jv x y p q xy xp pq
-    have ea := ((gs i j a).mp ia).2
-    have eb := ((gt i j b).mp ib).2
-    have eu := ((fr i u).mp iu).2
-    have ev := ((fr j v).mp jv).2
-    subst a b u v
-    exact (fs y q).mpr ⟨((fs x y).mp xy).2 ▸ ((fs x p).mp xp).1,
-      ((fs x y).mp xy).2.symm.trans (((fs x p).mp xp).2.trans ((gr p q).mp pq).2)⟩
+  · chaseₛ
+  · chaseₛ
 
 /-- 两份有覆盖的初等锥确定同一双行极限比较。像精确为大极限中标记对象的成员。 -/
 theoremₛ il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P'}
@@ -160,12 +146,8 @@ theoremₛ il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P'}
     have hv := cq.elementary i v d₀ Y₀ S₀ iv id md
     refine ⟨⟨fun e => ?_,fun e => ?_⟩,((hu.relation_l I Z hw mc c₁ ax rz).symm.trans
       ((rel a r b s ab rs).trans (hv.relation_l I Z hw md c₂ by₀ sw)))⟩
-    · have ar := hu.1.2 a r z (e ▸ ax) rz
-      have bs := ff.1.1.2 r b s (ar ▸ ab) rs
-      exact hv.1.1.1.2 s y w (bs ▸ by₀) sw
-    · have bs := hv.1.2 b s w (e ▸ by₀) sw
-      have ar := ff.2 a r s (bs ▸ ab) rs
-      exact hu.1.1.1.2 r x z (ar ▸ ax) rz
+    · chaseₛ
+    · chaseₛ
   have compare {i j x y z w} (a : Il_limit_row_d P P' F i x y) (b : Il_limit_row_d P P' F j z w) :
       (x = z ↔ y = w) ∧ (Rd_entry_d x z R ↔ Rd_entry_d y w S) := by
     have side {i x y} : Il_limit_row_d P P' F i x y → M.mem i B :=
@@ -249,21 +231,14 @@ theoremₛ il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P'}
   obtain_dep ⟨D,e,V,sub,cut⟩ := il_cut_exists_l Z c₂ ⟨y,(cover y).mpr ⟨x,i₀,hy⟩⟩
   obtainₛ (via [cut, cover]) f, ff, graph := ⟪x ∈ X ↦ y ∈ D | ∃ i, Il_limit_row_d(P, P', F, i, x, y)⟫ using I
   case unique =>
-    rintro x _ y z ⟨i, a⟩ ⟨j, b⟩
-    exact (compare a b).1.mp rfl
+    chaseₛ
   have vals x y : Rd_entry_d x y f ↔ ∃ i, Il_limit_row_d P P' F i x y :=
     (graph x y).trans (⟨And.right,fun ⟨i,h⟩ => ⟨(read h).1,i,h⟩⟩)
   have bij : M.IsSetBijectionFromTo I f X D := ⟨⟨ff,fun x z y a b => by
-    obtain_dep ⟨i,ha⟩ := (vals x y).mp a
-    obtain_dep ⟨j,hb⟩ := (vals z y).mp b
-    exact (compare ha hb).1.mpr rfl⟩,fun y hy => by
-    obtain_dep ⟨x,i,h⟩ := (cover y).mp ((cut y).mp hy)
-    exact ⟨x,(read h).1,(vals x y).mpr ⟨i,h⟩⟩⟩
+    chaseₛ⟩,fun y hy => by
+    chaseₛ⟩
   have iso := smap_of_iso_l I Z hw c₁ sub.target bij (fun x z y w a b => by
-    obtain_dep ⟨i,ha⟩ := (vals x y).mp a
-    obtain_dep ⟨j,hb⟩ := (vals z w).mp b
-    exact (compare ha hb).2.trans ((sub.relation y w).trans
-      ((and_iff_right (ff.output_mem_of_pairMember a)).trans (and_iff_right (ff.output_mem_of_pairMember b)))).symm)
+    chaseₛ [sub])
   balance via []
 
 private theoremₛ il_branch_cone_l {ω α T B Q G}

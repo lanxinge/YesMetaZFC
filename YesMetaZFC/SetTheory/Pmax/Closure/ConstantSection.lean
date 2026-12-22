@@ -82,9 +82,7 @@ theoremₛ cl_constant_predecessor_l {ω δ X U R a e f g}
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ
     (Fin.cases (own a (by simp)) (Fin.cases (own f (by simp)) (Fin.cases (own e (by simp)) (fun i => i.elim0))))
     (own D (by simp)) (own ω (by simp)) (fun i id => by
-      obtain_dep ⟨y,ya,iy⟩ := get i id
-      obtain_dep ⟨n,nω,yn⟩ := count.1.2.2 y ya
-      exact ⟨n,nω,(sat i n).mpr ⟨y,ya,iy,yn⟩⟩)
+      chaseₛ)
   have rδ := rf.mono_target_l (ord.transitive ω ωδ)
   obtain_dep ⟨n,_,B,bU,_,hit⟩ := norm D r dU (sub r rW) rδ
     (fun i n ir => (ord.mem (base.bounds D dU i (rf.bound_l ir).1)).transitive ω
@@ -92,8 +90,7 @@ theoremₛ cl_constant_predecessor_l {ω δ X U R a e f g}
   obtain_dep ⟨i,ib⟩ := proper B bU
   obtain_dep ⟨y,ya,_,yn⟩ := (sat i n).mp (read i n (hit i ib))
   refine ⟨y,ya,B,bU,fun j jb => ?_⟩
-  obtain_dep ⟨x,_,jx,xn⟩ := (sat j n).mp (read j n (hit j jb))
-  exact count.2 x y n xn yn ▸ jx
+  chaseₛ
 
 /-- 整个旧可数传递域是其常值类的实际坍塌像。坍塌图逐点读回原常值代表。 -/
 theoremₛ cl_constant_section_l {ω δ X U R G c P C T a e g b}
@@ -136,11 +133,7 @@ theoremₛ cl_constant_section_l {ω δ X U R G c P C T a e g b}
     constructor
     · intro eq
       obtain_dep ⟨A,aU,agree⟩ := ker.mp eq
-      obtain_dep ⟨i,ia⟩ := proper A aU
-      obtain_dep ⟨t,_,it,it'⟩ := agree i ia
-      have id := base.bounds A aU i ia
-      exact ((fn0_function_l K (fn fx)).1.2 i y t (cf i id) it).trans
-        ((fn0_function_l K (fn hz)).1.2 i t v it' (ch i id))
+      chaseₛ
     · intro eq
       exact ker.mpr ⟨δ,base.top,fun i id => ⟨y,((fn fx).bound_l (cf i id)).2,cf i id,eq.symm ▸ ch i id⟩⟩
   obtainₛ F, fF, tab := ⟪x ∈ D ↦ y ∈ a | ∃ f, Rd_entry_d(f, x, P) ∧ ∀ i ∈ δ, Rd_entry_d(i, y, f)⟫ using I
@@ -156,22 +149,14 @@ theoremₛ cl_constant_section_l {ω δ X U R G c P C T a e g b}
     exact ⟨y,⟨q,eq.symm ▸ qz,cy⟩⟩
   case unique => exact fun _ _ _ _ h h' => (same h h').1 rfl
   case bound =>
-    intro x y xd h
-    obtain_dep ⟨f,fx,cf⟩ := h
-    balance [Iff.mp, hit, ((below x).mp xd).2]
+    chaseₛ
   have read x y : Rd_entry_d x y F ↔ M.mem x D ∧ M.mem y a ∧
       ∃ f, Rd_entry_d f x P ∧ ∀ i, M.mem i δ → Rd_entry_d i y f := by
     exact ⟨fun h => ⟨((tab x y).mp h).1,fF.output_mem_of_pairMember h,((tab x y).mp h).2⟩,
       fun ⟨xd,_,h⟩ => (tab x y).mpr ⟨xd,h⟩⟩
   refine ⟨D,F,below,⟨tr,fn0_of_function_l K fF,?_,?_,?_⟩,read⟩
-  · intro y ya
-    obtain_dep ⟨f,x,xd,fx,cf⟩ := choose y ya
-    exact ⟨x,xd,(read x y).mpr ⟨xd,ya,f,fx,cf⟩⟩
-  · intro x _ z _ y _ xy zy
-    exact (same ((tab x y).mp xy).2 ((tab z y).mp zy).2).2 rfl
-  · intro x _ z _ y _ v _ xy zv
-    obtain_dep ⟨_,_,f,fx,cf⟩ := (read x y).mp xy
-    obtain_dep ⟨_,_,h,hz,ch⟩ := (read z v).mp zv
-    balance [hit]
+  · chaseₛ
+  · chaseₛ
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

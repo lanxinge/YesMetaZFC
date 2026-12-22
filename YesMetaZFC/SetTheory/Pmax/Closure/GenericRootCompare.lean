@@ -62,8 +62,7 @@ theoremₛ co_cone_shared_fixed_l
     obtain_dep ⟨k,kB,ik⟩ := cof i ((cone.domain i).mpr ⟨u,iu⟩)
     obtain_dep ⟨v,kv⟩ := (cone.domain k).mp (sub k kB)
     obtain_dep ⟨f,ifk⟩ := dia.map_l Z (lin i k (sub k kB) ik)
-    obtain_dep ⟨b,_,bx⟩ := shift dia cone ifk iu kv ax
-    exact_pack ⟨k,kB,v,b,kv,bx⟩
+    balance via [shift dia cone ifk iu kv ax]
   have align {i k f g u v a x y P₀ Q₀}
       (pf : It_map_d F i k f) (qg : It_map_d F' i k g)
       (agree : ∀ x y, Rd_entry_d x y f → Rd_entry_d x y g)
@@ -221,8 +220,7 @@ theoremₛ co_generic_root_compare_l (CM : M.Models ZFC)
     obtain ⟨S'⟩ := lift S
     obtain ⟨U'⟩ := lift U
     obtain ⟨V'⟩ := lift V
-    exact (moved S V S' V').mpr (co_pmax_lt_trans_l CM wf hw' empty S' U' V'
-      ((moved S U S' U').mp su) ((moved U V U' V').mp uv))
+    exact (moved S V S' V').mpr (fillₛ co_pmax_lt_trans_l via [empty, (moved S U S' U').mp su, (moved U V U' V').mp uv])
   have triple {a b c} (S : Co_pmax_condition_d W ω Ω z a) (U : Co_pmax_condition_d W ω Ω z b)
       (V : Co_pmax_condition_d W ω Ω z c) (su : Co_pmax_lt_d W S U) (uv : Co_pmax_lt_d W U V)
       {v u w : Fin 19 → N.Domain}
@@ -268,12 +266,8 @@ theoremₛ co_generic_root_compare_l (CM : M.Models ZFC)
         (and_congr ((image_member_l e ei ef).trans (image_member_l j ji jf).symm)
           ((entry' ..).symm.trans (entry ..)))))
     constructor
-    · intro h
-      obtain_dep ⟨⟨a,rfl⟩,⟨b,rfl⟩⟩ := coords h
-      exact (read a b).mp h
-    · rintro ⟨hx,h⟩
-      obtain_dep ⟨⟨a,rfl⟩,⟨b,rfl⟩⟩ := coords h
-      exact (read a b).mpr ⟨hx,h⟩
+    · chaseₛ
+    · chaseₛ
   have marker {a b T L F H u Y}
       (S : Co_pmax_condition_d W ω Ω z a) (V : Co_pmax_condition_d W ω Ω z b)
       (Sg : Co_generic_root_d W ZE j G A S T L F H u Y) (gb : G b) (sv : Co_pmax_lt_d W S V)
@@ -338,15 +332,12 @@ theoremₛ co_generic_root_compare_l (CM : M.Models ZFC)
     obtain_dep ⟨b,bb⟩ := archive Q U qr
     obtain_dep ⟨ta,sa,pa,_,_⟩ := marker P U hp gr pr aa
     obtain_dep ⟨tb,sb,qb,qf,_⟩ := marker Q U hq gr qr bb
-    obtain_dep ⟨_,own⟩ := triple P Q U pq qr av bb aa
-    exact_pack ⟨_,_,_,_,_,_,_,pa,qb,ta,tb,sa,sb,qf,own⟩
+    balance via [triple P Q U pq qr av bb aa]
   obtain_dep ⟨incl,fix,pcov,qcov⟩ := co_cone_shared_fixed_l ZE ow hp.history.diagram hq.history.diagram hp.history.linear
     hq.history.linear pcone qcone sX sY tX tY CΩ cof
     (fun i hi c D R d V S ic id m n => by
       obtain_dep ⟨c',D',R',d',V',S',f,pa,qb,ta,tb,sa,sb,qf,own⟩ := rows hi
-      have em := hq.history.diagram.elementary _ _ _ _ _ _ _ _ _ qf hq.history.first qb
-        qsrc.1 sb.1
-      have aB := em.1.1.output_mem_of_pairMember own
+      have aB : E.mem D' V' := by chaseₛ [hq.history.diagram, hq.history.first]
       have ec := hp.history.diagram.model_function.2 _ _ _ ic pa
       have ed := hq.history.diagram.model_function.2 _ _ _ id qb
       obtain_dep ⟨hD,hR⟩ := smdl_unique_l I (ec ▸ m) sa.1

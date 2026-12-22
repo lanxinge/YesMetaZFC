@@ -30,8 +30,7 @@ theoremₛ il_limit_cover0_iff_l {i y G} :
   · rintro ⟨k,ki,f,x,⟨r,kr,e,rfe,eG⟩,⟨a,axy,af⟩⟩
     obtain_dep ⟨p,pe,rp⟩ := (kpair_union_l M rfe r).mpr (.inl rfl)
     obtain_dep ⟨q,qe,fq⟩ := (kpair_union_l M rfe f).mpr (.inr rfl)
-    obtain_dep ⟨s,sa,xs⟩ := (kpair_union_l M axy x).mpr (.inl rfl)
-    balance via []
+    balance via [(kpair_union_l M axy x).mpr (.inl rfl)]
 
 variable (hE : Extensional M) (kp : M.Models KP) in
 set_predicate Il_input_limits0_d / il_input_limits0_m (α Q G) in M using hE, kp :=
@@ -142,8 +141,7 @@ theoremₛ il_history0_l {ω L C P α T Q G z c X R κ J H}
       ∀ S', M.TransitiveSet S' → M.mem Q S' → M.mem G S' → M.mem H S' →
         M.MemberSubset W S' → M.MemberSubset U S' → Il_history0_d kp' S' ω L C α T Q G z κ J H D W A U B := by
   obtain_dep ⟨U,B,rB,sizeB,arrows⟩ := il_history_arrows0_l ZC hw diag sizeα codes
-  obtain_dep ⟨D,W,A,rA,sizeA,succ⟩ := il_history_successors0_l ZC hw diag linear hz empty root src κX JX kX
-    theory uniform steps limits sizeα sizeX prod ops codes
+  obtain_dep ⟨D,W,A,rA,sizeA,succ⟩ := fillₛ il_history_successors0_l via []
   have verify S (tr : M.TransitiveSet S) (qS : M.mem Q S) (gS : M.mem G S) (hS : M.mem H S)
       (wS : M.MemberSubset W S) (uS : M.MemberSubset U S) :
       Il_history0_d kp' S ω L C α T Q G z κ J H D W A U B := by

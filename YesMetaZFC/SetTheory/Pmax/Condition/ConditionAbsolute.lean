@@ -101,18 +101,13 @@ private theoremₛ co_condition_tag_iff_l {D U a p} :
     funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
   have outer : (fun i => (t i).eval (image_env_l e ρ)) = (fun i : Fin 3 => [e D,e U,e a].get i) :=
     funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
-  have h := (rt_tuple0_sat_l W.1 ρ t (.bound 3)).symm.trans
-    ((delta0_image_l e ei ef (rt_tuple0_delta_l t (.bound 3)) ρ).trans
-      (rt_tuple0_sat_l Z.1 (image_env_l e ρ) t (.bound 3)))
-  change Rt_tuple_d (fun i => (t i).eval ρ) p ↔
-    Rt_tuple_d (fun i => (t i).eval (image_env_l e ρ)) (e p) at h
+  have h : Rt_tuple_d (fun i => (t i).eval ρ) p ↔ Rt_tuple_d (fun i => (t i).eval (image_env_l e ρ)) (e p) := by
+    transferₛ via e using [W.1]
   simpa only [inner,outer] using h
 
 private theoremₛ co_condition_bound_iff_l {κ U} :
     Id_bounded_d κ U ↔ Id_bounded_d (e κ) (e U) := by
-  let ρ : Env N 2 := ⟨fun i => [κ,U].get i,fun _ => κ⟩
-  exact (id_bounded_sat_l ρ (.bound 0) (.bound 1)).symm.trans
-    ((delta0_image_l e ei ef (id_bounded_delta_l ..) ρ).trans (id_bounded_sat_l (image_env_l e ρ) (.bound 0) (.bound 1)))
+  transferₛ via e
 
 omit Z in
 /-- 用同一原生根包验证迭代性。根的分离与统一化从已核验的原生公理恢复。 -/
@@ -220,24 +215,19 @@ theoremₛ co_condition_absolute_l (CM) {ω Ω z p}
     have wD : N.mem ω D := mem.mp (member owD)
     obtain_dep ⟨f,num⟩ := P.count
     have wH := ZF.h_ordinal_l I₀ Z₀ reg.isLimitOrdinal hc wΩ
-    have fH := ZFC.h_function_l CM hw' reg wΩ hc DH
-      (num.1.mono_target_l I₀ (ZF.h_transitive_l I₀ Z₀ hc (e ω) wH))
+    haveₛ fH := ZFC.h_function_l via [num.1.mono_target_l I₀ (ZF.h_transitive_l I₀ Z₀ hc (e ω) wH)]
     obtain_dep ⟨g,gf⟩ := cover f ((hc _).mp fH)
     let ρ : Env N 3 := ⟨fun i => [D,ω,g].get i,fun _ => ω⟩
     have outInj : Co_inj0_d (e D) (e ω) (e g) := by
       rw [dD,gf]
       exact (co_inj0_iff_l K₀).mpr num
-    have inInj := (co_inj0_sat_l W.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e ei ef (co_inj0_delta_l ..) ρ).mpr
-        ((co_inj0_sat_l Z₀.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr outInj))
+    have inInj : Co_inj0_d D ω g := by transferₛ from outInj via e
     have count : N.CardinalLessOrEqual Iₙ D ω := ⟨g,(co_inj0_iff_l L).mp inInj⟩
     let σ : Env N 3 := ⟨fun i => [c,D,R].get i,fun _ => c⟩
     have outChart : Co_member0_d (e c) (e D) (e R) := by
       rw [cc,dD,rR]
       exact (co_member0_iff_l K₀).mpr ⟨P.transitive,P.src⟩
-    have inChart := (co_member0_sat_l W.1 σ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e ei ef (co_member0_delta_l ..) σ).mpr
-        ((co_member0_sat_l Z₀.1 (image_env_l e σ) (.bound 0) (.bound 1) (.bound 2)).mpr outChart))
+    have inChart : Co_member0_d c D R := by transferₛ from outChart via e
     obtain_dep ⟨tr,src⟩ := (co_member0_iff_l L).mp inChart
     let A := smdl_structure_l Iₙ (R := R) src.1.2.1
     let v : Fin 4 → A.Domain := fun i => [⟨ω,wD⟩,⟨κ,kD⟩,⟨U,uD⟩,⟨a,aD⟩].get i

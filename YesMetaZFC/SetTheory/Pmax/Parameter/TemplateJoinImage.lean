@@ -62,10 +62,6 @@ theoremₛ kq_join_graph_image_l {ω L J N o F g} (map : Pf_map_d I ω F g)
   obtain_dep ⟨u₀,v₀,uv₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 u v).mp uv
   obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
   have h := read u₀ v₀ n₀ uv₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω u₀).mpr fu)
-  let ρ : Env M 8 := ⟨fun i => [ω,L,J,N,o,n₀,u₀,v₀].get i,fun _ => o⟩
-  let t : Fin 8 → Term 8 := .bound
-  exact (kq_join_prefix_sat_l ZE.1 (image_env_l e ρ) ..).mp
-    ((delta0_image_l e ei ef (kq_join_prefix_delta_l ..) ρ).mp
-      ((kq_join_prefix_sat_l Z.1 ρ (t 0) (t 1) (t 2) (t 3) (t 4) (t 5) (t 6) (t 7)).mpr h))
+  transferₛ from h via e
 
 end YesMetaZFC.SetTheory.Pmax

@@ -194,9 +194,7 @@ theoremₛ il_precipitous_image_l {w k j p} {d}
       · intro p hp
         obtain_dep ⟨i,W,iw,pw⟩ := h.2.1 p hp
         exact ⟨i,iw,W,bound i W iw ⟨p,pw,hp⟩,pw⟩
-      · intro i iw
-        obtain_dep ⟨W,iW⟩ := h.2.2.1 i iw
-        exact ⟨W,bound i W iw iW,iW⟩
+      · chaseₛ [h.2.2]
     obtain ⟨f,rfl⟩ := sequences F fn
     obtain_dep ⟨b,hb⟩ := small s f ((il_part_seq_image_l src pair ext e ei full pow s f).mp h)
     exact ⟨e b,(branch f b).mpr hb⟩
@@ -212,10 +210,7 @@ theoremₛ il_precipitous_image_l {w k j p} {d}
       · intro p hp
         obtain_dep ⟨i,A,iw,pa⟩ := hB.1 p hp
         exact ⟨i,iw,A,bound i A iw ⟨p,pa,hp⟩,pa⟩
-      · intro i iw
-        obtain_dep ⟨A,iA⟩ := hB.2.1 i iw
-        exact ⟨A,bound i A iw iA,iA⟩
-    obtain ⟨b,rfl⟩ := sequences B fn
-    exact ⟨b,(branch f b).mp hB⟩
+      · chaseₛ [hB.2]
+    chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

@@ -276,8 +276,7 @@ theoremₛ co_generic_terminal_l ..
   obtain_dep ⟨hold,F,ran,un⟩ := co_critical_limit_l Z hw hist.diagram hist.linear hist.first src.1
     ⟨seq,fun i _ a ia => ord i a ia⟩ values hist.rows
     (fun i k f a x hf ia xa => by
-      obtain_dep ⟨_,u,zu,κu⟩ := (values i a).mp ia
-      balance [fix]) target bm tB zj κa
+      chaseₛ) target bm tB zj κa
   have val : a = Ω := Z.1.eq_of_same_members _ _ fun x => by
     constructor
     · intro xa
@@ -302,8 +301,7 @@ theoremₛ co_generic_terminal_l ..
     exact ⟨fun a => ⟨fun ha => (models i a).mpr (.inl ha),fun ha =>
       ((models i a).mp ha).resolve_right (fun he => KP.mem_irrefl_d K Ω (he.1 ▸ iΩ))⟩,
       fun k _ f => (legs k i f iΩ).symm,fun _ => Iff.rfl⟩
-  · intro i u a x f zu ka xa fi
-    exact hold i f a x fi ((values i a).mpr ⟨(target.domain i).mpr ⟨f,fi⟩,u,zu,ka⟩) xa
+  · chaseₛ [values, target.domain]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_GenericTerminalRank

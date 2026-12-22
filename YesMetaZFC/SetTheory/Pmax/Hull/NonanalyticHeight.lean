@@ -85,18 +85,11 @@ theoremₛ mh_countable_projection_l {ω Γ Y F T B A J h}
       simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
       rfl
     obtain_dep ⟨u,fu,read⟩ := ZFC.uniformize_formula_l I CM ψ η (X := ω) (Y := ω) (fun i hi => by
-      obtain_dep ⟨p,hp,ip⟩ := fq.2.2 i hi
-      obtain_dep ⟨v,hv,vp⟩ := image p hp
-      exact ⟨v,hv,(query i v).mpr ⟨p,ip,vp⟩⟩)
+      chaseₛ)
     have recode : Fseq_recode_d I e u q := by
       refine ⟨fq.1.1,fun i p => ⟨?_,?_⟩⟩
-      · intro ip
-        obtain_dep ⟨v,_,iv⟩ := fu.2.2 i (fq.input_mem_of_pairMember ip)
-        obtain_dep ⟨p',ip',vp'⟩ := (query i v).mp (read i v iv)
-        exact ⟨v,iv,fq.1.2 i p' p ip' ip ▸ vp'⟩
-      · rintro ⟨v,iv,vp⟩
-        obtain_dep ⟨p',ip',vp'⟩ := (query i v).mp (read i v iv)
-        exact fe.1.2 v p' p vp' vp ▸ ip'
+      · chaseₛ
+      · chaseₛ
     obtain_dep ⟨x',y,fx',fy,rp⟩ := rp_decode_l I Z hJ fu
     have x'q := left fu fx' rp recode
     have ex := xq.1.1.1.eq_of_pairMember_iff Z.1 fx'.1.1 fun i a => (xq.2 i a).trans (x'q.2 i a).symm
@@ -146,8 +139,7 @@ theoremₛ mh_nonanalytic_height_l {ω Ω N γ Γ Y F T B A J D} (hw : M.IsOmega
   obtain_dep ⟨d,dd⟩ := small
   obtainₛ e, inj := ⟪γ ↪ ξ⟫ using I via sub
   obtain_dep ⟨f,ff⟩ := (hΩ.2 ξ oξ).mp ξΩ
-  obtainₛ k, kk := ⟪e ∘ d⟫ via dd, inj
-  obtainₛ g, gg := ⟪f ∘ k⟫ via kk, ff
+  obtainₛ g, gg := ⟪f ∘ e ∘ d⟫ via dd, inj, ff
   apply no
   by_cases ne : ∃ y, M.mem y Γ
   · obtain ⟨y₀,yΓ⟩ := ne
@@ -161,8 +153,7 @@ theoremₛ mh_nonanalytic_height_l {ω Ω N γ Γ Y F T B A J D} (hw : M.IsOmega
       rfl
     obtain_dep ⟨h,fh,get⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := ω) (Y := Γ) (fun b _ => by
       by_cases present : ∃ y, Rd_entry_d y b g
-      · obtain_dep ⟨y,yb⟩ := present
-        exact ⟨y,gg.1.input_mem_of_pairMember yb,(sat b y).mpr (.inl yb)⟩
+      · chaseₛ
       · exact ⟨y₀,yΓ,(sat b y₀).mpr (.inr present)⟩)
     have onto y (hy : M.mem y Γ) : ∃ b, Rd_entry_d b y h := by
       obtain_dep ⟨b,bω,yb⟩ := gg.1.2.2 y hy

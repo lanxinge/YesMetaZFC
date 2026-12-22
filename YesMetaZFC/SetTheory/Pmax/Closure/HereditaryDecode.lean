@@ -86,8 +86,7 @@ theoremₛ cl_hc_rank_collapse_l {W T B b}
     exact congrArg Subtype.val (ext.eq_of_same_members a b fun t =>
       ⟨fun ta => (eq t.val (down.2 x xd t.val t.property ta)).mp ta,
         fun tb => (eq t.val (down.2 y yd t.val t.property tb)).mpr tb⟩)
-  obtain_dep ⟨Y,e,iso⟩ := wc_iso_exists_l K (ZF.separates_l Z) well extend
-  exact_pack ⟨D,Y,e,d,down,iso⟩
+  balance via [wc_iso_exists_l K (ZF.separates_l Z) well extend]
 
 /-- 共同商的一个原始行保留内部有界秩，因而其全部内部可数传递域可以解码。 -/
 theoremₛ cl_common_hc_l {ω δ X Y S c U R G o P C T W k b B}

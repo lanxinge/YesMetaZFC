@@ -91,7 +91,7 @@ theoremₛ mb_def_rel_l {ω c X R} (hw : M.IsOmega ω) (src : Smdl_d I c X R)
     {m} (ψ : BinarySchema m) (ρ : Env (smdl_structure_l I (R := R) src.2.1) m) :
     ∃ U, Mb_def_rel_d Z ω X R U ∧ ∀ x y, Rd_entry_d x.val y.val U ↔ ψ.denote ρ x y := by
   obtainₛ E, space := ⟪ω ⟶ X⟫ using I
-  obtain_dep ⟨F,n,r,i,j,f,p,hr,hi,hj,hf,read⟩ := sbin_compile_l Z hw src space ψ ρ
+  obtain_dep ⟨F,n,r,i,j,f,p,hr,hi,hj,_,hf,read⟩ := sbin_compile_l Z hw src space ψ ρ
   let I₀ := I
   obtainₛ U, _rel, u := ⟪x, y ∈ X | Sbin_d(X, R, E, F, n, r, i, j, f, x, y)⟫ using I₀
   have edge x (hx : M.mem x X) y (hy : M.mem y X) : Rd_entry_d x y U ↔ Sbin_d I X R E F n r i j f x y :=

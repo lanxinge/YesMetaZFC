@@ -57,9 +57,7 @@ theoremₛ co_family_projection_image_l {ω Ω Λ A P τ}
   obtain_dep ⟨A',aB,aRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Tpos) reals
   obtain_dep ⟨E',eB,eRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Te) reals
   have fin (x : M.Domain) : Fn0_d ω ω x ↔ Fn0_d (e ω) (e ω) (e x) := by
-    let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => x),fun _ => x⟩
-    exact (fn0_sat_l Z.1 ρ (.bound 0) (.bound 0) (.bound 1)).symm.trans
-      ((delta0_image_l e ei ef (fn0_delta_l ..) ρ).trans (fn0_sat_l Z'.1 (image_env_l e ρ) ..))
+    transferₛ via e
   have preserve T (tW : M.mem T d.W) (x : M.Domain) :
       Tp_projection_d (kp_pair_l K') (e ω) (e ω) (e d.Q) (e d.F) (e T) (e x) ↔
         Tp_projection_d I ω ω d.Q d.F T x := by

@@ -39,8 +39,7 @@ theoremₛ mh_candidate_root_l {ω θ K c R N d S j χ X κ e T}
   let φ : Formula 1 1 := Formula.isRegularCardinal kpair_convention_l .newest
   have rt : Formula.satisfies η φ := by
     apply (smem_formula_l I dst nK φ η).mpr
-    exact (smap_source_l I Z hw src.1 dst.1 map φ (Formula.isRegularCardinal_freeClosed _ _ rfl)
-      ⟨fun _ => ⟨χ,χN⟩,fun _ => ⟨χ,χN⟩⟩ ⟨η.bound,η.free⟩ (fun _ => χj)).mp (reg χN)
+    transferₛ from (reg χN) along j
   have regular := (mh_h_regular_absolute_l Z hw lim wθ hK nK q).mp rt
   obtain_dep ⟨μ,μθ,size⟩ := ZF.hmem_size_l I Z ((hK χ').mp χK)
   have χθ : M.mem χ' θ := by

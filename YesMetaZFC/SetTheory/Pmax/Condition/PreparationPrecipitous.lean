@@ -24,8 +24,7 @@ private theoremₛ co_check_table_hchi_l {ω η χ H X b W G} (hw : M.IsOmega ω
     (ηχ : M.mem η χ) (hH : H_d I χ H) (bH : M.mem b H)
     (tr : M.TransitiveSet X) (tab : Check_table_d M I b X W G) (size : M.CardinalLessOrEqual I W η) :
     M.mem W H := by
-  obtainₛ U, hU := ⟪{b}⟫
-  obtainₛ D, hD := ⟪W × U⟫ using I
+  letₛ D := ⟪W × ({b} as U)⟫ using I
   have small : M.CardinalLessOrEqual I U η := by
     obtainₛ e, he := ⟪∅[M]⟫
     exact ZF.infinite_insert_l I Z hw inf (ZF.exists_inclusionInjection Z I (source := e) (fun x hx => (he x hx).elim))
@@ -122,8 +121,7 @@ theoremₛ co_levy_ma_preparation_l {ω κ η V B R} (hw)
     (forces_env_l Z.1 _ (ccc_exists_m_freeClosed _ _ rfl rfl) _ _ (Fin.cases rfl (fun _ => rfl)) _).mp ccc⟩
   have cert : Co_levy_ma_order_d I ω κ η C S := ⟨V,B,R,b,a,T,W,w,k,t,
     ⟨hw,hκ,wη,κη,reg,strong,rank,coll,empty,cw,ck,ca,ct⟩,step,nT,
-    (forces_env_l Z.1 _ co_ma_tail_s.code.closed _ _ (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))) b).mpr force⟩
+    (forces_env_l Z.1 _ co_ma_tail_s.code.closed _ _ (by rowₛ) b).mpr force⟩
   refine_pack ⟨C,S,d,b,a,T,W,w,k,t,L,⟨dC,dtop⟩,eq,cut,cert,empty,ca,step,nT,force,?_,
     by balance [co_levy_ma_extension_l]⟩
   intro χ H rχ ηχ hH
@@ -364,8 +362,7 @@ theoremₛ co_levy_ma_order_precipitous_l {ω κ η C S} (wd)
   let O := (lcoll_on_order_l Z coll).1
   have f : Forces_d M B R B co_ma_tail_s.code.erase ((co_ma_tail_env_l w k a t).push T) b :=
     (forces_env_l (B := B) (R := R) (z := B) Z.1 co_ma_tail_s.code.erase co_ma_tail_s.code.closed _ _
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (fun j => Fin.elim0 j)))))) b).mp force
+      (by rowₛ) b).mp force
   obtain_dep ⟨pre,ccc,_⟩ := co_ma_tail_structure_l Z.1 f
   obtain_dep ⟨g₀,bg,Q,D,J,va,vt,edges,O₁,g₁,e,ev,ef,ei,iso⟩ :=
     two_step_factors_over_l O Z step L nT pre g

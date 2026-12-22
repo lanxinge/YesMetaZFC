@@ -101,8 +101,7 @@ theoremₛ co_strength_arrow_table_inside_l {ω α T N G l b W S J c E R}
       have gm := diag.elementary i j g₀ d X U e Y V edge id je old new
       have fac := co_strength_edge_factor_l Z diag edge if₀ jh id je lb old new last
       have same : g = g₀ := fn.ext_l Z.1 (fn0_of_function_l kp gm.1.1) (fun x xX => by
-        obtain_dep ⟨y,yY,xy⟩ := fn.2.1 x xX
-        exact ⟨y,xy,(fac x y).mpr ((eq x xX y yY).mp xy)⟩)
+        chaseₛ)
       exact same.symm ▸ rg
     · intro rg
       obtain_dep ⟨i,j,ij⟩ := diag.order.relation r rt
@@ -181,20 +180,16 @@ theoremₛ co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R
     obtain_dep ⟨a,K',P',κa,_,pP,row⟩ := root.image_l Z hw trY sm mp
     have af := (trace t a).mpr ⟨tα,p,zp,κa⟩
     have aΘ := inc.2 t tα l lα tl a Θ af top
-    obtain_dep ⟨v,_,av⟩ := mr.1.1.2.2 a row.kappa_mem
-    have aΘr : Rd_entry_d a Θ r :=
-      (mj.1.1.1.2 κ v Θ (diag.comp z t l p r j zp rt zj κ a v κa av) κΘ) ▸ av
+    have aΘr : Rd_entry_d a Θ r := by chaseₛ [diag]
     have cut x (xΘ : M.mem x Θ) : M.mem x a ↔ Rd_entry_d t x A := by
       constructor
-      · intro xa
-        exact (images t x).mpr ⟨tα,r,x,rt,by balance [fixed]⟩
+      · chaseₛ
       · intro ta
         obtain_dep ⟨_,g,y,hg,yx⟩ := (images t x).mp ta
         have yx : Rd_entry_d y x r := (diag.map_unique_l Z hg rt) ▸ yx
         have ya := (mr.member_l I Z hw sm last yx aΘr).mpr xΘ
         exact (mr.1.1.1.2 y y x (fixed t l r a y rt af ya) yx) ▸ ya
-    obtain_dep ⟨U,iu,sub,seed⟩ := co_history_terminal_filter_l Z hw diag linear zero zc root stage steps limits
-      t i l p r a P' si zp rt (linear t i iα ti) il κa pP
+    obtain_dep ⟨U,iu,sub,seed⟩ := fillₛ co_history_terminal_filter_l via [linear t i iα ti]
     refine_pack ⟨Y,r,a,U,yB,rB,look,aΘ,cut,iu,
       fun x xu => ((row.power x).mp (sub x xu)).1,fun x xy => ⟨?_,?_⟩⟩
     · intro xu
@@ -250,7 +245,6 @@ theoremₛ co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R
       (actual.2 x (test.1 x xu)).mpr ((test.2 x (test.1 x xu)).mp xu),fun xu =>
       (test.2 x (actual.1 x xu)).mpr ((actual.2 x (actual.1 x xu)).mp xu)⟩
     exact eq.symm ▸ iu
-  · intro i U iD iu
-    balance [owned] via [(ds i).mp iD]
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

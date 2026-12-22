@@ -114,10 +114,7 @@ theoremₛ Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H}
       obtain_dep ⟨b,bB,ab⟩ := (ub a).mp aβ
       obtain_dep ⟨i,ib⟩ := (br b).mp bB
       exact_pack ⟨i,df.input_mem_of_pairMember ib,b,df.output_mem_of_pairMember ib,ib,ab⟩
-    · intro i iw
-      obtain_dep ⟨a,aβ,ia⟩ := df.2.2 i iw
-      obtain_dep ⟨p,pT,ap⟩ := cf'.2.2 a aβ
-      exact_pack ⟨a,aβ,p,pT,ia,ap,(er i p).mpr ⟨iw,a,ia,ap⟩⟩
+    · chaseₛ
   have trH := ZF.h_transitive_l I Z hH
   have tr : ∀ a, Hmem_d I Ω a → ∀ b, M.mem b a → Hmem_d I Ω b :=
     fun a ha b hb => (hH b).mp (trH a ((hH a).mpr ha) b hb)
@@ -129,12 +126,9 @@ theoremₛ Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H}
   let df := fn0_function_l K df'
   let ef := fn0_function_l K ef'
   refine_pack ⟨d,E,dh,eh,df,ef.1,ef.2.1,zt,?_,?_,?_⟩
-  · intro i j a b ij ia jb
-    balance [inc, (df.input_mem_of_pairMember jb), (df.output_mem_of_pairMember ia),
-      (df.output_mem_of_pairMember jb)]
+  · chaseₛ
   · intro a aβ
-    obtain_dep ⟨i,_,b,_,ib,ab⟩ := cof a aβ
-    exact ⟨i,b,ib,ab⟩
+    balance via [cof a aβ]
   · intro i p
     constructor
     · intro ip
@@ -342,17 +336,13 @@ theoremₛ Co_prepared_q_d.name_prefix_rows_l {ω Ω A z X p₀ u x β t p C H B
   refine_pack ⟨E,δ,a,F,N,J,V,eH,ef,ed,(read z p).mpr ⟨t,zt,tp⟩,lim,δκ,δH,aH,rows,archives,?_,?_,later⟩
   · intro x
     refine (hu x).trans ⟨?_,?_⟩
-    · rintro ⟨i,r,ir,P,xκ⟩
-      obtain_dep ⟨j,_,jr⟩ := (read i r).mp ir
-      exact ⟨j,r,jr,P,xκ⟩
+    · chaseₛ
     · rintro ⟨j,r,jr,P,xκ⟩
       obtain_dep ⟨i,s,is,S,lt⟩ := later j r jr P
       exact ⟨i,s,is,S,(cl_condition_height_l Z S).2.2.1.transitive P.k.val (co_strength_height_strict_l Z P S lt) x xκ⟩
   · intro x
     refine (au x).trans ⟨?_,?_⟩
-    · rintro ⟨i,r,ir,P,xa⟩
-      obtain_dep ⟨j,_,jr⟩ := (read i r).mp ir
-      exact ⟨j,r,jr,P,xa⟩
+    · chaseₛ
     · rintro ⟨j,r,jr,P,xa⟩
       obtain_dep ⟨i,s,is,S,lt⟩ := later j r jr P
       exact ⟨i,s,is,S,(cl_strength_parameter_trace_l CM wf hw zero P S lt x

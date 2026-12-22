@@ -38,28 +38,16 @@ theoremₛ il_input_arrow_align_l {ω γ T Q G α β T' Q' G'}
     have eg := next.elementary i α g a X R b Y S h' na nb mx my
     have same x (hx : M.mem x X) : ∃ y, Rd_entry_d x y f ∧ Rd_entry_d x y g := by
       rcases fixed.order.forward i α (fixed.map_bound_l Z h) with eq | lt
-      · subst i
-        obtain_dep ⟨y,_,xy⟩ := ef.1.1.2.2 x hx
-        obtain_dep ⟨z,_,xz⟩ := eg.1.1.2.2 x hx
-        have ey := fixed.identity α f h x y xy
-        have ez := next.identity α g h' x z xz
-        exact ⟨y,xy,(ez.symm.trans ey) ▸ xz⟩
+      · chaseₛ [fixed, next]
       · obtain_dep ⟨k,p,t,hk,pk,tk,tk'⟩ := legs i lt
         obtain_dep ⟨d,D,U,kd,md⟩ := fixed.model_l Z ((fixed.order.bound i k (fixed.map_bound_l Z pk)).2)
-        have ep := fixed.elementary i k p a X R d D U pk ia kd mx md
-        have et := fixed.elementary k α t d D U b Y S tk kd ab md my
-        obtain_dep ⟨y,hy,xy⟩ := ep.1.1.2.2 x hx
-        obtain_dep ⟨z,_,yz⟩ := et.1.1.2.2 y hy
-        exact ⟨z,fixed.comp i k α p t f pk tk h x y z xy yz,
-          next.comp i k α p t g ((old i k p hk).mpr pk) tk' h' x y z xy yz⟩
+        chaseₛ [fixed, next]
     apply Structure.IsSetRelation.eq_of_pairMember_iff Z.1 ef.1.1.1.1 eg.1.1.1.1
     intro x y
     exact ⟨fun xy => by
-      obtain_dep ⟨z,xz,zg⟩ := same x (ef.1.1.input_mem_of_pairMember xy)
-      exact ef.1.1.1.2 x z y xz xy ▸ zg,
+      chaseₛ,
       fun xy => by
-        obtain_dep ⟨z,zf,xz⟩ := same x (eg.1.1.input_mem_of_pairMember xy)
-        exact eg.1.1.1.2 x z y xz xy ▸ zf⟩
+        chaseₛ⟩
   intro i j f
   constructor
   · intro h
@@ -68,9 +56,7 @@ theoremₛ il_input_arrow_align_l {ω γ T Q G α β T' Q' G'}
     rcases (succ j).mp hj with lt | eq
     · balance [Iff.mp, old]
     · have e := Z.1.eq_of_same_members j α eq
-      subst j
-      obtain_dep ⟨g,hg⟩ := fixed.map_l Z ij
-      exact final i g f hg h ▸ hg
+      chaseₛ [fixed.map_l]
   · rintro ⟨hj,h⟩
     rcases (succ j).mp hj with lt | eq
     · balance [Iff.mpr, old]
@@ -185,15 +171,8 @@ theoremₛ il_input_root_l {ω γ T Q G z d D V c N R m}
       exact ei.symm ▸ frame.small.order.refl z hj
   have model i x : Rd_entry_d i x (v 2) ↔ M.mem i (v 0) ∧ Rd_entry_d i x Q := by
     constructor
-    · intro h
-      have hi := (frame.small.model_domain i).mpr ⟨x,h⟩
-      have eq := one hi
-      subst i
-      exact ⟨hi,(frame.small.model_function.2 z x d h vd).symm ▸ zd⟩
-    · rintro ⟨hi,h⟩
-      have eq := one hi
-      subst i
-      exact (fixed.model_function.2 z x d h zd).symm ▸ vd
+    · chaseₛ [frame.small]
+    · chaseₛ [fixed]
   have maps := il_input_arrow_align_l Z fixed frame.small zγ s order model
     (fun _ j _ hj => (hz j hj).elim) (fun i hi => (hz i hi).elim)
   exact_pack ⟨H,r,v,code,s,zr,⟨v 1,v 2,v 3,frame.small,seq,order,model,maps⟩,vd,vc,vm,f,zf,identity⟩

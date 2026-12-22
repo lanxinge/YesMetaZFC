@@ -69,8 +69,7 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
     have map := diag.elementary i l h d V Q' c W S ih id ic mt.1 sm.1
     have xx := fix i l h k ih ik x xk
     obtain_dep ⟨z,_,xz⟩ := emb.1.1.2.2 x (map.1.1.output_mem_of_pairMember xx)
-    have eq := (cone.elementary i f d V Q' if₀ id mt.1).1.1.1.2 x z y
-      (cone.commute i l h f g ih if₀ lg x x z xx xz) xy
+    have eq : z = y := by chaseₛ [cone.commute]
     exact eq ▸ xz
   obtain ⟨i₀,hi₀⟩ := ne
   obtain ⟨k₀,ik₀⟩ := (dom i₀).mp hi₀
@@ -162,10 +161,8 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
     obtain_dep ⟨x,_,tx⟩ := em.1.1.2.2 t (tr k kw t tk)
     have xt : Cl_limit_ord_value_d P H x t := ⟨i,f,k,if₀,ik,tk,tx⟩
     exact ⟨x,(names x).mpr ⟨t,xt⟩,(read' x t).mpr xt⟩
-  · intro x _ y _ t _ xt yt
-    exact (compare ((read' x t).mp xt) ((read' y t).mp yt)).1.mpr rfl
-  · intro x _ y _ s _ t _ xs yt
-    exact (compare ((read' x s).mp xs) ((read' y t).mp yt)).2
+  · chaseₛ
+  · chaseₛ
 
 /-- 从整个实际阶段图构造原始直极限和其中的临界初段。
     结点图直接限制原商投影，由同一次商计算得到精确的 (5.2)。 -/
@@ -191,8 +188,7 @@ theoremₛ cl_simultaneous_limit_cut_l ..
       let b := raw.projection.bound_l h
       ⟨b.1,y,h,(values y y).mpr ⟨b.2,rfl⟩⟩⟩
   have eq := fn.ext_l Z.1 raw.projection (fun a aa => by
-    obtain_dep ⟨y,_,ay⟩ := fn.2.1 a aa
-    exact ⟨y,ay,(rq a y).mp ay⟩)
+    chaseₛ)
   obtain_dep ⟨m,B,Θ,e,mx,mark,below,init,bound,ord,iso,readCut⟩ :=
     cl_limit_critical_cut_l Z hw lim.2.1 diag lin src cone dom height move fix
   exact_pack ⟨L,A,p,S,U,q,c,X,R,P,m,B,Θ,e,sys,raw,cone,eq ▸ read,mx,mark,below,init,bound,ord,iso,readCut⟩
@@ -222,8 +218,7 @@ theoremₛ cl_limit_height_bounds_l {ω Ω α H Θ}
     have count := ZF.ordinal_image_bound_l I₀ Z₀ (hw.isOrdinal K₀) ((hΩ.2 α lim.1).mp aΩ) hf onto
     have union : M.IsUnionOf Θ W := fun t => (read t).trans ⟨fun ⟨i,k,ik,tk⟩ =>
       ⟨k,(range k).mpr ⟨i,ik⟩,tk⟩,fun ⟨k,kw,tk⟩ => by
-        obtain_dep ⟨i,ik⟩ := (range k).mp kw
-        exact ⟨i,k,ik,tk⟩⟩
+        chaseₛ⟩
     exact (hΩ.2 Θ ord).mpr (ZFC.countable_union_l I₀ CM hw count union (fun k kw => by
       obtain_dep ⟨i,ik⟩ := (range k).mp kw
       balance [Iff.mp, hΩ.2, hΩ.1.mem, small]))
@@ -231,10 +226,7 @@ theoremₛ cl_limit_height_bounds_l {ω Ω α H Θ}
       balance [hΩ.1.transitive, small] via [(read t).mp ht]
     have inj : M.IsSetInjectionFromTo I₀ H α Θ := by
       refine ⟨⟨fn,dom,fun i hi => ?_⟩,fun i l k ik lk => ?_⟩
-      · obtain_dep ⟨l,hl,il⟩ := lim.2.2 i hi
-        obtain_dep ⟨k,ik⟩ := (dom i).mp hi
-        obtain_dep ⟨h,lh⟩ := (dom l).mp hl
-        exact ⟨k,(read k).mpr ⟨l,h,lh,by balance [strict i]⟩,ik⟩
+      · chaseₛ [lim.2]
       · rcases lim.1.wellOrder.linear.compare i ((dom i).mpr ⟨k,ik⟩) l ((dom l).mpr ⟨k,lk⟩) with eq | il | li
         · exact Z₀.1.eq_of_same_members i l eq
         · exact (KP.mem_irrefl_d K₀ k (strict i l k k il ik lk)).elim

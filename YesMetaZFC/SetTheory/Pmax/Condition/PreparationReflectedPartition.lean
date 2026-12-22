@@ -40,11 +40,8 @@ theoremₛ co_partition_captured_branch_l {ω κ J S F Y b}
   · intro p hp
     obtain_dep ⟨n,A,code⟩ := fn.1.1 p hp
     exact ⟨n,A,(edge ⟨p,code,hp⟩).1,code⟩
-  · intro n hn
-    balance via [fn.2.2 n hn]
-  · intro n W A _ nW nA
-    obtain_dep ⟨_,_,V,nV,aV⟩ := (edge nA).2
-    exact (seq.2.2.2.1 n V W nV nW) ▸ aV
+  · chaseₛ
+  · chaseₛ
   · intro n m A C hn succ nA mC
     obtain_dep ⟨aY,ba,W,nW,aW⟩ := (edge nA).2
     obtain_dep ⟨cY,bc,V,mV,cV⟩ := (edge mC).2
@@ -52,8 +49,7 @@ theoremₛ co_partition_captured_branch_l {ω κ J S F Y b}
     obtain_dep ⟨D,d,da,dc⟩ := meet A C aY cY ba bc
     have eq := (seq.2.2.2.2.1 n W hn nW).2.2.1 A aW A' a'W ⟨D,d,da,fun x hx => sub x (dc x hx)⟩
     exact eq.symm ▸ sub
-  · intro n A _ nA
-    exact (edge nA).2.2.1
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_PreparationPartitionBranch

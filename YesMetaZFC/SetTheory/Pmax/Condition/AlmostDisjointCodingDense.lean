@@ -50,8 +50,7 @@ theoremₛ co_code_gap_l {ω κ Y Z F i z n} (wf hw)
       refine ⟨d,dw,fun v h => bd v (nb v h),?_⟩
       intro a aQ v av m mz mv
       rcases List.mem_cons.mp aQ with rfl | aQ
-      · have eq := (fn0_function_l K fn).1.2 a v t av jt
-        exact cd m (new m mz (eq ▸ mv))
+      · chaseₛ
       · balance [bd, old]
   obtain_dep ⟨b,bw,nb,h⟩ := bound L (fun j hj => (hL j).mpr hj)
   have inf := rows.1 i z iz

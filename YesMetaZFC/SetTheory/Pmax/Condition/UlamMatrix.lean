@@ -80,8 +80,7 @@ private theoremₛ co_cell_exists_l {ω Ω J B E α} (wΩ : M.mem ω Ω)
     (fun β _ n m hn hm => by
       obtain_dep ⟨f,_,bf,an⟩ := (sat β n).mp hn
       obtain_dep ⟨g,_,bg,am⟩ := (sat β m).mp hm
-      have eq := (fn0_function_l K ef).1.2 β f g bf bg
-      exact (rows β f bf).1.1.2 α n m an (eq.symm ▸ am))
+      chaseₛ)
   obtain_dep ⟨n,S,_,sp,ss⟩ := normal T r tp (rf.mono_target_l (lim.1.transitive ω wΩ))
     (fun β n βT bn => (above βT).2 n (rf.bound_l bn).2)
   have nonempty : ∃ β, M.mem β S := by
@@ -90,8 +89,7 @@ private theoremₛ co_cell_exists_l {ω Ω J B E α} (wΩ : M.mem ω Ω)
       (K.1.eq_of_same_members z S (fun x => iff_of_false (hz x) (fun h => none ⟨x,h⟩)) ▸ zJ))
   obtain ⟨β,βS⟩ := nonempty
   refine ⟨n,S,(rf.bound_l ((ss β).mp βS).2).2,sp,fun b bS => ?_⟩
-  obtain_dep ⟨bT,bn⟩ := (ss b).mp bS
-  exact ⟨(above bT).1,(sat b n).mp ((rr b n).mp bn).2⟩
+  chaseₛ
 
 private set_predicate Co_cell_pack_d / co_cell_pack_m (ω Ω J B E α p) in M :=
   ⟪∃ n ∈ ω, ∃ S, kpair0_sat_l(p,n,S) ∧ Co_cell_d(Ω,J,B,E,α,n,S)⟫
@@ -156,9 +154,7 @@ theoremₛ co_ulam_rows_l {ω Ω J P}
       obtain_dep ⟨p,pD,S,sP,ap,tag⟩ := (val α n).mp ((rr α n).mp ((xr α).mp αX).2).2
       exact ⟨S,sP,(read' α S).mpr ⟨p,pD,ap,tag⟩⟩)
     (fun α _ S U h g => by
-      obtain_dep ⟨p,_,ap,ps⟩ := (read' α S).mp h
-      obtain_dep ⟨q,_,aq,qu⟩ := (read' α U).mp g
-      exact (kpair_injective_l M ps ((fn0_function_l K ff).1.2 α q p aq ap ▸ qu)).2)
+      chaseₛ)
   refine_pack ⟨X,G,xp,gf,fun α S e => (cell ((spec α S).mp e).2).1,?_⟩
   intro α β S T aS bT ne a as at₀
   obtain_dep ⟨_,f,_,af,an⟩ := (cell ((spec α S).mp aS).2).2 a as
@@ -196,8 +192,7 @@ theoremₛ co_ulam_schedule_core_l {ω Ω J L P}
     · exact ord.transitive Ω Ων
     · obtain_dep ⟨b,bΩ,cap⟩ := bound νΩ (ef.mono_target_l xp.1)
       have xJ := ideal.1.2.2.1 b X (bounded b bΩ) (fun y yX => by
-        obtain_dep ⟨i,_,iy⟩ := bij.2 y yX
-        balance [cap])
+        chaseₛ)
       exact (xp.2 xJ).elim
   obtain_dep ⟨ι,id,read⟩ := fn0_identity_l K Ω
   obtain_dep ⟨d,pack⟩ := size

@@ -46,9 +46,7 @@ theoremₛ il_input_rows_countable_l {ω α T Q G z c X R κ J H}
     intro a B V ja dst
     rcases ord.classify Z.1 with e | ⟨k,_,step⟩ | lim
     · have eq := Z.1.eq_of_same_members j z (fun x => iff_of_false (e x) (empty x))
-      have ca := diag.model_function.2 z c a root (eq ▸ ja)
-      have same := smdl_unique_l I src (ca.symm ▸ dst)
-      exact same.1 ▸ sizeX
+      chaseₛ [diag]
     · have jk := step.predecessor_mem
       have kα := diag.order.ordinal.transitive j jα k jk
       obtain_dep ⟨b,D,W,kb,mid⟩ := diag.model_l Z kα

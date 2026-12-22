@@ -54,11 +54,7 @@ theoremₛ cl_limit_archive_history_l
   let η : Env N 19 := ⟨w,fun _ => w 0⟩
   let t : Fin 19 → Term 19 := .bound
   let φ : Formula 1 19 := co_strength_check0_m t
-  have read₀ : Formula.satisfies (image_env_l (Subtype.val : L.Domain → M.Domain) ρ) (co_strength_check0_m t) ↔
-      Co_strength_check0_d v := co_strength_check0_sat_l K ..
-  have native : Formula.satisfies ρ φ :=
-    (smem_delta_image_l I work.model work.transitive (co_strength_check0_delta_l t) ρ).mpr
-      (read₀.mpr cert.1)
+  have native : Formula.satisfies ρ φ := by transferₛ from cert.1 via work.model
   have check : Co_strength_check0_d w := (co_strength_check0_sat_l kp η t).mp
     ((smap_source_l I Z hw work.model.1 dst map φ (co_strength_check0_m_freeClosed _ (fun _ => rfl))
       ρ η img).mp native)
@@ -88,14 +84,8 @@ theoremₛ cl_limit_archive_history_l
       ((KP.limit0_sat_l work.kp ρ₁ .newest).mpr nativeLim))
   have counted₀ := (cl_archive_early_count_l Z wf hw zero root cert work own hc work.kappa_mem ωW sep nw height).2
   have nativeCount : Co_history_counted0_d (u 0) (u 3) ⟨ω,ωW⟩ (u 10) := uδ.symm ▸ counted₀
-  let ρ₂ : Env L 4 := ⟨fun i => [u 0,u 3,⟨ω,ωW⟩,u 10].get i,fun _ => u 0⟩
-  let η₂ : Env N 4 := ⟨fun i => [w 0,w 3,o,w 10].get i,fun _ => w 0⟩
-  have counted : Co_history_counted0_d (w 0) (w 3) o (w 10) :=
-    (co_history_counted0_sat_l kp.1 η₂ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-      ((smap_source_l I Z hw work.model.1 dst map (co_history_counted0_m (.bound 0) (.bound 1) (.bound 2) (.bound 3))
-        (co_history_counted0_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ₂ η₂
-        (Fin.cases (img 0) (Fin.cases (img 3) (Fin.cases ow (Fin.cases (img 10) (fun i => i.elim0)))))).mp
-        ((co_history_counted0_sat_l work.kp.1 ρ₂ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr nativeCount))
+  have counted : Co_history_counted0_d (w 0) (w 3) o (w 10) := by
+    transferₛ from nativeCount along f using [work.model.1, kp.1, work.kp.1]
   have cb x : M.mem x B ↔ M.mem x X ∧ Rd_entry_d x (w 10).val R :=
     (below x).trans (and_congr_right fun _ => wm.symm ▸ Iff.rfl)
   obtain_dep ⟨D,Y,σ,scope⟩ := cl_prefix_scope_l Z dst.2.1 w kp o core check counted initial (crit.well_founded_l K)

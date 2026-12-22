@@ -23,9 +23,8 @@ theoremₛ Co_prepared_q_d.trans_stage_hc_l {ω Ω A z X p a x α T Q G H i d D 
     ∃ A', M.mem A' D ∧ Rd_entry_d P.A₀ A' g ∧ (∀ t, M.mem t A' ↔ M.mem t A ∧ M.mem t D) ∧
       ∀ n (φ : Kh_form_m n) (w : Fin n → M.Domain), (∀ j, Kh_counted_in_d D ω (w j)) →
         (Kh_truth_d A' (Kh_counted_in_d D ω) φ w ↔ Kh_truth_d A (Hmem_d I Ω) φ w) := by
-  obtain_dep ⟨Y,b,S,f,A',tr,sm,em,leg,hAD,hAY,trace,truth⟩ :=
-    P.stages α T Q G H i bounded hist.diagram hist.linear hist.first hist.steps hist.limits hi
-  obtain_dep ⟨b₀,D₀,R₀,g₀,j,i₀,src,zg₀,bij,map,comp⟩ := leg
+  obtain_dep ⟨Y, b, S, f, A', tr, sm, em, ⟨b₀,D₀,R₀,g₀,j,i₀,src,zg₀,bij,map,comp⟩, hAD, hAY, trace,
+    truth⟩ := P.stages α T Q G H i bounded hist.diagram hist.linear hist.first hist.steps hist.limits hi
   have dEq := hist.diagram.model_function.2 i b₀ d i₀ id
   obtain_dep ⟨dD,dR⟩ := smdl_unique_l I (dEq ▸ src) dst.1
   subst b₀ D₀ R₀
@@ -34,13 +33,9 @@ theoremₛ Co_prepared_q_d.trans_stage_hc_l {ω Ω A z X p a x α T Q G H i d D 
   obtain_dep ⟨incl,fix⟩ := mem_embedding_fixed_l Z trD bij.1 read tr
     (fun y hy => (bij.2 y hy).imp fun _ h => h.2)
   have eq : Y = D := Z.1.eq_of_same_members _ _ fun y => ⟨incl y,fun hy => by
-    obtain_dep ⟨t,tY,yt⟩ := bij.1.1.2.2 y hy
-    exact bij.1.2 y t t yt (fix t tY) ▸ tY⟩
+    chaseₛ⟩
   subst Y
-  obtain_dep ⟨u,au,ua⟩ := (comp P.A₀ A').mp hAY
-  have same := bij.1.1.1.2 _ _ _ ua (fix u (bij.1.1.input_mem_of_pairMember ua))
-  have gg := hist.diagram.map_unique_l Z zg₀ zg
-  exact ⟨A',hAD,gg ▸ same.symm ▸ au,trace,truth⟩
+  chaseₛ [hist.diagram]
 
 /-- 保存档案的末行读取 C3。根条件可换成已在同一载体与理想上构造的新参数条件。 -/
 theoremₛ Co_prepared_q_d.archive_stage_hc_l {ω Ω A z X p a x q s} {v}

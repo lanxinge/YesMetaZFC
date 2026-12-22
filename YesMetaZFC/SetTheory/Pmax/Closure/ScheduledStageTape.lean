@@ -93,11 +93,8 @@ theoremₛ cl_scheduled_tape_step_l {ω Ω z E S i F δ₀ a₀ F₀ N₀ J₀ X
     have cont : Cl_tape_continuous_d i β H' := by
       intro _ x
       refine (sup x).trans ⟨?_,?_⟩
-      · rintro ⟨t,k,tk,xk⟩
-        have ht := (base.heights.2 t).mpr ⟨k,tk⟩
-        exact ⟨t,ht,k,(pre.heights t k ht).mpr tk,xk⟩
-      · rintro ⟨t,ht,k,tk,xk⟩
-        exact ⟨t,k,(pre.heights t k ht).mp tk,xk⟩
+      · chaseₛ [base.heights, pre.heights]
+      · chaseₛ [pre.heights]
     balance [cl_tape_write_l, preserve, tape.1.2.2]
 
 /-- 在背景中从原下降链实际构造直到背景第一不可数序数的 Ulam 调度列。 -/

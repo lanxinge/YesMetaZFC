@@ -110,8 +110,7 @@ theoremₛ cl_native_graph_count_l {ω A C} (ow : M.IsOrdinal ω)
     apply (Formula.satisfies_conj_iff ..).trans
     exact and_congr Iff.rfl (cl_native_graph_pair_sat_l K.1 ..)
   have to {i r x} (tag : KPair_d M r i x) (rc : M.mem r C) : φ.toBinarySchema.denote ρ i r := by
-    obtain_dep ⟨w,wr,xw⟩ := (kpair_union_l M tag x).mpr (.inr rfl)
-    exact (sat i r).mpr ⟨rc,w,wr,x,xw,tag⟩
+    balance via [(kpair_union_l M tag x).mpr (.inr rfl), sat]
   obtain_dep ⟨G,gf,read⟩ := co_bounded_graph_l K φ ρ (A := A) (B := C) (by
     intro i ia
     obtain_dep ⟨x,r,tag,rc⟩ := (dom i).mp ia
@@ -214,11 +213,8 @@ theoremₛ Co_prepared_q_d.name_run_seq_counted_l ..
   obtain_dep ⟨q,code⟩ := Q.code
   let P := Q.condition_l CM (p := q) code
   have cover (r T f : W.Domain) : Kc_cover_d Q.w T f r ↔ Kc_cover_d ω T.val f.val r.val := by
-    let ρ : Env W 4 := ⟨fun i => [Q.w,T,f,r].get i,fun _ => r⟩
-    have read := (kc_cover_sat_l k.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-      ((smem_delta_image_l I Q.src Q.transitive (kc_cover_delta_l ..) ρ).trans
-        (kc_cover_sat_l Z.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)))
-    change Kc_cover_d Q.w T f r ↔ Kc_cover_d Q.w.val T.val f.val r.val at read
+    have read : Kc_cover_d Q.w T f r ↔ Kc_cover_d Q.w.val T.val f.val r.val := by
+      transferₛ via Q.src using [Q.transitive, k.1]
     simpa only [Q.omega_eq] using read
   obtain_dep ⟨T,f,tf⟩ := cl_native_hc_family_l k Q.omega Q.height uω Q.circle.choice prod jinj cnt (by
     intro r rc

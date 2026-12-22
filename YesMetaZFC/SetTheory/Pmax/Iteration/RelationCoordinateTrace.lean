@@ -41,8 +41,7 @@ theoremₛ il_trace_recode_l {X R Y S π D E t u b P V H H'}
     intro s
     refine ⟨fun sa => ?_,fun ⟨_,x,xb,sx⟩ => (v sx).mpr xb⟩
     have se := ((tr s).mp sa).1
-    obtain_dep ⟨x,_,sx⟩ := fb.2.1 s se
-    exact ⟨se,x,(v sx).mp sa,sx⟩
+    chaseₛ
   have images A (AP : M.mem A P) : ∃ B, M.mem B Q ∧ Pull_d E b B A := by
     obtain_dep ⟨a,aX,tr⟩ := (src A).mp AP
     obtain_dep ⟨c,cY,ac⟩ := pi.1.1.2.2 a aX

@@ -23,8 +23,7 @@ include a
 
 theoremₛ Co_trans_history_d.model_l {i b} (ib : Rd_entry_d i b Q) :
     ∃ X R, M.TransitiveSet X ∧ Smem_d I b X R := by
-  obtain_dep ⟨d,X,R,id,tr,m⟩ := a.rows i ((a.diagram.model_domain i).mpr ⟨b,ib⟩)
-  exact ⟨X,R,tr,a.diagram.model_function.2 i d b id ib ▸ m⟩
+  chaseₛ [a.diagram, a.rows]
 
 theoremₛ Co_trans_history_d.leg_l {i j} (hj : M.mem j α) (ij : i = j ∨ M.mem i j) :
     ∃ f, It_map_d G i j f := by
@@ -41,17 +40,7 @@ theoremₛ Co_trans_history_d.compose_l {i j l f g r b X R d Y S e V O}
     (ib) (jd : Rd_entry_d j d Q) (le : Rd_entry_d l e Q)
     (x : Smdl_d I b X R) (y : Smdl_d I d Y S) (v : Smdl_d I e V O) :
     It_comp_d f g r := by
-  have fm := a.diagram.elementary i j f b X R d Y S fi ib jd x y
-  have gm := a.diagram.elementary j l g d Y S e V O gj jd le y v
-  have rm := a.diagram.elementary i l r b X R e V O ri ib le x v
-  refine ⟨rm.1.1.1.1,fun s t => ⟨?_,?_⟩⟩
-  · intro st
-    obtain_dep ⟨u,hu,su⟩ := fm.1.1.2.2 s (rm.1.1.input_mem_of_pairMember st)
-    obtain_dep ⟨w,_,uw⟩ := gm.1.1.2.2 u hu
-    have sw := a.diagram.comp i j l f g r fi gj ri s u w su uw
-    exact ⟨u,su,rm.1.1.1.2 s w t sw st ▸ uw⟩
-  · rintro ⟨u,su,ut⟩
-    balance [a.diagram.comp]
+  chaseₛ [a.diagram]
 
 /-- 后继抬高当前临界点。其后的实际尾箭头固定旧临界点，
     因而它严格属于任意后续根临界像。 -/
@@ -79,8 +68,7 @@ theoremₛ Co_trans_history_d.tail_critical_l
     (fun _ _ i => a.model_l Z i) root a.first jd next trD zu ku l lf jl t tj η move
   refine ⟨fix,fun K kK => ?_⟩
   obtain_dep ⟨K',_,uu⟩ := tm.1.1.2.2 η' h
-  have eK := (a.diagram.elementary z l g c X R e E V gl a.first le root.model.1 last.1).1.1.1.2
-    κ K' K (a.diagram.comp z j l u t g zu tj gl κ η' K' ku uu) kK
+  have eK : K' = K := by chaseₛ [a.diagram, a.first, root.model.1]
   exact (Smap_d.member_l I Z hw next last tm fix (eK ▸ uu)).mp move
 
 /-- 两个不同阶段的实际根临界像严格增长。直接选较早阶段的下一个索引，再用尾部固定性。 -/

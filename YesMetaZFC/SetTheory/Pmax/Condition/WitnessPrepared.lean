@@ -117,9 +117,7 @@ theoremₛ co_witness_move_l (Z₀ : M.Models ZF) {ω X c R Y d S f κ j J A x k
   obtain_dep ⟨h',hh',img⟩ := map.1.1.2.2 h hh
   let ρ : Env M 10 := ⟨fun i => [u,v,D,h,u,κ,j,J,A,x].get i,fun _ => u⟩
   let σ : Env M 10 := ⟨fun i => [u',v',D',h',u',k,g,I',B,y].get i,fun _ => u'⟩
-  have entries : ∀ i, Rd_entry_d (ρ.bound i) (σ.bound i) f :=
-    Fin.cases uu (Fin.cases vv (Fin.cases DD (Fin.cases img (Fin.cases uu
-      (Fin.cases kk (Fin.cases jj (Fin.cases ii (Fin.cases aa (Fin.cases xx fun i => i.elim0)))))))))
+  have entries : ∀ i, Rd_entry_d (ρ.bound i) (σ.bound i) f := by rowₛ
   let t (i : Fin 6) : Term 6 := .bound i
   have move := smap_delta_l (kp_pair_l (ZF.modelsKP Z₀)) Z₀ hw trX trY src dst map (co_witness_check_m ψ (t 1) (t 2) (t 3) (t 4) (t 5))
     (co_witness_check_closed_l ψ _ _ _ _ _ rfl rfl rfl rfl rfl) (co_witness_check_delta_l ψ ..) ρ σ entries
@@ -179,8 +177,7 @@ theoremₛ co_witness_prepared_l {ω Ω μ Λ A z p x} (budget : Co_family_budge
       intro NS C U cD RD cC RC g e e₀ k j n Y J' A' s trU trC src dst map wU mark ee kΩ jr nNS fix keep oldNS aTrace
       obtain_dep ⟨u,y,D,f,code,xu,trD,yd,inj,sat⟩ := mark
       obtain_dep ⟨v,w,_,_,ve,we,xw,trv,yv,iv,truth⟩ :=
-        co_witness_seed_pull_l CM hw trU trC src dst map s code ee (fix x xP) xu trD yd inj closed bounded
-          ((co_witness_matrix_sat_l Z.1 ψ u y _ A).mpr sat)
+        (fillₛ co_witness_seed_pull_l via [fix x xP, (co_witness_matrix_sat_l Z.1 ψ u y _ A).mpr sat])
       have eqj := map.1.2 _ _ _ (we 23) jr
       have wk : Rd_entry_d (w 18) Ω g := s.height ▸ we 18
       have wn : Rd_entry_d (w 19) NS g := s.ns ▸ we 19
@@ -208,8 +205,7 @@ theoremₛ co_witness_prepared_l {ω Ω μ Λ A z p x} (budget : Co_family_budge
       exact_pack ⟨v 1,v 2,v 4,v 5,keep _ (inside 1),keep _ (inside 2),keep _ (inside 4),keep _ (inside 5),
         eqj ▸ xw,trv,yv,eqk ▸ iv,same.mp (eqn ▸ mat)⟩)
   obtain ⟨p₁,code⟩ := q.code
-  obtain_dep ⟨small,strength⟩ := q.lt_at_l CM P code hz hc hk hJ ha
-  exact_pack ⟨p₁,s,b.val,v,q,code,hz,hk,hJ,hc,ha,small,strength,proof⟩
+  balance via [q.lt_at_l CM P code hz hc hk hJ ha]
 
 /-- 原生小模型本身含有见证的最小传递闭包、内部大小证书和指定矩阵的真值。 -/
 theoremₛ Co_prepared_q_d.witness_l {ω Ω A z X p s b x} {v}
@@ -236,8 +232,7 @@ theoremₛ Co_prepared_q_d.witness_l {ω Ω A z X p s b x} {v}
   let σ : Fin 2 → N.Domain := Fin.cases a (fun _ => b)
   let τ : Fin 2 → M.Domain := Fin.cases u (fun _ => y)
   have env : (Subtype.val : N.Domain → M.Domain) ∘ σ = τ := by
-    funext i
-    exact Fin.cases (motive := fun i : Fin 2 => (σ i).val = τ i) rfl (fun _ => rfl) i
+    rowₛ
   exact ⟨a,b,xu,⟨C,tc,small⟩,move.mpr (env.symm ▸ sat)⟩
 
 end YesMetaZFC.SetTheory.Pmax

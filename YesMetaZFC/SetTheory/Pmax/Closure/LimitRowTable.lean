@@ -233,8 +233,7 @@ theoremₛ cl_descending_limit_table_l ..
   obtain_dep ⟨δ,a,F,A,lim,bound,fn,readκ,reada,archive⟩ := cl_descending_limit_records_l CM wf hw zero hΩ chain dom step
   have cert i r (ir : Rd_entry_d i r F) := (archive i r ir).1
   have records i r (ir : Rd_entry_d i r F) : ∃ v : Fin 19 → M.Domain, Rt_tuple_d v r := by
-    obtain_dep ⟨_,v,_,vr,_⟩ := cert i r ir
-    exact ⟨v,vr⟩
+    balance via [cert i r ir]
   obtain_dep ⟨N,nf,nd,nr⟩ := cl_record_column_l CM fn records 12
   obtain_dep ⟨J,jf,jd,jr⟩ := cl_record_column_l CM fn records 15
   have rows i Y L (iy : Rd_entry_d i Y N) (il : Rd_entry_d i L J) :

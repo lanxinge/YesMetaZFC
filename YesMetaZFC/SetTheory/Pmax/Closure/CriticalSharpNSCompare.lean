@@ -123,8 +123,7 @@ theoremₛ cl_ns_em_cut_l {ω B κ j θ ℓ γ} {s f}
       (∀ q, (N).mem q (nu_pred_class_l I hU f) ↔ ∃ x, M.mem x γ ∧ L x q) ∧
       ∀ x y q r, L x q → L y r → ((N).mem q r ↔ M.mem x y) := by
   classical
-  obtain_dep ⟨X,c,R,e,H,V,b,P,h,src,θb,Vread,Pread,hb,hm,raw⟩ := chart
-  obtain_dep ⟨_,_,hBX,BX,HX,cap,en,inc,_⟩ := src
+  obtain_dep ⟨X, c, R, e, H, V, b, P, h, ⟨_,_,hBX,BX,HX,cap,en,inc,_⟩, θb, Vread, Pread, hb, hm, raw⟩ := chart
   obtain_dep ⟨w,d,Y,A,k,e',_,H',R',iw,id,iY,iA,_,_,_,iH,nw,source,bases,nat,std',codes,
     θ',β,V',p,P',g,_,_,θβ,βk,bl,_,_,θp,Vread',Pread',gb,gm,
     F,_,Fto,Ffrom,Fmem,_,Fθ,_,_,_⟩ := raw

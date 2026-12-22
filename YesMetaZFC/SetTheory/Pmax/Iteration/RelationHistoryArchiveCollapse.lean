@@ -42,8 +42,7 @@ theoremₛ il_param_archive_collapse_l (kp sep)
       (i : {i : M.Domain // M.mem i E}) =>
         Rd_entry_d i.val q.val.2 k ∧ Rd_entry_d i.val (e q.val.1.castSucc.castSucc).val H) ?_
     intro q
-    obtain_dep ⟨i,hi,ia,iv⟩ := read q.val q.property
-    exact ⟨⟨i,hi⟩,ia,iv⟩
+    balance via [read q.val q.property]
   let fixed := want.attach.map (fun q => (q.val.1,code q))
   have numbered : Il_bad_archive_d (kp_pair_l kp) ω P I J E S fixed := by
     refine_pack ⟨D,R,e,dw,rp,typed,bad,ext,rk,H,match',?_⟩

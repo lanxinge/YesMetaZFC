@@ -107,8 +107,7 @@ theoremₛ cl_paired_limit_archive_l
     refine ⟨collapse.transitive,fn0_of_function_l K sf,?_,?_,?_⟩
     · intro a aY
       obtain_dep ⟨u,uc,ua⟩ := collapse.onto a aY
-      obtain_dep ⟨x,xx,xu⟩ := bij.2 u uc
-      exact ⟨x,xx,(read x a).mpr ⟨u,xu,ua⟩⟩
+      chaseₛ
     · intro x _ z _ a _ xa za
       obtain_dep ⟨u,xu,ua⟩ := (read x a).mp xa
       obtain_dep ⟨v,zv,va⟩ := (read z a).mp za

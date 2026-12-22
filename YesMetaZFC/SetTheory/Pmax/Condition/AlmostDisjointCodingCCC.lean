@@ -144,8 +144,7 @@ theoremₛ co_stem_well_l (wf : WellFounded M.mem) {ω S} (hw)
   · intro s sS ss
     obtain_dep ⟨a,h,n,_⟩ := (read s s sS sS).mp ss
     exact n h
-  · intro s sS t tS u uS st tu
-    exact (read s u sS uS).mpr (trans s t u sS tS uS ((read s t sS tS).mp st) ((read t u tS uS).mp tu))
+  · chaseₛ
   · intro s sS t tS
     rcases cmp s t sS tS with e | st | ts
     · subst t
@@ -244,8 +243,7 @@ theoremₛ co_code_ccc_l {ω κ B V Y Z P R}
     intro p _ n m pn pm
     obtain_dep ⟨s,_,F,_,tag,sn⟩ := (sat p n).mp pn
     obtain_dep ⟨t,_,G,_,tag',tm⟩ := (sat p m).mp pm
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
-    balance [code.1.1.2]) (by
+    chaseₛ) (by
     intro p _ n h
     obtain_dep ⟨s,_,F,_,tag,sn⟩ := (sat p n).mp h
     exact code.1.output_mem_of_pairMember sn)

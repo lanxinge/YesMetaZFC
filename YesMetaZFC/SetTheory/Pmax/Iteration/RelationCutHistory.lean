@@ -97,9 +97,7 @@ theoremₛ il_given_restriction_l {ω c N R d D S m κ P J H b₀ C₀ T₀ l₀
     obtain_dep ⟨y,_,xy⟩ := vf.2.2 x hx
     exact ⟨y,target xy,xy⟩⟩
   have vb : M.IsSetBijectionFromTo I v B' D₀ := ⟨⟨vf',fun x y z xz yz => by
-    obtain_dep ⟨_,a,xa,az⟩ := (vg x z).mp xz
-    obtain_dep ⟨_,b,yb,bz⟩ := (vg y z).mp yz
-    exact jb.1.2 x y a xa (fb.1.2 a b z az bz ▸ yb)⟩,fun y hy => by
+    chaseₛ⟩,fun y hy => by
     obtain_dep ⟨z,hz,zy⟩ := fb.2 y (sub₀.subset y hy)
     have zd := (point z).mpr ((fe.relation_l I Z hw lu.model.code pres zy mark).mpr ((cut₀ y).mp hy))
     obtain_dep ⟨x,hx,xz⟩ := jb.2 z zd
@@ -132,10 +130,7 @@ theoremₛ il_given_restriction_l {ω c N R d D S m κ P J H b₀ C₀ T₀ l₀
   refine_pack ⟨D₀,d₀,S₀,k₀,sub₀,cut₀,⟨qd.val,E',t',A',U',a',F',p',B',T',k,v,code,pwr,sub₀.target,vb,ve,comp⟩,?_⟩
   intro x y
   have images {y} (xd : M.mem x D) (xy : Rd_entry_d x y l₀) : Rd_entry_d x y k₀ := by
-    obtain_dep ⟨u,_,xu⟩ := su.elementary.1.1.2.2 x xd
-    obtain_dep ⟨w,_,xw⟩ := lu.elementary.1.1.2.2 x (sub.subset x xd)
-    exact (kg x y).mpr ⟨xd,u,xu,(vg u y).mpr ⟨su.elementary.1.1.output_mem_of_pairMember xu,w,
-      square x u w xu xw,sq x w y xw xy⟩⟩
+    chaseₛ [su, lu]
   refine ⟨fun xy => ?_,fun ⟨xd,xy⟩ => images xd xy⟩
   have xd := ke.1.1.input_mem_of_pairMember xy
   obtain_dep ⟨z,_,xz⟩ := originalArrow.1.1.2.2 x (sub.subset x xd)
@@ -186,8 +181,7 @@ theoremₛ il_cut_history_l {ω α T Q G z c N R D S d m κ P J H}
     obtain_dep ⟨a,za⟩ := (rows.domain z).mp zα
     obtain_dep ⟨f,zf⟩ := diag.map_l Z (diag.order.refl z zα)
     have f₀ := diag.elementary z z f c N R c N R zf root root base.source base.source
-    obtain_dep ⟨w,_,mw⟩ := f₀.1.1.2.2 m hm
-    have mm : Rd_entry_d m m f := (diag.identity z f zf m w mw) ▸ mw
+    have mm : Rd_entry_d m m f := by chaseₛ [diag]
     obtain_dep ⟨X,V,sub,cut'⟩ := rows.read z c N R f m a root base.source zf mm za
     exact (base.cut_unique_l Z sub cut cut').symm ▸ za
   refine_pack ⟨C,K,rows,small,start,⟨steps.1,?_⟩,lim,graph⟩

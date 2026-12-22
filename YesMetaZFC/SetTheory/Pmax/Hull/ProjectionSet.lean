@@ -47,16 +47,11 @@ theoremₛ mh_projection_set_l {ω θ K c R N d S j Q T F Q' T' A A'}
     p.elim fun _ h => (reals.2 x).mpr h.2.2.1
   have read x : M.mem x D ↔ Tp_projection_d I ω ω Q F T x :=
     (sep x).trans ⟨fun h => h.2,fun h => ⟨real x h,h⟩⟩
-  let ρ : Env N₀ 4 := ⟨fun i => [⟨ω,map.1.1.input_mem_of_pairMember wj⟩,
-      ⟨Q',map.1.1.input_mem_of_pairMember qj⟩,⟨T',map.1.1.input_mem_of_pairMember tj⟩,
-      ⟨A',map.1.1.input_mem_of_pairMember aj⟩].get i,fun _ => ⟨ω,map.1.1.input_mem_of_pairMember wj⟩⟩
-  let η : Env K₀ 4 := ⟨fun i => [⟨ω,map.1.1.output_mem_of_pairMember wj⟩,
-      ⟨Q,map.1.1.output_mem_of_pairMember qj⟩,⟨T,tK⟩,⟨A,aK⟩].get i,
-      fun _ => ⟨ω,map.1.1.output_mem_of_pairMember wj⟩⟩
+  let ρ := envₛ[N₀ | ω, Q', T', A']
+  let η := envₛ[K₀ | ω, Q, T, A]
   let φ := mh_projection_set_m (.bound (1 : Fin 5)) (.bound 2) (.bound 3) (.bound 4) .newest
   have closed : φ.FreeClosed := by balance [mh_projection_set_closed_l, Eq.refl]
-  have graph : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j :=
-    Fin.cases wj (Fin.cases qj (Fin.cases tj (Fin.cases aj (fun i => Fin.elim0 i))))
+  have graph : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j := by rowₛ
   have decode (v : K₀.Domain) : Formula.satisfies (η.push v) φ ↔
       ∀ x : K₀.Domain, M.mem x.val v.val ↔ M.mem x.val D := by
     refine (mh_projection_set_model_l Z dst trK (η.push v) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest).trans ?_

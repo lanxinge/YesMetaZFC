@@ -46,8 +46,7 @@ theoremₛ il_history_lift_successor_l
   let A := v 6
   let F := v 7
   let t : Fin 8 → M.Domain := fun i => [α,T,Q,G,Q',G',A,F].get i
-  have vt : v = t := funext (Fin.cases e₀ (Fin.cases e₁ (Fin.cases e₂ (Fin.cases e₃
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))
+  have vt : v = t := funext (by rowₛ)
   have fr : Il_frame_d I ω α T t := vt ▸ frame
   have ct : Rt_tuple_d t r := vt ▸ cv
   have inc (i : Fin 6) := contains z s u root code i
@@ -104,8 +103,7 @@ theoremₛ il_history_lift_successor_l
     · intro h
       exact ((hs i).mpr ((small.order.forward i ξ h).elim
         (fun e => .inr (e ▸ fun _ => Iff.rfl)) Or.inl))
-    · intro hi
-      exact (inputT i ξ).mpr ⟨hs.predecessor_mem,into i hi⟩
+    · chaseₛ
   have oldG i k g (hk : M.mem k α) : It_map_d (w 3) i k g ↔ It_map_d G₀ i k g := by
     obtain_dep ⟨e,read⟩ := maps
     exact (read i k g).trans ⟨fun h => h.elim (fun a => ((inputG i k g).mp a).2)

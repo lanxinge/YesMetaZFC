@@ -58,10 +58,7 @@ theoremₛ Co_generic_root_d.hsmall_value_l (W : N.Models ZF) (Z : E.Models ZF)
   let κ₂ : S₂.Domain := ⟨j Ω,fm.1.1.output_mem_of_pairMember ku⟩
   let z₂ : S₂.Domain := ⟨j z,z'Y⟩
   let b₂ : S₂.Domain := ⟨B,fm.1.1.output_mem_of_pairMember bu⟩
-  have oκ₂ : S₂.IsOrdinal κ₂ := by
-    let τ : Env S₂ 1 := ⟨fun _ => κ₂,fun _ => κ₂⟩
-    exact (KP.ord0_sat_l kp₂ τ .newest).mp ((smem_delta_image_l I dst tr (KP.ord0_delta_l .newest) τ).mpr
-      ((KP.ord0_sat_l J (image_env_l (M := S₂) (N := E) Subtype.val τ) .newest).mpr sq.1))
+  have oκ₂ : S₂.IsOrdinal κ₂ := by transferₛ from sq.1 via dst
   let e₂ : S₂.Domain → E.Domain := Subtype.val
   have ei₂ : Function.Injective e₂ := fun _ _ h => Subtype.ext h
   have ef₂ := smem_full_l I dst tr
@@ -80,8 +77,7 @@ theoremₛ Co_generic_root_d.hsmall_value_l (W : N.Models ZF) (Z : E.Models ZF)
     (Formula.satisfies_conj_iff ..).trans (and_congr
       (cl_hvalue_sat_l kp₂ (σ.push a) (.bound 1) (.bound 2) (.bound 3) .newest)
       (cl_hsmall_sat_l kp₂ (σ.push a) (.bound 1) .newest))
-  have params : ∀ i : Fin 3, Rd_entry_d (ρ.bound i).val (σ.bound i).val u :=
-    Fin.cases ku (Fin.cases zz' (Fin.cases bu (fun i => i.elim0)))
+  have params : ∀ i : Fin 3, Rd_entry_d (ρ.bound i).val (σ.bound i).val u := by rowₛ
   have exists₁ := (smap_source_l I Z ow src.1 dst.1 fm (.existsE φ) closed ρ σ params).mpr
     ((Formula.satisfies_exists_iff ..).mpr ⟨a₂,(test₂ a₂).mpr ⟨value₂,small₂⟩⟩)
   obtain ⟨a₁,ha⟩ := (Formula.satisfies_exists_iff ..).mp exists₁

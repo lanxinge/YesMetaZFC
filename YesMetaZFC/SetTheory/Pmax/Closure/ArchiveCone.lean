@@ -29,8 +29,7 @@ theoremₛ Cl_prefix_scope_d.terminal_cone_l {ω z c κ J W R B D V e β T N G H
     exact ⟨y.val,(carrier y.val).mpr ⟨y.property,hy⟩⟩
   have target : Smdl_d I d C S :=
     ⟨tag,nonempty,(fun p hp => by
-      obtain_dep ⟨x,_,y,_,tag⟩ := cut.2.1 p hp
-      exact ⟨x,y,tag⟩),fun _ _ h => ⟨(cl_restrict_entry_l cut).mp h |>.1,(cl_restrict_entry_l cut).mp h |>.2.1⟩⟩
+      balance via [cut.2.1]),fun _ _ h => ⟨(cl_restrict_entry_l cut).mp h |>.1,(cl_restrict_entry_l cut).mp h |>.2.1⟩⟩
   obtain_dep ⟨F,table⟩ := scope.terminal_tables_l Z kp cert hist pre carrier
   have typed i f a X S₀ (if₀ : Rd_entry_d i f F) (ia : Rd_entry_d i a N) (src : Smdl_d I a X S₀) :
       M.IsSetInjectionFromTo I f X C ∧ ∀ x y u v, Rd_entry_d x u f → Rd_entry_d y v f →

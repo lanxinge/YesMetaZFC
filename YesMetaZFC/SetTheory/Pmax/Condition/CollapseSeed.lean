@@ -47,14 +47,12 @@ theoremₛ co_fixed_root_support_l {ω Ω P L C z c X R κ J a}
   have pK := co_hchi_tuple_l CM hw reg wΩ layer pair (Fin.cases wK (Fin.cases pK (Fin.cases lK
     (Fin.cases codesK (Fin.cases zK (Fin.cases cK (Fin.cases (tr X xK κ κX)
     (Fin.cases (tr X xK J JX) (Fin.cases (tr X xK a aX) (Fin.cases p₀K fun i => Fin.elim0 i))))))))))
-  obtain_dep ⟨B,μ,tc,μΩ,small⟩ := (layer p).mp pK
-  obtain_dep ⟨f,fi⟩ := small
+  obtain_dep ⟨B, μ, tc, μΩ, f, fi⟩ := (layer p).mp pK
   obtain_dep ⟨g,gi⟩ := (hΩ.2 μ (hΩ.1.mem μΩ)).mp μΩ
   obtainₛ u, ui := ⟪g ∘ f⟫ via fi, gi
   have all := Rt_tuple_d.members_l (k := 9) (v := v) pair tc.1 tc.2.1
   have slots : ∀ i : Fin 9, [ω,P,L,C,z,c,κ,J,a].get i = v i.castSucc := by
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun i => Fin.elim0 i))))))))
+    exact by rowₛ
   exact_pack ⟨B,u,tc.1,ui,fun i => (slots i).symm ▸ all i.castSucc,p₀,all 9,rootCode⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -76,8 +74,7 @@ theoremₛ co_countable_transitive_preimage_l {ω c d X R Y S f A B u}
   have ta : M.TransitiveSet A := by transferₛ from bt via map
   obtain_dep ⟨v,vX,vi,_⟩ := map.countable_preimage_l Z hw tx ty src dst wX ab uY inj
   obtain_dep ⟨aa,fix,_⟩ := map.countable_fixed_l Z hw tx ty src dst wX (map.1.1.input_mem_of_pairMember ab) ta vX vi
-  have eq := map.1.1.1.2 A A B aa ab
-  exact ⟨eq,eq ▸ fix,v,vX,vi⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_RootSupport
@@ -238,8 +235,7 @@ theoremₛ co_condition_collapse_seed_l ..
     (reg Ωχ layer pow powK) : Nonempty (Co_c1_seed_d CM ω Ω z c X κ J a NS K) := by
   obtain_dep ⟨S,γ,F,T,Q,G,H,E,d,Y,R',j,J',C,hγ,_,hist,_,_,Ωd,trY,dst,zj,kΩ,JJ,_,trace⟩ :=
     co_condition_align_ns_l CM hw hΩ ns empty root count iterable
-  obtain_dep ⟨s,_,_,_⟩ := co_condition_history_seed_l CM hw hΩ ns empty root count aX hγ hist Ωd trY dst zj kΩ JJ trace
-    reg Ωχ layer pow powK
+  obtain_dep ⟨s,_,_,_⟩ := fillₛ co_condition_history_seed_l via []
   exact ⟨s⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -127,14 +127,12 @@ theoremₛ co_bad_rank_force_l {ω χ W} (hw : M.IsOmega ω)
   let ηX := fenv_l ρ₀ Q₀ T₀ v₀ q₀
   let u : Fin 9 → Term 13 := Fin.cases (.bound 12) (Fin.cases (.bound 7) (Fin.cases (.bound 6)
     (Fin.cases (.bound 5) t)))
-  have uc : ∀ i, (u i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (fun _ => rfl))))
+  have uc : ∀ i, (u i).freeSupport = [] := by rowₛ
   let ψ := force_code_m (.neg φ)
   have ψc : ψ.FreeClosed := force_code_closed_l _ nc
   have decodeW : ∀ i, (u i).eval τ = (τW.bound i).val :=
     Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl head)))
-  have decodeX : ∀ i, (u i).eval η = (ηX.bound i).val :=
-    Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))
+  have decodeX : ∀ i, (u i).eval η = (ηX.bound i).val := by rowₛ
   have trX := v_transitive_l J rk
   have intForce : Forces_d L₀ Q₀ T₀ v₀ (.neg φ) ρ₀ q₀ :=
     lift (sc_relative_sat_l trW nn ψ ψc τW τ (.bound 10) u rfl decodeW)

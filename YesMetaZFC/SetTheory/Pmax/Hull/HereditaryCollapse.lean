@@ -157,9 +157,7 @@ theoremₛ mh_hereditary_image_l {ω N c R K d S j χ A χ' A'}
     (h : Mh_hereditary_d Z src χ A) : Mh_hereditary_d Z dst χ' A' := by
   obtain_dep ⟨hχ,hA,root⟩ := h
   refine ⟨map.1.1.output_mem_of_pairMember χj,map.1.1.output_mem_of_pairMember Aj,?_⟩
-  exact (smap_source_l I Z hw src.1 dst.1 map (h_m (.bound 0) (.bound 1))
-    (h_m_freeClosed _ _ rfl rfl) ⟨Fin.cases ⟨χ,hχ⟩ (fun _ => ⟨A,hA⟩),fun _ => ⟨χ,hχ⟩⟩ _
-    (Fin.cases χj (Fin.cases Aj (fun i => i.elim0)))).mp root
+  transferₛ from root along j
 
 /-- 原生遗传定义确定唯一的实际集合。 -/
 theoremₛ mh_hereditary_unique_l {N c R χ A B} (model : Smem_d I c N R)
@@ -179,8 +177,7 @@ theoremₛ mh_hereditary_collapse_l {ω θ K c R N d S j χ C χ' A}
     (map : Smap_d I ω d c N K j) (hj : Rd_entry_d χ' χ j) (cj : Rd_entry_d A C j) :
     Mh_hereditary_d Z src χ' A := by
   let L := smdl_structure_l I (R := S) src.1.2.1
-  let η : Env L 2 := ⟨Fin.cases ⟨χ',map.1.1.input_mem_of_pairMember hj⟩ (fun _ => ⟨A,map.1.1.input_mem_of_pairMember cj⟩),
-    fun _ => ⟨χ',map.1.1.input_mem_of_pairMember hj⟩⟩
+  let η := envₛ[L | χ', A]
   let u : {x // M.mem x K} := ⟨χ,map.1.1.output_mem_of_pairMember hj⟩
   let v : {x // M.mem x K} := ⟨C,map.1.1.output_mem_of_pairMember cj⟩
   let nK : Nonempty {x // M.mem x K} := ⟨u⟩
@@ -190,8 +187,7 @@ theoremₛ mh_hereditary_collapse_l {ω θ K c R N d S j χ C χ' A}
     simp only [φ,h_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
       mh_hmem_absolute_l Z hw lim wθ hK nK, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
     exact fun x => hC x.val
-  have graph : ∀ i, Rd_entry_d (η.bound i).val (ρ.bound i).val j :=
-    Fin.cases hj (Fin.cases cj (fun i => Fin.elim0 i))
+  have graph : ∀ i, Rd_entry_d (η.bound i).val (ρ.bound i).val j := by rowₛ
   exact ⟨map.1.1.input_mem_of_pairMember hj,map.1.1.input_mem_of_pairMember cj,
     (smap_source_l I Z hw src.1 dst.1 map φ (h_m_freeClosed _ _ rfl rfl) η ⟨ρ.bound,ρ.free⟩ graph).mpr
       ((smem_formula_l I dst nK φ ρ).mp valid)⟩

@@ -14,8 +14,7 @@ theoremₛ cl_scode_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain �
     (codes : Scode_d (kp_pair_l K) ω C) : Scode_d (kp_pair_l L) (e ω) (e C) := by
   have mem {a b : W.Domain} : M.mem (e a) (e b) ↔ W.mem a b := image_member_l e ei full
   have pg {n F : W.Domain} := image_sfm_kp_l e ei full K L (n := n) (F := F) hw nw
-  obtainₛ P, prod := ⟪ω ×ₖ ω⟫
-  obtainₛ Q, letters := ⟪ω ×ₖ P⟫
+  letₛ Q := ⟪ω ×ₖ (ω ×ₖ ω as P)⟫ with letters
   have move {A B C : W.Domain} (h : W.IsCartesianProduct (kp_pair_l K) A B C) :=
     image_product_l (hEM := K.1) (hPM := KP.exists_pair K) (hEN := L.1) (hPN := KP.exists_pair L) e ei full h
   intro a
@@ -26,7 +25,7 @@ theoremₛ cl_scode_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain �
     exact_pack ⟨e n,e F,e r,image_kpair_l e full code,pg.mp program,mem.mpr root⟩
   · rintro ⟨n,F,r,code,program,root⟩
     obtain ⟨m,mw,rfl⟩ := (full ω n).mp program.1
-    have fn := sfm_letter_function_l L nw program (move prod) (move letters)
+    have fn := sfm_letter_function_l L nw program (move hP) (move letters)
     obtain ⟨G,_,rfl⟩ := image_finite_function_weak_pull_l K L.1 wf e ei full hw mw (fn0_of_function_l L fn)
     obtain ⟨s,sm,rfl⟩ := (full m r).mp root
     obtain ⟨b,bc⟩ := (kp_pair_l K).total G s

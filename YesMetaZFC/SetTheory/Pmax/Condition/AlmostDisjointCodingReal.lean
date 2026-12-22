@@ -96,12 +96,7 @@ theoremₛ co_code_tasks_l {ω κ B V Y Z P R X C}
     · exact ⟨P,(read j P).mpr (.inr ⟨h,rfl⟩)⟩
   have single j (_ : M.mem j κ) D E (a : ψ.schema.denote ρ j D) (b : ψ.schema.denote ρ j E) : D = E := by
     rcases (read j D).mp a with h | ⟨h,de⟩ <;> rcases (read j E).mp b with g | ⟨g,ee⟩
-    · obtain_dep ⟨p,_,i,_,n,_,tag,pj,task⟩ := h
-      obtain_dep ⟨q,_,l,_,m,_,pair,qj,task'⟩ := g
-      have pq := idx.2 p q j pj qj
-      subst q
-      obtain ⟨rfl,rfl⟩ := I.injective tag pair
-      balance [tasks_eq]
+    · chaseₛ
     · obtain_dep ⟨p,pX,i,iκ,n,nw,tag,pj,_⟩ := h
       exact (g ⟨p,pX,i,iκ,n,nw,tag,pj⟩).elim
     · obtain_dep ⟨p,pX,i,iκ,n,nw,tag,pj,_⟩ := g
@@ -122,8 +117,7 @@ theoremₛ co_code_tasks_l {ω κ B V Y Z P R X C}
     rcases (read j E).mp (values j E jE) with h | ⟨_,eq⟩
     · obtain_dep ⟨p,pX,i,iκ,n,nw,tag,pj,t⟩ := h
       obtain_dep ⟨F,hF,dense⟩ := co_code_task_l K O wf hw wκ pow fn rows iκ nw
-      have eq := tasks_eq t hF
-      exact eq.symm ▸ dense
+      chaseₛ
     · subst E
       exact ⟨fun p hp => ⟨hp,fun e => KP.mem_irrefl_d K P (e ▸ hp)⟩,
         fun p hp ne => ⟨p,⟨hp,ne,O.order.refl p hp⟩,hp⟩⟩
@@ -133,11 +127,7 @@ theoremₛ co_code_tasks_l {ω κ B V Y Z P R X C}
     obtain_dep ⟨E,eA,jE⟩ := fA.2.1 j jκ
     refine ⟨E,eA,?_⟩
     rcases (read j E).mp (values j E jE) with h | ⟨no,_⟩
-    · obtain_dep ⟨q,qX,a,aκ,b,bw,pair,qj,t⟩ := h
-      have eq := idx.2 p q j pj qj
-      subst q
-      obtain ⟨rfl,rfl⟩ := I.injective tag pair
-      exact t
+    · chaseₛ
     · exact (no ⟨p,pX,i,iκ,n,nw,tag,pj⟩).elim
 
 end YesMetaZFC.SetTheory.Pmax

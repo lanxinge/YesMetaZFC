@@ -200,8 +200,7 @@ theoremₛ il_diagram_cut_bad_window_l {ω α T Q G z κ J H c B R d D S m P η 
     intro j e Y V hj lj je my y hy
     obtain_dep ⟨k,kj,f,x,kf,xy⟩ := cover j e Y V (inside j hj) lj ((qs j e).mp je).2 my y hy
     exact_pack ⟨k,kj,f,x,(gs k j f).mpr ⟨hj,kf⟩,xy⟩
-  obtain_dep ⟨A,K,rows,small,first,ss,sc,graph⟩ := il_cut_history_l CM wf hw pre lin hz zc' base cut hm
-    kD pD jD kpD kpB budget ideal thD thB uD uB steps limits
+  obtain_dep ⟨A,K,rows,small,first,ss,sc,graph⟩ := fillₛ il_cut_history_l via [budget, steps]
   obtain_dep ⟨e,ie⟩ := (rows.domain i).mp endβ.predecessor_mem
   obtain_dep ⟨l,zl⟩ := small.map_l Z (pre.map_bound_l Z zp')
   have mp := pre.elementary z i p c B R b C W zp' zc' ib' base.source dst

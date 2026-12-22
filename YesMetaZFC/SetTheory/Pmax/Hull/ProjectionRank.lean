@@ -180,8 +180,7 @@ private theoremₛ mh_branch_rank_relative_l {K} (tr : M.TransitiveSet K)
   let w := (ρ.bound 0).val
   let Q := (ρ.bound 1).val
   let T := (ρ.bound 2).val
-  have tree : Formula.satisfies ρ (mh_tree_m (.bound 0) (.bound 1) (.bound 2)) ↔ Mh_tree_d w Q T :=
-    (rt_model_delta_l tr ne (mh_tree_delta_l ..) ρ).trans (mh_tree_sat_l Z.1 ..)
+  have tree : Formula.satisfies ρ (mh_tree_m (.bound 0) (.bound 1) (.bound 2)) ↔ Mh_tree_d w Q T := by transferₛ via tr
   have br (q : L.Domain) : Formula.satisfies (ρ.push q)
       (mh_path_m (.bound 1) (.bound 2) (.bound 3) .newest) ↔ Mh_path_d w Q T q.val :=
     (rt_model_delta_l tr ne (mh_path_delta_l ..) (ρ.push q)).trans (mh_path_sat_l Z.1 ..)

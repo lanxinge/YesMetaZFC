@@ -128,11 +128,7 @@ theoremₛ Cl_stage_run_d.limit_append_l ..
     · intro i Q G r Y iq ig ir iy
       obtain_dep ⟨v,tag,eq,sm,cone,_⟩ := fans i r Q G Y ir iq ig iy
       exact ⟨v,tag,eq,sm,cone.toIt_embedding_d⟩
-    · intro t j δ a F₀ N₀ J₀ X₀ tj old tδ ta stage
-      obtain_dep ⟨_,jδ,ja,fix,_,_,read⟩ := move t j tj δ a F₀ N₀ J₀ X₀ old tδ ta stage
-      refine ⟨jδ,ja,fix,fun i Y A iy ia => ?_⟩
-      obtain_dep ⟨image,Q,G,r,f,c,R,v,iq,ig,ir,tag,tf,tc,sm,_,_,_,eq⟩ := read i Y A iy ia
-      exact_pack ⟨image,Q,G,r,f,c,R,v,iq,ig,ir,tag,tf,tc,sm,eq⟩
+    · chaseₛ
   obtain_dep ⟨η,U,A,B,H',As',L',hη,out,pre,tip,aTip,edges⟩ := h.append_l CM wf hw new βΩ higher incoming
   exact_pack ⟨η,U,A,B,H',As',L',β,b,F,N,J,X,D,hη,out,pre,new,tip,aTip,sup,param,edges,cover⟩
 

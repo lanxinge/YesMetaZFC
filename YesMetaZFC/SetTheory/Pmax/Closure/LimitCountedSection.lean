@@ -44,9 +44,7 @@ theoremₛ cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e}
   have move (φ : Formula 1 3) (hc : φ.FreeClosed) :=
     smap_source_l I Z hw src.1 dst map φ hc ρ η (Fin.cases a (Fin.cases w (fun _ => ff)))
   have inj₀ := (co_inj0_iff_l kp).mpr ((co_injection_inside_l Z src tr kp aW wW fW).mpr inj)
-  have inj₁ : Co_inj0_d a₁ w₁ f₁ := (co_inj0_sat_l kp'.1 η (.bound 0) (.bound 1) (.bound 2)).mp
-    ((move (co_inj0_m (.bound 0) (.bound 1) (.bound 2)) (co_inj0_m_freeClosed _ _ _ rfl rfl rfl)).mp
-      ((co_inj0_sat_l kp.1 ρ (.bound 0) (.bound 1) (.bound 2)).mpr inj₀))
+  have inj₁ : Co_inj0_d a₁ w₁ f₁ := by transferₛ from inj₀ along j
   have tr₀ : L.TransitiveSet a₀ := fun x xa y yx => (smem_member_l I src.1 src.2 y a₀).mpr
     (tA x.val ((smem_member_l I src.1 src.2 x a₀).mp xa) y.val ((smem_member_l I src.1 src.2 y x).mp yx))
   have tr₁ : N.TransitiveSet a₁ := (Formula.satisfies_isTransitive_iff η (.bound 0)).mp
@@ -79,12 +77,7 @@ theoremₛ cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e}
     obtain_dep ⟨y,yX,xy⟩ := fn.2.2 x.val x.property
     let v : N.Domain := ⟨y,yX⟩
     have va : N.mem v a₁ := (atomic xy a).mp ((smem_member_l I src.1 src.2 x a₀).mp xa)
-    let φ₀ := rd_entry0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
-    let ξ₀ : Env L 3 := ⟨Fin.cases x (Fin.cases n (fun _ => f₀)),fun _ => x⟩
-    let ν₀ : Env N 3 := ⟨Fin.cases v (Fin.cases n' (fun _ => f₁)),fun _ => v⟩
-    have vn : Rd_entry_d v n' f₁ := (rd_entry0_sat_l kp'.1 ν₀ ..).mp
-      ((smap_source_l I Z hw src.1 dst map φ₀ (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl)
-        ξ₀ ν₀ (Fin.cases xy (Fin.cases nn (fun _ => ff)))).mp ((rd_entry0_sat_l kp.1 ξ₀ ..).mpr xn))
+    have vn : Rd_entry_d v n' f₁ := by transferₛ from xn via map
     have eq := congrArg Subtype.val (inj₁.2 v va u ua n' nω' vn un)
     exact ⟨x.val,(smem_member_l I src.1 src.2 x a₀).mp xa,eq ▸ xy⟩
   obtainₛ D, read := ⟪x ∈ X | rd_entry0_sat_l(x, A', R)⟫
@@ -99,16 +92,13 @@ theoremₛ cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e}
   case bound => exact fun x y xd yy => (atomic yy a).mpr ((read x).mp xd).2
   have values x y : Rd_entry_d x y g ↔ M.mem y A ∧ Rd_entry_d y x j := by
     refine (tab x y).trans ⟨fun ⟨xd,h⟩ => ?_,fun ⟨ya,yx⟩ => ?_⟩
-    · have yx := h
-      exact ⟨(atomic yx a).mpr ((read x).mp xd).2,yx⟩
+    · chaseₛ
     · exact ⟨(read x).mpr ⟨fn.output_mem_of_pairMember yx,(atomic yx a).mp ya⟩,yx⟩
   refine_pack ⟨D,g,down,read,⟨tA,fn0_of_function_l K gf,?_,?_,?_⟩,values⟩
   · intro y ya
     obtain_dep ⟨x,xx,yx⟩ := fn.2.2 y (tr A aW y ya)
     exact ⟨x,(read x).mpr ⟨xx,(atomic yx a).mp ya⟩,(values x y).mpr ⟨ya,yx⟩⟩
-  · intro x _ y _ t _ xt yt
-    exact fn.1.2 t x y ((values x t).mp xt).2 ((values y t).mp yt).2
-  · intro x _ y _ s _ t _ xs yt
-    exact (atomic ((values x s).mp xs).2 ((values y t).mp yt).2).symm
+  · chaseₛ
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

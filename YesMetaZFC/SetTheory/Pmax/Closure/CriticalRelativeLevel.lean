@@ -132,15 +132,14 @@ theoremₛ cl_root_real_seed_l {ω c X R} (hw : M.IsOmega ω) (tr : M.Transitive
     obtain_dep ⟨a,b,pair⟩ := model.2.2.1 p pr
     have ab := model.2.2.2 a b ⟨p,pair,pr⟩
     balance [pA, ab.1, ab.2]
-  obtainₛ D, add := ⟪A ∪ {X}⟫
-  obtainₛ E, add' := ⟪D ∪ {R}⟫
-  have tD : M.TransitiveSet D := fun a ad b ab => (add b).mpr (.inl
-    (((add a).mp ad).elim (fun h => tA a h b ab) (fun e => xA b (e ▸ ab))))
+  letₛ E := ⟪(A ∪ {X} as D) ∪ {R}⟫ with add'
+  have tD : M.TransitiveSet D := fun a ad b ab => (hD b).mpr (.inl
+    (((hD a).mp ad).elim (fun h => tA a h b ab) (fun e => xA b (e ▸ ab))))
   have tE : M.TransitiveSet E := fun a ae b ab => (add' b).mpr (.inl
-    (((add' a).mp ae).elim (fun h => tD a h b ab) (fun e => (add b).mpr (.inl (rA b (e ▸ ab))))))
-  have cnt := ZF.countable_insert_l I Z hw (ZF.countable_insert_l I Z hw cA add) add'
+    (((add' a).mp ae).elim (fun h => tD a h b ab) (fun e => (hD b).mpr (.inl (rA b (e ▸ ab))))))
+  have cnt := ZF.countable_insert_l I Z hw (ZF.countable_insert_l I Z hw cA hD) add'
   obtain_dep ⟨T,tT,cT,_,pT⟩ := ZF.h_pair_container_l Z hw inf tE cnt
-  have cT' := pT c X R ((add' X).mpr (.inl ((add X).mpr (.inr rfl)))) ((add' R).mpr (.inr rfl)) model.1
+  have cT' := pT c X R ((add' X).mpr (.inl ((hD X).mpr (.inr rfl)))) ((add' R).mpr (.inr rfl)) model.1
   obtain_dep ⟨x,code⟩ := rc_read_exists_l Z hw tT cT' cT
   obtainₛ B, single := ⟪{x}⟫
   obtainₛ o, empty := ⟪∅[M]⟫

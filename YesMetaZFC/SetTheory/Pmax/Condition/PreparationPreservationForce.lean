@@ -235,8 +235,7 @@ theoremₛ co_preparation_cut_force_l {χ H c S} (reg : M.IsRegularCardinal I χ
     have result := co_slice_preservation_l CN w k r.isLimitOrdinal wχ H s₀ wH kH qH pow ns O g bu
       e ei ef ev kept get ny a w₀ p j xκ xω xP xJ
     apply (sc_relative_sat_l trans ny co_prepared_cut_m co_prepared_cut_closed_l ζ ξ (.bound 0)
-      (fun i => .bound i.succ) rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (fun i => Fin.elim0 i)))))).mpr
+      (fun i => .bound i.succ) rfl (by rowₛ)).mpr
     apply (Formula.satisfies_conj_iff ..).mpr
     refine ⟨(Formula.satisfies_isOmega_iff ζ (.bound 1)).mpr result.1,(Formula.satisfies_conj_iff ..).mpr
       ⟨?_,(co_old_ns_sat_l ζ (.bound 0) (.bound 2) (.bound 3)).mpr result.2.2⟩⟩
@@ -255,8 +254,7 @@ theoremₛ co_preparation_cut_force_l {χ H c S} (reg : M.IsRegularCardinal I χ
     (co_cut_data_m_freeClosed t (fun _ => rfl)) f (.bound 6) (.bound 7) (.bound 8) (.bound 9)
     fc rfl rfl rfl rfl (fun N ZN CN _ η O _ _ _ h U g bu ξ hξ => valid N CN ZN η O h g bu ξ hξ)
     Z CM ρ O names bQ bz input
-  have ev : (fun i => (f i).eval ρ) = Fin.cases μ (fun i => (s i).val) := funext (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
+  have ev : (fun i => (f i).eval ρ) = Fin.cases μ (fun i => (s i).val) := funext (by rowₛ)
   rw [ev] at force
   exact ⟨s,fun i => (checks i).1,co_slice_force_l CM hw reg.isLimitOrdinal wχ hH src O bQ bz hμ
     co_prepared_cut_m co_prepared_cut_closed_l ⟨s,fun _ => Q⟩ (fun i => (checks i).2.2) force⟩

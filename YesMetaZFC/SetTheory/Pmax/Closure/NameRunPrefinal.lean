@@ -76,8 +76,7 @@ theoremₛ Co_prepared_q_d.name_run_archive_columns_l {ω Ω A z X p₀ u x E : 
       ((cl_chain_archive_read_l Z hw P R root a).1 j)
   have cD : M.mem P.c Q.D := by
     obtain_dep ⟨j,jk,ij⟩ := lim.2.2 i ik
-    obtain_dep ⟨q,jq⟩ := (cs.2.2 j).mp jk
-    have qA := (atA q).mpr ⟨j,ij,jq⟩
+    obtain_dep ⟨q, qA⟩ : ∃ q, W.mem q A := by chaseₛ [cs.2, atA]
     obtain ⟨R⟩ := count q qA
     obtain_dep ⟨v,h,_⟩ := cl_strength_archive_l CM wf hw zero P R (strong qA R)
     have inside := own R h 9
@@ -172,10 +171,7 @@ theoremₛ Co_prepared_q_d.name_run_prefinal_l {ω Ω A z X p₀ u x E : M.Domai
   have pull {F : W.Domain} {i p : M.Domain} (ip : Rd_entry_d i p (e F)) :=
     image_entry_pull_l k K.1 e ei full ip
   have lim := co_hartogs_omega_limit_l k Q.omega Q.height
-  let η : Env W 1 := ⟨fun _ => Q.k,fun _ => Q.k⟩
-  have limK : M.IsLimitOrdinal Q.k.val := (KP.limit0_sat_l K (image_env_l e η) .newest).mp
-    ((smem_delta_image_l I Q.src Q.transitive (KP.limit0_delta_l _) η).mp
-      ((KP.limit0_sat_l k η .newest).mpr lim))
+  have limK : M.IsLimitOrdinal Q.k.val := by transferₛ from lim via Q.src
   have ik : M.mem i.val Q.k.val := mem.mpr ((cs.2.2 i).mpr ⟨p,ip⟩)
   have first := (rd i p C).mp ip
   have below {j q} (jq : Rd_entry_d j q C.val) (R : Co_pmax_condition_d Z ω Ω z q) : M.mem R.k.val Q.k.val := by

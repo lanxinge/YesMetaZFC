@@ -35,11 +35,9 @@ theoremₛ Cl_paired_data0_d.read_l (K : M.Models KP) {Ω γ π D U V W}
   obtain_dep ⟨ord,fn,onto,inj,club,compare⟩ := h
   have f := fn0_function_l K fn
   refine ⟨ord,⟨⟨f,?_⟩,onto⟩,club,?_⟩
-  · exact fun a b t at₀ bt => inj a (f.input_mem_of_pairMember at₀) b (f.input_mem_of_pairMember bt)
-      t (f.output_mem_of_pairMember at₀) ⟨at₀,bt⟩
+  · chaseₛ
   · intro i hi
-    obtain_dep ⟨t,_,S,_,R,_,F,_,slice,bit⟩ := compare i hi
-    exact ⟨t,⟨S,R,F,slice⟩,bit⟩
+    balance via [compare]
 
 variable (K : M.Models KP) in
 /-- 两张末像沿原档案的同一箭头读取。 -/
@@ -88,8 +86,7 @@ theoremₛ cl_paired_cert_hchi_l {ω Ω χ K j A B γ π D U V}
   have γK := (layer γ).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal ord.transitive (fun _ h => h) Ωχ ⟨p,inv.1⟩)
   have ΩK := ZF.h_ordinal_l I Z reg.isLimitOrdinal layer Ωχ
   have dK := ZF.h_subsets_l I Z reg.isLimitOrdinal layer ΩK D club.1.1
-  have πK := ZFC.h_function_l CM hw reg wχ layer ΩK
-    (bij.1.1.mono_target_l I (ZF.h_transitive_l I Z layer γ γK))
+  haveₛ πK := ZFC.h_function_l via [bij.1.1.mono_target_l I (ZF.h_transitive_l I Z layer γ γK)]
   let q : Env M 4 := ⟨fun i => [γ,π,U,V].get i,fun _ => D⟩
   let φ : BinarySchema 4 := { code := closedₛ cl_paired_row_m (.bound 1) .newest (.bound 2) (.bound 3) (.bound 4) (.bound 5) }
   have read i a : φ.denote q i a ↔ ∃ s : Fin 4 → M.Domain, Rt_tuple_d s a ∧
@@ -141,8 +138,7 @@ theoremₛ cl_paired_seed_l {ω Ω z c X R κ J P a m NS A B B₁ χ C Pow}
   have vC := ZF.h_subsets_l I Z reg.isLimitOrdinal layer ΩC V sV
   let v : Fin 6 → M.Domain := fun i => [γ,π,D',U,V,W].get i
   obtain_dep ⟨p,code⟩ := rt_tuple_exists_l kp v
-  have all : ∀ i, M.mem (v i) C := Fin.cases γC (Fin.cases πC (Fin.cases dC
-    (Fin.cases uC (Fin.cases vC (Fin.cases wC fun i => Fin.elim0 i)))))
+  have all : ∀ i, M.mem (v i) C := by rowₛ
   exact_pack ⟨s,p,v,by balance [co_hchi_tuple_l] ,code,ej.symm ▸ cert⟩
 
 /-- 回嵌同时识别派生的末箭头及固定根参数，整份比较逐项反射。 -/

@@ -66,10 +66,7 @@ private theoremₛ il_height_value_l (K) (sep : Sep_schema_d M)
     exact (iso.function.bound_l (vals i x a ix ia)).2
   refine_pack ⟨B,F,w,iso,⟨ref.function.mono_target_l sub,?_⟩,
     ((il_height_eval_l K data.carrier e iso op edge).mp data.query).2,edge,?_⟩
-  · intro i iE
-    obtain_dep ⟨x,xD,ix⟩ := data.matching.1.2.1 i iE
-    obtain_dep ⟨a,aA,ia⟩ := ref.function.2.1 i iE
-    exact_pack ⟨x,xD,a,sub a aA,ix,vals i x a ix ia,ia⟩
+  · chaseₛ [data.matching.1.2, ref.function.2]
   · intro q hq a ia
     balance [data.matching.read_l, data.slots, edge]
 
@@ -91,8 +88,7 @@ theoremₛ il_height_fixed_l .. (ref)
     refine Classical.axiomOfChoice (r := fun (q : {q // q ∈ want})
       (j : {j : M.Domain // M.mem j E}) => Rd_entry_d j.val q.val.2 k) ?_
     intro q
-    obtain_dep ⟨j,jE,jq⟩ := ref.onto q.val.2 (inside q.val q.property)
-    exact ⟨⟨j,jE⟩,jq⟩
+    balance via [ref.onto q.val.2 (inside q.val q.property)]
   let fixed := want.attach.map (fun q => (q.val.1,code q))
   refine ⟨fixed,?_,?_⟩
   · intro q hq

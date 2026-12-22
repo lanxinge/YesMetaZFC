@@ -47,9 +47,7 @@ theoremₛ co_name_decisions_l (Z : M.Models ZF) {B R z t κ}
       obtain_dep ⟨aD,ok⟩ := (read a).mp aU
       obtain_dep ⟨p',pB,α',ακ,code'⟩ := (prod a).mp aD
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M code code'
-      obtain_dep ⟨p',α',code',ok⟩ := ok
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M code code'
-      exact ⟨pB,ακ,ok⟩
+      chaseₛ
     · rintro ⟨pB,ακ,ok⟩
       obtain_dep ⟨a,code⟩ := I.total p α
       exact ⟨a,code,(read a).mpr ⟨(prod a).mpr ⟨p,pB,α,ακ,code⟩,⟨p,α,code,ok⟩⟩⟩
@@ -183,8 +181,7 @@ theoremₛ Co_name_label_d.unique_l (ext : Extensional M) (wf : WellFounded M.me
   obtain_dep ⟨r,_,x,_,D,_,T,_,F,_,tag,root,iso⟩ := s
   obtain_dep ⟨r',_,x',_,D',_,T',_,F',_,tag',root',iso'⟩ := t
   obtain rfl := iso.root_eq_l ext wf iso'
-  obtain_dep ⟨pq,rr⟩ := kpair_injective_l M root root'
-  exact ⟨pq,kpair_injective_l M tag (rr.symm ▸ tag')⟩
+  chaseₛ
 
 /-- 任意三个 HC 对象都能用同一组自然数坐标编码。 -/
 theoremₛ co_name_label_exists_l {ω Ω z f g H p α i}
@@ -253,8 +250,7 @@ theoremₛ co_lr_name_real_codes_l {ω Ω B₀ K₀ : M.Domain}
   have ef := lr_inclusion_full_l Z
   have seed : Lr_seed_d Z ω B₀ K₀ := ⟨baire,tc⟩
   obtain_dep ⟨w,k,ew,ek,_,hk,HC⟩ := lr_hc_agreement_l Z hw hΩ
-  obtain_dep ⟨H,HH⟩ := ZF.h_exists_l (kp_pair_l (ZF.modelsKP N₀)) N₀
-    (hk.isCardinal N₀ (kp_pair_l (ZF.modelsKP N₀)))
+  obtain_dep ⟨H,HH⟩ := fillₛ ZF.h_exists_l .. N₀ (hk.isCardinal N₀ (kp_pair_l (ZF.modelsKP N₀)))
   have hH : H_d I Ω (e H) := by
     intro x
     refine (ef H x).trans ((exists_congr fun y => ?_).trans (HC x).symm)

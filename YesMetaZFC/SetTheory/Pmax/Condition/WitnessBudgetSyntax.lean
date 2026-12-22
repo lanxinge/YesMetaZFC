@@ -119,8 +119,7 @@ theoremₛ co_family_budget_pull_l (CN : N.Models ZFC)
     funext fun i => (congrArg e (congrFun sm i)).trans (ev i)
   have old := (co_w_budget0_sat_l K (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) t).mpr
     (lm.symm ▸ d.core_l CM)
-  have read : Co_w_budget0_d KN ω Ω Λ A v := sm ▸ (co_w_budget0_sat_l KN ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) t).mp
-    ((elem φ close ρ).mpr old)
+  have read : Co_w_budget0_d KN ω Ω Λ A v := by transferₛ from old via elem
   have template {n} (ψ : Rt_form_m n) {a : N.Domain}
       (old : ∃ T S, M.mem T (e (v 11)) ∧ M.mem S (e (v 11)) ∧
         (∀ x, Fn0_d (e ω) (e ω) x → (Tp_projection_d I (e ω) (e ω) (e (v 9)) (e (v 10)) T x ↔
@@ -161,10 +160,6 @@ theoremₛ co_family_budget_pull_l (CN : N.Models ZFC)
     apply template ψ
     rw [ev 11,ev 9,ev 10,ev 7,ev 17]
     exact d.test_templates n ψ
-  · funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (Fin.cases rfl fun i => i.elim0))))))))))))))))))) i
+  · rowₛ
 
 end YesMetaZFC.SetTheory.Pmax

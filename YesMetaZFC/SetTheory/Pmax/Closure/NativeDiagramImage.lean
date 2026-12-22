@@ -15,10 +15,7 @@ include K k ei full
 
 theoremₛ cl_image_it_map_iff_l {G t s f} :
     It_map_d G t s f ↔ It_map_d (e G) (e t) (e s) (e f) := by
-  let ρ : Env W 4 := ⟨fun j => [G,t,s,f].get j,fun _ => G⟩
-  exact it_map0_iff_l.symm.trans ((it_map0_sat_l k.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-    ((delta0_image_l e ei full (it_map0_delta_l ..) ρ).trans
-      ((it_map0_sat_l K.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).trans it_map0_iff_l)))
+  transferₛ via e using [it_map0_iff_l]
 
 theoremₛ cl_image_it_map_pull_l {G} {t s f} (tf : It_map_d (e G) t s f) :
     ∃ a b g, It_map_d G a b g ∧ e a = t ∧ e b = s ∧ e g = f := by
@@ -35,8 +32,7 @@ theoremₛ cl_fn_domain_pull_l {A F} (fn : M.IsSetFunction J (e F))
   refine ⟨⟨?_,?_⟩,?_⟩
   · intro p hp
     obtain_dep ⟨x,y,tag⟩ := fn.1 (e p) ((full F _).mpr ⟨p,hp,rfl⟩)
-    obtain_dep ⟨a,b,h,_,_⟩ := image_kpair_pull_l k K.1 e ei full tag
-    exact ⟨a,b,h⟩
+    balance via [image_kpair_pull_l k K.1 e ei full tag]
   · intro a b c ab ac
     exact ei (fn.2 _ _ _ ((rd a b F).mp ab) ((rd a c F).mp ac))
   · intro a
@@ -119,8 +115,7 @@ theoremₛ cl_diagram_image_l {ω α T Q G} (d : It_diagram_d I ω α T Q G)
     obtain_dep ⟨a,b,ab,ea,eb⟩ := pull tc
     have eq := ei ea
     subst a
-    obtain_dep ⟨X,R,sm⟩ := d.models t b ab
-    exact_pack ⟨b,X,R,ab,sm,eb⟩
+    balance via [d.models t b ab]
   refine_pack ⟨ord,qd.1,qd.2,?_,gd.1,gd.2,?_,?_,?_⟩
   · intro t c tc
     obtain_dep ⟨t,c,tc₀,rfl,rfl⟩ := pull tc

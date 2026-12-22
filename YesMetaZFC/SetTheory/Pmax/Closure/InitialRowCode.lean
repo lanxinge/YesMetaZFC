@@ -70,13 +70,11 @@ theoremₛ Cl_limit_row_table_d.real_code_l {ω Ω z δ a E F N J X}
   let v : Fin 10 → M.Domain := fun i => [ω,z,δ,a,E,F,N,J,X,g].get i
   obtain_dep ⟨p,code⟩ := rt_tuple_exists_l K v
   have cells : ∀ i, M.mem (v i) H := by
-    intro i
-    exact Fin.cases wH (Fin.cases zH (Fin.cases δH (Fin.cases aH (Fin.cases EH (Fin.cases FH (Fin.cases NH (Fin.cases JH (Fin.cases xH (Fin.cases gH (fun i => Fin.elim0 i)))))))))) i
+    rowₛ
   have pH := co_hchi_tuple_l CM hw reg wΩ hH code cells
   obtain_dep ⟨T,h,cover⟩ := (kc_cover_hmem_l Z hΩ wΩ).mpr ((hH p).mp pH)
   obtain_dep ⟨f₀,f₁,index⟩ := kc_index_exists_l Z hw
-  obtain_dep ⟨b,D,k,bin,iso⟩ := kc_object_encode_l Z hw zw index cover
-  exact_pack ⟨g,p,f₀,f₁,b,D,T,k,inj,code,index,bin,iso⟩
+  balance via [kc_object_encode_l Z hw zw index cover]
 
 /-- 从原严格下降链构造并编码初始行表。 -/
 theoremₛ cl_descending_table_real_l ..

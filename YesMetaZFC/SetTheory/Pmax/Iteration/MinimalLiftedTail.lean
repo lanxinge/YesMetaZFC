@@ -42,8 +42,7 @@ theoremₛ il_bad_window_reroot_l {ω α z κ J i a c X R d Y S π κ' J' a'}
   subst b'
   obtain_dep ⟨eB,eU⟩ := smdl_unique_l I row.new_model model
   subst B' U'
-  have old := diag.elementary z i j c X R b B U leg root last src model
-  have vB := old.1.1.output_mem_of_pairMember av
+  have vB : M.mem v B := by chaseₛ [diag]
   have vv := (fixed i p b σ row.archive row.code later).2 B U model v vB
   obtain_dep ⟨j',leg'⟩ := arrows.image_edge_l Z diag.map_domain leg
   have a'v := (arrows.read z i j r p d b π σ j' leg zr row.archive pack row.code leg').2 a' v |>.mpr
@@ -168,8 +167,7 @@ theoremₛ il_min_lifted_tail_false_l {ω N c R T Q G Q' G' A F H b Y S j y f}
   have preserved (i : Fin 10) (hi : i ≠ 3) : Rd_entry_d (s i).val (t' i).val l :=
     (fixed i hi).symm ▸ sp i
   have her : Mh_hereditary_d Z src (a 1).val (s 7).val := by
-    let σ : Env L 2 := ⟨Fin.cases (a 1) (fun _ => s 7),fun _ => a 1⟩
-    exact ⟨(a 1).property,(s 7).property,(h_sat_l (kp_pair_l kp) kp.1 σ (.bound 0) (.bound 1)).mpr hH⟩
+    exact ⟨(a 1).property,(s 7).property,(h_sat_l (kp_pair_l kp) kp.1 envₛ[a 1, s 7] (.bound 0) (.bound 1)).mpr hH⟩
   obtain_dep ⟨_,target,_,_,kt,tht,unt⟩ := il_window_candidate_image_l CM wf hw trN tr src model' lm
     her trH κH root kH th un kL tailSeed (ap 1) (preserved 5 (by decide))
   obtain_dep ⟨_,m₁,mq,mp⟩ := (read (s 7).val (t' 7).val).mp (preserved 7 (by decide))

@@ -16,11 +16,8 @@ theoremₛ cl_collapse_row_section_l {C R V e D s A}
     ∃ f, Wc_iso_d D R A f ∧ ∀ x y, Rd_entry_d x y f ↔ M.mem x D ∧ Rd_entry_d x y e := by
   have names y : M.mem y A ↔ ∃ x, M.mem x D ∧ Rd_entry_d x y e := by
     refine ((iso.graph_l.2 s A se).2.2 y).trans ⟨?_,?_⟩
-    · rintro ⟨x,xc,xs,xy⟩
-      exact ⟨x,(below x).mpr ⟨xc,xs⟩,xy⟩
-    · rintro ⟨x,xd,xy⟩
-      obtain_dep ⟨xc,xs⟩ := (below x).mp xd
-      exact ⟨x,xc,xs,xy⟩
+    · chaseₛ
+    · chaseₛ
   obtain_dep ⟨f,cut⟩ := res0_exists_l K e D V
   have read x y : Rd_entry_d x y f ↔ M.mem x D ∧ Rd_entry_d x y e :=
     (cl_restrict_entry_l cut).trans (and_congr_right fun _ =>
@@ -31,9 +28,7 @@ theoremₛ cl_collapse_row_section_l {C R V e D s A}
     · intro p pf
       obtain_dep ⟨x,xd,y,_,tag⟩ := cut.2.1 p pf
       exact ⟨x,xd,y,(names y).mpr ⟨x,xd,((read x y).mp ⟨p,tag,pf⟩).2⟩,tag⟩
-    · intro x xd
-      obtain_dep ⟨y,_,xy⟩ := iso.function.2.1 x (init.1 x xd)
-      exact ⟨y,(names y).mpr ⟨x,xd,xy⟩,(read x y).mpr ⟨xd,xy⟩⟩
+    · chaseₛ [iso]
   have tr : M.TransitiveSet A := by
     intro x xa y yx
     obtain_dep ⟨a,ad,ax⟩ := (names x).mp xa
@@ -43,14 +38,9 @@ theoremₛ cl_collapse_row_section_l {C R V e D s A}
     have ba := (iso.member b bc a (init.1 a ad) y yv x xv by₀ ax).mpr yx
     exact (names y).mpr ⟨b,init.2 a ad b bc ba,by₀⟩
   refine ⟨f,⟨tr,fn,fun y hy => ?_,fun x xd u ud y ya xy uy => ?_,?_⟩,read⟩
-  · obtain_dep ⟨x,xd,xy⟩ := (names y).mp hy
-    exact ⟨x,xd,(read x y).mpr ⟨xd,xy⟩⟩
-  · balance [iso.injective, init.1, iso.transitive, (iso.function.bound_l se).2, ((read x y).mp xy).2,
-    ((read u y).mp uy).2]
-  · intro x xd y yd a _ b _ xa yb
-    have xa := ((read x a).mp xa).2
-    have yb := ((read y b).mp yb).2
-    balance [iso.member, init.1, (iso.function.bound_l xa).2, (iso.function.bound_l yb).2]
+  · chaseₛ
+  · chaseₛ [iso]
+  · chaseₛ [iso]
 
 variable {CM : M.Models ZFC}
 local_alias "Z₀" => ZFC.models_zf_l CM

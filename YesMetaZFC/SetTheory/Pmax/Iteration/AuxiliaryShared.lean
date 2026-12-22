@@ -144,9 +144,8 @@ theoremₛ il_aux_shared_l (kp : M.Models KP) (kn : N.Models KP) (sep : Sep_sche
   · exact (kval (e a)).trans ((emap a).trans (weak_ground_value_image_l wf wn j jf a))
   · intro enum sepN powerN
     have emptyN := empty kn (j B)
-    have orderN := image_cond_order_l kp kn.1 j ji jf O
-    have sepF : Sep0_schema_d F :=
-      Sep_schema_d.bounded_l (val_separation_l kn sepN wn (ground_setlike_l N) emptyN orderN g)
+    have sepF : Sep0_schema_d F := by
+      balance [image_cond_order_l, kn.1, Sep_schema_d.bounded_l, val_separation_l, ground_setlike_l]
     exact il_aux_tree_absolute_l (ext_extensional_l T G) sepF
       (val_pair_l kn wn (ground_setlike_l N) emptyN g) (ext_foundation_l T G)
       kp sep power enum wf hw words O small e emap ef k ki kf

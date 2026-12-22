@@ -111,8 +111,7 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
   have inL {i a} (hi : M.mem i ℓ) (ia : Rd_entry_d i a j) : M.mem a L :=
     lt.1.1.output_mem_of_pairMember ((ts.2 i a).mpr ⟨hi,ia⟩)
   have into {a} (ha : M.mem a L) : M.mem a K₀ := by
-    obtain_dep ⟨i,_,ia⟩ := lt.2 a ha
-    exact jb.1.1.output_mem_of_pairMember ((ts.2 i a).mp ia).2
+    chaseₛ
   have nextL : Cl_ind_next_d L Ω γ := by
     refine ⟨inL θℓ θγ,Ωγ,?_⟩
     intro b bγ bL Ωb
@@ -183,10 +182,8 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
   let kx := ZF.modelsKP (ZFC.models_zf_l modelX)
   have pairX (i b : {a // M.mem a X}) : ∃ p : {a // M.mem a X}, KPair_d M p.val i.val b.val := by
     obtain_dep ⟨p,hp⟩ := (kp_pair_l kx).total i b
-    let ρ : Env (rt_model_l X nx) 3 := ⟨Fin.cases p (Fin.cases i fun _ => b),fun _ => p⟩
-    have read := (rt_model_delta_l tr nx (kpair0_delta_l (.newest : Term 3) (.bound 1) (.bound 2)) ρ).trans
-      (kpair0_sat_l Z.1 _ .newest (.bound 1) (.bound 2))
-    exact ⟨p,read.mp ((kpair0_sat_l kx.1 ρ .newest (.bound 1) (.bound 2)).mpr hp)⟩
+    refine ⟨p, ?_⟩
+    transferₛ from hp via tr reading kpair0_sat_l
   have pairMove (p i b : {a // M.mem a X}) : KPair_d M p.val i.val b.val ↔
       KPair_d N (e p).val (e i).val (e b).val := by
     let ρ : Env (rt_model_l X nx) 3 := ⟨Fin.cases p (Fin.cases i fun _ => b),fun _ => p⟩

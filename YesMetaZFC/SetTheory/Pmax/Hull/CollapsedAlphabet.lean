@@ -53,10 +53,8 @@ theoremₛ mh_product_collapse_l {ω X c R Y d S j P A B P' A' B'}
     M.IsCartesianProduct I P A B ↔ M.IsCartesianProduct I P' A' B' := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) dst.1.2.1
-  let ρ : Env L 3 := ⟨fun i => [⟨P,map.1.1.input_mem_of_pairMember p⟩,⟨A,map.1.1.input_mem_of_pairMember a⟩,
-    ⟨B,map.1.1.input_mem_of_pairMember b⟩].get i,fun _ => ⟨P,map.1.1.input_mem_of_pairMember p⟩⟩
-  let σ : Env N 3 := ⟨fun i => [⟨P',map.1.1.output_mem_of_pairMember p⟩,⟨A',map.1.1.output_mem_of_pairMember a⟩,
-    ⟨B',map.1.1.output_mem_of_pairMember b⟩].get i,fun _ => ⟨P',map.1.1.output_mem_of_pairMember p⟩⟩
+  let ρ := envₛ[L | P, A, B]
+  let σ := envₛ[N | P', A', B']
   let φ := Formula.isCartesianProduct kpair_convention_l (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   exact (mh_product_model_l Z src trX kpX ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
     ((smap_source_l I Z hw src.1 dst.1 map φ (Formula.isCartesianProduct_freeClosed _ _ _ _ rfl rfl rfl) ρ σ

@@ -35,7 +35,6 @@ theoremₛ co_strength_history_common_l {ω Ω z p q r}
   have b : Co_trans_history_d Z ω z P.c P.k.val P.J.val β T' N' G' H' := ⟨t',lin',first',rows',succ',lim',shape'⟩
   obtain_dep ⟨_,_,_,_,_,_,_,rfl,_,rfl⟩ := co_history_unique_l Z wf hw zero P root a b
     last last' id id' sm sm' tr tr' zl zl' k₀ (hk.symm ▸ k₁) ab (ha.symm ▸ ab')
-  have e := (t.elementary z l j P.c P.D P.R d Y S zl first id P.src.1 sm.1).1.1.1.2 _ _ _ jJ jJ'
-  exact_pack ⟨α,T,N,G,H,l,d,Y,S,j,J',a,last,id,tr,sm,zl,jQ,jR,yQ,yR,k₀,ab,jJ,trace,e.symm ▸ trace'⟩
+  chaseₛ [t]
 
 end YesMetaZFC.SetTheory.Pmax

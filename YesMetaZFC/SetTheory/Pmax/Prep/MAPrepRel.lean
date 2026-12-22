@@ -56,9 +56,7 @@ private theoremₛ ma_row_iter_closed_l {d} (Φ A_κ G_pair T_triv ω e₀ sη F
     (ma_row_iter_m Φ A_κ G_pair T_triv ω e₀ sη F H).FreeClosed := by
   refine (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr
     (row_iteration_s ma_iter_rule_s false).code.closed
-  intro i
-  exact Fin.cases h9 (Fin.cases h8 (Fin.cases h7 (Fin.cases h6 (Fin.cases h5
-    (Fin.cases h4 (Fin.cases h3 (Fin.cases h2 (fun _ => h1)))))))) i
+  rowₛ
 
 private theoremₛ ma_row_iter_sat_l {M : Structure.{u}} (hE : Extensional M)
     (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d)
@@ -78,9 +76,7 @@ private theoremₛ ma_row_iter_sat_l {M : Structure.{u}} (hE : Extensional M)
     rcases i with ⟨k, hk⟩
     match k with
     | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 => rfl
-  exact hBind.trans (row_iteration_denote_l I hE ma_iter_rule_s
-    (ma_iter_rule_env_l (Φ.eval ρ) (A_κ.eval ρ) (G_pair.eval ρ) (T_triv.eval ρ))
-    false (ω.eval ρ) (e₀.eval ρ) (sη.eval ρ) (F.eval ρ) (H.eval ρ))
+  balance [hBind.trans, row_iteration_denote_l, ma_iter_rule_env_l]
 
 section
 variable (I : kpair_convention_l.Interpretation M)
@@ -218,8 +214,7 @@ theoremₛ ma_prep_rel_exists_l (hZFC : W.Models ZFC) {ω κ η P_κ : W.Domain}
   let hKP := K
   let I := I_k
   obtain_dep ⟨hκInf, hηInf, hκη, _⟩ := succ_cardinal_inf_l hZF I hω hκ hη
-  letₛ e₀ := ⟪∅[W]⟫
-  letₛ S_e := ⟪{e₀}⟫
+  letₛ S_e := ⟪{(∅[W] as e₀)}⟫
   obtain_dep ⟨A_κ, hA_κ, _, _⟩ := zf_check_l W hZF ((hS_e e₀).mpr rfl) κ
   obtain_dep ⟨C_chk, G_chk, hChk⟩ := check_image_exists_l hZF e₀ κ
   obtain_dep ⟨K_sq, P_chk, G_pair, hPair⟩ := check_pair_exists_l hZF e₀ κ

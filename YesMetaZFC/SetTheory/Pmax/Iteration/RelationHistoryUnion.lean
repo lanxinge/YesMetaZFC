@@ -130,8 +130,7 @@ theoremₛ il_frames_union_l {ω α T C} (order) (h : Il_frames_d I ω α T C) :
     intro i
     refine ⟨fun hi => ?_,fun ⟨x,ix⟩ => ?_⟩
     · obtain_dep ⟨r,v,hr,code,hi⟩ := h.cofinal i hi
-      obtain_dep ⟨x,ix⟩ := (dom r v hr code i).mp hi
-      exact ⟨x,(entry a i x).mpr ⟨r,v,hr,code,ix⟩⟩
+      chaseₛ
     · obtain_dep ⟨r,v,hr,code,ix⟩ := (entry a i x).mp ix
       exact (h.frame r v hr code).length i ((dom r v hr code i).mpr ⟨x,ix⟩)
   have mapdom (a : Fin 6) (dom : ∀ r (v : Fin 8 → M.Domain), M.mem r C → Rt_tuple_d v r →
@@ -142,8 +141,7 @@ theoremₛ il_frames_union_l {ω α T C} (order) (h : Il_frames_d I ω α T C) :
       obtain_dep ⟨r,v,hr,code,hj⟩ := h.cofinal j (order.bound i j ⟨p,pair,pt⟩).2
       obtain_dep ⟨b,bpair,bv⟩ := ((h.frame r v hr code).order i j).mpr ⟨⟨p,pair,pt⟩,hj⟩
       have pv := kpair_unique_l M Z.1 bpair pair ▸ bv
-      obtain_dep ⟨f,pf⟩ := (dom r v hr code p).mp pv
-      exact ⟨f,(entry a p f).mpr ⟨r,v,hr,code,pf⟩⟩
+      chaseₛ
     · obtain_dep ⟨r,v,hr,code,pf⟩ := (entry a p f).mp pf
       have pv := (dom r v hr code p).mpr ⟨f,pf⟩
       let s := h.frame r v hr code

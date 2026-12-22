@@ -72,8 +72,7 @@ theoremₛ cl_paired_dense_l {ω Ω Λ m B₀ K₀ A z p r U V W}
   obtain_dep ⟨_,_,_,_,wh,_,_,_,_,zw,_,_⟩ := cl_chain_archive_read_l Z hw P Q root aw
   have before := ((cl_chain_archive_prefix_l CM wf hw zero P R Q root pr rq av aw _ tip.predecessor_mem).arrows z
     (hist.diagram.order.forward _ _ (hist.diagram.map_bound_l Z zr)) _).mp zr
-  obtain_dep ⟨γ,γQ,π,πQ,D,dQ,U'',uQ,V'',vQ,C,cQ,cert⟩ := mark
-  obtain_dep ⟨uu',vv',compare⟩ := cert
+  obtain_dep ⟨γ, γQ, π, πQ, D, dQ, U'', uQ, V'', vQ, C, cQ, uu', vv', compare⟩ := mark
   have aU := wh.diagram.comp z R.k.val Q.k.val (v 14) t (w 14) before rt zw U U' U'' uu ((restrict U' U'').mpr ⟨uY,uu'⟩)
   have bV := wh.diagram.comp z R.k.val Q.k.val (v 14) t (w 14) before rt zw V V' V'' vv ((restrict V' V'').mpr ⟨vY,vv'⟩)
   exact_pack ⟨q,Q,rq,w,aw,γ,γQ,π,πQ,D,dQ,U'',uQ,V'',vQ,C,cQ,aU,bV,compare⟩
@@ -93,9 +92,7 @@ theoremₛ cl_paired_in_image_l (K : M.Models KP) (k : E.Models KP)
     (e : E.Domain → M.Domain) (ei : Function.Injective e)
     (ef : ∀ a x, M.mem x (e a) ↔ ∃ b, E.mem b a ∧ e b = x) {Y κ j A B} :
     Cl_paired_in_d Y κ j A B ↔ Cl_paired_in_d (e Y) (e κ) (e j) (e A) (e B) := by
-  let ρ : Env E 5 := ⟨fun i => [Y,κ,j,A,B].get i,fun _ => Y⟩
-  exact (cl_paired_in_sat_l k ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
-    ((delta0_image_l e ei ef (cl_paired_in_delta_l ..) ρ).trans (cl_paired_in_sat_l K (image_env_l e ρ) ..))
+  transferₛ via e
 
 private noncomputable def cl_paired_pick_m {d} (ω z c κ J a q U V : Term d) : Formula 1 d :=
   let t : Fin 19 → Term (d+1+19) := fun i => .bound ⟨i.val,by omega⟩
@@ -143,13 +140,11 @@ private theoremₛ cl_paired_pick_sat_l (K) {d} (ρ : Env M d) (ω z c κ J a q 
       cl_paired_in_sat_l K,rt_lift_eval_l,Definitional.Term.eval_newest,Definitional.Term.eval_weaken,read]
     have eq : (fun i : Fin 3 => ([(rt_lift_m 19 .newest : Term (d+1+19)),.bound 18,.bound 17].get i).eval
         (rt_push_d (ρ.push D) 19 t)) = fun i => [D,t 18,t 17].get i := by
-      funext i
-      exact Fin.cases (by simp) (Fin.cases (read D t 18) (Fin.cases (read D t 17) (fun i => Fin.elim0 i))) i
+      rowₛ
     exact and_congr (eq ▸ Iff.rfl) Iff.rfl
   constructor
   · rintro ⟨D,t,own,h⟩
-    obtain_dep ⟨tag,cert,shape,mark⟩ := (sat D t).mp h
-    exact ⟨t,⟨D,tag,own,cert,shape⟩,D,tag,mark⟩
+    balance via [(sat D t).mp h]
   · rintro ⟨t,⟨D,tag,own,cert,shape⟩,D',tag',mark⟩
     have eq : D' = D := congrFun (rt_tuple_inj_l tag' tag) 0
     exact ⟨D,t,own,(sat D t).mpr ⟨tag,cert,shape,eq ▸ mark⟩⟩

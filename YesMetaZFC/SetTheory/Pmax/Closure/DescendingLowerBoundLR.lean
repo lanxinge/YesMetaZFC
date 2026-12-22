@@ -133,8 +133,7 @@ theoremₛ cl_nonincreasing_lower_bound_lr_l ..
       induction k using wf.induction with
       | h k ih =>
         by_cases h : ∃ s, M.mem s k ∧ Rd_entry_d s q E
-        · obtain_dep ⟨s,sk,sq⟩ := h
-          balance [ih]
+        · chaseₛ
         · exact ⟨k,kq,fun s sk sq => h ⟨s,sk,sq⟩⟩
     obtain_dep ⟨t,tq,min⟩ := first j jq
     have tw := (dom t).mpr ⟨q,tq⟩
@@ -155,8 +154,7 @@ theoremₛ cl_nonincreasing_lower_bound_lr_l ..
     obtain_dep ⟨p,ip⟩ := (dom i).mp iw
     exact ⟨p,(rng p).mpr ⟨i,ip⟩,ip⟩⟩
   have fw : M.IsSetFunctionFromTo I F ω ω := ⟨ff.1,ff.2.1,fun i iw => by
-    obtain_dep ⟨j,jB,ij⟩ := ff.2.2 i iw
-    exact ⟨j,sub j jB,ij⟩⟩
+    chaseₛ⟩
   obtainₛ D, df, comp := ⟪E ∘ F⟫ via fw, ef
   have step {i j p q} (ij : M.SuccessorOf j i) (ip : Rd_entry_d i p D) (jq : Rd_entry_d j q D) :
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q := by

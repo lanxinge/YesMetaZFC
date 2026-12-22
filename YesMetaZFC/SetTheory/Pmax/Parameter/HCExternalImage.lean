@@ -39,9 +39,6 @@ theoremₛ Kc_index_d.image_l {ω f g} (hw : M.IsOmega ω) (h : Kc_index_d I ω 
 include Z ZE ei ef in
 theoremₛ Kc_iso_d.image_l {ω o f g b D T F x} (h : Kc_iso_d ω o f g b D T F x) :
     Kc_iso_d (e ω) (e o) (e f) (e g) (e b) (e D) (e T) (e F) (e x) := by
-  let ρ : Env M 9 := ⟨fun j => [ω,o,f,g,b,D,T,F,x].get j,fun _ => ω⟩
-  let t : Fin 9 → Term 9 := .bound
-  exact (kc_iso_sat_l ZE.1 (image_env_l e ρ) ..).mp ((delta0_image_l e ei ef (kc_iso_delta_l ..) ρ).mp
-    ((kc_iso_sat_l Z.1 ρ (t 0) (t 1) (t 2) (t 3) (t 4) (t 5) (t 6) (t 7) (t 8)).mpr h))
+  transferₛ from h via e
 
 end YesMetaZFC.SetTheory.Pmax

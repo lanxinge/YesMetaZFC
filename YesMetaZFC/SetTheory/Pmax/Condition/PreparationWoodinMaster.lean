@@ -155,10 +155,7 @@ theoremₛ co_woodin_bad_master_false_l
     rank rη.isLimitOrdinal strong early ny (C := P₀) (T := H₀) eP eH
   obtain_dep ⟨D,d,lift⟩ := co_woodin_shell_extension_l Z hw strong ny CE (w := w₀) (H := H₀)
     (C := P₀) (U := Q₀) (t := t₀) wval O bP' tr bounds
-  obtainₛ Pow, hPow := ⟪𝒫(P')⟫
-  obtainₛ J₁, hJ₁ := ⟪{H, H'}⟫
-  obtainₛ J₂, hJ₂ := ⟪J₁ ∪ {κ}⟫
-  obtainₛ J₃, hJ₃ := ⟪J₂ ∪ {Pow}⟫
+  letₛ J₃ := ⟪(({H, H'} as J₁) ∪ {κ} as J₂) ∪ {(𝒫(P') as Pow)}⟫
   obtain_dep ⟨_,K,rankK,seedK⟩ := ZF.v_cover_l I₀ Z J₃
   have trK := v_transitive_l I₀ rankK
   have hK : M.mem H K :=

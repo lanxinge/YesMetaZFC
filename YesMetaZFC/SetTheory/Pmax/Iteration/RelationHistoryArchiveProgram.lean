@@ -75,10 +75,7 @@ theoremₛ il_slot_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
     obtain_dep ⟨_,jq,⟨v,vq,vx⟩,no⟩ := (guard w).mp h
     have sel : Nr_tag_value_d A k f s z (w 0) := reads 0
     have wj := nr_tag_value_unique_l ext ref ff sel select
-    have jq' : Rd_entry_d j (w 1) k := wj ▸ jq
-    have wp := ref.function.2.2 j (ref.function.bound_l jp).1 (w 1) (ref.function.bound_l jq').2
-      p (ref.function.bound_l jp).2 jq' jp
-    have vq' : Rt_tuple_d (fun l => (v l).val) p := wp ▸ vq
+    have vq' : Rt_tuple_d (fun l => (v l).val) p := by chaseₛ [ref]
     have wx : w 2 = (e i).val := vx.symm.trans (congrArg (fun t : Rt_env ω n => (t i).val) (rt_env_inj_l vq' ep))
     have rb : Nr_tag_value_d A k f t (if fixed then a else w 2) (w 3) := by
       cases fixed <;> exact reads 1
@@ -177,9 +174,7 @@ theoremₛ il_root_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d
       rintro ⟨v,_,h,c⟩
       obtain_dep ⟨_,iq,no⟩ := (guard₁ v).mp h
       have eq : v 0 = j := by balance [nr_tag_value_unique_l, (c 0)]
-      have jq : Rd_entry_d j (v 1) k := eq ▸ iq
-      have same := ref.function.2.2 j (ref.function.bound_l jp).1 (v 1) (ref.function.bound_l jq).2
-        p (ref.function.bound_l jp).2 jq jp
+      have same : v 1 = p := by chaseₛ [ref]
       have bit : Nr_tag_value_d A k f t (v 1) (v 2) := c 1
       exact no (nr_tag_value_unique_l ext ref ff (same ▸ bit) truth)
 

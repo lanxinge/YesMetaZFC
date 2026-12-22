@@ -113,10 +113,7 @@ theoremₛ co_bad_recipe_exists_l {B R z w k μ A} (nμ : Name_d M B μ) :
   obtain_dep ⟨D,nD,_,edges⟩ := name_comp_l M Z φ ρ B S (fun a ha =>
     name_subset_l M (KP.exists_pair (ZF.modelsKP Z)) (KP.exists_union (ZF.modelsKP Z)) nμ ((hS a).mp ha))
   refine ⟨D,nD,fun a p => (edges a p).trans (and_congr (hS a) (and_congr_right fun _ => ?_))⟩
-  let ξ : Env M 5 := ⟨Surface.sp_cons w (Surface.sp_cons k (Surface.sp_cons μ
-    (Surface.sp_cons A (fun _ => a)))),fun _ => μ⟩
-  exact (read a p).trans (forces_env_l (B := B) (R := R) (z := z) Z.1 co_bad_test_m co_bad_test_closed_l
-    (co_bad_test_env_l w k μ A a) ξ (fun _ => rfl) p)
+  balance [read]
 
 /-- 实际目录名的秩由载体名和条件集控制，需要的只是一处极限秩窗。 -/
 theoremₛ co_bad_recipe_rank_l {γ W B R z w k μ A D}

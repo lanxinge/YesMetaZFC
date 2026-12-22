@@ -49,8 +49,7 @@ theoremₛ cl_limit_legs_collect_l (kp : M.Models KP) (sep : Sep_schema_d M)
     · constructor
       · rintro ⟨q,tag,qj⟩
         obtain_dep ⟨x',y',tag',edge⟩ := ((cut q).mp qj).2
-        obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
-        exact edge
+        chaseₛ
       · intro edge
         obtain_dep ⟨i,r,f,v,ir,tag,tf,xy⟩ := edge
         have val {x y S} (sB : M.mem S B) (edge : Rd_entry_d x y S) : M.mem y B := by
@@ -123,9 +122,7 @@ theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E 
     obtain_dep ⟨_,_,_,row,_⟩ := new.theory i Y U iy iu
     exact row.limit
   have βstrict t k (tk : Rd_entry_d t k H) : M.mem k β := by
-    obtain_dep ⟨s,hs,ts⟩ := lim.2.2 t ((dom t).mpr ⟨k,tk⟩)
-    obtain_dep ⟨q,sq⟩ := (dom s).mp hs
-    exact (sup k).mpr ⟨s,q,sq,by balance [strict]⟩
+    chaseₛ [lim.2]
   have cover y : M.mem y X' ↔ ∃ t j x, Rd_entry_d t j D ∧ Rd_entry_d x y j := by
     constructor
     · intro yy
@@ -135,8 +132,7 @@ theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E 
       obtain_dep ⟨G,ig⟩ := (h.arrows.2 i).mp iw
       obtain_dep ⟨v,tag,_,_,cone,_⟩ := cones i r Q G B ir iq ig ib
       obtain_dep ⟨t,f,x,tf,xy⟩ := cone.cover y yB
-      obtain_dep ⟨j,tj⟩ := (dd t).mp ((cone.domain t).mpr ⟨f,tf⟩)
-      exact ⟨t,j,x,tj,((read t j tj).1 x y).mpr ⟨i,r,f,v,ir,tag,tf,xy⟩⟩
+      chaseₛ [dd, cone.domain]
     · rintro ⟨t,j,x,tj,xy⟩
       obtain_dep ⟨i,r,f,v,ir,tag,tf,xf⟩ := ((read t j tj).1 x y).mp xy
       have iw := (cd i).mpr ⟨r,ir⟩
@@ -175,9 +171,7 @@ theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E 
     refine ⟨(read t j tj).2,fun x z => ⟨fwd x z,?_⟩⟩
     rintro ⟨y,xy,yz⟩
     obtain_dep ⟨b,_,xb⟩ := jf.2.2 x (gf.input_mem_of_pairMember xy)
-    obtain_dep ⟨a,xa,ab⟩ := fwd x b xb
-    have e := gf.1.2 x a y xa xy
-    exact kf.1.2 y b z (e ▸ ab) yz ▸ xb
+    chaseₛ [gf.1, kf.1]
   refine_pack ⟨β,a',F',N',J',X',new,βlim,small',last,sup,βstrict,params,cones,?_,comp,cover⟩
   intro t j tj δ a F N J X old tδ ta stage
   have ht := (dd t).mpr ⟨j,tj⟩
@@ -238,9 +232,7 @@ theoremₛ Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E 
       obtain_dep ⟨i,edge⟩ := (vals x y).mp xy
       exact (old.union x).mpr ⟨i.val,i.property,u i 1,(hu i).1,(em i).1.1.input_mem_of_pairMember edge⟩
   have fn : M.IsSetFunctionFromTo I j X X' := ⟨funj,domain,fun x hx => by
-    obtain_dep ⟨y,xy⟩ := (domain x).mp hx
-    obtain_dep ⟨i,edge⟩ := (vals x y).mp xy
-    exact ⟨y,(new.union y).mpr ⟨i.val,i.property,B i,ib i,(em i).1.1.output_mem_of_pairMember edge⟩,xy⟩⟩
+    chaseₛ⟩
   have inj : M.IsSetInjectionFromTo I j X X' := ⟨fn,fun x y z xz yz => by
     obtain_dep ⟨i,h⟩ := (vals x z).mp xz
     obtain_dep ⟨l,k⟩ := (vals y z).mp yz

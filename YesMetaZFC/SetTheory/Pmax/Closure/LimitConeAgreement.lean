@@ -56,8 +56,7 @@ theoremₛ cl_transitive_pair_limit_l
   obtain_dep ⟨into,fix⟩ := mem_embedding_fixed_l Z tx bij.1 rel trD (fun x hx =>
     (bij.2 x hx).imp fun _ h => h.2)
   have DX : D = X := Z.1.eq_of_same_members D X (fun x => ⟨into x,fun xx => by
-    obtain_dep ⟨y,yd,xy⟩ := bij.1.1.2.2 x xx
-    exact (bij.1.2 x y y xy (fix y yd)).symm ▸ yd⟩)
+    chaseₛ⟩)
   have mX := Dm.symm.trans DX
   refine ⟨mX ▸ my,fun i C g ic ig => mX ▸ marks i C g ic ig,?_⟩
   intro i f g x y if₀ ig xy
@@ -72,8 +71,7 @@ theoremₛ cl_transitive_pair_limit_l
   obtain_dep ⟨b,_,xb⟩ := (cone'.elementary i g l B₀ S₀ ig il sm').1.1.2.2 x
     (embeds.1.output_mem_of_pairMember xx)
   have yb := (read y b).mpr ⟨i,f,g,u,x,x,if₀,ig,iu,xy,xx,xb⟩
-  have bd := bij.1.1.output_mem_of_pairMember yb
-  exact (bij.1.2 y b b yb (fix b bd)).symm ▸ xb
+  chaseₛ
 
 /-- 在传递的同时极限中，临界初段的序型就是临界集合本身。 -/
 theoremₛ cl_transitive_limit_height_l {ω α T Q G H c X R P}

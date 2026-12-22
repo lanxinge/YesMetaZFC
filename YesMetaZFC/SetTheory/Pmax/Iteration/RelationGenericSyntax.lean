@@ -103,8 +103,7 @@ theoremₛ il_pos_generic_iff_l {c X R H} (S : Smdl_d I c X R)
       exact ⟨⟨z,hX z hz⟩,hz,za⟩
   · rintro ⟨hX,pos,g⟩
     have hit : ∃ x, M.mem x H ∧ M.mem x H := by
-      obtain_dep ⟨x,hx⟩ := g.inhabited
-      exact ⟨x.val,hx,hx⟩
+      balance via [g.inhabited]
     refine_pack ⟨q.property,hX,?_,?_,hit,?_,?_,?_⟩
     · intro x hx
       exact (pos ⟨x,hx⟩).trans (and_congr (sub ⟨x,hx⟩ κ).symm Iff.rfl)

@@ -110,8 +110,7 @@ theoremₛ cl_ns_canonical_cut_l {ω Ω γ π J Q R} {U}
     obtain_dep ⟨A,hA,read⟩ := lt
     obtain_dep ⟨r,rf,regress,witness⟩ := cl_regressive_exists_l K sep hΩ.1 oγ (ub A hA) p.1.1.1
       (fn0_function_l K hf).1 (fun i hi => by
-        obtain_dep ⟨a,b,ia,ib,ab⟩ := read i hi
-        exact ⟨a,b,ia,cg i b ib,ab⟩)
+        chaseₛ)
     obtain_dep ⟨n,B,nΩ,hB,_,fiber⟩ := id_generic_normal_kp_l K normal pos order gen hA rf
       (fun _ _ _ h => regress _ _ h)
     obtain_dep ⟨β,bγ,nβ⟩ := p.1.1.2.2 n nΩ
@@ -190,9 +189,7 @@ theoremₛ cl_ns_seed_member_l {ω Ω J Q R X A e : M.Domain} {U : M.Domain → 
       obtain_dep ⟨hi,a,ia,aβ⟩ := (rs i β).mp iβ
       exact ⟨hi,a,((vr.2 i a).mp ia).2,aβ⟩
     have regress i β (iβ : Rd_entry_d i β r) : M.mem β i := by
-      obtain_dep ⟨hi,a,ia,aβ⟩ := back i β iβ
-      obtain_dep ⟨b,η,ib,_,bη,ηi⟩ := small i hi
-      exact (en.1.1.2 a η β ((f.function.2 i b a ib ia) ▸ bη) aβ) ▸ ηi
+      chaseₛ
     obtain_dep ⟨β,F,_,hF,FD,fiber⟩ := id_generic_normal_kp_l K normal pos order gen hD
       (fn0_of_function_l K rf) (fun i b _ h => regress i b h)
     obtain_dep ⟨i,iF,_⟩ := ((ns_pos_iff_stationary_l ns F).mp ((pos F).mp (gen.proper F hF).1)).2
@@ -247,8 +244,7 @@ theoremₛ cl_ns_id_seed_l ..
       have xi : M.mem x i := e.symm ▸ xy
       have xΩ := reg.isCardinal.1.transitive i iΩ x xi
       exact ⟨xΩ,x,diag x xΩ,xi⟩
-    · rintro ⟨_,β,xβ,βi⟩
-      exact e ▸ ((read x β).mp xβ).2.symm ▸ βi
+    · chaseₛ
   exact ⟨s,diag,cl_ns_seed_member_l CM hw wΩ reg ns pos order gen inj (fun _ h => h) seed⟩
 
 /-- 在同一个原始 NS 商中，恒等类的全成员是 Ω 的原常值像。每个地面 Ω 子集由

@@ -91,7 +91,6 @@ theoremₛ il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E
       ⟨And.right,fun ⟨u,xu,uy⟩ => ⟨sp.1.1.input_mem_of_pairMember xu,u,xu,uy⟩⟩⟩
   · intro x hx y
     refine ⟨le x hx y,fun xy => ?_⟩
-    obtain_dep ⟨y',_,xy'⟩ := km.1.1.2.2 x hx
-    exact jm.1.1.1.2 x y' y (le x hx y' xy') xy ▸ xy'
+    chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

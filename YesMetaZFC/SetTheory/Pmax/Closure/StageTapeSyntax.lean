@@ -192,8 +192,7 @@ theoremₛ cl_tape_frames_native_l {ω Ω z E S F α}
       (cl_stage_prefix_native_iff_l).mp (pre i r p ((cut.2 i r).mpr ⟨ij,ir⟩) v u w slot)⟩
   · intro i hi
     obtain_dep ⟨s,is⟩ := (dd i).mp hi
-    obtain_dep ⟨r,_,v,u,w,_,_,slots,valid,_⟩ := pick is
-    obtain_dep ⟨_,_,tag,_,_⟩ := slots
+    obtain_dep ⟨r, _, v, u, w, _, _, ⟨_,_,tag,_,_⟩, valid, _⟩ := pick is
     exact_pack ⟨i,s,v,is,tag,valid.1.predecessor_mem⟩
 
 section Reading

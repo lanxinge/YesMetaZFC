@@ -66,8 +66,7 @@ theoremₛ co_history_add_limit_l {ω α T Q G z κ₀ J₀ H d Y S P}
       subst a
       obtain ⟨rfl,rfl⟩ := smdl_unique_l I sa cone.model
       obtain_dep ⟨k,f,u,kf,ux⟩ := cone.cover x xB
-      have kα := (cone.domain k).mpr ⟨f,kf⟩
-      exact_pack ⟨k,kα,f,u,(tip k f kα).mpr kf,ux⟩
+      chaseₛ [cone.domain, tip]
   refine_pack ⟨β,T',Q',G',hβ,next,?_,newSteps,newLimits,models,old,tip,(models α d).mpr (.inr ⟨rfl,rfl⟩)⟩
   intro i k kβ ik
   rcases split k kβ with kα | eq

@@ -187,8 +187,7 @@ theoremₛ il_history_successors0_l {ω L C P α T Q G z c X R κ J H}
     ∃ D W A, M.IsRangeOf I W A ∧ M.CardinalLessOrEqual I W ω ∧
       ∀ S, M.TransitiveSet S → M.mem Q S → M.mem G S → M.mem H S → M.MemberSubset W S →
         Il_history_successors0_d kp S ω L C α Q G z κ J H D W A := by
-  obtain_dep ⟨D,W,A,U,dom,fn,ran,size,_,_,row⟩ := il_history_records_l ZC hw diag linear hz empty root src
-    κX JX kX theory uniform steps limits sizeα sizeX prod ops codes
+  obtain_dep ⟨D,W,A,U,dom,fn,ran,size,_,_,row⟩ := fillₛ il_history_records_l via []
   refine_pack ⟨D,W,A,ran,size,fun S tr qS gS hS wS => ?_⟩
   exact ⟨fun i hi => ((dom i).mp hi).1,
     fun i hi => ⟨fun h => ((dom i).mp h).2.imp fun _ s => ⟨s.predecessor_mem,s⟩,

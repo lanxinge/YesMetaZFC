@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.LargeCardinal.Iteration.SystemImage
 import YesMetaZFC.SetTheory.Pmax.Closure.NativeLimitImage
 import YesMetaZFC.SetTheory.Pmax.Closure.NativeCommonModel
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.ReturnFactor
@@ -25,8 +26,8 @@ theoremₛ cl_native_limit_collapse_l (Z : M.Models ZF) (k : W.Models KP) (sep :
         Rd_entry_d a z (e q) → Rd_entry_d x y f → Rd_entry_d z y (e j) := by
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
-  have s := cl_it_system_image_l K k e ei full system
-  have l := cl_di_limit_image_l K k e ei full limit
+  have s := system.image_l k K e ei full
+  have l := limit.image_l k K e ei full
   have src := image_smdl_l e ei full k K model
   have inc : M.MemberSubset (e α) (e α) := fun _ hi => hi
   have ls i j : Rd_entry_d i j (e T) ↔ M.mem i (e α) ∧ M.mem j (e α) ∧ Rd_entry_d i j (e T) :=
@@ -96,8 +97,7 @@ theoremₛ cl_native_limit_projects_l (k : W.Models KP) {ω α T Q G A p H R r Y
         (kpair_unique_l W k.1 tag' tag ▸ bz))
     refine ⟨f,(sat i f).mpr ⟨(fn0_function_l k fn).1.1,fun x y => ?_⟩⟩
     exact (hf x y).trans ⟨fun ⟨_,h⟩ => by
-      obtain_dep ⟨a,_,tag,ay⟩ := (sat' x y).mp h
-      exact ⟨a,tag,ay⟩,
+      chaseₛ,
       fun ⟨a,tag,ay⟩ => by
         have ha := (rfn.bound_l ay).1
         exact ⟨(ep_at_read_l qfn ic sm.1).mp (s.tags.at_l ha tag),(sat' x y).mpr ⟨a,ha,tag,ay⟩⟩⟩)
@@ -170,8 +170,7 @@ theoremₛ cl_limit_projects_identify_l (Z : M.Models ZF) (k)
   · intro it
     obtain_dep ⟨i,f,it₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full it
     have h := (project i f).mp it₀
-    obtain_dep ⟨g,ig⟩ := (cone.domain (e i)).mp (mem.mpr h.1)
-    exact same ig h ▸ ig
+    chaseₛ [cone.domain]
   · intro it
     obtain ⟨i,hi,rfl⟩ := (full α i).mp ((cone.domain i).mpr ⟨f,it⟩)
     obtain_dep ⟨g,ig⟩ := (fd i).mp hi

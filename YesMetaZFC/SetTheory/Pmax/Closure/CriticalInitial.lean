@@ -114,9 +114,7 @@ theoremₛ cl_critical_initial_l {X κ U W} (cover : Cl_kp_cover_d Z X)
       exact_pack ⟨v,vX,w,wX,iv,iw,(cl_mem_graph_l K Rm).mpr ⟨vX,wX,vw⟩⟩
     exact_pack ⟨A,θ,F,(read x).mpr ⟨((below x).mp xD).1,(model.relation f g x a fx ga).mpr lt⟩,θW,initial,iso⟩)
     (fun θ θW => by
-      obtain_dep ⟨p,g,data⟩ := each θ θW
-      obtain_dep ⟨a,A,F,_,_,initial,iso⟩ := segment data
-      exact ⟨A,F,initial,iso⟩) un
+      chaseₛ) un
   balance via []
 
 end YesMetaZFC.SetTheory.Pmax

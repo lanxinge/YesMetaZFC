@@ -79,9 +79,7 @@ theoremₛ co_succ_record_hchi_l {ω χ K L C X R κ J H a₀ B₀ T₀ j₀ p S
   refine Fin.cases aK (Fin.cases uK (Fin.cases codeK ?_))
   refine Fin.cases fK (Fin.cases (graph fK yK (fn0_of_function_l kp m.map.projection)) (Fin.cases yK (Fin.cases rK ?_)))
   refine Fin.cases (graph xK yK fj) (Fin.cases (graph yK bK rename.2.2.1) ?_)
-  refine Fin.cases jK (Fin.cases kK (Fin.cases tK (Fin.cases u₀K ?_)))
-  refine Fin.cases j'K (Fin.cases k'K (Fin.cases t'K (Fin.cases u'K ?_)))
-  exact fun i : Fin 0 => Fin.elim0 i
+  rowₛ
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_ArchiveHereditary
@@ -111,8 +109,7 @@ private theoremₛ co_history_arrow_hchi_l {ω χ K S L C α Q G r p}
   refine_balance [co_hchi_tuple_l]
   refine Fin.cases (tr α aK i iα) (Fin.cases (tr α aK j jα) (Fin.cases c₀ (Fin.cases xK (Fin.cases rK ?_))))
   refine Fin.cases d₀ (Fin.cases yK (Fin.cases vK (Fin.cases ((rd_entry_transitive_l tr gK rf).2) ?_)))
-  refine Fin.cases jK (Fin.cases fK (Fin.cases tK (Fin.cases uK ?_)))
-  exact fun k : Fin 0 => Fin.elim0 k
+  rowₛ
 
 /-- 每张档案按自己的实际定义域收集。共同传递支撑及两份检查表都属于原 Hχ。 -/
 theoremₛ co_history_hchi_certificate_l {ω χ K L C P α T Q G H z c X R κ J}
@@ -131,8 +128,7 @@ theoremₛ co_history_hchi_certificate_l {ω χ K L C P α T Q G H z c X R κ J}
   let tr := ZF.h_transitive_l I Z layer
   let kl := reg.isLimitOrdinal
   obtain_dep ⟨U,B,rB,fnB,arrows⟩ := il_history_arrows_collect_l CM hw diag (L := L) codes
-  obtain_dep ⟨D,W,A,S₀,dom,fnA,rA,tr₀,inc,records⟩ := il_history_records_collect_l CM hw diag linear hz empty root src
-    κX JX kX theory uniform steps count prod ops codes
+  obtain_dep ⟨D,W,A,S₀,dom,fnA,rA,tr₀,inc,records⟩ := fillₛ il_history_records_collect_l via []
   obtain_dep ⟨V,tc⟩ := ZF.tc_exists_l I Z U
   have test := arrows V tc.1 (tc.1 U tc.2.1)
   have codeU p (pU : M.mem p U) : M.mem p K := by

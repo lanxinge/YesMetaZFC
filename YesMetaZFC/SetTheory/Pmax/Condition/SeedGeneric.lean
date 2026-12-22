@@ -128,8 +128,7 @@ theoremₛ co_pos_generic_props_l {κ D c R P J q H}
       fun eq => (native.proper (v p ph) ph).2 (Subtype.ext eq)⟩
   have g : Gset_d Q T Q D H := by
     refine ⟨proper,?_,?_,?_,?_⟩
-    · obtain_dep ⟨a,ha⟩ := native.inhabited
-      exact ⟨a.val,ha⟩
+    · balance via [native.inhabited]
     · intro a b ah bQ ab
       let w : L.Domain := ⟨b,tr Q qD b bQ⟩
       exact native.upward (v a ah) w ah ((mem w q).mpr bQ) ((ent (v a ah) w t).mpr ab)

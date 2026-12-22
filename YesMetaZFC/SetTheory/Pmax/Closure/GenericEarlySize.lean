@@ -81,18 +81,15 @@ theoremₛ Co_generic_root_d.early_cover_sequence_l .. {j} {G}
     exact ⟨n,(read i n).mpr ⟨p,pn,D,f,pair,tr,(co_inj0_iff_l K).mpr ff,charts,
       (fun l f li h => arrows l li f (it_map0_iff_l.mp h)),filters⟩⟩)
     (fun i n _ h => ((read i n).mp h).elim fun _ z => num.1.output_mem_of_pairMember z.1)
-  obtainₛ S, ff, edge := ⟪i ∈ (j Ω) ↦ p ∈ C | Cl_early_lookup_d(r, g, i, p)⟫ using I
-  case total =>
+  obtainₛ (point) S, ff, edge := ⟪i ∈ (j Ω) ↦ p ∈ C | Cl_early_lookup_d(r, g, i, p)⟫ using I
+  case value =>
     intro i ii
     obtain_dep ⟨n,_,in'⟩ := fn.2.1 i ii
     obtain_dep ⟨p,pn,_⟩ := (read i n).mp (spec i n in')
-    exact ⟨p,⟨n,in',pn⟩⟩
-  case unique =>
-    intro i _ a b ia ib
-    obtain_dep ⟨n,in',an⟩ := ia
+    refine ⟨p, num.1.input_mem_of_pairMember pn, ⟨n,in',pn⟩, ?_⟩
+    intro b ib
     obtain_dep ⟨m,im,bm⟩ := ib
-    exact num.2 a b n an ((fn0_function_l K fn).1.2 i n m in' im |>.symm ▸ bm)
-  case bound => exact fun i p _ h => h.elim fun _ q => num.1.input_mem_of_pairMember q.2
+    exact num.2 p b n pn ((fn0_function_l K fn).1.2 i n m in' im |>.symm ▸ bm)
   refine ⟨S,fn0_of_function_l K ff,?_⟩
   intro i p ip
   obtain_dep ⟨n,in',pn⟩ := ((edge i p).mp ip).2

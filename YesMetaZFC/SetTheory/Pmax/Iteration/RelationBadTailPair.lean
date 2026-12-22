@@ -38,10 +38,7 @@ theoremₛ il_tail_input_l {ω α T Q G z k κ₀ J₀ κ J H f β F Q' G'}
     refine ⟨g,(read v g).mpr ⟨j,vj,jg⟩,?_⟩
     intro q r K c X R b Y S l zq kr JK uc src vb dst uv
     have ki := (maps z u k i q tail.root ui).mp zq
-    exact verified p r K c X R b Y S l zp
-      (diag.comp z k i f q p root ki zp κ₀ κ r kκ kr)
-      (diag.comp z k i f q p root ki zp J₀ J K kJ JK)
-      ((rows u i c ui).mp uc) src ((rows v j b vj).mp vb) dst ((maps u v i j l ui vj).mp uv)
+    chaseₛ [diag]
   · intro v b Y S hv limit vb dst y hy
     obtain_dep ⟨j,jα,vj⟩ := tail.graph.2.1 v hv
     have jl := tail.limit v j vj limit
@@ -184,12 +181,7 @@ theoremₛ il_bad_tail_pair_l {ω α T Q G Q' G' A F z i a C L c' X' R' f₀ p �
   obtain_dep ⟨m,im⟩ := (pair.marker_domain i).mp ic
   obtain_dep ⟨f,if'⟩ := (pair.factor_domain i).mp ic
   obtain_dep ⟨q,zq⟩ := large.map_l Z (small.map_bound_l Z zp)
-  let eq := large.elementary z i q c' X' R' b Y S zq zc' ib src dst
-  obtain_dep ⟨v,_,ηv⟩ := eq.1.1.2.2 η' ηX
-  have uv := pair.commute z i p q f₀ f zp zq zf if' η u η' v ηu ηf ηv
-  obtain_dep ⟨_,fn,range,rel⟩ := pair.row i m f a C L b Y S im if' ia ib mid dst
-  obtain_dep ⟨w,_,ζw⟩ := fn.1.2.2 ζ ζC
-  exact_pack ⟨b,Y,S,q,m,f,v,w,ib,dst,zq,im,if',ηv,uv,ζw,(range w).mpr ⟨ζ,ζw⟩,(rel ζ u w v ζw uv).mp low⟩
+  chaseₛ [large, pair]
 
 /-- 把外部良基的较早大行实际坍塌。短尾长属于坍塌模型，且至多等于
     原长度在该模型中的像。严格缩小的窗口界也在同一次坍塌中保持。 -/
@@ -259,32 +251,22 @@ theoremₛ Il_pair_rows_d.collapsed_cut_l {ω α Q G Q' G' A F i a C L b Y S m f
   have into x z y (xz : Rd_entry_d x z f) (zy : Rd_entry_d z y p) : M.mem y H :=
     ((dst.2 y H).mp ((collapse.relation_l I Z hw large dst.1 zy mh).mp ((range z).mpr ⟨x,xz⟩))).2.2
   have fg : M.IsSetFunctionFromTo I g C H := ⟨gg.1,gg.2.1,fun x hx => by
-    obtain_dep ⟨y,_,xy⟩ := gg.2.2 x hx
-    obtain_dep ⟨_,z,xz,zy⟩ := (read x y).mp xy
-    exact ⟨y,into x z y xz zy,xy⟩⟩
+    chaseₛ⟩
   have bj : M.IsSetBijectionFromTo I g C H := by
     refine ⟨⟨fg,?_⟩,?_⟩
-    · intro x y w xw yw
-      obtain_dep ⟨_,s,xs,sw⟩ := (read x w).mp xw
-      obtain_dep ⟨_,t,yt,tw⟩ := (read y w).mp yw
-      exact fn.2 x y s xs ((onto.1.2 s t w sw tw).symm ▸ yt)
+    · chaseₛ
     · intro y hy
       have hN := collapse.1.1.output_mem_of_pairMember mh
       have yN := trN H hN y hy
       obtain_dep ⟨z,_,zy⟩ := onto.2 y yN
       have zm := (collapse.relation_l I Z hw large dst.1 zy mh).mpr ((dst.2 y H).mpr ⟨yN,hN,hy⟩)
-      obtain_dep ⟨x,xz⟩ := (range z).mp zm
-      have hx := fn.1.input_mem_of_pairMember xz
-      exact ⟨x,hx,(read x y).mpr ⟨hx,z,xz,zy⟩⟩
+      chaseₛ
   have preserves x y a b (xa : Rd_entry_d x a g) (yb : Rd_entry_d y b g) :
       Rd_entry_d x y L ↔ Rd_entry_d a b T := by
     obtain_dep ⟨_,s,xs,sa⟩ := (read x a).mp xa
     obtain_dep ⟨_,t,yt,tb⟩ := (read y b).mp yb
-    have high : Rd_entry_d a b U ↔ M.mem a b := (dst.2 a b).trans
-      (⟨fun h => h.2.2,fun h => ⟨collapse.1.1.output_mem_of_pairMember sa,collapse.1.1.output_mem_of_pairMember tb,h⟩⟩)
-    have low : M.mem a b ↔ Rd_entry_d a b T :=
-      ⟨fun h => (root.2 a b).mpr ⟨fg.output_mem_of_pairMember xa,fg.output_mem_of_pairMember yb,h⟩,
-        fun h => ((root.2 a b).mp h).2.2⟩
+    have high : Rd_entry_d a b U ↔ M.mem a b := by chaseₛ
+    have low : M.mem a b ↔ Rd_entry_d a b T := by chaseₛ
     exact (rel x y s t xs yt).trans ((collapse.relation_l I Z hw large dst.1 sa tb).trans (high.trans low))
   exact ⟨g,bj,smap_of_iso_l I Z hw src root.1 bj preserves,fun x y => (read x y).trans
     ⟨And.right,fun ⟨z,xz,zy⟩ => ⟨fn.1.input_mem_of_pairMember xz,z,xz,zy⟩⟩⟩
@@ -313,8 +295,7 @@ theoremₛ il_pair_descent_reflect_l {ω B Q G Q' G' A F i c X R b Y S c₀ X₀
   let φ : Formula 1 2 := Formula.forallMem (.bound 0) (.mem .newest (.bound 2))
   have closed : φ.FreeClosed := by
     decide
-  have assignments : ∀ k, Rd_entry_d (ρ.bound k).val (ρ'.bound k).val p :=
-    Fin.cases ηp (fun k => Fin.cases mp (fun k => Fin.elim0 k) k)
+  have assignments : ∀ k, Rd_entry_d (ρ.bound k).val (ρ'.bound k).val p := by rowₛ
   have transport := smap_source_l I Z hw src my map φ closed ρ ρ' assignments
   have old : Formula.satisfies ρ φ := by
     apply (Formula.satisfies_forallMem_iff ..).mpr
@@ -328,21 +309,13 @@ theoremₛ il_pair_descent_reflect_l {ω B Q G Q' G' A F i c X R b Y S c₀ X₀
     obtain_dep ⟨y,hy,ny⟩ := bad.1.2.1 n nw
     obtain_dep ⟨x,xy⟩ := (onto y).mp (sub y hy (bad.2.1 n nw y hy ny))
     refine ⟨x, fn.1.input_mem_of_pairMember xy, ⟨y,hy,ny,xy⟩, ?_⟩
-    intro x' hx'
-    obtain_dep ⟨y',hy',ny',xy'⟩ := hx'
-    have eq := bad.1.2.2 n nw y hy y' hy' ny ny'
-    exact fn.2 x x' y xy (eq.symm ▸ xy')
+    chaseₛ [bad.1.2, fn]
   have value n x : Rd_entry_d n x g ↔ M.mem n ω ∧ ∃ y, Rd_entry_d n y d ∧ Rd_entry_d x y f :=
     (read n x).trans (and_congr_right fun _ => ⟨
       fun ⟨y,_,ny,xy⟩ => ⟨y,ny,xy⟩,fun ⟨y,ny,xy⟩ => ⟨y,(bad.1.bound_l ny).2,ny,xy⟩⟩)
   refine ⟨g,⟨by balance [fn0_of_function_l] ,?_,?_⟩,value⟩
-  · intro n nw x _ nx
-    obtain_dep ⟨_,y,ny,xy⟩ := (value n x).mp nx
-    balance [Iff.mpr, rel, bad.2.1, (bad.1.bound_l ny).2]
-  · intro n nw j jw succ x _ x' _ nx jx
-    obtain_dep ⟨_,y,ny,xy⟩ := (value n x).mp nx
-    obtain_dep ⟨_,y',jy,xy'⟩ := (value j x').mp jx
-    balance [Iff.mpr, rel, bad.2.2, (bad.1.bound_l ny).2, (bad.1.bound_l jy).2]
+  · chaseₛ [bad.2, bad]
+  · chaseₛ [bad.2, bad]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_2_RelationBadTailPair

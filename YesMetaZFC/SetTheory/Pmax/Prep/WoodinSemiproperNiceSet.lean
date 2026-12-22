@@ -194,8 +194,7 @@ theoremₛ lcoll_check_set_v_mem_l {M} (hZFC)
   case value =>
     intro y hy
     obtain_dep ⟨u, hu⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) e₀ y
-    obtain_dep ⟨p, hCp⟩ := I.total u e₀
-    have hKp := (prep_kpair_iff_l hZF.1 I p u e₀).mp hCp
+    obtain_dep ⟨p, hKp⟩ : ∃ p, KPair_d M p u e₀ := by balance via [I.total]
     refine ⟨p, (check_mem_l M hZF.1 (check_ind_l M hZF) ht p).mpr ⟨y, u, hy, hu, hKp⟩,
       ⟨u, hu, hKp⟩, fun p₂ ⟨u₂, hu₂, hKp₂⟩ => ?_⟩
     have huEq := check_unique_l M hZF.1 (check_ind_l M hZF) e₀ y u u₂ hu hu₂
@@ -254,8 +253,7 @@ theoremₛ lcoll_nice_set_from_ext_l {M} (hZFC)
       (fun q hq => hBsubV q ((hD_a q).mp (hAaSub q hq)).1) hAaLess
     have haV := v_transitive_l I hVη X hXV a ha
     have hc_aV : M.mem c_a V_η := by balance [lcoll_check_set_v_mem_l]
-    letₛ sc := ⟪{c_a}⟫
-    letₛ Prod_a := ⟪sc × A_a⟫ using I
+    letₛ Prod_a := ⟪({c_a} as sc) × A_a⟫ using I
     have hscV := lcoll_v_singleton_mem_l hZF hVη hRegη.isLimitOrdinal hc_aV hsc
     have hProdV := ZF.v_product_mem_l I hZF hVη hRegη.isLimitOrdinal hscV hAaV hProd_a
     refine ⟨Prod_a, hProdV, (hPiece a Prod_a).mpr ⟨c_a, A_a, hc_a,
@@ -266,8 +264,7 @@ theoremₛ lcoll_nice_set_from_ext_l {M} (hZFC)
         exact ⟨q, hqA, ((hsc x).mp hxsc) ▸ (prep_kpair_iff_l hZF.1 I w x q).mp hCw⟩
       · rintro ⟨q, hqA, hKw⟩
         exact ⟨c_a, (hsc c_a).mpr rfl, q, hqA, (prep_kpair_iff_l hZF.1 I w c_a q).mpr hKw⟩)
-  letₛ C_fam := ⟪ranₛ(F_s)⟫
-  letₛ τ := ⟪⋃C_fam⟫ with hτU
+  letₛ τ := ⟪⋃(ranₛ(F_s) as C_fam)⟫ with hτU
   have hτNice : Lcoll_nice_set_d M e₀ X B_η τ := by
     intro w hw
     obtain_dep ⟨P, hPC, hwP⟩ := (hτU w).mp hw
@@ -275,8 +272,7 @@ theoremₛ lcoll_nice_set_from_ext_l {M} (hZFC)
     have haX := hFs.input_mem_of_pairMember haP
     obtain_dep ⟨c_a, A_a, hc_a, hAsub, _, _, hPspec⟩ := (hPiece a P).mp (hFsSpec a P haP)
     obtain_dep ⟨q, hqA, hKw⟩ := (hPspec w).mp hwP
-    obtain_dep ⟨hqB, hne, _⟩ := hAsub q hqA
-    exact_pack ⟨a, c_a, q, haX, hc_a, hqB, hne, hKw⟩
+    balance via [hAsub q hqA]
   have hτSubV : M.MemberSubset τ V_η := fun w hw => by
     obtain_dep ⟨a, s, q, haX, hs, hqB, _, hKw⟩ := hτNice w hw
     balance [lcoll_v_pair_mem_l, hBsubV, hRegη.isLimitOrdinal, lcoll_check_set_v_mem_l, v_transitive_l]
@@ -312,8 +308,7 @@ theoremₛ lcoll_nice_set_from_ext_l {M} (hZFC)
     constructor
     · intro hx
       obtain ⟨a, haX, rfl⟩ := (he X x).mp (hSτSub x hx)
-      obtain_dep ⟨s, q, hs, hsq, hqG⟩ := (hSτPt a haX).mp hx
-      obtain_dep ⟨w, hKw, hwτ⟩ := hsq
+      obtain_dep ⟨s, q, hs, ⟨w, hKw, hwτ⟩, hqG⟩ := (hSτPt a haX).mp hx
       obtain_dep ⟨P, hPC, hwP⟩ := (hτU w).mp hwτ
       obtain_dep ⟨a', ha'P⟩ := (hC_fam P).mp hPC
       obtain_dep ⟨c_a', A_a', hc_a', hAsub, _, _, hPspec⟩ := (hPiece a' P).mp (hFsSpec a' P ha'P)
@@ -332,16 +327,14 @@ theoremₛ lcoll_nice_set_from_ext_l {M} (hZFC)
         intro u hu
         have huForce : Mem_force_d M B_η R_η B_η u c_a σ₀ :=
           (regular_mem_l O c_a σ₀).1 r u (hG.proper r hrG).1 hu hrm
-        obtain_dep ⟨q, hqA, hCmp⟩ := hAmax u hu.1 hu.2.1 huForce
-        obtain_dep ⟨u', hu'u, hu'q⟩ := hCmp
+        obtain_dep ⟨q, hqA, u', hu'u, hu'q⟩ := hAmax u hu.1 hu.2.1 huForce
         exact ⟨u', hu'u,
           (hD_meet u').mpr ⟨hu'u.1, ⟨q, hqA, ⟨hu'u.1, hu'u.2.1, hu'q⟩⟩⟩⟩
       obtain_dep ⟨u, huG, huD⟩ := hG.meets r hrG D_meet hDense
       obtain_dep ⟨q, hqA, huq⟩ := ((hD_meet u).mp huD).2
       have hqG : G q := hG.upward u q huG (hAsub q hqA).1 huq.2.2
       exact (hSτPt a haX).mpr ⟨c_a, q, hc_a, by
-        obtain_dep ⟨w, hCw⟩ := I.total c_a q
-        have hKw := (prep_kpair_iff_l hZF.1 I w c_a q).mp hCw
+        obtain_dep ⟨w, hKw⟩ : ∃ w, KPair_d M w c_a q := by balance via [I.total]
         exact ⟨w, hKw, (hτU w).mpr ⟨P, (hC_fam P).mpr ⟨a, haP⟩, (hPspec w).mpr ⟨q, hqA, hKw⟩⟩⟩,
         hqG⟩
   exact ⟨τ, hτNice, hτV, hEqVal ▸ hSτVal⟩
@@ -433,8 +426,7 @@ private theoremₛ rt_name_rel_iff_l {M} {W} (hW nx)
     (name_m_freeClosed _ _ rfl rfl) ρN η (.bound 0)
     (Surface.sp_cons (.bound 1) (Surface.sp_cons (.bound 2) (Surface.sp_nil_m 3)))
     rfl (fun ⟨k, _⟩ => by match k with | 0 => rfl | 1 => rfl)
-  exact (rt_name_rel_sat_l η (.bound 0) (.bound 1) (.bound 2)).symm.trans
-    (hRel.trans (name_sat_l N hNExt ρN (.bound 0) (.bound 1)))
+  balance [rt_name_rel_sat_l, hRel.trans, name_sat_l]
 
 /-- 在满足 `ZF` 的传递子模型 `rt_model_l W nx` 上，`Name_d` 对所有 `t ∈ W` 绝对。 -/
 theoremₛ rt_name_iff_l {M} (hZF : M.Models ZF) {W}

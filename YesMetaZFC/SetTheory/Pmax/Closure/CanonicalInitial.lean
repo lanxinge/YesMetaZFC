@@ -59,8 +59,7 @@ theoremₛ cl_canonical_initial_in_l {X κ γ p U R G c P C T g b}
     obtain_dep ⟨xC,xb⟩ := (below x).mp xD
     obtain_dep ⟨h,hx⟩ := (model.map.range x).mp xC
     obtain_dep ⟨hX,hf⟩ := (pool h).mp (model.map.projection.input_mem_of_pairMember hx)
-    obtain_dep ⟨a,f,aγ,fX,ff,cf,eq⟩ := cl_canonical_predecessor_l Z cover base inSource normal Rmem ok o kX γX pX hX pf hf cg
-      ((model.relation h g x b hx gb).mp xb)
+    obtain_dep ⟨a,f,aγ,fX,ff,cf,eq⟩ := fillₛ cl_canonical_predecessor_l via [(model.relation h g x b hx gb).mp xb]
     have fG := (pool f).mpr ⟨fX,ff⟩
     obtain_dep ⟨y,_,fy⟩ := model.map.projection.2.2 f fG
     have ex := (rp_kernel_l I Z.1 base model.map hx fy).mpr eq
@@ -98,17 +97,13 @@ theoremₛ cl_canonical_initial_in_l {X κ γ p U R G c P C T g b}
     · exact (none ((compare aγ dγ fG hG cf ch fx hx).mpr ad)).elim
     · exact (none ((compare dγ aγ hG fG ch cf hx fx).mpr da)).elim
   refine ⟨D,J,below,⟨o.transitive,fn0_of_function_l K fn,?_,?_,?_⟩,tab⟩
-  · intro a aγ
-    obtain_dep ⟨f,x,fG,cf,fx,xD⟩ := choose a aγ
-    exact ⟨x,xD,(tab x a).mpr ⟨xD,aγ,f,fG,cf,fx⟩⟩
+  · chaseₛ
   · intro x _ y _ a _ xa ya
     obtain_dep ⟨_,_,f,fG,cf,fx⟩ := (tab x a).mp xa
     obtain_dep ⟨_,_,h,hG,ch,hy⟩ := (tab y a).mp ya
     have eq := cl_canonical_unique_l Z ((pool f).mp fG).2 ((pool h).mp hG).2 cf ch
     exact model.map.projection.1.2 f x y fx (eq.symm ▸ hy)
-  · intro x _ y _ a _ d _ xa yd
-    obtain_dep ⟨_,aγ,f,fG,cf,fx⟩ := (tab x a).mp xa
-    balance [compare] via [(tab y d).mp yd]
+  · chaseₛ
 
 /-- 由工作行与正规滤基造出实际共同原商及其一个完整规范初段。 -/
 theoremₛ cl_canonical_initial_l ..

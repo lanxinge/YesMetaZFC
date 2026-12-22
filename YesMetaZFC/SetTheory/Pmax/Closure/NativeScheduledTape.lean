@@ -86,8 +86,7 @@ theoremₛ Co_pmax_condition_d.scheduled_tape_l {ω Ω z q : M.Domain} (P : Co_p
       have next := P.tape_successor_l CM wω zz wf hw zero hΩ chain roots tape' tr slot disjoint
       obtain_dep ⟨A,U,_,_,_,_,_,_,_,raw⟩ := next
       obtain_dep ⟨R,B,c,p,C,T,b,V,g,β,j,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,columns⟩ := raw
-      obtain_dep ⟨N',J',a',_,_,_,_,_,archives⟩ := columns
-      obtain_dep ⟨F',H,_,_,_,_,_,tail⟩ := archives
+      obtain_dep ⟨N', J', a', _, _, _, _, _, F', H, _, _, _, _, _, tail⟩ := columns
       obtain_dep ⟨G',r',s',v',u',_,valid,_,_,_,_,_,_⟩ := tail
       exact ⟨r',valid,fun dom => (nonzero succ.predecessor_mem dom).elim⟩
     · obtain_dep ⟨F',r,s,β,b,A,N,J,V,v,u,_,next,_,_,_,_⟩ :=

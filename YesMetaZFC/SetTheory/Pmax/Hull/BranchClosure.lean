@@ -41,9 +41,8 @@ theoremₛ mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
   classical
   let kp := ZF.modelsKP Z
   obtain_dep ⟨τ,e,oτ,ef,es⟩ := ZFC.ordinal_enum_l CM I A
-  obtainₛ o, empty := ⟪∅[M]⟫
-  obtainₛ t, succ := ⟪succₛ(o)⟫
-  have ne : o ≠ t := fun e => empty o (e.symm ▸ succ.predecessor_mem)
+  letₛ t := ⟪succₛ((∅[M] as o))⟫ with succ
+  have ne : o ≠ t := fun e => ho o (e.symm ▸ succ.predecessor_mem)
   obtainₛ F, flags := ⟪{o, t}⟫
   let ρ : Env M 4 := ⟨fun i => [e,R,o,t].get i,fun _ => o⟩
   let φ : BinarySchema 4 := {code := closedₛ mb_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}

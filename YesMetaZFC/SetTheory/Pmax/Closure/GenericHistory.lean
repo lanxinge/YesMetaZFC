@@ -268,8 +268,7 @@ theoremₛ co_generic_history_union_l
     have pr' := move P B' P' B'' pr
     have qs' := move A S A' S' qs
     have rs' := move B' S B'' S' rs
-    obtain_dep ⟨u,au,_⟩ := cl_strength_archive_l CM wf hw' zero' P' S'
-      (co_pmax_lt_trans_l CM wf hw' zero' P' A' S' pq' qs')
+    obtain_dep ⟨u,au,_⟩ := fillₛ cl_strength_archive_l via [zero', co_pmax_lt_trans_l CM wf hw' zero' P' A' S' pq' qs']
     have a := cl_chain_archive_prefix_l CM wf hw' zero' P' A' S' root' pq' qs' (archiveM av) au (e i)
       ((image_member_l e ei ef).mpr iv)
     have b := cl_chain_archive_prefix_l CM wf hw' zero' P' B'' S' root' pr' rs' (archiveM aw) au (e i)
@@ -328,8 +327,7 @@ theoremₛ co_generic_history_union_l
     have js : Rd_entry_d (e s) (e a₀) Fcrit :=
       (jr _ _).mpr ⟨(image_member_l e ei ef).mpr sα,e h,(co_history_leg_iff_l W Z e ei ef).mp zh,
         pk ▸ (image_entry_iff_l e ei ef (KP.exists_pair L) Z.1 P.k.val a₀ h).mp ha⟩
-    have xx := fix (e s) (e t) (e g) (e a₀) (e x₀)
-      ((co_history_leg_iff_l W Z e ei ef).mp sg) js ((image_member_l e ei ef).mpr x₀a)
+    haveₛ xx := fix .. ((co_history_leg_iff_l W Z e ei ef).mp sg) js ((image_member_l e ei ef).mpr x₀a)
     exact fEq.symm ▸ (entry x₀ x₀ g).mp ((image_entry_iff_l e ei ef (KP.exists_pair L) Z.1 x₀ x₀ g).mpr xx)
   · exact fun _ gq U lt _ av i hi => keep (row gq U lt av) i hi
   · intro k hk
@@ -340,8 +338,7 @@ theoremₛ co_generic_history_union_l
     obtain_dep ⟨q,gq,_,U,hi,lt⟩ := above gp P t ht
     exact ⟨j U.k.val,(marks _).mpr ⟨q,gq,U,lt,rfl⟩,member.mpr hi⟩
   · intro α hα
-    obtain_dep ⟨q,gq,_,U,h,lt⟩ := above gp P α hα
-    exact ⟨q,gq,U,lt,h⟩
+    balance via [above gp P α hα]
   · intro q gq U lt
     obtain_dep ⟨v,av⟩ := arch U lt
     obtain_dep ⟨_,_,_,_,_,last,_,_,_,zf,kf,af⟩ := cl_chain_archive_read_l W hw P U root av

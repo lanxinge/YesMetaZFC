@@ -254,8 +254,7 @@ theoremₛ co_levy_ma_order_extension_l {ω κ η C S} (data : Co_levy_ma_order_
       Co_levy_ma_result_d J w k a := by
   obtain_dep ⟨V,B,R,b,a,T,W,w,k,t,⟨hw,hκ,wη,κη,reg,strong,rank,coll,_,cw,ck,ca,ct⟩,step,nT,force⟩ := data
   have f : Forces_d M B R B co_ma_tail_s.code.erase ((co_ma_tail_env_l w k a t).push T) b :=
-    (forces_env_l Z.1 _ co_ma_tail_s.code.closed _ _ (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))) b).mp force
+    (forces_env_l Z.1 _ co_ma_tail_s.code.closed _ _ (by rowₛ) b).mp force
   exact co_levy_ma_extension_l CM hw wη hκ κη reg strong rank coll cw ck ca ct step O nT f g
 
 end YesMetaZFC.SetTheory.Pmax

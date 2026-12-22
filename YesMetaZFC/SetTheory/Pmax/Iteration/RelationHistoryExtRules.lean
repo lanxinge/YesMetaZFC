@@ -54,10 +54,7 @@ theoremₛ il_ext_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
     obtain_dep ⟨q,cq⟩ := pair p j
     have pj : Rd_entry_d p j T := ⟨q,cq,(row q).mpr ⟨p,pP,j,jD,cq,x,xD,y,yD,c,diff⟩⟩
     obtain_dep ⟨r,cr,rt⟩ := select p i pi ⟨j,dw j jD,pj⟩
-    obtain_dep ⟨p',_,i',iD,pr,a,_,b,_,pab,di⟩ := (row r).mp rt
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M cr pr
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M c pab
-    exact ⟨iD,di⟩
+    chaseₛ
   · rintro ⟨G,fg,check⟩ x xD y yD same
     apply Classical.byContradiction
     intro ne

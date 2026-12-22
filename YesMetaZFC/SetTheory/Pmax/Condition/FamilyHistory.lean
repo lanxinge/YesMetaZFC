@@ -155,13 +155,10 @@ theoremₛ co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ
   have sub : M.MemberSubset S H := fun x hx => by
     obtain ⟨i,rfl⟩ := (read x).mp hx
     balance [trH, memC]
-  obtain ⟨h⟩ := mh_family_collapse_l CM hw rΘ wΘ hH dst dst₀ reg.isLimitOrdinal hC dst₁ lim χθ hK
-    kH cK wC qK pH bK sub (ZF.finite_countable_l I Z hw finite) family smallW uH smallU pair words reals
-    trees pool repr inf μσ νσ smallB smallC
+  obtain ⟨h⟩ := fillₛ mh_family_collapse_l via [reg.isLimitOrdinal, ZF.finite_countable_l I Z hw finite]
   have move {y} (hy : M.mem y S) (yc : M.mem y C) :
       ∃ x, Rd_entry_d x y h.j ∧ Rd_entry_d x y h.l := by
-    obtain_dep ⟨x,_,xf⟩ := h.iso₀.function.2.1 y ((h.cut₀ y).mpr ⟨h.seed y hy,yc⟩)
-    obtain_dep ⟨p,hp,mem⟩ := xf
+    obtain_dep ⟨x, _, p, hp, mem⟩ := h.iso₀.function.2.1 y ((h.cut₀ y).mpr ⟨h.seed y hy,yc⟩)
     exact ⟨x,(h.inv₀ y x).mpr ⟨p,hp,mem⟩,(h.inv₁ y x).mpr ⟨p,hp,h.extends_map p mem⟩⟩
   have mark (i : Fin 8) : M.mem (hs i) S := (read _).mpr ⟨i,rfl⟩
   obtain_dep ⟨a₀,aj,_⟩ := move (mark 0) s.inside

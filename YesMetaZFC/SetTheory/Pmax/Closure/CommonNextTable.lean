@@ -110,15 +110,11 @@ theoremₛ Cl_limit_row_table_d.next_table_l
   have result : Cl_limit_row_table_d CM ω Ω z β a' E F' N' J' V := by
     refine ⟨⟨⟨ff.1,ff.2.1⟩,⟨nn.1,nn.2.1⟩,⟨jj.1,jj.2.1⟩,?_,row,?_,?_,un,iso.transitive⟩,small⟩
     · intro i s h
-      obtain_dep ⟨p,_,_,w,ip,_,_,_,tuple,cert,_,_⟩ := (sat i s).mp (chosen i s h)
-      exact ⟨p,w,ip,tuple,cert⟩
+      balance via [(sat i s).mp (chosen i s h)]
     · intro i A S ia is
       obtain_dep ⟨_,root,_,_,_,_,_,cert,wy,wL⟩ := row i A S ia is
       exact wy ▸ wL ▸ cl_limit_record_theory_l Z wf hw root cert
-    · intro i l A W S T il ia is lw lt
-      obtain_dep ⟨aW,trace,count⟩ := links i l A W S T il ia is lw lt
-      obtain_dep ⟨p,s,_,w,ip,hc,sw,tuple,cert,wy,wL,_,_⟩ := archive il ia is lw lt
-      exact_pack ⟨aW,trace,count,p,s,w,ip,hc,sw,tuple,cert,wy,wL⟩
+    · chaseₛ
   let ψ : BinarySchema 3 := {code := closedₛ cl_next_leg_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
   let η : Env M 3 := ⟨fun i => [N,N',j].get i,fun _ => j⟩
   have satLeg i f : ψ.denote η i f ↔ Cl_next_leg_d N N' j i f := readₛ cl_next_leg_sat_l Z.1 ..
@@ -147,14 +143,12 @@ theoremₛ Cl_limit_row_table_d.next_table_l
         let read := (vals x y).mp edge
         ⟨read.1,em.1.1.output_mem_of_pairMember edge,read.2⟩⟩
     have shape : M.IsSetRelation I f := fun p hp => by
-      obtain_dep ⟨x,_,y,_,tag⟩ := cut.2.1 p hp
-      exact ⟨x,y,tag⟩
+      balance via [cut.2.1]
     have eq := shape.eq_of_pairMember_iff Z.1 em.1.1.1.1 entries
     exact ⟨eq.symm ▸ em,eq.symm ▸ vals⟩
   refine_pack ⟨j,a',F',N',J',H,result,inj,read,jβ,δβ,fix,aa,carriers,ideals,⟨hH.1,hH.2.1⟩,arrows,?_,trace⟩
   intro i s is
-  obtain_dep ⟨p,r,v,_,ip,rs,tuple,cert,_,_,_,_⟩ := (sat i s).mp (chosen i s is)
-  exact_pack ⟨r,rs,p,v,ip,tuple,cert⟩
+  balance via [(sat i s).mp (chosen i s is)]
 
 /-- 在任一已有实际行表的可数阶段执行下一次同时超幂。
     结果的高度是原各行序数高度的并，且新行表可直接再次输入同一定理。 -/

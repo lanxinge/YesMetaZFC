@@ -86,15 +86,7 @@ theoremₛ cl_history_filtration_inside_l
     obtain_dep ⟨_,xF,x,ifx,xy⟩ := ((read i A).mp iA).2 y |>.mp yA
     obtain_dep ⟨g,kg⟩ := a.leg_l Z hα.predecessor_mem (.inr (fn₀.bound_l kB).1)
     obtain_dep ⟨f,ifk⟩ := a.leg_l Z kα (.inr ik)
-    obtain_dep ⟨d,D,U,id,_,src⟩ := a.rows i iα
-    obtain_dep ⟨m,Y,S,km,_,mid⟩ := a.rows k kα
-    have toK := a.diagram.elementary i k f d D U m Y S ifk id km src.1 mid.1
-    have toL := a.diagram.elementary k l g m Y S b W V kg km lb mid.1 last.1
-    have old := a.diagram.elementary i l xF d D U b W V ifx id lb src.1 last.1
-    obtain_dep ⟨u,uY,xu⟩ := toK.1.1.2.2 x (old.1.1.input_mem_of_pairMember xy)
-    obtain_dep ⟨v,_,uv⟩ := toL.1.1.2.2 u uY
-    have xv := a.diagram.comp i k l f g xF ifk kg ifx x u v xu uv
-    exact (pull kB kg).mpr ⟨(((read i A).mp iA).2 y |>.mp yA).1,u,old.1.1.1.2 x v y xv xy ▸ uv⟩
+    chaseₛ [a.diagram]
   · intro i A li iA y
     have il := (fn₀.bound_l iA).1
     have iα := stage il
@@ -105,14 +97,11 @@ theoremₛ cl_history_filtration_inside_l
     · rintro ⟨yt,k,ki,g,x,kg,xy⟩
       obtain_dep ⟨B,_,kB⟩ := fn₀.2.1 k (lim.1.transitive i il k ki)
       exact ⟨k,B,ki,kB,(pull kB kg).mpr ⟨yt,x,xy⟩⟩
-    · rintro ⟨k,B,ki,kB,yB⟩
-      obtain_dep ⟨yt,g,x,kg,xy⟩ := (((read k B).mp kB).2 y).mp yB
-      exact_pack ⟨yt,k,ki,g,x,kg,xy⟩
+    · chaseₛ
   · intro y
     refine ⟨fun yt => ?_,fun ⟨i,A,ia,ya⟩ => ((((read i A).mp ia).2 y).mp ya).1⟩
     obtain_dep ⟨i,il,f,x,it,xy⟩ := a.limits l b W V hα.predecessor_mem lim lb last.1 y ((height y).mp yt).1
-    obtain_dep ⟨A,_,ia⟩ := fn₀.2.1 i il
-    exact ⟨i,A,ia,(pull ia it).mpr ⟨yt,x,xy⟩⟩
+    chaseₛ
 
 /-- 原行的内部计数图传给每个末端序数像，得到可直接用于共同 club 的源内滤过。 -/
 theoremₛ cl_history_filtration_counted_inside_l
@@ -150,8 +139,7 @@ theoremₛ cl_history_filtration_counted_inside_l
     obtain_dep ⟨g,gE,inj⟩ := co_relation_image_inside_l Z srcE trE K ωE yE A.property fE pE (hw.isOrdinal K₀) pinj
       (fun y ya => by
         obtain_dep ⟨_,u,x,iu,xy⟩ := (((read i.val A.val).mp iA').2 y).mp ya
-        have xf : Rd_entry_d x y f := a.diagram.map_unique_l Z iu jf ▸ xy
-        exact ⟨x,fm.1.1.input_mem_of_pairMember xf,xf⟩)
+        chaseₛ [a.diagram])
       (fun x y z _ _ _ xy xz => fm.1.1.1.2 x y z xy xz)
     exact ⟨⟨g,gE⟩,by balance [Iff.mpr, co_injection_inside_l, A.property]⟩
   · intro i k A B ik iA kB y yA
@@ -205,8 +193,7 @@ theoremₛ cl_history_filtration_club_inside_l
   have entry := image_entry_iff_l incl inj full (KP.exists_pair K) Z.1
   have mem (x y : N.Domain) := smem_member_l I srcE.1 srcE.2 x y
   obtain_dep ⟨θ,U,F,first,ht,readF⟩ :=
-    cl_history_filtration_counted_inside_l Z hw zero root a hα lim lb trW last zj κΘ
-      trE srcE K wE jE ωE lE own count
+    (fillₛ cl_history_filtration_counted_inside_l via [])
   have eq := Z.1.eq_of_same_members β θ.val (fun y => (βW y).trans (ht y).symm)
   have pf' : Fn0_d l₀ θ p₀ := by
     have pf₀ : Fn0_d l θ.val p := eq ▸ pf
@@ -223,9 +210,7 @@ theoremₛ cl_history_filtration_club_inside_l
   let i₀ : N.Domain := ⟨i,trE C.val C.property i hi⟩
   have il := out.1.1 i hi
   obtain_dep ⟨li,closed,same⟩ := agree i₀ ((mem i₀ C).mpr hi)
-  let ξ : Env N 1 := ⟨fun _ => i₀,fun _ => i₀⟩
-  have li' := (KP.limit0_sat_l K₀ (image_env_l incl ξ) .newest).mp
-    ((smem_delta_image_l I srcE trE (KP.limit0_delta_l _) ξ).mp ((KP.limit0_sat_l K ξ .newest).mpr li))
+  have li' : M.IsLimitOrdinal i := by transferₛ from li via srcE
   refine ⟨li',fun k δ ki kd => ?_,fun y yβ => ?_⟩
   · have cap := rd_entry_transitive_l trE D.property kd
     let k₀ : N.Domain := ⟨k,cap.1⟩

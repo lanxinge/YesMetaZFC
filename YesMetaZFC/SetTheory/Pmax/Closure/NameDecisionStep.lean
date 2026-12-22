@@ -59,8 +59,7 @@ private theoremₛ co_name_height_sat_l {P} (A ω α q : M.Domain)
     let v : Fin 7 → M.Domain := Fin.cases δ (Fin.cases a (Fin.cases J (Fin.cases D (fun i : Fin 3 => [ω,α,q].get i))))
     let ρ : Env M 7 := ⟨v,fun _ => ω⟩
     have own : ∀ i, P (v i) :=
-      Fin.cases k (Fin.cases b (Fin.cases j (Fin.cases d
-        (Fin.cases w (Fin.cases hα (Fin.cases hq (fun i => i.elim0)))))))
+      (by rowₛ)
     have ev : (fun i => (co_name_height_slots_l i).eval ρ) = (fun i : Fin 3 => [D,J,a].get i) :=
       funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
     have tuple := rt_tuple0_sat_l Z.1 ρ co_name_height_slots_l (.bound 6)
@@ -102,8 +101,7 @@ private theoremₛ co_name_step_sat_l .. (tr)
       Kh_truth_d A P co_name_stage_form_l (fun j => [ω,z,f,g,q,b,t].get j) ↔
         Co_name_stage_bit_d P A ω z f g q b t :=
     co_name_stage_bit_truth_l Z.1 tr A ω z f g q b t
-      (Fin.cases w (Fin.cases zz (Fin.cases ff (Fin.cases gg
-        (Fin.cases hq (Fin.cases hb (Fin.cases ht (fun j => j.elim0))))))))
+      (by rowₛ)
   have disj (P Q : Prop) : ¬ (¬ P ∧ ¬ Q) ↔ P ∨ Q :=
     ⟨fun h => (Classical.em P).elim Or.inl (fun np => .inr (Classical.byContradiction fun nq => h ⟨np,nq⟩)),
       fun h ⟨np,nq⟩ => h.elim np nq⟩
@@ -123,8 +121,7 @@ private theoremₛ co_name_step_sat_l .. (tr)
       (h₀ : v (s 0) = ω) (h₁ : v (s 1) = z) (h₂ : v (s 2) = f) (h₃ : v (s 3) = g)
       (h₄ : v (s 4) = q) (h₅ : v (s 5) = b) (h₆ : v (s 6) = t) :
       (fun j => v (s j)) = (fun j : Fin 7 => [ω,z,f,g,q,b,t].get j) :=
-    funext (Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂ (Fin.cases h₃
-      (Fin.cases h₄ (Fin.cases h₅ (Fin.cases h₆ (fun j => j.elim0))))))))
+    funext (by rowₛ)
   have ord := matchBit co_name_step_ord_slots_l pp ii (slots rfl rfl rfl rfl rfl rfl rfl)
   have yes := matchBit co_name_step_yes_slots_l hα oo (slots rfl rfl rfl rfl rfl rfl rfl)
   have no := matchBit co_name_step_no_slots_l hα zz (slots rfl rfl rfl rfl rfl rfl rfl)
@@ -173,8 +170,7 @@ theoremₛ co_name_stage_step_l {ω Ω X H A A' B z o i f g V W R p α q}
   have ov := wh.transitive_l ow
   have iv := wh.transitive_l iw
   have own : ∀ j, Kh_counted_in_d X ω (v j) :=
-    Fin.cases wh (Fin.cases zv (Fin.cases fh (Fin.cases gh
-      (Fin.cases pp (Fin.cases hα (Fin.cases ov (Fin.cases iv (fun j => j.elim0))))))))
+    (by rowₛ)
   have sat := (co_name_step_sat_l Z trH A ω z f g p α o i (hc wh) (hc zv) (hc fh) (hc gh)
     (hc pp) (hc hα) (hc ov) (hc iv)).mpr
       ⟨q,(hH q).mp qH,ne,label ((codes q p).2.2.mp qp),

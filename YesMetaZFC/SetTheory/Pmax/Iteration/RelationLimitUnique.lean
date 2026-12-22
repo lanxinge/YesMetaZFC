@@ -72,14 +72,7 @@ theoremₛ il_limit_transitive_unique_l
         in'.elim (fun e => e.symm ▸ a.order.refl n ha) (fun h => lin i n ha h)
       obtain_dep ⟨r,ir⟩ := a.map_l Z ord
       have ir' := oldMap i n hn in' r ir
-      have rm := a.elementary i n r b' B U e A N ir bi en bm.1 tm.1
-      obtain_dep ⟨z,ha,sz⟩ := rm.1.1.2.2 s (ff.1.1.input_mem_of_pairMember sx)
-      obtain_dep ⟨x',_,zx⟩ := fm.1.1.2.2 z ha
-      obtain_dep ⟨y',_,zy⟩ := hm.1.1.2.2 z ha
-      have e := ff.1.1.1.2 s x' x (a.comp i n β r F f ir fn fi s z x' sz zx) sx
-      have gg := b.elementary i β g b' B U d Y S gi bi' md bm.1 m'.1
-      have d := gg.1.1.1.2 s y' y (b.comp i n β r H g ir' hn' gi s z y' sz zy) sy
-      exact ⟨z,e ▸ zx,d ▸ zy⟩
+      chaseₛ [a, b]
     obtain_dep ⟨z,zx,zy⟩ := lift hi in' fi gi sx sy
     obtain_dep ⟨w,wu,wv⟩ := lift hj jn fj gj tu tv
     exact (Smap_d.member_l I Z hw tm m fm zx wu).symm.trans (Smap_d.member_l I Z hw tm m' hm zy wv)
@@ -100,14 +93,11 @@ theoremₛ il_limit_transitive_unique_l
         exact (ih v vx w vw).symm ▸ (edge vw p).mp vx
       · intro vy
         obtain_dep ⟨w,_,wv⟩ := rl v (ty y hy v vy)
-        have wx := (edge wv p).mpr vy
-        exact (ih w wx v wv) ▸ wx
+        chaseₛ
   have eq := Z.1.eq_of_same_members X Y fun v => ⟨fun h => by
-    obtain_dep ⟨w,hw,e⟩ := lr v h
-    exact (same v w e).symm ▸ hw,
+    chaseₛ,
     fun h => by
-      obtain_dep ⟨w,hw,e⟩ := rl v h
-      exact (same w v e) ▸ hw⟩
+      chaseₛ⟩
   subst Y
   obtain_dep ⟨cd,rs⟩ := smem_unique_l I Z.1 m m'
   refine ⟨rfl,cd,rs,?_⟩

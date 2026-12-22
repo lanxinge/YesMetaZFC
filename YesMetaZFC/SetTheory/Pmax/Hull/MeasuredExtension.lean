@@ -47,8 +47,7 @@ theoremₛ mh_zip_node_mem_l {ω χ H c R Y d S P Q n s r t}
   let kp := ZF.modelsKP Z
   have nH := tr ω (sub.subset ω wY) n nw
   have wh := (hw.isOrdinal kp).transitive.memberSubset nw
-  have tH := ZFC.h_function_l CM hw reg wχ hH nH
-    ((fn0_function_l kp ft).mono_target_l I (tr Q (sub.subset Q qY)))
+  haveₛ tH := ZFC.h_function_l via [(fn0_function_l kp ft).mono_target_l I (tr Q (sub.subset Q qY))]
   have law : Mh_zip_node_d ω P Q s r t := by
     constructor
     · intro w wt
@@ -76,8 +75,7 @@ theoremₛ mh_zip_node_mem_l {ω χ H c R Y d S P Q n s r t}
     · intro wt
       obtain_dep ⟨i,ni,p,_,pr⟩ := ft.1 w wt
       obtain_dep ⟨a,b,sa,rb,pab⟩ := (zip i p).mp ⟨w,pr,wt⟩
-      obtain_dep ⟨p',_,pp,ip⟩ := h.2 i (wh i ni) a (fs.bound_l sa).2 b (fr.bound_l rb).2 ⟨sa,rb⟩
-      obtain_dep ⟨z,zp,zv⟩ := ip
+      obtain_dep ⟨p', _, pp, z, zp, zv⟩ := h.2 i (wh i ni) a (fs.bound_l sa).2 b (fr.bound_l rb).2 ⟨sa,rb⟩
       have pe := kpair_unique_l M Z.1 pp pab
       exact kpair_unique_l M Z.1 (pe ▸ zp) pr ▸ zv
   exact eq ▸ vY
@@ -104,8 +102,7 @@ theoremₛ mh_eval_prefix_l {ω χ c d H R X S P n m D E a b A B}
   let kp := ZF.modelsKP Z
   let tr := ZF.h_transitive_l I Z hH
   obtain_dep ⟨p,fp,graph⟩ := rq_prefix_map_l Z nm ds es
-  have pH := ZFC.h_function_l CM hw reg wχ hH (sub.subset E eX)
-    ((fn0_function_l kp fp).mono_target_l I (tr D (sub.subset D dX)))
+  haveₛ pH := ZFC.h_function_l via [sub.subset E eX, (fn0_function_l kp fp).mono_target_l I (tr D (sub.subset D dX))]
   let ρ : Env M 2 := ⟨Fin.cases E (fun _ => D),fun _ => E⟩
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ .conj (fn0_m (.bound 1) (.bound 2) .newest)
@@ -193,8 +190,7 @@ theoremₛ mh_measured_branch_l {ω P Q T F x U_t X σ μ j}
     exact ((a r).mp (la r rL)).2 V V ((graph V V).mpr ⟨vJ,rfl⟩))
   have test n B (nB : Rd_entry_d n B E) := (sat n B).mp (read n B nB)
   obtain_dep ⟨b,fb,hit⟩ := thread C E (fn0_of_function_l kp fn) (fun n B nB => by
-    obtain_dep ⟨U,_,nU,_,bU,_,_⟩ := test n B nB
-    exact ⟨U,nU,bU⟩)
+    balance via [test])
   obtain_dep ⟨q,fq,zip⟩ := td_zip_exists_l Z pair fx fb
   have qf := fn0_function_l kp fq
   have row n (nw : M.mem n ω) : ∃ U D r s t, M.mem U U_t ∧ Rq_words_d n P D ∧
@@ -214,9 +210,7 @@ theoremₛ mh_measured_branch_l {ω P Q T F x U_t X σ μ j}
     obtain_dep ⟨_,_,r,s,t,_,_,_,_,_,fr,rb,fs,sx,tT,ft,z,_⟩ := row n nw
     exact ⟨t,tT,(ds_restrict_iff_l I (fn0_function_l kp ft) qf.1).mpr
       ((Td_zip_d.subset_l Z fs fr ft z zip).mpr ⟨sx,rb⟩)⟩
-  · intro n nw
-    obtain_dep ⟨U,D,r,_,_,u_t,ds,ultra,complete,rD,_,rb,_,_,_,_,_,all⟩ := row n nw
-    exact_pack ⟨U,D,r,u_t,ds,ultra,complete,rD,rb,all⟩
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_2_MeasuredBranch
@@ -266,9 +260,8 @@ theoremₛ mh_eval_measure_trace_l {ω χ c d H R X S D U C σ ν j a Y}
   refine ⟨?_,fun h => ⟨old y h.1,h.2⟩⟩
   rintro ⟨yY,yC⟩
   obtain_dep ⟨f,fX,ff,ay⟩ := (eval y).mp yY
-  let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
   let φ : Delta0UnarySchema 1 := {code := .mem 0 1,delta0 := .mem ..}
-  obtain_dep ⟨o,oX,oc⟩ := mh_delta_witness_l I Z hw tr model sub elem φ ρ (fun _ => cX) (ff.bound_l ay).2 yC
+  obtain_dep ⟨o,oX,oc⟩ := mh_delta_witness_l I Z hw tr model sub elem φ envₛ[C] (fun _ => cX) (ff.bound_l ay).2 yC
   obtain_dep ⟨g,gX,cut⟩ := mh_cut_mem_l CM hw reg wχ hH model sub elem dX cX fX oX ff oc
   obtain_dep ⟨b,E,_,eU,fiber,_⟩ := nm_small_fiber_l Z ultra complete νσ small cut.1
   have bX := mh_value_mem_l I Z hw tr model sub elem dX uX gX ultra.1 ultra.2.1 cut.1 ⟨E,eU,fiber⟩
@@ -329,25 +322,21 @@ theoremₛ mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν
     ((ds_restrict_iff_l I (fn0_function_l kp fa) bf.1).mpr ab).eq Z.1
       ((ds_restrict_iff_l I (fn0_function_l kp fr) bf.1).mpr rb)
   obtainₛ B, pow := ⟪𝒫(H)⟫
-  obtainₛ G, fn, graph := ⟪n ∈ ω ↦ A ∈ B | Mh_eval_row_d(X, H, P, b, n, A)⟫ using I
-  case total =>
+  obtainₛ (point) G, fn, graph := ⟪n ∈ ω ↦ A ∈ B | Mh_eval_row_d(X, H, P, b, n, A)⟫ using I
+  case value =>
     intro n nw
     obtain_dep ⟨U,D,r,_,ds,_,_,rD,rb,_⟩ := stages n nw
     obtain_dep ⟨A,ev⟩ := mh_eval_exists_l Z D H X r
-    exact ⟨A,⟨D,r,ds,(ds r).mp rD,rb,ev⟩⟩
-  case unique =>
-    intro n _ A B ha hb
-    obtain_dep ⟨D,r,ds,fr,rb,ev⟩ := ha
-    obtain_dep ⟨E,s,es,fs,sb,ev'⟩ := hb
-    have eq := Z.1.eq_of_same_members E D (fun z => (es z).trans (ds z).symm)
-    subst E
-    have eq := same fs fr sb rb
-    subst s
-    exact Z.1.eq_of_same_members A B (fun y => (ev y).trans (ev' y).symm)
-  case bound =>
-    exact fun n A _ ha => (pow A).mpr (fun y hy => by
-      obtain_dep ⟨_,_,_,_,_,ev⟩ := ha
-      balance [ev.subset_l])
+    refine ⟨A, ?_, ⟨D,r,ds,(ds r).mp rD,rb,ev⟩, ?_⟩
+    · exact (pow A).mpr (fun y hy => by
+        balance [ev.subset_l])
+    · intro B hb
+      obtain_dep ⟨E,s,es,fs,sb,ev'⟩ := hb
+      have eq := Z.1.eq_of_same_members E D (fun z => (es z).trans (ds z).symm)
+      subst E
+      have eq := same fs ((ds r).mp rD) sb rb
+      subst s
+      exact Z.1.eq_of_same_members A B (fun y => (ev y).trans (ev' y).symm)
   have atStage {n A} (na : Rd_entry_d n A G) : ∃ D r, Rq_words_d n P D ∧ M.mem D X ∧ M.mem r D ∧
       M.MemberSubset r b ∧ Mh_eval_d D H X r A ∧
       ∀ y, M.mem y A ∧ M.mem y C ↔ M.mem y X ∧ M.mem y C := by
@@ -408,8 +397,7 @@ theoremₛ mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν
     rintro ⟨hy,hC⟩
     obtain_dep ⟨A,ha,yA⟩ := (union y).mp hy
     obtain_dep ⟨n,na⟩ := (range A).mp ha
-    obtain_dep ⟨_,_,_,_,_,_,_,trace⟩ := atStage na
-    exact (trace y).mp ⟨yA,hC⟩
+    chaseₛ
   · intro n nw
     obtain_dep ⟨A,_,na⟩ := fn.2.2 n nw
     obtain_dep ⟨D,r,ds,dX,rD,rb,ev,_⟩ := atStage na

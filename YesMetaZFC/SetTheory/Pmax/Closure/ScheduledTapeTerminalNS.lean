@@ -83,9 +83,7 @@ theoremₛ Cl_scheduled_endpoint_d.ideal_trace_l {ω Ω z E P S F T Q G H As L a
     obtain ⟨p₁,ip₁⟩ := diag.map_l Z (h.stages.linear i k kΩ ik)
     obtain_dep ⟨A₁,A₁Y,AA₁⟩ := (diag.elementary i k p₁ d₀ Y₀ W₀ d₁ Y₁ W₁ ip₁ id₀ kd₁ src₀.1 src₁.1).1.1.2.2
       A (em₀.1.1.input_mem_of_pairMember AB)
-    obtain_dep ⟨B₁,_,A₁B₁⟩ := em₁.1.1.2.2 A₁ A₁Y
-    have A₁B : Rd_entry_d A₁ B f₁ := em₀.1.1.1.2 A B₁ B
-      (cone.commute i k p₁ f f₁ ip₁ if' kf A A₁ B₁ AA₁ A₁B₁) AB ▸ A₁B₁
+    have A₁B : Rd_entry_d A₁ B f₁ := by chaseₛ [cone.commute]
     have reflect := em₁.member_l I Z hw src₁ dst A₁B
       (restrict₁ V₁ V |>.mpr ⟨row₁.ideal_mem,ideals₁ l V₁ V lV₁ lv⟩)
     have subset := (em₁.subset_l Z hw row₁.transitive endRow.transitive src₁ dst A₁B
@@ -103,9 +101,7 @@ theoremₛ Cl_scheduled_endpoint_d.ideal_trace_l {ω Ω z E P S F T Q G H As L a
     have A₁A₂' := uniq kj₄ kη ▸ ((p₂j A₁ A₂).mp A₁A₂).2
     have seed' := seed A₁ A₂ ((rows₁.union A₁).mpr ⟨l,lω,Y₁,lY₁,A₁Y⟩) subset A₁A₂'
     have em₂ := cone.elementary η f₂ d₂ Y₂ W₂ ηf ηd₂ src₂.1
-    obtain_dep ⟨B₂,_,A₂B₂⟩ := em₂.1.1.2.2 A₂ A₂Y
-    have A₂B : Rd_entry_d A₂ B f₂ := em₁.1.1.1.2 A₁ B₂ B
-      (cone.commute k η p₂ f₁ f₂ kp₂ kf ηf A₁ A₂ B₂ A₁A₂ A₂B₂) A₁B ▸ A₂B₂
+    have A₂B : Rd_entry_d A₂ B f₂ := by chaseₛ [cone.commute]
     have fixed := fix (w₁ 0) (h.stages.strict k η (w₁ 0) (w₂ 0) succ.predecessor_mem kb' ηb)
     have restrict₂ := (rest₂ l Y₂ Y q g r c f₂ lY₂ ly lq lg lr tag ηf).2
     obtain ⟨V₂,lV₂⟩ := (rows₂.ideals.2 l).mp lω

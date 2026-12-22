@@ -80,19 +80,15 @@ theoremₛ co_history_unique_l
         (KP.intersection_exists_d k l l') with eq | lt | gt
     · exact Z.1.eq_of_same_members l l' eq
     · have h := pre l last.predecessor_mem ((last' l).mpr (.inl lt))
-      exact (KP.mem_irrefl_d k κ₁ (a'.critical_lt_l Z wf hw zero root last'.predecessor_mem lt
-        ((h.arrows z zl j).mp zj) zj' kk kk')).elim
+      exact (KP.mem_irrefl_d k κ₁ (fillₛ a'.critical_lt_l via [last'.predecessor_mem, (h.arrows z zl j).mp zj])).elim
     · have h := pre l' ((last l').mpr (.inl gt)) last'.predecessor_mem
-      exact (KP.mem_irrefl_d k κ₁ (a.critical_lt_l Z wf hw zero root last.predecessor_mem gt
-        ((h.arrows z zl' j').mpr zj') zj kk' kk)).elim
+      exact (KP.mem_irrefl_d k κ₁ (fillₛ a.critical_lt_l via [last.predecessor_mem, (h.arrows z zl' j').mpr zj'])).elim
   subst l'
   have eα := Z.1.eq_of_same_members α α' fun i => (last i).trans (last' i).symm
   subst α'
   obtain_dep ⟨eT,eQ,eG,eH⟩ := co_history_tables_eq_l Z a a' (fun i hi => pre i hi hi)
   have ed := a'.diagram.model_function.2 l d d' (((pre l last.predecessor_mem last.predecessor_mem).model d).mp ld) ld'
   have ej := a'.diagram.map_unique_l Z (((pre l last.predecessor_mem last.predecessor_mem).arrows z zl j).mp zj) zj'
-  subst d'
-  obtain_dep ⟨ee,ev⟩ := smdl_unique_l I end₀.1 end₁.1
-  exact_pack ⟨rfl,rfl,eT,eQ,eG,eH,rfl,ee,ev,ej⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

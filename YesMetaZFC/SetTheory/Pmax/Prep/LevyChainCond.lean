@@ -277,8 +277,7 @@ theoremₛ oc_cof_gt_omega_stationary_l
     rfl
   have hFunc : M.IsClassFunctionOnTransfiniteSequences I (φRec.denote ρRec) := by
     rintro f ⟨_, _, hf_fn, hf_dom⟩
-    letₛ ran_f := ⟪ranₛ(f)⟫
-    letₛ U := ⟪⋃ran_f⟫
+    letₛ U := ⟪⋃(ranₛ(f) as ran_f)⟫
     have hUspec z : M.mem z U ↔ ∃ α y, M.PairMember I α y f ∧ M.mem z y :=
       (hU z).trans ⟨fun ⟨y, hy, hzy⟩ => let ⟨α, hαy⟩ := (hran_f y).mp hy; ⟨α, y, hαy, hzy⟩,
         fun ⟨α, y, hαy, hzy⟩ => ⟨y, (hran_f y).mpr ⟨α, hαy⟩, hzy⟩⟩
@@ -571,8 +570,7 @@ theoremₛ lcoll_eta_cc_l
     have hpB := (hAnti.1 p hpA).1
     obtain_dep ⟨β, hβα, hbound⟩ := lcoll_prefix_bound_in_cof_l hZFC hω hColη hpB hαLim hαCof
     exact ⟨β, hRegη.isCardinal.1.transitive α hαη β hβα, (hφr α β).mpr ⟨hβα, p, hαp, hbound⟩⟩)
-  have hr₀_reg : ∀ α β, M.mem α S_cof → Rd_entry_d α β r₀ → M.mem β α :=
-    fun α β _ hαβ => ((hφr α β).mp (readR₀ α β hαβ).2.2).1
+  have hr₀_reg : ∀ α β, M.mem α S_cof → Rd_entry_d α β r₀ → M.mem β α := by chaseₛ
   obtain_dep ⟨β₀, S₁, hβ₀η, hS₁Pos, hS₁Spec⟩ := hNormal S_cof r₀ hScofPos hr₀ hr₀_reg
   have hS₁Sub : M.MemberSubset S₁ η := fun α hα => ((hS_cof α).mp ((hS₁Spec α).mp hα).1).1
   -- 3. `S₁` 上的截断条件全落在某个小秩层 `V_γ` 内（`|V_γ| ≤ μ < η`）
@@ -600,9 +598,7 @@ theoremₛ lcoll_eta_cc_l
       have hCw := (prep_kpair_iff_l hZF.1 I w u y).mpr hKw
       obtain_dep ⟨ξ', γ', hKu', _, hγκ, hyξ'⟩ := hCond.2.1 u y ⟨w, hCw, hwp⟩
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hKu hKu'
-      obtain_dep ⟨p', hαp', hbound_β₀⟩ := ((hφr α β₀).mp (readR₀ α β₀ hαβ₀).2.2).2
-      have hξβ₀ : M.mem ξ β₀ :=
-        hbound_β₀ w u y ξ γ ((hFinj.1.1.2 α p' p hαp' hαp) ▸ hwp) hKw hKu hξα
+      have hξβ₀ : M.mem ξ β₀ := by chaseₛ
       have hβ₀_b : M.mem β₀ α_b := hmaxβ.elim (fun h => hBaseOrd.transitive α₀ hα₀b β₀ h) (fun e => e ▸ hα₀b)
       have hκ_b : M.mem κ α_b := hmaxκ.elim (fun h => hBaseOrd.transitive α₀ hα₀b κ h) (fun e => e ▸ hα₀b)
       have hξb : M.mem ξ α_b := by balance [hBaseOrd.transitive]

@@ -150,8 +150,7 @@ theoremₛ lcoll_on_insert_l .. (hZF) {ω κ J B R p u ξ γ y}
     · rintro ⟨q, hqCode, hqp'⟩
       rcases (hp'spec q).mp hqp' with hqp | rfl
       · exact Or.inl ⟨q, hqCode, hqp⟩
-      · obtain ⟨rfl, rfl⟩ := I.injective hqCode hwCode
-        exact Or.inr ⟨rfl, rfl⟩
+      · balance [Or.inr, I.injective]
     · rintro (⟨q, hqCode, hqp⟩ | ⟨rfl, rfl⟩)
       · exact ⟨q, hqCode, (hp'spec q).mpr (Or.inl hqp)⟩
       · exact ⟨w, hwCode, (hp'spec w).mpr (Or.inr rfl)⟩
@@ -195,11 +194,9 @@ theoremₛ lcoll_on_closed_l .. (hZFC) {ω κ J B R}
       rcases (hω.isOrdinal hKP).compare_eq_l hZF.1 hi₁ hi₂ with rfl | h12 | h21
       · have hpi := hf.1.1.2 i₁ p₁ p₂ hp₁ hp₂
         exact Or.inl fun _ h => hpi ▸ h
-      · have hR := chain_lower_l O hZF hω hf i₁ i₂ p₁ p₂ h12
-          ((prep_pm_iff_l hZF.1 I f i₁ p₁).mp hp₁) ((prep_pm_iff_l hZF.1 I f i₂ p₂).mp hp₂)
+      · haveₛ hR := chain_lower_l via [(prep_pm_iff_l hZF.1 I f i₁ p₁).mp hp₁, (prep_pm_iff_l hZF.1 I f i₂ p₂).mp hp₂]
         exact Or.inl ((hCol.2.2 p₂ p₁).mp hR).2.2
-      · have hR := chain_lower_l O hZF hω hf i₂ i₁ p₂ p₁ h21
-          ((prep_pm_iff_l hZF.1 I f i₂ p₂).mp hp₂) ((prep_pm_iff_l hZF.1 I f i₁ p₁).mp hp₁)
+      · haveₛ hR := chain_lower_l via [(prep_pm_iff_l hZF.1 I f i₂ p₂).mp hp₂, (prep_pm_iff_l hZF.1 I f i₁ p₁).mp hp₁]
         exact Or.inr ((hCol.2.2 p₁ p₂).mp hR).2.2
     have hFun_Rng : M.IsSetFunctionFromTo I f ω Rng :=
       ⟨hf.1.1, hf.1.2.1, fun i hi => by
@@ -312,8 +309,7 @@ theoremₛ lcoll_on_collapse_l
       letₛ D := ⟪p ∈ B | ∃ y u, y ∈ ξ ∧ KPair_d(u, ξ, γ) ∧ ⟨u, y⟩[_] ∈ p⟫ using I with specD
       have hdD : Dense_d M B R B (fun p => M.mem p D) b := by
         intro p hp
-        obtain_dep ⟨u, hCu⟩ := I.total ξ γ
-        have hKu := (prep_kpair_iff_l hZF.1 I u ξ γ).mp hCu
+        obtain_dep ⟨u, hKu⟩ : ∃ u, KPair_d M u ξ γ := by balance via [I.total]
         by_cases hdom : ∃ y, M.PairMember I u y p
         · obtain_dep ⟨y, hyu⟩ := hdom
           obtain_dep ⟨ξ', _, hKu', _, _, hyξ'⟩ := ((hCol.1 p).mp hp.1).2.1 u y hyu
@@ -357,8 +353,7 @@ theoremₛ lcoll_on_collapse_l
             exact (kpair_injective_l M hKu1 hKu2).2
           balance [hκ.not_cardinalLessOrEqual, ZF.exists_compositionInjection] via [((hCol.1 p).mp hp.1).2.2]
         obtain_dep ⟨γ, hγ, hFree⟩ := hFreeEx
-        obtain_dep ⟨u, hCu⟩ := I.total ξ γ
-        have hKu := (prep_kpair_iff_l hZF.1 I u ξ γ).mp hCu
+        obtain_dep ⟨u, hKu⟩ : ∃ u, KPair_d M u ξ γ := by chaseₛ
         have hFree' : ∀ z, ¬ M.PairMember I u z p := fun z hpz => hFree z ⟨u, hKu, hpz⟩
         obtain_dep ⟨q, hqB, hqp, hquy⟩ := lcoll_on_insert_l hZF hω hCol hp.1 hKu hξ hγ hy hFree'
         exact ⟨q, ⟨hqB, hneB hqB, hqp⟩, (specD q).mpr ⟨hqB, γ, u, hγ, hKu, hquy⟩⟩
@@ -653,8 +648,7 @@ private theoremₛ lcoll_factor_aux_l
      hneδ (hFs_fn.input_mem_of_pairMember (hPM.mpr hpc)),
      by balance [hFs_fn.output_mem_of_pairMember],
      fun he => KP.mem_irrefl_d hKP C (he ▸ hFs_fn.output_mem_of_pairMember (hPM.mpr hpc))⟩
-  have hFs_total : ∀ p, M.mem p B_δ → p ≠ B_δ → ∃ c, Entry_d M p c F_split :=
-    fun p hp _ => (hFs_fn.2.2 p hp).imp fun _ h => hPM.mpr h.2
+  have hFs_total : ∀ p, M.mem p B_δ → p ≠ B_δ → ∃ c, Entry_d M p c F_split := by chaseₛ
   have hFs_order : ∀ p q c₁ c₂, Entry_d M p c₁ F_split → Entry_d M q c₂ F_split →
       (Entry_d M c₁ c₂ R_prod ↔ Entry_d M p q R_δ) := by
     intro p q c₁ c₂ hpc hqc
@@ -679,10 +673,8 @@ private theoremₛ lcoll_factor_aux_l
       rcases (hUq w).mp hw with hw₁ | hw₂
       · exact ((hp1a w).mp (hsub1 w ((hq1a w).mpr ((hs2a w).mp hw₁)))).1
       · exact ((hp1b w).mp (hsub2 w ((hq1b w).mpr ((hs2b w).mp hw₂)))).1
-    · obtain_dep ⟨hwq, hrest⟩ := (hq1a w).mp hw
-      exact (hp1a w).mpr ⟨((hColδ.2.2 p q).mp hpq).2.2 w hwq, hrest⟩
-    · obtain_dep ⟨hwq, hrest⟩ := (hq1b w).mp hw
-      exact (hp1b w).mpr ⟨((hColδ.2.2 p q).mp hpq).2.2 w hwq, hrest⟩
+    · chaseₛ [hq1a, hp1a, hColδ.2]
+    · chaseₛ [hq1b, hp1b, hColδ.2]
   have hDense_split : Dense_embed_d M B_δ R_δ B_δ C R_prod C F_split := by
     refine ⟨{
       graph := hFs_fn.1.1

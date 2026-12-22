@@ -119,9 +119,7 @@ theoremₛ cl_scheduled_endpoint_l {ω Ω z E P S}
   obtain_dep ⟨C,range,club⟩ := cl_tape_critical_club_l K lim run hh base.strict sup pre
   refine_pack ⟨F,T,Q,G,H,As,L,a,F',N,J,X,R,D,C,⟨prod,sd,stationary,run,base,core,
     range,club,params,⟨table.function,table.domain⟩,?_,⟨legs.function,legs.domain⟩,?_,cover⟩⟩
-  · intro l r q g Y lr lq lg ly
-    obtain_dep ⟨v,tag,eq,src,cone,_⟩ := cones l r q g Y lr lq lg ly
-    exact ⟨v,tag,eq,src,cone⟩
+  · chaseₛ
   · intro i r s j v u w ir slots ij
     have kept := pre i r s v u w ir slots
     obtain_dep ⟨rows,ik,ia,en,onto,charts⟩ := base.tape_stage_l CM wf hw roots run ir slots kept
@@ -136,7 +134,6 @@ theoremₛ cl_scheduled_endpoint_l {ω Ω z E P S}
     obtain_dep ⟨v,vt,_,_,cone,_⟩ := cones l r q g B lr lq lg lb
     have ev := rt_tuple_inj_l vt tag
     subst v
-    have ef := cone.function.2 i f' f fi' fi
-    exact ⟨yb,ef ▸ restriction⟩
+    chaseₛ [cone.function]
 
 end YesMetaZFC.SetTheory.Pmax

@@ -254,8 +254,7 @@ theoremₛ il_height_edge_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, K
     have rb : Nr_tag_value_d A k f te (a 6) (a 7) := reads 2
     have ob : Nr_tag_value_d A k f th (a 3) (a 8) := reads 3
     have je := nr_tag_value_unique_l ext ref ff sel select
-    have pe := ref.function.2.2 j (ref.function.bound_l jp).1 (a 1) (ref.function.bound_l ap).2
-      p (ref.function.bound_l jp).2 (je ▸ ap) jp
+    have pe : a 1 = p := by chaseₛ [ref]
     have oe : a 2 = (e 20).val := ηo.symm.trans
       (congrArg (fun w : Rt_env ω 23 => (w 20).val) (rt_env_inj_l (pe ▸ ηp) ep))
     have ix := (readH (a 4) (ref.function.bound_l aq).1 (a 5)).mpr xm

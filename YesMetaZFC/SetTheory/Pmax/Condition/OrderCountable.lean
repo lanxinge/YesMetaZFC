@@ -16,8 +16,7 @@ theoremₛ co_injection_restrict_l (K : M.Models KP) {X Y W f}
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   have read x y : φ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l K.1 ..
   obtain_dep ⟨g,fn,rows⟩ := co_bounded_graph_l K φ ρ (A := X) (B := W) (by
-    intro x xx
-    exact (inj.1.2.2 x (sub x xx)).imp fun y h => ⟨h.1,(read x y).mpr h.2⟩)
+    chaseₛ)
     (fun x _ a b xa xb => inj.1.1.2 x a b ((read x a).mp xa) ((read x b).mp xb))
   exact ⟨g,fn0_function_l K fn,fun x y n xn yn => inj.2 x y n
     ((read x n).mp ((rows x n).mp xn).2) ((read y n).mp ((rows y n).mp yn).2)⟩

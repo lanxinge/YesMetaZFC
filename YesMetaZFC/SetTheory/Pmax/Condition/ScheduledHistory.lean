@@ -135,8 +135,7 @@ theoremₛ co_scheduled_history_l {ω Ω z c X R κ J P S}
     (fun _ _ _ => True) (fun F r => (read F r).trans ⟨fun h => ⟨h,fun _ _ _ _ => True.intro⟩,And.left⟩)
     (fun _ _ => True.intro) (by
       intro i T Q G H E iΩ hist
-      obtain_dep ⟨β,T',Q',G',H',E',hβ,new,keep⟩ := co_scheduled_advance_l CM hw (ZFC.dc_l I CM hw) limΩ hΩ
-        iΩ zero iterable root disjoint hist
+      obtain_dep ⟨β,T',Q',G',H',E',hβ,new,keep⟩ := fillₛ co_scheduled_advance_l via [ZFC.dc_l I CM hw]
       exact_pack ⟨β,T',Q',G',H',E',hβ,new,keep,True.intro⟩)
   have eq : φ.denote ρ = Co_next_d Z ω Ω z c κ J S := funext fun F => funext fun r => propext (read F r)
   exact_pack ⟨γ,F,T,Q,G,H,E,hγ,eq ▸ run,hist,last⟩

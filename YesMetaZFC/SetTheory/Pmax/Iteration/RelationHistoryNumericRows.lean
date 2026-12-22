@@ -35,11 +35,7 @@ theoremₛ il_row_numeric_l {ω c X R} (hw : M.IsOmega ω)
     rfl
   obtain_dep ⟨d,S,dst,read⟩ := smdl_exists_l I Z φ ρ ⟨y,yY⟩
   refine_pack ⟨d,Y,S,π,small,dst,bij,smap_of_iso_l I Z hw src dst bij (fun a b m n am bn => ?_)⟩
-  exact ((read m n).trans ⟨fun h => by
-    obtain_dep ⟨x,y,xm,yn,xy⟩ := (spec m n).mp h.2.2
-    exact (bij.1.2 x a m xm am) ▸ (bij.1.2 y b n yn bn) ▸ xy,
-    fun h => ⟨bij.1.1.output_mem_of_pairMember am,bij.1.1.output_mem_of_pairMember bn,
-      (spec m n).mpr ⟨a,b,am,bn,h⟩⟩⟩).symm
+  chaseₛ
 
 end
 
@@ -118,8 +114,7 @@ theoremₛ Il_numeric_rows_d.model_rank_l {ω α T Q G z E N c ν V}
   obtain_dep ⟨atRoot,nonroot⟩ := rows.bounds i q a X R d Y S π iq ia src dπ dst
   have dc : M.mem d C' := by
     by_cases eq : i = z
-    · have e := diag.model_function.2 z a c (eq ▸ ia) root
-      exact (ins d).mpr (.inr ((atRoot eq).1.symm.trans e))
+    · chaseₛ [diag]
     · have yω := nonroot eq
       have sW := bound S fun p hp => by
         obtain_dep ⟨x,y,e⟩ := dst.2.2.1 p hp
@@ -152,14 +147,9 @@ private theoremₛ il_pack_recode_rows_l {ω α T Q G} (diag : It_diagram_d I ω
     obtain_dep ⟨c,X,R,ic,src⟩ := diag.model_l Z hi
     obtain_dep ⟨d,_,_,π,dp,_⟩ := valid i p c X R (verified i p ip) ic src
     refine ⟨d, (dp.mem_l M tc.1 (tc.1 W tc.2.1 p (fn.output_mem_of_pairMember ip))).1, ⟨p,π,ip,dp⟩, ?_⟩
-    intro d' hd'
-    obtain_dep ⟨q,π',iq,dq⟩ := hd'
-    exact (kpair_injective_l M dp (fn.1.2 i q p iq ip ▸ dq)).1
+    chaseₛ
   refine ⟨E,N,⟨fn.1,fn.2.1,nf.1,nf.2.1,?_,fun i p c X R ip => valid i p c X R (verified i p ip)⟩,verified⟩
-  intro i d
-  apply (ns i d).trans
-  exact ⟨fun h => h.2,fun ⟨p,π,ip,code⟩ =>
-    ⟨fn.input_mem_of_pairMember ip,⟨p,π,ip,code⟩⟩⟩
+  chaseₛ
 
 /-- 沿原阶段表一次收集全部编号。原根记录采用恒等图，其余阶段值域限制在同一个 ω。 -/
 theoremₛ il_history_numeric_rows_l {ω α T Q G z}
@@ -189,8 +179,7 @@ theoremₛ il_history_numeric_rows_l {ω α T Q G z}
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I src' src
     exact ⟨d,Y,S,π,tail⟩
   obtain_dep ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p c X R h ic src => by
-    obtain_dep ⟨d,Y,S,π,hp,ds,bj,map,_,_⟩ := row i p c X R h ic src
-    exact_pack ⟨d,Y,S,π,hp,ds,bj,map⟩)
+    chaseₛ)
   refine ⟨E,N,rows,fun i p c X R d Y S π ip ic src hp dst => ?_⟩
   obtain_dep ⟨d',Y',S',π',hp',ds,_,_,low,high⟩ := row i p c X R (verified i p ip) ic src
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M hp' hp
@@ -222,10 +211,7 @@ theoremₛ il_history_reroot_rows_l {ω α T Q G z c X R d Y S π}
         fun _ => ⟨rfl,fun x hx => (id x x).mpr ⟨hx,rfl⟩⟩⟩⟩
   obtain_dep ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p b A U h ib old => by
     obtain_dep ⟨b',A',U',a,B,V,σ,ib',old',pack,new,bj,em,_,_⟩ := (spec i p).mp h
-    have eq := diag.model_function.2 i b' b ib' ib
-    subst b'
-    obtain ⟨rfl,rfl⟩ := smdl_unique_l I old' old
-    exact_pack ⟨a,B,V,σ,pack,new,bj,em⟩)
+    chaseₛ [diag])
   obtain_dep ⟨p,zp⟩ := (rows.archive_domain z).mp zα
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,eq,_⟩ := (spec z p).mp (verified z p zp)
   have pr : p = r := eq rfl
@@ -234,9 +220,7 @@ theoremₛ il_history_reroot_rows_l {ω α T Q G z c X R d Y S π}
   obtain ⟨eb,eσ⟩ := kpair_injective_l M pack' pack
   subst b' σ'
   obtain_dep ⟨ab,fix⟩ := id ne
-  subst a
-  refine ⟨ia,fun A' U' model x hx => ?_⟩
-  exact fix x ((smdl_unique_l I old model).1.symm ▸ hx)
+  chaseₛ
 
 /-- 一次装配所有传递行的实际同构，已经传递的两个端点使用原代码和恒等图。 -/
 theoremₛ il_history_transitive_rows_l {ω α T Q G z l}
@@ -267,10 +251,7 @@ theoremₛ il_history_transitive_rows_l {ω α T Q G z l}
       exact ⟨p,(spec i p).mpr ⟨c,X,R,d,Y,S,π,ic,src,code,sm,tr,bij,em,fun h => (edge h).elim⟩⟩
   obtain_dep ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p c X R h ic src => by
     obtain_dep ⟨d,X',R',b,Y,S,π,id,old,code,new,_,bij,em,_⟩ := (spec i p).mp h
-    have e := diag.model_function.2 i d c id ic
-    subst d
-    obtain ⟨rfl,rfl⟩ := smdl_unique_l I old src
-    exact_pack ⟨b,Y,S,π,code,new.1,bij,em⟩)
+    chaseₛ [diag])
   refine ⟨E,N,rows,?_,?_⟩
   · intro i iα
     obtain_dep ⟨p,ip⟩ := (rows.archive_domain i).mp iα

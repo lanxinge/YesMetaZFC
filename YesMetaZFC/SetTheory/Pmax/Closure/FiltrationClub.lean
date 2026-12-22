@@ -73,14 +73,7 @@ theoremₛ cl_filtration_prefix_l (K) (α θ p : M.Domain) :
     (fun i _ a b ha hb => ((const i a).mp ha).symm.trans ((const i b).mp hb))
   obtain_dep ⟨U,F,fn,read⟩ := cl_filtration_images_l K (θ := θ) qf gf
   refine ⟨U,F,fn,fun i A => (read i A).trans (and_congr_right fun hi => ?_)⟩
-  constructor
-  · rintro ⟨X,_,j,_,iq,ig,h⟩
-    have e := (id i X).mp ((qread i X).mp iq).2
-    have t := (const i j).mp ((gread i j).mp ig).2
-    exact e.symm ▸ t.symm ▸ h
-  · intro h
-    exact_pack ⟨i,hi,p,(hL p).mpr rfl,(qread i i).mpr ⟨hi,(id i i).mpr rfl⟩,
-      (gread i p).mpr ⟨hi,(const i p).mpr rfl⟩,h⟩
+  chaseₛ
 
 private set_predicate Cl_range_slice_d / cl_range_slice_m (R θ i A) in M :=
   ⟪A ⊆ θ ∧ ∀ y ∈ θ, y ∈ A ↔ rd_entry0_sat_l(i,y,R)⟫
@@ -155,12 +148,7 @@ theoremₛ cl_prefix_filtration_l (K : M.Models KP) {ω κ θ p}
       exact ⟨j,B,ji,jB,read jB |>.mpr ⟨yt,x,xj,xy⟩⟩
     · obtain_dep ⟨yt,x,xj,xy⟩ := read jB |>.mp yb
       exact read iA |>.mpr ⟨yt,x,li.1.transitive j ji x xj,xy⟩
-  · intro y
-    refine ⟨fun yt => ?_,fun ⟨i,A,iA,ya⟩ => (read iA |>.mp ya).1⟩
-    obtain_dep ⟨x,xy⟩ := onto y yt
-    obtain_dep ⟨i,iκ,xi⟩ := lim.2.2 x (fn.bound_l xy).1
-    obtain_dep ⟨A,_,iA⟩ := f.2.1 i iκ
-    exact ⟨i,A,iA,read iA |>.mpr ⟨yt,x,xi,xy⟩⟩
+  · chaseₛ [lim.2, f.2]
 
 private set_predicate Cl_stage_contains_d / cl_stage_contains_m (U T y j) in M :=
   ⟪∃ B ∈ U, rd_entry0_sat_l(j,B,T) ∧ y ∈ B⟫

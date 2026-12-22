@@ -147,11 +147,10 @@ private theoremₛ mh_collapse_enum_data_l {ω θ K c R N d S j} (hw lim wθ hK)
   let kK := mh_h_kp_l CM hw lim wθ hK dst
   obtain_dep ⟨A',aK,e⟩ := map.1.1.2.2 A.val A.property
   let a : K₀.Domain := ⟨A',aK⟩
-  let ρ : Env L 1 := ⟨fun _ => A,fun _ => A⟩
   let σ : Env K₀ 1 := ⟨fun _ => a,fun _ => a⟩
   let φ := mh_enum_data_m (.bound (2 : Fin 3)) (.bound 1) .newest
   have cl : φ.FreeClosed := mh_enum_data_m_freeClosed _ _ _ rfl rfl rfl
-  have move := smap_source_l I Z hw src.1 dst.1 map (.existsE (.existsE φ)) cl ρ σ (fun _ => e)
+  have move := smap_source_l I Z hw src.1 dst.1 map (.existsE (.existsE φ)) cl envₛ[A] σ (fun _ => e)
   obtain_dep ⟨ν,t,o,bij⟩ := mh_h_ordinal_bijection_l CM hw lim wθ hK dst a
   have hs := (mh_enum_data_sat_l kK ((σ.push ν).push t) (.bound 2) (.bound 1) .newest).mpr
     ⟨o,fn0_of_function_l kK bij.1.1,bij.2⟩

@@ -64,9 +64,8 @@ theoremₛ il_window_candidate_image_l {ω B b R N d S j χ X κ e T : M.Domain}
       Sc_theory_d I (s 0).val (s 7).val (s 8).val ∧ Sc_uniform_d I (s 0).val (s 7).val (s 8).val (s 5).val := by
   let L := smdl_structure_l I (R := S) dst.1.2.1
   obtain_dep ⟨_,_,_,_,_,wL,_,_,_,_,_,_,_,hH,_,_,_,_,sm,_⟩ := seed
-  let ρ : Env L 2 := ⟨Fin.cases χ' (fun _ => s 7),fun _ => χ'⟩
   have native : Mh_hereditary_d Z dst χ'.val (s 7).val :=
-    ⟨χ'.property,(s 7).property,(h_sat_l (kp_pair_l kn) kn.1 ρ (.bound 0) (.bound 1)).mpr hH⟩
+    ⟨χ'.property,(s 7).property,(h_sat_l (kp_pair_l kn) kn.1 envₛ[χ', s 7] (.bound 0) (.bound 1)).mpr hH⟩
   have xB : M.mem X B := old.elim fun _ ⟨h,_⟩ => h
   obtain_dep ⟨Y,_,xy⟩ := map.1.1.2.2 X xB
   have same := mh_hereditary_unique_l Z dst kn (mh_hereditary_image_l Z hw src dst map χj xy old) native

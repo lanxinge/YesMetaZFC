@@ -48,16 +48,14 @@ theoremₛ co_woodin_mem_force_l ..
     have src : Formula.satisfies ξ φ :=
       (name_sat_l (rt_model_l X hx) ZX.1 ξ (.bound 0) (.bound k)).mpr
         ((rt_name_iff_l Z trans hx ZX (B := x 0) (t := x k)).mp n)
-    have dst := (spred_source_l I Z hw strong.embedding hx hy φ
-      (name_m_freeClosed _ _ rfl rfl) ξ η edges).mp src
+    have dst : Formula.satisfies η φ := by transferₛ from src via strong.embedding
     balance [Iff.mpr, rt_name_iff_l, strong.transitive, Iff.mp, name_sat_l, ZN.1]
   have ns' := names 3 ns
   have nt' := names 4 nt
   let φ : Formula 1 5 := mem_force_m (.bound 0) (.bound 1) (.bound 0) (.bound 2) (.bound 3) (.bound 4)
   have src : Formula.satisfies ξ φ := by
     balance [Iff.mpr, mem_force_sat_l, ZX.1, Iff.mp, rt_mem_force_iff_l]
-  have dst := (spred_source_l I Z hw strong.embedding hx hy φ
-    (mem_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl) ξ η edges).mp src
+  have dst : Formula.satisfies η φ := by transferₛ from src via strong.embedding
   exact ⟨ns',nt',(rt_mem_force_iff_l Z strong.transitive hy ZN ns' nt').mpr
     ((mem_force_sat_l (rt_model_l N hy) ZN.1 η (.bound 0) (.bound 1) (.bound 0) (.bound 2)
       (.bound 3) (.bound 4)).mp dst)⟩
@@ -130,8 +128,7 @@ private theoremₛ co_rt_lcoll_l {X} (tr : M.TransitiveSet X)
       exact (cond p').mp ((h.1 p').mp hp)
     · let p' : N.Domain := ⟨p,condMem hp⟩
       exact (h.1 p').mpr ((cond p').mpr hp)
-    · obtain_dep ⟨p,q,hpq⟩ := h.2.1 ⟨z,tr _ R.property z hz⟩ hz
-      exact ⟨p.val,q.val,(kp _ _ _).mp hpq⟩
+    · chaseₛ [h.2]
     · obtain_dep ⟨pX,qX⟩ := rd_entry_transitive_l tr R.property e
       let p' : N.Domain := ⟨p,pX⟩
       let q' : N.Domain := ⟨q,qX⟩
@@ -199,9 +196,8 @@ theoremₛ co_woodin_lcoll_image_l {ω κ δ η L X T A V N S F i δ' B R}
     exact ⟨x,py x (inj.1.input_mem_of_pairMember edge),y,wy y (inj.1.output_mem_of_pairMember edge),h⟩
   have source : Lcoll_d (kp_pair_l (ZF.modelsKP ZX)) w₀ k₀ a₀ B₀ R₀ := by
     balance [Iff.mpr _ col, co_rt_lcoll_l]
-  let ρ : Env D 5 := ⟨Fin.cases w₀ (Fin.cases k₀ (Fin.cases a₀ (Fin.cases B₀ (fun _ => R₀)))),fun _ => w₀⟩
   let φ : Formula 1 5 := lcoll_on_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-  have sat : Formula.satisfies ρ φ := by balance [Iff.mpr _ source, lcoll_on_sat_l, ZX.1]
+  have sat : Formula.satisfies envₛ[w₀, k₀, a₀, B₀, R₀] φ := by balance [Iff.mpr _ source, lcoll_on_sat_l, ZX.1]
   have target : Lcoll_d (kp_pair_l (ZF.modelsKP ZN)) w k a C Q := by
     transferₛ from sat via strong.embedding using [strong.critical.image] reading lcoll_on_sat_l
   have same := (co_rt_lcoll_l hZ strong.transitive ny ZN (w := w) (k := k) (a := a) (B := C) (R := Q)

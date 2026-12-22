@@ -11,17 +11,11 @@ include K k ei full
 
 theoremₛ cl_name_coords_image_l {ω p D J a κ} :
     Cl_name_coords_d ω p D J a κ ↔ Cl_name_coords_d (e ω) (e p) (e D) (e J) (e a) (e κ) := by
-  let ρ : Env W 6 := ⟨fun i => [ω,p,D,J,a,κ].get i,fun _ => p⟩
-  exact (cl_name_coords_sat_l k ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).symm.trans
-    ((delta0_image_l e ei full (cl_name_coords_delta_l ..) ρ).trans
-      (cl_name_coords_sat_l K (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)))
+  transferₛ via e
 
 theoremₛ cl_name_enum_image_l {ω D κ J T f} :
     Cl_name_enum_d ω D κ J T f ↔ Cl_name_enum_d (e ω) (e D) (e κ) (e J) (e T) (e f) := by
-  let ρ : Env W 6 := ⟨fun i => [ω,D,κ,J,T,f].get i,fun _ => f⟩
-  exact (cl_name_enum_sat_l k.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).symm.trans
-    ((delta0_image_l e ei full (cl_name_enum_delta_l ..) ρ).trans
-      (cl_name_enum_sat_l K.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)))
+  transferₛ via e
 
 theoremₛ cl_name_read_image_l {F i p a} :
     Cl_name_read_d F i p a ↔ Cl_name_read_d (e F) (e i) (e p) (e a) := by

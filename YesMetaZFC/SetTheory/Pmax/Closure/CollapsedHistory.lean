@@ -25,8 +25,7 @@ theoremₛ cl_cone_iso_l {ω β T N G d C S F c A R e}
     intro i hi
     obtain_dep ⟨f,hf⟩ := (cone.domain i).mp hi
     obtain_dep ⟨d,X,S,id,src⟩ := diag.model_l Z hi
-    obtain_dep ⟨g,fg,_⟩ := comp hf id src
-    exact ⟨g,⟨f,hf,fg⟩⟩
+    chaseₛ
   case unique =>
     intro i _ g h hg hh
     obtain_dep ⟨f,hf,fc⟩ := hg
@@ -35,25 +34,16 @@ theoremₛ cl_cone_iso_l {ω β T N G d C S F c A R e}
     exact fc.unique_l Z.1 (eq.symm ▸ pc)
   have read i g : Rd_entry_d i g F' ↔ ∃ f, Rd_entry_d i f F ∧ It_comp_d f e g :=
     (tab i g).trans (⟨And.right,fun h => by
-      obtain_dep ⟨f,hf,h⟩ := h
-      exact ⟨(cone.domain i).mpr ⟨f,hf⟩,f,hf,h⟩⟩)
+      chaseₛ [cone.domain]⟩)
   refine ⟨F',⟨⟨target,ff.1,ff.2.1,?_,?_⟩,?_⟩,read⟩
-  · intro i g d X S ig id src
-    obtain_dep ⟨f,hf,hg⟩ := (read i g).mp ig
-    obtain_dep ⟨g',fg,sm⟩ := comp hf id src
-    exact fg.unique_l Z.1 hg ▸ sm
-  · intro i j t g h ij ig jh x y z xy yz
-    obtain_dep ⟨u,iu,ug⟩ := (read i g).mp ig
-    obtain_dep ⟨v,jv,vh⟩ := (read j h).mp jh
-    obtain_dep ⟨w,yw,wz⟩ := (vh.2 y z).mp yz
-    exact (ug.2 x z).mpr ⟨w,by balance [cone.commute] ,wz⟩
+  · chaseₛ
+  · chaseₛ [cone.commute]
   · intro y ya
     obtain_dep ⟨v,vc,vy⟩ := onto y ya
     obtain_dep ⟨i,f,x,hf,xv⟩ := cone.cover v vc
     obtain_dep ⟨g,ig⟩ := (ff.2.1 i).mp ((cone.domain i).mpr ⟨f,hf⟩)
     obtain_dep ⟨f',hf',fg⟩ := (read i g).mp ig
-    have eq := cone.function.2 i f f' hf hf'
-    exact ⟨i,g,x,ig,(fg.2 x y).mpr ⟨v,eq ▸ xv,vy⟩⟩
+    chaseₛ [cone.function, fg]
 
 /-- 同一份传递坍塌同时运输极限锥的全部入腿。 -/
 theoremₛ cl_cone_collapse_l {ω β T N G d C S F A e}
@@ -62,19 +52,12 @@ theoremₛ cl_cone_collapse_l {ω β T N G d C S F A e}
     ∃ a V F', Smem_d I a A V ∧ It_cone_d I ω β N G a A V F' ∧
       ∀ i g, Rd_entry_d i g F' ↔ ∃ f, Rd_entry_d i f F ∧ It_comp_d f e g := by
   have ne : ∃ a, M.mem a A := by
-    obtain_dep ⟨x,hx⟩ := cone.model.2.1
-    obtain_dep ⟨y,ya,_⟩ := iso.function.2.1 x hx
-    exact ⟨y,ya⟩
+    chaseₛ [cone.model.2, iso.function.2]
   obtain_dep ⟨a,V,model,mem⟩ := smdl_membership_l I Z ne
   have bij := iso.bijection_l K
   have map := smap_of_iso_l I Z hw cone.model model bij (by
-    intro x y u v xu yv
-    obtain_dep ⟨xc,ua⟩ := iso.function.bound_l xu
-    obtain_dep ⟨yc,va⟩ := iso.function.bound_l yv
-    exact (iso.member x xc y yc u ua v va xu yv).trans
-      ⟨fun h => (mem u v).mpr ⟨ua,va,h⟩,fun h => ((mem u v).mp h).2.2⟩)
-  obtain_dep ⟨F',next,fr⟩ := cl_cone_iso_l Z diag cone model map bij.2
-  exact_pack ⟨a,V,F',⟨model,mem⟩,next,fr⟩
+    chaseₛ [iso])
+  balance via [cl_cone_iso_l Z diag cone model map bij.2]
 
 /-- 沿指定的同一份行坍塌运输全部末腿，再把传递末行添回原前段。 -/
 theoremₛ cl_history_collapse_terminal_l {ω β T N G H z c κ J d C S F R A e}

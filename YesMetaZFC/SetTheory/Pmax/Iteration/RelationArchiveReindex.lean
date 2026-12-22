@@ -23,18 +23,14 @@ private theoremₛ il_graph_separate_l (sep : Sep0_schema_d M)
   have entries x y : Rd_entry_d x y G ↔ M.mem x D ∧ M.mem y E ∧ r x y := by
     constructor
     · rintro ⟨p,c,hp⟩
-      obtain_dep ⟨a,ha,b,hb,h,ab⟩ := (row p).mp hp
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M c h
-      exact ⟨ha,hb,ab⟩
+      chaseₛ
     · rintro ⟨hx,hy,h⟩
       obtain_dep ⟨p,c⟩ := pair x y
       exact ⟨p,c,(row p).mpr ⟨x,hx,y,hy,c,h⟩⟩
   refine ⟨G,⟨?_,?_,?_⟩,entries⟩
   · intro p hp
     balance via [row]
-  · intro x hx
-    obtain_dep ⟨y,hy,h⟩ := total x hx
-    exact ⟨y,hy,(entries x y).mpr ⟨hx,hy,h⟩⟩
+  · chaseₛ
   · exact fun x hx y hy v hv xy xv => unique x y v hx hy hv ((entries x y).mp xy).2.2 ((entries x v).mp xv).2.2
 
 private set_predicate Il_rank_reindex_row_d / il_rank_reindex_row_m (D E I T F h k p) in M :=
@@ -115,8 +111,7 @@ theoremₛ il_anchor_reindex_l (ext sep pair)
     constructor
     · intro jx
       obtain_dep ⟨l,hl,b,hb,lx,lb,jb⟩ := ((read j x).mp jx).2.2
-      have ab := new.function.2.2 j (new.function.bound_l ja).1 a (new.function.bound_l ja).2 b hb ja jb
-      exact (old.injective i (old.function.bound_l ia).1 l hl a (old.function.bound_l ia).2 ia (ab.symm ▸ lb)).symm ▸ lx
+      chaseₛ [new, old]
     · intro ix
       exact (read j x).mpr ⟨(new.function.bound_l ja).1,(anchor.1.bound_l ix).2,
         i,(old.function.bound_l ia).1,a,(old.function.bound_l ia).2,ix,ia,ja⟩

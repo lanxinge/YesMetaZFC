@@ -76,18 +76,17 @@ theoremₛ cl_support_collapse_l {W R H B} (ne : ∃ x, M.mem x W)
     (wh : Wf_rel_d H R) (wb : Wf_rel_d B R) (n) :
     ∃ A D Y e, M.IsUnionOfTwo A H B ∧ Cl_initial_d A W R ∧
       (∀ x, M.mem x D ↔ Cl_support_d W R A n x) ∧ Cl_initial_d D W R ∧ Wc_iso_d D R Y e := by
-  obtainₛ P, pp := ⟪{H, B}⟫
-  obtainₛ A, un := ⟪⋃P⟫
+  letₛ A := ⟪⋃({H, B} as P)⟫ with un
   have a x : M.mem x A ↔ M.mem x H ∨ M.mem x B := by
     constructor
     · rintro hx
       obtain_dep ⟨y,yp,xy⟩ := (un x).mp hx
-      rcases (pp y).mp yp with rfl | rfl
+      rcases (hP y).mp yp with rfl | rfl
       · exact .inl xy
       · exact .inr xy
     · rintro (xh | xb)
-      · exact (un x).mpr ⟨H,(pp H).mpr (.inl rfl),xh⟩
-      · exact (un x).mpr ⟨B,(pp B).mpr (.inr rfl),xb⟩
+      · exact (un x).mpr ⟨H,(hP H).mpr (.inl rfl),xh⟩
+      · exact (un x).mpr ⟨B,(hP B).mpr (.inr rfl),xb⟩
   have asub : M.MemberSubset A W := fun x hx => ((a x).mp hx).elim (hc.1 x) (hb.1 x)
   have adop : Cl_initial_d A W R := ⟨asub,fun x xa y yw yx =>
     (a y).mpr (((a x).mp xa).elim (fun xh => .inl (hc.2 x xh y yw yx)) (fun xb => .inr (hb.2 x xb y yw yx)))⟩
@@ -102,8 +101,7 @@ theoremₛ cl_support_collapse_l {W R H B} (ne : ∃ x, M.mem x W)
     exact congrArg Subtype.val (ext.eq_of_same_members (⟨x,down.1 x xd⟩ : S.Domain) ⟨y,down.1 y yd⟩ fun t =>
       ⟨fun tx => (eq t.val (down.2 x xd t.val t.property tx)).mp tx,
        fun ty => (eq t.val (down.2 y yd t.val t.property ty)).mpr ty⟩)
-  obtain_dep ⟨Y,e,iso⟩ := wc_iso_exists_l K (ZF.separates_l Z) dw ex
-  exact_pack ⟨A,D,Y,e,a,adop,read,down,iso⟩
+  balance via [wc_iso_exists_l K (ZF.separates_l Z) dw ex]
 
 /-- 有序对的两个坐标在同一成员界内时，编码只需在该界上升两层。 -/
 theoremₛ cl_support_pair_l {W R H} (ne)

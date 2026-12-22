@@ -113,10 +113,7 @@ theoremₛ co_bounded_graph_inside_l {c E R D U}
   · rintro ⟨p,pair,pj⟩
     obtain_dep ⟨pu,h⟩ := (cut p).mp pj
     obtain_dep ⟨u,v,ud,vu,uv⟩ := (prod p).mp pu
-    obtain_dep ⟨a,_,b,_,ab,ok⟩ := (sat p).mp h
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M uv pair
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ab uv
-    exact ⟨ud,vu,ok⟩
+    chaseₛ
   · rintro ⟨xd,yu,ok⟩
     obtain_dep ⟨p,pair⟩ := (I).total x y
     exact ⟨p,pair,(cut p).mpr ⟨(prod p).mpr ⟨x,y,xd,yu,pair⟩,
@@ -138,8 +135,7 @@ theoremₛ co_range_history_inside_l {W Θ z B α H e E L}
     delta0 := deltaₛ co_range_prefix_delta_l .. }
   have native i g : ψ.toBinarySchema.denote ρ i g ↔ Co_range_prefix_d W Θ z B i g :=
     readₛ co_range_prefix_sat_l kp ..
-  have params : ∀ n, M.mem (ρ.bound n) E :=
-    Fin.cases wE (Fin.cases θE (Fin.cases zE (Fin.cases bE (fun n => Fin.elim0 n))))
+  have params : ∀ n, M.mem (ρ.bound n) E := by rowₛ
   -- 取最小的缺失阶段；分离在背景进行，不要求 E 内部有前缀的幂集。
   have all : ∃ F, M.mem F E ∧ Co_range_prefix_d W Θ z B α F := by
     letₛ D := ⟪i ∈ α ∪ {α} | ¬ (∃ g ∈ E, Co_range_prefix_d(W,Θ,z,B,i,g))⟫
@@ -207,8 +203,7 @@ private theorem co_stage_entry_l {ω α T Q G i l f A : M.Domain}
     (hf : It_map_d G i l f) (y : M.Domain) :
     Rd_entry_d i y A ↔ ∃ x, Rd_entry_d x y f := by
   refine (read i y).trans ⟨?_,fun ⟨x,xy⟩ => ⟨(diag.order.bound i l (diag.map_bound_l Z hf)).1,f,x,hf,xy⟩⟩
-  rintro ⟨_,g,x,hg,xy⟩
-  exact ⟨x,diag.map_unique_l Z hg hf ▸ xy⟩
+  chaseₛ
 
 /-- 从一份实际传递迭代和原根末箭头，在加强模型内得到全长末像表。 -/
 theoremₛ co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e E L}
@@ -229,17 +224,14 @@ theoremₛ co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j �
   have θW := jm.1.1.output_mem_of_pairMember κΘ
   have tailOf {i} (iα : M.mem i α) := diag.map_l Z (co_stage_last_l Z.1 diag.order hα linear iα)
   have inLast {i f x y} (iα : M.mem i α) (hf : It_map_d G i l f) (hy : Rd_entry_d x y f) : M.mem y W := by
-    obtain_dep ⟨d,D,S,id,sd⟩ := diag.model_l Z iα
-    exact (diag.elementary i l f d D S b W V hf id lb sd last.1).1.1.output_mem_of_pairMember hy
+    chaseₛ [diag]
   obtain_dep ⟨B,rb⟩ := rd_fun_exists_l kp .range j j j
   letₛ A := ⟪p ∈ α ×ₖ W |
     ∃ i ∈ α, ∃ y ∈ W, KPair_d(p, i, y) ∧ ∃ f x, It_map_d(G, i, l, f) ∧ rd_entry0_sat_l(x, y, f)⟫
   have read i y : Rd_entry_d i y A ↔ M.mem i α ∧ ∃ f x, It_map_d G i l f ∧ Rd_entry_d x y f := by
     constructor
     · rintro ⟨p,hp,pA⟩
-      obtain_dep ⟨i',i'α,y',_,code,hit⟩ := ((hA p).mp pA).2
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M code hp
-      exact ⟨i'α,hit⟩
+      chaseₛ
     · rintro ⟨iα,f,x,hf,xy⟩
       obtain_dep ⟨p,hp⟩ := (I).total i y
       have yW := inLast iα hf xy
@@ -271,13 +263,7 @@ theoremₛ co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j �
     obtain_dep ⟨s,is⟩ := tailOf iα
     have tm := diag.elementary t l r d D S b W V tr td lb sd.1 last.1
     have sm := diag.elementary i l s a Y T' b W V is ia lb sy.1 last.1
-    have gm := diag.elementary t i g d D S a Y T' tg td ia sd.1 sy.1
-    have comp : It_comp_d g s r := (il_comp0_iff_l kp
-        (fn0_of_function_l kp gm.1.1) (fn0_of_function_l kp sm.1.1)).mp
-      ⟨fn0_of_function_l kp tm.1.1,fun x hx => by
-        obtain_dep ⟨v,hv,xv⟩ := gm.1.1.2.2 x hx
-        obtain_dep ⟨w,hw,vw⟩ := sm.1.1.2.2 v hv
-        exact ⟨v,hv,w,hw,xv,vw,diag.comp t i l g s r tg is tr x v w xv vw⟩⟩
+    have comp : It_comp_d g s r := by chaseₛ [diag]
     have ut := (trace t u).mpr ⟨tα,p,zp,κu⟩
     -- 后继临界点严格增长，因此从新行到末行的尾腿固定旧临界点 u。
     obtain_dep ⟨U,_,step⟩ := steps.2 i t iα si
@@ -285,8 +271,7 @@ theoremₛ co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j �
     obtain_dep ⟨_,_,_,v,_,_,_,vi,_,lt,_⟩ :=
       co_history_successor_data_l Z hw diag zc root stage steps trace si tg ut
     have us := fix i l s v u is vi lt
-    obtain_dep ⟨w,_,uw⟩ := tm.1.1.2.2 u row.kappa_mem
-    have uΘ : Rd_entry_d u Θ r := (jm.1.1.1.2 κ w Θ (diag.comp z t l p r j zp tr zj κ u w κu uw) κΘ) ▸ uw
+    have uΘ : Rd_entry_d u Θ r := by chaseₛ [diag]
     obtain_dep ⟨C,rC⟩ := rd_fun_exists_l kp .range r r r
     obtain_dep ⟨V',sV⟩ := rd_fun_exists_l kp .range s s s
     obtain_dep ⟨ltΘ,initial,eval⟩ := co_strength_image_next_l Z hw row trY sy cert trW last sm us comp uΘ
@@ -342,8 +327,7 @@ theorem co_stage_range_l {ω α T Q G i l f W A e E L : M.Domain}
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
     delta0 := deltaₛ rd_entry0_delta_l .. }
-  let ρ : Env M 2 := ⟨Fin.cases i (fun _ => A),fun _ => A⟩
-  obtain_dep ⟨C,cE,cut⟩ := il_delta_separate_l Z srcE trE kE φ ρ
+  obtain_dep ⟨C,cE,cut⟩ := il_delta_separate_l Z srcE trE kE φ envₛ[i, A]
     (Fin.cases iE (Fin.cases aE (fun n => Fin.elim0 n))) wE
   have rows y : M.mem y C ↔ M.mem y W ∧ Rd_entry_d i y A :=
     (cut y).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
@@ -376,8 +360,7 @@ theoremₛ co_strength_history_data_inside_l ..
       (∀ i a Y S f, Rd_entry_d i a Q → M.TransitiveSet Y → Smem_d I a Y S →
         It_map_d G i l f → M.mem Y E ∧ M.mem f E) ∧
       ∀ i k U, M.mem i α → M.SuccessorOf i k → Rd_entry_d i U H → M.mem U E := by
-  obtain_dep ⟨αE,A,aE,read⟩ := co_strength_range_history_l Z hw diag hα linear zero zc root
-    stage steps limits lb trW last zj κΘ trE srcE kE wE jE
+  obtain_dep ⟨αE,A,aE,read⟩ := fillₛ co_strength_range_history_l via []
   have recover i a Y S f (ia : Rd_entry_d i a Q) (tr : M.TransitiveSet Y) (row : Smem_d I a Y S)
       (is : It_map_d G i l f) : M.mem Y E ∧ M.mem f E := by
     have iα := (diag.order.bound i l (diag.map_bound_l Z is)).1
@@ -393,9 +376,8 @@ theoremₛ co_strength_history_data_inside_l ..
   obtain_dep ⟨u,_,P',κu,_,pP,params⟩ := root.image_l Z hw trY row
     (diag.elementary z k p c X R a Y S zp zc ka root.model.1 row.1)
   obtain_dep ⟨yE,rE⟩ := recover k a Y S r ka trY row kr
-  obtain_dep ⟨U',iu',uE⟩ := co_history_filter_inside_l Z hw diag linear zero zc root stage steps limits
-    sk zp kr ki ik κu pP lb last.1 trE srcE kE wE rE
-    (trE Y yE u params.kappa_mem) (trE Y yE P' params.power_mem)
+  obtain_dep ⟨U',iu',uE⟩ := fillₛ co_history_filter_inside_l via
+    [last.1, trE Y yE u params.kappa_mem, trE Y yE P' params.power_mem]
   exact (steps.1.2 i U' U iu' iu) ▸ uE
 
 end YesMetaZFC.SetTheory.Pmax

@@ -28,10 +28,7 @@ include W Z inj full
 
 theoremₛ il_height_iso_image_l {D R B F} (iso : Wc_iso_d D R B F) :
     Wc_iso_d (e D) (e R) (e B) (e F) := by
-  let ρ : Env N 4 := ⟨fun i => [D,R,B,F].get i,fun _ => B⟩
-  have a := wc_iso_sat_l W.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-  have b := wc_iso_sat_l Z.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-  exact b.mp ((delta0_image_l e inj full (wc_iso_delta_l ..) ρ).mp (a.mpr iso))
+  transferₛ from iso via e
 
 /-- 只对实际自然数坐标比较两张地址表。外层新实数无需属于内模型。 -/
 private theoremₛ il_height_address_match_l {ω P J A k t} {J'}

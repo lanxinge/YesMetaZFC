@@ -59,8 +59,7 @@ theoremₛ kc_match_sound_l {ω z f g b c s D T F x E Y G y : M.Domain}
       obtain_dep ⟨k,kw,ki,kl⟩ := back l lw lj
       obtain_dep ⟨d,dT,kd⟩ := left.fn_l.2.1 k ((left.2.1 k kw).mpr ki.1)
       have da := (left.edge_l kd ia).mp ki
-      have eq := (sat d).mp (ih d dT ((mems d a).mpr ⟨dT,aT,da⟩)) k l c kd lc kl
-      exact eq ▸ da
+      chaseₛ
   exact (sat a).mp (wf_rel_ind_l Z wf φ ρ step a (left.fn_l.bound_l ia).2) i j v ia jv ij
 
 /-- 实际分离左右坍塌图中的相等值对，并以原二值编码把该关系放进实数。 -/

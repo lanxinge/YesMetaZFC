@@ -55,8 +55,7 @@ theoremₛ Cl_limit_row_table_d.successor_first_filter_l
       balance [zero, Iff.mpr, e])
   have δc := ((same δ (.inl rfl)).model (v 11)).mp cd
   have rootLeg := ((same δ (.inl rfl)).arrows z (.inr zd) (v 14)).mp zp
-  have map := new.diagram.elementary z δ (v 14) root.c root.D root.R (v 11) (v 12) (v 13)
-    rootLeg new.first δc root.src.1 mem.1
+  haveₛ map := new.diagram.elementary via [new.first, root.src.1, mem.1]
   obtain_dep ⟨κ,L',Q,kκ,jL',_,row⟩ := basis.image_l Z hw tr mem map
   have κδ := map.1.1.1.2 _ _ _ kκ kp
   have eL := (map.1.1.1.2 _ _ _ jL' jl).trans vj
@@ -72,8 +71,7 @@ theoremₛ Cl_limit_row_table_d.successor_first_filter_l
   obtain_dep ⟨d,C₁,S,sd,tr₁,m₁⟩ := new.rows s sin
   obtain ⟨g₁,leg₁⟩ := new.leg_l Z sin (.inr ds.predecessor_mem)
   obtain_dep ⟨H,sH,step⟩ := new.steps.2 s δ sin ds
-  have succ := step (v 14) δ L (v 11) (v 12) (v 13) d C₁ S g₁
-    rootLeg kp (vj ▸ jl) δc mem.1 sd m₁.1 leg₁
+  haveₛ succ := step .. rootLeg kp (vj ▸ jl) δc mem.1 sd m₁.1 leg₁
   obtain_dep ⟨θ,dθ,δθ,_,hQ,seed⟩ := co_succ_seed_l Z hw tr mem src.kp src.kappa_mem src.power_mem src.ideal_mem
     src.limit src.theory src.power src.bounded src.ideal src.normal tr₁ m₁ succ
   have zs := os.transitive δ ds.predecessor_mem z zd
@@ -82,8 +80,7 @@ theoremₛ Cl_limit_row_table_d.successor_first_filter_l
   obtain ⟨f₁,leg₂⟩ := new.leg_l Z βin sβ
   have δδ := co_history_tail_fixed_l Z wf hw zero new.diagram new.linear new.steps new.limits
     (fun i c ic => by
-      obtain_dep ⟨X,R,tr,sm⟩ := new.model_l Z ic
-      exact ⟨X,R,tr,sm⟩) basis new.first sd m₁ tr₁ zp₁ pθ β βin sβ f₁ leg₂ δ δθ
+      balance via [new.model_l]) basis new.first sd m₁ tr₁ zp₁ pθ β βin sβ f₁ leg₂ δ δθ
   have βtip : Rd_entry_d β (w 11) (w 3) := wβ ▸ check.2.2.2.1
   have βrow := (co_member0_iff_l K).mp check.2.2.2.2.1
   have fstep := new.diagram.elementary δ s g₁ (v 11) (v 12) (v 13) d C₁ S leg₁ δc sd mem.1 m₁.1
@@ -92,8 +89,7 @@ theoremₛ Cl_limit_row_table_d.successor_first_filter_l
     have aY := src.transitive Q src.power_mem A aQ
     obtain_dep ⟨x,xC,ax⟩ := fstep.1.1.2.2 A aY
     obtain_dep ⟨y,_,xy⟩ := ftail.1.1.2.2 x xC
-    have ay := new.diagram.comp δ s β g₁ f₁ g leg₁ leg₂ edge A x y ax xy
-    have ty := ((values A y).mp ay).2
+    have ty : Rd_entry_d A y j := by chaseₛ [new.diagram]
     exact (seed A x aQ ax).symm.trans
       ((Smap_d.member_l I Z hw m₁ βrow.2 ftail δδ xy).trans (trace A y ((src.power A).mp aQ).2 ty))
   refine_pack ⟨j,p,root,v,w,g,σ,s,H,ip,cert,vy,vj,inj,read,img,wβ,record,new,same,edge,values,

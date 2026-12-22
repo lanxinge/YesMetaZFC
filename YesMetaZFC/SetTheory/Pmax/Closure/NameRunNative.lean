@@ -91,7 +91,7 @@ theoremₛ Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.
   have cone₀ : It_cone_d I (e Q.w) (e Q.k) (e N₀) (e G₀) d Y S L := by
     simpa only [e,Q.omega_eq] using cone
   obtain_dep ⟨A,pairs,arcs,R,c,r,U,V,system,raw,model⟩ :=
-    cl_native_limit_raw_l Z k sep e ei full nw lim Q.circle.branch lim.2.1 diag lin ambient
+    cl_native_limit_raw_l Z k e ei full nw lim.2.1 diag lin ambient
   obtain_dep ⟨Y₀,j₀,col,eY,law⟩ := cl_native_limit_collapse_l Z k sep e ei full nw ambient system raw model tr sm cone₀
   obtain ⟨b₀,comp⟩ := cp0_exists_l k raw.projection col.function
   obtain_dep ⟨L₀,lf,ld,project⟩ := cl_native_limit_projects_l k diag system comp.1 (fun _ h => h)
@@ -100,8 +100,7 @@ theoremₛ Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.
   have eL := cl_limit_projects_identify_l Z k e ei full diag system.tags raw.projection col.function comp cone₁ law
     lf ld project
   obtain_dep ⟨d₀,S₀,sm₀,ed,eS⟩ := cl_smem_code_pull_l Z k e ei full (eY.symm ▸ sm)
-  have zκ := (h₀.diagram.model_domain z).mpr ⟨P.c,h₀.first⟩
-  have zj₀ : Rd_entry_d z j (e L₀) := eL.symm ▸ (legs z j zκ).mp zj
+  have zj₀ : Rd_entry_d z j (e L₀) := by chaseₛ [h₀.diagram, h₀.first]
   obtain_dep ⟨a,f,af,ea,ef⟩ := image_entry_pull_l k K.1 e ei full zj₀
   have zf : Rd_entry_d z' f L₀ := ei (ea.trans ez.symm) ▸ af
   change d₀.val = d at ed
@@ -262,9 +261,7 @@ theoremₛ Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.
     have gR := h.diagram.elementary _ _ _ _ _ _ _ _ _ γhR γc vrow sγ.1 sr.1
     have mR := h.diagram.elementary _ _ _ _ _ _ _ _ _ fr vrow tip sr.1 sm.1
     obtain_dep ⟨A,aR,UA⟩ := gR.1.1.2.2 U (gm.1.1.input_mem_of_pairMember UV)
-    obtain_dep ⟨V',_,AV⟩ := mR.1.1.2.2 A aR
-    have ev := gm.1.1.1.2 U V' V (h.diagram.comp _ _ _ _ _ _ γhR fr γg _ _ _ UA AV) UV
-    have av : Rd_entry_d A V fR := ev ▸ AV
+    have av : Rd_entry_d A V fR := by chaseₛ [h.diagram]
     obtain_dep ⟨κ,_,rκ⟩ := mR.1.1.2.2 R.k.val (pR.1.1.output_mem_of_pairMember kr)
     have ek := endMap.1.1.1.2 P.k.val κ Q.k.val (h.diagram.comp _ _ _ _ _ _ zvr fr zj _ _ _ kr rκ) kj
     obtain_dep ⟨J',_,rJ⟩ := mR.1.1.2.2 (v 15) (pR.1.1.output_mem_of_pairMember jr)
@@ -294,10 +291,7 @@ theoremₛ Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.
     obtain_dep ⟨trow,_,fT,ft,_,fixT⟩ := tail β.val t iβ bt T w wt
     have mm := h.diagram.elementary _ _ _ _ _ _ _ _ _ mRT vrow trow sr.1 st.1
     have mt := h.diagram.elementary _ _ _ _ _ _ _ _ _ ft trow tip st.1 sm.1
-    have aB := (readm A B).mpr ⟨aR,AB⟩
-    obtain_dep ⟨V'',_,BV⟩ := mt.1.1.2.2 B (mm.1.1.output_mem_of_pairMember aB)
-    have eV := mR.1.1.1.2 A V'' V (h.diagram.comp _ _ _ _ _ _ mRT ft fr _ _ _ aB BV) av
-    have bV : Rd_entry_d B V fT := eV ▸ BV
+    have bV : Rd_entry_d B V fT := by chaseₛ [h.diagram]
     have βV := (Smap_d.member_l I Z hw st sm mt (fixT β.val βT) bV).mp βB
     balance [avoid, mem.mp]
   · intro l q il lq R v vR

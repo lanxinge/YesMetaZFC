@@ -53,8 +53,7 @@ theoremₛ kq_pair_table_l {ω} (hw : M.IsOmega ω) :
     obtain_dep ⟨c,hc,d,hd,pcd⟩ := (prod p).mp pl
     obtain_dep ⟨e,f,pef,ef⟩ := ((read p k).mp pk).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pab pcd
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pab pef
-    exact ⟨hc,hd,ef⟩
+    chaseₛ
   · rintro ⟨ha,hb,ab⟩
     obtain_dep ⟨p,pab⟩ := (I).total a b
     have pl := (prod p).mpr ⟨a,ha,b,hb,pab⟩
@@ -73,10 +72,7 @@ theoremₛ kq_pack_iff_l {ω B L J n s b}
       obtain_dep ⟨iw,_,pair⟩ := (table i l k).mp ilk
       exact_pack ⟨i,iw,l,lw,pair,r,j,y,ir,jy,((table j y l).mp jyl).2.2⟩
     · rintro ⟨i,iw,l,lw,il,r,j,y,ir,jy,jyl⟩
-      have rb := fn.output_mem_of_pairMember ir
-      obtain_dep ⟨jw,yw⟩ := (reals r rb).bound_l jy
-      exact_pack ⟨i,fn.input_mem_of_pairMember ir,r,rb,j,jw,y,yw,l,lw,ir,jy,
-        (table j y l).mpr ⟨jw,yw,jyl⟩,(table i l k).mpr ⟨iw,lw,il⟩⟩
+      chaseₛ
   constructor
   · rintro ⟨bin,read⟩
     refine ⟨bin,fun k => ⟨?_,?_⟩⟩

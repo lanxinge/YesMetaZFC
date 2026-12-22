@@ -52,8 +52,7 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
   have ye : z 1 = Y := (congrFun (rt_tuple_inj_l tag tag') 1).trans ye
   have dstY : Smem_d ι (z 0) Y (z 2) := ye ▸ dst
   have coneY : It_cone_d ι ω₀ P.k Q G (z 0) Y (z 2) (z 3) := ye ▸ cone
-  obtain_dep ⟨za,tagA,_,_,ca⟩ := h.cones.row (e l) (e rC) (e Q) (e G)
-    ((rd l rC C).mp lr) ((rd l Q Qs).mp lq) ((rd l G Gs).mp lg)
+  obtain_dep ⟨za,tagA,_,_,ca⟩ := fillₛ h.cones.row .. ((rd l rC C).mp lr) ((rd l Q Qs).mp lq) ((rd l G Gs).mp lg)
   have eqz := rt_tuple_inj_l tagA ((cl_tuple_image_l K.1 k.1 e ei full).mp tag)
   have amb : It_cone_d I (e ω₀) (e P.k) (e Q) (e G) (e (z 0)) (e Y) (e (z 2)) (e (z 3)) := by
     subst za

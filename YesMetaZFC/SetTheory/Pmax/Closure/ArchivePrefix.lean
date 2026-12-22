@@ -24,10 +24,9 @@ theoremₛ cl_collapse_pair_l {W R D Y e} (ne : ∃ x, M.mem x W)
   obtain_dep ⟨a,_,xa⟩ := iso.function.2.1 x.val (coord x (.inl rfl))
   obtain_dep ⟨b,_,yb⟩ := iso.function.2.1 y.val (coord y (.inr rfl))
   let ρ : Env S 3 := ⟨fun i => [p,x,y].get i,fun _ => p⟩
-  let η : Env M 3 := ⟨fun i => [q,a,b].get i,fun _ => q⟩
   let φ := kpair0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   have moved := cl_initial_collapse_delta_l Z ne ⟨p.val,pd⟩ init iso φ
-    (kpair0_m_freeClosed _ _ _ rfl rfl rfl) (kpair0_delta_l ..) ρ η
+    (kpair0_m_freeClosed _ _ _ rfl rfl rfl) (kpair0_delta_l ..) ρ envₛ[q, a, b]
     (Fin.cases pq (Fin.cases xa (Fin.cases yb (fun i => i.elim0))))
   exact ⟨a,b,xa,yb,by
     balance [Iff.mp, kpair0_sat_l, Z.1, (moved.mp ((kpair0_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2)).mpr pair))]⟩
@@ -94,8 +93,7 @@ theoremₛ Cl_prefix_scope_d.prefix_l {ω z c X S κ J P W R B D V e β : M.Doma
   have closed := co_history_eval0_m_freeClosed (.bound (0 : Fin 9)) (.bound 1) (.bound 2) (.bound 3)
     (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) rfl rfl rfl rfl rfl rfl rfl rfl rfl
   have move := cl_initial_collapse_delta_l Z ne ⟨b.val,bd⟩ scope.initial scope.iso φ closed
-    (co_history_eval0_delta_l ..) ρ η (Fin.cases bb (Fin.cases βe (Fin.cases tt (Fin.cases nn (Fin.cases gg
-      (Fin.cases hh (Fin.cases ze (Fin.cases ke (Fin.cases je (fun i => i.elim0))))))))))
+    (co_history_eval0_delta_l ..) ρ η (by rowₛ)
   have out := (co_history_eval0_sat_l K η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
     (.bound 6) (.bound 7) (.bound 8)).mp
     (move.mp ((co_history_eval0_sat_l kp ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
@@ -104,23 +102,18 @@ theoremₛ Cl_prefix_scope_d.prefix_l {ω z c X S κ J P W R B D V e β : M.Doma
   have zc := (cl_collapse_entry_l Z ne kp.1 scope.initial scope.iso ze ce nn).mp
     ((cut.model_read ..).mpr ⟨start,first⟩)
   have ordered {p : L.Domain} (pt : L.mem p t) : ∃ i j, KPair_d L p i j := by
-    obtain_dep ⟨i,_,j,_,tag⟩ := cut.order.2.1 p pt
-    exact ⟨i,j,tag⟩
+    chaseₛ [cut.order.2]
   have model := cl_collapse_entries_l Z ne kp.1 scope.initial scope.iso nn (fun p pn => by
-    obtain_dep ⟨i,_,c,_,tag⟩ := cut.model.2.1 p pn
-    exact ⟨i,c,tag⟩)
+    chaseₛ [cut.model.2])
   have arrows := cl_collapse_entries_l Z ne kp.1 scope.initial scope.iso gg (fun p pg => by
-    obtain_dep ⟨i,_,f,_,tag⟩ := cut.arrows.2.1 p pg
-    exact ⟨i,f,tag⟩)
+    chaseₛ [cut.arrows.2])
   have filters := cl_collapse_entries_l Z ne kp.1 scope.initial scope.iso hh (fun p ph => by
-    obtain_dep ⟨i,_,U,_,tag⟩ := cut.filters.2.1 p ph
-    exact ⟨i,U,tag⟩)
+    chaseₛ [cut.filters.2])
   refine_pack ⟨T,N,G,H,by balance [co_history_eval_transitive_l] ,⟨?_,?_,?_⟩⟩
   · intro i c
     refine (model i c).trans ⟨?_,?_⟩
     · rintro ⟨j,d,je,de,jd⟩
-      obtain ⟨jβ,jd⟩ := (cut.model_read ..).mp jd
-      exact_pack ⟨j,d,jβ,jd,je,de⟩
+      balance via [(cut.model_read ..).mp jd]
     · rintro ⟨j,d,jβ,jd,je,de⟩
       exact ⟨j,d,je,de,(cut.model_read ..).mpr ⟨jβ,jd⟩⟩
   · intro i j f
@@ -145,8 +138,7 @@ theoremₛ Cl_prefix_scope_d.prefix_l {ω z c X S κ J P W R B D V e β : M.Doma
   · intro i U
     refine (filters i U).trans ⟨?_,?_⟩
     · rintro ⟨j,V,je,ve,jv⟩
-      obtain ⟨jβ,jv⟩ := (cut.filter_read ..).mp jv
-      exact_pack ⟨j,V,jβ,jv,je,ve⟩
+      balance via [(cut.filter_read ..).mp jv]
     · rintro ⟨j,V,jβ,jv,je,ve⟩
       exact ⟨j,V,je,ve,(cut.filter_read ..).mpr ⟨jβ,jv⟩⟩
 

@@ -133,13 +133,9 @@ theoremₛ cl_function_club_l (K) (sep : Sep_schema_d M)
     obtain_dep ⟨δ,_,md⟩ := hH.2.1 m mw
     exact ⟨δ,(ran δ).mpr ⟨m,md⟩,by balance [step]⟩
   have la : M.IsLimitOrdinal α := ⟨oa,⟨β,ba⟩,fun x xa => by
-    obtain_dep ⟨γ,gr,xg⟩ := (hα x).mp xa
-    obtain_dep ⟨δ,dr,gd⟩ := next γ gr
-    exact ⟨γ,(hα γ).mpr ⟨δ,dr,(advance γ δ gd).1⟩,xg⟩⟩
+    chaseₛ⟩
   refine ⟨α,(spec α).mpr ⟨aκ,la,fun x y xa xy => ?_⟩,ba⟩
-  obtain_dep ⟨γ,gr,xg⟩ := (hα x).mp xa
-  obtain_dep ⟨δ,dr,gd⟩ := next γ gr
-  exact (hα y).mpr ⟨δ,dr,(advance γ δ gd).2 x y xg xy⟩
+  chaseₛ
 
 /-- 在弱准备行内交两条俱乐部。使用同一个可数函数有界性实例。 -/
 theoremₛ cl_inter_club_l (K sep)

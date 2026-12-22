@@ -54,15 +54,11 @@ theoremₛ co_witness_image_l (K : M.Models KP) (k : E.Models KP)
     (ef : ∀ a x, M.mem x (e a) ↔ ∃ b, E.mem b a ∧ e b = x)
     (ψ : Co_matrix_m 2) {Y κ j J A x} :
     Co_witness_in_d k ψ Y κ j J A x ↔ Co_witness_in_d K ψ (e Y) (e κ) (e j) (e J) (e A) (e x) := by
-  let ρ : Env E 6 := ⟨fun i => [Y,κ,j,J,A,x].get i,fun _ => Y⟩
-  exact (co_witness_sat_l k ψ ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).symm.trans
-    ((delta0_image_l e ei ef (co_witness_delta_l ψ ..) ρ).trans (co_witness_sat_l K ψ (image_env_l e ρ) ..))
+  transferₛ via e reading co_witness_sat_l
 
 theoremₛ cl_trace_step_image_l (K k e ei ef) {A D A₀ j} :
     Cl_trace_step_d A D A₀ j ↔ Cl_trace_step_d (e A) (e D) (e A₀) (e j) := by
-  let ρ : Env E 4 := ⟨fun i => [A,D,A₀,j].get i,fun _ => A⟩
-  exact (cl_trace_step_sat_l k ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-    ((delta0_image_l e ei ef (cl_trace_step_delta_l ..) ρ).trans (cl_trace_step_sat_l K (image_env_l e ρ) ..))
+  transferₛ via e
 
 variable (CM : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l CM

@@ -97,10 +97,8 @@ theoremₛ kq_reals_move_l {ω X c R Y d S j B C} (hw trX trY src dst map)
   let L := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) dst.1.2.1
   let f := map.1.1
-  let ρ : Env L 2 := ⟨Fin.cases ⟨ω,f.input_mem_of_pairMember ww⟩ (fun _ => ⟨B,f.input_mem_of_pairMember bc⟩),
-    fun _ => ⟨ω,f.input_mem_of_pairMember ww⟩⟩
-  let σ : Env N 2 := ⟨Fin.cases ⟨ω,f.output_mem_of_pairMember ww⟩ (fun _ => ⟨C,f.output_mem_of_pairMember bc⟩),
-    fun _ => ⟨ω,f.output_mem_of_pairMember ww⟩⟩
+  let ρ := envₛ[L | ω, B]
+  let σ := envₛ[N | ω, C]
   let φ : Formula 1 2 := .forallE (.iff (.mem .newest (.bound 2)) (fn0_m (.bound 1) (.bound 1) .newest))
   have read {a K U : M.Domain} (h : Smem_d I a K U) (tr : M.TransitiveSet K)
       (e : Env (smdl_structure_l I (R := U) h.1.2.1) 2) :

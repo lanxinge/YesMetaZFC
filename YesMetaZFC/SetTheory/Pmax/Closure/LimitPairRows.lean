@@ -48,8 +48,7 @@ theoremₛ cl_limit_pair_rows_l {ω α T N G N' G' J}
     have eq := small.model_function.2 t c' c tc' tc
     exact (kpair_injective_l M (eq ▸ tag) src.1).1
   have mark t c X R (tc : Rd_entry_d t c N) (src : Smdl_d I c X R) : Rd_entry_d t X A := by
-    obtain_dep ⟨Y,_,ty⟩ := af.2.2 t ((small.model_domain t).mpr ⟨c,tc⟩)
-    exact exactMark ty tc src ▸ ty
+    chaseₛ [small]
   let ψ : BinarySchema 1 := {code := closedₛ cl_stage_include_m (.bound 2) (.bound 1) .newest}
   let η : Env M 1 := ⟨fun _ => A,fun _ => A⟩
   have sat' t f : ψ.denote η t f ↔ Cl_stage_include_d A t f := readₛ cl_stage_include_sat_l Z.1 ..
@@ -63,9 +62,7 @@ theoremₛ cl_limit_pair_rows_l {ω α T N G N' G' J}
     obtain_dep ⟨Y,ty,hf,point⟩ := (sat' t f).mp (fc t f tf)
     have eq := af.1.2 t Y X ty tx
     subst Y
-    have fn := fn0_function_l K hf
-    exact ⟨fun e => ⟨fn.input_mem_of_pairMember e,fn.1.2 x y x e (point x (fn.input_mem_of_pairMember e))⟩,
-      fun ⟨xx,e⟩ => e.symm ▸ point x xx⟩
+    chaseₛ
   refine ⟨A,F,⟨af.1,af.2.1,ff.1,ff.2.1,?_,?_,?_⟩,mark,idGraph⟩
   · intro t X f c Y R d W S tx tf tc td mY mW
     have eq := exactMark tx tc mY
@@ -77,48 +74,15 @@ theoremₛ cl_limit_pair_rows_l {ω α T N G N' G' J}
     have fn := fn0_function_l K hf
     refine ⟨yW,⟨fn.mono_target_l I into,fun a b x ax bx =>
       ((idGraph t Y f a x tx tf).mp ax).2.symm.trans ((idGraph t Y f b x tx tf).mp bx).2⟩,?_,?_⟩
-    · intro y
-      refine ⟨fun yy => ⟨y,(idGraph t Y f y y tx tf).mpr ⟨((dst.2 y Y).mp yy).2.2,rfl⟩⟩,?_⟩
-      rintro ⟨x,xy⟩
-      obtain_dep ⟨xY,eq⟩ := (idGraph t Y f x y tx tf).mp xy
-      subst y
-      exact (dst.2 x Y).mpr ⟨into x xY,yW,xY⟩
-    · intro x y a b xa yb
-      obtain_dep ⟨xY,eqx⟩ := (idGraph t Y f x a tx tf).mp xa
-      obtain_dep ⟨yY,eqy⟩ := (idGraph t Y f y b tx tf).mp yb
-      subst a b
-      exact ((src.2 x y).trans ((and_iff_right xY).trans (and_iff_right yY))).trans
-        (((dst.2 x y).trans ((and_iff_right (into x xY)).trans (and_iff_right (into y yY)))).symm)
+    · chaseₛ
+    · chaseₛ
   · intro t s g X Y tg tx sy
     have bound := large.order.bound t s (large.map_bound_l Z tg)
     obtain_dep ⟨c,X',R,tc,mx⟩ := small.model_l Z bound.1
     obtain_dep ⟨d,Y',S,sd,my⟩ := small.model_l Z bound.2
     obtain_dep ⟨b,W,U,tb,mw⟩ := large.model_l Z bound.1
     obtain_dep ⟨f,tf⟩ := small.map_l Z (large.map_bound_l Z tg)
-    obtain_dep ⟨j,tj,exactLegs⟩ := common t s f g tf tg
-    obtain_dep ⟨_,_,member,_⟩ := rows t c X' R b W U tc tb mx mw
-    exact (exactMark tx tc mx).symm ▸ (exactMark sy sd my).symm ▸
-      ((exactLegs c X' R b W U tc tb mx mw).2 X' Y').mpr ⟨member,by balance [images]⟩
-  · intro t s f g u v tf tg tu sv x y a b xy xa ab
-    have bound := small.order.bound t s (small.map_bound_l Z tf)
-    obtain_dep ⟨X,_,tx⟩ := af.2.2 t bound.1
-    obtain_dep ⟨Y,_,sy⟩ := af.2.2 s bound.2
-    obtain_dep ⟨xX,eq⟩ := (idGraph t X u x a tx tu).mp xa
-    subst a
-    obtain_dep ⟨c,X',R,tc,mx⟩ := small.model_l Z bound.1
-    obtain_dep ⟨d,Y',S,sd,my⟩ := small.model_l Z bound.2
-    obtain_dep ⟨b₀,W,U,tb,mw⟩ := large.model_l Z bound.1
-    obtain_dep ⟨b₁,V,U',sb,mv⟩ := large.model_l Z bound.2
-    have eq := exactMark tx tc mx
-    subst X'
-    obtain_dep ⟨j,tj,all⟩ := common t s f g tf tg
-    obtain_dep ⟨_,_,_,into⟩ := rows t c X R b₀ W U tc tb mx mw
-    have legs := all c X R b₀ W U tc tb mx mw
-    have gy := (legs.2 x y).mpr ⟨into x xX,((legs.1 x y).mp xy).2⟩
-    have gg := large.elementary t s g b₀ W U b₁ V U' tg tb sb mw mv
-    have eqY := exactMark sy sd my
-    subst Y'
-    have yY := (small.elementary t s f c X R d Y S tf tc sd mx my).1.1.output_mem_of_pairMember xy
-    exact (idGraph s Y v y b sy sv).mpr ⟨yY,gg.1.1.1.2 x b y ab gy⟩
+    chaseₛ
+  · chaseₛ [large, small]
 
 end YesMetaZFC.SetTheory.Pmax

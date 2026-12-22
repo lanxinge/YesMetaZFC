@@ -87,18 +87,15 @@ theoremₛ ccc_subset_k_sq_tasks_l (hZFC : M.Models ZFC)
       obtain_dep ⟨hqP, hqne, _⟩ := (hA_u q).mp hq
       exact ⟨hPoolSub q hqP, hqne⟩)
     refine ⟨W, (hPowP W).mpr fun q hq => ((hA_u q).mp (hWA q hq)).1, (hφT u W).mpr ⟨hWle, ?_, ?_⟩⟩
-    · intro q hq
-      balance [Iff.mp, hA_u, hWA]
-    · intro p hp ⟨a, ha, hpa⟩
-      exact hWpred p hp ⟨a, (hA_u a).mpr ha, hpa⟩)
+    · chaseₛ
+    · chaseₛ)
   refine ⟨F_task, ⟨hF_fn.1, hF_fn.2.1, fun u W huW => ?_⟩, fun u huK => ?_⟩
   · obtain_dep ⟨hWle, hWq, _⟩ := (hφT u W).mp (hF_spec u W huW)
     exact ⟨fun q hq => (hWq q hq).1, hWle⟩
   · obtain_dep ⟨W, _, huW⟩ := hF_fn.2.2 u huK
     obtain_dep ⟨_, hWq, hWpred⟩ := (hφT u W).mp (hF_spec u W huW)
     obtain_dep ⟨g, _, hug⟩ := hPair.2.2.1.1.1.2.2 u huK
-    have hug_chk : Check_d M e₀ u g := ((hPair.2.2.2 u g).mp hug).2
-    have hge : Qval_d M D_η V_η D_η G_η g (e_η u) := hv_η u g hug_chk
+    have hge : Qval_d M D_η V_η D_η G_η g (e_η u) := by chaseₛ [hPair.2.2]
     constructor
     · intro huT
       obtain_dep ⟨p, hpG, hpf⟩ := (qval_mem_forcing_l O hZF hGη hge ht_val).mpr huT
@@ -201,8 +198,7 @@ theoremₛ ma_task_union_bound_l (hZFC : M.Models ZFC)
       exact ⟨u, (hτ.2.1 u).mpr ⟨W, huW⟩, huW⟩
     balance [ZF.exists_compositionInjection] via [hK_le]
   have hω_le_κ : M.CardinalLessOrEqual I ω κ := by
-    obtain_dep ⟨f, hf⟩ := hκ.2
-    exact ⟨f, hf⟩
+    balance via [hκ.2]
   have hU_le : M.CardinalLessOrEqual I U_τ κ :=
     ZFC.infinite_union_l I hZFC hω hκ hRng_le hU_τ fun W hWR => by
       obtain_dep ⟨u, huW⟩ := (hRng W).mp hWR
@@ -515,8 +511,7 @@ theoremₛ ma_stage_ccc_reflect_l (hZFC : M.Models ZFC)
     apply Classical.byContradiction
     intro hNotCount
     obtain_dep ⟨α_ord, F_enum, hα_ord, hF_enum, hOnto⟩ := ZFC.ordinal_enum_l hE_α J_Eα A_α
-    obtain_dep ⟨μ, B_bij, hμ, hBij⟩ := ZF.bounded_cardinal_l J_Eα hEαZF hα_ord
-      (ZFC.surjection_bound_l J_Eα hE_α hF_enum hOnto)
+    obtain_dep ⟨μ, B_bij, hμ, hBij⟩ := fillₛ ZF.bounded_cardinal_l via [ZFC.surjection_bound_l J_Eα hE_α hF_enum hOnto]
     letₛ B_inv := ⟪invₛ(B_bij)⟫ via hBij
     have hInj_κA : E_α.CardinalLessOrEqual J_Eα (e_α κ) A_α := by
       rcases KP.ordinal_trichotomy_l hEαKP hμ.1 hκHartα.1 with rfl | hμκ | hκμ
@@ -562,11 +557,9 @@ theoremₛ ma_stage_ccc_reflect_l (hZFC : M.Models ZFC)
     · obtain ⟨a, haκ, rfl⟩ := (he_α κ x).mp hx
       obtain ⟨b, hbκ, rfl⟩ := (he_α κ y).mp hy
       obtain ⟨c, hcκ, rfl⟩ := (he_α κ z).mp hz
-      exact (hRel_equiv haκ hcκ).mpr (hR_ord.trans (e_η a) (e_η b) (e_η c)
-        ((image_member_l e_η hi_η he_η).mpr haκ)
-        ((image_member_l e_η hi_η he_η).mpr hbκ)
-        ((image_member_l e_η hi_η he_η).mpr hcκ)
-        ((hRel_equiv haκ hbκ).mp hxy) ((hRel_equiv hbκ hcκ).mp hyz))
+      exact (hRel_equiv haκ hcκ).mpr (fillₛ hR_ord.trans .. ((image_member_l e_η hi_η he_η).mpr haκ)
+        ((image_member_l e_η hi_η he_η).mpr hbκ) ((image_member_l e_η hi_η he_η).mpr hcκ) ((hRel_equiv haκ hbκ).mp hxy)
+        ((hRel_equiv hbκ hcκ).mp hyz))
   have hTop_Vdec : E_α.mem (e_α e₀) (e_α κ) ∧ ∀ y, E_α.mem y (e_α κ) → Entry_d E_α y (e_α e₀) V_dec := by
     refine ⟨by balance [Iff.mpr, image_member_l] , fun y hy => ?_⟩
     obtain ⟨b, hbκ, rfl⟩ := (he_α κ y).mp hy
@@ -773,9 +766,7 @@ theoremₛ ma_decided_forces_ma_l (hZFC : M.Models ZFC)
           ((image_member_l e_η hi_η he_η).mpr ha₀κ)
           (fun heq => KP.mem_irrefl_d hEKP (e_η κ) (heq ▸ (he_η κ (e_η a₀)).mpr ⟨a₀, ha₀κ, rfl⟩))
         obtain ⟨b₀, hb₀κ, rfl⟩ := (he_η κ b').mp hb'_below.1
-        have hba : Entry_d E_α (e_α b₀) (e_α a₀) J_α := (hJ_α (e_α b₀) (e_α a₀)
-          ((image_member_l e_α hi_α he_α).mpr hb₀κ) ((image_member_l e_α hi_α he_α).mpr ha₀κ)).mp
-          (hD_step_eq ▸ (hRel_equiv b₀ a₀ hb₀κ ha₀κ).mpr hb'_below.2.2)
+        have hba : Entry_d E_α (e_α b₀) (e_α a₀) J_α := by chaseₛ [hb'_below.2]
         exact ⟨e_α b₀, ⟨by balance [Iff.mpr, image_member_l] ,
           fun heq => KP.mem_irrefl_d hEαKP (e_α κ) (heq ▸ (he_α κ (e_α b₀)).mpr ⟨b₀, hb₀κ, rfl⟩), hba⟩,
           (hD_ξ_iff b₀ hb₀κ).mpr hb'D⟩
@@ -871,9 +862,7 @@ theoremₛ ma_decided_forces_ma_l (hZFC : M.Models ZFC)
     refine ⟨F_flt, ⟨fun y hy => ⟨((hF_flt y).mp hy).1,
         fun he => KP.mem_irrefl_d hEKP _ (he ▸ (((hF_flt y).mp hy).1 : E.mem y (e_η κ)))⟩,
       ?_, ?_, ?_⟩, fun D hDD' => ?_⟩
-    · obtain ⟨y₀, hy₀_sec⟩ := hSec_gen.inhabited
-      obtain ⟨v₀, hv₀κ, rfl⟩ := (he_α κ y₀).mp hy₀_sec.1
-      exact ⟨e_η v₀, (hFlt_iff v₀ hv₀κ).mpr hy₀_sec⟩
+    · chaseₛ
     · intro x y hxF hyκ hxy
       obtain ⟨x₀, hx₀κ, rfl⟩ := (he_η κ x).mp ((hF_flt x).mp hxF).1
       obtain ⟨y₀, hy₀κ, rfl⟩ := (he_η κ y).mp hyκ
@@ -881,21 +870,15 @@ theoremₛ ma_decided_forces_ma_l (hZFC : M.Models ZFC)
       have hxy_J : Entry_d E_α (e_α x₀) (e_α y₀) J_α := (hJ_α (e_α x₀) (e_α y₀)
         ((image_member_l e_α hi_α he_α).mpr hx₀κ) ((image_member_l e_α hi_α he_α).mpr hy₀κ)).mp
         (hD_step_eq ▸ (hRel_equiv x₀ y₀ hx₀κ hy₀κ).mpr hxy)
-      exact (hFlt_iff y₀ hy₀κ).mpr (hSec_gen.upward (e_α x₀) (e_α y₀) hx_sec
-        ((image_member_l e_α hi_α he_α).mpr hy₀κ) hxy_J)
+      exact (hFlt_iff y₀ hy₀κ).mpr (fillₛ hSec_gen.upward via [(image_member_l e_α hi_α he_α).mpr hy₀κ])
     · intro x y hxF hyF
       obtain ⟨x₀, hx₀κ, rfl⟩ := (he_η κ x).mp ((hF_flt x).mp hxF).1
       obtain ⟨y₀, hy₀κ, rfl⟩ := (he_η κ y).mp ((hF_flt y).mp hyF).1
       obtain_dep ⟨z, hz_sec, hzx, hzy⟩ := hSec_gen.directed (e_α x₀) (e_α y₀)
         ((hFlt_iff x₀ hx₀κ).mp hxF) ((hFlt_iff y₀ hy₀κ).mp hyF)
       obtain ⟨z₀, hz₀κ, rfl⟩ := (he_α κ z).mp hz_sec.1
-      have hzx_R := (hRel_equiv z₀ x₀ hz₀κ hx₀κ).mp (hD_step_eq ▸ (hJ_α (e_α z₀) (e_α x₀)
-        ((image_member_l e_α hi_α he_α).mpr hz₀κ) ((image_member_l e_α hi_α he_α).mpr hx₀κ)).mpr hzx)
-      have hzy_R := (hRel_equiv z₀ y₀ hz₀κ hy₀κ).mp (hD_step_eq ▸ (hJ_α (e_α z₀) (e_α y₀)
-        ((image_member_l e_α hi_α he_α).mpr hz₀κ) ((image_member_l e_α hi_α he_α).mpr hy₀κ)).mpr hzy)
-      exact ⟨e_η z₀, (hFlt_iff z₀ hz₀κ).mpr hz_sec, hzx_R, hzy_R⟩
-    · obtain_dep ⟨b₀, hb₀κ, hb₀_sec, hb₀D⟩ := hHit_D D hDD'
-      exact ⟨e_η b₀, (hFlt_iff b₀ hb₀κ).mpr hb₀_sec, hb₀D⟩
+      chaseₛ
+    · chaseₛ
   · let eη0 := e_η e₀
     letₛ F₀ := ⟪q ∈ eηκ | entry_sat_l(eη0, q, R_set)⟫
     refine ⟨F₀, ⟨fun q hq => ⟨((hF₀ q).mp hq).1, fun he => KP.mem_irrefl_d hEKP _ (he ▸ (((hF₀ q).mp hq).1 : E.mem q (e_η κ)))⟩,

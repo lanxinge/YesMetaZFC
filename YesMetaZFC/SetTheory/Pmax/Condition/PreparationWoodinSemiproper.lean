@@ -76,10 +76,7 @@ private theoremₛ co_safe_window_countable_l {ω κ η E P Q b k A ν}
         rw [eq]
         exact values g bg e hi he hv _ (vs 1))
   · intro w cw p pB bad
-    let ρ : Env M 3 := ⟨Surface.sp_cons w (Surface.sp_cons k (fun _ => α)),fun _ => w⟩
-    have bad₀ : Forces_d M B R B co_bad_row_body_m (co_bad_row_env_l w k α) p :=
-      (forces_env_l (B := B) (R := R) (z := B) Z.1 co_bad_row_body_m co_bad_row_closed_l
-        ρ (co_bad_row_env_l w k α) (fun _ => rfl) p).mp bad
+    have bad₀ : Forces_d M B R B co_bad_row_body_m (co_bad_row_env_l w k α) p := by balance via []
     obtain_dep ⟨θ,γ,y,t,H,Vγ,Vt,C,J,P₀,Q₀,δθ,θγ,γy,yt,tχ,rankθ,rankγ,rankt,rθ,sθ,_,_,mid,bound,hit⟩ :=
       budget
     obtain_dep ⟨μ,s,a,σ,r,q,β,τ,nμ,ns,μV,sV,_,na,_,nσ,rp,cat,proj,βy,βτ,τV,nτ,qr,int⟩ :=

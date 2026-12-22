@@ -113,9 +113,7 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
           · balance [oaL.transitive]
           · exact (αω sup).elim
         let τ : Env E 3 := ⟨fun i => [α,F,G].get i,fun _ => G⟩
-        let ν := image_env_l d τ
-        have fnL := (fn0_sat_l kp.1 ν (.bound 0) (.bound 1) (.bound 2)).mp
-          ((delta0_image_l d di df (fn0_delta_l ..) τ).mp ((fn0_sat_l k.1 τ ..).mpr fn))
+        have fnL : Fn0_d (τ.bound 0).1 (τ.bound 1).1 (τ.bound 2).1 := by transferₛ from fn via d
         have seqL : L.IsSequenceOfLength (kp_pair_l kp) G.val α.val :=
           ⟨oaL,(fn0_function_l kp fnL).1,(fn0_function_l kp fnL).2.1⟩
         have injL : ∀ i j y, Rd_entry_d i y G.val → Rd_entry_d j y G.val → i = j := by
@@ -234,9 +232,7 @@ theoremₛ co_ad_norm_rows_l (Z : M.Models ZF) (k) (wf : WellFounded L.mem)
   have single := co_ad_step_unique_l K wf tag (co_parameter_seed_transitive_l ord aκ xκ seed)
     (eq ▸ wo) order.1 bfun (ω := ω) (κ := κ)
   refine ⟨F,fn,co_ad_prefix_rows_l K hw bRows ord fn single (fun i y => ⟨?_,?_⟩)⟩
-  · intro iy
-    have h := fn.bound_l iy
-    exact ⟨h.1,read i h.1 y h.2 iy⟩
+  · chaseₛ
   · rintro ⟨iκ,h⟩
     obtain_dep ⟨z,zF,iz⟩ := fn.2.1 i iκ
     have e := rc_value_unique_l K co_ad_step_s _ single (read i iκ z zF iz) h

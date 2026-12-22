@@ -70,8 +70,7 @@ theoremₛ kq_query_tables_l {ω N} (hw : M.IsOmega ω) (digits : Npair_d I ω N
     obtain ⟨p₀,pG,rfl⟩ := (ef G p).mp hp
     obtain_dep ⟨i,eq⟩ := (g p₀).mp pG
     subst p₀
-    obtain_dep ⟨eb,ek⟩ := kpair_injective_l E bk (image_kpair_l e ef (code i))
-    exact ⟨i,eb,ek⟩
+    balance via [kpair_injective_l E bk (image_kpair_l e ef (code i))]
   · rintro ⟨i,rfl,rfl⟩
     exact ⟨e (q i),(image_member_l e ei ef).mpr ((g _).mpr ⟨i,rfl⟩),image_kpair_l e ef (code i)⟩
 
@@ -289,8 +288,7 @@ theoremₛ kq_edge_rule_test_l {ω D V H G F L N t o one E S x f p}
     refine se.symm.trans (Classical.byContradiction fun bad => no ?_)
     let a₀ : Fin 6 → M.Domain := fun k => [a,b,i,u,j,w].get k
     have live : ∀ k, M.mem (a₀ k) ω :=
-      Fin.cases (sub a aD) (Fin.cases (sub b bD) (Fin.cases iw (Fin.cases uw (Fin.cases jw
-        (Fin.cases ww (fun k => Fin.elim0 k))))))
+      (by rowₛ)
     refine ⟨a₀,live,(read a₀).mpr ⟨aD,bD,ai,⟨q,qV,qab,c⟩,d,(fx.bound_l id).2,v,vw,y,yw,s,sw,
       (digit d v u).mpr du,(digit y s w).mpr yws,bad⟩,?_⟩
     intro p hp

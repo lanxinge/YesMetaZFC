@@ -33,8 +33,7 @@ theoremₛ cl_strength_parameter_trace_l {ω Ω z p q}
   have em := h.diagram.elementary z z e P.c P.D P.R P.c P.D P.R ze h.first h.first P.src.1 P.src.1
   obtain_dep ⟨k,_,ke⟩ := em.1.1.2.2 P.k.val P.k.property
   have kp := (h.diagram.identity z e ze P.k.val k ke).symm ▸ ke
-  have jm := h.diagram.elementary z Q.k.val (v 14) P.c P.D P.R (v 11) (v 12) (v 13)
-    zj h.first tip P.src.1 src.1
+  haveₛ jm := h.diagram.elementary via [h.first, P.src.1, src.1]
   have fix := co_history_tail_fixed_l Z wf hw zero h.diagram h.linear h.steps h.limits
     (fun _ _ t => h.model_l Z t) root h.first h.first P.src P.transitive ze kp Q.k.val last.predecessor_mem
     (h.diagram.order.forward z Q.k.val (h.diagram.map_bound_l Z zj)) (v 14) zj
@@ -207,8 +206,7 @@ theoremₛ cl_descending_history_l {ω Ω z p E}
     have zg := (pre.arrows z zk (v 14)).mp zv
     obtain_dep ⟨e,re⟩ := hist.leg_l Z last.predecessor_mem (.inr (high iq R))
     have em := hist.diagram.elementary R.k.val δ e (v 11) (v 12) (v 13) d Y S re hq tip sb.1 src.1
-    have rm := hist.diagram.elementary z R.k.val (v 14) P.c P.D P.R (v 11) (v 12) (v 13)
-      zg hist.first hq root.model.1 sb.1
+    haveₛ rm := hist.diagram.elementary via [hist.first, root.model.1, sb.1]
     obtain_dep ⟨a',_,ea⟩ := em.1.1.2.2 R.a.val (rm.1.1.output_mem_of_pairMember pa)
     have eq := jm.1.1.1.2 _ _ _ (hist.diagram.comp z R.k.val δ (v 14) e j zg re zj _ _ _ pa ea) ja
     exact_pack ⟨v 11,v 12,v 13,e,hq,tb,sb,re,eq ▸ ea,
@@ -374,8 +372,7 @@ theoremₛ cl_descending_archive_l {ω Ω z p q E i₀ i₁}
     exact ⟨k,s,(dr k s).mpr ⟨l,kl,ls⟩,S,by balance [edge]⟩
   have fullδ x : M.mem x δ ↔ ∃ i r, Rd_entry_d i r E ∧ ∃ R : Co_pmax_condition_d Z ω Ω z r, M.mem x R.k.val := by
     exact (pδ x).trans ⟨fun ⟨i,r,ir,R,xk⟩ => by
-      obtain_dep ⟨l,_,lr⟩ := (dr i r).mp ir
-      exact ⟨l,r,lr,R,xk⟩,fun ⟨i,r,ir,R,xk⟩ => by
+      chaseₛ,fun ⟨i,r,ir,R,xk⟩ => by
         obtain_dep ⟨k,s,ks,S,rs⟩ := later ir R
         exact ⟨k,s,ks,S,(cl_condition_height_l Z S).2.2.1.transitive _ (co_strength_height_strict_l Z R S rs) x xk⟩⟩
   have fulla x : M.mem x a ↔ ∃ i r, Rd_entry_d i r E ∧ ∃ R : Co_pmax_condition_d Z ω Ω z r, M.mem x R.a.val := by

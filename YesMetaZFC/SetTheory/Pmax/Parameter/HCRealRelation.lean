@@ -169,19 +169,13 @@ theoremₛ kc_bit_rows_l {f g b i j} :
   · rintro ⟨k,ki,kj,v,succ,q,pair,qb⟩
     obtain_dep ⟨p,pair',pf⟩ := ki
     obtain_dep ⟨t,tp,kt⟩ := (kpair_union_l M pair' k).mpr (.inl rfl)
-    obtain_dep ⟨s,sq,vs⟩ := (kpair_union_l M pair v).mpr (.inr rfl)
-    balance via []
+    balance via [(kpair_union_l M pair v).mpr (.inr rfl)]
 
 theoremₛ kc_bit_read_l {I} {ω f g b U}
     (index : Kc_index_d I ω f g) (real : Fn0_d ω ω b) (read : Bc_edges_d I ω b U) (i j : M.Domain) :
     Kc_bit_d f g b i j ↔ Rd_entry_d i j U := by
   rw [kc_bit_rows_l,read i j]
-  constructor
-  · rintro ⟨k,ki,kj,v,sv,kv⟩
-    obtain_dep ⟨iw,jw,code⟩ := (index.read k i j).mp ⟨ki,kj⟩
-    exact_pack ⟨iw,jw,k,(real.bound_l kv).1,v,(real.bound_l kv).2,code,sv,kv⟩
-  · rintro ⟨iw,jw,k,_,v,_,code,sv,kv⟩
-    balance via [(index.read k i j).mpr ⟨iw,jw,code⟩]
+  chaseₛ [index.read]
 
 /-- 对角线给出载体，非对角线给出带端点检查的实际边。 -/
 set_predicate Kc_edge_d / kc_edge_m (f g b i j) in M :=

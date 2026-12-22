@@ -24,8 +24,7 @@ theoremₛ Il_numeric_rows_d.carrier_l {ω α T Q G z E N c X R C}
   obtain_dep ⟨atRoot,small⟩ := rows.bounds i p a A V d Y S π row.archive row.old_entry row.old_model row.code dst
   by_cases eq : i = z
   · have ec := diag.model_function.2 z a c (eq ▸ row.old_entry) root
-    have ed := (atRoot eq).1.symm.trans ec
-    exact (smdl_unique_l I (ed ▸ dst) src).1.symm ▸ xC
+    chaseₛ
   · exact fun y hy => wC y (small eq y hy)
 
 end
@@ -64,8 +63,7 @@ theoremₛ il_history_numeric_rank_l {ω α T Q G z c X R κ J H ν V}
   have id := (rows.bounds z q c X R e X' R'' σ base.archive root src base.code base.new_model).1 rfl
   obtain_dep ⟨e',fix⟩ := id
   subst e
-  obtain_dep ⟨H',root',steps',hread⟩ := il_recode_successors_l ZC hw diag recode arrows root src src base.archive base.code
-    κX JX (fix κ κX) (fix J JX) kx th un steps
+  obtain_dep ⟨H',root',steps',hread⟩ := fillₛ il_recode_successors_l via [base.archive, base.code, fix κ κX, fix J JX]
   have limits' := il_recode_limits_l Z diag recode arrows limits
   obtain_dep ⟨C,CV,xC,wC⟩ := v_joint_bound_l I rank ((src.1).mem_l M (v_transitive_l I rank) cV).1 wV
   have cap {i d A B : M.Domain} (nd : Rd_entry_d i d N) (m : Smdl_d I d A B) : M.MemberSubset A C :=
@@ -122,8 +120,7 @@ theoremₛ il_numeric_bad_l {ω α T Q G z c X R κ J H i d Y S j a b f ν V}
       Il_descent0_d ω Y' S' b' f' ∧
       M.mem T V ∧ M.mem N V ∧ M.mem K V ∧ M.mem H' V ∧ M.mem b' V ∧ M.mem f' V := by
   obtain_dep ⟨E,N,K,H',C,rows,arrows,new,root',steps',limits',TV,NV,KV,HV,CV,cap⟩ :=
-    il_history_numeric_rank_l ZC hw diag linear zα empty root src κX JX kx th un steps limits sizeα sizeX
-      lim rank wV aV cV
+    (fillₛ il_history_numeric_rank_l via [])
   let recode := rows.toIl_recode_rows_d
   obtain_dep ⟨m,A',R',q,e,X',R'',σ,base⟩ := recode.node_l Z diag zα
   have em := diag.model_function.2 z m c base.old_entry root

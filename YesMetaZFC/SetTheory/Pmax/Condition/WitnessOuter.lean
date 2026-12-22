@@ -138,14 +138,13 @@ theoremₛ co_witness_outer_ground_l ..
       ∃ (code : Rt_tuple_d (fun i : Fin 3 => [Q.D,Q.J.val,Q.a.val].get i) q) (j : M.Domain),
         Kh_counted_in_d Q.D ω p ∧ Co_strength_at_d Z P (Q.condition_l CM code) j ∧
         Co_witness_in_d K ψ Q.D Q.k.val j Q.J.val Q.A₀ x := by
-  obtainₛ S, pair := ⟪ω ×ₖ ω⟫
-  obtainₛ L, letters := ⟪ω ×ₖ S⟫
+  letₛ L := ⟪ω ×ₖ (ω ×ₖ ω as S)⟫ with letters
   obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
   let u := co_rw_source_l ω z p x P.c P.k.val P.J.val P.a.val S L C
-  have own := co_rw_source_hc_l CM hw hΩ zero P xP pair letters codes
-  have put := co_witness_outer_reflect_l CM d wf hw hΩ zero P xP ψ pair letters codes
+  have own := co_rw_source_hc_l CM hw hΩ zero P xP hS letters codes
+  have put := co_witness_outer_reflect_l CM d wf hw hΩ zero P xP ψ hS letters codes
     ad rank bV rV oβ pow size τβ prod pow' size' ρβ O gen e gb ei ef ec witness
-  obtain_dep ⟨w,h⟩ := (co_witness_reflect_iff_l CM wf hw hΩ ψ u rfl zero own pair letters codes).mp put
-  exact co_witness_ground_prepare_l CM d wf hw hΩ zero P xP pair letters codes ψ h
+  obtain_dep ⟨w,h⟩ := (co_witness_reflect_iff_l CM wf hw hΩ ψ u rfl zero own hS letters codes).mp put
+  exact co_witness_ground_prepare_l CM d wf hw hΩ zero P xP hS letters codes ψ h
 
 end YesMetaZFC.SetTheory.Pmax

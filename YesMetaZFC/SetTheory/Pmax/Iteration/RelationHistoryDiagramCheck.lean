@@ -22,8 +22,7 @@ theoremₛ il_linear0_iff_l (hE : Extensional M) {α T} : Il_linear0_d α T ↔
     have bounds i j : Rd_entry_d i j T → M.mem i α ∧ M.mem j α := by
       rintro ⟨p,pair,h⟩
       obtain_dep ⟨i',iα,j',jα,pair'⟩ := pairs p h
-      obtain_dep ⟨ei,ej⟩ := kpair_injective_l M pair' pair
-      exact ⟨ei ▸ iα,ej ▸ jα⟩
+      chaseₛ
     have forward i j (h : Rd_entry_d i j T) := let b := bounds i j h; (linear i b.1 j b.2).mp h
     have edge {i j : M.Domain} (jα : M.mem j α) (ij : M.mem i j) :=
       (linear i (ord.transitive j jα i ij) j jα).mpr (.inr ij)
@@ -151,8 +150,7 @@ theoremₛ il_history_core0_archive_l {S ω α T Q G}
     obtain_dep ⟨q,qc,rq⟩ := (kpair_union_l M m.1 R).mpr (.inr rfl)
     exact ⟨X,by balance [tr] ,R,by balance [tr] ,(smdl0_iff_l kp).mpr m⟩
   · exact fun i _ f _ m x _ y _ xy => diag.identity i f (it_map0_iff_l.mp m) x y xy
-  · exact fun i _ j _ k _ f _ g _ h _ ij jk ik x _ y _ z _ xy yz =>
-      diag.comp i j k f g h (it_map0_iff_l.mp ij) (it_map0_iff_l.mp jk) (it_map0_iff_l.mp ik) x y z xy yz
+  · balance [diag.comp, it_map0_iff_l.mp]
 
 /-- 在包含原表的共同传递支撑上，有界验证恢复原图的所有初等性、恒等式及复合律。 -/
 theoremₛ il_history_diagram0_iff_l {S ω L C P α T Q G W A}

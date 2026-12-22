@@ -38,8 +38,7 @@ theoremₛ Co_generic_root_d.real_trace_l
   obtain_dep ⟨i,iC,li⟩ := cof l ((cone.domain l).mpr ⟨h,lh⟩)
   have iΩ := sub i iC
   obtain_dep ⟨p',gq,U,lt,rfl⟩ := (mark i).mp iC
-  obtain_dep ⟨v,av⟩ := root.archives p' U lt
-  obtain_dep ⟨D,check⟩ := av
+  obtain_dep ⟨v, D, check⟩ := root.archives p' U lt
   obtain_dep ⟨A₁,aD,arc,trA⟩ := stable p' (feed p' gq) D v check
   obtain_dep ⟨_,_,_,_,old,last,tip,tr,srcD,zf,_,_⟩ := cl_chain_archive_read_l W hw P U prow ⟨D,check⟩
   have keep := root.prefixes p' gq U lt v ⟨D,check⟩ _ ((image_member_l j ji jf).mpr last.predecessor_mem)
@@ -126,8 +125,7 @@ theoremₛ cl_witness_generic_l {M : Structure} (CM : M.Models ZFC)
     change Cl_trace_cone_d ω z C₀ (t 10) (t 18) (t 17) B A A₀ at stable
     rwa [ce,tk,tJ,ta] at stable
   obtain_dep ⟨T',Q',F',H',u',Y',root'⟩ := roots q gq S
-  obtain_dep ⟨_,_,comp,ju,_⟩ := co_generic_root_compare_l W Z CM e ei ef j ji jf wf hw hw' ow hΩ
-    zero cover P S gq pq root root' av
+  obtain_dep ⟨_,_,comp,ju,_⟩ := fillₛ co_generic_root_compare_l via []
   obtain_dep ⟨A',_,aa,realTrace⟩ := root'.real_trace_l W Z j ji jf wfN hw ow S (fun r gr => (gen.proper r gr).1) aD real trace
   obtain_dep ⟨J',jj,nsTrace⟩ := ns q gq S T' Q' F' H' u' Y' root'
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,srcY,cone,_,zu,ku,_,_,_⟩ := root'.terminal

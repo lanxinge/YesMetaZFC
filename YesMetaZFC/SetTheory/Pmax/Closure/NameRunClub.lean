@@ -188,8 +188,7 @@ theoremₛ cl_name_stationary_above_l (k) {κ C U γ}
     (γκ) : ∃ β, M.mem β C ∧ M.mem β U ∧ M.mem γ β := by
   obtain_dep ⟨D,hD,cap⟩ := cl_name_tail_club_l k lim club γκ
   obtain_dep ⟨β,βU,βD⟩ := stat.2 D hD
-  obtain ⟨βC,gβ⟩ := (cap β).mp βD
-  exact ⟨β,βC,βU,gβ⟩
+  balance via [(cap β).mp βD]
 
 /-- 对该运行中任意旧枚举项，同一准备行中的每个有界初段之后都有 V4 命中见证。
     命中读出的像使用当时条件保存的实际原根腿。 -/

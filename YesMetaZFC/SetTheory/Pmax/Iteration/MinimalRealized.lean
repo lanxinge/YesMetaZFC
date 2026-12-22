@@ -92,11 +92,9 @@ theoremₛ il_min_earlier_bad_false_l
   have mF : F.mem (f (s 7)) (e N) := mem.mpr (s 7).property
   obtain_dep ⟨sub,cut⟩ := smem_cut_l K' srcF trF mF rootF
   let ξ : Env L 3 := ⟨Fin.cases κ (Fin.cases (s 7) (fun _ => P)),fun _ => κ⟩
-  have bd := (il_budget_sat_l kpF.1 (image_env_l g ξ) (.bound 0) (.bound 1) (.bound 2)).mp
-    ((formula_image_l g gonto grel _ ξ).mp ((il_budget_sat_l kp.1 ξ (.bound 0) (.bound 1) (.bound 2)).mpr budget))
+  have bd : Il_budget_d (g (ξ.bound 0)) (g (ξ.bound 1)) (g (ξ.bound 2)) := by transferₛ from budget via g
   let ψ : Env L 2 := ⟨Fin.cases κ (fun _ => J),fun _ => κ⟩
-  have id := (id_ideal_sat_l (image_env_l g ψ) (.bound 0) (.bound 1)).mp
-    ((formula_image_l g gonto grel _ ψ).mp ((id_ideal_sat_l ψ (.bound 0) (.bound 1)).mpr ideal))
+  have id : Id_ideal_d (g (ψ.bound 0)) (g (ψ.bound 1)) := by transferₛ from ideal via g
   have raw : ¬ WellFounded (fun x y : {x // F.mem x B ∧ Rd_entry_d x a S} => Rd_entry_d x.val y.val S) := by
     intro well
     let t (x : {x : (smdl_structure_l I' (R := S) dst.2.1).Domain // Rd_entry_d x.val a S}) :
@@ -272,11 +270,7 @@ theoremₛ il_min_realized_false_l {ω N c R}
   rcases le with eq | lt
   · subst i
     let a' (i : Fin 4) := f (a i)
-    let s' (i : Fin 10) := f (s i)
-    have min' := il_min_original_iso_l kp kL f fs fr a minimum
-    have seed' := il_window_seed_iso_l kp kL f fs fr a s seed
-    exact il_min_lifted_tail_false_l CF wfF enumerate onto wF srcF trF kL weak' rank' a' s' min' seed'
-      rootF kD' thD' uD' small linear lift steps limits li start last dst leg ey down earlier
+    balance [il_min_original_iso_l, il_window_seed_iso_l, il_min_lifted_tail_false_l]
   · have lift₀ : Il_lifted_d W (e ω) (e (s 4).val) (e κ.val) (e (a 3).val) H (e c) (e (s 7).val) (e (s 7).val) v := by
       rw [← eqω,← eqκ]
       exact lift

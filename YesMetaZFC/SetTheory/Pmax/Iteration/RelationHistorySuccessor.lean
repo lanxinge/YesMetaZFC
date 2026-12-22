@@ -71,12 +71,7 @@ theoremₛ il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F c X R d Y S c' X
       · subst i
         have em := tip h.marker_domain as im
         have ek := tip h.factor_domain fs ik
-        have ec := tip small.model_domain qs ic
-        have ed := tip large.model_domain qt id
-        subst m k c₀ d₀
-        obtain ⟨rfl,rfl⟩ := smdl_unique_l I xc dst
-        obtain ⟨rfl,rfl⟩ := smdl_unique_l I yd big'
-        exact ⟨sv.1.1.output_mem_of_pairMember ab,inject,onto,atomic⟩
+        chaseₛ [small, large]
     · intro i j g m n ig im jn
       rcases split j ((a'.2.2 j).mpr ⟨n,jn⟩) with hj | hj
       · have g₀ := old_map hj gt ig
@@ -90,11 +85,7 @@ theoremₛ il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F c X R d Y S c' X
           exact (comp.2 m b).mpr ⟨a,by balance [h.marker_move, old] ,ab⟩
         · subst i
           have em := tip h.marker_domain as im
-          subst m
-          have nd := (qt α d').mpr (.inr ⟨rfl,rfl⟩)
-          have fg := q.elementary α α g d' Y' S' d' Y' S' ig nd nd big' big'
-          obtain_dep ⟨n,_,bn⟩ := fg.1.1.2.2 b (sv.1.1.output_mem_of_pairMember ab)
-          exact (q.identity α g ig b n bn).symm ▸ bn
+          chaseₛ [q]
     · intro i j g k m n ig ik im jn x y z w xy xz zw
       rcases split j ((j'.2.2 j).mpr ⟨n,jn⟩) with hj | hj
       · have g₀ := old_map hj gs ig
@@ -111,8 +102,7 @@ theoremₛ il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F c X R d Y S c' X
           balance [square, h.commute, old]
         · subst i
           have em := tip h.factor_domain fs im
-          subst m
-          exact (p.identity α g ig x y xy) ▸ (q.identity α k ik z w zw) ▸ xz
+          chaseₛ [p, q]
   exact_pack ⟨β,U,Q₁,G₁,Q₂,G₂,A',F',e₁,e₂,hβ,p,q,paired,order,qs,qt,gs,gt,as,fs,edge,edge'⟩
 
 end YesMetaZFC.SetTheory.Pmax

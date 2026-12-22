@@ -402,8 +402,7 @@ theoremₛ ns_array_closure_fn_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   refine ⟨hκy, hξy', fun n F_n β τ hnω hnFn hβξ hβτ V_y B_y R_y hVy hColy => ?_⟩
   obtain_dep ⟨V', hV', hτV'⟩ := hClose n F_n β τ hnω hnFn hβξ hβτ
   have hτVy : M.mem τ V_y := (ZF.v_unique_l I hZF hV' hVy) ▸ hτV'
-  have hNice_η : Lcoll_nice_sub_d M e₀ κ B_η τ :=
-    ((hArr.2.2.2.2 n F_n hnFn).2.2.1 β τ hβτ).1
+  have hNice_η : Lcoll_nice_sub_d M e₀ κ B_η τ := by chaseₛ [hArr.2.2.2]
   have hNice_y : Lcoll_nice_sub_d M e₀ κ B_y τ := by balance [lcoll_nice_sub_from_v_mem_l]
   have he₀By : M.mem e₀ B_y := (hColy.1 e₀).mpr
     ⟨⟨fun _ hp => False.elim (hArr.2.2.1 _ hp), fun _ _ _ ⟨p, _, hp⟩ => False.elim (hArr.2.2.1 p hp)⟩,

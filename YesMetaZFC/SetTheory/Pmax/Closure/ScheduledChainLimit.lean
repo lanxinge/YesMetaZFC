@@ -19,16 +19,12 @@ theoremₛ Cl_row_core_d.constructible_parameter_l {ω Ω z a E F N J X}
   obtain_dep ⟨p,P,r,v,ip,ir,tag,record,_,_⟩ := h.row i Y V iy iv
   obtain_dep ⟨_,row⟩ := P.row_l Z wf hw
   obtain_dep ⟨hist,_,endCode,tr,last,j,k,a',_,_⟩ := cl_limit_record_read_l Z hw P row record
-  have em := hist.diagram.elementary z Ω (v 14) P.c P.D P.R (v 11) (v 12) (v 13)
-    j hist.first endCode P.src.1 last.1
+  haveₛ em := hist.diagram.elementary via [hist.first, P.src.1, last.1]
   let L := smdl_structure_l I (R := P.R) P.src.1.2.1
   let H := smdl_structure_l I (R := v 13) last.1.2.1
   obtain_dep ⟨x,par⟩ := P.parameter
   let ρ : Env L 4 := ⟨fun i => [P.w,P.k,P.a,x].get i,fun _ => P.w⟩
-  have sub₀ : M.MemberSubset x.val P.w.val :=
-    ((Formula.satisfies_subset_iff (image_env_l (M := L) (N := M) Subtype.val ρ) (.bound 3) (.bound 0)).mp
-      ((smem_delta_image_l I P.src P.transitive (φ := Formula.subset (.bound 3) (.bound 0)) (.atom ..) ρ).mp
-        ((Formula.satisfies_subset_iff ρ (.bound 3) (.bound 0)).mpr par.2.1)))
+  have sub₀ : M.MemberSubset x.val P.w.val := by transferₛ from par.2.1 via P.src
   have sub : M.MemberSubset x.val ω := Eq.mp (congrArg (M.MemberSubset x.val) P.omega_eq) sub₀
   have wX₀ : M.mem P.w.val P.D := P.w.property
   have wX : M.mem ω P.D := Eq.mp (congrArg (fun t => M.mem t P.D) P.omega_eq) wX₀

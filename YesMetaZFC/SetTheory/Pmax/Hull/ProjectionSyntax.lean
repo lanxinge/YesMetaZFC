@@ -47,8 +47,7 @@ theoremₛ mh_branch_iff_l {ω Q F T x q} (hw : M.IsOmega ω) (space : Fseq_spac
       obtain_dep ⟨s,st,fs,sq⟩ := pre n hn
       exact ⟨s,st,(ds_restrict_iff_l I (fn0_function_l kp fs) f.1).mpr sq⟩
     have push {i a} (ia : Rd_entry_d i a x) : ∃ p b, Rd_entry_d i p q ∧ KPair_d M p a b := by
-      obtain_dep ⟨p,_,ip,_,_,b,_,pair⟩ := left i (fx.bound_l ia).1 a (fx.bound_l ia).2 ia
-      exact ⟨p,b,ip,pair⟩
+      balance via [left i (fx.bound_l ia).1 a (fx.bound_l ia).2 ia]
     refine ⟨f,branch,fn0_function_l kp fx,fun i a => ⟨push,?_⟩⟩
     rintro ⟨p,b,ip,pair⟩
     obtain_dep ⟨a',_,ia'⟩ := fx.2.1 i (fq.bound_l ip).1

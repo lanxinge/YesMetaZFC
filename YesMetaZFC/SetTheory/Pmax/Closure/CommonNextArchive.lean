@@ -34,8 +34,7 @@ theoremₛ Cl_limit_row_table_d.next_archive_l
         ∀ c R d S, Smem_d I c Y R → Smem_d I d A S → Smap_d I ω c d Y A f) ∧
       ∃ r v, M.mem r W ∧ Rt_tuple_d v r ∧ Cl_limit_record_d ω z δ a p v ∧ Rd_entry_d r r' j := by
   obtain_dep ⟨p,r,root,v,w,g,ip,rW,code,old,vy,vl,img,wβ,new,hist,same,edge,values⟩ :=
-    h.archive_tail_l CM wf hw zero ef u sub norm avoid rel pool model raw iso fn read
-      δβ jδ fix il iy iL lw lJ
+    (fillₛ h.archive_tail_l via [])
   obtain_dep ⟨d,S,Q,work,sep,ωW,nw,height⟩ := h.theory l W J₀ lw lJ
   have lω := (h.models.2 l).mpr ⟨W,lw⟩
   have into : M.MemberSubset W X := fun x hx => (h.union x).mpr ⟨l,lω,W,lw,hx⟩
@@ -58,9 +57,7 @@ theoremₛ Cl_limit_row_table_d.next_archive_l
   obtain_dep ⟨H,hW,f,fW,cover⟩ := hc
   obtain ⟨ωδ,tail⟩ := cl_work_omega_tail_l Z hw work ωW nw height into u avoid
   have ff := fn0_function_l K cover.2.2.1
-  have count : M.IsSetInjectionFromTo I f H ω :=
-    ⟨ff,fun x y n xn yn => cover.2.2.2 x (ff.input_mem_of_pairMember xn)
-      y (ff.input_mem_of_pairMember yn) n (ff.output_mem_of_pairMember xn) xn yn⟩
+  have count : M.IsSetInjectionFromTo I f H ω := by chaseₛ [cover.2.2, ff]
   obtain_dep ⟨hh,hfix⟩ := cl_common_counted_fixed_l Z hw (cl_work_cover_chain_l CM hw h) (h.kp_cover_l CM hw)
     u sub norm tail work.limit.1 ωδ (into δ work.kappa_mem) (into H hW) (into f fW) count cover.1
     rel pool model iso read

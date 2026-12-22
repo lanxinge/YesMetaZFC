@@ -168,9 +168,7 @@ theoremₛ cl_branch_collect_choice_l .. {Ω X}
   have step i F (iΩ : M.mem i Ω) (run : M.IsRecursiveSequence I (ψ.denote η) F i) :
       ∃ y, ψ.denote η F y := by
     by_cases hi : ∃ x, Rd_entry_d x i g
-    · obtain_dep ⟨x,xi⟩ := hi
-      obtain_dep ⟨y,hy⟩ := total x (ig.1.input_mem_of_pairMember xi)
-      exact ⟨y,(read F y).mpr ⟨i,iΩ,run.1.2.2,.inl ⟨x,xi,hy⟩⟩⟩
+    · chaseₛ [ig, run.1.2]
     · exact ⟨Ω,(read F Ω).mpr ⟨i,iΩ,run.1.2.2,.inr ⟨hi,rfl⟩⟩⟩
   obtain_dep ⟨H,run⟩ := cl_branch_recursive_l K lim branch ψ η step
   have valid {x i y : M.Domain} (xi : Rd_entry_d x i g) (iy : Rd_entry_d i y H) : φ.denote ρ x y := by
@@ -190,9 +188,7 @@ theoremₛ cl_branch_collect_choice_l .. {Ω X}
   have edge x y : Rd_entry_d x y F ↔ ∃ i, Rd_entry_d x i g ∧ Rd_entry_d i y H := by
     constructor
     · rintro ⟨p,tag,pF⟩
-      obtain_dep ⟨x',_,y',_,tag',i,_,xi,iy⟩ := ((cut p).mp pF).2
-      obtain_dep ⟨ex,ey⟩ := kpair_injective_l M tag' tag
-      exact ⟨i,ex ▸ xi,ey ▸ iy⟩
+      chaseₛ
     · rintro ⟨i,xi,iy⟩
       obtain_dep ⟨p,tag⟩ := (I).total x y
       have xX := ig.1.input_mem_of_pairMember xi
@@ -205,12 +201,8 @@ theoremₛ cl_branch_collect_choice_l .. {Ω X}
     exact ⟨y,(range y).mpr ⟨i,iy⟩,(edge x y).mpr ⟨i,xi,iy⟩⟩
   refine ⟨Y,F,⟨⟨fun p pF => ?_,fun x y z xy xz => ?_⟩,fun x => ?_,choose⟩,fun x y xy => ?_⟩
   · balance via [((cut p).mp pF).2]
-  · obtain_dep ⟨i,xi,iy⟩ := (edge x y).mp xy
-    obtain_dep ⟨j,xj,jz⟩ := (edge x z).mp xz
-    exact run.1.2.1.2 i y z iy (ig.1.1.2 x i j xi xj ▸ jz)
-  · exact ⟨fun hx => (choose x hx).imp fun _ hy => hy.2,fun ⟨y,xy⟩ => by
-      obtain_dep ⟨i,xi,_⟩ := (edge x y).mp xy
-      exact ig.1.input_mem_of_pairMember xi⟩
+  · chaseₛ [run.1.2.1, ig.1.1]
+  · chaseₛ
   · balance [valid] via [(edge x y).mp xy]
 
 end YesMetaZFC.SetTheory.Pmax

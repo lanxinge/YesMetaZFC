@@ -63,8 +63,7 @@ theoremₛ il_history0_rank_l {ω L C P α T Q G z c X R κ J H ν μ V U₀}
     (νμ : M.mem ν μ) (lim' : M.IsLimitOrdinal μ) (rank' : V_d I μ U₀) :
     ∃ D W A U B, Il_history0_d kp U₀ ω L C α T Q G z κ J H D W A U B ∧
       M.mem D U₀ ∧ M.mem W U₀ ∧ M.mem A U₀ ∧ M.mem U U₀ ∧ M.mem B U₀ := by
-  obtain_dep ⟨S,D,W,A,U,B,rA,rB,_,_,hist,check⟩ := il_history0_l ZC hw diag linear hz empty root src
-    κX JX kX theory uniform steps limits sizeα sizeX prod ops codes
+  obtain_dep ⟨S,D,W,A,U,B,rA,rB,_,_,hist,check⟩ := fillₛ il_history0_l via []
   obtain_dep ⟨_,_,_,_,_,_,dh,sh,_⟩ := hist
   have ah := dh.2
   have wSub : M.MemberSubset W V := by

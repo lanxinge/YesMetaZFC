@@ -39,8 +39,7 @@ theoremₛ co_raw_archive_l {ω κ D c R P U o F π B S j}
     · rintro ⟨C,cD,tab⟩
       have arb := (trace cD).mp tab
       let φ : Delta0UnarySchema 1 := {code := .mem 0 1,delta0 := .mem _ _}
-      let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-      obtain_dep ⟨E,eD,inter⟩ := il_delta_separate_l Z src tr kD φ ρ (fun _ => cD) κD
+      obtain_dep ⟨E,eD,inter⟩ := il_delta_separate_l Z src tr kD φ envₛ[C] (fun _ => cD) κD
       have cut x : M.mem x E ↔ M.mem x κ ∧ M.mem x C :=
         (inter x).trans (and_congr_right fun _ => Iff.rfl)
       have eq := Z.1.eq_of_same_members E A (fun x => (cut x).trans (arb x).symm)
@@ -106,9 +105,7 @@ theoremₛ co_seed_raw_successor_l {ω κ D c R P J p}
   obtain_dep ⟨d,_,coord⟩ := co_ult_id_class_l Z hw tr src kD κD th lim power ultra norm null bound archive
   obtain_dep ⟨ι,ident,read⟩ := smap_identity_l I Z (X := B) (c := o) hw
   have bij : M.IsSetBijectionFromTo I ι B B := ⟨ident.1,fun x hx => ⟨x,hx,(read x x).mpr ⟨hx,rfl⟩⟩⟩
-  have comp : It_comp_d j ι j := ⟨map.1.1.1.1,fun x y => ⟨
-    fun xy => ⟨y,xy,(read y y).mpr ⟨map.1.1.output_mem_of_pairMember xy,rfl⟩⟩,
-    fun ⟨z,xz,zy⟩ => ((read z y).mp zy).2 ▸ xz⟩⟩
+  have comp : It_comp_d j ι j := by chaseₛ
   obtain ⟨g₀,gD⟩ := count
   obtainₛ inc, iF := ⟪F ↪ D⟫ using I via (fun v h => ((rep v).mp h).1)
   obtainₛ e, eF := ⟪g₀ ∘ inc⟫ via iF, gD
@@ -117,8 +114,7 @@ theoremₛ co_seed_raw_successor_l {ω κ D c R P J p}
   have onto : M.IsSetSurjectiveOnto I v ω B := by
     intro b bB
     obtain_dep ⟨r,rb⟩ := (model.map.range b).mp bB
-    obtain_dep ⟨i,iw,ri⟩ := eF.1.2.2 r (model.map.projection.input_mem_of_pairMember rb)
-    exact ⟨i,iw,(vread i b).mpr ⟨iw,r,ret r i ri,rb⟩⟩
+    chaseₛ [model.map]
   obtain_dep ⟨w,inj,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal Z I (hw.isOrdinal kp) vf onto
   exact_pack ⟨Q,U,t,o,F,π,B,S,j,d,pu,⟨w,inj⟩,raw,archive,
     ⟨Q,κ,t,P,U,o,F,π,B,S,j,ι,raw,archive,model.code,bij,ident,comp⟩,coord⟩
@@ -162,21 +158,16 @@ private theoremₛ co_seed_coordinates_l {ω κ D c R P H o B S j d a Y T k ν}
     constructor
     · intro yu
       obtain_dep ⟨b,_,by₀⟩ := bij.2 y (trY u uY y yu)
-      obtain_dep ⟨x,xκ,xb⟩ := (coord.below b).mp ((rel by₀ du).mpr yu)
-      exact ⟨x,xκ,(comp.2 x y).mpr ⟨b,xb,by₀⟩⟩
-    · rintro ⟨x,xκ,xy⟩
-      obtain_dep ⟨b,xb,by₀⟩ := (comp.2 x y).mp xy
-      exact (rel by₀ du).mp ((coord.below b).mpr ⟨x,xκ,xb⟩)
+      chaseₛ [coord.below, rel, comp]
+    · chaseₛ [comp, rel, coord.below]
   have fix := (mem_embedding_fixed_l Z tr mk.1
     (fun _ _ _ _ xx yy => mk.member_l I Z hw src dst xx yy)
     (ord.mem uκ').transitive (fun y hy => ((below y).mp hy).imp fun _ h => h.2)).2
   have eq : u = κ := Z.1.eq_of_same_members u κ fun x => ⟨fun xu => by
-    obtain_dep ⟨y,yκ,yx⟩ := (below x).mp xu
-    exact (mk.1.2 y x x yx (fix x xu)) ▸ yκ,
+    chaseₛ,
     fun xκ => by
       obtain_dep ⟨y,_,xy⟩ := mk.1.1.2.2 x (tr κ κD x xκ)
-      have yu := (below y).mpr ⟨x,xκ,xy⟩
-      exact (mk.1.2 x y y xy (fix y yu)).symm ▸ yu⟩
+      chaseₛ⟩
   refine_pack ⟨eq ▸ du,κ',κk,eq ▸ uκ',fun x h => fix x (eq.symm ▸ h),?_⟩
   intro A y AP ay
   obtain_dep ⟨b,Ab,by₀⟩ := (comp.2 A y).mp ay
@@ -239,9 +230,7 @@ theoremₛ co_succ_terminal_range_l {ω κ D c R P H J a Y T k b W V s r}
     obtain_dep ⟨z,zB,zx⟩ := bij.2 x (tail.1.1.input_mem_of_pairMember xy)
     obtain_dep ⟨g,gz⟩ := (model.map.range z).mp zB
     obtain_dep ⟨_,f,ff,fg⟩ := (family g).mp (model.map.projection.input_mem_of_pairMember gz)
-    obtain_dep ⟨F,fF,κx⟩ := value ff fg gz zx
-    obtain_dep ⟨Q,fQ,κy⟩ := moved fF xy κx
-    exact ⟨f,Q,rf.mp ff,fQ,κy⟩
+    chaseₛ
   · rintro ⟨f,Q,sf,fQ,κy⟩
     have ff := rf.mpr sf
     let u : (smdl_structure_l I (R := R) src.1.2.1).Domain := ⟨f,ff.mem_l I⟩
@@ -261,8 +250,7 @@ theoremₛ co_succ_terminal_range_l {ω κ D c R P H J a Y T k b W V s r}
     obtain_dep ⟨w,_,cw⟩ := rm.1.1.2.2 C' cD
     obtain_dep ⟨v,_,κ'v⟩ := tail.1.1.2.2 κ' (km.1.1.output_mem_of_pairMember kκ')
     have funQ := (rm.function_l Z hw tr trW src last ((total.2 κ v).mpr ⟨κ',kκ',κ'v⟩) cw fQ).mp funf
-    have same := (fn0_function_l kp funQ).1.2 κ y' y (eq ▸ κy') κy
-    exact ⟨x,same ▸ xy'⟩
+    chaseₛ
 
 /-- 已证良基的原后继坍塌到实际传递模型，坍塌保持原滤子和完整历史证书。 -/
 theoremₛ co_seed_collapse_l {ω κ D c R P U J q t o F π B S j d}

@@ -86,18 +86,7 @@ theoremₛ co_history_add_successor_l {ω α ξ T Q G z κ₀ J₀ H p κ J c X 
         · exact Z.1.eq_of_same_members k ξ eq
       subst k
       refine ⟨U,(filters α U).mpr (.inr ⟨rfl,rfl⟩),?_⟩
-      intro r ζ K a C A b B V f zr kr jr ka sa ib sb jf
-      have eR := diag.map_unique_l Z ((mapOld z ξ r hα.predecessor_mem).mp zr) zp
-      subst r
-      have eκ := rootMap.1.1.1.2 κ₀ ζ κ kr kκ
-      have eJ := rootMap.1.1.1.2 J₀ K J jr jJ
-      have eC := diag.model_function.2 ξ a c (mOld ξ a hα.predecessor_mem ka) xc
-      have eB := ((models α b).mp ib).elim (fun old => (no ((diag.model_domain α).mpr ⟨b,old⟩)).elim) And.right
-      have ej := new.map_unique_l Z jf edge
-      subst ζ K a b f
-      obtain ⟨rfl,rfl⟩ := smdl_unique_l I sa src
-      obtain ⟨rfl,rfl⟩ := smdl_unique_l I sb dst
-      exact succ
+      chaseₛ [diag, new]
   have newLimits : Il_input_limits_d Z β Q' G' := by
     intro i a B S hi lim ia sa y yB
     rcases split i hi with iα | eq

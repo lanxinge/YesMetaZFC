@@ -23,8 +23,7 @@ theoremₛ il_identity_trace_l {c X R κ D u B A}
   constructor
   · intro iA
     obtain_dep ⟨_,j,ij,jb⟩ := (trace i).mp iA
-    have e := ((coord i j).mp ij).2
-    exact ((src.2 i B).mp (e.symm ▸ jb)).2.2
+    chaseₛ
   · intro ib
     have iX := tr B bX i ib
     have iD := (cut i).mpr ((src.2 i κ).mpr ⟨iX,κX,sub i ib⟩)
@@ -68,9 +67,7 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
       have iX := trX B bX i ib
       have iD := (cut i).mpr ((src.2 i κ).mpr ⟨iX,κX,sub i ib⟩)
       exact ⟨iD,i,(coord i i).mpr ⟨iD,rfl⟩,(src.2 i B).mpr ⟨iX,bX,ib⟩⟩
-    · rintro ⟨_,r,ir,rb⟩
-      have eq := ((coord i r).mp ir).2
-      exact ((src.2 i B).mp (eq.symm ▸ rb)).2.2
+    · chaseₛ
   have filter (B : M.Domain) : M.mem B U ↔ M.mem B H := by
     constructor
     · intro bU
@@ -186,11 +183,7 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
       · intro ta
         obtain_dep ⟨t₀,tκ,tt⟩ := upper t ta
         exact fix t₀ tκ t tt ▸ tκ
-    refine ⟨eq.symm ▸ aY,fun i iκ => ?_,fun ζ kζ => eq.symm ▸
-      (member κ ζ κX (fun _ h => h) kζ).mp ((filter κ).mp κU),
-      fun B bH => ⟨gen.2.1 B bH,subH bH⟩,fun B B' bX sub bb => eq.symm ▸ member B B' bX sub bb⟩
-    obtain_dep ⟨i',_,ii'⟩ := map.1.1.2.2 i (trX κ κX i iκ)
-    exact (fix i iκ i' ii').symm ▸ ii'
+    chaseₛ [gen.2, map.1.1.2]
   intro a' a'a
   have a'Y : M.mem a' Y := trY a aY a' a'a
   obtain_dep ⟨r,rC,ra'⟩ := bij.2 a' a'Y

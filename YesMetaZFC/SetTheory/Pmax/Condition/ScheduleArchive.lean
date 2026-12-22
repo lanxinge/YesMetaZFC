@@ -45,9 +45,8 @@ theoremₛ co_history_scheduled_successor_l
   obtain_dep ⟨k,J,P,kk,jj,_,row⟩ := root.image_l Z hw tr src map
   obtain_dep ⟨A,Ap,Aj,only,selected⟩ := choose p k J P zp kk jj row
   obtain_dep ⟨β,T',Q',G',H',U,Y,a,W,g,k',hβ,out,lin,ss,ll,qr,gr,hr,qa,ga,AU,yt,tgt,cy,kg,grow,fix,read⟩ :=
-    co_history_seed_successor_l Z hw dc oΩ αΩ iterable hα diag linear steps limits zc zp kk jj xd tr src
-      row.kp count row.kappa_mem row.power_mem row.ideal_mem row.limit row.bounded row.theory row.uniform
-      row.power row.ideal row.normal Ap Aj
+    (fillₛ co_history_seed_successor_l via
+      [row.kp, row.power_mem, row.limit, row.bounded, row.theory, row.uniform, row.power, row.ideal, row.normal])
   obtain_dep ⟨b,bY⟩ := tgt.1.2.1
   obtain_dep ⟨e,en,onto⟩ := co_stage_enum_l Z cy bY
   obtain_dep ⟨E',ef',er⟩ := co_table_append_l Z (α := α) (U := e) ef
@@ -123,12 +122,7 @@ theoremₛ co_scheduled_append_l {ω α β T T' Q Q' G G' z κ₀ J₀ H H' E E'
     obtain_dep ⟨eY,eW⟩ := smdl_unique_l I dst.1 src.1
     subst Y W
     obtain_dep ⟨c₀,X₀,R₀,zc,root⟩ := out.model_l Z (out.order.bound z ξ (out.map_bound_l Z zp)).1
-    have fp := out.elementary z ξ p c₀ X₀ R₀ c X R zp zc ξc root src.1
-    have ba := fp.1.1.1.2 κ₀ b a kb ka
-    have KJ := fp.1.1.1.2 J₀ K J jK jJ
-    have fg := out.map_unique_l Z if' ig
-    subst b K f
-    exact archive
+    chaseₛ [out]
 
 /-- 将已兑现的这一任务写成新历史上的证书，允许用旧前缀查找其种子。 -/
 theoremₛ co_seed_leg_append_l {ω α T Q G G' H' E E' S ξ a J X g U b}

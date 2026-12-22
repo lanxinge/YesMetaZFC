@@ -54,32 +54,28 @@ theoremₛ mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k}
     intro x dx
     obtain ⟨i,rfl⟩ := (read x).mp dx
     exact Fin.cases wH (Fin.cases pH (Fin.cases qH (Fin.cases cH (fun i => Fin.elim0 i)))) i
-  obtainₛ S₀, s₀ := ⟪S ∪ W⟫
-  obtainₛ S₁, s₁ := ⟪L ∪ U_t⟫
-  obtainₛ S₂, s₂ := ⟪S₀ ∪ S₁⟫
-  obtainₛ E, es := ⟪S₂ ∪ D⟫
+  letₛ E := ⟪((S ∪ W as S₀) ∪ (L ∪ U_t as S₁) as S₂) ∪ D⟫ with es
   have small : M.CardinalLessOrEqual I E ω := ZF.countable_union_two_l I Z hw
-    (ZF.countable_union_two_l I Z hw (ZF.countable_union_two_l I Z hw smallS smallW s₀)
-      (ZF.countable_union_two_l I Z hw (ZF.countable_fseq_l I Z hw ⟨i,ii.1⟩ ls) smallU s₁) s₂)
+    (ZF.countable_union_two_l I Z hw (ZF.countable_union_two_l I Z hw smallS smallW hS₀)
+      (ZF.countable_union_two_l I Z hw (ZF.countable_fseq_l I Z hw ⟨i,ii.1⟩ ls) smallU hS₁) hS₂)
     (ZF.finite_countable_l I Z hw df) es
   have eH : M.MemberSubset E H := fun x hx => ((es x).mp hx).elim
-    (fun h => ((s₂ x).mp h).elim (fun h => ((s₀ x).mp h).elim (seed x) (family x))
-      (fun h => ((s₁ x).mp h).elim (lH x) (uH x))) (dH x)
+    (fun h => ((hS₂ x).mp h).elim (fun h => ((hS₀ x).mp h).elim (seed x) (family x))
+      (fun h => ((hS₁ x).mp h).elim (lH x) (uH x))) (dH x)
   obtain_dep ⟨B,d,R₀,bs,old,bc,be⟩ := selem_hull_l I CM hw model.1 eH small
   have e₂ x (hx : M.mem x S₂) := old x ((es x).mpr (.inl hx))
   have dB i := old _ ((es _).mpr (.inr ((read _).mpr ⟨i,rfl⟩)))
-  have sB : M.MemberSubset S B := fun x hx => e₂ x ((s₂ x).mpr (.inl ((s₀ x).mpr (.inl hx))))
-  have WB : M.MemberSubset W B := fun x hx => e₂ x ((s₂ x).mpr (.inl ((s₀ x).mpr (.inr hx))))
-  have lB : M.MemberSubset L B := fun x hx => e₂ x ((s₂ x).mpr (.inr ((s₁ x).mpr (.inl hx))))
-  have uB : M.MemberSubset U_t B := fun x hx => e₂ x ((s₂ x).mpr (.inr ((s₁ x).mpr (.inr hx))))
+  have sB : M.MemberSubset S B := fun x hx => e₂ x ((hS₂ x).mpr (.inl ((hS₀ x).mpr (.inl hx))))
+  have WB : M.MemberSubset W B := fun x hx => e₂ x ((hS₂ x).mpr (.inl ((hS₀ x).mpr (.inr hx))))
+  have lB : M.MemberSubset L B := fun x hx => e₂ x ((hS₂ x).mpr (.inr ((hS₁ x).mpr (.inl hx))))
+  have uB : M.MemberSubset U_t B := fun x hx => e₂ x ((hS₂ x).mpr (.inr ((hS₁ x).mpr (.inr hx))))
   obtain_dep ⟨j,jf⟩ := inf.2
   obtain_dep ⟨g,gf⟩ := bc
   have base : Mh_hull_d Z ω μ c H R C B B :=
     ⟨fun _ h => h,d,R₀,bs,be,ZF.exists_compositionInjection Z I gf jf,fun _ _ => Iff.rfl⟩
-  obtainₛ P₀, prod := ⟪W × A⟫ using I
-  obtainₛ J, sep := ⟪t ∈ P₀ | Mh_family_task_d(ω, Q, F, W, A, t)⟫
+  letₛ J := ⟪t ∈ (W × A as P₀) | Mh_family_task_d(ω, Q, F, W, A, t)⟫ using I with sep
   obtain_dep ⟨a,af⟩ := smallW
-  have pμ := ZF.infinite_product_l I Z hw inf (ZF.exists_compositionInjection Z I af jf) smallA prod
+  have pμ := ZF.infinite_product_l I Z hw inf (ZF.exists_compositionInjection Z I af jf) smallA hP₀
   obtainₛ f, ff := ⟪J ↪ P₀⟫ using I via (fun x hx => ((sep x).mp hx).1)
   obtain_dep ⟨τ,G,card,bj⟩ := ZF.bounded_cardinal_l I Z inf.1.1 (by
     obtain_dep ⟨e,ee⟩ := pμ
@@ -103,7 +99,7 @@ theoremₛ mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k}
   obtain_dep ⟨q,_,_,fx⟩ := hx'
   have xA := (reals.2 x).mpr fx.1
   obtain_dep ⟨p,px⟩ := (I).total T x
-  have pJ := (sep p).mpr ⟨(prod p).mpr ⟨T,tW,x,xA,px⟩,⟨T,tW,x,xA,px,hx⟩⟩
+  have pJ := (sep p).mpr ⟨(hP₀ p).mpr ⟨T,tW,x,xA,px⟩,⟨T,tW,x,xA,px,hx⟩⟩
   obtain_dep ⟨i,it,ip⟩ := bj.2 p pJ
   obtain_dep ⟨p',T',x',ip',px',b,v,fb,fv,zip,cap⟩ := capture i it
   have eq := bj.1.1.1.2 i p' p ip' ip

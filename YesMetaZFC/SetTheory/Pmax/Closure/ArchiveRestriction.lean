@@ -71,9 +71,7 @@ theoremₛ cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J}
     · intro p hp
       obtain_dep ⟨i,iβ,c,_,tag⟩ := cn.2.1 p hp
       exact ⟨i,iβ,c,keep_model iβ ⟨p,tag,cn.1 p hp⟩,tag⟩
-    · intro i iβ
-      obtain_dep ⟨c,_,ic⟩ := cert.1.2.1.2.1 i (inside i iβ)
-      exact ⟨c,keep_model iβ ic,nt.mpr ⟨iβ,ic⟩⟩
+    · chaseₛ [cert.1.2.1.2]
   have gf : Fn0_d t b g := by
     refine ⟨?_,?_,fun p _ f _ e _ pf pe => (fn0_function_l K cert.1.2.2.1).1.2 p f e
       ((cl_restrict_entry_l cg).mp pf).2.2 ((cl_restrict_entry_l cg).mp pe).2.2⟩
@@ -94,14 +92,9 @@ theoremₛ cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J}
     ⟨⟨⟨oβ,ct.2.1,?_⟩,nf,gf,?_,?_,?_⟩,members,?_,?_,?_,?_⟩⟩
   · intro i iβ j jβ
     exact tt.trans ((and_iff_right jβ).trans (cert.1.1.2.2 i (inside i iβ) j (inside j jβ)))
-  · intro i iβ c cb ic
-    obtain_dep ⟨A,ab,R,rb,sm,_⟩ := members i iβ c cb ic
-    exact ⟨A,ab,R,rb,sm.1⟩
-  · exact fun i hi f fb iff₀ x xb y yb xy => cert.1.2.2.2.2.1 i (inside i hi) f (toB fb)
-      (gt.mp iff₀).2 x (toB xb) y (toB yb) xy
-  · exact fun i hi j hj l hl f fb e eb u ub ij jl il x xb y yb v vb xy yv =>
-      cert.1.2.2.2.2.2 i (inside i hi) j (inside j hj) l (inside l hl) f (toB fb) e (toB eb)
-        u (toB ub) (gt.mp ij).2 (gt.mp jl).2 (gt.mp il).2 x (toB xb) y (toB yb) v (toB vb) xy yv
+  · balance via [members]
+  · chaseₛ [cert.1.2.2.2.2]
+  · chaseₛ [cert.1.2.2.2.2]
   · exact fun i _ j _ c _ A _ R _ d _ Y _ S _ f _ ic sm jd tm ij =>
       cl_archive_arrow_l K cert (nt.mp ic).2 sm (nt.mp jd).2 tm (gt.mp ij).2
   · refine ⟨?_,fun i hi U ub V vb iu iv => cert.2.2.2.1.2 i (inside i hi)
@@ -122,9 +115,7 @@ theoremₛ cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J}
       exact ((il_linear0_iff_l K.1).mp cert.1.1).1.bound z k ⟨q,tag,(cert.1.2.2.1.bound_l pq).1⟩ |>.1)
     obtain_dep ⟨E,_,V,_,rm,_⟩ := cert.2.1 z (cert.1.2.1.bound_l rs).1 r ra rs
     have root := (cl_archive_arrow_l K cert rs rm kc cm zp).1
-    exact_pack ⟨c,cb,A,ab,R,rb,d,db,Y,yb,S,sb,p,keep_leg kβ zp,f,keep_leg iβ kf,
-      a,sa a (root.bound_l pa).2,J',sa J' (root.bound_l pj).2,U,keep_filter iβ iu,
-      nt.mpr ⟨kβ,kc⟩,cm,nt.mpr ⟨iβ,id⟩,dm,gt.mpr ⟨kβ,zp⟩,gt.mpr ⟨iβ,kf⟩,pa,pj,ht.mpr ⟨iβ,iu⟩,gen,eval⟩
+    chaseₛ
   · intro i iβ lim p pn r _ a _ tag s _ A _ u _ V _ model y hy
     obtain_dep ⟨k,ki,f,x,kf,xy⟩ := cert.2.2.2.2.2.read_l K (inside i iβ) lim
       (nt.mp ⟨p,tag,pn⟩).2 ((smdl0_iff_l K).mp model) hy

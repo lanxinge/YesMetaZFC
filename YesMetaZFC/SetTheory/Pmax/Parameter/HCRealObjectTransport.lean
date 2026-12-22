@@ -34,8 +34,7 @@ theoremₛ kc_index_in_source_l {ω θ K X a R d S l L J}
   let L₀ := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) top.1.2.1
   let v : Fin 3 → M.Domain := fun i => [ω,L,J].get i
-  have points : ∀ i, Rd_entry_d (v i) (v i) l :=
-    Fin.cases ww (Fin.cases ll (Fin.cases jj (fun i => Fin.elim0 i)))
+  have points : ∀ i, Rd_entry_d (v i) (v i) l := by rowₛ
   let ρ : Env L₀ 3 := ⟨fun i => ⟨v i,inverse.1.1.input_mem_of_pairMember (points i)⟩,fun _ => ⟨ω,wX⟩⟩
   let σ : Env N 3 := ⟨fun i => ⟨v i,inverse.1.1.output_mem_of_pairMember (points i)⟩,
     fun _ => ⟨ω,inverse.1.1.output_mem_of_pairMember ww⟩⟩
@@ -66,8 +65,7 @@ theoremₛ kc_index_in_source_l {ω θ K X a R d S l L J}
   refine_pack ⟨p,pX,q,qX,h.1,h.2.1,fun k i j => ⟨?_,?_⟩⟩
   · intro ij
     obtain_dep ⟨kw,iw⟩ := h.1.bound_l ij.1
-    have jw := (h.2.1.bound_l ij.2).2
-    balance [Iff.mp, table, h.2.2]
+    chaseₛ [h.2, ij]
   · rintro ⟨iw,jw,code⟩
     balance [Iff.mpr, h.2.2, oc_pair_natural_l, ((table i j k).mpr ⟨iw,jw,code⟩)]
 

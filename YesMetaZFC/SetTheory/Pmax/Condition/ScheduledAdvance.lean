@@ -55,11 +55,7 @@ theoremₛ co_stage_read_l {ω Ω α T Q G E i c X R} (diag : It_diagram_d I ω 
     (stages : Co_stages_d Z ω Ω α Q E) (iα : M.mem i α) (ic : Rd_entry_d i c Q) (src : Smem_d I c X R) :
     M.TransitiveSet X ∧ (M.mem i Ω → Co_enum_d Z ω i X E) := by
   obtain_dep ⟨d,Y,W,id,tr,model,enum⟩ := stages i iα
-  have eq := diag.model_function.2 i d c id ic
-  subst d
-  obtain_dep ⟨ey,ew⟩ := smdl_unique_l I model.1 src.1
-  subst Y W
-  exact ⟨tr,enum⟩
+  chaseₛ [diag]
 
 theoremₛ co_stages_append_l {ω Ω α β Q Q' E E' d Y R}
     (hβ : M.SuccessorOf β α) (old : Co_stages_d Z ω Ω α Q E)

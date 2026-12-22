@@ -114,15 +114,7 @@ theoremₛ kh_program_hc_l {ω χ U c Q E₀} (hw reg wχ layer) (src : Smem_d I
   have read (b E C H s : N.Domain) :
       Kh_program_cert_d K₀ w X R J L n F r f b E C H s ↔
         Kh_program_cert_d K ω X.val R.val J.val L.val n.val F.val r.val f.val b.val E.val C.val H.val s.val := by
-    let ρ : Env N 14 := ⟨fun i => [w,X,R,J,L,n,F,r,f,b,E,C,H,s].get i,fun _ => w⟩
-    let x (i : Fin 14) : Term 14 := .bound i
-    have move := smem_delta_image_l I src tr (kh_program_cert_delta_l
-      (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) (x 6) (x 7) (x 8) (x 9) (x 10) (x 11) (x 12) (x 13)) ρ
-    have srcSat := kh_program_cert_sat_l K₀ ρ
-      (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) (x 6) (x 7) (x 8) (x 9) (x 10) (x 11) (x 12) (x 13)
-    have dstSat := kh_program_cert_sat_l K (image_env_l (M := N) (N := M) Subtype.val ρ)
-      (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) (x 6) (x 7) (x 8) (x 9) (x 10) (x 11) (x 12) (x 13)
-    exact we ▸ (srcSat.symm.trans (move.trans dstSat))
+    transferₛ via src
   have small := kh_program_small_l CM (R := R.val) hw reg wχ layer J.property words pg fn hr space₀ f₀
   constructor
   · rintro ⟨b,E,C,H,s,h⟩

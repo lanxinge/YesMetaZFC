@@ -69,9 +69,7 @@ theoremₛ cl_common_ultra_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J
     obtain_dep ⟨n,na⟩ := onto a ax
     have nw := (ef.bound_l na).1
     obtain_dep ⟨j,succ,jw⟩ := hw.1.2 n nw
-    obtain_dep ⟨q,_,nq⟩ := ff.2.1 n nw
-    obtain_dep ⟨b,_,jb⟩ := ff.2.1 j jw
-    exact ⟨b,includes jb,(step n j q b succ nq jb).2 a na⟩
+    chaseₛ
   refine_pack ⟨U,pU,inSource,⟨base,proper,up,?_⟩,?_,avoid⟩
   · intro A B ax ak bx comp
     obtain_dep ⟨q,qu,dec⟩ := task A ax

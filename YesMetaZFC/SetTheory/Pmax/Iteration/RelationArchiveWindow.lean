@@ -43,10 +43,8 @@ theoremₛ il_bad_window_ranked_real_l
       (M.mem J A₀ → w 10 = J) ∧ (M.mem i A₀ → w 17 = i) ∧ (M.mem a A₀ → w 18 = a) ∧
       (M.mem c A₀ → w 21 = c) := by
   obtain_dep ⟨N,K,H',d',Y',S',j',b',f',new,root',steps',limits',id',dst',ij',ab',bad',tV,nV,kV,hV,bV,fV⟩ :=
-    il_numeric_bad_l ZC hw diag linear zα empty root src κX JX kx th un steps limits sizeα sizeX
-      ij id dst ab bad lim rank wV aV rV
-  obtain_dep ⟨D,W,A,U,B,hist,dU,wU,aU,uU,bU⟩ := il_history0_rank_l ZC hw new linear zα empty root' src
-    κX JX kx th un steps' limits' sizeα sizeX prod ops codes lim rank wV cV aV tV nV kV hV νμ lim₀ rank₀
+    (fillₛ il_numeric_bad_l via [])
+  obtain_dep ⟨D,W,A,U,B,hist,dU,wU,aU,uU,bU⟩ := fillₛ il_history0_rank_l via []
   let v : Fin 22 → M.Domain := fun k => [U₀,ω,L,C,α,T,N,K,z,κ,J,H',D,W,A,U,B,i,a,b',f',c].get k
   have cols : Il_bad_cols_d kp v :=
     ⟨zα,empty,root',end',(hist.bad_code_l Z end'.predecessor_mem ij' ab' id' dst').mpr bad'⟩
@@ -113,8 +111,7 @@ theoremₛ il_bad_window_param_archive_l
     Il_param_archive_d I ω P θ A₀ want := by
   obtain_dep ⟨r,D₀,R₀,o,F,H',p,B,K,w,v,test,ext,rank',match',cp,iso,_,_,_,read,_,
     h₁,h₂,h₃,h₄,h₈,h₉,h₁₀,h₁₇,h₁₈,h₂₁⟩ :=
-    il_bad_window_ranked_real_l ZC hw diag linear zα empty root src κX JX kx th un steps limits sizeα sizeX
-      prod ops codes end' ij id dst ab bad lim rank wV lV cV aV rV νμ lim₀ rank₀ μθ lim₁ rank₁ ord ref sizeA aA
+    (fillₛ il_bad_window_ranked_real_l via [])
   have slots : ∀ q ∈ il_archive_window_slots_m ω L C α z κ J i a c, M.mem q.2 A₀ → w q.1 = q.2 := by
     simp only [il_archive_window_slots_m,List.forall_mem_cons,List.not_mem_nil,false_implies,implies_true,and_true]
     exact_pack ⟨h₁,h₂,h₃,h₄,h₈,h₉,h₁₀,h₁₇,h₁₈,h₂₁⟩
@@ -186,8 +183,7 @@ theoremₛ il_bad_window_archive_iff_l
     have αA := fixed (4,α) (by simp [il_archive_window_slots_m])
     have rA := fixed (21,c) (by simp [il_archive_window_slots_m])
     have trV := v_transitive_l I rV
-    have AtoW := ZF.v_mono_l I Z rV rW
-      (lim''.1.transitive.memberSubset (lim''.1.transitive μ μθ ν νμ))
+    haveₛ AtoW := ZF.v_mono_l via [Z, lim''.1.transitive.memberSubset (lim''.1.transitive μ μθ ν νμ)]
     have xA := (src.1.mem_l M ref.transitive rA).1
     obtainₛ g, fromA, _ := ⟪invₛ(k)⟫ via (ref.bijection_l kp)
     have countA : M.IsSetInjectionFromTo I g A ω := ⟨fromA.1.1.mono_target_l I dw,fromA.1.2⟩

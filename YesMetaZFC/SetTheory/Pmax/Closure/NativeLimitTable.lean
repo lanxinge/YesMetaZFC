@@ -100,10 +100,7 @@ theoremₛ Co_pmax_condition_d.tape_limit_columns_l {ω Ω z q : M.Domain} (P : 
     exact co_injection_restrict_l K (P.transitive _ α.property) ff₀)
   have lim' : M.IsLimitOrdinal (e α) := ⟨ordinal lim.1,
     (by obtain_dep ⟨a,ha⟩ := lim.2.1; exact ⟨e a,mem.mpr ha⟩),by
-      intro t ht
-      obtain ⟨t,ht₀,rfl⟩ := (full α t).mp ht
-      obtain_dep ⟨s,hs,ts⟩ := lim.2.2 t ht₀
-      exact ⟨e s,mem.mpr hs,mem.mpr ts⟩⟩
+      chaseₛ [lim.2]⟩
   obtain_dep ⟨T,Qs,Gs,H,As,L,U,run,keep⟩ := cl_tape_prefix_union_l P.kpD wo sep limκ P.circle.branch
     wsub scale.inside tape
   have v := cl_stage_run_native_view_l P.kpD run
@@ -120,8 +117,8 @@ theoremₛ Co_pmax_condition_d.tape_limit_columns_l {ω Ω z q : M.Domain} (P : 
   have d' := h.diagram (e i) (e Q) (e G) iq' ig'
   have chartCount (t c Y R : W.Domain) (tc : Rd_entry_d t c Q) (sm : Smdl_d (kp_pair_l P.kpD) c Y R) :=
     cl_native_chart_count_l P.kpD v iq ig tc sm
-  obtain_dep ⟨A,p,H₀,R,c,r,C₀,V,s,l,m⟩ := cl_native_limit_raw_l Z P.kpD sep e ei full
-    nw limκ P.circle.branch lim.2.1 d v.linear d'
+  obtain_dep ⟨A,p,H₀,R,c,r,C₀,V,s,l,m⟩ := cl_native_limit_raw_l Z P.kpD e ei full
+    nw lim.2.1 d v.linear d'
   obtain_dep ⟨b,ib⟩ := (cd (e i)).mp ((h.models.2 (e i)).mpr ⟨e Q,iq'⟩)
   obtain_dep ⟨w,_,tr,sm,cone⟩ := cones (e i) b (e Q) (e G) ib iq' ig'
   obtain_dep ⟨X,j,col,eX,law⟩ := cl_native_limit_collapse_l Z P.kpD sep e ei full nw d' s l m tr sm cone
@@ -240,8 +237,7 @@ theoremₛ Co_pmax_condition_d.tape_limit_cones_l {ω Ω z q : M.Domain} (P : Co
   have f := cl_fn_domain_image_l K k e ei full fn.1 fn.2.1
   refine_pack ⟨T,Qs,Gs,H,As,L,U,C,run,lim',αΩ,ambient,keep,⟨fn.1,fn.2.1,?_⟩,⟨f.1,f.2,?_⟩,?_⟩
   · intro i r Q G ir iq ig
-    obtain_dep ⟨v,tag,tr,sm,cone,_⟩ := rows i r Q G ir iq ig
-    exact ⟨v,tag,tr,sm,cone⟩
+    balance via [rows i r Q G ir iq ig]
   · change ∀ i r Q G, Rd_entry_d i r (e C) → Rd_entry_d i Q (e Qs) → Rd_entry_d i G (e Gs) → _
     intro i r Q G ir iq ig
     obtain_dep ⟨i,r,ir₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full ir

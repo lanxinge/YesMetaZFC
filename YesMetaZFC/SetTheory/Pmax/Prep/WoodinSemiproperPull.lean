@@ -131,8 +131,7 @@ private theoremₛ arr_mem_row_l {M : Structure.{u}} (hE : Extensional M)
       Forces_d M B R z arr_mem_m
         ⟨Surface.sp_cons a (Surface.sp_cons b (Surface.sp_cons c (fun _ : Fin 1 => d))), fun _ => a⟩ p := by
   apply forces_env_l hE arr_mem_m arr_mem_m_freeClosed
-  intro i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0)))) i
+  rowₛ
 
 /-- `arr_sound_m` 满足刻画。 -/
 theoremₛ arr_sound_sat_l {M : Structure.{u}} (hE : Extensional M) {d} (ρ : Env M d)
@@ -338,8 +337,7 @@ theoremₛ arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
   constructor
   · intro hB'
     obtain_dep ⟨ξ, τ, hξ, hEnt, hValτ⟩ := (ns_nice_fam_name_val_l L hK hU he₀U hFam hAnVal B').mp hB'
-    obtain_dep ⟨B_f, hBfIn, hf'ξ⟩ := hf'Fn.2.2 (e ξ) ((he η (e ξ)).mpr ⟨ξ, hξ, rfl⟩)
-    exact (hRowEq ξ τ hξ hEnt B' B_f hValτ hf'ξ) ▸ hBfIn
+    chaseₛ
   · intro hB'
     obtain_dep ⟨y, hyη, hyB'⟩ := hf'Surj B' hB'
     obtain ⟨ξ, hξ, rfl⟩ := (he η y).mp hyη
@@ -446,13 +444,10 @@ theoremₛ arr_row_force_predense_l
       (and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl
       (and_congr Iff.rfl (and_congr ?_ ?_)))))))))))))
     · refine forces_env_l hK.1 _ (arr_ext_spec_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) _ _ ?_ _
-      intro ⟨k, _⟩
-      match k with
-      | 0 => rfl | 1 => rfl | 2 => rfl | 3 => rfl | _ + 4 => rfl
+      chaseₛ
     · refine and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl (and_congr ?_ Iff.rfl)))
       exact ⟨fun h ξ hξ τ hEnt => h ξ τ hξ hEnt, fun h ξ τ hξ hEnt => h ξ hξ τ hEnt⟩
-  have hNames : ∀ i, Name_d M B_η ((eArgs i).eval ρ) :=
-    Fin.cases hcκN (fun _ => hAnN)
+  have hNames : ∀ i, Name_d M B_η ((eArgs i).eval ρ) := by rowₛ
   have hHypM : Formula.satisfies ρ arr_row_force_hyp_m := (hRaw M hZF ρ).mpr
     ⟨he₀B, he₀Bne, O, hTop, hp₀B, hp₀ne, hnω, hcω, hcκ, hcη, hcn, hAAN, hAFN,
      hForceExt, hPerpD, hFnFun, hFnDom, fun ξ hξ τ hEnt => hNice ξ τ hξ hEnt, hFam,

@@ -86,10 +86,9 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
       ∀ z, M.mem z E → Rd_entry_d z x.val R → Rd_entry_d z y.val R := by
     refine ⟨fun h z _ zx => h ⟨z,(sub.source.2.2.2 z x.val zx).1⟩ zx,fun h z zx => h z.val ?_ zx⟩
     exact (coords z.val).mpr (((positive x).mp xq).1 z zx)
-  let ρ : Env M 2 := ⟨Fin.cases E (fun _ => R),fun _ => E⟩
   let ψ : BinarySchema 2 := {code := closedₛ (Formula.forallMem (.bound 2)
     (.imp (rd_entry0_m .newest (.bound 2) (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 4))))}
-  have test x y : ψ.denote ρ x y ↔ ∀ z, M.mem z E → Rd_entry_d z x R → Rd_entry_d z y R := by
+  have test x y : ψ.denote envₛ[E, R] x y ↔ ∀ z, M.mem z E → Rd_entry_d z x R → Rd_entry_d z y R := by
     simp only [ψ,schema_eval,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l Z.1]
     rfl
   obtainₛ T, _rel, ord := ⟪x, y ∈ Q | ∀ z ∈ E, Rd_entry_d(z, x, R) → Rd_entry_d(z, y, R)⟫ using I
@@ -144,8 +143,7 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
     · rintro ⟨hD,g⟩
       have gp {z} (hz : M.mem z H) := (read₀ ⟨z,hD z hz⟩).mp (g.proper ⟨z,hD z hz⟩ hz).1
       refine ⟨fun z hz => ⟨gp hz,fun a => KP.mem_irrefl_d (ZF.modelsKP Z) Q (a ▸ gp hz)⟩,?_,?_,?_,?_⟩
-      · obtain_dep ⟨x,hx⟩ := g.inhabited
-        exact ⟨x.val,hx⟩
+      · balance via [g.inhabited]
       · intro x y hx hy xy
         let a : L.Domain := ⟨x,hD x hx⟩
         let b : L.Domain := ⟨y,qSmall hy⟩
@@ -165,8 +163,7 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
       Gset_d Q T Q B H := by
     have hb {x} (hx : M.mem x H) := (read x).mpr (g.proper ⟨x,hN x hx⟩ hx).1
     refine ⟨fun x hx => ⟨hb hx,fun e => KP.mem_irrefl_d (ZF.modelsKP Z) Q (e ▸ hb hx)⟩,?_,?_,?_,?_⟩
-    · obtain_dep ⟨x,hx⟩ := g.inhabited
-      exact ⟨x.val,hx⟩
+    · balance via [g.inhabited]
     · intro x y hx hy xy
       let a : K.Domain := ⟨x,hN x hx⟩
       let b : K.Domain := ⟨y,qN hy⟩
@@ -214,11 +211,10 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
         obtain_dep ⟨w,hw,wb⟩ := dense' z hz
         exact ⟨w,hw,(vals tc w hw.1).mpr wb⟩)
       exact ⟨⟨r,qN (gp hr)⟩,hr,((inter ⟨r,qN (gp hr)⟩).mp ((vals tc r (gp hr)).mp rc)).1⟩
-  obtainₛ W, power := ⟪𝒫(E)⟫
-  obtainₛ U, sep := ⟪B ∈ W | ∃ x ∈ H, Rt_trace_d(E, t, R, x, B)⟫ using I
+  letₛ U := ⟪B ∈ (𝒫(E) as W) | ∃ x ∈ H, Rt_trace_d(E, t, R, x, B)⟫ using I with sep
   have values B : M.mem B U ↔ ∃ x, M.mem x H ∧ Rt_trace_d I E t R x B :=
     (sep B).trans ⟨fun h => h.2,fun ⟨x,hx,h⟩ =>
-      ⟨(power B).mpr (fun a ha => ((h a).mp ha).1),⟨x,hx,h⟩⟩⟩
+      ⟨(hW B).mpr (fun a ha => ((h a).mp ha).1),⟨x,hx,h⟩⟩⟩
   have bnd a (ha : U₀ a) := ((positive a).mp (G.proper a ha).1).1
   have top : U₀ k := by
     obtain_dep ⟨a,ha⟩ := G.inhabited

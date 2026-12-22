@@ -107,12 +107,8 @@ private theoremₛ ka_projection_trace_move_l {ω X c R Y d S j P Q F T U B P' Q
   let L := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) dst.1.2.1
   let f := map.1.1
-  let ρ : Env L 6 := ⟨fun i => [⟨ω,f.input_mem_of_pairMember ww⟩,⟨P,f.input_mem_of_pairMember pp⟩,
-    ⟨Q,f.input_mem_of_pairMember qq⟩,⟨T,f.input_mem_of_pairMember tt⟩,⟨U,f.input_mem_of_pairMember uu⟩,
-    ⟨B,f.input_mem_of_pairMember bb⟩].get i,fun _ => ⟨ω,f.input_mem_of_pairMember ww⟩⟩
-  let σ : Env N 6 := ⟨fun i => [⟨ω,f.output_mem_of_pairMember ww⟩,⟨P',f.output_mem_of_pairMember pp⟩,
-    ⟨Q',f.output_mem_of_pairMember qq⟩,⟨T',f.output_mem_of_pairMember tt⟩,⟨U',f.output_mem_of_pairMember uu⟩,
-    ⟨B',f.output_mem_of_pairMember bb⟩].get i,fun _ => ⟨ω,f.output_mem_of_pairMember ww⟩⟩
+  let ρ := envₛ[L | ω, P, Q, T, U, B]
+  let σ := envₛ[N | ω, P', Q', T', U', B']
   let φ := ka_trace_m (.bound (0 : Fin 6)) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
   have move := smap_source_l I Z hw src.1 dst.1 map φ (ka_trace_closed_l _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl) ρ σ
     (Fin.cases ww (Fin.cases pp (Fin.cases qq (Fin.cases tt (Fin.cases uu (Fin.cases bb (fun i => Fin.elim0 i)))))))

@@ -131,24 +131,18 @@ theoremₛ il_relation_successor_l {ω c N R d D S m κ P J}
     exact ⟨fun ⟨x,hx,a,b⟩ => ⟨x,sub.subset x hx,a,b⟩,fun ⟨x,_,a,b⟩ =>
       ⟨x,((rp.map.functions f hf).bound_l a).2,a,b⟩⟩
   obtain_dep ⟨j,ji,lift⟩ := rp_lift_exists_l I Z ultra.base ultra.base rp.map rq.map ef (fun f g f' g' u v => by
-    have a := (same f f').mp ((es f f').mp u).2
-    have b := (same g g').mp ((es g g').mp v).2
-    subst f'; subst g'
-    exact eq (ef.input_mem_of_pairMember u))
+    chaseₛ)
   have line f x y (fx : Rd_entry_d f x p) (fy : Rd_entry_d f y q) : Rd_entry_d x y j :=
     lift f f x y ((es f f).mpr ⟨rp.map.projection.input_mem_of_pairMember fx,(same f f).mpr rfl⟩) fx fy
   have rep x y (xy : Rd_entry_d x y j) : ∃ f, Rd_entry_d f x p ∧ Rd_entry_d f y q := by
     obtain_dep ⟨f,fx⟩ := (rp.map.range x).mp (ji.1.input_mem_of_pairMember xy)
-    obtain_dep ⟨z,_,fz⟩ := rq.map.projection.2.2 f (incl f (rp.map.projection.input_mem_of_pairMember fx))
-    exact ⟨f,fx,ji.1.1.2 x z y (line f x z fx fz) xy ▸ fz⟩
+    chaseₛ [rq.map, rp.map]
   have rel {f g} (ff : M.mem f F) (gg : M.mem g F) : Rp_rel_d I D U S f g ↔ Rp_rel_d I N U R f g := by
     refine exists_congr fun W => and_congr_right fun _ => forall_congr' fun i => imp_congr_right fun _ => ?_
     exact ⟨fun ⟨x,xd,y,yd,ix,iy,xy⟩ =>
         ⟨x,sub.subset x xd,y,sub.subset y yd,ix,iy,((sub.relation x y).mp xy).2.2⟩,
       fun ⟨x,_,y,_,ix,iy,xy⟩ => by
-        have xd := ((rp.map.functions f ff).bound_l ix).2
-        have yd := ((rp.map.functions g gg).bound_l iy).2
-        exact ⟨x,xd,y,yd,ix,iy,(sub.relation x y).mpr ⟨xd,yd,xy⟩⟩⟩
+        chaseₛ [sub]⟩
   have factor x y a b (xa : Rd_entry_d x a j) (yb : Rd_entry_d y b j) :
       Rd_entry_d x y T ↔ Rd_entry_d a b V := by
     obtain_dep ⟨f,fx,fa⟩ := rep x a xa
@@ -163,8 +157,7 @@ theoremₛ il_relation_successor_l {ω c N R d D S m κ P J}
         ultra.proper sg rq top ym
       have fD := (cut f.val).mpr (budget.2.2.2.2.2 f ff)
       have gf := recover g f gg fD ff chart
-      obtain_dep ⟨x,_,gx⟩ := rp.map.projection.2.2 g gf
-      exact ⟨x,line g x y gx gq⟩
+      chaseₛ [rp.map]
     · rintro ⟨x,xy⟩
       obtain_dep ⟨f,fx,fy⟩ := rep x y xy
       obtain_dep ⟨_,g,_,constant,gm⟩ := top
@@ -176,11 +169,9 @@ theoremₛ il_relation_successor_l {ω c N R d D S m κ P J}
     obtain_dep ⟨y,_,xy⟩ := ji.1.2.2 x xb
     exact ⟨y,(cover y).mpr ⟨x,xy⟩⟩)
   have jf : M.IsSetFunctionFromTo I j B D' := ⟨ji.1.1,ji.1.2.1,fun x hx => by
-    obtain_dep ⟨y,_,xy⟩ := ji.1.2.2 x hx
-    exact ⟨y,(point y).mpr ((cover y).mpr ⟨x,xy⟩),xy⟩⟩
+    chaseₛ⟩
   have bij : M.IsSetBijectionFromTo I j B D' := ⟨⟨jf,ji.2⟩,fun y hy => by
-    obtain_dep ⟨x,xy⟩ := (cover y).mp ((point y).mp hy)
-    exact ⟨x,jf.input_mem_of_pairMember xy,xy⟩⟩
+    chaseₛ⟩
   have iso := smap_of_iso_l I Z hw rp.code small.target bij (fun x y a b xa yb =>
     (factor x y a b xa yb).trans ((small.relation a b).trans
       ((and_iff_right (jf.output_mem_of_pairMember xa)).trans (and_iff_right (jf.output_mem_of_pairMember yb)))).symm)

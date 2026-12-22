@@ -187,8 +187,7 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
   let w₀ : Fin 4 → V.Domain := Fin.cases ⟨Ω,back.1.1.output_mem_of_pairMember κj⟩
     (Fin.cases ⟨ω,back.1.1.output_mem_of_pairMember wj⟩ (Fin.cases ⟨P,pC⟩
       (Fin.cases ⟨J,back.1.1.output_mem_of_pairMember nj⟩ (fun i => Fin.elim0 i))))
-  have rd : ∀ i, Rd_entry_d (v₀ i).val (w₀ i).val j := Fin.cases κj (Fin.cases wj (Fin.cases Pj
-    (Fin.cases nj (fun i => Fin.elim0 i))))
+  have rd : ∀ i, Rd_entry_d (v₀ i).val (w₀ i).val j := by rowₛ
   have o := co_cond_order_native_l Z trK small kK qK tK qK O
   have canon x := (ev x).trans (weak_ground_value_image_l wL wf Subtype.val (smem_full_l I small trK) x).symm
   have preserve := co_preparation_cut_collapse_l CM hw reg wχ hC small cut back
@@ -292,8 +291,7 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
     have actual : Fn0_d (l (k a)) (l (k a)) (l b) := by
       change Fn0_d (l₁ (k (e (v₀ 1)))).val (l₁ (k (e (v₀ 1)))).val (l b)
       simpa only [ww] using real
-    have sat := (smem_delta_image_l I native₁ tr₁ (fn0_delta_l ..) η (φ := φ)).mpr
-      ((fn0_sat_l Z.1 ζ ..).mpr actual)
+    have sat : Formula.satisfies η φ := by transferₛ from actual via native₁
     have fn : Fn0_d (k a) (k a) b := (fn0_sat_l extF ρ ..).mp ((truth₁ φ ρ).mpr sat)
     obtain_dep ⟨r,hr⟩ := graphs a a b fn
     exact (smallRange _).mpr ⟨r,congrArg l hr⟩
@@ -375,8 +373,7 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
       refine_pack ⟨trD,(range _).mpr ⟨e (v₀ 0),rfl⟩,(range _).mpr ⟨P,rfl⟩,pF,?_,fn⟩
       intro A ad X sub
       obtain ⟨a,rfl⟩ := (range A).mp ad
-      obtain_dep ⟨x,e⟩ := cover a X sub
-      exact (range X).mpr ⟨x,e⟩
+      balance via [cover a X sub, range]
     have native := co_large_slice_theory_collapse_l CM hw wσ μσ strong cf layer big outer map
       (Q := qB) (R := tB) (z := qB) (b := pB) (Q' := qH) (R' := tH) (z' := qH) (b' := pH)
       qf tf qf pf O' pQ'' ne size kN sepN wB oB gN pu
@@ -646,9 +643,8 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
     ((delta0_image_l k ki kf (co_ns_trace0_delta_l ..) ρ (φ := φ)).mp ((co_ns_trace0_sat_l ρ ..).mpr precise))
   have actualTrace : Co_ns_trace0_d (v 24) (v 21) (l₂ J').val := by
     have moved := (truth₂ φ ρ).mp ((co_ns_trace0_sat_l ρ ..).mpr precise)
-    have actual := (co_ns_trace0_sat_l (image_env_l (M := E') (N := M) Subtype.val (image_env_l l₂ ρ)) ..).mp
-      ((smem_delta_image_l I small₁ tr₂ (co_ns_trace0_delta_l ..) (image_env_l l₂ ρ) (φ := φ)).mp moved)
-    change Co_ns_trace0_d (l (k (e ⟨v 24,inside 24⟩))) (l (k (e ⟨v 21,inside 21⟩))) (l₂ J').val at actual
+    have actual : Co_ns_trace0_d (l (k (e ⟨v 24,inside 24⟩))) (l (k (e ⟨v 21,inside 21⟩))) (l₂ J').val := by
+      transferₛ from moved via small₁
     rw [fix ⟨v 24,inside 24⟩,fix ⟨v 21,inside 21⟩] at actual
     exact actual
   have nativeHeight (kE : E'.Models KP) :

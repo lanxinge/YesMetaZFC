@@ -137,8 +137,7 @@ private theoremₛ co_rw_body_truth_l {ω Ω A} (ψ : Co_matrix_m 2) (w)
   have vEq : (w ∘ co_rw_local_l) = (fun i : Fin 9 =>
       [ω,w (co_rw_new_l 0),w (co_rw_new_l 1),w (co_rw_new_l 2),w (co_rw_new_l 3),
         w (co_rw_new_l 4),w (co_rw_new_l 5),w (co_rw_new_l 6),w (co_rw_old_l 9)].get i) :=
-    funext (Fin.cases ew (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun i => i.elim0)))))))))
+    funext (by rowₛ)
   have read := (kh_rename_truth_l (A := A) (P := Hmem_d I Ω) co_base_hc_m co_rw_local_l w).trans
     (vEq.symm ▸ base (vEq ▸ fun i => own (co_rw_local_l i)))
   exact and_congr guard (and_congr read (and_congr (kh_rename_truth_l ..)
@@ -195,8 +194,7 @@ theoremₛ co_witness_reflect_iff_l {ω Ω A} (wf : WellFounded M.mem) (hw hΩ �
     have fix : ∀ i, w (co_rw_old_l i) = a i := rt_push_old_l ρ v
     have small := pack v hv
     obtain_dep ⟨sup,base,it,trace,wit⟩ := (check w fix small).mp truth
-    obtain_dep ⟨Q,qd,qc,qr,qk,qj,qa⟩ := co_condition_base_make_l Z wf hw base ((iter w fix base).mp it)
-    exact_pack ⟨w,fix,small,sup,⟨Q,qd,qj,qa,qc,qr,qk⟩,trace,wit⟩
+    balance via [co_condition_base_make_l Z wf hw base ((iter w fix base).mp it)]
   · rintro ⟨w,fix,small,sup,⟨Q,qd,qj,qa,qc,qr,qk⟩,trace,wit⟩
     let v (i : Fin 38) := w ⟨i,by omega⟩
     have env : (rt_push_d ρ 38 v).bound = w := by
@@ -254,8 +252,7 @@ theoremₛ Co_prepared_q_d.reflect_sentence_l {ω Ω A z p x q s b P L C}
   have own : ∀ i, Hmem_d I Ω (a i) := by balance [co_rw_source_hc_l]
   apply (co_witness_reflect_iff_l CM wf hw hΩ ψ a rfl zero own pair ops codes).mpr
   obtain_dep ⟨inside,cert⟩ := d.archive_read_l CM
-  have supp := d.support
-  rcases supp with ⟨trans,pins,seed,g,gD,ginj⟩
+  obtain_dep ⟨trans, pins, seed, g, gD, ginj⟩ := d.support
   let u : Fin 9 → M.Domain := fun i => [q,d.D,d.J.val,d.a.val,d.c,d.R,d.k.val,d.A₀,g].get i
   let t : Fin (29+9) → M.Domain := Fin.addCases (motive := fun _ => M.Domain) v u
   let w : Fin ((29+9)+11) → M.Domain := Fin.addCases (motive := fun _ => M.Domain) t a
@@ -292,8 +289,7 @@ theoremₛ Co_prepared_q_d.reflect_sentence_l {ω Ω A z p x q s b P L C}
       (Fin.cases pp (Fin.cases ll (Fin.cases cc (Fin.cases d.height_eq.symm
         (Fin.cases d.parameter_eq.symm fun i => i.elim0)))))))))) i
   have trEq : (w ∘ co_rw_trace_l) = (fun i : Fin 9 => [ω,P,L,C,z,d.k.val,d.J.val,d.c,d.A₀].get i) :=
-    funext (Fin.cases (old 0) (Fin.cases (old 8) (Fin.cases (old 9) (Fin.cases (old 10) (Fin.cases (old 1)
-      (Fin.cases (new 6) (Fin.cases (new 2) (Fin.cases (new 4) (Fin.cases (new 7) fun i => i.elim0)))))))))
+    funext (by rowₛ)
   refine_pack ⟨w,old,small,?_,⟨d.condition_l CM code,(new 1).symm,(new 2).symm,(new 3).symm,
     (new 4).symm,(new 5).symm,(new 6).symm⟩,
     trEq.symm ▸ d.trace_hc_l CM hw hΩ pair ops codes (trEq ▸ fun i => small (co_rw_trace_l i)),?_⟩

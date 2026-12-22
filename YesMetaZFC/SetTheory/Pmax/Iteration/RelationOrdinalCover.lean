@@ -81,8 +81,7 @@ theoremₛ Il_rel_ultra_d.ordinal_cofinal_l {ω H E t A₀ U c X R κ a F p B T 
   let φ := il_ord_bound_m (.bound (0 : Fin 2)) (.bound 1)
   have kpC := map.native_models_l Z hw src dst kp
   have old : Formula.satisfies ρ φ := (il_ord_bound_sat_l kp ρ ..).mpr ⟨oη,bound⟩
-  have tr := smap_source_l I Z hw src dst map φ (il_ord_bound_m_freeClosed _ _ rfl rfl)
-    ρ σ (Fin.cases dd (Fin.cases edge (fun i => Fin.elim0 i)))
+  have tr : Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by transferₛ via map
   have new := (il_ord_bound_sat_l kpC σ ..).mp (tr.mp old)
   exact ⟨η,η',oη,edge,new.2 ⟨y,hy⟩ yd oy⟩
 

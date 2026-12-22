@@ -46,9 +46,7 @@ theoremₛ il_archive_budget_image_l (kp) (Z : N.Models ZF) (wf : WellFounded M.
     obtain ⟨y,hy⟩ := ox.2.1
     refine ⟨ord ox.1,⟨e y,mem.mpr hy⟩,?_⟩
     intro y hy
-    obtain ⟨x',hx',rfl⟩ := (full x y).mp hy
-    obtain_dep ⟨z,hz,xz⟩ := ox.2.2 x' hx'
-    exact ⟨e z,mem.mpr hz,mem.mpr xz⟩
+    chaseₛ [ox.2]
   have place (x : M.Domain) : ∀ ξ, M.mem x T → Rd_entry_d x ξ F →
       ∀ B, V_d I (e ξ) B → N.MemberSubset (e x) B := by
     induction x using wf.induction with

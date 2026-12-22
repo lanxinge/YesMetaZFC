@@ -170,8 +170,7 @@ theoremₛ sp_lift_hchi_l
   have hκ_sub_W : M.MemberSubset κ W := fun ξ hξ => ZF.v_ordinal_mem_l I hZF hPack.core (hLim.1.transitive κ hκℓ ξ hξ)
   have he₀W : M.mem e₀ W := hκ_sub_W e₀ (hωκ e₀ he₀ω)
   have he₀Y₀ : M.mem e₀ Y₀ := hExt.2.2.1 e₀ ((hX₀ e₀).mpr ⟨he₀X, he₀W⟩)
-  have hωW : M.mem ω W := hκ_sub_W ω hωκ_mem
-  have hωY₀ : M.mem ω Y₀ := hExt.2.2.1 ω ((hX₀ ω).mpr ⟨hωX, hωW⟩)
+  have hωY₀ : M.mem ω Y₀ := by chaseₛ [hExt.2.2]
   -- 分离构造 `Y = { v ∈ H | ∃ f ∈ X, ∃ y ∈ Y₀, f : W → H ∧ (y, v) ∈ f }`
   letₛ Y := ⟪v ∈ H | ∃ f y, f ∈ X ∧ y ∈ Y₀ ∧ f :[_] W ⟶ H ∧ ⟨y, v⟩[_] ∈ f⟫ using I
   have hSubY : M.MemberSubset Y H := fun v hv => ((hY v).mp hv).1
@@ -352,8 +351,7 @@ theoremₛ sp_lift_hchi_l
         obtain_dep ⟨u', hu'P, hju'⟩ := hQfn.2.2 j hj
         obtain_dep ⟨f, hfX, y, _, hu'⟩ := (hP_XY u').mp hu'P
         refine ⟨f, ?_, ⟨u', y, hju', hu'⟩, ?_⟩
-        · obtain_dep ⟨f', hf'X, y', _, hu''⟩ := (hP_XY u').mp (hQfn.output_mem_of_pairMember hju')
-          exact (I.injective hu' hu'').1 ▸ hf'X
+        · chaseₛ
         · intro f₂ h2
           obtain_dep ⟨u₂, y₂, hju₂, hu₂⟩ := h2
           have huEq := hQfn.1.2 j u' u₂ hju' hju₂
@@ -367,8 +365,7 @@ theoremₛ sp_lift_hchi_l
         obtain_dep ⟨u', hu'P, hju'⟩ := hQfn.2.2 j hj
         obtain_dep ⟨f, _, y, hyY₀, hu'⟩ := (hP_XY u').mp hu'P
         refine ⟨y, ?_, ⟨u', f, hju', hu'⟩, ?_⟩
-        · obtain_dep ⟨f', _, y', hy'Y₀, hu''⟩ := (hP_XY u').mp (hQfn.output_mem_of_pairMember hju')
-          exact (I.injective hu' hu'').2 ▸ hy'Y₀
+        · chaseₛ
         · intro y₂ h2
           obtain_dep ⟨u₂, f₂, hju₂, hu₂⟩ := h2
           have huEq := hQfn.1.2 j u' u₂ hju' hju₂
@@ -400,14 +397,8 @@ theoremₛ sp_lift_hchi_l
       have hCurryVal : Sp_curry_val_d I ω W H u Km q' y_seq x := by
         refine_pack ⟨t, F_seq, n, hq', hn, hFfn.mono_target_l I hSubX, Or.inl ⟨⟨hyFn.mono_target_l I hExt.1, fun j hj => ?_⟩, s, q, hsH, fun j hj => ?_, hqts, hqx⟩⟩
         · obtain_dep ⟨u', _, hju'⟩ := hQfn.2.2 j hj
-          obtain_dep ⟨f, y, hu'Code, _, _, hfFn, _, _, _⟩ := (hφQ j u').mp (hQSpec j u' hju')
-          have hjf : M.PairMember I j f F_seq := (hFspec j f).mpr ⟨hj, ⟨u', y, hju', hu'Code⟩⟩
-          exact ⟨f, hjf, hfFn⟩
-        · obtain_dep ⟨u', _, hju'⟩ := hQfn.2.2 j hj
-          obtain_dep ⟨f, y, hu'Code, _, _, _, v, hjv, hyv⟩ := (hφQ j u').mp (hQSpec j u' hju')
-          have hjy : M.PairMember I j y y_seq := (hySpec j y).mpr ⟨hj, ⟨u', f, hju', hu'Code⟩⟩
-          have hjf : M.PairMember I j f F_seq := (hFspec j f).mpr ⟨hj, ⟨u', y, hju', hu'Code⟩⟩
-          balance via []
+          chaseₛ
+        · chaseₛ [hQfn.2]
       have hGyx : M.PairMember I y_seq x G := (hGSpec y_seq x).mpr ⟨hExt.1 y_seq hy_memY₀, hCurryVal⟩
       exact (hY x).mpr ⟨hPack.graph.output_mem_of_pairMember hpx, G, y_seq, hGX, hy_memY₀, hGFn, hGyx⟩
     · exact hx ▸ hXY e₀ he₀X
@@ -517,9 +508,7 @@ theoremₛ sp_lift_hchi_l
     have hg'W : M.mem g'.val W := by balance [sp_fun_core_mem_l, hPack.omega, hPack.add, hPack.core]
     have hg'Y₀ : M.mem g'.val Y₀ := hExt.2.2.1 g'.val ((hX₀ g'.val).mpr ⟨g'.property, hg'W⟩)
     balance [selem_entry_value_l I hMc.2, hPack.omega, hg'Fn.1.2, hg'Spec] via [hExt.2.2.2.2.1]
-  have hYκ : ∀ ξ, M.mem ξ κ → (M.mem ξ Y ↔ M.mem ξ X) := fun ξ hξ =>
-    (hYW ξ (hκ_sub_W ξ hξ)).trans ((hExt.2.2.2.1 ξ hξ).trans
-      ((hX₀ ξ).trans ⟨And.left, fun h => ⟨h, hκ_sub_W ξ hξ⟩⟩))
+  have hYκ : ∀ ξ, M.mem ξ κ → (M.mem ξ Y ↔ M.mem ξ X) := by chaseₛ [hExt.2.2.2]
   have hCap : Sp_capture_d κ A Y := by
     obtain_dep ⟨B, b, hBA, hBY₀, hbSpec, hbB⟩ := hExt.2.2.2.2.2
     exact_pack ⟨B, b, hBA, hY₀Y B hBY₀, fun w => (hbSpec w).trans

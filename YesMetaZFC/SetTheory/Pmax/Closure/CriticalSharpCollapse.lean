@@ -75,16 +75,10 @@ theoremₛ cl_real_collapse_l {ω x B S κ δ} (hw : M.IsOmega ω) (acc : Acc M.
     · rintro ⟨a,ax⟩
       obtain_dep ⟨b,_,ab⟩ := iso.function.2.1 a (quo.values.bound_l ax).1
       exact ⟨b,(chart b x).mpr ⟨a,ab,ax⟩⟩
-    · rintro ⟨b,bx⟩
-      balance via [chart]
+    · chaseₛ
   obtain_dep ⟨ad,ordGraph⟩ := er_height_from_order_l Z kf km ordK oa reg.isCardinal.1 cut oRange gb gm
   have lift a (ha : M.mem a K) : ∃ b, M.mem b H ∧ Rd_entry_d a b k := by
-    obtain_dep ⟨i,_,ia⟩ := jb.2 a ha
-    obtain_dep ⟨b,ib,ba⟩ := (js i a).mp ia
-    have bH := en.1.1.output_mem_of_pairMember ((res.2 i b).mp ib).2
-    obtain_dep ⟨ob,h,hb⟩ := (oRange b).mp (gb.1.1.input_mem_of_pairMember ba)
-    have eq := gb.1.1.1.2 b h a (ordGraph h b hb ((ordK h b hb).mpr ob)) ba
-    exact ⟨b,bH,eq ▸ hb⟩
+    chaseₛ
   obtain ⟨t⟩ := nc
   obtain_dep ⟨d,Rc,ps,ms⟩ := smdl_membership_l I Z ⟨t.val,t.property⟩
   let ss : Smem_d I d C Rc := ⟨ps,ms⟩
@@ -123,8 +117,7 @@ theoremₛ cl_real_collapse_l {ω x B S κ δ} (hw : M.IsOmega ω) (acc : Acc M.
     have hb : M.IsSetBijectionFromTo I h P a := ⟨⟨ha,fun y z₀ ξ hy hz =>
       gb.1.2 y z₀ ξ ((hs.2 y ξ).mp hy).2 ((hs.2 z₀ ξ).mp hz).2⟩,fun ξ hξ => by
         obtain_dep ⟨y,hy,yξ⟩ := gb.2 ξ (reg.isCardinal.1.transitive a (gb.1.1.output_mem_of_pairMember ba) ξ hξ)
-        have q := (ps y).mpr ⟨hy,(gm y b ξ a yξ ba).mpr hξ⟩
-        exact ⟨y,q,(hs.2 y ξ).mpr ⟨q,yξ⟩⟩⟩
+        chaseₛ⟩
     have oR y : M.mem y P ↔ M.IsOrdinal y ∧ ∃ u, Rd_entry_d u y k' :=
       (ps y).trans ((shortCut y).symm.trans (and_congr_right fun _ => (range' y).symm))
     have ord' u y := er_ordinal_l Z iso'.transitive tr kf'.1 elem' (a := u) (x := y)

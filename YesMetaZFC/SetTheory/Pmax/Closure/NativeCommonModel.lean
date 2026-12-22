@@ -77,10 +77,7 @@ private theoremₛ cl_normal_image_l (K) (k : W.Models KP)
   obtain ⟨r,hr,rfl⟩ := (full X f).mp fX
   have m {x y : W.Domain} := image_member_l e ei full (a := x) (b := y)
   have d {x y r : W.Domain} := image_entry_iff_l e ei full (KP.exists_pair k) K.1 x y r
-  let ρ : Env W 3 := ⟨fun i => [a,δ,r].get i,fun _ => a⟩
-  have fr : Fn0_d a δ r := (fn0_sat_l k.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-    ((delta0_image_l e ei full (fn0_delta_l ..) ρ).mpr
-      ((fn0_sat_l K.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr fn))
+  have fr : Fn0_d a δ r := by transferₛ from fn via e
   obtain_dep ⟨n,nδ,B,bU,ba,hit⟩ := h a r ha hr fr (fun i n ir => m.mp (reg (e i) (e n) (d.mp ir)))
   refine_pack ⟨e n,m.mpr nδ,e B,m.mpr bU,(image_subset_iff_l e ei full).mpr ba,?_⟩
   intro x hx
@@ -101,16 +98,9 @@ theoremₛ cl_collapse_pull_l (Z : M.Models ZF) (k) (sep : Sep_schema_d W)
     obtain ⟨a,aA,rfl⟩ := (full A v).mp vA
     exact ⟨a,aA,fun b bA ba => min (e b) ((image_member_l e ei full).mpr bA)
       ((image_entry_iff_l e ei full (KP.exists_pair k) Z.1 b a T).mp ba)⟩
-  let ρ : Env W 2 := ⟨Fin.cases C (fun _ => T),fun _ => C⟩
-  have ext : Wc_ext_d C T := (wc_ext_sat_l k.1 ρ (.bound 0) (.bound 1)).mp
-    ((delta0_image_l e ei full (wc_ext_delta_l ..) ρ).mpr
-      ((wc_ext_sat_l Z.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mpr (h.extensional_l Z.1)))
+  have ext : Wc_ext_d C T := by transferₛ from (h.extensional_l Z.1) via e
   obtain_dep ⟨V,p,iso⟩ := wc_iso_exists_l k sep wf ext
-  let η : Env W 4 := ⟨fun i => [C,T,V,p].get i,fun _ => C⟩
-  have im : Wc_iso_d (e C) (e T) (e V) (e p) :=
-    (wc_iso_sat_l Z.1 (image_env_l e η) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-      ((delta0_image_l e ei full (wc_iso_delta_l ..) η).mp
-        ((wc_iso_sat_l k.1 η (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr iso))
+  have im : Wc_iso_d (e C) (e T) (e V) (e p) := by transferₛ from iso via e
   exact ⟨V,p,iso,im.unique_l Z h,im.graph_unique_l Z h⟩
 
 /-- 后继载体列和理想列都是共同箭头与原列的实际有界复合。 -/
@@ -201,27 +191,13 @@ theoremₛ cl_common_collapse_native_l (CM : M.Models ZFC) (k sep e ei full)
   have imNorm := cl_normal_image_l K k e ei full norm
   obtain_dep ⟨H,R₀,G₀,c₀,p₀,C₀,T₀,f₀,b₀,B,η,r,D,V,q,heights,rel₀,pool₀,model₀,raw,un,ord,_,ηCount,iso,bη⟩ :=
     h.simultaneous_successor_l CM wf hw zero ho ef imSub imUltra imNorm imAvoid
-  let φ : Env W 2 := ⟨Fin.cases X (fun _ => R),fun _ => X⟩
-  have imRel : Rd_fun_d .mem (e X) (e X) (e X) (e R) :=
-    (rd_graph_sat_l K (image_env_l e φ) .mem (.bound 0) (.bound 0) (.bound 0) (.bound 1)).mp
-      ((delta0_image_l e ei full (rd_graph_delta_l .mem ..) φ).mp
-        ((rd_graph_sat_l k φ .mem (.bound 0) (.bound 0) (.bound 0) (.bound 1)).mpr rel))
+  have imRel : Rd_fun_d .mem (e X) (e X) (e X) (e R) := by transferₛ from rel via e reading rd_graph_sat_l
   have rEq := Z.1.eq_of_same_members (e R) R₀ fun x => (imRel x).trans (rel₀ x).symm
   subst R₀
   have fn (g : W.Domain) : Fn0_d δ X g ↔ Fn0_d (e δ) (e X) (e g) := by
-    let ρ : Env W 3 := ⟨fun i => [δ,X,g].get i,fun _ => X⟩
-    exact (fn0_sat_l k.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      ((delta0_image_l e ei full (fn0_delta_l ..) ρ).trans (fn0_sat_l K.1 (image_env_l e ρ) ..))
+    transferₛ via e
   have pEq : e G = G₀ := Z.1.eq_of_same_members (e G) G₀ fun g => by
-    rw [pool₀ g]
-    constructor
-    · intro h
-      obtain ⟨t,tG,rfl⟩ := (full G g).mp h
-      obtain_dep ⟨tx,tf⟩ := (pool t).mp tG
-      exact ⟨mem.mpr tx,(fn t).mp tf⟩
-    · rintro ⟨gx,gf⟩
-      obtain ⟨t,tx,rfl⟩ := (full X g).mp gx
-      exact mem.mpr ((pool t).mpr ⟨tx,(fn t).mpr gf⟩)
+    chaseₛ
   subst G₀
   let ρ : Env W 9 := ⟨fun i => [δ,X,U,R,c,G,p,C,T].get i,fun _ => X⟩
   let ts : Fin 9 → Term 9 := .bound
@@ -233,8 +209,7 @@ theoremₛ cl_common_collapse_native_l (CM : M.Models ZFC) (k sep e ei full)
   have ce := imModel.unique_l I K.1 model₀
   obtain_dep ⟨ec,et⟩ := I.injective imModel.code.1 (ce.symm ▸ model₀.code.1)
   subst C₀ T₀
-  have ep := imModel.map.projection.1.1.eq_of_pairMember_iff K.1 model₀.map.projection.1.1
-    (fun f B => (imModel.map.classes f B).trans (model₀.map.classes f B).symm)
+  have ep : e p = p₀ := by chaseₛ [imModel.map, model₀.map]
   subst p₀
   obtain_dep ⟨i,_,iw⟩ := hw.1.1
   obtain_dep ⟨Y,iy⟩ := (raw.function.2 i).mp iw
@@ -315,8 +290,7 @@ theoremₛ cl_common_collapse_native_l (CM : M.Models ZFC) (k sep e ei full)
   refine_pack ⟨R,G,c,p,C,T,f,b,D,Q,β,j,rel,pool,model,fb,constant,col,read,oβ,count,⟨g,gCount⟩,
     inj,jβ,mem.mp (eβ.symm ▸ δβ),readJ,fixed,seed,⟨H,eβ.symm ▸ un,heights⟩,N',J',a',nf,jf,aa,nRead,jRead,
     F₀,eβ.symm ▸ eD.symm ▸ en.symm ▸ ej.symm ▸ ea.symm ▸ successor,(fun i s h => by
-      obtain_dep ⟨r,rs,_⟩ := archives i s h
-      exact eD.symm ▸ jfn.1.output_mem_of_pairMember rs),?_⟩
+      chaseₛ),?_⟩
   intro i Y A c R d S iy ia left right
   have iw := (nd i).mpr ⟨Y,iy⟩
   have subY : W.MemberSubset Y X := fun x hx => (union x).mpr ⟨i,iw,Y,iy,hx⟩

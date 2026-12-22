@@ -23,10 +23,8 @@ theoremₛ co_hc_preimage_fixed_l {ω c X R d Y S f a b}
   let L := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) dst.1.2.1
   have ww := map.omega_l I Z hw tX tY src dst wX
-  let ρ : Env L 2 := ⟨Fin.cases ⟨a,map.1.1.input_mem_of_pairMember ab⟩ (fun _ => ⟨ω,wX⟩),
-    fun _ => ⟨ω,wX⟩⟩
-  let η : Env N 2 := ⟨Fin.cases ⟨b,map.1.1.output_mem_of_pairMember ab⟩
-    (fun _ => ⟨ω,map.1.1.output_mem_of_pairMember ww⟩),fun _ => ⟨ω,map.1.1.output_mem_of_pairMember ww⟩⟩
+  let ρ := envₛ[L | a, ω]
+  let η := envₛ[N | b, ω]
   let φ : Formula 1 2 := kh_counted_m (.bound 1) .newest
   have closed : φ.FreeClosed := kh_counted_closed_l _ _ rfl rfl
   have back : Kh_counted_in_d X ω a := (kh_counted_native_sat_l Z src tX ρ (.bound 1) .newest).mp
@@ -156,8 +154,7 @@ private theoremₛ co_absorb_archive_l
   have em := old'.diagram.elementary _ _ _ _ _ _ _ _ _ ((co_history_leg_iff_l W Z j ji jf).mp zv)
     old'.first ((entry ..).mp tip) src.1 sm'.1
   have factor {a b c} (ab : Rd_entry_d a b (j (v 14))) (ac : Rd_entry_d a c u) : Rd_entry_d b c g := by
-    obtain_dep ⟨b',ab',bc⟩ := (comp.2 a c).mp ac
-    exact em.1.1.1.2 a b' b ab' ab ▸ bc
+    chaseₛ
   have Jv : Rd_entry_d P.J.val (v 15) (v 14) := by
     obtain_dep ⟨_,_,_,cert,shape⟩ := av
     exact shape.2.2.1 ▸ (show Rd_entry_d (v 8) (v 15) (v 14) from cert.2.2.2.2.2.2.1)

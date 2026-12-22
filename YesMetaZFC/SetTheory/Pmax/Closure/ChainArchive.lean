@@ -294,8 +294,7 @@ theoremₛ cl_chain_archive_schema_sat_l (kp k) (ρ : Env M 6) (q y : M.Domain) 
     (cl_chain_archive_schema_l k).denote ρ q y ↔ ∃ v,
       Cl_chain_archive_d (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) q v ∧ v k = y := by
   apply (BinarySchema.read_open _ _ ρ q y).trans
-  exact cl_archive_column_sat_l kp ((ρ.push q).push y) (.bound 2) (.bound 3) (.bound 4)
-    (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest k
+  balance [cl_archive_column_sat_l]
 
 /-- 在档案的实际存在性和该列唯一性下，ZF 收集整张原函数图。 -/
 theoremₛ cl_chain_archive_collect_l {ω z c κ J a A}
@@ -312,13 +311,9 @@ theoremₛ cl_chain_archive_collect_l {ω z c κ J a A}
     cl_chain_archive_schema_sat_l K₀ k ρ q y
   obtainₛ F, fn, read := ⟪q ∈ A ↦ y ∈ B | sat(q, y)⟫ using I
   case total =>
-    intro q qa
-    obtain_dep ⟨v,av⟩ := exists_ q qa
-    exact ⟨v k,⟨v,av,rfl⟩⟩
+    chaseₛ
   case unique =>
-    intro q qa x y hx hy
-    obtain_dep ⟨v,av,ex⟩ := hx
-    balance [ex.symm.trans, Eq.trans, unique] via [hy]
+    chaseₛ
   case bound =>
     intro q y qa h
     obtain_dep ⟨v,⟨D,code,own,_,_⟩,eq⟩ := h
@@ -361,8 +356,7 @@ theoremₛ cl_chain_archive_column_l (CM) {ω Ω z p A}
       obtain_dep ⟨v,av,_⟩ := cl_strength_archive_l CM wf hw zero P Q pq
       exact ⟨v,av⟩)
     (fun q qa _ _ a b => by
-      obtain_dep ⟨Q,_⟩ := upper q qa
-      balance [cl_chain_archive_column_unique_l])
+      balance [cl_chain_archive_column_unique_l] via [upper])
 
 /-- 比较有界档案和原加强复合给出的记录。末高度和末参数固定时，逐阶段确定原表。 -/
 theoremₛ cl_chain_archive_identify_l (CM) {ω Ω z p q P₀ : M.Domain}

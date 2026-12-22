@@ -48,19 +48,13 @@ theoremₛ co_history_critical_continuous_l {ω α T Q G z c X R κ F}
     obtainₛ U, cut := ⟪F ↾ j⟫ using I
     have us : M.IsOrdinalValuedSequence I U j := by
       refine ⟨⟨lim.1,⟨cut.1,fun i a b ia ib => fn.2 i a b ((cut.2 i a).mp ia).2 ((cut.2 i b).mp ib).2⟩,?_⟩,?_⟩
-      · intro i
-        exact ⟨fun ij => ((dom i).mp (inside i ij)).imp fun a ia => (cut.2 i a).mpr ⟨ij,ia⟩,
-          fun ⟨a,ia⟩ => ((cut.2 i a).mp ia).1⟩
+      · chaseₛ
       · intro i ij a ia
         balance [inc.1.2, inside, ((cut.2 i a).mp ia).2]
     have ur i a : Rd_entry_d i a U ↔ M.mem i j ∧ ∃ p, It_map_d G' z i p ∧ Rd_entry_d κ a p := by
       constructor
-      · intro ia
-        obtain_dep ⟨ij,if'⟩ := (cut.2 i a).mp ia
-        obtain_dep ⟨_,p,zp,κa⟩ := (read i a).mp if'
-        exact ⟨ij,p,(arrows z i p).mpr ⟨ij,zp⟩,κa⟩
-      · rintro ⟨ij,p,zp,κa⟩
-        exact (cut.2 i a).mpr ⟨ij,(read i a).mpr ⟨inside i ij,p,((arrows z i p).mp zp).2,κa⟩⟩
+      · chaseₛ
+      · chaseₛ
     obtain_dep ⟨keep,C,rng,un⟩ := co_critical_limit_l Z hw pre lin ((models z c).mpr ⟨zj,zc⟩)
       src us ur old (fun i k f a x hf ia xa => by
         obtain_dep ⟨kj,hf'⟩ := (arrows i k f).mp hf
@@ -86,8 +80,7 @@ theoremₛ co_history_critical_continuous_l {ω α T Q G z c X R κ F}
     rcases diag.order.forward i j e with he | lt
     · subst i
       obtain_dep ⟨d,Y,S,jd,trans,target⟩ := stage j jα
-      obtain_dep ⟨_,p,zp,κa⟩ := (read j a).mp ia
-      have aY := (diag.elementary z j p c X R d Y S zp zc jd src target.1).1.1.output_mem_of_pairMember κa
+      have aY : M.mem a Y := by chaseₛ [diag]
       obtain_dep ⟨y,_,xy⟩ := (diag.elementary j j f d Y S d Y S ij jd jd target.1 target.1).1.1.2.2 x (trans a aY x xa)
       exact (diag.identity j f ij x y xy).symm ▸ xy
     · rcases (oα.mem jα).classify Z.1 with empty | ⟨k,_,sk⟩ | lim
@@ -123,17 +116,14 @@ theoremₛ co_history_successor_data_l {ω α T Q G z c X R κ J P H F i k g a}
   have kα := (diag.order.bound i k (diag.map_bound_l Z ig)).2
   obtain_dep ⟨d,Y,S,id,trY,sy⟩ := stage i iα
   obtain_dep ⟨e,V,L,ke,trV,sv⟩ := stage k kα
-  obtain_dep ⟨x,K,W,kx,jK,pW,row⟩ := root.image_l Z hw trY sy
-    (diag.elementary z i p c X R d Y S zp zc id root.model.1 sy.1)
+  obtain_dep ⟨x,K,W,kx,jK,pW,row⟩ := fillₛ root.image_l via [diag.elementary z i p c X R d Y S zp zc id root.model.1 sy.1]
   have eq := (diag.elementary z i p c X R d Y S zp zc id root.model.1 sy.1).1.1.1.2 κ x a kx κa
   subst x
   obtain_dep ⟨U,ku,step⟩ := steps.2 k i kα sk
-  obtain_dep ⟨b,ab,lt,fix,sub,seed⟩ := co_succ_seed_l Z hw trY sy row.kp row.kappa_mem row.power_mem
-    row.ideal_mem row.limit row.theory row.power row.bounded row.ideal row.normal trV sv
-    (step p a K d Y S e V L g zp κa jK id sy.1 ke sv.1 ig)
+  obtain_dep ⟨b,ab,lt,fix,sub,seed⟩ := fillₛ co_succ_seed_l via [row.kp, row.power_mem, row.limit, row.theory,
+    row.power, row.bounded, row.ideal, row.normal, step p a K d Y S e V L g zp κa jK id sy.1 ke sv.1 ig]
   obtain_dep ⟨q,zq⟩ := diag.map_l Z (diag.order.trans z i k (diag.map_bound_l Z zp) (diag.map_bound_l Z ig))
-  have κb := diag.comp z i k p g q zp ig zq κ a b κa ab
-  exact_pack ⟨p,W,U,b,zp,pW,ku,(read k b).mpr ⟨kα,q,zq,κb⟩,ab,lt,fix,sub,seed⟩
+  chaseₛ [diag]
 
 /-- 真实传递历史的临界点表严格递增且连续，每条原箭头固定其源临界点以下的序数。 -/
 theoremₛ co_history_geometry_l ..
@@ -251,19 +241,13 @@ theoremₛ co_history_omega_height_l {ω Ω α T Q G z c X R κ}
   obtain_dep ⟨F,modelSeq,read⟩ := co_critical_trace_l Z diag zc src.1 κX zero
   have inc := co_critical_increasing_l Z hw diag linear zc src tr oκ modelSeq read stage
     (fun i j g a b sk ig ia _ ab => by
-      obtain_dep ⟨_,p,zp,κa⟩ := (read i a).mp ia
-      exact (succ i j g p a b sk ig zp κa ab).1)
+      chaseₛ)
   have fn := modelSeq.2.1
   have dom := modelSeq.2.2
   obtain_dep ⟨keep,cont⟩ := co_history_critical_continuous_l Z hw diag linear zero zc src.1 inc read stage
     (limits := limits) (fun i j g a x sk ig ia xa => by
       have ⟨iα,jα⟩ := diag.order.bound i j (diag.map_bound_l Z ig)
-      obtain_dep ⟨_,p,zp,κa⟩ := (read i a).mp ia
-      obtain_dep ⟨d,Y,S,id,_,si⟩ := stage i iα
-      obtain_dep ⟨e,W,L,je,_,sj⟩ := stage j jα
-      have aY := (diag.elementary z i p c X R d Y S zp zc id src.1 si.1).1.1.output_mem_of_pairMember κa
-      obtain_dep ⟨b,_,ab⟩ := (diag.elementary i j g d Y S e W L ig id je si.1 sj.1).1.1.2.2 a aY
-      exact (succ i j g p a b sk ig zp κa ab).2 x xa)
+      chaseₛ [diag])
   obtain ⟨b,Ωb⟩ := (dom Ω).mp Ωα
   obtain_dep ⟨U,C,cut,rng,un⟩ := cont.2 Ω Ωα b ⟨lim,Ωb⟩
   have inside := diag.order.ordinal.transitive Ω Ωα
@@ -290,8 +274,6 @@ theoremₛ co_history_omega_height_l {ω Ω α T Q G z c X R κ}
     balance [co_critical_countable_l, (count i d Y S iΩ id si), (inc.1.2 i (inside i iΩ) a ia)]
   obtain_dep ⟨eq,cof⟩ := co_critical_omega_l Z hΩ lim uinc bound rng un
   obtain_dep ⟨D,rng',club⟩ := co_critical_club_l Z cof ucont
-  have DC := Z.1.eq_of_same_members D C fun x => (rng' x).trans (rng x).symm
-  obtain_dep ⟨_,p,zp,κb⟩ := (read Ω b).mp Ωb
-  exact_pack ⟨F,U,C,p,cut,rng,DC ▸ club,cof,ucont,read,zp,eq ▸ κb,keep⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

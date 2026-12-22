@@ -31,11 +31,7 @@ theoremₛ kq_zero_graph_l {ω o F} (ow : M.mem o ω) (space : Fseq_space_d I ω
     intro r _ t t' h h'
     obtain_dep ⟨n,_,fr,ft,read⟩ := h
     obtain_dep ⟨m,_,fr',ft',read'⟩ := h'
-    have eq := (fn0_function_l K fr').2.1.eq Z.1 (fn0_function_l K fr).2.1
-    subst m
-    exact (fn0_function_l K ft).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l K ft').1.1
-      (fun k a => ⟨fun ka => (fn0_function_l K ft).1.2 k o a (read k (ft.bound_l ka).1) ka ▸ read' k (ft.bound_l ka).1,
-        fun ka => (fn0_function_l K ft').1.2 k o a (read' k (ft'.bound_l ka).1) ka ▸ read k (ft'.bound_l ka).1⟩)
+    chaseₛ
   case bound =>
     intro r t _ h
     obtain_dep ⟨n,nw,_,ft,_⟩ := h
@@ -55,8 +51,7 @@ theoremₛ kq_zero_graph_l {ω o F} (ow : M.mem o ω) (space : Fseq_space_d I ω
   obtain_dep ⟨k,kn,a,_,code⟩ := ft.1 p pt
   have ka : Rd_entry_d k a t := ⟨p,code,pt⟩
   have km : M.mem k m := by
-    obtain_dep ⟨b,_,kb⟩ := fr.2.2 k kn
-    obtain_dep ⟨q,tag,qr⟩ := kb
+    obtain_dep ⟨b, _, q, tag, qr⟩ := fr.2.2 k kn
     exact fr'.input_mem_of_pairMember ⟨q,tag,inc q qr⟩
   have eq := (fn0_function_l K ft).1.2 k a o ka (h k kn)
   subst a
@@ -74,11 +69,7 @@ theoremₛ kq_zero_graph_image_l {E : Structure.{v}} (ZE : E.Models ZF)
   obtain_dep ⟨r₀,t₀,rt₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 r t).mp rt
   obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
   have h := read r₀ t₀ n₀ rt₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω r₀).mpr fr)
-  let ρ : Env M 5 := ⟨fun i => [ω,o,n₀,r₀,t₀].get i,fun _ => o⟩
-  let t : Fin 5 → Term 5 := .bound
-  exact (kq_zero_word_sat_l ZE.1 (image_env_l e ρ) ..).mp
-    ((delta0_image_l e ei ef (kq_zero_word_delta_l ..) ρ).mp
-      ((kq_zero_word_sat_l Z.1 ρ (t 0) (t 1) (t 2) (t 3) (t 4)).mpr h))
+  transferₛ from h via e
 
 /-- 空列没有任何置位，字面像的有限图仍评价为原来的全零载荷。 -/
 theoremₛ kq_zero_eval_l {ω o F g r s z : M.Domain} {w : Fin 0 → M.Domain} (hw : M.IsOmega ω)

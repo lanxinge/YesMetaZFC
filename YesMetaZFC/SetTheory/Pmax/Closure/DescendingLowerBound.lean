@@ -41,11 +41,7 @@ theoremₛ Cl_native_terminal_d.lower_bound_l {ω Ω z q : M.Domain} {P : Co_pma
   obtain_dep ⟨j,Y₀,jY,rfl,rfl⟩ := pull iY
   obtain_dep ⟨j',L₀,jL,ej,rfl⟩ := pull iL
   have trace := h.ideal_trace_l CM wω zz wf hw roots tape prod sched pos jY (ei ej ▸ jL)
-  let ρ : Env W 3 := ⟨fun i => [L₀,Y₀,P.J].get i,fun _ => L₀⟩
-  let φ := co_ns_trace0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
-  have target : Co_ns_trace0_d (e L₀) (e Y₀) (e P.J) :=
-    (co_ns_trace0_sat_l (image_env_l e ρ) ..).mp
-      ((delta0_image_l e ei full (co_ns_trace0_delta_l ..) ρ (φ := φ)).mp ((co_ns_trace0_sat_l ρ ..).mpr trace))
+  have target : Co_ns_trace0_d (e L₀) (e Y₀) (e P.J) := by transferₛ from trace via e
   refine ⟨⟨eD.symm ▸ count (e j) p ip,by simpa only [eD,eJ,ea] using history P.J.val target⟩,?_⟩
   rw [eK,ea,eJ,eD]
   let v' : Fin 19 → M.Domain := fun j => if j = 18 then P.J.val else v j

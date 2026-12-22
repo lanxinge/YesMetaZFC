@@ -158,8 +158,7 @@ theoremₛ cl_chain_union_ideal_l {α T G X κ}
     · have eq := K.1.eq_of_same_members i j same
       exact ig.2 i V U (eq.symm ▸ jv) iu ▸ av
     · balance [Iff.mpr _ av, compatible]
-    · obtain_dep ⟨E,je⟩ := (dom j).mp jα
-      exact (compatible j i E V U ji je jv iu A (owned je jv av)).mp av
+    · chaseₛ
   have js : M.MemberSubset J X := by
     intro A aJ
     obtain_dep ⟨i,U,iu,au⟩ := (read A).mp aJ

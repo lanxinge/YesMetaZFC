@@ -149,8 +149,7 @@ theoremₛ not_card_le_imp_le_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpr
     · exact heq
     · exact (hm2 α₁ h12 h1E).elim
     · exact (hm1 α₂ h21 h2E).elim
-  have hJInj : M.IsSetInjectionFromTo I J X δ :=
-    ⟨hJ, fun x y α e₁ e₂ => hE.1.2 α x y ((eJ x α).mp e₁).2.2.1 ((eJ y α).mp e₂).2.2.1⟩
+  have hJInj : M.IsSetInjectionFromTo I J X δ := by chaseₛ
   obtain_dep ⟨μ, H, hμ, hBij⟩ := ZF.bounded_cardinal_l I Z hδ ⟨J, hJInj⟩
   rcases KP.ordinal_trichotomy_l K hμ.1 hκ.1 with rfl | hμκ | hκμ
   · exact letₛ H' := ⟪invₛ(H)⟫ using I in ⟨H', hH'.1⟩
@@ -321,8 +320,7 @@ theoremₛ ma_carrier_retract_l (hZFC) {ω κ P R 𝒟}
       obtain_dep ⟨J_A', hJ_A'⟩ := hCcc A' hAntA'
       letₛ (via [hA.1, hG.2.2]) J_AG := ⟪α ∈ A ↦ p ∈ A' | ⟨α, p⟩[_] ∈ G⟫ using I
       case bound =>
-        intro α p hα hpG
-        exact (hA' p).mpr ⟨hG.output_mem_of_pairMember hpG, α, hα, hpG⟩
+        chaseₛ
       have hInj_AG : M.IsSetInjectionFromTo I J_AG A A' := by
         refine ⟨hJ_AG, fun α₁ α₂ p h1 h2 => ?_⟩
         have hα1A := hJ_AG.input_mem_of_pairMember h1

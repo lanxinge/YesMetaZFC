@@ -79,8 +79,7 @@ theoremₛ cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V
       (tc : Rd_entry_d t c Q') (td : Rd_entry_d t d Q') (sx : Smdl_d I c X R) (sy : Smem_d I d Y S) : c = d ∧ X = Y ∧ R = S := by
     obtain_dep ⟨G',ig⟩ := (bf.2 i).mp ((af.2 i).mpr ⟨Q',iq⟩)
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,dgm,_,_,_⟩ := cols i Q' G' iq ig
-    have eq := dgm.model_function.2 t c d tc td
-    exact ⟨eq,smdl_unique_l I (eq ▸ sx) sy.1⟩
+    chaseₛ [dgm.model_function]
   let w : Fin 6 → M.Domain := fun k => [β,b,F',N',J',V].get k
   obtain_dep ⟨p,tag⟩ := rt_tuple_exists_l K w
   have last : Cl_stage_package_d K ω z E A H' As' α w :=
@@ -121,8 +120,7 @@ theoremₛ cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V
       refine ⟨e,(lr _ _ e).mpr (.inr ⟨rfl,.inl ⟨rfl,rfl⟩⟩),fun c X R tc sx => ?_⟩
       obtain_dep ⟨_,eq,_⟩ := map_entry iq tc ((qr α (v 0)).mpr (.inr ⟨rfl,rfl⟩)) sx sm
       subst X
-      exact fun x y => (es x y).trans ⟨fun ⟨hx,eq⟩ => ⟨hx,(er x y).mpr ⟨rowXY iy x hx,eq⟩⟩,
-        fun ⟨hx,xy⟩ => ⟨hx,((er x y).mp xy).2⟩⟩
+      chaseₛ
     · subst s
       have ht := (fan.domain t).mpr ⟨g,tg₀⟩
       obtain_dep ⟨j,tj⟩ := (incoming.common.2 t).mp ht
@@ -138,10 +136,7 @@ theoremₛ cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V
       balance [carrier, Iff.mp, keep, qr]
     · subst t s f
       have ac : Rd_entry_d α (v 0) Q' := (qr α (v 0)).mpr (.inr ⟨rfl,rfl⟩)
-      obtain_dep ⟨_,ex,_⟩ := map_entry iq tc ac sx dst
-      obtain_dep ⟨_,ey,_⟩ := map_entry iq sd ac sy dst
-      subst X Y
-      exact (er (v 1) (v 1)).mpr ⟨member ia,rfl⟩
+      chaseₛ
     · subst s
       have ht := (incoming.common.2 t).mpr ⟨f,tf₀⟩
       obtain_dep ⟨_,ey,_⟩ := map_entry iq sd ((qr α (v 0)).mpr (.inr ⟨rfl,rfl⟩)) sy dst
@@ -187,9 +182,7 @@ theoremₛ cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V
       fun i G t s f k ig tf => (values i G t s f ig tf).2.1 k,
       fun i G t s f a b ig tf => (values i G t s f ig tf).2.2 a b,
       ?_,hH.2.1,hH.2.2,lf',ld',?_,?_,?_⟩
-    · intro i Q G iq ig
-      obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,d,_,_,_⟩ := cols i Q G iq ig
-      exact d
+    · chaseₛ
     · intro i l Q G Q' G' iq ig lq lg t s f g tf tg
       obtain_dep ⟨p,tp,fp⟩ := restrict iq ig tf
       obtain_dep ⟨q,tq,gq⟩ := restrict lq lg tg

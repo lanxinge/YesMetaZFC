@@ -33,8 +33,7 @@ private theoremₛ kq_zip_chart_l {ω Q N d h x f w}
     · rintro ⟨q,kq,qi⟩
       obtain_dep ⟨a,b,ka,kb,qab⟩ := (zip k q).mp kq
       obtain_dep ⟨j,_,h⟩ := np_total_l I digits (fx.bound_l ka).2 (ff.bound_l kb).2
-      have e := fd.1.2 q j i (chart q a b j (fw.bound_l kq).2 qab h).1 qi
-      exact ⟨a,b,ka,kb,e ▸ h⟩
+      chaseₛ
     · rintro ⟨a,b,ka,kb,h⟩
       obtain_dep ⟨q,qab⟩ := (I).total a b
       exact ⟨q,(zip k q).mpr ⟨a,b,ka,kb,qab⟩,(chart q a b i (typed ka kb qab) qab h).1⟩
@@ -75,8 +74,7 @@ private theoremₛ kq_checked_projection_l {ω Q F C B₀ B₁ T₀ T₁ S₀ S�
     obtain_dep ⟨w,fw,zip⟩ := td_zip_exists_l Z prod fx ff
     obtain_dep ⟨q,fq,rq,rec,col⟩ := kq_zip_chart_l Z digits fw fx ff zip fd fh chart
     have eq := rp_unique_l I Z.1 rq rp
-    subst q
-    exact_pack ⟨f,w,ff,fw,zip,(check fw rec col).mpr ⟨hf,hp⟩⟩
+    chaseₛ
 
 /-- 两组实际禁止词分别检查证书与逐点配对的列。二者同在一棵投影树中，
     并且在保留旧有限词的外模型中仍给出同一个判据。 -/
@@ -114,20 +112,15 @@ theoremₛ kq_checked_tree_l {ω N C B₀ B₁} (hw digits reals sub₀ sub₁) 
     obtain ⟨q₀,hq,rfl⟩ := (ef Q q).mp qQ
     obtain_dep ⟨a₀,aw,b₀,bw,code⟩ := (prod q₀).mp hq
     obtain ⟨rfl,rfl⟩ := kpair_injective_l E ab (image_kpair_l e ef code)
-    obtain_dep ⟨i₀,iw,old⟩ := np_total_l I digits aw bw
-    obtain_dep ⟨p,pc,pi⟩ := old
+    obtain_dep ⟨i₀, iw, p, pc, pi⟩ := np_total_l I digits aw bw
     have lift : Np_d J (e N) (e a₀) (e b₀) (e i₀) := ⟨e p,image_kpair_l e ef pc,(en p i₀ N).mp pi⟩
     have eq := np_unique_l J ds v lift
     exact ⟨eq.symm ▸ (en q₀ i₀ d).mp ((rd q₀ i₀).mpr ⟨hq,a₀,b₀,aw,bw,⟨p,pc,pi⟩,code⟩),
       (en q₀ b₀ h).mp (rh q₀ a₀ b₀ hq code).2⟩
   have meet' s : E.mem s (e T) ↔ E.mem s (e S₀) ∧ E.mem s (e S₁) := by
     constructor
-    · intro h
-      obtain ⟨u,hu,rfl⟩ := (ef T s).mp h
-      exact ⟨mem.mpr ((meet u).mp hu).1,mem.mpr ((meet u).mp hu).2⟩
-    · rintro ⟨a,b⟩
-      obtain ⟨u,hu,rfl⟩ := (ef S₀ s).mp a
-      exact mem.mpr ((meet u).mpr ⟨hu,mem.mp b⟩)
+    · chaseₛ
+    · chaseₛ
   exact kq_checked_projection_l ZE hw' qE ds (image_fseq_l Z ZE e ei ef hw hw' words)
     (image_fseq_l Z ZE e ei ef hw hw' reals) fd' fh' chart
     ((image_subset_iff_l e ei ef).mpr sub₀) ((image_subset_iff_l e ei ef).mpr sub₁)
@@ -259,8 +252,7 @@ theoremₛ kq_bounded_tree_l {ω N C} (hw : M.IsOmega ω) (digits : Npair_d I ω
     refine basic.trans ⟨?_,?_⟩
     · intro h a b aD bD q code
       obtain_dep ⟨i,iw,s⟩ := kq_sample_exists_l (V := e c.V) (H := e c.H) (a := a) p'.zw
-      obtain_dep ⟨d,_,id⟩ := fx.2.1 i iw
-      exact (h a b aD bD q code i d s id).trans (query s id)
+      chaseₛ
     · exact fun h a b aD bD q code i d s id => (h a b aD bD q code).trans (query s id).symm
   have from_edge {R f : E.Domain} (er : Nr_bits_read_d (e c.V) (e c.H) f p'.one (p'.X 1) p'.rt R)
       {a b q : E.Domain} (aw : E.mem a (e ω)) (bw : E.mem b (e ω)) (code : KPair_d E q a b) :

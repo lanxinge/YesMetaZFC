@@ -48,16 +48,12 @@ theoremₛ il_anchor_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
       obtain_dep ⟨q,d⟩ := pair p l
       have pl : Rd_entry_d p l T := ⟨q,d,(row q).mpr ⟨p,pP,l,lE,d,i,iE,y,yD,c,li,ly⟩⟩
       obtain_dep ⟨r,cr,rt⟩ := select p j pj ⟨l,ew l lE,pl⟩
-      obtain_dep ⟨p',_,l',lE,pr,a,_,b,_,pab,la,lb⟩ := (row r).mp rt
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M cr pr
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M c pab
-      exact ⟨lE,la,lb⟩
+      chaseₛ
   · rintro ⟨fn,preserve,G,g,check⟩
     refine ⟨fn,fun i iE x _ ix y yD => ⟨?_,?_⟩⟩
     · intro yx
       obtain_dep ⟨p,c⟩ := pair i y
-      obtain_dep ⟨j,_,pj⟩ := g.2.1 p ((square p).mpr ⟨i,ew i iE,y,dw y yD,c⟩)
-      exact ⟨j,by balance [check]⟩
+      chaseₛ
     · balance [preserve] via []
 
 end YesMetaZFC.SetTheory.Pmax
@@ -95,33 +91,23 @@ theoremₛ il_anchor_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
     obtain_dep ⟨F,f,select⟩ := an_witness_l ext sep pair ord zw square (R := H)
     have value i x (iE : M.mem i E) : Rd_entry_d i x F ↔ Rd_entry_d i x H := by
       have to y (iy : Rd_entry_d i y F) : Rd_entry_d i y H := by
-        obtain_dep ⟨a,aD,ia⟩ := typed.2.1 i iE
-        exact select i y iy ⟨a,dw a aD,ia⟩
+        chaseₛ
       refine ⟨to x,fun ix => ?_⟩
-      obtain_dep ⟨a,aw,ia⟩ := f.2.1 i (ew i iE)
-      have e := typed.2.2 i iE a (typed.bound_l (to a ia)).2 x (typed.bound_l ix).2 (to a ia) ix
-      exact e ▸ ia
+      chaseₛ
     refine_pack ⟨F,G,f,g,⟨fun i x iE ix => (typed.bound_l ((value i x iE).mp ix)).2,?_,?_⟩,value⟩
     · exact fun i j x y iE jE ix jy => forward i j x y ((value i x iE).mp ix) ((value j y jE).mp jy)
-    · intro i x y p j iE ix yD yx c pj
-      obtain_dep ⟨jE,ji,jy⟩ := back i x y p j ((value i x iE).mp ix) yD yx c pj
-      exact ⟨jE,ji,(value j y jE).mpr jy⟩
+    · chaseₛ
   · rintro F G f g ⟨range,forward,back⟩
     obtain_dep ⟨H,h,sub⟩ := aw_prefix_l ext sep f ew
     have to i x : Rd_entry_d i x H → Rd_entry_d i x F :=
       fun ⟨p,c,hp⟩ => ⟨p,c,sub p hp⟩
     have pull i x (iE : M.mem i E) (ix : Rd_entry_d i x F) : Rd_entry_d i x H := by
-      obtain_dep ⟨a,aw,ia⟩ := h.2.1 i iE
-      have eq := f.2.2 i (ew i iE) a aw x (f.bound_l ix).2 (to i a ia) ix
-      exact eq ▸ ia
+      chaseₛ
     refine ⟨H,(il_anchor_witness_l ext sep pair ord zw ew dw square cube).mpr
       ⟨h.retarget_l (fun i x ix => range i x (h.bound_l ix).1 (to i x ix)),?_,G,g,?_⟩,
       fun i x iE => ⟨pull i x iE,to i x⟩⟩
-    · intro i j x y ix jy ji
-      balance [forward, (h.bound_l ix).1, (h.bound_l jy).1, to]
-    · intro i x y p j ix yD yx c pj
-      obtain_dep ⟨jE,ji,jy⟩ := back i x y p j (h.bound_l ix).1 (to i x ix) yD yx c pj
-      exact ⟨jE,ji,pull j y jE jy⟩
+    · chaseₛ
+    · chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryAnchorTotal

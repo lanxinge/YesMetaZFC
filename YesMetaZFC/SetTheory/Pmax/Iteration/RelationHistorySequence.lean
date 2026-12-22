@@ -156,8 +156,7 @@ theoremₛ Il_history_sequence_d.append_l {ω α T Q G H r : M.Domain}
         exact (ug j k f).trans (and_congr_right fun hk => (oldarrow j k f (su.length k hk)).symm)
     · subst i s
       refine_pack ⟨v,code,hs,frame,?_,?_⟩
-      · intro i x
-        exact ⟨fun ix => ⟨(frame.small.model_domain i).mpr ⟨x,ix⟩,ix⟩,And.right⟩
+      · chaseₛ [frame.small]
       · intro i j f
         exact ⟨fun g => ⟨(frame.small.order.bound i j (frame.small.map_bound_l Z g)).2,g⟩,And.right⟩
   · intro i j t s u w ij it js uc wc

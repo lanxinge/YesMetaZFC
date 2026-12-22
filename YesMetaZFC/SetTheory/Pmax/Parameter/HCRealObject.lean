@@ -102,9 +102,7 @@ theoremₛ kc_cover_hmem_l {ω ν x} (hν : M.IsHartogsNumber I ν ω) (wν : M.
   constructor
   · rintro ⟨T,h,cover⟩
     have fn := fn0_function_l kp cover.2.2.1
-    have inj : M.IsSetInjective I h := fun a c i ai ci =>
-      cover.2.2.2 a (fn.input_mem_of_pairMember ai) c (fn.input_mem_of_pairMember ci) i
-        (fn.output_mem_of_pairMember ai) ai ci
+    have inj : M.IsSetInjective I h := by chaseₛ [cover.2.2, fn]
     exact ZF.hmem_of_transitive_l I Z cover.1 cover.2.1 wν ⟨h,fn,inj⟩
   · rintro ⟨T,μ,t,μν,h⟩
     obtain_dep ⟨e,ei⟩ := h
@@ -172,14 +170,8 @@ theoremₛ kc_object_encode_l {ω z f g T h x} (hw : M.IsOmega ω) (zw)
   obtainₛ R, rel, read := ⟪i, j ∈ D | ∃ a c, Rd_entry_d(i, a, F) ∧ Rd_entry_d(j, c, F) ∧ a ∈ c⟫ using I
   have edge {i j a c} (ia : Rd_entry_d i a F) (jc : Rd_entry_d j c F) : Rd_entry_d i j R ↔ M.mem a c := by
     constructor
-    · intro ij
-      obtain_dep ⟨a',c',ia',jc',ac⟩ := ((read i j).mp ij).2.2
-      have ea : a' = a := by balance [bij.1.1.1.2]
-      have ec : c' = c := by balance [bij.1.1.1.2]
-      exact ea ▸ ec ▸ ac
-    · intro ac
-      exact (read i j).mpr ⟨bij.1.1.input_mem_of_pairMember ia,bij.1.1.input_mem_of_pairMember jc,
-        ⟨a,c,ia,jc,ac⟩⟩
+    · chaseₛ
+    · chaseₛ
   obtain_dep ⟨b,bin,code⟩ := kc_relation_encode_l Z hw index sub rel (fun i iD ii => by
     obtain_dep ⟨a,_,ia⟩ := bij.1.1.2.2 i iD
     exact KP.mem_irrefl_d kp a ((edge ia ia).mp ii))

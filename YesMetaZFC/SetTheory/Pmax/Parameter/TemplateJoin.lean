@@ -185,8 +185,7 @@ theoremₛ kq_join_bit_cons_l {ω L J N o x y r s t z k}
   have at_y i b : (∃ a, M.mem a ω ∧ ∃ d, M.mem d ω ∧ Kq_pair_d L N a b d ∧ Rd_entry_d i d r) ↔
       Rd_entry_d i b y := by
     refine ⟨fun ⟨a,_,h⟩ => ((coord i a b).mp h).2,fun ib => ?_⟩
-    obtain_dep ⟨a,aw,ia⟩ := tail.1.1.2.1 i (fy.bound_l ib).1
-    exact ⟨a,aw,(coord i a b).mpr ⟨ia,ib⟩⟩
+    chaseₛ [tail.1.1.2]
   have at_x i a : (∃ b, M.mem b ω ∧ ∃ d, M.mem d ω ∧ Kq_pair_d L N a b d ∧ Rd_entry_d i d r) ↔
       Rd_entry_d i a x := by
     refine ⟨fun ⟨b,_,h⟩ => ((coord i a b).mp h).1,fun ia => ?_⟩

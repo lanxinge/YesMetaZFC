@@ -577,8 +577,7 @@ theoremₛ ns_predense_at_closed_inacc_l {M : Structure.{u}} (hZFC : M.Models ZF
       have hrneδ : r ≠ B_δ := fun h => KP.mem_irrefl_d hKP B_δ (h ▸ hrBδ)
       have hβδ := hOrdδ.transitive y hyδ β hβy
       have hτNiceδ := hFnNiceδ β τ hβδ ((prep_pm_iff_l hZFC.1 I F_n β τ).mp hβτ_pm)
-      have hrForceδ := lcoll_force_inter_down_l hZFC hω hκ hSubδη hOrdδ hColδ hColη O_δ O_η
-        he₀ he₀δ hTopη hcκ hrBδ hrneδ hσNice hτNiceδ hrForceη
+      haveₛ hrForceδ := lcoll_force_inter_down_l via []
       have hrForce' : Forces_d M B_δ R_δ B_δ (ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2))
           (bp_env3 c_κ σ τ (fun _ => c_κ)) r :=
         (forces_env_l (B := B_δ) (R := R_δ) (z := B_δ) hZFC.1

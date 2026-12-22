@@ -147,8 +147,7 @@ theoremₛ il_bad_rules_exact_l (ext sep pair)
       (hD x).trans ⟨fun ⟨xw,h⟩ => (dom x xw).mp h,fun h => ⟨dw x h,(dom x (dw x h)).mpr h⟩⟩
     have rEq : R' = R := ext.eq_of_same_members _ _ fun p =>
       (hR p).trans ⟨fun ⟨pX,h⟩ => (edge p pX).mp h,fun h => ⟨rw p h,(edge p (rw p h)).mpr h⟩⟩
-    subst D' R'
-    balance [Iff.mp, readRoot]
+    chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryRules

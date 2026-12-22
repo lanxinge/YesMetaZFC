@@ -64,14 +64,8 @@ theoremₛ cl_generic_ulam_l {ω Ω z p} {G} {j}
   have ww : E.mem (j ω) (j S.D) := (image_member_l j ji jf).mpr wS
   have wfix : Rd_entry_d (j ω) (j ω) u := by balance [map.omega_l, image_transitive_l, S.transitive]
   have kω : Rd_entry_d (e S.w) (j ω) u := by simpa only [e,e₀,S.omega_eq] using wfix
-  let ρ : Env N 6 := ⟨Fin.cases S.k (Fin.cases S.w (Fin.cases S.J (Fin.cases L (Fin.cases P (fun _ => H₀))))),fun _ => L⟩
-  let η : Env E 6 := ⟨Fin.cases (j Ω) (Fin.cases (j ω) (Fin.cases J (Fin.cases L' (Fin.cases P' (fun _ => F'))))),fun _ => L'⟩
-  let φ : Formula 1 6 := cl_ulam_grid0_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-  have moved := smap_delta_l I Z ow (image_transitive_l j jf S.transitive) tr src sm map φ
-    (cl_ulam_grid0_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl) (cl_ulam_grid0_delta_l ..)
-    (image_env_l e ρ) η (Fin.cases ku (Fin.cases kω (Fin.cases jJ (Fin.cases aL (Fin.cases aP (fun _ => aF))))))
-  have new : Cl_ulam_grid0_d (j Ω) (j ω) J L' P' F' := (cl_ulam_grid0_sat_l Z.1 η ..).mp
-    (moved.mp ((delta0_image_l e ei ef (cl_ulam_grid0_delta_l ..) ρ).mp ((cl_ulam_grid0_sat_l S.kpD.1 ρ ..).mpr old)))
+  have new : Cl_ulam_grid0_d (j Ω) (j ω) J L' P' F' := by
+    transferₛ from old via [e, map] using [S.kpD, (image_transitive_l j jf S.transitive)]
   obtain_dep ⟨grid,fn,positive,disjoint⟩ := new
   obtain_dep ⟨o,empty,ow₀⟩ := ow.1.1
   obtain_dep ⟨n,one,iw⟩ := ow.1.2 o ow₀
@@ -80,10 +74,7 @@ theoremₛ cl_generic_ulam_l {ω Ω z p} {G} {j}
   have distinct : o ≠ n := fun eq => KP.mem_irrefl_d K n (eq ▸ one.predecessor_mem)
   obtainₛ f, ff, readF := ⟪i ∈ (j Ω) ↦ S ∈ P' | ∃ p, KPair_d(p, i, o) ∧ Rd_entry_d(p, S, F')⟫ using I
   case total =>
-    intro i iΩ
-    obtain_dep ⟨p,pL,pair⟩ := grid i iΩ o ow₀
-    obtain_dep ⟨S,_,pS⟩ := fn.2.1 p pL
-    exact ⟨S,⟨p,pair,pS⟩⟩
+    chaseₛ
   case unique =>
     intro i _ S T is it
     obtain_dep ⟨p,pi,ps⟩ := is
@@ -104,12 +95,8 @@ theoremₛ cl_generic_ulam_l {ω Ω z p} {G} {j}
   obtain_dep ⟨B,_,oB⟩ := ff.2.2 o ωo
   obtain_dep ⟨C,_,nC⟩ := ff.2.2 n ωn
   refine_pack ⟨f,B,C,?_,?_,by balance [separated] ,fun i hi => (ff.2.2 i hi).imp fun _ h => h.2,?_,fun _ _ _ _ => separated⟩
-  · obtain_dep ⟨_,_,h⟩ := recover oB
-    exact real h
-  · obtain_dep ⟨_,_,h⟩ := recover nC
-    exact real h
-  · intro i S h
-    obtain_dep ⟨_,_,ps⟩ := recover h
-    exact real ps
+  · chaseₛ
+  · chaseₛ
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

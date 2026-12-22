@@ -237,12 +237,7 @@ theoremₛ Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_
     refine ⟨(image_fn0_weak_iff_l k K.1 e ei full).mpr (fn0_of_function_l K (eV.symm ▸ funj.1)),?_⟩
     intro i U U' iu iu'
     exact (rd U U' j).mpr (ideal (e i) (e U) (e U') ((rd i U J).mp iu) (eJ ▸ (rd i U' J').mp iu'))
-  · intro t ht δ a F N J X old td ta charts
-    obtain_dep ⟨j,tj⟩ := (legImage.domain t).mp ht
-    obtain_dep ⟨_,_,_,_,_,kept,_⟩ := moves t j tj δ a F N J X old td ta charts
-    change Cl_archive_prefix_d (e ω₀) (e z₀) δ a (e β) (e b) (e E)
-    rw [eβ,eb]
-    exact kept
+  · chaseₛ [legImage.domain]
   · intro t s g j l X Y tj sl ts tg gf jf lf
     have triangle := comp (e t) (e s) (e g) (e j) (e l) (e X) (e Y)
       ((rd t j D).mp tj) ((rd s l D).mp sl) ((rd t s T).mp ts)

@@ -152,8 +152,7 @@ theoremₛ cl_end_certificate_strength_l .. {j} {G}
     change (⟨fun i => j (y i),fun _ => j ω⟩ : Env E 19) = ⟨w₁,fun _ => j ω⟩
     rw [Env.mk.injEq]
     exact ⟨funext fun i => (atY i).2,rfl⟩
-  have read : Co_strength_check0_d y :=
-    (co_strength_check0_sat_l L σ e).mp ((delta0_image_l j ji jf δ σ).mpr (es.symm ▸ back))
+  have read : Co_strength_check0_d y := by transferₛ from (es.symm ▸ back) via j
   have pins {i : Fin 19} {a : M.Domain} {b : E.Domain} (h : v₁ i = b) (fix₀ : Rd_entry_d (j a) b u) : y i = a :=
     ji ((atY i).2.trans (map.1.2 _ _ _ (img' i) (h.symm ▸ fix₀)))
   have ep : y 17 = Q.a.val := pins hA root.parameter

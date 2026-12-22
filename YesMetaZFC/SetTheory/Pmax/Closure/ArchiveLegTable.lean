@@ -85,7 +85,7 @@ theoremₛ Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G
     ∃ F, Cl_terminal_table_d Z ne w e β N C F := by
   let L := smdl_structure_l I (R := R) ne
   have cw : M.MemberSubset C W := fun y hy => ((carrier y).mp hy).1
-  obtain_dep ⟨A,s,L₀,tags⟩ := it_tags_l Z β N
+  obtain_dep ⟨A,s,L₀,tags⟩ := it_tags_l (ZF.modelsKP Z) β N
   obtain ⟨C₀,Cn⟩ := hist.diagram.family_l Z
   have stage i (hi : M.mem i β) :
       ∃ j c X S f : L.Domain, L.mem j (w 10) ∧ Rd_entry_d j c (w 3) ∧ Co_member0_d c X S ∧
@@ -125,13 +125,11 @@ theoremₛ Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G
       obtain_dep ⟨i,x,hi,tag,_⟩ := (tags.nodes u).mp uA
       obtain_dep ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
       have xY := (ep_at_read_l Cn id sm.1.1).mp (tags.at_l uA tag)
-      obtain_dep ⟨y,_,xy⟩ := term.fn.2.2 x xY
-      exact ⟨y,by balance [Iff.mpr _ xy, value, sm.1]⟩)
+      chaseₛ [term.fn.2, sm])
     (fun u uA y y' h h' => by
       obtain_dep ⟨i,x,hi,tag,_⟩ := (tags.nodes u).mp uA
       obtain_dep ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
-      have spec y := value jf ji id sm.1 term (y := y) uA tag
-      balance [term.fn.1.2, Iff.mp, spec])
+      chaseₛ [sm, term.fn.1])
     (fun u y _ h => ((sat u y).mp h).1)
   have project {i d Y T g : M.Domain} {j f : L.Domain} (jf : It_map0_d (w 4) j (w 10) f)
       (ji : Rd_entry_d j.val i e) (id : Rd_entry_d i d N) (sm : Smdl_d I d Y T)
@@ -141,16 +139,13 @@ theoremₛ Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G
       obtain_dep ⟨u,tag⟩ := (I).total i x
       have uA := (tags.nodes u).mpr ⟨i,x,hi,tag,(ep_at_read_l Cn id sm.1).mpr (term.fn.input_mem_of_pairMember xy)⟩
       exact ⟨u,tag,(rr u y).mpr ⟨uA,(value jf ji id sm term uA tag).mpr xy⟩⟩
-    · rintro ⟨u,tag,uy⟩
-      obtain_dep ⟨uA,hy⟩ := (rr u y).mp uy
-      balance [Iff.mp _ hy, value]
+    · chaseₛ
   obtain_dep ⟨F,fn,dom,ff⟩ := it_projects_l Z (B := β) (r := r) (fun i hi => by
     obtain_dep ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
     exact ⟨g,by balance [project, sm.1]⟩)
   refine ⟨F,fn,dom,fun i g ig => ?_⟩
   obtain_dep ⟨hi,pg⟩ := (ff i g).mp ig
   obtain_dep ⟨j,c,X,S,f,jβ,jc,ch,jf,ji,d,Y,T,g',cd,xy,st,id,tr,sm,term⟩ := stage i hi
-  have eq := (project jf ji id sm.1 term hi).unique_l Z.1 pg
-  exact_pack ⟨j,c,X,S,f,jβ,jc,ch,jf,ji,d,Y,T,cd,xy,st,id,tr,sm,eq ▸ term⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

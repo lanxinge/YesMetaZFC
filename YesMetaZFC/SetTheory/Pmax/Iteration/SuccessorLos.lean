@@ -88,11 +88,9 @@ theoremₛ il_successor_l {ω κ D N c R d S P J} (hw : M.IsOmega ω)
     (sep y).trans ((and_congr_right fun _ => rd_entry0_sat_l Z.1 (ξ.push y) .newest (.bound 1) (.bound 2)).trans
       ⟨And.right,fun e => ⟨(rq.code.2.2.2 y m e).1,e⟩⟩)
   have fn : M.IsSetFunctionFromTo I j B A := ⟨ji.1.1,ji.1.2.1,fun x hx => by
-    obtain_dep ⟨y,_,xy⟩ := ji.1.2.2 x hx
-    exact ⟨y,(cut y).mpr ((cover y).mpr ⟨x,xy⟩),xy⟩⟩
+    chaseₛ⟩
   have bij : M.IsSetBijectionFromTo I j B A := ⟨⟨fn,ji.2⟩,fun y hy => by
-    obtain_dep ⟨x,xy⟩ := (cover y).mp ((cut y).mp hy)
-    exact ⟨x,fn.input_mem_of_pairMember xy,xy⟩⟩
+    chaseₛ⟩
   obtain_dep ⟨x,xB⟩ := rp.code.2.1
   obtain_dep ⟨y,yA,_⟩ := fn.2.2 x xB
   obtain_dep ⟨h,H,sub⟩ := smdl_substructure_l I Z rq.code (fun y hy => (rq.code.2.2.2 y m ((cut y).mp hy)).1) ⟨y,yA⟩

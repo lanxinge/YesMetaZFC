@@ -17,34 +17,31 @@ private theoremₛ il_pad_function_l (kp : M.Models KP) {w k D F}
     (sub : M.MemberSubset w k) (wd : M.mem w D) (fn : Fn0_d w D F) :
     ∃ G, Fn0_d k D G ∧ M.MemberSubset F G := by
   obtainₛ A, da := ⟪z ∈ k | z ∉ w⟫
-  obtainₛ W, sw := ⟪{w}⟫
-  obtainₛ C, prod := ⟪A ×ₖ W⟫
-  obtainₛ G, uni := ⟪F ∪ C⟫
+  letₛ G := ⟪F ∪ (A ×ₖ ({w} as W) as C)⟫ with uni
   have inc : M.MemberSubset F G := fun p h => (uni p).mpr (.inl h)
   have law x y : Rd_entry_d x y G ↔ Rd_entry_d x y F ∨ M.mem x k ∧ ¬ M.mem x w ∧ y = w := by
     constructor
     · rintro ⟨p,xy,hp⟩
       rcases (uni p).mp hp with h | h
       · exact .inl ⟨p,xy,h⟩
-      · obtain_dep ⟨a,ha,b,hb,ab⟩ := (prod p).mp h
+      · obtain_dep ⟨a,ha,b,hb,ab⟩ := (hC p).mp h
         obtain ⟨rfl,rfl⟩ := kpair_injective_l M xy ab
-        exact .inr ⟨((da x).mp ha).1,((da x).mp ha).2,(sw y).mp hb⟩
+        exact .inr ⟨((da x).mp ha).1,((da x).mp ha).2,(hW y).mp hb⟩
     · rintro (⟨p,xy,hp⟩ | ⟨xk,xw,eq⟩)
       · exact ⟨p,xy,inc p hp⟩
       · subst y
         obtain_dep ⟨p,xw'⟩ := (kp_pair_l kp).total x w
-        exact ⟨p,xw',(uni p).mpr (.inr ((prod p).mpr ⟨x,(da x).mpr ⟨xk,xw⟩,w,(sw w).mpr rfl,xw'⟩))⟩
+        exact ⟨p,xw',(uni p).mpr (.inr ((hC p).mpr ⟨x,(da x).mpr ⟨xk,xw⟩,w,(hW w).mpr rfl,xw'⟩))⟩
   refine ⟨G,⟨?_,?_,?_⟩,inc⟩
   · intro p hp
     rcases (uni p).mp hp with h | h
     · obtain_dep ⟨x,xw,y,yd,xy⟩ := fn.1 p h
       exact ⟨x,sub x xw,y,yd,xy⟩
-    · obtain_dep ⟨x,xa,y,yw,xy⟩ := (prod p).mp h
-      exact ⟨x,((da x).mp xa).1,y,((sw y).mp yw).symm ▸ wd,xy⟩
+    · obtain_dep ⟨x,xa,y,yw,xy⟩ := (hC p).mp h
+      exact ⟨x,((da x).mp xa).1,y,((hW y).mp yw).symm ▸ wd,xy⟩
   · intro x xk
     by_cases xw : M.mem x w
-    · obtain_dep ⟨y,yd,xy⟩ := fn.2.1 x xw
-      exact ⟨y,yd,(law x y).mpr (.inl xy)⟩
+    · chaseₛ
     · exact ⟨w,wd,(law x w).mpr (.inr ⟨xk,xw,rfl⟩)⟩
   · intro x _ a ad b bd xa xb
     rcases (law x a).mp xa with xa | ⟨_,xw,ea⟩

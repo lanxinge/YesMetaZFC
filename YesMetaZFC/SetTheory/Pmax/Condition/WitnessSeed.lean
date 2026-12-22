@@ -38,16 +38,14 @@ theoremₛ co_witness_seed_l {ω Ω μ z c X R κ J P a NS χ K Pow A x}
   obtain_dep ⟨u,uY,xu⟩ := map.1.1.2.2 x xX
   obtainₛ iΩ, idΩ := ⟪idₛ(Ω)⟫ using I
   have Ωμ := (hμ.2 Ω hΩ.1).mpr ⟨iΩ,idΩ.1⟩
-  obtain_dep ⟨y,yμ,sat⟩ := witness u (ZF.hmem_of_transitive_l I Z trY uY Ωμ size)
-  obtain_dep ⟨D,β,tc,bμ,g,ginj⟩ := yμ
+  obtain_dep ⟨y, ⟨D,β,tc,bμ,g,ginj⟩, sat⟩ := witness u (ZF.hmem_of_transitive_l I Z trY uY Ωμ size)
   obtain_dep ⟨l,linj⟩ := (hμ.2 β (hμ.1.mem bμ)).mp bμ
   obtainₛ f, finj := ⟪l ∘ g⟫ via ginj, linj
   have wχ := reg.isCardinal.1.transitive Ω Ωχ ω wΩ
   have dK := (layer D).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal tc.1 (fun _ h => h) Ωχ ⟨f,finj⟩)
   have yK := ZF.h_transitive_l I Z layer D dK y tc.2.1
   have ΩK := ZF.h_ordinal_l I Z reg.isLimitOrdinal layer Ωχ
-  have fK := ZFC.h_function_l CM hw reg wχ layer dK
-    (finj.1.mono_target_l I (ZF.h_transitive_l I Z layer Ω ΩK))
+  haveₛ fK := ZFC.h_function_l via [finj.1.mono_target_l I (ZF.h_transitive_l I Z layer Ω ΩK)]
   have uK : M.mem u K := (layer u).mpr (ZF.hmem_of_transitive_l I Z trY uY Ωχ size)
   let v : Fin 6 → M.Domain := fun i => [s.p,u,y,A,D,f].get i
   obtain_dep ⟨e,code⟩ := rt_tuple_exists_l kp v
@@ -93,17 +91,11 @@ theoremₛ co_witness_seed_pull_l {ω Ω z c X κ J a NS K U b R d S j e₀ e x 
     exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))),rfl⟩
   have matrix (env : Env M 9) := (Formula.satisfies_bind env τ ψ).trans (Iff.of_eq (congrArg
     (fun r : Env M 4 => Formula.satisfies r ψ) (slots env)))
-  refine_pack ⟨v,w,vc,wc,ve,we,?_,?_,?_,?_,(matrix ρ).mp (pull (ψ.bind τ)
-    ((Definitional.Formula.freeClosed_bind_iff_of_closed _ tc ψ).mpr hc) (δ.bind_l _)
-    ((matrix η).mpr sat))⟩
-  · exact (rd_entry0_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 8)).mp
-      (pull _ (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl) (rd_entry0_delta_l ..)
-        ((rd_entry0_sat_l Z.1 η (.bound 0) (.bound 1) (.bound 8)).mpr xu))
-  · exact (Formula.satisfies_isTransitive_iff ρ (.bound 5)).mp
-      (pull _ (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _)
-        ((Formula.satisfies_isTransitive_iff η (.bound 5)).mpr trD))
-  · exact (Formula.satisfies_mem_iff ρ (.bound 2) (.bound 5)).mp
-      (pull _ ⟨rfl,rfl⟩ (.mem ..) ((Formula.satisfies_mem_iff η (.bound 2) (.bound 5)).mpr yD))
+  refine_pack ⟨v,w,vc,wc,ve,we,?_,?_,?_,?_,(matrix ρ).mp (fillₛ pull ..
+    ((Definitional.Formula.freeClosed_bind_iff_of_closed _ tc ψ).mpr hc) (δ.bind_l _) ((matrix η).mpr sat))⟩
+  · transferₛ from xu along j
+  · transferₛ from trD along j
+  · transferₛ from yD along j
   · exact (co_inj0_iff_l kp).mp ((co_inj0_sat_l Z.1 ρ (.bound 5) (.bound 7) (.bound 6)).mp
       (pull _ (co_inj0_m_freeClosed _ _ _ rfl rfl rfl) (co_inj0_delta_l ..)
         ((co_inj0_sat_l Z.1 η (.bound 5) (.bound 7) (.bound 6)).mpr ((co_inj0_iff_l kp).mpr finj))))

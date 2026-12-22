@@ -62,8 +62,7 @@ private theoremₛ kq_zip0_iff_l {n X P Q s v b} (pair : M.IsCartesianProduct I 
   · intro h i p
     constructor
     · intro ip
-      obtain_dep ⟨x,_,y,_,ix,iy,code⟩ := (h i (fb.bound_l ip).1 p (fb.bound_l ip).2).mp ip
-      exact ⟨x,y,ix,iy,code⟩
+      balance via [(h i (fb.bound_l ip).1 p (fb.bound_l ip).2).mp ip]
     · rintro ⟨x,y,ix,iy,code⟩
       have xX := (fs.bound_l ix).2
       have yP := (fv.bound_l iy).2
@@ -98,8 +97,7 @@ theoremₛ kq_pullback_native_l {X c R ω P Q K g T}
   have eq := Z.1.eq_of_same_members F₀ F fun u => (w₀ u).trans (space u).symm
   subst F₀
   let N := smdl_structure_l I (R := R) src.1.2.1
-  let ρ : Env N 7 := ⟨fun i => [⟨ω,wX⟩,⟨P,pX⟩,⟨Q,qX⟩,⟨K,kX⟩,⟨H,hX⟩,⟨g,gX⟩,⟨T,tX⟩].get i,
-    fun _ => ⟨T,tX⟩⟩
+  let ρ := envₛ[N | ω, P, Q, K, H, g, T]
   let φ : UnarySchema 7 := {
     code := closedₛ kq_pull_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
   obtain_dep ⟨U,uX,spec⟩ := kq_separate_delta_l Z src tr sep φ (by

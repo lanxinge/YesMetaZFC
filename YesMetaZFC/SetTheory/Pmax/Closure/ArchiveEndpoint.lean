@@ -64,28 +64,24 @@ theoremₛ Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : �
     · rintro ⟨hy,a,ax,fxy⟩
       exact ⟨hy,a.val,(scope.iso.function.bound_l ax).1,ax,(sat hy a).mpr fxy⟩
   have names := cl_collapse_members_l Z ne scope.initial scope.iso xa
-  obtainₛ g, gg, tab := ⟪x ∈ A ↦ y ∈ C | read(x, y)⟫ using I
-  case total =>
+  obtainₛ (point) g, gg, tab := ⟪x ∈ A ↦ y ∈ C | read(x, y)⟫ using I
+  case value =>
     intro x hx
     obtain_dep ⟨a,ax,ea⟩ := (names x).mp hx
     obtain_dep ⟨b,hb,ab⟩ := fn.2.1 a ax
     have bc := (carrier b.val).mpr ⟨b.property,hb⟩
-    exact ⟨b.val,⟨bc,a,ea,ab⟩⟩
-  case unique =>
-    intro x _ y z hy hz
-    obtain_dep ⟨_,a,ax,ay⟩ := hy
+    refine ⟨b.val, bc, ⟨bc,a,ea,ab⟩, ?_⟩
+    intro z hz
     obtain_dep ⟨_,b,bx,bz⟩ := hz
-    have same : a = b := Subtype.ext ((scope.iso.bijection_l K).1.2 a.val b.val x ax bx)
-    exact congrArg (fun t : N.Domain => t.val) (hfn.1.2 _ _ _ ay (same.symm ▸ bz))
-  case bound => exact fun _ _ _ h => h.1
+    have same : a = b := Subtype.ext ((scope.iso.bijection_l K).1.2 a.val b.val x ea bx)
+    exact congrArg (fun t : N.Domain => t.val) (hfn.1.2 _ _ _ ab (same.symm ▸ bz))
   have row x y : Rd_entry_d x y g ↔ M.mem x A ∧ ∃ hy : M.mem y W,
       ∃ a : N.Domain, Rd_entry_d a.val x e ∧ Rd_entry_d a ⟨y,hy⟩ f := by
     apply (tab x y).trans
     apply and_congr_right
     intro _
     refine ⟨?_,?_⟩
-    · rintro ⟨hy,a,ax,ay⟩
-      exact ⟨((carrier y).mp hy).1,a,ax,ay⟩
+    · chaseₛ
     · rintro ⟨hy,a,ax,ay⟩
       exact ⟨(carrier y).mpr ⟨hy,hfn.output_mem_of_pairMember ay⟩,a,ax,ay⟩
   refine ⟨g,gg,row,?_⟩

@@ -63,8 +63,6 @@ theoremₛ Il_succ_record0_d.rank_l {ω L C X R κ J H a₀ B₀ T₀ j₀ p S �
   refine Fin.cases aV (Fin.cases uV (Fin.cases c₀V ?_))
   refine Fin.cases gV (Fin.cases prV (Fin.cases zV (Fin.cases rV ?_)))
   refine Fin.cases (il_fn0_rank_l Z lim rank xV zV fj) (Fin.cases (il_fn0_rank_l Z lim rank zV bV rename.2.2.1) ?_)
-  refine Fin.cases jV (Fin.cases kV (Fin.cases tV (Fin.cases u₀V ?_)))
-  refine Fin.cases j'V (Fin.cases k'V (Fin.cases t'V (Fin.cases u'V ?_)))
-  exact fun i : Fin 0 => Fin.elim0 i
+  rowₛ
 
 end YesMetaZFC.SetTheory.Pmax

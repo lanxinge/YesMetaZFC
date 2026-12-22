@@ -73,10 +73,8 @@ theoremₛ dense_push_generic_l (_O : Cond_order_d M P R z) (L : Cond_order_d M 
       obtain_dep ⟨y, hry⟩ := h.embed.total r hrP hrz
       have hy := dom hry
       exact ⟨y, ⟨hy.2.2.1, r, y, hrG, hry, L.refl y hy.2.2.1⟩,
-        L.trans y y₁ q₁ hy.2.2.1 (dom hpy₁).2.2.1 hq₁
-          ((h.embed.order r p₁ y y₁ hry hpy₁).mpr hrp₁) hyq₁,
-        L.trans y y₂ q₂ hy.2.2.1 (dom hpy₂).2.2.1 hq₂
-          ((h.embed.order r p₂ y y₂ hry hpy₂).mpr hrp₂) hyq₂⟩
+        (fillₛ L.trans via [hy.2.2.1, (dom hpy₁).2.2.1, (h.embed.order r p₁ y y₁ hry hpy₁).mpr hrp₁]),
+        (fillₛ L.trans via [hy.2.2.1, (dom hpy₂).2.2.1, (h.embed.order r p₂ y y₂ hry hpy₂).mpr hrp₂])⟩
     · rintro q ⟨hqQ, p, y, hpG, hpy, hyq⟩ D hd
       letₛ E := ⟪a ∈ P |
         a ≠ z ∧ ∃ b c, entry_sat_l(a, b, F) ∧ c ∈ D ∧ c ∈ Q ∧ c ≠ w ∧ entry_sat_l(b, c, S)⟫
@@ -480,8 +478,7 @@ theoremₛ dense_suborder_l (O : Cond_order_d M B R z) {P : M.Domain}
         have hrB := hSub r hrP
         exact ⟨r, ⟨hrB, hnz hrP, O.trans r p q hrB (hSub p hpP) hq ((hR₀ r p).mp hrp).2.2 hpq.2.2⟩,
           O.refl r hrB⟩ }, fun q hq hqz => by
-      obtain_dep ⟨p, hpP, hpq⟩ := hDense q hq hqz
-      exact ⟨p, p, hpP, hpz hpP, (hF p p).mpr ⟨hpP, rfl⟩, hpq⟩⟩
+      chaseₛ⟩
   refine_pack ⟨R₀, F, hGraph.1, hR₀, hF, O₀, hEmbed, fun {𝒞} I' μ hc A hA => ?_⟩
   apply hc A
   refine ⟨fun p hp => ⟨hSub p (hA.1 p hp).1, hnz (hA.1 p hp).1⟩, fun p q hp hq hcmp => ?_⟩
@@ -499,15 +496,12 @@ theoremₛ dense_ccc_pull_l {P R z Q S w F μ}
     ⟨hGFn, fun p₁ p₂ y h₁ h₂ => h.injective p₁ p₂ y (((hG p₁ y).mp h₁).2) (((hG p₂ y).mp h₂).2)⟩
   have hDA : Antichain_d M Q S w D := by
     refine ⟨?_, ?_⟩
-    · intro y hy
-      obtain_dep ⟨p, _, hp⟩ := (hD y).mp hy
-      exact (h.domain p y hp).2.2
+    · chaseₛ [h.domain]
     · intro y₁ y₂ hy₁ hy₂ hcmp
       obtain_dep ⟨p₁, hp₁, hpy₁⟩ := (hD y₁).mp hy₁
       obtain_dep ⟨p₂, hp₂, hpy₂⟩ := (hD y₂).mp hy₂
       have hp := hA.2 p₁ p₂ hp₁ hp₂ ((h.compat p₁ p₂ y₁ y₂ hpy₁ hpy₂).mp hcmp)
-      subst p₂
-      balance [h.functional]
+      chaseₛ
   balance [ZF.exists_compositionInjection] via [hc D hDA]
 
 end ZfSuborder

@@ -59,8 +59,7 @@ theoremₛ Cl_row_core_d.parameter_l {ω Ω z δ a E F N J X i Y L}
   obtain_dep ⟨p,P,_,w,_,_,_,record,y,_⟩ := h.row i Y L iy il
   obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
   obtain_dep ⟨hist,_,tip,tr,src,j,κ,aImg,_,_⟩ := cl_limit_record_read_l Z hw P root record
-  have em := hist.diagram.elementary z δ (w 14) P.c P.D P.R (w 11) (w 12) (w 13)
-    j hist.first tip P.src.1 src.1
+  haveₛ em := hist.diagram.elementary via [hist.first, P.src.1, src.1]
   have move := smap_delta_l I Z hw P.transitive tr P.src src em (n := 2)
     (Formula.subset (.bound 0) (.bound 1)) (by simp -implicitDefEqProofs) (.atom ..)
     ⟨fun i => [P.a.val,P.k.val].get i,fun _ => a⟩ ⟨fun i => [a,δ].get i,fun _ => a⟩
@@ -124,10 +123,7 @@ theoremₛ Cl_stage_columns_d.cones_l {ω Ω z α T Qs Gs H As L E}
     obtain_dep ⟨r,tag⟩ := rt_tuple_exists_l K v
     exact ⟨r,(sat i r).mpr ⟨Q,G,v,iq,ig,tag,iso.transitive,src,cone⟩⟩)
   refine ⟨C,⟨fn.1,fn.2.1,fun i r Q G ir iq ig => ?_⟩⟩
-  obtain_dep ⟨Q',G',v,iq',ig',tag,tr,src,cone⟩ := (sat i r).mp (read i r ir)
-  have eq := h.models.1.2 i Q' Q iq' iq
-  have eq' := h.arrows.1.2 i G' G ig' ig
-  exact ⟨v,tag,tr,src,eq ▸ eq' ▸ cone⟩
+  chaseₛ [h]
 
 /-- 任意两列的传递极限腿在同一旧阶段上相容，并保留旧载体的成员关系。 -/
 theoremₛ Cl_stage_columns_d.compare_l {ω Ω z α T Qs Gs H As L E i l Q G Q' G' c X R F d Y S F'}
@@ -152,14 +148,12 @@ theoremₛ Cl_stage_columns_d.compare_l {ω Ω z α T Qs Gs H As L E i l Q G Q' 
   have ld := h.diagram l Q' G' lq lg
   obtain_dep ⟨A,B,pair,mark,idGraph⟩ := cl_limit_pair_rows_l CM hw sd ld
     (fun t c X R d Y S tc td mc md => by
-      obtain_dep ⟨sx,sy,_,_,xy,sub⟩ := rows t c X R d Y S tc td mc md
-      exact ⟨sx,sy,xy,sub⟩)
+      chaseₛ)
     (h.common i l Q G Q' G' iq ig lq lg) (fun t s j c X R d Y S => h.carrier i Q t s j c X R d Y S iq)
   obtain_dep ⟨xy,images,agree⟩ := cl_transitive_pair_limit_l Z hw ne sd ld
     (cl_linear_branch_l Z.1 sd.order lin) pair mark idGraph
     (fun t c X R d Y S tc td mc md => by
-      obtain_dep ⟨_,sy,tx,ty,_,_⟩ := rows t c X R d Y S tc td mc md
-      exact ⟨tx,ty,sy⟩) sc lc sx sy tx ty
+      chaseₛ) sc lc sx sy tx ty
   exact ⟨xy,fun t b V S f tb sm tf => images t V f (mark t b V S tb sm) tf,agree⟩
 
 /-- 每列传递极限内的临界点由同一张旧高度图确定。 -/
@@ -177,8 +171,7 @@ theoremₛ Cl_stage_columns_d.height_l {ω Ω z α T Qs Gs H As L E i Q G c X R 
     obtain_dep ⟨b',Y,S,_,tb',src⟩ := stage i Q iq
     have eq := d.model_function.2 t b' b tb' tb
     subst b'
-    obtain_dep ⟨_,_,_,ty,sm,_,_⟩ := h.stage_row_l CM table stage iq tb src.1
-    exact ⟨Y,S,ty,sm⟩
+    balance via [h.stage_row_l CM table stage iq tb src.1]
   · intro t k b Y S tk tb src
     obtain_dep ⟨δ,a,F,N,J,W,table,tδ,_,stage⟩ := h.stage t ((dom t).mpr ⟨k,tk⟩)
     obtain_dep ⟨_,_,_,_,_,ord,bY⟩ := h.stage_row_l CM table stage iq tb src.1

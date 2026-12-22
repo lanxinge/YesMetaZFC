@@ -57,9 +57,7 @@ theoremₛ kh_cover_closed_model_l {X a R} (src : Smem_d I a X R) (tr)
 theoremₛ kh_cover_members_l {ω χ D T h x} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal χ)
     (wχ : M.mem ω χ) (hD : H_d I χ D) (cover : Kc_cover_d ω T h x) : M.mem T D ∧ M.mem h D := by
   have fn := fn0_function_l (ZF.modelsKP Z) cover.2.2.1
-  have inj : M.IsSetInjective I h := fun a b i ai bi =>
-    cover.2.2.2 a (fn.input_mem_of_pairMember ai) b (fn.input_mem_of_pairMember bi) i
-      (fn.output_mem_of_pairMember ai) ai bi
+  have inj : M.IsSetInjective I h := by chaseₛ [cover.2.2, fn]
   have tD := (hD T).mpr (ZF.hmem_of_subset_l I Z lim cover.1 (fun _ h => h) wχ ⟨h,fn,inj⟩)
   exact ⟨tD,by balance [kq_function_hmem_l, ZF.h_ordinal_l]⟩
 
@@ -111,10 +109,8 @@ theoremₛ kh_cover_closed_move_l {ω X a R Y d S j D E} (hw trX trY src dst map
   let L := smdl_structure_l I (R := R) src.1.2.1
   let N := smdl_structure_l I (R := S) dst.1.2.1
   let f := map.1.1
-  let ρ : Env L 2 := ⟨Fin.cases ⟨ω,f.input_mem_of_pairMember ww⟩ (fun _ => ⟨D,f.input_mem_of_pairMember de⟩),
-    fun _ => ⟨ω,f.input_mem_of_pairMember ww⟩⟩
-  let σ : Env N 2 := ⟨Fin.cases ⟨ω,f.output_mem_of_pairMember ww⟩ (fun _ => ⟨E,f.output_mem_of_pairMember de⟩),
-    fun _ => ⟨ω,f.output_mem_of_pairMember ww⟩⟩
+  let ρ := envₛ[L | ω, D]
+  let σ := envₛ[N | ω, E]
   let φ : Formula 1 2 := kh_cover_closed_m (.bound 0) (.bound 1)
   have closed : φ.FreeClosed := kh_cover_closed_syntax_l _ _ rfl rfl
   exact (kh_cover_closed_model_l Z src trX ρ (.bound 0) (.bound 1)).symm.trans

@@ -33,8 +33,7 @@ private theoremₛ il_ordinal_least_l (kp : M.Models KP) (sep : Sep_schema_d M)
 private theoremₛ il_original_ordinals_l (kp) {γ χ η J}
     (h : Il_original_bad_d kp γ χ η J) :
     M.IsOrdinal γ ∧ M.IsOrdinal χ ∧ M.IsOrdinal η := by
-  obtain_dep ⟨v,hv,_⟩ := h
-  obtain_dep ⟨oγ,rχ,_,_,eχ,_⟩ := hv
+  obtain_dep ⟨v, ⟨oγ,rχ,_,_,eχ,_⟩, _⟩ := h
   exact ⟨oγ,rχ.1.1,rχ.1.1.mem eχ⟩
 
 /-- 逐坐标使用可分离的候选序数集。无需对三元组类施加集合替换或选择。 -/

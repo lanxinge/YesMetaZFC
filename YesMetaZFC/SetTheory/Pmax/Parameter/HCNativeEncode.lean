@@ -143,8 +143,7 @@ theoremₛ kc_encode_native_l {X c R ω o L f g T h x}
         · exact yes
         · exact (hz k (eq ▸ step.predecessor_mem)).elim
       obtain_dep ⟨a,_,c,_,ka,kc,data⟩ := active
-      exact (index.fst.2.2 k (index.fst.bound_l ki).1 a (index.fst.bound_l ka).2 i iw ka ki) ▸
-        (index.snd.2.2 k (index.snd.bound_l kj).1 c (index.snd.bound_l kc).2 j jw kc kj) ▸ data
+      chaseₛ [index.fst.2, index.snd.2]
     · intro yes
       have ord := hw.isOrdinal kp
       obtain_dep ⟨k,pair⟩ := oc_pair_exists_l I Z (ord.mem iw) (ord.mem jw)

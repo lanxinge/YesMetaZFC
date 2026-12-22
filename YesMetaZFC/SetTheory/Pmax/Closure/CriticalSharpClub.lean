@@ -51,10 +51,8 @@ theoremₛ cl_root_point_l {ω Ω z c X R κ J P x S γ Y : M.Domain}
     ⟨fun h => (cut a).mpr ⟨h,oa⟩,fun h => ((cut a).mp h).1⟩
   have sub := hΩ.1.transitive γ γΩ
   refine ⟨lim,⟨Y,lev,by balance [ja_countable_l] ,cut,ny,native⟩,?_,?_⟩
-  · intro α T Q G H hist h
-    balance [cl_relative_critical_l]
-  · intro α T Q G H i a D R₁ hist hi ig edge dst trD
-    balance [cl_relative_stage_below_l]
+  · balance [cl_relative_critical_l]
+  · balance [cl_relative_stage_below_l]
 
 /-- 同一个原根确定一份全长度蓝图及实际连续枚举。每个枚举点固定临界像，
     每个更高枚举点严格界定低行的整体序数高度。 -/

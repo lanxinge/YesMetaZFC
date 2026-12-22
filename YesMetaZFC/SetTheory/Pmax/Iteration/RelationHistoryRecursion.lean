@@ -247,8 +247,7 @@ theoremₛ il_history_lift_l
         (fun e => lim.2.1.elim fun x hx => (hz x (e ▸ hx)).elim)
         (fun k h => (it_successor_not_limit_l Z.1 (oi.mem h.predecessor_mem) h lim).elim)
         (fun _ => ⟨d',Y,W,row,model,fun y hy => by
-          obtain_dep ⟨k,g,x,hk,kg,xy⟩ := cover y hy
-          exact ⟨k,hk,g,x,kg,xy⟩⟩)⟩
+          balance via [cover]⟩)⟩
   obtain_dep ⟨H,h⟩ := ZFC.transfinite_dependent_choice_l I CM hw fixed.order.ordinal φ ρ
     (fun i s hi hs => by
       rw [syntax_eq] at hs ⊢

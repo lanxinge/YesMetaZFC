@@ -100,7 +100,6 @@ theoremₛ co_large_slice_theory_collapse_l {ω μ σ θ H c S N d T j : M.Domai
     have sat := (Structure.satisfiesSentence_iff E co_large_power_s).mp
       (send co_large_power_s (fun F CF _ _ _ hw wa lim strong layer ny =>
         (co_large_native_theory_l F CF hw wa lim strong layer ny).2.2.2)) (fun _ => e b)
-    simpa only [co_large_power_s,sc_power_m,Formula.satisfies_forall_iff,Formula.satisfies_exists_iff,
-      Formula.satisfies_isPowerSet_iff,Definitional.Term.eval_weaken,Definitional.Term.eval_newest] using sat
+    balance [sat]
 
 end YesMetaZFC.SetTheory.Pmax

@@ -26,22 +26,16 @@ theoremₛ cl_ulam_restrict_l {ω Ω J D} (hw : M.IsOmega ω)
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,
     ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ hΩ
   obtain_dep ⟨L,P,F,prod,pow,fn,stat,dis⟩ := co_ulam_schedule_l CM hw wΩ hΩ ns
-  obtainₛ S, sf, sread := ⟪i ∈ L ↦ A ∈ P | Cl_sched_inter_d(i, A, F, D)⟫ using I
-  case total =>
+  obtainₛ (point) S, sf, sread := ⟪i ∈ L ↦ A ∈ P | Cl_sched_inter_d(i, A, F, D)⟫ using I
+  case value =>
     intro i hi
     obtain_dep ⟨B,_,iB⟩ := fn.2.1 i hi
     obtain_dep ⟨A,hA⟩ := KP.intersection_exists_d K B D
-    exact ⟨A,⟨B,iB,hA⟩⟩
-  case unique =>
-    intro i _ A B hA hB
-    obtain_dep ⟨X,ix,hx⟩ := hA
+    refine ⟨A, (pow A).mpr (fun x hx => (stat i B iB).1 x ((hA x).mp hx).1), ⟨B,iB,hA⟩, ?_⟩
+    intro B' hB
     obtain_dep ⟨Y,iy,hy⟩ := hB
-    have eq := (fn0_function_l K fn).1.2 i X Y ix iy
-    exact Z.1.eq_of_same_members A B (fun x => (hx x).trans ((eq.symm ▸ hy) x).symm)
-  case bound =>
-    intro i A _ hA
-    obtain_dep ⟨B,iB,hB⟩ := hA
-    exact (pow A).mpr (fun x hx => (stat i B iB).1 x ((hB x).mp hx).1)
+    have eq := (fn0_function_l K fn).1.2 i B Y iB iy
+    exact Z.1.eq_of_same_members A B' (fun x => (hA x).trans ((eq.symm ▸ hy) x).symm)
   have read i A (ia : Rd_entry_d i A S) := ((sread i A).mp ia).2
   refine_pack ⟨L,P,S,prod,pow,fn0_of_function_l K sf,?_,?_⟩
   · intro i A ia
@@ -106,9 +100,7 @@ theoremₛ cl_root_paired_schedule_l {ω Ω z c X R κ J P m NS}
   have oγ := normal.1.1.2 θ (jb.1.1.input_mem_of_pairMember θγ) γ θγ
   refine_pack ⟨x,B,S,Δ,j,C,γ,π,D,E,F,g,L,W,A,code,long,normal,oγ,πb,club,dc,e1,dr,fb,gb,fun a b => (gs b a).symm,pair,?_,dC,?_,?_,
     prod,pow,af,stat,dis⟩
-  · intro b be
-    obtain_dep ⟨a,ad,ab⟩ := fb.2 b be
-    exact apart a b ad ((fs.2 a b).mp ab).2
+  · chaseₛ
   · intro b be
     obtain_dep ⟨a,_,ab⟩ := fb.2 b be
     exact ((pair a b).mp ab).2.1
@@ -176,8 +168,7 @@ theoremₛ cl_paired_advance_l
   have old := hist
   obtain_dep ⟨diag,lin,zc,stage,ef,eb,hi,steps,limits,_⟩ := old
   have rows i (ia : M.mem i α) : ∃ d Y R, Rd_entry_d i d Q ∧ M.TransitiveSet Y ∧ Smem_d I d Y R := by
-    obtain_dep ⟨d,Y,R,id,tr,src,_⟩ := stage i ia
-    exact_pack ⟨d,Y,R,id,tr,src⟩
+    balance via [stage i ia]
   have trans : Co_trans_history_d Z ω z c₀ κ₀ J₀ α T Q G H := ⟨diag,lin,zc,rows,steps,limits,hi⟩
   have enums i e (ie : Rd_entry_d i e E) : M.IsSetFunction I e := by
     obtain ⟨iα,iΩ⟩ := eb i e ie
@@ -253,15 +244,13 @@ theoremₛ cl_paired_advance_l
   obtain ⟨f,ξf⟩ := diag'.map_l Z (lin' ξ α hβ.predecessor_mem ξα)
   obtain_dep ⟨V',αV',archive⟩ := steps'.2 α ξ hβ.predecessor_mem hα
   have eq := steps'.1.2 α V' U αV' αU
-  have leg := archive p k J d X R d' Y R' f ((keep.2.1 z ξ p ξα).mpr zp) kk jJ
-    ((keep.1 ξ ξα d).mpr ξd) src.1 αd' src'.1 ξf
+  haveₛ leg := archive via [(keep.2.1 z ξ p ξα).mpr zp, (keep.1 ξ ξα d).mpr ξd, src.1, src'.1]
   obtain_dep ⟨q₀,_,_,_,_,_,_,_,_,_,_,_,filter,_⟩ := leg
   have both : M.mem a V ↔ M.mem b U := by
     rcases sign with ⟨ha,Ae⟩ | ⟨na,Ae⟩
     · exact ⟨fun _ => Ae ▸ AU,fun _ => ha⟩
     · exact ⟨fun h => (na h).elim,fun h => (cl_pair_filter_disjoint_l CM row (eq ▸ filter) bd h (Ae ▸ AU)).elim⟩
-  exact_pack ⟨j,q,p,V,a,b,ji,(keep.2.1 z i q iα).mpr zq,(keep.2.1 z ξ p ξα).mpr zp,
-    Aa,Bb,(keep.2.2.1 j jα V).mpr jV,both⟩
+  chaseₛ [keep.2, keep.2.2]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_CriticalPairedAdvance

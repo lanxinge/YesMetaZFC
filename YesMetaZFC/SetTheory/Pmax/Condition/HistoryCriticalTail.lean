@@ -105,11 +105,7 @@ theoremₛ co_history_tail_fixed_l
             · have sα := diag.order.ordinal.transitive j jα s sj
               obtain_dep ⟨l,il⟩ := diag.map_l Z (linear i s sα is)
               have lm := diag.elementary i s l d C D a A S il id sa mid.1 start.1
-              obtain_dep ⟨u',_,uu'⟩ := lm.1.1.2.2 u (gm.1.1.input_mem_of_pairMember uv)
-              obtain_dep ⟨v',_,uv'⟩ := last.1.1.2.2 u' (lm.1.1.output_mem_of_pairMember uu')
-              have uv'' := diag.comp i s j l f g il sf ig u u' v' uu' uv'
-              have ev := gm.1.1.1.2 u v' v uv'' uv
-              have uf : Rd_entry_d u' v f := ev ▸ uv'
+              obtain_dep ⟨u', uf⟩ : ∃ u', Rd_entry_d u' v f := by chaseₛ [diag]
               have ux := (Smap_d.member_l I Z hw start dst last uf xy).mpr vy
               exact last.1.1.1.2 u' v u' uf (nx u' ux (oη.transitive x xη u' ux)) ▸ ux
         exact e.symm ▸ xy

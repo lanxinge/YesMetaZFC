@@ -37,11 +37,9 @@ theoremₛ co_strength_row_collapse_l {ω α T Q G z c X R i d B V l e Y S}
   obtain_dep ⟨g,gmap,comp⟩ := it_comp_elementary_l Z jmap fmap
   exact_pack ⟨A,a,W,h,f,g,trans,sA,if₀,bij,hmap,gmap,
     ⟨fmap.1.1.1.1,fun x y => ⟨fun xy => by
-      obtain_dep ⟨v,_,xv⟩ := hmap.1.1.2.2 x (fmap.1.1.input_mem_of_pairMember xy)
-      exact ⟨v,xv,(comp.2 v y).mpr ⟨x,(inv x v).mpr xv,xy⟩⟩,
+      chaseₛ,
       fun ⟨v,xv,vy⟩ => by
-        obtain_dep ⟨u,vu,uy⟩ := (comp.2 v y).mp vy
-        exact (bij.1.2 x u v xv ((inv u v).mp vu)).symm ▸ uy⟩⟩⟩
+        chaseₛ⟩⟩⟩
 
 /-- 用源载体、末载体和源到末行的箭头，在加强模型中分离出下一行的实际末腿像。 -/
 theoremₛ co_strength_range_inside_l {ω κ D c R P H J a Y T k b W V s r e E L}
@@ -77,9 +75,7 @@ theoremₛ co_strength_range_inside_l {ω κ D c R P H J a Y T k b W V s r e E L
     balance via [(read y).mp ((cut y).mp cy).2, range]
   · rintro ⟨x,xy⟩
     obtain_dep ⟨f,F,⟨fD,B,bD,fb⟩,fF,ky⟩ := (range y).mp ⟨x,xy⟩
-    obtain_dep ⟨_,_,h⟩ := (comp.2 f F).mp fF
-    exact (cut y).mpr ⟨tail.1.1.output_mem_of_pairMember xy,
-      (read y).mpr ⟨f,fD,⟨B,bD,fb⟩,F,tail.1.1.output_mem_of_pairMember h,fF,ky⟩⟩
+    chaseₛ
 
 /-- 在传递加强模型中重做一个实际良基外延关系的坍塌，集合像和坍塌图都取原值。 -/
 private theoremₛ co_owned_collapse_l {e E L C B Y f}
@@ -125,8 +121,7 @@ theoremₛ co_strength_range_collapse_l {ω a Y T b W V s e E L C}
     constructor
     · rintro ⟨p,hp,pB⟩
       obtain_dep ⟨v,w,vC,wC,vw,pvw⟩ := (rel p).mp pB
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M pvw hp
-      exact ⟨vC,wC,vw⟩
+      chaseₛ
     · rintro ⟨xC,yC,xy⟩
       obtain_dep ⟨p,hp⟩ := (I).total x y
       exact ⟨p,hp,(rel p).mpr ⟨x,y,xC,yC,xy,hp⟩⟩
@@ -247,11 +242,7 @@ theoremₛ co_strength_limit_image_l {ω α T Q G i l a Y S b W V s}
   · rintro ⟨j,ji,f,x,jf,xy⟩
     obtain_dep ⟨g,jg⟩ := diag.map_l Z (linear j i hi ji)
     obtain_dep ⟨d,X,R,jd,source⟩ := diag.model_l Z (diag.order.ordinal.transitive i hi j ji)
-    have m := diag.elementary j i g d X R a Y S jg jd ia source row
-    have n := diag.elementary j l f d X R b W V jf jd lb source last
-    obtain_dep ⟨v,vY,xv⟩ := m.1.1.2.2 x (n.1.1.input_mem_of_pairMember xy)
-    obtain_dep ⟨y',_,vy⟩ := tail.1.1.2.2 v vY
-    exact ⟨v,(n.1.1.1.2 x y' y (diag.comp j i l g s f jg is jf x v y' xv vy) xy) ▸ vy⟩
+    chaseₛ [diag]
 
 /-- 在极限阶段，先前末腿像表的值域之并恰为该行的末腿像。
     一旦前缀表在加强模型中，极限像、原传递行和原末腿均在其中。 -/
@@ -336,13 +327,7 @@ theoremₛ co_checked_strength_move_l {ω D c R E d S f W J K J₁ b X R₀ p : 
   obtain_dep ⟨trY,y⟩ := (co_member0_iff_l kp).mp m
   have jW := sub _ (map.1.1.output_mem_of_pairMember (img 23))
   have yE := map.1.1.output_mem_of_pairMember (img 21)
-  let ξ : Env M 3 := ⟨fun i => [v 24,v 21,J].get i,fun _ => J⟩
-  let τ : Env M 3 := ⟨fun i => [w 24,w 21,K].get i,fun _ => K⟩
-  have low' := (co_ns_trace0_sat_l τ (.bound 0) (.bound 1) (.bound 2)).mp
-    ((smap_delta_l I Z hw trD trE src dst map (co_ns_trace0_m (.bound 0) (.bound 1) (.bound 2))
-      (co_ns_trace0_m_freeClosed _ _ _ rfl rfl rfl) (co_ns_trace0_delta_l ..) ξ τ
-      (Fin.cases (img 24) (Fin.cases (img 21) (Fin.cases jJ (fun i => Fin.elim0 i))))).mp
-      ((co_ns_trace0_sat_l ξ (.bound 0) (.bound 1) (.bound 2)).mpr low))
+  have low' : Co_ns_trace0_d (w 24) (w 21) K := by transferₛ from low along f
   have trace : Co_ns_trace0_d (w 24) (w 21) J₁ :=
     ⟨fun a ha => let h := low'.1 a ha; ⟨h.1,(high.1 a h.2).2⟩,
       fun a ay aJ => low'.2 a ay (high.2 a (trE _ yE _ ay) aJ)⟩

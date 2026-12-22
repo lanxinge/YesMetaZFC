@@ -101,8 +101,7 @@ theoremₛ il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P}
           subst a
           have nd := (models₂ α d).mpr (.inr ⟨rfl,rfl⟩)
           have fg := q.elementary α α g d Y S d Y S ig nd nd cq.model cq.model
-          obtain_dep ⟨n,_,mn⟩ := fg.1.1.2.2 m hm
-          exact (q.identity α g ig m n mn).symm ▸ mn
+          chaseₛ [q]
     · intro i j g k a b ig ik ia jb x y z w xy xz zw
       rcases split j ((f'.2.2 j).mpr ⟨b,jb⟩) with hj | hj
       · have g₀ := old_map hj maps₁ ig
@@ -115,8 +114,7 @@ theoremₛ il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P}
         · exact (vals y w).mpr ⟨i,g,k,a,x,z,by balance [tip_map] ,by balance [tip_map] ,old hi fs ia,xy,xz,zw⟩
         · subst i
           have ea := tip h.factor_domain fs ia
-          subst a
-          exact (p.identity α g ig x y xy) ▸ (q.identity α k ik z w zw) ▸ xz
+          chaseₛ [p, q]
   exact_pack ⟨β,U,Q₁,G₁,Q₂,G₂,A',F',d,Y,S,P',m,D,e,V,f,u,v,hβ,p,q,paired,cq,order,models₁,models₂,
     maps₁,maps₂,as,fs,marks,cut,sub,bij,iso,vals⟩
 

@@ -90,15 +90,12 @@ theoremₛ cl_tape_seed_select_native_l {ω Ω z E S F α T Q G H As L P k κ a 
     have edge := (ld p).mpr ⟨f,pf⟩
     obtain_dep ⟨t,pt⟩ := (d.map_domain p).mp edge
     have it : It_map_d g₀ i k t := ⟨p,ip,pt⟩
-    obtain_dep ⟨f₀,if₀,read⟩ := common l l q g₀ q g₀ lq lg lq lg i k t t it it
-    obtain_dep ⟨n,tag,nf⟩ := if₀
+    obtain_dep ⟨f₀, ⟨n,tag,nf⟩, read⟩ := common l l q g₀ q g₀ lq lg lq lg i k t t it it
     have e := lf.2 p f f₀ pf (kpair_unique_l M K.1 tag ip ▸ nf)
     subst f₀
     have read := (read c V R c V R ic ic src.1 src.1).1
     obtain_dep ⟨c',kc⟩ := (d.model_domain k).mp (d.order.bound i k ⟨p,ip,edge⟩).2
-    obtain_dep ⟨W,R',dst⟩ := d.models k c' kc
-    have arrow := d.elementary i k t c V R c' W R' it ic kc src.1 dst
-    exact arrow.1.1.1.2 M₀ A B ((read M₀ A).mpr ⟨eq ▸ mY,fA⟩) ((read M₀ B).mpr ⟨eq ▸ mY,gB⟩)
+    chaseₛ [d]
   obtain_dep ⟨_,_,_,nd,_,jd,_,_,union⟩ := old.1
   by_cases req : ∃ A, Cl_tape_request_d S F L k κ X J A
   · obtain_dep ⟨A,r⟩ := req
@@ -136,11 +133,7 @@ theoremₛ cl_tape_prefix_last_l {ω Ω z E S F k r s}
     obtain_dep ⟨_,ef,_,_⟩ := cl_tape_slots_unique_l slot slot'
     subst f
     refine ⟨fun _ _ _ => Iff.rfl,fun _ _ _ => Iff.rfl,fun _ _ _ => Iff.rfl,fun _ _ _ _ => Iff.rfl,?_⟩
-    intro i Q G Q' G' iq ig iq' ig'
-    have eqQ := qf.2 i Q' Q iq' iq
-    have eqG := gf.2 i G' G ig' ig
-    subst Q' G'
-    exact ⟨fun _ _ _ => Iff.rfl,fun _ _ _ _ => Iff.rfl⟩
+    chaseₛ
 
 /-- 后继时直接读取实际末值及其限制。得到一个共同正规超滤子，包含全部到期任务并避开所有行理想。 -/
 theoremₛ cl_tape_last_seed_l (sep : Sep_schema_d M) {ω Ω z E S F α k r s}
@@ -198,9 +191,7 @@ theoremₛ cl_tape_root_install_l {ω Ω z E S r s}
   refine ⟨G,len,⟨⟨KP.successor_isOrdinal K oz len,gf.1,gf.2.1⟩,?_⟩,
     (read z r).mpr ⟨len.predecessor_mem,rfl⟩⟩
   intro t ht y ty
-  have tz := only ht
-  have yr := ((read t y).mp ty).2
-  exact ⟨z,tz.symm ▸ cut,yr.symm ▸ original⟩
+  chaseₛ
 
 end Native
 

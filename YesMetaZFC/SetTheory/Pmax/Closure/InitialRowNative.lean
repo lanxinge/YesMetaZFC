@@ -170,10 +170,7 @@ theoremₛ Cl_limit_row_table_d.decode_condition_l
   have small := co_injection_restrict_l P.kpD sub fn
   let ρ : Env W 1 := ⟨fun _ => v 2,fun _ => v 2⟩
   let φ : Formula 1 1 := KP.ord0_m .newest
-  have read : Formula.satisfies (image_env_l (Subtype.val : W.Domain → M.Domain) ρ) φ ↔ M.IsOrdinal δ :=
-    KP.ord0_sat_l K ..
-  have truth : Formula.satisfies ρ φ :=
-    (smem_delta_image_l I P.src P.transitive (KP.ord0_delta_l _) ρ).mpr (read.mpr row.limit.1)
+  have truth : Formula.satisfies ρ φ := by transferₛ from row.limit.1 via P.src
   have oδ : W.IsOrdinal (v 2) := (KP.ord0_sat_l P.kpD ρ .newest).mp truth
   have eq : v 0 = P.w := Subtype.ext P.omega_eq.symm
   exact ⟨hc,roots,own,(P.height.2 (v 2) oδ).mpr (eq ▸ small),native⟩

@@ -247,8 +247,7 @@ theoremₛ lcoll_sub_B_of_lcoll_l {M : Structure.{u}} (hZF : M.Models ZF)
     refine (hColξ.1 p).mpr ⟨hf, fun u z ⟨w, hCode, hwp⟩ => ?_, hcnt⟩
     obtain_dep ⟨α, γ, hKu, _, hγκ, hzα⟩ := hdom u z ⟨w, hCode, hwp⟩
     obtain_dep ⟨α', _, hKu', hα'ξ⟩ := hAll w u z hwp ((prep_kpair_iff_l hZF.1 I w u z).mp hCode)
-    obtain ⟨rfl, _⟩ := kpair_injective_l M hKu hKu'
-    balance via []
+    chaseₛ
 
 section
 variable (I : kpair_convention_l.Interpretation M) (hE : Extensional M)

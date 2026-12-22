@@ -80,14 +80,10 @@ theoremₛ co_history_terminal_ns_l {ω Ω α T Q G z c₀ X₀ R₀ κ₀ J₀ 
     obtain ⟨t,ξt⟩ := diag.map_l Z (linear ξ Ω Ωα ξΩ)
     have tail := diag.elementary ξ Ω t e V T₁ d Y W ξt ξe Ωd mid.1 endRow.1
     have follows {x y v} (xy : Rd_entry_d x y p) (xv : Rd_entry_d x v r) : Rd_entry_d y v t := by
-      obtain_dep ⟨v',_,yv'⟩ := tail.1.1.2.2 y (rootMid.1.1.output_mem_of_pairMember xy)
-      exact (endMap.1.1.1.2 x v' v (diag.comp z ξ Ω p t r zp ξt zr x y v' xy yv') xv) ▸ yv'
+      chaseₛ [diag]
     have aΩ := follows ka kΩ
     have J'J := follows jJ' jJ
-    obtain_dep ⟨B',_,A'B'⟩ := tail.1.1.2.2 A' A'V
-    have eqB := (diag.elementary i Ω f c X R d Y W if' ic Ωd src.1 endRow.1).1.1.1.2 A B' B
-      (diag.comp i ξ Ω s t f is ξt if' A A' B' AA' A'B') AB
-    have A'B : Rd_entry_d A' B t := eqB ▸ A'B'
+    have A'B : Rd_entry_d A' B t := by chaseₛ [diag]
     have A'a := (tail.subset_l Z hw vt yt mid endRow A'B aΩ).mpr sub
     obtain_dep ⟨η,oη,sh⟩ := KP.ordinal_successor_l kp (lim.1.mem ξΩ)
     obtain_dep ⟨δ,δΩ,ξδ⟩ := lim.2.2 ξ ξΩ

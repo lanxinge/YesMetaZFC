@@ -366,7 +366,6 @@ theoremₛ cl_common_constant_class_l {ω δ X Y U G P C a} (hw cover yX dX) (ay
     (own δ (by simp)) (work.transitive Y yV a ay)
   have gY : Fn0_d δ Y g := gf.retarget_l (fun i y e => ((gc i y).mp e).2.symm ▸ ay)
   have gg := (pool g).mpr ⟨sub g gV,gY.mono_target_l (fun x xy => sub x (work.transitive Y yV x xy))⟩
-  obtain_dep ⟨b,_,gb⟩ := map.projection.2.2 g gg
-  exact_pack ⟨g,b,gg,gY,gb,gc⟩
+  chaseₛ [map.projection.2]
 
 end YesMetaZFC.SetTheory.Pmax

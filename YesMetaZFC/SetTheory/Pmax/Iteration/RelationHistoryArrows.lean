@@ -64,10 +64,9 @@ theoremₛ il_history_arrows_collect_l {ω L C α T Q G}
     exact ⟨p,⟨S,i,cols 0,j,cols 1,c,cols 2,X,cols 3,R,cols 4,d,cols 5,Y,cols 6,
       V,cols 7,f,cols 8,J,cols 9,K,cols 10,F,cols 11,U,cols 12,tuple,iα,jα,rᵢ,ic,jd,
       (smdl0_iff_l kp).mpr src,(smdl0_iff_l kp).mpr dst,rf,test⟩⟩
-  obtainₛ V₀, uv₀ := ⟪T ∪ B⟫
-  obtainₛ R₀, _rel, pair₀ := ⟪r, p ∈ V₀ | ∃ S, Il_history_arrow0_d(S, ω, L, C, α, Q, G, r, p)⟫ using I
+  letₛ R₀ := ⟪r, p ∈ (T ∪ B as V₀) | ∃ S, Il_history_arrow0_d(S, ω, L, C, α, Q, G, r, p)⟫ using I with _rel, pair₀
   obtain_dep ⟨A, fn, sel₀⟩ := ZFC.uniformize_l I ZC (R := R₀) (Y := B) (X := T) (fun i hi =>
-    (collect i hi).imp fun d h => ⟨h.1, (pair₀ i d).mpr ⟨(uv₀ i).mpr (.inl hi), (uv₀ d).mpr (.inr h.1), h.2⟩⟩)
+    (collect i hi).imp fun d h => ⟨h.1, (pair₀ i d).mpr ⟨(hV₀ i).mpr (.inl hi), (hV₀ d).mpr (.inr h.1), h.2⟩⟩)
   have read i d h := ((pair₀ i d).mp (sel₀ i d h)).2.2
   obtainₛ W, ran := ⟪ranₛ(A)⟫
   have fs : M.IsSetFunctionFromTo I A T W := ⟨fn.1,fn.2.1,fun r rT => by

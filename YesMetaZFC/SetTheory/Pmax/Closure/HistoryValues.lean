@@ -23,7 +23,6 @@ theoremₛ cl_history_value_l {ω z c X R κ J P α T N G H l d Y S h q}
   obtain_dep ⟨F,inc,reads,keep⟩ := co_history_regular_l Z hw a.diagram a.linear zero a.first root a.rows a.steps a.limits
   obtain_dep ⟨b,bl,f,u,bf,uh⟩ := a.limits l d Y S lα lim ld dst.1 h hY
   obtain_dep ⟨c₀,D,V,bc,trD,sm⟩ := a.rows b (a.diagram.order.ordinal.transitive l lα b bl)
-  have uD := (a.diagram.elementary b l f c₀ D V d Y S bf bc ld sm.1 dst.1).1.1.input_mem_of_pairMember uh
   refine_pack ⟨F,b,bl,inc,reads,?_⟩
   intro i j η ν bi sj jl iη jν
   have ij := sj.predecessor_mem
@@ -33,17 +32,10 @@ theoremₛ cl_history_value_l {ω z c X R κ J P α T N G H l d Y S h q}
   obtain_dep ⟨g,bg⟩ := a.leg_l Z jα (.inr bj)
   obtain_dep ⟨t,jt⟩ := a.leg_l Z lα (.inr jl)
   obtain_dep ⟨d',Y',S',jd,tr,md⟩ := a.rows j jα
-  have bgm := a.diagram.elementary b j g c₀ D V d' Y' S' bg bc jd sm.1 md.1
   have jtm := a.diagram.elementary j l t d' Y' S' d Y S jt jd ld md.1 dst.1
-  have bfm := a.diagram.elementary b l f c₀ D V d Y S bf bc ld sm.1 dst.1
-  obtain_dep ⟨v,vY,uv⟩ := bgm.1.1.2.2 u uD
-  obtain_dep ⟨h',_,vh'⟩ := jtm.1.1.2.2 v vY
-  have vh : Rd_entry_d v h t := (bfm.1.1.1.2 u h' h (a.diagram.comp b j l g t f bg jt bf u v h' uv vh') uh) ▸ vh'
+  obtain_dep ⟨v,_,vh⟩ : ∃ v, Rd_entry_d u v g ∧ Rd_entry_d v h t := by chaseₛ [a.diagram]
   obtain_dep ⟨_,p,zp,kν⟩ := (reads j ν).mp jν
-  have νY := (a.diagram.elementary z j p c X R d' Y' S' zp a.first jd root.model.1 md.1).1.1.output_mem_of_pairMember kν
-  obtain_dep ⟨s,_,νs⟩ := jtm.1.1.2.2 ν νY
-  have qm := a.diagram.elementary z l q c X R d Y S zq a.first ld root.model.1 dst.1
-  have νl : Rd_entry_d ν l t := (qm.1.1.1.2 κ s l (a.diagram.comp z j l p t q zp jt zq κ ν s kν νs) kq) ▸ νs
+  have νl : Rd_entry_d ν l t := by chaseₛ [a.diagram, a.first, root.model.1]
   have vf := (jtm.function_l Z hw tr trY md dst νl νl vh).mpr hf
   have ην := inc.2 i iα j jα ij η ν iη jν
   obtain_dep ⟨x,xν,ηx⟩ := vf.2.1 η ην

@@ -30,9 +30,7 @@ theoremₛ co_hc_root_count_l {ω Ω z p d D R}
   obtain_dep ⟨C,cQ,f,fQ,cover,pr,gf⟩ := count
   have xC := Rt_tuple_d.members_l P.code cover pr 0
   have xQ := tr C cQ P.D xC
-  have ff := fn0_function_l K₀ gf.1
-  have fi : M.IsSetInjectionFromTo I f C ω := ⟨ff,fun x y n xn yn =>
-    gf.2 x (ff.input_mem_of_pairMember xn) y (ff.input_mem_of_pairMember yn) n (ff.output_mem_of_pairMember xn) xn yn⟩
+  have fi : M.IsSetInjectionFromTo I f C ω := by chaseₛ
   let X : L.Domain := ⟨P.D,xQ⟩
   let A : L.Domain := ⟨C,cQ⟩
   have sub : L.MemberSubset X A := fun x xx => (mem x A).mpr (cover P.D xC x.val ((mem x X).mp xx))
@@ -78,14 +76,11 @@ private theoremₛ co_strength_omega_square_l ..
       co_ad_pair_code_l Z (image_kpair_l e ef tag) (co_ad_pair_up_l e ei ef
         ((co_ad_pair_sat_l K Q.w v n).mpr (by
           obtain_dep ⟨W,h⟩ := code v (g.input_mem_of_pairMember vn) n (g.output_mem_of_pairMember vn) vn
-          obtain_dep ⟨t,_,D,_,a,_,F,_,tw,sq,vD,vn'⟩ := h
-          exact_pack ⟨t,D,a,F,tw,sq,vD,vn'⟩)))
+          balance via [h])))
     obtain_dep ⟨aa,bb⟩ := oc_pair_injective_l I Z (read pab pn) (read qab qn)
     exact kpair_unique_l L K.1 pab ((ei aa).symm ▸ (ei bb).symm ▸ qab)
   let ρ : Env L 2 := ⟨Fin.cases Q.w (fun _ => U),fun _ => Q.w⟩
-  have product := (oc_grid_sat_l Z.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mp
-    ((smem_delta_image_l I Q.src Q.transitive (oc_grid_delta_l ..) ρ).mp
-      ((oc_grid_sat_l K.1 ρ (.bound 0) (.bound 1)).mpr grid))
+  have product : Oc_grid_d (ρ.bound 0).1 (ρ.bound 1).1 := by transferₛ from grid via Q.src
   have g := (oc_grid_read_l Z.1 (KP.exists_pair K₀)).mp product
   have j := (co_injection_inside_l Z Q.src Q.transitive K U.property Q.w.property C.property).mp inj
   exact_pack ⟨U.val,C.val,U.property,C.property,

@@ -132,8 +132,7 @@ theoremₛ il_window_seed_exists_l (sep : Sep_schema_d M)
   have kh := kp_h_ordinal_l kp sep lim hH kχ
   have eh := kp_h_ordinal_l kp sep lim hH eχ
   obtain_dep ⟨c,R,root⟩ := il_smem_exists_l kp ⟨κ,kh⟩
-  obtainₛ P, hP := ⟪ω ×ₖ ω⟫
-  obtainₛ L, hL := ⟪ω ×ₖ P⟫
+  letₛ L := ⟪ω ×ₖ (ω ×ₖ ω as P)⟫
   obtain_dep ⟨C,hC⟩ := scode_exists_of_l I kp sep power (KP.kprod_exists_l kp) hw
   obtain_dep ⟨α,_,aγ⟩ := KP.ordinal_successor_l kp oγ
   obtain_dep ⟨z,zero,_⟩ := hw.1.1

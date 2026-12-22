@@ -193,11 +193,9 @@ theoremₛ sp_v_step_mem_l (hZF) {ω κ ℓ W n s y}
         obtain_dep ⟨m, σ, V, hm, hAdd', hσℓ, hV, h1V, h2V⟩ := step_max m₁ m₂ σ₁ σ₂ V₁ V₂ hm₁ hm₂ hAdd₁ hAdd₂ hσ₁ℓ hσ₂ℓ hV₁ hV₂
         refine_pack ⟨m, σ, V, hm, hAdd', hσℓ, hV, h1V y hy₁, fun i hij hin => ?_⟩
         rcases (hjk i).mp hij with hik | hiEq
-        · obtain_dep ⟨v, hv₁, hiv⟩ := hAll₁ i hik hin
-          exact ⟨v, hv₁, h1V v hiv⟩
+        · chaseₛ
         · have hiEq' : i = k := hZF.1.eq_of_same_members i k hiEq
-          subst i
-          exact ⟨x, hkx, h2V x hx₂⟩
+          chaseₛ
       · refine_pack ⟨m₁, σ₁, V₁, hm₁, hAdd₁, hσ₁ℓ, hV₁, hy₁, fun i hij hin => ?_⟩
         rcases (hjk i).mp hij with hik | hiEq
         · balance [hAll₁]
@@ -225,8 +223,7 @@ theoremₛ sp_v_step_mem_l (hZF) {ω κ ℓ W n s y}
   obtain ⟨V₄, hV₄⟩ := ZF.v_exists_l I hZF (hLim.1.mem h4ℓ)
   have hVσW : M.mem Vσ W := ZF.v_mono_l I hZF hV₁ hW (hLim.1.transitive.memberSubset h1ℓ) Vσ (ZF.v_mem_l I hZF hVσ hV₁ h01)
   have hsFnV : M.IsSetFunctionFromTo I s n Vσ := ⟨hs.1, hs.2.1, fun i hi => by
-    obtain_dep ⟨x, hix, hxσ⟩ := hall i hi hi
-    exact ⟨x, hxσ, hix⟩⟩
+    chaseₛ⟩
   have hκσ : M.MemberSubset κ σ := by
     obtain_dep ⟨e, he, heω⟩ := hω.1.1
     rcases KP.ordinal_trichotomy_l hKP (hω.members_areOrdinals hKP m hmω) (hω.members_areOrdinals hKP e heω) with
@@ -281,9 +278,7 @@ theoremₛ sp_core_rel_mem_l (hZF) {ω κ ℓ W F}
   obtain ⟨V₂, hV₂⟩ := ZF.v_exists_l I hZF (hLim.1.mem h2ℓ)
   obtain ⟨V₃, hV₃⟩ := ZF.v_exists_l I hZF (hLim.1.mem h3ℓ)
   have hFV₃ : M.mem F V₃ := (ZF.v_unfold_l I hZF hV₃ F).mpr ⟨s₂, V₂, h23, hV₂, fun p hp => by
-    obtain_dep ⟨a, b, ha, hb, hpK⟩ := hF p hp
-    exact sp_v_two_step_kpair_l hZF h01 h12 hV₀ hV₁ hV₂
-      (ZF.v_ordinal_mem_l I hZF hV₀ ha) (ZF.v_ordinal_mem_l I hZF hV₀ hb) hpK⟩
+    balance [sp_v_two_step_kpair_l, ZF.v_ordinal_mem_l] via [hF]⟩
   balance [ZF.v_mono_l, hLim.1.transitive.memberSubset]
 
 end CoreDefs
@@ -480,12 +475,7 @@ theoremₛ selem_restrict_l (hZF) {ω c₁ H₁ R₁ c₂ H₂ R₂ d₁ N S₁ 
   have ctxN : Sr_context_d I ω N₂ S₂ N S₁ H₂ D₂ D₁ := by
     refine ⟨fun x hx => ((hN₂ x).mp hx).1, fun x y hx₂ hy₂ => ?_, fun x hxN => ?_, hD₂, hD₁⟩
     · have hxH := ((hN₂ x).mp hx₂).2
-      have hyH := ((hN₂ y).mp hy₂).2
-      have hxN := ((hN₂ x).mp hx₂).1
-      have hyN := ((hN₂ y).mp hy₂).1
-      exact (hSub₂.relation x y).trans ⟨fun h =>
-        (hSub₁.relation x y).mpr ⟨hxN, hyN, (hM₁.2 x y).mpr ⟨hSub₁.subset x hxN, hSub₁.subset y hyN, ((hM₂.2 x y).mp h.2.2).2.2⟩⟩,
-        fun h => ⟨hx₂, hy₂, (hM₂.2 x y).mpr ⟨hxH, hyH, ((hM₁.2 x y).mp ((hSub₁.relation x y).mp h).2.2).2.2⟩⟩⟩
+      chaseₛ [hSub₂, hSub₁]
     · exact (hSub₁.relation x H₂).trans ⟨fun ⟨_, _, h⟩ =>
         (hN₂ x).mpr ⟨hxN, ((hM₁.2 x H₂).mp h).2.2⟩,
         fun hx₂ => ⟨hxN, hH₂_N, (hM₁.2 x H₂).mpr ⟨hSub₁.subset x hxN, hH₂_mem, ((hN₂ x).mp hx₂).2⟩⟩⟩
@@ -1031,8 +1021,7 @@ theoremₛ sp_skolem_pack_exists_l {ω χ H cH RH κ ℓ W}
         hSsk₀.point hWH ((hB_sp K_p).mp hKp)
       exact ⟨K_n, (hB_sp K_n).mpr hKn.1, (hφC i K_p K_n).mpr hKn⟩)
   -- 构造扩展标签域 `T_inf = ω × (T₀ × ω)` 及全景 Skolem 图 `K_inf`
-  letₛ T_inf := ⟪ω × (T₀ × ω as P₀)⟫ using I
-  letₛ D_inf := ⟪T_inf × S_H⟫ using I
+  letₛ D_inf := ⟪(ω × (T₀ × ω as P₀) as T_inf) × S_H⟫ using I
   letₛ idω := ⟪idₛ(ω)⟫ using I
   have hC_cnt := scode_countable_l I hZF hω hSsk₀.codes
   have hT₀_cnt := ZF.countable_product_l I hZF hω hC_cnt ⟨idω, hidω.1⟩ hSsk₀.labels

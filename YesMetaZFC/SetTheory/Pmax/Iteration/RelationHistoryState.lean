@@ -97,26 +97,17 @@ theoremₛ il_given_successor_l
       ((and_iff_right (fu.bound_l sy).2).trans (and_iff_right (hD x hx)))).symm
   have measures := il_trace_filter_iso_l Z hw mx sub.target map bij (fn0_function_l (ZF.modelsKP Z) ft)
     (fn0_function_l (ZF.modelsKP Z) fu) cf chart hX hD paired us vs₀
-  obtain_dep ⟨_,e,_,eb,ee,_,_,ex⟩ := il_rel_ult_iso_l Z hw mx sub.target map bij k ext ft fu bt bu ot ou cf co chart
-    base ultra.base measures given ult
+  obtain_dep ⟨_,e,_,eb,ee,_,_,ex⟩ := fillₛ il_rel_ult_iso_l via [ultra.base, given, ult]
   obtainₛ u, ub, uv := ⟪invₛ(ν)⟫ via νbij
   have ui := smap_of_iso_l I Z hw pres given.model.code ub (fun a b x y ax by₀ =>
     (νe.relation_l I Z hw given.model.code pres ((uv a x).mp ax) ((uv b y).mp by₀)).symm)
   obtain_dep ⟨v,vi,vg⟩ := smap_comp_l I Z ui ee
   obtain_dep ⟨f,fe,fg⟩ := smap_comp_l I Z vi re
   have fb : M.IsSetBijectionFromTo I f B₀ D' := ⟨fe.1,fun y hy => by
-    obtain_dep ⟨z,hz,zy⟩ := rb.2 y hy
-    obtain_dep ⟨x,hx,xz⟩ := eb.2 z hz
-    obtain_dep ⟨w,hw,wx⟩ := ub.2 x hx
-    exact ⟨w,hw,(fg w y).mpr ⟨hw,z,(vg w z).mpr ⟨hw,x,wx,xz⟩,zy⟩⟩⟩
+    chaseₛ⟩
   refine_pack ⟨H',b,C,T',l,m',D',d',S',f,ζ',P',J'',Hs,next,mm,point,sub',fb,fe,?_,kk,pp,jj',
     thD',thN',uD',uN',kpD',kpN',kD',pD',jD',mC,bd',id'⟩
-  intro x y a b xy xa ab
-  obtain_dep ⟨z,xz,zy⟩ := (arrow.2 x y).mp xy
-  have hy := νbij.1.1.output_mem_of_pairMember zy
-  obtain_dep ⟨w,_,aw⟩ := ult.elementary.1.1.2.2 a (bij.1.1.output_mem_of_pairMember xa)
-  have zw := ex x a z w xa xz aw
-  exact (fg y b).mpr ⟨hy,w,(vg y w).mpr ⟨hy,z,(uv y z).mpr zy,zw⟩,comm a w b aw ab⟩
+  chaseₛ [ult]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_RelationGivenSuccessor

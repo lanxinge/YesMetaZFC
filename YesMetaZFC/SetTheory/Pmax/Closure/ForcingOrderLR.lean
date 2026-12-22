@@ -71,8 +71,7 @@ theoremₛ co_pmax_poset_image_l {ω Ω z} {B' R'}
   · exact fun a h => (entry a a R).mpr (order'.refl (e a) (mem.mpr h))
   · intro a b c ha hb hc ab bc
     exact (entry a c R).mpr
-      (order'.trans (e a) (e b) (e c) (mem.mpr ha) (mem.mpr hb) (mem.mpr hc)
-        ((entry a b R).mp ab) ((entry b c R).mp bc))
+      (fillₛ order'.trans .. (mem.mpr ha) (mem.mpr hb) (mem.mpr hc) ((entry a b R).mp ab) ((entry b c R).mp bc))
   · exact fun a h az => ei (order'.zero (e a) (mem.mpr h) ((entry a B R).mp az))
 
 include W CM in
@@ -93,10 +92,7 @@ private theoremₛ co_closed_reflect_l {ω B R}
     · intro i j p q suc ip jq
       obtain_dep ⟨i₀,p₀,ip₀,rfl,rfl⟩ := pull ip
       obtain_dep ⟨j₀,q₀,jq₀,rfl,rfl⟩ := pull jq
-      let ρ : Env N 2 := ⟨fun t => [j₀,i₀].get t,fun _ => i₀⟩
-      have s : N.SuccessorOf j₀ i₀ := (KP.succ0_sat_l W.1 ρ (.bound 0) (.bound 1)).mp
-        ((delta0_image_l e ei ef (KP.succ0_delta_l ..) ρ).mpr
-          ((KP.succ0_sat_l Z.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mpr suc))
+      have s : N.SuccessorOf j₀ i₀ := by transferₛ from suc via e
       exact (entry q₀ p₀ R).mp (hf.2.2 i₀ j₀ p₀ q₀ s ip₀ jq₀)
   obtain_dep ⟨q,qB,nq,lower⟩ := h (e f) chain
   obtain ⟨a,aB,rfl⟩ := (ef B q).mp qB

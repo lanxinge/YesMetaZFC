@@ -56,12 +56,7 @@ theoremₛ co_history_common_prefix_l
         rcases ki with rfl | h
         · have f := (a.diagram.elementary k k f c C R c C R f₀ ic ic m.1 m.1).1.1
           have g := (a'.diagram.elementary k k g c C R c C R f₁ ic' ic' m'.1 m'.1).1.1
-          apply (fn0_of_function_l kp f).ext_l Z.1 (fn0_of_function_l kp g)
-          intro q qC
-          obtain_dep ⟨r,_,qr⟩ := f.2.2 q qC
-          obtain_dep ⟨s,_,qs⟩ := g.2.2 q qC
-          exact ⟨q,(a.diagram.identity k _ f₀ q r qr).symm ▸ qr,
-            (a'.diagram.identity k _ f₁ q s qs).symm ▸ qs⟩
+          chaseₛ [a.diagram, a'.diagram]
         · balance [strict]
       refine ⟨fun d => ⟨fun id => ?_,fun id => ?_⟩,fun k ki f => ⟨?_,?_⟩,filters⟩
       · exact a.diagram.model_function.2 i d c id ic ▸ ic'
@@ -75,8 +70,7 @@ theoremₛ co_history_common_prefix_l
     rcases oi.classify Z.1 with empty | ⟨s,_,succ⟩ | lim
     · have iz := Z.1.eq_of_same_members i z fun x => iff_of_false (empty x) (zero x)
       subst i
-      have cd := (a.diagram.model_function.2 z c P.c ic a.first).trans
-        (a'.diagram.model_function.2 z c' P.c ic' a'.first).symm
+      have cd : c = c' := by chaseₛ [a.diagram, a'.diagram, a.first, a'.first]
       apply assemble cd (fun _ h => (empty _ h).elim)
       exact fun U => iff_of_false (fun h => (a.filter_index _ _ h).2.elim fun s hs => empty s hs.predecessor_mem)
         (fun h => (a'.filter_index _ _ h).2.elim fun s hs => empty s hs.predecessor_mem)

@@ -51,11 +51,8 @@ private theoremₛ cl_source_restrict_l (K : M.Models KP) {X A B κ f}
   · intro t ht
     obtain_dep ⟨a,b,ha,hb,ab⟩ := (prod t).mp ((h t).mp ht).2
     exact ⟨a,ha,b,hb,ab⟩
-  · intro a ha
-    obtain_dep ⟨y,yk,ay⟩ := fn.2.1 a (sub a ha)
-    exact ⟨y,yk,(exactRead a y).mpr ⟨ha,ay⟩⟩
-  · intro a _ y _ z _ ay az
-    exact (fn0_function_l K fn).1.2 a y z ((exactRead a y).mp ay).2 ((exactRead a z).mp az).2
+  · chaseₛ
+  · chaseₛ
 
 private theoremₛ cl_positive_split_l {X κ J P p A}
     (id : Cl_union_ideal_d X κ J) (power : Source_d X κ P) (field : Field_d κ P)
@@ -111,10 +108,8 @@ theoremₛ cl_common_task_refine_l (K) {X κ J P p a}
     have qp x hx := subS x (qs x hx)
     refine_pack ⟨q,qP,qj,fun x h => sub x (qp x h),decide qp,fun B _ _ bfn _ => ?_⟩
     have eq := K.1.eq_of_same_members A B fun x => ⟨fun xa => by
-      obtain_dep ⟨y,_,xy⟩ := fn.2.1 x xa
-      exact (bfn.bound_l xy).1,fun xb => by
-      obtain_dep ⟨y,_,xy⟩ := bfn.2.1 x xb
-      exact (fn.bound_l xy).1⟩
+      chaseₛ,fun xb => by
+      chaseₛ⟩
     exact eq ▸ fiber
   · exact_pack ⟨p',p'P,nj,sub,dec,fun A aX aκ fn reg => (task ⟨A,aX,aκ,fn,reg⟩).elim⟩
 
@@ -240,22 +235,13 @@ theoremₛ cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P
       have jq := (atStage j q).mpr ⟨t,tS,jt,ss.eq K.1 succ ▸ tq⟩
       exact ⟨q,point j q jq,jq⟩
   obtain_dep ⟨f,ff,read⟩ := co_bounded_graph_l K χ ξ (A := ω) (B := Q) clock (by
-    intro i _ p q ip iq
-    obtain_dep ⟨s,_,is,sp⟩ := (atStage i p).mp ip
-    obtain_dep ⟨t,_,it,tq⟩ := (atStage i q).mp iq
-    have eq := (fn0_function_l K hf).1.2 i t s it is
-    exact (kpair_injective_l M sp (eq ▸ tq)).2)
+    chaseₛ)
   have state {i p} (ip : Rd_entry_d i p f) : ∃ s, Rd_entry_d i s h ∧ KPair_d M s i p := by
     balance via [(atStage i p).mp ((read i p).mp ip).2]
   refine ⟨f,ff,fun w ew => ?_,fun i j p q succ ip jq => ?_⟩
   · have eq := K.1.eq_of_same_members w z (fun x => iff_of_false (ew x) (empty x))
     exact eq.symm ▸ (read z p₀).mpr ⟨zw,(atStage z p₀).mpr ⟨s₀,(hf.bound_l zero).2,zero,tag₀⟩⟩
-  obtain_dep ⟨s,is,sp⟩ := state ip
-  obtain_dep ⟨t,jt,tq⟩ := state jq
-  obtain_dep ⟨i',j',p',q',sp',tq',_,sub,hit⟩ := advance (iterate i j s t succ is jt)
-  obtain ⟨rfl,rfl⟩ := kpair_injective_l M sp' sp
-  obtain ⟨rfl,rfl⟩ := kpair_injective_l M tq' tq
-  exact ⟨sub,hit⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_CommonRun

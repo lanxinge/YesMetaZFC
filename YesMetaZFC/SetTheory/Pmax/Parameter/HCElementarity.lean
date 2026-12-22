@@ -56,8 +56,7 @@ theoremₛ kc_hc_stage_l {ω X a R Y e U l j A A' B C C' L J}
     Kh_truth_d A' (Kh_counted_in_d Y ω) φ v ↔ Kh_truth_d A (Kh_counted_d ω) φ v := by
   classical
   have Breal r := (ba.2 r).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
-  have ww := iterate.omega_l I Z hw trX trY src dst wX
-  have wY := iterate.1.1.output_mem_of_pairMember ww
+  have wY : M.mem ω Y := by chaseₛ
   obtain_dep ⟨z,hz,zw⟩ := hw.1.1
   have zY := trY ω wY z zw
   have ty := iterate.native_models_l Z hw src.1 dst.1 theory

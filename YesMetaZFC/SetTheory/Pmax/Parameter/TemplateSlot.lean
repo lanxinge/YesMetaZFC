@@ -16,17 +16,12 @@ theoremₛ kq_letter_prefix_l {ω F f} (space : Fseq_space_d I ω ω F)
         (∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x) →
         ∀ x y, Fseq_recode_d (kp_pair_l (ZF.modelsKP ZE)) (e f) x y → Pf_eval_d (e g) x y := by
   let I₀ := I
-  obtainₛ g, fg, read := ⟪s ∈ F ↦ t ∈ F | Fseq_recode_d(f, s, t)⟫ using I₀
-  case total =>
+  obtainₛ (point) g, fg, read := ⟪s ∈ F ↦ t ∈ F | Fseq_recode_d(f, s, t)⟫ using I₀
+  case value =>
     intro s sF
     obtain_dep ⟨n,nw,fs⟩ := (space s).mp sF
     obtain_dep ⟨t,ft,h⟩ := ZF.fseq_compose_l I Z ff fs
-    exact ⟨t,h⟩
-  case unique => exact fun s _ t t' h h' => h.unique_l I Z.1 h'
-  case bound =>
-    intro s t sF h
-    obtain_dep ⟨n,nw,fs⟩ := (space s).mp sF
-    exact (space t).mpr ⟨n,nw,h.function_l I Z ff fs⟩
+    exact ⟨t, (space t).mpr ⟨n,nw,h.function_l I Z ff fs⟩, h, fun t' h' => h.unique_l I Z.1 h'⟩
   have law {s t} (st : Rd_entry_d s t g) := ((read s t).mp st).2
   refine ⟨g,⟨fg,fun s t n st _ fs => fn0_of_function_l K ((law st).function_l I Z ff (fn0_function_l K fs)),
     fun s t u v st uv su => (law st).mono_l I (law uv) su⟩,?_⟩
@@ -61,8 +56,7 @@ private theoremₛ kq_digit_columns_image_l {E : Structure.{v}} (ZE : E.Models Z
   have digits' := kq_digits_image_l Z ZE e ei ef digits
   intro a b k ab
   obtain ⟨k₀,kw,rfl⟩ := (ef ω k).mp (np_type_l J digits' ab).2.2
-  obtain_dep ⟨a₀,b₀,aw,bw,h⟩ := np_surj_l I digits kw
-  obtain_dep ⟨p,tag,pk⟩ := h
+  obtain_dep ⟨a₀, b₀, aw, bw, p, tag, pk⟩ := np_surj_l I digits kw
   have h' : Np_d J (e N) (e a₀) (e b₀) (e k₀) :=
     ⟨e p,image_kpair_l e ef tag,(image_entry_iff_l e ei ef (KP.exists_pair K) ZE.1 p k₀ N).mp pk⟩
   obtain ⟨rfl,rfl⟩ := np_injective_l J digits' ab h'

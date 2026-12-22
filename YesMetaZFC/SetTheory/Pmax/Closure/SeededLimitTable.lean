@@ -51,9 +51,7 @@ theoremₛ Cl_limit_row_table_d.seeded_next_l {ω Ω z δ a E F N J X i Y L A}
       exact (it_successor_not_limit_l Z.1 (row.limit.1.mem succ.predecessor_mem) succ row.limit).elim
   have aH := (filter A).mpr ⟨ay,pos.1,aU⟩
   refine_pack ⟨β,a',F',N',J',V,(hΩ.2 β ob).mpr small,next,?_,?_⟩
-  · intro t r tr
-    obtain_dep ⟨u,ur,_⟩ := archives t r tr
-    exact inj.1.output_mem_of_pairMember ur
+  · chaseₛ
   · intro q iq v' w' prior target
     have eq := ef.2 i q p iq ip
     subst q

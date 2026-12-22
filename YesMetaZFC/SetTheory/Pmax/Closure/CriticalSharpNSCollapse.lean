@@ -34,8 +34,7 @@ private theoremₛ cl_ns_constant_slice_l {Ω X e} {U} (hU : Nu_filter_d Ω U)
     obtain_dep ⟨t,tA,ta⟩ := (hY a).mp aY
     obtain_dep ⟨x,xt⟩ := (ran t).mp tA
     obtain_dep ⟨p,xp⟩ := nu_pred_image_total_l I hU Z x
-    have eq := fn.2 q p a qa ((entry xp ta).mpr xt)
-    exact ⟨x,en.1.input_mem_of_pairMember xt,eq.symm ▸ xp⟩
+    chaseₛ
   · rintro ⟨x,xX,xq⟩
     obtain_dep ⟨a,_,xa⟩ := en.1.2.2 x xX
     obtain_dep ⟨b,ab⟩ := nu_pred_image_total_l I hU Z a
@@ -64,8 +63,7 @@ theoremₛ cl_ns_transitive_cover_l {Ω X} {U} (hU subsets)
   let P := {x : M.Domain // M.mem x X}
   let D₀ := {q : N.Domain // N.mem q D}
   have each (q : D₀) : ∃ x : P, Nu_pred_image_d I hU x.val q.val := by
-    obtain_dep ⟨x,hx,im⟩ := (hD q.val).mp q.property
-    exact ⟨⟨x,hx⟩,im⟩
+    balance via [(hD q.val).mp q.property]
   obtain_dep ⟨b,hb⟩ := Classical.axiomOfChoice each
   have onto : Function.Surjective b := by
     intro x
@@ -100,8 +98,7 @@ theoremₛ cl_ns_transitive_cover_l {Ω X} {U} (hU subsets)
   obtain_dep ⟨T,F,collapse⟩ := wc_iso_exists_l nk (ZF.separates_l nZ) (cl_wf_rel_of_well_l well) ext
   let T₀ := {q : N.Domain // N.mem q T}
   have values (p : D₀) : ∃ q : T₀, Rd_entry_d p.val q.val F := by
-    obtain_dep ⟨q,hq,pq⟩ := collapse.function.2.1 p.val p.property
-    exact ⟨⟨q,hq⟩,pq⟩
+    balance via [collapse.function.2.1 p.val p.property]
   obtain_dep ⟨g,hg⟩ := Classical.axiomOfChoice values
   have go : Function.Surjective g := by
     intro q

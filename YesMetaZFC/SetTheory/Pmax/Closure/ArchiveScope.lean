@@ -41,8 +41,7 @@ theoremₛ cl_restrict_entry_l {F A B r i x} (cut : Res0_d r F A B) :
     obtain_dep ⟨a,ha,b,hb,ab⟩ := cut.2.1 p pr
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag ab
     exact ⟨ha,hb,p,tag,cut.1 p pr⟩
-  · rintro ⟨ha,hb,ix⟩
-    balance [Iff.mpr, cut.2.2]
+  · chaseₛ [cut.2]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_ArchiveCut
@@ -230,8 +229,7 @@ theoremₛ cl_prefix_scope_l {W R B H H₀ ε} (ne : ∃ x, M.mem x W)
   · intro b t n g h cut
     have t_key {p : N.Domain} (pt : N.mem p t) : ∃ i j : N.Domain,
         N.mem i (w 10) ∧ N.mem j (w 10) ∧ KPair_d N p i j := by
-      obtain_dep ⟨i,hi,j,hj,tag⟩ := cut.order.2.1 p pt
-      exact ⟨i,j,hi,hj,tag⟩
+      chaseₛ [cut.order.2]
     have g_value {p f : N.Domain} (pt : N.mem p t) (pf : Rd_entry_d p f (w 4)) :
         Cl_support_d W R A 2 p.val ∧ Cl_support_d W R A 3 f.val := by
       obtain_dep ⟨i,j,hi,hj,tag⟩ := t_key pt

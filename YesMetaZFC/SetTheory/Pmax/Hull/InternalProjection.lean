@@ -52,10 +52,9 @@ theoremₛ mh_projection_transfer_l {ω θ K c R N d S j Q T F Q' T' x}
   obtain_dep ⟨y,yK,xy⟩ := map.1.1.2.2 x xN
   let u : N₀.Domain := ⟨x,xN⟩
   let v : K₀.Domain := ⟨y,yK⟩
-  let ρ : Env N₀ 4 := ⟨fun i => [w,a,b,u].get i,fun _ => w⟩
   let η : Env K₀ 4 := ⟨fun i => [w',a',b',v].get i,fun _ => w'⟩
   let φ := mh_projection_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
-  have trans := smap_source_l I Z hw src.1 dst.1 map φ (mh_projection_closed_l _ _ _ _ rfl rfl rfl rfl) ρ η
+  have trans := smap_source_l I Z hw src.1 dst.1 map φ (mh_projection_closed_l _ _ _ _ rfl rfl rfl rfl) envₛ[w, a, b, u] η
     (Fin.cases wj (Fin.cases qj (Fin.cases tj (Fin.cases xy (fun i => Fin.elim0 i)))))
   have ambient : Formula.satisfies η φ ↔ Tp_projection_d I ω ω Q F T y := by
     refine (mh_projection_model_l Z dst trK η (.bound 0) (.bound 1) (.bound 2) (.bound 3)).trans ?_

@@ -69,13 +69,10 @@ theoremₛ mb_collapse_hartogs_l {ω ω' θ K c R N d S j κ κ'} (hw lim wθ hK
   let wk := map.1.1.output_mem_of_pairMember ww
   let nk : Nonempty {x // M.mem x K} := ⟨⟨ω,wk⟩⟩
   let L := smdl_structure_l I (R := S) src.1.2.1
-  let η : Env L 2 := ⟨Fin.cases ⟨κ',map.1.1.input_mem_of_pairMember kk⟩
-    (fun _ => ⟨ω',map.1.1.input_mem_of_pairMember ww⟩),fun _ => ⟨ω',map.1.1.input_mem_of_pairMember ww⟩⟩
-  let ρ : Env (rt_model_l K nk) 2 := ⟨Fin.cases ⟨κ,map.1.1.output_mem_of_pairMember kk⟩
-    (fun _ => ⟨ω,wk⟩),fun _ => ⟨ω,wk⟩⟩
+  let η := envₛ[L | κ', ω']
+  let ρ := { envₛ[(rt_model_l K nk) | κ, ω] with free := fun _ => ⟨ω,wk⟩ }
   let φ := mb_hartogs_m (.bound (0 : Fin 2)) (.bound 1)
-  have graph : ∀ i, Rd_entry_d (η.bound i).val (ρ.bound i).val j :=
-    Fin.cases kk (Fin.cases ww (fun i => Fin.elim0 i))
+  have graph : ∀ i, Rd_entry_d (η.bound i).val (ρ.bound i).val j := by rowₛ
   have trueK : Formula.satisfies ρ φ := by balance [mb_h_hartogs_l]
   have trueN := (smap_source_l I Z hw src.1 dst.1 map φ (mb_hartogs_m_freeClosed _ _ rfl rfl)
     η ⟨ρ.bound,ρ.free⟩ graph).mpr ((smem_formula_l I dst nk φ ρ).mp trueK)

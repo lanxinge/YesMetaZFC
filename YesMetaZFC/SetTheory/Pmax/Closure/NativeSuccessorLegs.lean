@@ -76,16 +76,10 @@ theoremₛ cl_native_successor_legs_l {ω Ω z E α T Qs Gs H As L P k δ a F N 
       let d := diag i Q G iq ig
       obtain_dep ⟨f,pf⟩ := (d.map_domain p).mp pt
       have kf : It_map_d G k k f := ⟨p,tag,pf⟩
-      obtain_dep ⟨x',_,xx'⟩ := (d.elementary k k f c W R c W R kf kc kc sm.1 sm.1).1.1.2.2 x xY
-      have eq := d.identity k f kf x x' xx'
-      exact ⟨x,((res iq ig kg kf kc sm.1 x x).mp (eq.symm ▸ xx')).2,xy⟩
-    · rintro ⟨u,xu,uy⟩
-      exact (id₀ k g kg x u xu).symm ▸ uy
+      chaseₛ [d]
+    · chaseₛ
   refine ⟨C,D,⟨cd,⟨df,dd⟩,?_,?_,?_⟩,kLast⟩
-  · intro i Q G r A iq ig ir ia
-    obtain ⟨f,if₀⟩ := (sd i).mp ((nd' i).mpr ⟨A,ia⟩)
-    obtain_dep ⟨v,tag,eq,sm,fan,_⟩ := fans i Q G r A f iq ig ir ia if₀
-    exact ⟨v,tag,eq,sm,fan⟩
+  · chaseₛ
   · intro t h i Q G r A c Y R v th iq ig ir ia tag tc sy
     obtain_dep ⟨g,tg,comp⟩ := (edges t h).mp th
     obtain ⟨f,if₀⟩ := (sd i).mp ((nd' i).mpr ⟨A,ia⟩)

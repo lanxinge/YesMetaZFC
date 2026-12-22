@@ -46,9 +46,7 @@ theoremₛ il_rel_data0_iff_l {ω c X R κ H E t A U a F p B T j}
     refine_pack ⟨ft,bnd,fun x xκ => (onto x (src.2.2.2 x κ xκ).1 xκ).imp fun _ h => h.2,
       (rt_traces0_iff_l Z ft).mp sets,rul0_iff_l.mp measure,(rt_traces0_iff_l Z ft).mp trace,
       by balance [Iff.mp, rc_family0_iff_l, src.2.1] ,orig,elem,fun x y => ⟨?_,?_⟩⟩
-    · intro xy
-      have h := fj.bound_l xy
-      exact ⟨h.1,(rows x h.1 y h.2).mp xy⟩
+    · chaseₛ
     · rintro ⟨hx,f,hf,cn,fy⟩
       exact (rows x hx y (orig.map.projection.output_mem_of_pairMember fy)).mpr ⟨f,hf,cn,fy⟩
   · rintro ⟨ft,dom,onto,sets,measure,trace,family,model,elem,rows⟩
@@ -130,8 +128,7 @@ theoremₛ il_succ0_archive_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Dom
   have fν := fn0_of_function_l kp bij.1.1
   let v : Fin 8 → M.Domain := fun i => [J₁,K₁,T₁,U₁,J₂,K₂,T₂,U₂].get i
   refine ⟨v,fun i => ?_,⟨gen,data,(smdl0_iff_l kp).mpr target,chart,copy,bij.2,(il_comp0_iff_l kp fj fν).mpr comp⟩⟩
-  exact Fin.cases j₁ (Fin.cases k₁ (Fin.cases t₁ (Fin.cases u₁
-    (Fin.cases j₂ (Fin.cases k₂ (Fin.cases t₂ (Fin.cases u₂ (fun i => Fin.elim0 i)))))))) i
+  exact Fin.cases j₁ (by rowₛ) i
 
 theoremₛ Il_succ0_d.read_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
     {u : Fin 12 → M.Domain} {v : Fin 8 → M.Domain} (hw src ext prod ops codes)

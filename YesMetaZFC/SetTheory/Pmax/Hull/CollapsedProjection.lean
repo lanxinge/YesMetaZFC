@@ -38,11 +38,7 @@ private theoremₛ mh_collapse_agree_l (Z : M.Models ZF) {X Y A B f g}
       exact (large.member z a y v ((sat z).mp (ih z za) y zf) av).mp za
     · intro yv
       obtain_dep ⟨z,zg⟩ := large.onto y (trB v (large.function.bound_l av).2 y yv)
-      have za := (large.member z a y v zg av).mpr yv
-      have zX := down a aX z za (large.function.bound_l zg).1
-      obtain_dep ⟨w,_,zf⟩ := small.function.2.1 z zX
-      have e := (fn0_function_l (ZF.modelsKP Z) large.function).1.2 z w y ((sat z).mp (ih z za) w zf) zg
-      exact e ▸ (small.member z a w u zf au).mp za
+      chaseₛ [large, small]
   exact eq.symm ▸ av
 
 /-- 初始壳在 C 上的旧迹与扩壳在 K 上的坍塌同时实现。小坍塌正是大坍塌对 C 的值，
@@ -100,9 +96,7 @@ theoremₛ mh_synchronized_collapse_l {ω H c R B d S Y e V C a T K b U}
     · intro td
       obtain_dep ⟨a,ag⟩ := giso.onto t (trN D dN t td)
       have ac := (giso.member a C t D ag cd).mpr td
-      have aX := (x a).mpr ⟨(trace a ac).mp ((y a).mp (giso.function.bound_l ag).1).1,ac⟩
-      obtain_dep ⟨b,bA,ab⟩ := fiso.function.2.1 a aX
-      exact (fn0_function_l kp giso.function).1.2 a b t (same a b ab) ag ▸ bA
+      chaseₛ [giso, fiso, giso.function, fiso.function]
     · intro tA
       obtain_dep ⟨a,af⟩ := fiso.onto t tA
       balance [Iff.mp, giso.member, same, ((x a).mp (fiso.function.bound_l af).1).2]
@@ -138,8 +132,7 @@ theoremₛ mh_synchronized_collapse_l {ω H c R B d S Y e V C a T K b U}
     · intro xt
       have xn := trN t tn x xt
       obtain_dep ⟨y,yx⟩ := giso.onto x xn
-      have ys := (giso.member y s x t yx st).mpr xt
-      exact ⟨read yx ys ▸ ys,xn⟩
+      chaseₛ [giso.member]
     · rintro ⟨xs,xn⟩
       obtain_dep ⟨y,yx⟩ := giso.onto x xn
       have fy := (e₁.function_l Z hw trN trK src₁ high wl wl ((il y x).mpr yx)).mp (rs x xs)
@@ -193,8 +186,7 @@ theoremₛ mh_collapsed_projection_l {ω X N g j K c R d S Q F T Q' F' T'}
       (fn0_of_function_l kp fs))⟩
   have tree' : Tree_d F' T' := by
     refine ⟨fun s' hs' => ?_,fun s' hs' t' ht' sub => ?_⟩
-    · obtain_dep ⟨s,n,hn,_,_,_,fs'⟩ := node s' hs'
-      exact (space' s').mpr ⟨n,hn,fs'⟩
+    · balance via [node s' hs', space']
     obtain_dep ⟨s,n,_,ss,hs,fs,fs'⟩ := node s' hs'
     obtain_dep ⟨m,hm,ft'⟩ := (space' t').mp ht'
     have mn : M.MemberSubset m n := fun i hi => by

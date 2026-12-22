@@ -54,8 +54,7 @@ theoremₛ Co_pmax_condition_d.ad_norm_l {ω Ω z p} (P : Co_pmax_condition_d Z 
     (fun h => (image_member_l e ei full).mpr h) (InvImage.wf e wf)
   let K : L.Models KPi := KPi.models_iff_l.mpr ⟨P.kpD,fun _ _ h u => wfL.induction u h⟩
   have sep : Sep_schema_d L := Co_zf_core_d.separates_l P.circle.core
-  obtain_dep ⟨x,hx⟩ := P.parameter
-  obtain_dep ⟨ak,xw,S,seed,count⟩ := hx
+  obtain_dep ⟨x, ak, xw, S, seed, count⟩ := P.parameter
   have wκ := co_ad_height_omega_l P.kpD P.omega P.height
   have xκ : L.MemberSubset x P.k := fun r rx => P.height.1.transitive P.w wκ r (xw r rx)
   have mw : M.IsOmega (e P.w) := Eq.mpr (congrArg M.IsOmega P.omega_eq) hw
@@ -74,8 +73,7 @@ theoremₛ Co_pmax_condition_d.ad_code_l {ω Ω z p} (P wf hw)
   have sep : Sep_schema_d L := Co_zf_core_d.separates_l P.circle.core
   have mw : M.IsOmega (e P.w) := Eq.mpr (congrArg M.IsOmega P.omega_eq) hw
   obtain_dep ⟨V,_,pow,_⟩ := P.circle.double_power
-  let ρ : Env L 2 := ⟨Fin.cases P.w (fun _ => P.k),fun _ => P.w⟩
-  have ma := (co_ma_le_sat_l (kp_pair_l P.kpD) P.kpD.1 ρ (.bound 0) (.bound 1)).mp P.ma
+  have ma := (co_ma_le_sat_l (kp_pair_l P.kpD) P.kpD.1 envₛ[P.w, P.k] (.bound 0) (.bound 1)).mp P.ma
   exact co_ad_native_code_l Z P.kpD wf e ei full sep P.omega mw P.height pow ma witness.1 witness.2.1 norm
 
 /-- 一个实际原箭头把规范族、MA、分离及第一不可数序数一起送到同一传递迭代行。 -/
@@ -111,8 +109,7 @@ theoremₛ Co_pmax_condition_d.ad_code_row_l {ω Ω z p d Y S j κ b g}
   let η : Env N 5 := ⟨fun i => [w,k₀,⟨b,map.1.1.output_mem_of_pairMember ab⟩,
     ⟨x.val,map.1.1.output_mem_of_pairMember xr⟩,⟨g,map.1.1.output_mem_of_pairMember gg⟩].get i,fun _ => w⟩
   have ww : Rd_entry_d P.w.val ω j := Eq.mpr (congrArg (fun i => Rd_entry_d i ω j) P.omega_eq) wx
-  have rows : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j :=
-    Fin.cases ww (Fin.cases kk (Fin.cases ab (Fin.cases xr (Fin.cases gg (fun i => Fin.elim0 i)))))
+  have rows : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j := by rowₛ
   have nat := (co_ad_norm_smap_l Z hw P.src.1 last.1 map P.kpD ρ η rows).mp norm
   have core := map.native_models_l Z hw P.src.1 last.1 P.circle.core
   let k := map.native_models_l Z hw P.src.1 last.1 P.kpD

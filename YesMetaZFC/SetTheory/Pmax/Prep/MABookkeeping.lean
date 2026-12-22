@@ -189,8 +189,7 @@ theoremₛ ma_task_space_card_l (hZFC : M.Models ZFC) .. (I)
   letₛ id_K := ⟪idₛ(K_sq)⟫ using I
   obtainₛ j_1, hj_1 := ⟪t₁ ∘ f_0⟫ using I via hf_0, ht₁
   obtain ⟨t₂, ht₂⟩ := ZF.exists_functionSpaceTransportInjection hZF I hT_space hSp₁ hid_K hj_1
-  letₛ Prod_ωK := ⟪ω × K_sq⟫ using I
-  letₛ Sp₂ := ⟪Prod_ωK ⟶ P_κ⟫ using I
+  letₛ Sp₂ := ⟪(ω × K_sq as Prod_ωK) ⟶ P_κ⟫ using I
   have hSp_eq := ZF.equinumerous_nestedFunctionSpace hZF I hF_κ hSp₁ hProd_ωK hSp₂
   obtain_dep ⟨f_sp, hf_sp⟩ := hSp_eq
   have hProd_le : M.CardinalLessOrEqual I Prod_ωK κ := by balance [ZF.infinite_product_l, hκ.2]
@@ -234,8 +233,7 @@ theoremₛ ma_cofinal_schedule_l (hZF) .. (I)
     · exact hT
     · exact hτ₀
   have hR_onto τ (hτ : M.mem τ T_sp) : ∃ ξ, M.mem ξ η ∧ M.PairMember I ξ τ R_surj := by
-    obtain_dep ⟨ξ, hξη, hτξ⟩ := hF_inj.1.2.2 τ hτ
-    exact ⟨ξ, hξη, (hR_spec ξ τ).mpr ⟨hξη, (Or.inl ⟨hτ, hτξ⟩)⟩⟩
+    chaseₛ
   -- 2. 由无限基数自乘定律 `η × η ≈ η` 构造双射 `H : η ≃ η × η`
   obtain_dep ⟨A, B, P, ⟨_, gA, hgA⟩, ⟨_, gB, hgB⟩, hProd_AB, _, hPEq⟩ :=
     ZF.infiniteCardinal_selfMultiplication hZF I hω (ZF.omega_cardinal_l I hZF hω) hη
@@ -268,16 +266,14 @@ theoremₛ ma_cofinal_schedule_l (hZF) .. (I)
     have hp : p = p₂ := by balance [hH.1.1.1.2]
     subst p₂
     have hβ : β = β₂ := (I.injective hpβδ hc₂).1
-    subst β₂
-    balance [hR_fn.1.2]
+    chaseₛ
   have hFib τ (hτ : M.mem τ T_sp) :
       ∃ F_τ, M.IsSetInjectionFromTo I F_τ η η ∧ ∀ δ α, M.PairMember I δ α F_τ → M.PairMember I α τ Φ := by
     obtain_dep ⟨β, hβη, hβτ⟩ := hR_onto τ hτ
-    let ρF : Env M 2 := (⟨fun _ => H, fun _ => H⟩ : Env M 1).push β
     let φF : BinarySchema 2 := {
       code := closedₛ .existsE (.conj (𝒞.code .newest (.bound 3) (.bound 2))
         (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4))) }
-    have hF_denote δ α : φF.denote ρF δ α ↔ ∃ p, I.Codes p β δ ∧ M.PairMember I α p H := by
+    have hF_denote δ α : φF.denote envₛ[β, H] δ α ↔ ∃ p, I.Codes p β δ ∧ M.PairMember I α p H := by
       simp only [schema_eval, φF, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         I.satisfies_code_iff, Formula.satisfies_orderedPairMem_iff I,
         Definitional.Term.eval_newest, Term.eval_bound]
@@ -291,8 +287,7 @@ theoremₛ ma_cofinal_schedule_l (hZF) .. (I)
       intro α₂ h2
       obtain_dep ⟨p₂, hc₂, hα₂⟩ := h2
       have hp := I.unique hp hc₂
-      subst p₂
-      balance [hH.1.2]
+      chaseₛ [hH.1]
     have hFτ_inj : M.IsSetInjectionFromTo I F_τ η η := by
       refine ⟨hFτ_fn, fun δ₁ δ₂ α h1 h2 => ?_⟩
       obtain_dep ⟨_, h1'⟩ := (hFτ_spec δ₁ α).mp h1
@@ -303,10 +298,7 @@ theoremₛ ma_cofinal_schedule_l (hZF) .. (I)
       subst p₂
       exact (I.injective hc₁ hc₂).2
     refine ⟨F_τ, hFτ_inj, fun δ α hδα => ?_⟩
-    obtain ⟨_, hα⟩ := (hFτ_spec δ α).mp hδα
-    obtain_dep ⟨p, hc, hαp⟩ := hα
-    have hαη := hH.1.1.input_mem_of_pairMember hαp
-    exact (hΦ_spec α τ).mpr ⟨hαη, ⟨p, β, δ, hαp, hc, hβτ⟩⟩
+    chaseₛ
   refine ⟨Φ, hΦ_fn, fun τ γ hτ hγ => ?_, hFib⟩
   obtain_dep ⟨F_τ, hFτ, hFτ_spec⟩ := hFib τ hτ
   obtainₛ s_γ, hs_γ := ⟪succₛ(γ)⟫
@@ -706,10 +698,7 @@ theoremₛ ma_decided_equinumerous_l (hZFC)
       have := kpair_unique_l M Z.1 hv hv₂; subst v₂
       exact Z.1.eq_of_same_members q q₂ fun w => (hq w).trans (hq₂ w).symm
   refine ZF.equinumerous_of_cardinalLessOrEqual Z I_k hUpper ⟨F_inj, fn, fun α₁ α₂ q e₁ e₂ => ?_⟩
-  obtain_dep ⟨_, v₁, hv₁, hq₁⟩ := (edge α₁ q).mp e₁
-  obtain_dep ⟨_, v₂, hv₂, hq₂⟩ := (edge α₂ q).mp e₂
-  have := (hq₂ v₁).mp ((hq₁ v₁).mpr rfl); subst v₂
-  exact (kpair_injective_l M hv₁ hv₂).1
+  chaseₛ
 
 /-- 总装配：存在长度为 `succ(η)` 的 ω-c.c. 迭代及其稠密、大小为 `η` 的决定条件子偏序 `(D_dec, V_dec)`。 -/
 theoremₛ ma_decided_suborder_l (hZFC)

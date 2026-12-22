@@ -33,9 +33,7 @@ theoremₛ co_hchi_precipitous_l {χ H} (lim : M.IsLimitOrdinal χ) (hH : H_d I 
   have localize {A : M.Domain} (h : Id_pos_d D.val J.val A) : M.mem A H :=
     ZF.h_subsets_l I Z lim hH D.property A h.1
   have pair (p x y : L.Domain) : KPair_d L p x y ↔ KPair_d M p.val x.val y.val := by
-    let ρ : Env L 3 := ⟨Fin.cases p (Fin.cases x (fun _ => y)),fun _ => p⟩
-    exact (kpair_sat_l L ext ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-      (rt_kpair_formula_l tr nh Z.1 ρ (.bound 0) (.bound 1) (.bound 2))
+    transferₛ via tr
   have entry (x y F : L.Domain) := rt_entry_l tr nh Z.1 x y F
   have part (S W : L.Domain) (p : Id_part_d D J S W) : Id_part_d D.val J.val S.val W.val := by
     refine ⟨(pos S).mp p.1,?_,?_,?_⟩
@@ -165,12 +163,11 @@ theoremₛ co_precip_power_budget_l {ω κ η χ Q P μ} (hw : M.IsOmega ω)
     (size : M.CardinalLessOrEqual I Q η) (power : M.IsPowerSetOf P η) (μχ : M.mem μ χ)
     (pμ : M.CardinalLessOrEqual I P μ) :
     Co_precip_power_budget_d I κ χ Q := by
-  obtainₛ D, d := ⟪κ × Q⟫ using I
-  obtainₛ P₀, p₀ := ⟪𝒫(D)⟫
-  obtain_dep ⟨f,ff⟩ := ZF.infinite_product_l I Z hw inf (ZF.exists_inclusionInjection Z I kη) size d
+  letₛ P₀ := ⟪𝒫((κ × Q as D))⟫ using I with p₀
+  obtain_dep ⟨f,ff⟩ := ZF.infinite_product_l I Z hw inf (ZF.exists_inclusionInjection Z I kη) size hD
   obtain_dep ⟨g,gg⟩ := ZF.power_injection_l I Z p₀ power ff
   obtain_dep ⟨h,hh⟩ := pμ
-  exact_pack ⟨D,P₀,μ,d,p₀,μχ,ZF.exists_compositionInjection Z I gg hh⟩
+  exact_pack ⟨D,P₀,μ,hD,p₀,μχ,ZF.exists_compositionInjection Z I gg hh⟩
 
 /-- 在给定正则遗传切片中选取 §8.2 共用的实际准备和地面理想。
     一个幂集大小界同时给出偏序的成员资格、地面幂集和迫后幂集预算。 -/

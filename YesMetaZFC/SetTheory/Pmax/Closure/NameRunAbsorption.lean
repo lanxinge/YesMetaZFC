@@ -47,8 +47,7 @@ theoremₛ Co_generic_root_d.name_cover_value_l (W : M.Models ZF)
       obtain_dep ⟨_,row⟩ := P.row_l W wf hw
       obtain_dep ⟨_,_,_,_,h,last,tip,_,s₀,zv,_,_⟩ := cl_chain_archive_read_l W hw P U₀ row av
       have em := h.diagram.elementary _ _ _ _ _ _ _ _ _ zv h.first tip P.src.1 s₀.1
-      have eq := em.1.1.1.2 X X₀ X₁ xt xt₁
-      exact (ord.carrier r).mp (qualify r (eq ▸ rx)))
+      chaseₛ [ord.carrier])
   have sub₀ : E.MemberSubset (j b) (j P.k.val) := by
     intro x xb
     obtain ⟨a,ab,rfl⟩ := (jf b x).mp xb

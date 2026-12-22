@@ -45,8 +45,7 @@ private theoremₛ co_limit_step_truth_l {P} (A : M.Domain)
   rw [Kh_truth_d]
   have slots : (fun j => Fin.cases q v (co_limit_refl_slots_l j)) =
       (fun j : Fin 7 => [v 0,v 1,v 2,v 3,q,q,v 9].get j) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))))))
+    funext (by rowₛ)
   have bit := co_decision_rename_sat_l A P co_name_stage_form_l co_limit_refl_slots_l (Fin.cases q v)
   rw [slots] at bit
   have used : ∀ j : Fin 7, P ([v 0,v 1,v 2,v 3,q,q,v 9].get j) :=

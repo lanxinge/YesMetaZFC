@@ -21,12 +21,8 @@ theoremₛ co_parameter_seed0_delta_l {n} (κ a x S : Term n) :
 
 theoremₛ co_parameter_seed_exists_l (kp : M.Models KP) (κ a x : M.Domain) :
     ∃ S, Co_parameter_seed0_d κ a x S := by
-  obtainₛ p, hp := ⟪{κ, a}⟫
-  obtainₛ q, hq := ⟪{x, x}⟫
-  obtainₛ r, hr := ⟪{p, q}⟫
-  obtainₛ D, hD := ⟪⋃r⟫
-  obtainₛ e, he := ⟪{κ, D}⟫
-  obtainₛ S, hS := ⟪⋃e⟫
+  letₛ r := ⟪{({κ, a} as p), ({x, x} as q)}⟫
+  letₛ S := ⟪⋃({κ, (⋃r as D)} as e)⟫
   have readD y : M.mem y D ↔ y = κ ∨ y = a ∨ y = x := by
     constructor
     · rintro hy
@@ -84,10 +80,8 @@ theoremₛ co_parameter_witness_image_l (kp kn e ei ef)
     exact (ef t (e b)).mpr ⟨b,hs b hb,rfl⟩
   obtain_dep ⟨ak,xw,S,seed,ord⟩ := h
   let ρ : Env M 4 := ⟨fun i => [κ,a,x,S].get i,fun _ => S⟩
-  let φ := co_parameter_seed0_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
-  have seed' := (co_parameter_seed0_sat_l kn.1 (image_env_l e ρ) ..).mp
-    ((delta0_image_l e ei ef (co_parameter_seed0_delta_l ..) ρ (φ := φ)).mp
-      ((co_parameter_seed0_sat_l kp.1 ρ ..).mpr seed))
+  have seed' : Co_parameter_seed0_d (e (ρ.bound 0)) (e (ρ.bound 1)) (e (ρ.bound 2)) (e (ρ.bound 3)) := by
+    transferₛ from seed via e
   exact ⟨subset ak,subset xw,e S,seed',by balance [co_constructible_omega_image_l]⟩
 
 variable (Z : M.Models ZF)

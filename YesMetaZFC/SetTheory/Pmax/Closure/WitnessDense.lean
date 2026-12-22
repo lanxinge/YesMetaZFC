@@ -50,8 +50,7 @@ theoremₛ cl_witness_dense_l {ω Ω Λ A V W τ Y W' ρ B R b z p r x}
           Cl_chain_archive_d ω z Q.c Q.k.val Q.J.val Q.a.val s u →
           ∃ A₁, M.mem A₁ (u 12) ∧ Rd_entry_d A₀ A₁ (u 14) ∧
             ∀ a, M.mem a A₁ ↔ M.mem a A ∧ M.mem a (u 12) := by
-  obtainₛ S₀, pair := ⟪ω ×ₖ ω⟫
-  obtainₛ L, letters := ⟪ω ×ₖ S₀⟫
+  letₛ L := ⟪ω ×ₖ (ω ×ₖ ω as S₀)⟫ with letters
   obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
   have extend {a y} (U : Co_pmax_condition_d Z ω Ω z a) (yU : M.mem y U.D) :
       ∃ (q s a₁ : M.Domain) (v : Fin 29 → M.Domain) (X p₀ : M.Domain)
@@ -60,11 +59,11 @@ theoremₛ cl_witness_dense_l {ω Ω Λ A V W τ Y W' ρ B R b z p r x}
           Kh_counted_in_d Q.D ω a ∧ Co_strength_at_d Z U (Q.condition_l CM code) j ∧
           Co_witness_in_d K ψ Q.D Q.k.val j Q.J.val Q.A₀ y := by
     let v := co_rw_source_l ω z a y U.c U.k.val U.J.val U.a.val S₀ L C
-    have small := co_rw_source_hc_l CM hw hΩ zero U yU pair letters codes
-    have put := co_witness_forced_reflect_l CM d wf hw hΩ zero U yU ψ pair letters codes
+    have small := co_rw_source_hc_l CM hw hΩ zero U yU hS₀ letters codes
+    have put := co_witness_forced_reflect_l CM d wf hw hΩ zero U yU ψ hS₀ letters codes
       rank bV rV oβ pow size τβ prod pow' size' ρβ O hb tn names forces
-    obtain_dep ⟨w,cert⟩ := (co_witness_reflect_iff_l CM wf hw hΩ ψ v rfl zero small pair letters codes).mp put
-    exact co_witness_ground_prepare_l CM d wf hw hΩ zero U yU pair letters codes ψ cert
+    obtain_dep ⟨w,cert⟩ := (co_witness_reflect_iff_l CM wf hw hΩ ψ v rfl zero small hS₀ letters codes).mp put
+    exact co_witness_ground_prepare_l CM d wf hw hΩ zero U yU hS₀ letters codes ψ cert
   obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
   rcases below with rfl | pr
   · obtain_dep ⟨q,_,_,_,_,_,Q,code,j,count,at₀,mark⟩ := extend P xP
@@ -91,8 +90,7 @@ theoremₛ cl_witness_dense_l {ω Ω Λ A V W τ Y W' ρ B R b z p r x}
     (hist.diagram.order.forward _ _ (hist.diagram.map_bound_l Z zr)) _).mp zr
   have eq := cl_chain_archive_arrow_l CM wf hw zero S Q' srow at₀ au
   obtain_dep ⟨a,y,D,g,aQ,yQ,dQ,gQ,xy,trans,yd,inj,matrix⟩ := mark
-  have image := wh.diagram.comp z S.k.val Q'.k.val (v 14) t (w 14) before rt zw x x' a xx
-    ((restrict x' a).mpr ⟨x'Y,eq.symm ▸ xy⟩)
+  have image : Rd_entry_d x a (w 14) := by chaseₛ [wh.diagram]
   exact_pack ⟨q,Q',rq,pq,w,Q.A₀,aw,Q.A_mem,Q.A_trace,⟨a,y,D,g,aQ,yQ,dQ,gQ,image,trans,yd,inj,matrix⟩,
     fun {_} U {u} hu => Q.trace_archive_l CM wf hw hΩ code U (t := u) hu⟩
 

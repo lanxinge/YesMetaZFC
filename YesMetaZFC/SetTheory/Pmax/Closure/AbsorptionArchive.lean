@@ -47,8 +47,7 @@ theoremₛ cl_saved_archive_move_l {ω c X R d Y S f z δ a J p z' δ' a' J' p'}
   have ww := map.omega_l I Z hw tX tY src dst wX
   let v : Fin 6 → M.Domain := fun i => [ω,z,δ,a,J,p].get i
   let w : Fin 6 → M.Domain := fun i => [ω,z',δ',a',J',p'].get i
-  have pairs : ∀ i, Rd_entry_d (v i) (w i) f :=
-    Fin.cases ww (Fin.cases zz (Fin.cases dd (Fin.cases aa (Fin.cases jj (Fin.cases pp (fun i => Fin.elim0 i))))))
+  have pairs : ∀ i, Rd_entry_d (v i) (w i) f := by rowₛ
   let ρ : Env L 6 := ⟨fun i => ⟨v i,map.1.1.input_mem_of_pairMember (pairs i)⟩,fun _ => ⟨ω,wX⟩⟩
   let η : Env N 6 := ⟨fun i => ⟨w i,map.1.1.output_mem_of_pairMember (pairs i)⟩,
     fun _ => ⟨ω,map.1.1.output_mem_of_pairMember ww⟩⟩
@@ -71,8 +70,7 @@ theoremₛ cl_saved_family_move_l {ω c X R d Y S f z δ a J A z' δ' a' J' A'}
   have ww := map.omega_l I Z hw tX tY src dst wX
   let v : Fin 6 → M.Domain := fun i => [ω,z,δ,a,J,A].get i
   let w : Fin 6 → M.Domain := fun i => [ω,z',δ',a',J',A'].get i
-  have pairs : ∀ i, Rd_entry_d (v i) (w i) f :=
-    Fin.cases ww (Fin.cases zz (Fin.cases dd (Fin.cases aa (Fin.cases jj (Fin.cases pp (fun i => Fin.elim0 i))))))
+  have pairs : ∀ i, Rd_entry_d (v i) (w i) f := by rowₛ
   let ρ : Env L 6 := ⟨fun i => ⟨v i,map.1.1.input_mem_of_pairMember (pairs i)⟩,fun _ => ⟨ω,wX⟩⟩
   let η : Env N 6 := ⟨fun i => ⟨w i,map.1.1.output_mem_of_pairMember (pairs i)⟩,
     fun _ => ⟨ω,map.1.1.output_mem_of_pairMember ww⟩⟩

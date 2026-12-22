@@ -68,9 +68,7 @@ theoremₛ il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀}
     (le.relation_l I Z hw small.model.code model.code ((back x s).mp xs) ((back y t).mp yt)).symm)
   obtain_dep ⟨ν',eν,spec⟩ := smap_comp_l I Z ek rename
   have bν : M.IsSetBijectionFromTo I ν' C B₀ := ⟨eν.1,fun y hy => by
-    obtain_dep ⟨z,hz,zy⟩ := bij.2 y hy
-    obtain_dep ⟨x,hx,xz⟩ := kb.2 z hz
-    exact ⟨x,hx,(spec x y).mpr ⟨hx,z,xz,zy⟩⟩⟩
+    chaseₛ⟩
   have backConst {x y z} (xy : Rd_entry_d x y j) (xz : Rd_entry_d x z j') :
       Rd_entry_d z y k := by
     have hx := small.elementary.1.1.input_mem_of_pairMember xy
@@ -84,8 +82,7 @@ theoremₛ il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀}
     · rintro ⟨z,xz,zy⟩
       obtain_dep ⟨_,b,zb,by₀⟩ := (spec z y).mp zy
       obtain_dep ⟨a,_,xa⟩ := small.elementary.1.1.2.2 x (elem.1.1.input_mem_of_pairMember xz)
-      have eq := kb.1.1.1.2 z a b (backConst xa xz) zb
-      exact (comp.2 x y).mpr ⟨b,eq ▸ xa,by₀⟩
+      chaseₛ
   balance via []
 
 /-- 可数行的原后继具有可数规范坐标和同一份有界检验中的可数赋值表。 -/

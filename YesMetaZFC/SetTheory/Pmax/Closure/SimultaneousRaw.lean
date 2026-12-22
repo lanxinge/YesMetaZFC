@@ -51,8 +51,7 @@ theoremₛ Cl_limit_row_table_d.raw_rows_l {ω Ω z δ a E F N J X U R G c P C T
     obtain_dep ⟨W,jW⟩ := (h.models.2 j).mp jw
     obtain_dep ⟨V,jV⟩ := (h.ideals.2 j).mp jw
     exact (h.union Y).mpr ⟨j,jw,W,jW,(h.link s.predecessor_mem iy il jW jV).1⟩
-  obtain_dep ⟨Y,oy⟩ := (h.models.2 o).mp ow
-  have kX := (h.union δ).mpr ⟨o,ow,Y,oy,(info o Y oy).2.1⟩
+  have kX : M.mem δ X := by chaseₛ [h.models, h.union]
   have cover := cl_kp_cover_chain_l Z (hw.isOrdinal K) ⟨o,ow⟩ h.models.1 h.models.2 h.union
     (fun _ _ _ _ => Cl_limit_row_table_d.nested_l CM h) (fun i Y iy => by
       obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp ((h.models.2 i).mpr ⟨Y,iy⟩)
@@ -90,8 +89,7 @@ theoremₛ Cl_limit_row_table_d.raw_rows_l {ω Ω z δ a E F N J X U R G c P C T
     have ab := Z.1.eq_of_same_members A B fun x => (ra x).trans (sd.symm ▸ rb x).symm
     exact_pack ⟨g,s,gs,cg,ra,ab.symm ▸ init,ab.symm ▸ read⟩
   refine_pack ⟨D,⟨fn.1,fn.2.1⟩,read,fun i Y A iy ia => ?_,?_,?_⟩
-  · obtain_dep ⟨_,_,_,_,_,h⟩ := recover i Y A iy ia
-    exact h
+  · chaseₛ
   · intro i j Y A B ij iy ia jb
     obtain_dep ⟨W,jw⟩ := (h.models.2 j).mp (fn.input_mem_of_pairMember jb)
     obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp ((h.models.2 i).mpr ⟨Y,iy⟩)

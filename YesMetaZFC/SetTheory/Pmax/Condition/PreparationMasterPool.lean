@@ -83,8 +83,7 @@ theoremₛ co_lcoll_stationary_master_l {ω κ J B R b q H}
   let ZE := ZFC.models_zf_l CE
   let IE := kp_pair_l (ZF.modelsKP ZE)
   have em {a d} : E.mem (e a) (e d) ↔ M.mem a d := image_member_l e ei ef
-  obtain_dep ⟨_,wE,kE,_,_⟩ := lcoll_on_preserves_omega1_stationary_l CM O hw hκ
-    (lcoll_on_closed_l CM hw col).1 g bg e ei ef ev
+  obtain_dep ⟨_,wE,kE,_,_⟩ := fillₛ lcoll_on_preserves_omega1_stationary_l via [hκ, (lcoll_on_closed_l CM hw col).1, ev]
   obtain_dep ⟨U,ug,_⟩ := g.value_set_l Z O e (fun a => (gval_check_map_l O Z g bg e ev a (e a)).mpr rfl)
   obtainₛ v, hv := ⟪{e q}⟫
   obtain_dep ⟨o,eo,_⟩ := wE.1.1
@@ -239,11 +238,7 @@ theoremₛ co_lcoll_pool_graph_l {ω κ δ γ B R P Q V b μ}
   have read s x : Rd_entry_d s x F ↔ ∃ t, M.mem t V ∧ Name_d M B t ∧ e t = s ∧ Qval_d M P Q P G t x :=
     (edges s x).trans (exists_congr fun t => (and_congr (spec t) Iff.rfl).trans and_assoc)
   refine ⟨F,pair,read,fun x => (co_lcoll_pool_val_l CM O g bB bg nμ vμ x).trans ?_⟩
-  constructor
-  · rintro ⟨t,tV,nt,value⟩
-    exact ⟨e t,(read (e t) x).mpr ⟨t,tV,nt,rfl,value⟩⟩
-  · rintro ⟨s,ent⟩
-    balance via [(read s x).mp ent]
+  chaseₛ
 
 /-- 从实际平稳交得到地面壳、坏壳的完整原名字池及可吸收其他见证的主条件。 -/
 theoremₛ co_lcoll_master_bad_pool_l {ω κ δ γ B R P Q V b μ q K}
@@ -274,8 +269,7 @@ theoremₛ co_lcoll_master_bad_pool_l {ω κ δ γ B R P Q V b μ q K}
   let CE := preserves_zfc_l O CM g
   let ZE := ZFC.models_zf_l CE
   have em {a y} : E.mem (e a) (e y) ↔ M.mem a y := image_member_l e ei ef
-  obtain_dep ⟨_,wE,_,_,_⟩ := lcoll_on_preserves_omega1_stationary_l CM O hw hκ
-    (lcoll_on_closed_l CM hw whole).1 g bg e ei ef ev
+  obtain_dep ⟨_,wE,_,_,_⟩ := fillₛ lcoll_on_preserves_omega1_stationary_l via [hκ, (lcoll_on_closed_l CM hw whole).1, ev]
   obtain_dep ⟨F,pair,read,range⟩ := co_lcoll_pool_graph_l CM sub early whole bB g bg e ev nμ vμ
   have funF : E.IsSetFunction (kp_pair_l (ZF.modelsKP ZE)) F := ⟨pair,fun s x y ex ey => by
     obtain_dep ⟨t,_,_,et,tx⟩ := (read s x).mp ex
@@ -300,21 +294,7 @@ theoremₛ co_lcoll_master_bad_pool_l {ω κ δ γ B R P Q V b μ q K}
     exact em.trans ((trace a ak).trans em.symm)
   refine_pack ⟨α,X,X₀,A,Bad,ακ,inY (e α) αS,bD,xK,cnt,(exactPool (e X) Xc).1,qX,trace,read₀,cnt₀,?_,
     readA,cntA,master⟩
-  intro x
-  refine (hit x).trans (Iff.trans ?_ (((exactPool (e X) Xc).2 x).symm.trans ?_))
-  · constructor
-    · rintro ⟨ξ,ξα,ξx⟩
-      have ξκ := (proj.1.1.1.input_mem_of_pairMember ξx)
-      exact ⟨ξ,ξκ,(trace' ξ ξκ).mpr ξα,ξx⟩
-    · rintro ⟨ξ,ξκ,ξX,ξx⟩
-      exact ⟨ξ,(trace' ξ ξκ).mp ξX,ξx⟩
-  · constructor
-    · rintro ⟨s,sX,edge⟩
-      obtain_dep ⟨t,tV,nt,rfl,tx⟩ := (read s x).mp edge
-      exact ⟨t,(read₀ t).mpr ⟨em.mp sX,tV⟩,nt,tx⟩
-    · rintro ⟨t,t₀,nt,tx⟩
-      obtain_dep ⟨tX,tV⟩ := (read₀ t).mp t₀
-      exact ⟨e t,em.mpr tX,(read (e t) x).mpr ⟨t,tV,nt,rfl,tx⟩⟩
+  chaseₛ [proj.1.1]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_PreparationMasterPool

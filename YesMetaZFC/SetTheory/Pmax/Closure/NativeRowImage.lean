@@ -51,12 +51,8 @@ theoremₛ cl_countable_rows_image_l (K k e ei full)
     obtain_dep ⟨yU,tr,⟨f,fU,fi⟩,p,r,rU,T,tU,g,gU,v,ip,hc,tag,cert,vy,vl⟩ := links i j Y U L V (mem.mp ij) iY iL jU jV
     let ρ : Env W 3 := ⟨fun i => [L,Y,V].get i,fun _ => L⟩
     let σ : Env W 4 := ⟨fun i => [ω,T,g,p].get i,fun _ => ω⟩
-    have tr' : Co_ns_trace0_d (e L) (e Y) (e V) :=
-      (co_ns_trace0_sat_l (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mp
-        ((delta0_image_l e ei full (co_ns_trace0_delta_l ..) ρ).mp ((co_ns_trace0_sat_l ρ ..).mpr tr))
-    have hc' : Kc_cover_d (e ω) (e T) (e g) (e p) :=
-      (kc_cover_sat_l K.1 (image_env_l e σ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-        ((delta0_image_l e ei full (kc_cover_delta_l ..) σ).mp ((kc_cover_sat_l k.1 σ ..).mpr hc))
+    have tr' : Co_ns_trace0_d (e L) (e Y) (e V) := by transferₛ from tr via e
+    have hc' : Kc_cover_d (e ω) (e T) (e g) (e p) := by transferₛ from hc via e
     have fi' := image_injection_l (hEN := K.1) (hPN := KP.exists_pair K) e ei full ((co_inj0_iff_l k).mp fi)
     exact_pack ⟨mem.mpr yU,tr',⟨e f,mem.mpr fU,(co_inj0_iff_l K).mpr fi'⟩,e p,e r,mem.mpr rU,e T,mem.mpr tU,e g,mem.mpr gU,
       fun j => e (v j),(entry i p E).mp ip,hc',(cl_tuple_image_l K.1 k.1 e ei full).mp tag,

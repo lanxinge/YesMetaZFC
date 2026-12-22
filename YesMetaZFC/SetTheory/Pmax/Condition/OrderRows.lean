@@ -61,10 +61,7 @@ private theoremₛ co_trace_row0_unique_l {W A i C B Y V d h f C' B' Y' V' d' h'
   have eqH := iso.graph_unique_l Z iso'
   subst h'
   refine ⟨(smem_unique_l I Z.1 ((co_member0_iff_l kp).mp model).2 ((co_member0_iff_l kp).mp model').2).1,?_⟩
-  apply fn.ext_l Z.1 fn'
-  intro y yY
-  obtain_dep ⟨x,xC,yx⟩ := fn.2.1 y yY
-  exact ⟨x,yx,by balance [Iff.mp, inv', Iff.mpr, inv]⟩
+  chaseₛ
 
 /-- 逐项已有的原函数值可用有界判据收集成同一个实际函数图。 -/
 theoremₛ co_bounded_table_inside_l {c E R D F}
@@ -76,8 +73,7 @@ theoremₛ co_bounded_table_inside_l {c E R D F}
     (inside : ∀ x y, M.mem x D → Rd_entry_d x y F → M.mem y E) :
     M.mem F E := by
   obtain_dep ⟨U,uE,coll⟩ := il_delta_collect_l Z src tr k φ ρ params dE (fun x xd => by
-    obtain_dep ⟨y,xy⟩ := (dom x).mp xd
-    exact ⟨y,inside x y xd xy,(read x y xd).mpr xy⟩)
+    chaseₛ)
   obtain_dep ⟨B,bE,rel,graph⟩ := co_bounded_graph_inside_l Z tr src k dE uE φ ρ params
   have eq : B = F := by
     apply rel.eq_of_pairMember_iff Z.1 fn.1
@@ -129,8 +125,7 @@ theoremₛ co_strength_joint_rows_l {ω α T N G l b W S A c E R}
     have pE := close .opair d f d dE fE dE p (rd_opair_value_l Z.1 pack)
     have ff : M.IsSetFunctionFromTo I f Y C :=
       ⟨tail.1.1.1,tail.1.1.2.1,fun x xY => by
-        obtain_dep ⟨y,_,xy⟩ := tail.1.1.2.2 x xY
-        exact ⟨y,(range y).mpr ⟨x,xy⟩,xy⟩⟩
+        chaseₛ⟩
     have cert : Co_trace_row0_d W A i C B Y V d h f :=
       ⟨fun y hy => ((rows y).mp hy).1,fun y yW => (rows y).trans (and_iff_right yW),rel,iso,
         (co_member0_iff_l kp).mpr ⟨trY,sm⟩,fn0_of_function_l kp ff,fun y _ x _ => inv y x⟩
@@ -183,35 +178,17 @@ theoremₛ co_strength_joint_rows_l {ω α T N G l b W S A c E R}
     obtain_dep ⟨_,d',f',qq,id',fi'⟩ := decode iq
     exact kpair_unique_l M Z.1 pp
       ((diag.model_function.2 i d' d id' id) ▸ (diag.map_unique_l Z fi' fi) ▸ qq)
-  · rintro ⟨p,ip,pack⟩
-    obtain_dep ⟨iα,_,_,pc,di,fi⟩ := decode ip
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pc pack
-    exact ⟨iα,di,fi⟩
-  · rintro ⟨iα,id,fi⟩
-    obtain_dep ⟨p,ip⟩ := pick i iα
-    obtain_dep ⟨_,d',f',pack,id',fi'⟩ := decode ip
-    exact ⟨p,ip,(diag.model_function.2 i d' d id' id) ▸ (diag.map_unique_l Z fi' fi) ▸ pack⟩
+  · chaseₛ
+  · chaseₛ [diag]
 
 /-- 原过渡箭头由同一末模型内的两条末腿唯一确定。 -/
 theoremₛ co_strength_edge_factor_l {ω α T N G i j l a X U d Y V b W S g f h}
-    (diag)
+    (diag : It_diagram_d I ω α T N G)
     (ig : It_map_d G i j g) (if₀ : It_map_d G i l f) (jh : It_map_d G j l h)
     (ia : Rd_entry_d i a N) (jd : Rd_entry_d j d N) (lb)
     (old : Smdl_d I a X U) (new : Smdl_d I d Y V) (last : Smdl_d I b W S) :
     ∀ x y, Rd_entry_d x y g ↔ ∃ z, M.mem z W ∧ Rd_entry_d x z f ∧ Rd_entry_d y z h := by
-  have gm := diag.elementary i j g a X U d Y V ig ia jd old new
-  have fm := diag.elementary i l f a X U b W S if₀ ia lb old last
-  have hm := diag.elementary j l h d Y V b W S jh jd lb new last
-  intro x y
-  constructor
-  · intro xy
-    obtain_dep ⟨z,zW,yz⟩ := hm.1.1.2.2 y (gm.1.1.output_mem_of_pairMember xy)
-    exact ⟨z,zW,diag.comp i j l g h f ig jh if₀ x y z xy yz,yz⟩
-  · rintro ⟨z,_,xz,yz⟩
-    obtain_dep ⟨v,vY,xv⟩ := gm.1.1.2.2 x (fm.1.1.input_mem_of_pairMember xz)
-    obtain_dep ⟨w,_,vw⟩ := hm.1.1.2.2 v vY
-    have eq := fm.1.1.1.2 x w z (diag.comp i j l g h f ig jh if₀ x v w xv vw) xz
-    exact (hm.1.2 v y z (eq ▸ vw) yz) ▸ xv
+  chaseₛ [diag]
 
 /-- 同一个末像中的相等关系精确确定任意一条原过渡图。
     只用已收集的末腿表，即可在加强模型中恢复该图。 -/
@@ -241,8 +218,7 @@ theoremₛ co_strength_edge_inside_l {ω α T N G l b W S J c E R}
     code := closedₛ Formula.existsMem (.bound 2)
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 5)))
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
-  let ρ : Env M 3 := ⟨fun i => [W,f,h].get i,fun _ => f⟩
-  refine co_bounded_table_inside_l Z trE src k xE gm.1.1.1 gm.1.1.2.1 φ ρ
+  refine co_bounded_table_inside_l Z trE src k xE gm.1.1.1 gm.1.1.2.1 φ envₛ[W, f, h]
     (Fin.cases wE (Fin.cases fE (Fin.cases hE (fun i => Fin.elim0 i)))) ?_
     (fun _ y _ xy => trE Y yE y (gm.1.1.output_mem_of_pairMember xy))
   intro x y _

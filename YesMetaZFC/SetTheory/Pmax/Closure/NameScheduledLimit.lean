@@ -128,11 +128,7 @@ theoremₛ Co_prepared_q_d.name_positive_enum_l {ω Ω A z X p₀ u x p H}
 theoremₛ Cl_name_enum_d.range_l {ω D κ J T e} (h : Cl_name_enum_d ω D κ J T e) (a : M.Domain) :
     (∃ n, Rd_entry_d n a e) ↔ M.mem a D ∧ Id_pos_d κ J a := by
   obtain_dep ⟨fn,sub,read,onto⟩ := h
-  refine ⟨fun ⟨n,na⟩ => ?_,fun ⟨aD,pos⟩ => ?_⟩
-  · have aT := (fn.bound_l na).2
-    exact ⟨sub a aT,(read a (sub a aT)).mp aT⟩
-  · obtain_dep ⟨n,_,na⟩ := onto a ((read a aD).mpr pos)
-    exact ⟨n,na⟩
+  chaseₛ
 
 /-- 一次极限步使用既定的 Ulam 表。到期时兑现唯一旧正集，无任务时使用旧根的整个临界序数。 -/
 theoremₛ Co_prepared_q_d.name_scheduled_limit_l
@@ -176,10 +172,7 @@ theoremₛ Co_prepared_q_d.name_scheduled_limit_l
     obtain_dep ⟨jr,m,_,l,W,g,tag',lW,dW,jg,ma⟩ := h'
     have eq := Classical.byContradiction (fun ne : k ≠ l => disjoint k l V W kV lW ne δ dV dW)
     subst l
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
-    have pr := cf.2 i p r ip jr
-    have eg := ef.2 i e g ie jg
-    exact ⟨rfl,pr,(enums ip ie).1.2 n b a nb (eg.symm ▸ ma)⟩
+    chaseₛ
   obtain_dep ⟨i,r,a,P,ir,aD,positive,selected⟩ :
       ∃ i r a, ∃ P : Co_pmax_condition_d Z ω Ω z r, Rd_entry_d i r C ∧ M.mem a P.D ∧
         Id_pos_d P.k.val P.J.val a ∧
@@ -201,7 +194,6 @@ theoremₛ Co_prepared_q_d.name_scheduled_limit_l
   have eq := Z.1.eq_of_same_members γ δ fun x => (read x).trans (height x).symm
   subst γ
   refine_pack ⟨δ,q,U,qH,lim,γκ,high,read,lower,fun j s b req => ?_⟩
-  obtain ⟨rfl,rfl⟩ := selected j s b req
-  exact hit
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

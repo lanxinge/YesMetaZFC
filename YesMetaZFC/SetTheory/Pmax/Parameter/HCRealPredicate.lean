@@ -52,9 +52,7 @@ theoremₛ kc_nat_value_l {ω z f g b e D T F x} (hw : M.IsOmega ω) (ef : Fn0_d
     constructor
     · intro da
       obtain_dep ⟨j,jw,jd,ji⟩ := cert.child_l ia da
-      obtain_dep ⟨m,mn,mj⟩ := (r j jw).mp ji
-      have mw := (ef.bound_l mj).1
-      exact ((sat m).mp (ih m mw ((mems m n).mpr ⟨mw,nw,mn⟩)) j d mj jd).symm ▸ mn
+      chaseₛ
     · intro dn
       have dw := hw.transitive kp n nw d dn
       obtain_dep ⟨j,jw,dj⟩ := ef.2.1 d dw
@@ -157,8 +155,7 @@ theoremₛ kc_real_rows_l {ω z f g b e D T F x r} (hw ef rf) (cert : Kc_iso_d �
     constructor
     · intro px
       obtain_dep ⟨k,kw,kp₀,kz⟩ := cert.child_l cert.root_l px
-      obtain_dep ⟨n,nw,m,mw,ent,row⟩ := h.1 k kw kz
-      obtain_dep ⟨q,qn,qr⟩ := ent
+      obtain_dep ⟨n, nw, m, mw, ⟨q,qn,qr⟩, row⟩ := h.1 k kw kz
       exact (kpair_unique_l M Z.1 qn ((kc_pair_row_l Z hw ef cert rows nw mw kp₀).mp row)) ▸ qr
     · intro pr
       obtain_dep ⟨n,nw,m,mw,pair⟩ := rf.1 p pr

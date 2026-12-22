@@ -46,8 +46,7 @@ theoremₛ il_table_prefix_l {A B U} (fn : M.IsSetFunction I A) (dom : M.IsDomai
   obtainₛ Q, r := ⟪A ↾ U⟫ using I
   have qf : M.IsSetFunction I Q := ⟨r.1,fun x y z xy xz => fn.2 x y z ((r.2 x y).mp xy).2 ((r.2 x z).mp xz).2⟩
   have qd : M.IsDomainOf I U Q := fun x => ⟨fun hx => by
-    obtain_dep ⟨y,xy⟩ := (dom x).mp (inside x hx)
-    exact ⟨y,(r.2 x y).mpr ⟨hx,xy⟩⟩,fun ⟨y,xy⟩ => ((r.2 x y).mp xy).1⟩
+    chaseₛ,fun ⟨y,xy⟩ => ((r.2 x y).mp xy).1⟩
   have sub p (hp : M.mem p Q) : M.mem p A := by
     obtain_dep ⟨x,y,pair⟩ := r.1 p hp
     obtain_dep ⟨q,s,hq⟩ := ((r.2 x y).mp ⟨p,pair,hp⟩).2
@@ -73,12 +72,9 @@ theoremₛ il_diagram_prefix_l {ω α T Q G β U} (h : It_diagram_d I ω α T Q 
       obtain_dep ⟨q,qp,hq⟩ := (read i j).mpr ⟨h.map_bound_l Z ⟨p,pair,pf⟩,hj⟩
       exact ⟨p,pair,(gt p f).mpr ⟨kpair_unique_l M Z.1 qp pair ▸ hq,pf⟩⟩
   refine_pack ⟨Q',G',⟨order,qf,qd,fun i x ix => h.models i x ((qt i x).mp ix).2,gf,gd,?_,?_,?_⟩,qs,gs,qt,arrow⟩
-  · intro i j f c X R d Y S f' ic jd mx my
-    balance [h.elementary, ((arrow i j f).mp f').2, ((qt i c).mp ic).2, ((qt j d).mp jd).2]
-  · intro i f hf x y xy
-    balance [h.identity, ((arrow i i f).mp hf).2]
-  · intro i j k f g p hf hg hp x y z xy yz
-    balance [h.comp, ((arrow i j f).mp hf).2, ((arrow j k g).mp hg).2, ((arrow i k p).mp hp).2]
+  · chaseₛ [h]
+  · chaseₛ [h]
+  · chaseₛ [h]
 
 /-- 给定两份原图及其比较，限制到任意序数初段并打包实际前缀。 -/
 theoremₛ il_pair_prefix_l {ω α T Q G Q' G' A F β}
@@ -103,15 +99,12 @@ theoremₛ il_pair_prefix_l {ω α T Q G Q' G' A F β}
       balance [pair.row, ((at₀ i m).mp im).2, ((ft i f).mp if₀).2, ((qt i c).mp ic).2, ((qt' i d).mp id).2]
     · intro i j g m n ig im jn
       balance [pair.marker_move, ((gt' i j g).mp ig).2, ((at₀ i m).mp im).2, ((at₀ j n).mp jn).2]
-    · intro i j g k f f' ig ik if₀ jf x y a b xy xa ab
-      balance [pair.commute, ((gt i j g).mp ig).2, ((gt' i j k).mp ik).2, ((ft i f).mp if₀).2,
-        ((ft j f').mp jf).2]
+    · chaseₛ [pair]
   let v : Fin 8 → M.Domain := fun i => [β,U,Q₀,G₀,Q₁,G₁,A₀,F₀].get i
   obtain_dep ⟨r,code⟩ := rt_tuple_exists_l (ZF.modelsKP Z) v
   refine_pack ⟨r,v,code,rfl,⟨inside,read,s,l,p⟩,?_,fun i x => ⟨qt i x,qt' i x,at₀ i x,ft i x⟩,
     fun i j f => ⟨gt i j f,gt' i j f⟩⟩
-  exact Fin.cases qs (Fin.cases gs (Fin.cases qs' (Fin.cases gs' (Fin.cases as
-    (Fin.cases fs (fun i => Fin.elim0 i))))))
+  rowₛ
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_RelationHistoryPrefix
@@ -153,13 +146,10 @@ theoremₛ il_input_limit_l {ω α T Q G i A B c X R}
   case total => exact fun k hk => diag.map_l Z (linear k i hi hk)
   case bound =>
     intro k f _ h
-    obtain_dep ⟨p,_,pf⟩ := h
-    exact (range f).mpr ⟨p,pf⟩
+    balance via [h, range]
   refine ⟨P,⟨⟨mx,fn.1,fn.2.1,?_,?_⟩,?_⟩,leg⟩
-  · intro k f a Y S kf ka my
-    balance [diag.elementary, ((leg k f).mp kf).2, models]
-  · intro k j f u v kf ku jv x y z xy yz
-    balance [diag.comp, maps, ((leg j v).mp jv).2, ((leg k u).mp ku).2]
+  · chaseₛ [diag]
+  · chaseₛ [diag]
   · intro y hy
     obtain_dep ⟨k,hk,f,x,kf,xy⟩ := limits i c X R hi li ic mx y hy
     exact ⟨k,f,x,(leg k f).mpr ⟨hk,kf⟩,xy⟩

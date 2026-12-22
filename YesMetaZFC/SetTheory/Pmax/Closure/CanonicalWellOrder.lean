@@ -98,8 +98,7 @@ theoremₛ cl_paired_generic_lr_l {ω Ω Λ m B₀ K₀ A z}
   have hw' : M.IsOmega (e w) := ew'.symm ▸ hw
   have hΩ' : M.IsHartogsNumber I₀ (e h) (e w) := ew'.symm ▸ eh'.symm ▸ hΩ
   have cover x (hx : Hmem_d I₀ (e h) x) : ∃ a, e a = x := ((hc x).mp (eh' ▸ hx)).imp fun _ h => h.1
-  obtain_dep ⟨D,read,dense⟩ := cl_paired_dense_lr_l CM hw wf hΩ hΛ wΛ cof Λm meas b₀ k₀ la sub
-    zero ew eh ez inner outer P uP vP cP uκ vp cp dis
+  obtain_dep ⟨D,read,dense⟩ := fillₛ cl_paired_dense_lr_l via []
   let ρ : Env LR 3 := ⟨fun i => [R,p,D].get i,fun _ => p⟩
   let φ : UnarySchema 3 := {
     code := closedₛ .conj (rd_entry0_m .newest (.bound 2) (.bound 1))

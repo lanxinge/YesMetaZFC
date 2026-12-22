@@ -107,14 +107,12 @@ theoremₛ cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F}
     constructor
     · rintro ⟨B,bU,lt⟩
       exact ⟨B,(filter B).mp bU,fun i ib => by
-        obtain_dep ⟨x,_,y,_,ix,iy,xy⟩ := lt i ib
-        exact ⟨x,y,ix,iy,((src.2 x y).mp xy).2.2⟩⟩
+        chaseₛ⟩
     · rintro ⟨B,bH,lt⟩
       refine ⟨B,(filter B).mpr bH,fun i ib => ?_⟩
       obtain_dep ⟨x,y,ix,iy,xy⟩ := lt i ib
       have xX := (ff.bound_l ix).2
-      have yX := (gf.bound_l iy).2
-      exact_pack ⟨x,xX,y,yX,ix,iy,(src.2 x y).mpr ⟨xX,yX,xy⟩⟩
+      chaseₛ
   have calcRel {f g v w x y} (fx : Rd_entry_d f x p) (gy : Rd_entry_d g y p)
       (xv : Rd_entry_d x v ν) (yw : Rd_entry_d y w ν) :
       M.mem v w ↔ Rp_rel_d I X U R f g := by
@@ -138,8 +136,7 @@ theoremₛ cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F}
       obtain_dep ⟨z, zκ, iz⟩ := ff.2.1 i ik
       exact_pack ⟨z, tr κ kX z zκ, κ, kX, iz, constant i ik, (src.2 z κ).mpr ⟨tr κ kX z zκ, kX, zκ⟩⟩
     refine ⟨v, (calcRel fx cr xv rζ).mpr lt, ⟨x, fx, xv⟩, ?_⟩
-    rintro w ⟨y, fy, yw⟩
-    exact bij.1.1.1.2 x v w xv ((raw.model.map.projection.1.2 f x y fx fy).symm ▸ yw)
+    chaseₛ [bij.1.1.1, raw.model.map.projection.1]
   refine ⟨oz,V,fn0_of_function_l K vf,?_,?_⟩
   · intro v vz
     obtain_dep ⟨x,xC,xv⟩ := bij.2 v (trY ζ ζY v vz)
@@ -160,10 +157,7 @@ theoremₛ cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F}
       exact ⟨s,sX,is,agree i s is (uk ▸ ((src.2 s u).mp su).2.2)⟩
     have e := (rp_kernel_l I Z.1 ultra.base raw.model.map gx fy).mpr same
     exact ⟨f,fF,(tab f v).mpr ⟨fF, x, e.symm ▸ fy, xv⟩⟩
-  · intro f g v w fv gw
-    obtain_dep ⟨fF, x, fx, xv⟩ := (tab f v).mp fv
-    obtain_dep ⟨gF, y, gy, yw⟩ := (tab g w).mp gw
-    exact (calcRel fx gy xv yw).trans (point (toX f ((pool f).mp fF).2) (toX g ((pool g).mp gF).2))
+  · chaseₛ
 
 /-- 实际源泛型扩张坍塌同一比较关系。精确序数像是原后继的 j(κ)，由不增序数回到原行。 -/
 theoremₛ cl_successor_ordinal_extension_l ..
@@ -309,8 +303,7 @@ theoremₛ cl_successor_ordinal_extension_l ..
   let a : E.Domain → A.Domain := Subtype.val
   have afull (y : E.Domain) (z : A.Domain) : A.mem z (a y) ↔ ∃ x, E.mem x y ∧ a x = z := by
     constructor
-    · intro h
-      exact pull z (y := y) h
+    · balance [pull]
     · rintro ⟨x,h,e⟩
       change z ∈ y.val
       exact e ▸ (show a x ∈ y.val from h)

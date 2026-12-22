@@ -103,8 +103,7 @@ theoremₛ co_woodin_shell_club_l ..
     let f₀ : E.Domain := ⟨f,fN⟩
     have fn : E.IsSetFunctionFromTo J f₀ w C :=
       (rt_function_from_l tr ny Z.1 (KP.exists_pair K) pair f₀ w C).mpr (ew.symm ▸ ff)
-    obtainₛ Q, hQ := ⟪ranₛ(f₀)⟫
-    obtainₛ Y₀, hY := ⟪⋃Q⟫
+    letₛ Y₀ := ⟪⋃(ranₛ(f₀) as Q)⟫ with hY
     have inc₀ : Cc_increasing_d J f₀ := fun a b x y ab ax by' =>
       (sub x y).mpr (inc a.val b.val x.val y.val ab ((entry a x f₀).mp ax) ((entry b y f₀).mp by'))
     have union₀ : Cc_union_d J f₀ Y₀ := fun x =>

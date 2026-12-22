@@ -122,8 +122,7 @@ theoremₛ Cl_prefix_scope_d.chart_read_l .. {ne}
     (Fin.cases cd (Fin.cases xd (Fin.cases sd (fun i => i.elim0))))
   let φ := co_member0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   have src := (co_member0_sat_l kp.1 (⟨v,fun _ => v 0⟩ : Env N 3) (.bound 0) (.bound 1) (.bound 2)).mpr chart
-  have dst := (co_member0_sat_l Z.1 (⟨a,fun _ => a 0⟩ : Env M 3) (.bound 0) (.bound 1) (.bound 2)).mp
-    ((move φ (co_member0_m_freeClosed _ _ _ rfl rfl rfl) (co_member0_delta_l ..)).mp src)
+  have dst : Co_member0_d (a 0) (a 1) (a 2) := by transferₛ from src via move
   obtain_dep ⟨tr,sm⟩ := (co_member0_iff_l K).mp dst
   exact_pack ⟨a 0,a 1,a 2,edges 0,edges 1,edges 2,tr,sm,cl_collapse_members_l Z ne scope.initial scope.iso (edges 1)⟩
 
@@ -174,12 +173,7 @@ theoremₛ Cl_prefix_scope_d.identity_read_l {ω W R B D V e A g b} {ne}
   obtain_dep ⟨k,iden,row⟩ := smap_identity_l I Z (c := b) (X := A) hw
   have same : g = k := (fn0_of_function_l K hf).ext_l Z.1 (fn0_of_function_l K iden.1.1) (by
     intro x xA
-    obtain_dep ⟨y,yA,xy⟩ := hf.2.2 x xA
-    obtain_dep ⟨u,ux,ux'⟩ := (names x).mp xA
-    obtain_dep ⟨v,vy,vy'⟩ := (names y).mp yA
-    have uv := atoms u (sub u ux) v (sub v vy) ((read u v x y ux' vy').mpr xy)
-    have e := (fn0_function_l K scope.iso.function).1.2 u.val x y ux' (uv.symm ▸ vy')
-    exact ⟨y,xy,(row x y).mpr ⟨xA,e⟩⟩)
+    chaseₛ)
   exact same.symm ▸ ⟨iden,row⟩
 
 end YesMetaZFC.SetTheory.Pmax

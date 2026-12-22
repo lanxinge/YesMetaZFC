@@ -41,11 +41,7 @@ theoremₛ co_limit_legs_l {ω α T N G d Y S F}
     obtain_dep ⟨_,_,_,_,_,xX,ff⟩ := bound uA tag if₀
     obtain_dep ⟨y,_,xy⟩ := ff.1.2.2 x xX
     refine ⟨y, ff.1.output_mem_of_pairMember xy, ⟨i,x,f,tag,if₀,xy⟩, ?_⟩
-    intro z hz
-    obtain_dep ⟨j,w,g,tag',jg,wz⟩ := hz
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
-    have eq := fn.2 i f g if₀ jg
-    exact ff.1.1.2 x y z xy (eq.symm ▸ wz)
+    chaseₛ [fn, ff.1.1]
   have rs u y : Rd_entry_d u y r ↔ M.mem u A ∧
       ∃ i x f, KPair_d M u i x ∧ Rd_entry_d i f F ∧ Rd_entry_d x y f :=
     rs₀ u y
@@ -60,8 +56,7 @@ theoremₛ co_limit_legs_l {ω α T N G d Y S F}
       obtain_dep ⟨_,i,x,f,tag,if₀,xa⟩ := (rs u a).mp ua
       obtain_dep ⟨_,j,y,h,tag',jh,yb⟩ := (rs v b).mp vb
       obtain_dep ⟨_,_,g,ij,xy⟩ := (system.arrows u v i j x y tag tag').mp uv
-      obtain_dep ⟨_,_,_,_,_,_,ff⟩ := bound (rf.input_mem_of_pairMember ua) tag if₀
-      exact ff.1.1.2 x a b xa (comm i j g f h ij if₀ jh x y b xy yb)) (by
+      chaseₛ) (by
       intro u v i a b ui vi ua vb
       obtain_dep ⟨x,tag,_⟩ := system.tags.label_l ui
       obtain_dep ⟨y,tag',_⟩ := system.tags.label_l vi
@@ -87,11 +82,8 @@ theoremₛ co_limit_legs_l {ω α T N G d Y S F}
   have iso := smap_of_iso_l I Z hw model target bij rel
   have via u y : Rd_entry_d u y r ↔ M.mem u A ∧ ∃ v, Rd_entry_d u v q ∧ Rd_entry_d v y e := by
     refine ⟨fun uy => ?_,fun ⟨uA,v,uv,vy⟩ => ?_⟩
-    · have uA := rf.input_mem_of_pairMember uy
-      obtain_dep ⟨v,_,uv⟩ := quot.projection.2.1 u uA
-      exact ⟨uA,v,uv,law u v y uv uy⟩
-    · obtain_dep ⟨a,_,ua⟩ := rf.2.2 u uA
-      exact (ei.1.1.2 v a y (law u v a uv ua) vy) ▸ ua
+    · chaseₛ [quot.projection.2]
+    · chaseₛ
   intro i f c X R if₀ ic m
   have iα := (dom i).mpr ⟨f,if₀⟩
   obtain_dep ⟨g,ge,gp⟩ := it_project_elementary_l Z hw diag system elem quot model iso via iα ic m
@@ -145,8 +137,7 @@ theoremₛ co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P}
     exact gf.1.2 p f h pf (kpair_unique_l M Z.1 tag' tag ▸ rh)
   have chart {i c} (ic : Rd_entry_d i c N) :
       ∃ X R, M.mem X B ∧ M.mem R B ∧ Co_member0_d c X R ∧ M.MemberSubset X B := by
-    obtain_dep ⟨X,xB,R,rB,m,sub⟩ := members i (q.bound_l ic).1 c (q.bound_l ic).2 ic
-    exact_pack ⟨X,R,xB,rB,m,sub⟩
+    balance via [members i (q.bound_l ic).1 c (q.bound_l ic).2 ic]
   have models i c (ic : Rd_entry_d i c N) : ∃ X R, Smdl_d I c X R := by
     obtain_dep ⟨X,R,_,_,m,_⟩ := chart ic
     exact ⟨X,R,((co_member0_iff_l kp).mp m).2.1⟩
@@ -172,13 +163,7 @@ theoremₛ co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P}
       ((read x y a b xa yb).2.trans (((sn.2 a b).trans
         ((and_iff_right (ff.bound_l xa).2).trans (and_iff_right (ff.bound_l yb).2))).symm))))
   have entry_bounds {i j f x y} (ij : It_map_d G i j f) (xy : Rd_entry_d x y f) : M.mem x B ∧ M.mem y B := by
-    obtain ⟨iα,jα⟩ := order.bound i j (edge ij)
-    obtain_dep ⟨c,ic⟩ := (qf.2.1 i).mp iα
-    obtain_dep ⟨d,jd⟩ := (qf.2.1 j).mp jα
-    obtain_dep ⟨X,R,src⟩ := models i c ic
-    obtain_dep ⟨Y,S,dst⟩ := models j d jd
-    obtain_dep ⟨ff,⟨subX,subY⟩,_⟩ := atomic ij ic jd src dst
-    exact ⟨subX x (ff.1.input_mem_of_pairMember xy),subY y (ff.1.output_mem_of_pairMember xy)⟩
+    chaseₛ [order.bound]
   have ident i f (ii : It_map_d G i i f) x y (xy : Rd_entry_d x y f) : x = y :=
     ids i (order.bound i i (edge ii)).1 f (fB ii) (it_map0_iff_l.mpr ii)
       x (entry_bounds ii xy).1 y (entry_bounds ii xy).2 xy
@@ -235,8 +220,7 @@ theoremₛ co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P}
       obtain_dep ⟨e,em,es⟩ := smap_identity_l I Z (c := c) (X := X) hw
       have fn := (atomic ij ic jd src dst).1.1
       have eq := Fn0_d.ext_l Z.1 (fn0_of_function_l kp fn) (fn0_of_function_l kp em.1.1) (fun x xX => by
-        obtain_dep ⟨y,_,xy⟩ := fn.2.2 x xX
-        exact ⟨y,xy,(es x y).mpr ⟨xX,by balance [ident]⟩⟩)
+        chaseₛ)
       exact eq.symm ▸ em
     rcases (order.ordinal.mem jα).classify Z.1 with empty | ⟨k,_,sk⟩ | lim
     · exact (empty i lt).elim
@@ -253,16 +237,10 @@ theoremₛ co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P}
         obtain_dep ⟨u,um,us⟩ := smap_comp_l I Z before next
         have ff := (atomic ij ic jd src dst).1.1
         have eq := Fn0_d.ext_l Z.1 (fn0_of_function_l kp um.1.1) (fn0_of_function_l kp ff) (fun x xX => by
-          obtain_dep ⟨y,_,xy⟩ := before.1.1.2.2 x xX
-          obtain_dep ⟨z,_,yz⟩ := next.1.1.2.2 y (before.1.1.output_mem_of_pairMember xy)
-          exact ⟨z,(us x z).mpr ⟨xX,y,xy,yz⟩,compose i k j v h f iv kh ij x y z xy yz⟩)
+          chaseₛ)
         exact eq ▸ um
       · have e := Z.1.eq_of_same_members i k eq
-        subst i
-        have ec := qf.1.2 k b₀ c kc ic
-        subst c
-        obtain ⟨rfl,rfl⟩ := smdl_unique_l I sx src
-        exact unique kh ij ▸ next
+        chaseₛ
     · have inside := order.ordinal.transitive j jα
       obtain_dep ⟨T',ord',sub,or'⟩ := il_order_prefix_l Z order lim.1 inside
       obtain_dep ⟨N',nf,nd,_,nr⟩ := il_table_prefix_l Z qf.1 qf.2.1 inside
@@ -288,8 +266,7 @@ theoremₛ co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P}
       case bound => exact fun k v _ hv => fB hv
       exact co_limit_legs_l Z hw lim pre (fun k l lj kl => (or' k l).mpr ⟨lin k l (inside l lj) kl,lj⟩)
         dst fn.1 fn.2.1 (fun k v b D V kv kb sm => by
-          obtain_dep ⟨inj,_,atom⟩ := atomic ((leg k v).mp kv).2 ((nr k b).mp kb).2 jd sm dst
-          exact ⟨inj,atom⟩)
+          chaseₛ)
         (fun k l v u w kl ku lw => compose k l j v w u ((arr k l v).mp kl).2 ((leg l w).mp lw).2 ((leg k u).mp ku).2)
         (fun y yY => by
           obtain_dep ⟨k,kj,v,x,kv,xy⟩ := limits j d Y S jα lim jd dst y yY

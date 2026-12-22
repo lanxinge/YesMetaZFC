@@ -30,10 +30,7 @@ theoremₛ Co_history_counted0_d.read_l (K : M.Models KP) {B N ω δ α i c X R}
     (hi : M.mem i δ) (ic : Rd_entry_d i c N) (chart : KPair_d M c X R) :
     ∃ e, Co_inj0_d X ω e := by
   obtain_dep ⟨e,c',_,X',_,R',_,ic',chart',inj⟩ := h i hi
-  have eq := (fn0_function_l K fn).1.2 i c' c ic' ic
-  subst c'
-  obtain ⟨rfl,rfl⟩ := kpair_injective_l M chart chart'
-  exact ⟨e,inj⟩
+  chaseₛ
 
 private set_predicate Co_row_pick0_d / co_row_pick0_m (p i V B N ω) in M using (Extensional M) :=
   ⟪∃ k ∈ i, ∃ e ∈ V, kpair0_sat_l(p,k,e) ∧ Co_row_inj0_d(B,N,ω,k,e)⟫
@@ -81,8 +78,7 @@ private theoremₛ co_succ_count_inside_l {c E L ω X Y κ j H R e}
     constructor
     · rintro ⟨p,tag,hp⟩
       obtain_dep ⟨g,_,z,_,tag',h⟩ := (pair p).mp hp
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
-      exact h
+      chaseₛ
     · intro h
       obtain_dep ⟨p,tag⟩ := (I).total f y
       exact ⟨p,tag,(pair p).mpr ⟨f,h.1.1,y,h.2.1,tag,h⟩⟩
@@ -165,8 +161,7 @@ theoremₛ co_limit_count_inside_l {c E L ω ν U C α T N G B i d Y R g}
     delta0 := deltaₛ co_limit_count0_delta_l .. }
   let ξ : Env M 9 := ⟨fun j => [Y,i,ν,U,B,V,G,g,H].get j,fun _ => B⟩
   obtain_dep ⟨F,fE,cut'⟩ := il_delta_separate_l Z src tr K χ ξ
-    (Fin.cases yE (Fin.cases iE (Fin.cases vE (Fin.cases uE (Fin.cases bE (Fin.cases VE
-      (Fin.cases gE (Fin.cases g₀E (Fin.cases hE (fun j => Fin.elim0 j)))))))))) aE
+    (by rowₛ) aE
   have f p : M.mem p F ↔ Co_limit_count0_d p Y i ν U B V G g H := by
     have h : χ.toUnarySchema.denote ξ p ↔ Co_limit_count0_d p Y i ν U B V G g H := readₛ co_limit_count0_sat_l Z.1 ..
     exact (cut' p).trans ((and_congr_right fun _ => h).trans ⟨And.right,
@@ -231,11 +226,7 @@ theoremₛ co_history_rows_counted_l {c E L ω U C α T N G H B z κ J c₀ X₀
     have yE := tr B bE Y dB
     rcases oi.classify Z.1 with empty | ⟨k,_,sk⟩ | lim
     · have eq := Z.1.eq_of_same_members i z (fun x => iff_of_false (empty x) (zero x))
-      subst i
-      have cd := diag.model_function.2 z c₀ d zc id
-      subst d
-      obtain ⟨rfl,rfl⟩ := smdl_unique_l I root dst
-      exact ⟨e,eE,count⟩
+      chaseₛ
     · have ki := sk.predecessor_mem
       obtain_dep ⟨a,_,X,xB,S,_,d',_,Y',_,R',_,p,_,j,jB,h,hB,J',_,U,_,ka,chart,id',dst',_,_,_,_,_,_,step⟩ := succ i iα k ki sk
       obtain_dep ⟨_,ms⟩ := (co_member0_iff_l K₀).mp chart

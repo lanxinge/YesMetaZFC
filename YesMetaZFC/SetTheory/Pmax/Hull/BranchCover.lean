@@ -22,13 +22,9 @@ theoremₛ cl_branch_transitive_cover_l {Ω} (lim : M.IsLimitOrdinal Ω)
   have step i F (_ : M.mem i Ω) (_ : M.IsRecursiveSequence I (φ.denote ρ) F i) :
       ∃ B, φ.denote ρ F B := by
     obtain_dep ⟨R,range⟩ := rd_fun_exists_l K .range F F F
-    obtainₛ X, read := ⟪⋃R⟫
-    obtainₛ Y, read' := ⟪⋃X⟫
-    obtainₛ S, sa := ⟪{a}⟫
-    obtainₛ U, un := ⟪X ∪ Y⟫
-    obtainₛ B, tip := ⟪S ∪ U⟫
+    letₛ B := ⟪({a} as S) ∪ ((⋃R as X) ∪ (⋃X as Y) as U)⟫ with tip
     have members x : M.mem x X ↔ ∃ t A, Rd_entry_d t A F ∧ M.mem x A := by
-      refine (read x).trans ⟨?_,?_⟩
+      refine (hX x).trans ⟨?_,?_⟩
       · rintro ⟨A,AR,xA⟩
         balance via [range]
       · rintro ⟨t,A,tA,xA⟩
@@ -37,17 +33,17 @@ theoremₛ cl_branch_transitive_cover_l {Ω} (lim : M.IsLimitOrdinal Ω)
     constructor
     · intro hx
       rcases (tip x).mp hx with xs | xu
-      · exact .inl ((sa x).mp xs)
-      · rcases (un x).mp xu with xx | xy
+      · exact .inl ((hS x).mp xs)
+      · rcases (hU x).mp xu with xx | xy
         · obtain_dep ⟨t,A,tA,xA⟩ := (members x).mp xx
           exact .inr ⟨t,A,tA,.inl xA⟩
-        · obtain_dep ⟨y,yX,xy⟩ := (read' x).mp xy
+        · obtain_dep ⟨y,yX,xy⟩ := (hY x).mp xy
           obtain_dep ⟨t,A,tA,yA⟩ := (members y).mp yX
           exact .inr ⟨t,A,tA,.inr ⟨y,yA,xy⟩⟩
     · rintro (eq | ⟨t,A,tA,xA | ⟨y,yA,xy⟩⟩)
-      · exact (tip x).mpr (.inl ((sa x).mpr eq))
-      · exact (tip x).mpr (.inr ((un x).mpr (.inl ((members x).mpr ⟨t,A,tA,xA⟩))))
-      · exact (tip x).mpr (.inr ((un x).mpr (.inr ((read' x).mpr ⟨y,(members y).mpr ⟨t,A,tA,yA⟩,xy⟩))))
+      · exact (tip x).mpr (.inl ((hS x).mpr eq))
+      · exact (tip x).mpr (.inr ((hU x).mpr (.inl ((members x).mpr ⟨t,A,tA,xA⟩))))
+      · exact (tip x).mpr (.inr ((hU x).mpr (.inr ((hY x).mpr ⟨y,(members y).mpr ⟨t,A,tA,yA⟩,xy⟩))))
   obtain_dep ⟨F,run⟩ := cl_branch_recursive_l K lim branch φ ρ step
   obtain_dep ⟨R,range⟩ := rd_fun_exists_l K .range F F F
   obtainₛ B, un := ⟪⋃R⟫

@@ -172,15 +172,13 @@ theoremₛ co_prepared_rep_collapse_l {ω κ χ θ H C N c d S T f Q' R' z'} (hw
   obtain_dep ⟨s,cs,ns,_⟩ := check_weak_l L kp sep (fun _ _ step x => wf.induction x step) bQ k
   let ρ : Env L 3 := ⟨fun i => [b,k,s].get i,fun _ => b⟩
   let ψ : Formula 1 3 := check_m (.bound 0) (.bound 1) (.bound 2)
-  have got := (elem ψ (check_m_freeClosed _ _ _ rfl rfl rfl) ρ).mp
-    ((check_sat_l L kp.1 ρ (.bound 0) (.bound 1) (.bound 2)).mpr cs)
+  have got : Formula.satisfies (image_env_l j ρ) ψ := by transferₛ from cs via elem
   have cv : Check_d V (j b) (j k) (j s) := by balance [Iff.mp, check_sat_l, kv.1, image_env_l]
   have cm := image_check_l Subtype.val (fun _ _ h => Subtype.ext h)
     (smem_full_l I dst (ZF.h_transitive_l I Z hH)) kv Z.1 cv
   let η : Env L 3 := ⟨fun i => [Q,a,t].get i,fun _ => Q⟩
   let ψ' : Formula 1 3 := ng_name_m (.bound 0) (.bound 1) (.bound 2)
-  have got' := (elem ψ' (ng_name_m_freeClosed _ _ _ rfl rfl rfl) η).mp
-    ((ng_name_sat_l L kp.1 η (.bound 0) (.bound 1) (.bound 2)).mpr canon)
+  have got' : Formula.satisfies (image_env_l j η) ψ' := by transferₛ from canon via elem
   have nv : Ng_name_d V (j Q) (j a) (j t) := by balance [Iff.mp, ng_name_sat_l, kv.1, image_env_l]
   have nm := co_slice_ng_image_l CM hw lim wθ hH dst nv
   have forced := co_prepared_rep_force_l CM hw lim wθ hH dst reg wχ kχ hC

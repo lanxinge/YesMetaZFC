@@ -82,9 +82,7 @@ private theoremₛ cl_hindex_l {ω κ z V} (hw : M.IsOmega ω) (hκ : M.IsHartog
   obtain_dep ⟨f,hf⟩ := size
   obtainₛ g, gf, comp := ⟪S ∘ f⟫ via hf.1, fn
   have hg : M.IsSetInjectionFromTo I g V κ := ⟨gf,fun a b n an bn => by
-    obtain_dep ⟨_,i,ai,in'⟩ := (comp a n).mp an
-    obtain_dep ⟨_,j,bj,jn⟩ := (comp b n).mp bn
-    exact hf.2 a b i ai ((injective i j n in' jn).symm ▸ bj)⟩
+    chaseₛ⟩
   obtainₛ D, range := ⟪ranₛ(g)⟫
   have sub : M.MemberSubset D κ := fun n hn => by
     balance [hg.1.output_mem_of_pairMember] via [(range n).mp hn]

@@ -103,9 +103,7 @@ theoremₛ cl_smem_code_pull_l (Z : M.Models ZF) (k : W.Models KP)
     {X} {d R} (sm : Smem_d (kp_pair_l (ZF.modelsKP Z)) d (e X) R) :
     ∃ d₀ R₀, Smem_d (kp_pair_l k) d₀ X R₀ ∧ e d₀ = d ∧ e R₀ = R := by
   have ne : ∃ x, W.mem x X := by
-    obtain_dep ⟨x,hx⟩ := sm.1.2.1
-    obtain_dep ⟨x,hx₀,_⟩ := (full X x).mp hx
-    exact ⟨x,hx₀⟩
+    chaseₛ [sm.1.2]
   let φ : Delta0BinarySchema 0 := {code := .mem 1 0,delta0 := .mem ..}
   let ρ : Env W 0 := ⟨Fin.elim0,fun _ => X⟩
   obtain ⟨R₀,hR⟩ := rw_rel_exists_l k φ ρ X
@@ -113,11 +111,9 @@ theoremₛ cl_smem_code_pull_l (Z : M.Models ZF) (k : W.Models KP)
   have sm₀ : Smem_d (kp_pair_l k) d₀ X R₀ := by
     refine ⟨⟨tag,ne,?_,fun _ _ => hR.bounded_l.entry_l⟩,fun x y => ?_⟩
     · intro p hp
-      obtain_dep ⟨x,_,y,_,tag,_⟩ := (hR p).mp hp
-      exact ⟨x,y,tag⟩
+      balance via [(hR p).mp hp]
     · exact hR.entry_l k
-  obtain_dep ⟨ed,eR⟩ := smem_unique_l (kp_pair_l (ZF.modelsKP Z)) Z.1
-    (image_smem_l e ei full k (ZF.modelsKP Z) sm₀) sm
+  obtain_dep ⟨ed,eR⟩ := fillₛ smem_unique_l .. Z.1 (image_smem_l e ei full k (ZF.modelsKP Z) sm₀) sm
   exact ⟨d₀,R₀,sm₀,ed,eR⟩
 
 /-- 用实际赋值空间逐公式反映原投影腿的背景真值，
@@ -142,13 +138,11 @@ theoremₛ cl_native_limit_cone_l (Z k) (sep : Sep_schema_d W)
   refine_pack ⟨d₀,R₀,sm₀,ed,eR,⟨⟨sm₀.1,pf,pd,?_,?_⟩,?_⟩⟩
   · intro i f c Y S ig ic ms
     obtain_dep ⟨D,Dspace⟩ := space i c Y S ic ms
-    have map := cone.elementary (e i) (e f) (e c) (e Y) (e S) ((rd i f P).mp ig)
-      ((rd i c Q).mp ic) (image_smdl_l e ei full k K ms)
+    haveₛ map := cone.elementary .. ((rd i f P).mp ig) ((rd i c Q).mp ic) (image_smdl_l e ei full k K ms)
     exact cl_smap_pull_l k Z e ei full wf sep lim branch sub hw nw codes ms sm₀.1 Dspace spaceX (ed.symm ▸ map)
   · intro i t f g h it ig th x y z xy yz
-    exact (rd x z g).mpr (cone.commute (e i) (e t) (e f) (e g) (e h)
-      ((cl_image_it_map_iff_l K k e ei full).mp it) ((rd i g P).mp ig) ((rd t h P).mp th) (e x) (e y) (e z)
-      ((rd x y f).mp xy) ((rd y z h).mp yz))
+    exact (rd x z g).mpr (fillₛ cone.commute .. ((cl_image_it_map_iff_l K k e ei full).mp it) ((rd i g P).mp ig)
+      ((rd t h P).mp th) (e x) (e y) (e z) ((rd x y f).mp xy) ((rd y z h).mp yz))
   · intro y hy
     obtain_dep ⟨i,f,x,if',xy⟩ := cone.cover (e y) ((image_member_l e ei full).mpr hy)
     obtain_dep ⟨i,f,if₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full if'

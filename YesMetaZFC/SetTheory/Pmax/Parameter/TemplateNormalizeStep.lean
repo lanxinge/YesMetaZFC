@@ -35,19 +35,14 @@ theoremₛ kq_pair_word_iff_l {ω L N n x y r}
   constructor
   · rintro ⟨fx,fy,fr,h⟩
     refine ⟨fx,fy,fr,(fn0_function_l K fr).1.1,fun i d => ⟨?_,?_⟩⟩
-    · intro id
-      obtain ⟨in₀,dw⟩ := fr.bound_l id
-      obtain_dep ⟨a,_,b,_,ia,ib,ab⟩ := (h i in₀ d dw).mp id
-      exact ⟨a,b,ia,ib,(digit a b d).mp ab⟩
+    · chaseₛ
     · rintro ⟨a,b,ia,ib,ab⟩
       exact (h i (fx.bound_l ia).1 d (np_type_l I digits ab).2.2).mpr
         ⟨a,(fx.bound_l ia).2,b,(fy.bound_l ib).2,ia,ib,(digit a b d).mpr ab⟩
   · rintro ⟨fx,fy,fr,h⟩
     refine ⟨fx,fy,fr,fun i _ d _ => (h.2 i d).trans ⟨?_,?_⟩⟩
-    · rintro ⟨a,b,ia,ib,ab⟩
-      exact_pack ⟨a,(fx.bound_l ia).2,b,(fy.bound_l ib).2,ia,ib,(digit a b d).mpr ab⟩
-    · rintro ⟨a,_,b,_,ia,ib,ab⟩
-      exact ⟨a,b,ia,ib,(digit a b d).mp ab⟩
+    · chaseₛ
+    · chaseₛ
 
 /-- 先重编左分量，保留右分量，随后读第二张前缀图。整个合成在实际有限词上构造。 -/
 theoremₛ kq_norm_step_graph_l {ω L N F g j}
@@ -87,8 +82,7 @@ theoremₛ kq_norm_step_graph_l {ω L N F g j}
     have eq := hg.function.1.2 x b b' xb xb'
     subst b'
     have eq := rp_unique_l I Z.1 (decode.mp hq).2.2.2 (decode.mp hq').2.2.2
-    subst q'
-    balance [hj.function.1.2]
+    chaseₛ [hj]
   case bound =>
     intro r t _ ht
     obtain_dep ⟨n,nw,h⟩ := ht
@@ -139,10 +133,6 @@ theoremₛ kq_norm_step_image_l {E : Structure.{v}} (ZE : E.Models ZF)
   obtain_dep ⟨r₀,t₀,rt₀,rfl,rfl⟩ := (image_entries_l e ef hm.function.1.1 r t).mp rt
   obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
   have h := read r₀ t₀ n₀ rt₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω r₀).mpr fr)
-  let ρ : Env M 9 := ⟨fun i => [ω,L,N,F,g,j,n₀,r₀,t₀].get i,fun _ => ω⟩
-  let t : Fin 9 → Term 9 := .bound
-  exact (kq_norm_step_sat_l ZE.1 (image_env_l e ρ) ..).mp
-    ((delta0_image_l e ei ef (kq_norm_step_delta_l ..) ρ).mp
-      ((kq_norm_step_sat_l Z.1 ρ (t 0) (t 1) (t 2) (t 3) (t 4) (t 5) (t 6) (t 7) (t 8)).mpr h))
+  transferₛ from h via e
 
 end YesMetaZFC.SetTheory.Pmax

@@ -30,13 +30,7 @@ structure Kq_num_domain_d (ω : M.Domain) (n : Nat) where
 private theoremₛ kq_fixed_digit_l {ω N t} (digits : Npair_d I ω N) (tw : M.mem t ω) :
     ∃ g, M.IsSetInjectionFromTo I g ω ω ∧ ∀ a b, Rd_entry_d a b g ↔ Np_d I N t a b := by
   let I₀ := I
-  obtainₛ g, fg, read := ⟪a ∈ ω ↦ b ∈ ω | Np_d(N, t, a, b)⟫ using I₀
-  case total =>
-    intro a aw
-    obtain_dep ⟨b,_,h⟩ := np_total_l I digits tw aw
-    exact ⟨b,h⟩
-  case unique => exact fun a _ b c h h' => np_unique_l I digits h h'
-  case bound => exact fun a b _ h => (np_type_l I digits h).2.2
+  obtainₛ (point [np_total_l, np_unique_l]) g, fg, read := ⟪a ∈ ω ↦ b ∈ ω | Np_d(N, t, a, b)⟫ using I₀
   have spec a b : Rd_entry_d a b g ↔ Np_d I N t a b :=
     (read a b).trans (
       (and_iff_right_of_imp fun h => (np_type_l I digits h).2.1))

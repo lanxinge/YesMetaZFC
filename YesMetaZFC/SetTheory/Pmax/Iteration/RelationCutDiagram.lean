@@ -64,8 +64,7 @@ theoremₛ il_cut_marker_comm_l (Z₀ : M.Models ZF) {ω α T Q G z H i j f g h 
     (hx : Rd_entry_d H x f) (hy : Rd_entry_d H y g) (xw : Rd_entry_d x w h) : w = y := by
   obtain_dep ⟨c,N,R,zc,src⟩ := diag.model_l Z₀ (diag.order.bound z j (diag.map_bound_l Z₀ zj)).1
   obtain_dep ⟨d,D,S,jd,dst⟩ := diag.model_l Z₀ (diag.order.bound z j (diag.map_bound_l Z₀ zj)).2
-  exact (diag.elementary z j g c N R d D S zj zc jd src dst).1.1.1.2 H w y
-    (diag.comp z i j f h g zi ij zj H x w hx xw) hy
+  chaseₛ [diag]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_RelationCutRows
@@ -168,14 +167,7 @@ theoremₛ il_cut_diagram_l {ω α T Q G z c N R H}
     exact g
   have small : It_diagram_d I ω α T C K := by
     refine_pack ⟨diag.order,rows.models,rows.domain,models,fn.1,fn.2.1,?_,?_,?_⟩
-    · intro i j l a X R' b Y S edge ia jb mx my
-      obtain_dep ⟨_,a',b',X',R'',Y',S',_,ia',jb',left,right,em,_⟩ := decoded edge
-      have ea := rows.models.2 i a' a ia' ia
-      have eb := rows.models.2 j b' b jb' jb
-      subst a' b'
-      obtain_dep ⟨ex,_⟩ := smdl_unique_l I left mx
-      obtain_dep ⟨ey,_⟩ := smdl_unique_l I right my
-      exact ex ▸ ey ▸ em
+    · chaseₛ [rows]
     · intro i l il x y xy
       obtain_dep ⟨f,_,_,_,_,_,_,ii,_,_,_,_,_,g⟩ := decoded il
       balance [diag.identity, ((g x y).mp xy).2]
@@ -200,8 +192,7 @@ theoremₛ il_cut_diagram_l {ω α T Q G z c N R H}
   obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear hz zα hj
   obtain_dep ⟨m,_,hm⟩ := (diag.elementary z j p c N R e E L zp root je src pre).1.1.2.2 H hn
   have leg := diag.elementary j i f e E L b B W jf je ib pre dst
-  obtain_dep ⟨w,_,mw⟩ := leg.1.1.2.2 m ((diag.elementary z j p c N R e E L zp root je src pre).1.1.output_mem_of_pairMember hm)
-  have mark : Rd_entry_d m n f := (il_cut_marker_comm_l Z diag zp zq jf hm hn₀ mw) ▸ mw
+  have mark : Rd_entry_d m n f := by chaseₛ [diag]
   obtain_dep ⟨d,jd⟩ := (rows.domain j).mp hj
   obtain_dep ⟨F,T',low,read'⟩ := rows.read j e E L p m d je pre zp hm jd
   have xF := (read' x).mpr ((leg.relation_l I Z hw pre dst xy mark).mpr ((cut y).mp yD))

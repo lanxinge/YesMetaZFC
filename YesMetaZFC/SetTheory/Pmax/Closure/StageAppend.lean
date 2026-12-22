@@ -77,8 +77,7 @@ theoremₛ Cl_stage_columns_d.append_l
   obtain_dep ⟨e,he,er⟩ := smap_identity_l I Z (X := X') (c := X') hw
   obtain_dep ⟨L',lf',ld',lr⟩ := it_finish_maps_l Z ord lf ld (fun _ ht => ht)
     inlet.common.1 inlet.common.2 (e := e) us order.relation
-  obtain_dep ⟨A,B,af₀,bf₀,cols⟩ := cl_append_column_tables_l CM hw h hη order us new.toCl_row_core_d
-    inlet.columns.2 inlet.fans
+  obtain_dep ⟨A,B,af₀,bf₀,cols⟩ := fillₛ cl_append_column_tables_l via [new.toCl_row_core_d, inlet.columns.2, inlet.fans]
   have pull {Q₀ Q₁ d t c : M.Domain} (qr : ∀ t c, Rd_entry_d t c Q₁ ↔ Rd_entry_d t c Q₀ ∨ t = α ∧ c = d)
       (ht : M.mem t α) (tc : Rd_entry_d t c Q₁) : Rd_entry_d t c Q₀ :=
     ((qr t c).mp tc).elim id (fun e => (no (e.1 ▸ ht)).elim)
@@ -113,10 +112,7 @@ theoremₛ Cl_stage_columns_d.append_l
       exact_pack ⟨c,Y,R,iy,(qr t c).mpr (.inl tc),src⟩
     · subst t
       refine_pack ⟨β,b,F',N',J',X',new,(hr α β).mpr (.inr ⟨rfl,rfl⟩),(ar α b).mpr (.inr ⟨rfl,rfl⟩),?_⟩
-      intro i Q' iq'
-      obtain_dep ⟨G',ig'⟩ := (bf₀.2 i).mp ((af₀.2 i).mpr ⟨Q',iq'⟩)
-      obtain_dep ⟨_,_,_,_,v,_,_,_,_,iy,src,_,_,qr,_,_⟩ := cols i Q' G' iq' ig'
-      exact_pack ⟨v 0,v 1,v 2,iy,(qr α (v 0)).mpr (.inr ⟨rfl,rfl⟩),src⟩
+      chaseₛ
   have last_row {i Q' Q G d Y R c W S : M.Domain} (iq : Rd_entry_d i Q Qs) (ig : Rd_entry_d i G Gs)
       (src : Smem_d I d Y R) (qr : ∀ t c, Rd_entry_d t c Q' ↔ Rd_entry_d t c Q ∨ t = α ∧ c = d)
       (ac : Rd_entry_d α c Q') (sm : Smdl_d I c W S) : W = Y := by
@@ -187,12 +183,7 @@ theoremₛ Cl_stage_columns_d.append_l
           have ey := last_row lp lv sm pr td sy
           have inc {i Y} (iy : Rd_entry_d i Y N') x (xy : M.mem x Y) : M.mem x X' :=
             (new.union x).mpr ⟨i,(new.models.2 i).mpr ⟨Y,iy⟩,Y,iy,xy⟩
-          exact ⟨fun x y => (fe ▸ er₀ x y : Rd_entry_d x y f ↔ _).trans
-              ⟨fun ⟨hx,eq⟩ => ⟨ex.symm ▸ hx,(er x y).mpr ⟨inc iy x hx,eq⟩⟩,
-               fun ⟨hx,xy⟩ => ⟨ex ▸ hx,((er x y).mp xy).2⟩⟩,
-            fun x y => (ge ▸ er₁ x y : Rd_entry_d x y g ↔ _).trans
-              ⟨fun ⟨hy,eq⟩ => ⟨ey.symm ▸ hy,(er x y).mpr ⟨inc ly x hy,eq⟩⟩,
-               fun ⟨hy,xy⟩ => ⟨ey ▸ hy,((er x y).mp xy).2⟩⟩⟩)
+          chaseₛ)
   have next_carrier i Q' t s j c X R d Y S (iq' : Rd_entry_d i Q' A) (tj : It_map_d L' t s j)
       (tc : Rd_entry_d t c Q') (sd : Rd_entry_d s d Q') (sx : Smdl_d I c X R) (sy : Smdl_d I d Y S) :
       Rd_entry_d X Y j := by
@@ -258,14 +249,11 @@ theoremₛ Cl_stage_columns_d.append_l
           fun a d ta ad => (last_param ta).symm ▸ (last_param ad).symm ▸ fu.symm ▸ (er₀ b b).mpr ⟨bY,rfl⟩⟩
   have history : Cl_stage_columns_d CM ω Ω z η U A B H' As' L' E :=
     ⟨af₀,bf₀,⟨af.2.1,af.2.2⟩,fun i Q' G' iq ig => by
-      obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,d,_,_,_⟩ := cols i Q' G' iq ig
-      exact d,stages,next_common,next_carrier,
+      chaseₛ,stages,next_common,next_carrier,
       fun i G t s f k m ig tf => (next_values i G t s f ig tf).1 k m,
       fun i G t s f k ig tf => (next_values i G t s f ig tf).2.1 k,
       fun i G t s f a b ig tf => (next_values i G t s f ig tf).2.2 a b⟩
   refine_pack ⟨η,U,A,B,H',As',L',e,hη,history,lin',hf.2.1,hf.2.2,lf',ld',us,hr,ar,lr,er,?_⟩
-  intro i Q' G' iq ig
-  obtain_dep ⟨Q,G,r,u,v,iq,ig,ir,tag,iy,sm,_,_,qr,gs,_⟩ := cols i Q' G' iq ig
-  exact_pack ⟨Q,G,r,u,v,iq,ig,ir,tag,iy,sm,qr,gs⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

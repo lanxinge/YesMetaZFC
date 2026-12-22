@@ -41,15 +41,10 @@ theoremₛ cl_root_row_image_l {ω c X R κ J B}
   let ρ : Env X₀ 2 := ⟨Fin.cases a (fun _ => b),fun _ => a⟩
   have kp := image_smdl_models_l j ji jf K L row.model.1 row.kp
   have ideal : Id_ideal_d a' b' := by
-    have h := (id_ideal_sat_l (image_env_l f ρ) (.bound 0) (.bound 1)).mp
-      ((formula_image_l f onto rel (id_ideal_m (.bound 0) (.bound 1)) ρ).mp
-        ((id_ideal_sat_l ρ (.bound 0) (.bound 1)).mpr row.ideal))
-    change Id_ideal_d (f a) (f b) at h
+    have h : Id_ideal_d (f a) (f b) := by transferₛ from row.ideal via f
     rwa [fa,fb] at h
   have normal : Id_normal_d a' b' := by
-    have h := (id_normal_sat_l kp.1 (image_env_l f ρ) (.bound 0) (.bound 1)).mp
-      ((formula_image_l f onto rel (id_normal_m (.bound 0) (.bound 1)) ρ).mp
-        ((id_normal_sat_l row.kp.1 ρ (.bound 0) (.bound 1)).mpr row.normal))
+    have h : Id_normal_d (f (ρ.bound 0)) (f (ρ.bound 1)) := by transferₛ from row.normal via f using [kp.1, row.kp.1]
     change Id_normal_d (f a) (f b) at h
     rwa [fa,fb] at h
   refine_pack ⟨image_transitive_l j jf row.transitive,src,a'.property,b'.property,mem.mpr row.power_mem,kp,lim,?_,
@@ -92,9 +87,7 @@ private theoremₛ cl_terminal_critical_club_l {ω z c X R κ J B α T Q G H Ω 
       obtain_dep ⟨a,b,ab⟩ := cut.1 t ht
       obtain ⟨aΩ,abF⟩ := (cut.2 a b).mp ⟨t,ab,ht⟩
       exact ⟨a,aΩ,b,below aΩ abF,ab⟩
-    · intro i iΩ
-      obtain_dep ⟨a,ia⟩ := (inc.1.1.2.2 i).mp (inside i iΩ)
-      exact ⟨a,below iΩ ia,(cut.2 i a).mpr ⟨iΩ,ia⟩⟩
+    · chaseₛ [inc.1.1.2, cut]
   obtain_dep ⟨C,club,spec⟩ := oc_fn_club_l I Z hw wΩ reg fn
   refine ⟨C,club,fun i iC => ?_⟩
   obtain_dep ⟨iΩ,lim,closed⟩ := (spec i).mp iC
@@ -185,10 +178,7 @@ theoremₛ Co_generic_root_d.ideal_club_l {N : Structure.{u}} {E : Structure.{v}
   have cn := (oc_club_transfer_l (fun a : D.Domain => a.val) (fun _ _ h => Subtype.ext h)
     (smem_full_l I sm tr) k C₀).mp club
   have lim : D.IsLimitOrdinal k := by
-    let ρ : Env D 1 := ⟨fun _ => k,fun _ => k⟩
-    exact (KP.limit0_sat_l endRow.kp ρ .newest).mp
-      ((smem_delta_image_l I sm tr (KP.limit0_delta_l .newest) ρ).mpr
-        ((KP.limit0_sat_l K (image_env_l (M := D) (N := E) Subtype.val ρ) .newest).mpr endRow.limit))
+    transferₛ from endRow.limit via sm using [endRow.kp]
   have bounded : Id_bounded_d k J₀ := fun i ik => (mem i J₀).mpr (endRow.bounded i.val ((mem i k).mp ik))
   obtainₛ B, comp := ⟪z ∈ k | z ∉ C₀⟫ via₀ endRow.kp
   have bJ := cl_club_complement_ideal_l endRow.kp lim endRow.ideal.1 bounded endRow.normal cn comp

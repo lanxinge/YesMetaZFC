@@ -40,14 +40,8 @@ theoremₛ il_anchor_exists_l {E S A j D R B k}
       obtain_dep ⟨l,lE,lb⟩ := ref.onto b bA
       exact ⟨l,lE,by balance [Iff.mpr, ref.member, (ref.function.bound_l ia).1] ,
         by balance [Iff.mpr, h.value_l, inv]⟩
-    · rintro ⟨l,lE,li,ly⟩
-      obtain_dep ⟨c,cA,lc,yc⟩ := values l y ly
-      have eq := (fn0_function_l kp code.function).1.2 y c b yc yb
-      exact edge.mpr (eq ▸ (ref.member l lE i (ref.function.bound_l ia).1 c cA a aA lc ia).mp li)
-  · intro i iE
-    obtain_dep ⟨x,xD,ix⟩ := h.1.2.1 i iE
-    obtain_dep ⟨a,aA,ia,xa⟩ := values i x ix
-    exact_pack ⟨x,xD,a,sub a aA,ix,xa,ia⟩
+    · chaseₛ [code, ref]
+  · chaseₛ [h.1.2]
 
 /-- 从数字检验读回固定参数。任何合格档案的坍塌都与固定传递参数的值逐点相等。 -/
 theoremₛ Il_anchor0_d.read_l (sep : Sep_schema_d M) {E S A j D R B k F}

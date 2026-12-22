@@ -23,7 +23,7 @@ theoremₛ cl_ind_next_graph_l {Ω C} (o : M.IsOrdinal Ω) (club : Oc_club_d Ω 
     · exact Z.1.eq_of_same_members b c eq
     · exact (c₀.2.2 b bc b₀.1 b₀.2.1).elim
     · exact (b₀.2.2 c cb c₀.1 c₀.2.1).elim
-  obtainₛ f, ff, read := ⟪a ∈ Ω ↦ b ∈ Ω | Cl_ind_next_d(C, a, b)⟫ using I
+  obtainₛ (via [club.1.1]) f, ff, read := ⟪a ∈ Ω ↦ b ∈ Ω | Cl_ind_next_d(C, a, b)⟫ using I
   case total =>
     intro a ha
     let ψ : Delta0UnarySchema 1 := {code := .mem 1 0,delta0 := .mem ..}
@@ -37,7 +37,6 @@ theoremₛ cl_ind_next_graph_l {Ω C} (o : M.IsOrdinal Ω) (club : Oc_club_d Ω 
     rcases least c ((test c).mpr ⟨cC,ac⟩) with eq | bc
     · exact KP.mem_irrefl_d K b ((Z.1.eq_of_same_members b c eq).symm ▸ cb)
     · exact KP.mem_irrefl_d K b ((o.mem (club.1.1 b bC)).transitive c cb b bc)
-  case bound => exact fun a b _ hb => club.1.1 b hb.1
   exact ⟨f,fn0_of_function_l K ff,read⟩
 
 /-- 后继函数的非零闭点恰是原不可分辨元的累积点。闭点与它们的后一不可分辨元互斥。 -/

@@ -34,9 +34,7 @@ theoremₛ co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y
     (hw : M.IsOmega ω) (wκ : M.MemberSubset ω κ) (pow : M.IsPowerSetOf V κ) :
     ∃ P R, Co_code_poset_d K ω κ B Y Z P R := by
   let I := kp_pair_l K
-  obtainₛ W, pr := ⟪V ×ₖ V⟫
-  obtainₛ P, hP := ⟪p ∈ W |
-    ∃ s ∈ V, ∃ F ∈ V, KPair_d(p, s, F) ∧ Co_code_cond_d(ω, κ, B, s, F)⟫ via sep
+  letₛ P := ⟪p ∈ (V ×ₖ V as W) | ∃ s ∈ V, ∃ F ∈ V, KPair_d(p, s, F) ∧ Co_code_cond_d(ω, κ, B, s, F)⟫ via sep
   have point p : M.mem p P ↔ ∃ s F, KPair_d M p s F ∧ Co_code_cond_d K ω κ B s F := by
     refine (hP p).trans ⟨?_,?_⟩
     · intro h
@@ -44,7 +42,7 @@ theoremₛ co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y
     · rintro ⟨s,F,tag,c⟩
       have sV := (pow s).mpr (fun a as => wκ a (c.1 a as))
       have fV := (pow F).mpr (fun i iF => (c.2.2.1 i iF).1)
-      exact ⟨(pr p).mpr ⟨s,sV,F,fV,tag⟩,⟨s,sV,F,fV,tag,c⟩⟩
+      exact ⟨(hW p).mpr ⟨s,sV,F,fV,tag⟩,⟨s,sV,F,fV,tag,c⟩⟩
   let ψ : Delta0BinarySchema 3 := {
     code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5) (Formula.existsMem (.bound 6)
       (Formula.existsMem (.bound 7) (.conj (kpair0_m (.bound 5) (.bound 3) (.bound 2))
@@ -69,14 +67,7 @@ theoremₛ co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y
       obtain ⟨rfl,rfl⟩ := I.injective tag a
       obtain ⟨rfl,rfl⟩ := I.injective tag' b
       exact ext
-    · intro h
-      obtain_dep ⟨s',F',a,c⟩ := (point p).mp hp
-      obtain_dep ⟨t',H',b,d⟩ := (point q).mp hq
-      obtain ⟨rfl,rfl⟩ := I.injective tag a
-      obtain ⟨rfl,rfl⟩ := I.injective tag' b
-      exact ⟨hp,hq,(rel p q).mpr ⟨s,(pow s).mpr (fun n ns => wκ n (c.1 n ns)),F,
-        (pow F).mpr (fun i iF => (c.2.2.1 i iF).1),t,(pow t).mpr (fun n nt => wκ n (d.1 n nt)),
-        H,(pow H).mpr (fun i iH => (d.2.2.1 i iH).1),tag,tag',h⟩⟩
+    · chaseₛ
   refine_pack ⟨P,R,point,@edge,⟨?_,?_,?_⟩,?_⟩
   · intro p hp
     obtain_dep ⟨s,F,tag,_⟩ := (point p).mp hp

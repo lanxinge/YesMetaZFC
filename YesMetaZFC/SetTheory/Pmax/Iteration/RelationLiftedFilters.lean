@@ -52,9 +52,6 @@ theoremₛ il_lifted_filters_l {ω z κ J V c m D : M.Domain} {v : Fin 8 → M.D
   subst B R C S
   obtain_dep ⟨r,N,U,zr,src⟩ := diag.model_l Z (diag.order.bound z k (diag.map_bound_l Z zp)).1
   have em := diag.elementary z k p r N U a X W zp zr ka src mx
-  have eκ := em.1.1.1.2 κ ζ τ kζ kτ
-  have eJ := em.1.1.1.2 J J' J₀ jJ jJ₀
-  subst ζ J'
-  exact old
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

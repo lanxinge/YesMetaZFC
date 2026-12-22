@@ -24,9 +24,8 @@ theoremₛ Co_prepared_q_d.trace_history_l {ω Ω A z X p s x α T N G H i d Y R
     (lim : Il_input_limits_d Z α N G)
     (last : Rd_entry_d i d N) (tr : M.TransitiveSet Y) (src : Smem_d I d Y R) (leg : It_map_d G z i j) :
     ∃ B, M.mem B Y ∧ Rd_entry_d q.A₀ B j ∧ (∀ t, M.mem t B ↔ M.mem t A ∧ M.mem t Y) := by
-  obtain_dep ⟨D,c,S,k,B,trD,dst,_,collapsed,bD,ab,trace,_⟩ :=
-    q.stages α T N G H i bound diag lin root steps lim ((diag.model_domain i).mpr ⟨d,last⟩)
-  obtain_dep ⟨a,U,L,p,h,ia,model,map,bij,hm,entries⟩ := collapsed
+  obtain_dep ⟨D, c, S, k, B, trD, dst, _, ⟨a,U,L,p,h,ia,model,map,bij,hm,entries⟩, bD, ab, trace,
+    _⟩ := q.stages α T N G H i bound diag lin root steps lim ((diag.model_domain i).mpr ⟨d,last⟩)
   have ea := diag.model_function.2 i a d ia last
   subst a
   obtain_dep ⟨eU,eL⟩ := smdl_unique_l I model src.1
@@ -38,14 +37,10 @@ theoremₛ Co_prepared_q_d.trace_history_l {ω Ω A z X p s x α T N G H i d Y R
   obtain_dep ⟨sub,fix⟩ := mem_embedding_fixed_l Z tr bij.1 rel trD (fun y hY => (bij.2 y hY).imp fun _ h => h.2)
   have sub' : M.MemberSubset Y D := by
     intro y hy
-    obtain_dep ⟨u,hu,yu⟩ := bij.1.1.2.2 y hy
-    have eq := bij.1.2 y u u yu (fix u hu)
-    exact eq.symm ▸ hu
+    chaseₛ
   have eq := Z.1.eq_of_same_members _ _ fun y => ⟨sub y,sub' y⟩
   subst D
-  obtain_dep ⟨a,aa,ba⟩ := (entries q.A₀ B).mp ab
-  have eq := bij.1.1.1.2 a a B (fix a (bij.1.1.input_mem_of_pairMember ba)) ba
-  exact ⟨B,bD,eq ▸ aa,trace⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_PreparedTraceHistory
@@ -169,15 +164,14 @@ theoremₛ co_trace_hc_truth_l {A} {P}
       have hB := tr _ (h 21) B by₀
       exact ⟨B,hB,(value B hB).mpr ⟨by₀,entry⟩,(read B).mpr fun t ty =>
         (yes t).trans (and_iff_left ty)⟩
-  change ¬ Kh_truth_d A P (kh_exists_n_m 29 _) ρ.bound ↔ _
-  rw [kh_exists_n_truth_l]
-  constructor
-  · intro h v hv cert slots
-    apply (image v hv cert).mp
-    exact Classical.byContradiction fun no => h ⟨v,hv,(guard v hv).mpr ⟨cert,slots⟩,no⟩
-  · rintro h ⟨v,hv,g,no⟩
-    obtain_dep ⟨cert,slots⟩ := (guard v hv).mp g
-    exact no ((image v hv cert).mpr (h v hv cert slots))
+  -- 先对齐赋值，避免展开 29 层量词。
+  rw [show a = ρ.bound from rfl]
+  refine (not_congr (kh_exists_n_truth_l (n := 29) ρ _)).trans ⟨?_,?_⟩
+  · intro h v hv c s
+    exact (image v hv c).mp (Classical.byContradiction fun n => h ⟨v,hv,(guard v hv).mpr ⟨c,s⟩,n⟩)
+  · rintro h ⟨v,hv,g,n⟩
+    obtain_dep ⟨c,s⟩ := (guard v hv).mp g
+    exact n ((image v hv c).mpr (h v hv c s))
 
 variable (CM : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l CM

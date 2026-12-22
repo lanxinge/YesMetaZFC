@@ -87,8 +87,7 @@ theoremₛ co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z}
     obtain ⟨P⟩ := (inner.carrier p).mp pB
     exact cl_end_certificate_iff_l W ZE ji jf wfN ow zeroN ωE hκE lim kμ hH hg inner gen roots
       (fun x hx => by
-        obtain_dep ⟨q,gq,Q,a,_,T,Q₀,F,H,u,Y,h,edge⟩ := capture x (eqμ.symm ▸ hx)
-        exact_pack ⟨q,gq,Q,a.val,T,Q₀,F,H,u,Y,h,edge⟩) trace P
+        chaseₛ) trace P
   intro a b c as bs cs dis
   have lift {p q : (N).Domain} (P : Co_pmax_condition_d W w k z₀ p) (Q : Co_pmax_condition_d W w k z₀ q)
       (gq : G q) (pq : Co_pmax_lt_d W P Q)
@@ -133,9 +132,7 @@ theoremₛ co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z}
   have δ : φ.IsDelta0 := .forallMem _ (.neg (.mem ..))
   have hv := smap_delta_l iE ZE ωE (image_transitive_l j jf S'.transitive) tr src sm map φ
     (cl_pair_disjoint_m_freeClosed _ _ rfl rfl) δ (image_env_l j ρ) η (Fin.cases vb fun _ => cc)
-  have dis' : Cl_pair_disjoint_d V₂.val C₂.val :=
-    (cl_pair_disjoint_sat_l (image_env_l e ρ) ..).mp ((delta0_image_l e ei ef δ ρ).mp
-      ((delta0_image_l j ji jf δ ρ).mpr (hv.mpr ((cl_pair_disjoint_sat_l η ..).mpr dis))))
+  have dis' : Cl_pair_disjoint_d V₂.val C₂.val := by transferₛ from dis via [hv, j, e]
   have emptyL : La_d K₀ z := la_ordinal_l K₀ (ZF.models_kpi_l Z) tc.1 (Structure.IsOrdinal.of_no_members zero)
   exact cl_paired_generic_lr_l ZE CM hw wf hΩ hΛ wΛ cof Λm meas baire tc emptyL
     (fun x hx => (zero x hx).elim) zero ew ek ez inner outer gen gs ji jf ωE roots S' h uS vS cS'

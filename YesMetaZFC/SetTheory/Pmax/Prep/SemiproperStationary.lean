@@ -78,10 +78,7 @@ theoremₛ sp_bad_hchi_stationary_l
         Classical.byContradiction fun hNoX => hNoC ⟨C, hC, fun X₀ hX₀ hAX₀ =>
           Classical.byContradiction fun hNoY => hNoX ⟨X₀, hX₀, hAX₀, hNoY⟩⟩⟩
   obtain_dep ⟨cW, RW, hMcW, hNoClub⟩ := hWitness
-  letₛ e₀ := ⟪∅[M]⟫
-  letₛ U₁ := ⟪e₀ ∪ {ω}⟫
-  letₛ U₂ := ⟪U₁ ∪ {W}⟫
-  letₛ U := ⟪U₂ ∪ {C_H}⟫
+  letₛ U := ⟪(((∅[M] as e₀) ∪ {ω} as U₁) ∪ {W} as U₂) ∪ {C_H}⟫
   have hUcnt : M.CardinalLessOrEqual I U ω := by
     have h0 := ZF.finite_countable_l I hZF hω (ZF.finite_empty_l I hZF hω he₀)
     have h1 := ZF.countable_insert_l I hZF hω h0 hU₁
@@ -185,8 +182,7 @@ theoremₛ sp_countable_families_l
   let hKP := ZF.modelsKP hZF
   let I := Ic
   have hκOrd := (hκ.isCardinal hZF I).1
-  letₛ PW := ⟪𝒫(W)⟫
-  letₛ PPW := ⟪𝒫(PW)⟫
+  letₛ PPW := ⟪𝒫((𝒫(W) as PW))⟫
   -- 1. 由 `uniformize_formula_l` 为每个 `n ∈ ω` 选出目击 `Sp_semiproper_d` 的 club `C_n ∈ 𝒫(𝒫(W))`
   let ρC : Env M 6 := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push κ).push cW).push W).push RW).push A_seq
   let φC : BinarySchema 6 := {
@@ -216,18 +212,9 @@ theoremₛ sp_countable_families_l
   obtain_dep ⟨e₀', he₀', he₀'ω⟩ := hω.1.1
   have he₀Eq : e₀ = e₀' := hZF.1.eq_of_same_members e₀ e₀' fun z => iff_of_false (he₀ z) (he₀' z)
   have he₀ω : M.mem e₀ ω := he₀Eq ▸ he₀'ω
-  letₛ S₁ := ⟪e₀ ∪ {ω}⟫
-  letₛ S₂ := ⟪S₁ ∪ {κ}⟫
-  letₛ S₃ := ⟪S₂ ∪ {ℓ}⟫
-  letₛ S₄ := ⟪S₃ ∪ {W}⟫
-  letₛ S₅ := ⟪S₄ ∪ {PW}⟫
-  letₛ S₆ := ⟪S₅ ∪ {PPW}⟫
-  letₛ S₇ := ⟪S₆ ∪ {cW}⟫
-  letₛ S₈ := ⟪S₇ ∪ {RW}⟫
-  letₛ S₉ := ⟪S₈ ∪ {A_seq}⟫
-  letₛ S₁₀ := ⟪S₉ ∪ {C_seq}⟫
-  letₛ S₁₁ := ⟪S₁₀ ∪ {E}⟫
-  letₛ Seed := ⟪U₀ ∪ S₁₁⟫
+  letₛ S₂ := ⟪(e₀ ∪ {ω} as S₁) ∪ {κ}⟫
+  letₛ S₇ := ⟪((((S₂ ∪ {ℓ} as S₃) ∪ {W} as S₄) ∪ {PW} as S₅) ∪ {PPW} as S₆) ∪ {cW}⟫
+  letₛ Seed := ⟪U₀ ∪ ((((S₇ ∪ {RW} as S₈) ∪ {A_seq} as S₉) ∪ {C_seq} as S₁₀) ∪ {E} as S₁₁)⟫
   have hS₁₁_cnt : M.CardinalLessOrEqual I S₁₁ ω := by
     have h0 := ZF.finite_countable_l I hZF hω (ZF.finite_empty_l I hZF hω he₀)
     have h1 := ZF.countable_insert_l I hZF hω h0 hS₁
@@ -315,8 +302,7 @@ theoremₛ sp_countable_families_l
         fun z hz => hxY z (hX₀x z hz), fun ξ hξ => (hYκ ξ hξ).trans (hxκ ξ hξ)⟩,
         (hφStep n x Y).mpr ⟨hxY, A, hnA, hCap⟩⟩)
   -- 5. 对迭代序列取定向并 `Y = ⋃_{n ∈ ω} F_chain(n)`，由 `closed_props_l` 得 `Y ≺ H`
-  letₛ RangeF := ⟪ranₛ(F_chain)⟫
-  letₛ Y := ⟪⋃RangeF⟫ with hYUnion
+  letₛ Y := ⟪⋃(ranₛ(F_chain) as RangeF)⟫ with hYUnion
   have hMono : ∀ j, M.mem j ω → ∀ i B C, M.mem i j →
       M.PairMember I i B F_chain → M.PairMember I j C F_chain → M.MemberSubset B C := by
     let ρM : Env M 1 := ⟨fun _ => F_chain, fun _ => F_chain⟩
@@ -336,12 +322,10 @@ theoremₛ sp_countable_families_l
       (fun k hk ih m hmk => (hφM m).mpr fun i B C him hiB hmC => by
         obtain_dep ⟨D, hkD_good, hkD⟩ := hFchainFn.2.2 k hk
         have hmω : M.mem m ω := by
-          obtain_dep ⟨j', hj', hm⟩ := hω.1.2 k hk
-          exact (hZF.1.eq_of_same_members m j' fun z => (hmk z).trans (hj' z).symm) ▸ hm
+          chaseₛ
         have ⟨hDC, _⟩ := (hφStep k D C).mp (hFchainSucc k m D C hmk hkD hmC)
         rcases (hmk i).mp him with hik | hiEq
-        · have hBD := (hφM k).mp ih i B D hik hiB hkD
-          exact fun z hz => hDC z (hBD z hz)
+        · chaseₛ
         · have hiEq' : i = k := hZF.1.eq_of_same_members i k hiEq
           subst i
           have hBEq : B = D := by balance [hFchainFn.1.2]

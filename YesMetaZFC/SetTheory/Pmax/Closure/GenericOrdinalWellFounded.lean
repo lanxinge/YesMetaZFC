@@ -102,8 +102,6 @@ theoremₛ co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P} (hw : M.IsOmega ω)
   have fy : M.IsSetFunctionFromTo I f ω Y := ff.mono_target_l I (fun a ha => ((spec a).mp (sub a ha)).1)
   apply good f
   refine ⟨fn0_of_function_l K fy,fun i iw j jw sj x hx y hy ix jy => ?_⟩
-  have xy := (gr x y).mp (step i j x y sj ix jy)
-  obtain_dep ⟨c,_,cx,ref⟩ := chosen x xy.1
-  exact equal x c y ref xy.2 ▸ cx
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

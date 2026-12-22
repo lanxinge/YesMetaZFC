@@ -79,8 +79,7 @@ theoremₛ Il_height_edges0_d.wf_l {ω c X R g O}
       by_cases e : ∃ t, M.mem t A ∧ Rd_entry_d t a O
       · obtain_dep ⟨t,tA,ta⟩ := e
         obtain_dep ⟨u,uX,v,vX,ut,va,uv,_,_⟩ := (h.2.2 t (sub t tA) a (sub a aA)).mp ta
-        have eq := inj.2 v x.val a va xa
-        have ux : Rd_entry_d u x.val R := eq ▸ uv
+        have ux : Rd_entry_d u x.val R := by chaseₛ
         exact ih ⟨u,uX⟩ ux t tA ut
       · exact ⟨a,aA,fun t tA ta => e ⟨t,tA,ta⟩⟩
   by_cases e : ∃ x, M.mem x X ∧ Rd_entry_d x a g
@@ -117,12 +116,8 @@ theoremₛ Il_height_edges0_d.transport_l (Z : M.Models ZF) {ω c d X R Y S π g
   obtainₛ h, hR := ⟪f ↾ β⟫ using I
   have hFn : M.IsSetFunctionFromTo I h β ω := by
     refine ⟨⟨hR.1,fun a u v au av => ff.1.2 a u v ((hR.2 a u).mp au).2 ((hR.2 a v).mp av).2⟩,?_,?_⟩
-    · intro a
-      exact ⟨fun aβ => (ff.2.2 a (sub a aβ)).elim fun u hu => ⟨u,(hR.2 a u).mpr ⟨aβ,hu.2⟩⟩,
-        fun ⟨u,au⟩ => ((hR.2 a u).mp au).1⟩
-    · intro a aβ
-      obtain_dep ⟨u,uω,au⟩ := ff.2.2 a (sub a aβ)
-      exact ⟨u,uω,(hR.2 a u).mpr ⟨aβ,au⟩⟩
+    · chaseₛ
+    · chaseₛ
   have rel {a u} (au : Rd_entry_d a u h) : ∃ x, Rd_entry_d a x π ∧ Rd_entry_d x u g := by
     exact ((read a u).mp ((hR.2 a u).mp au).2).2
   refine ⟨h,fn0_of_function_l K hFn,fun a b u v au bv => ?_⟩
@@ -132,16 +127,12 @@ theoremₛ Il_height_edges0_d.transport_l (Z : M.Models ZF) {ω c d X R Y S π g
   have yY := map.1.1.output_mem_of_pairMember by'
   have read' := edges.2.2 u (hFn.output_mem_of_pairMember au) v (hFn.output_mem_of_pairMember bv)
   have xy := map.relation_l I Z hw src.1 dst ax by'
-  have aX := sub a (hFn.input_mem_of_pairMember au)
-  have bX := sub b (hFn.input_mem_of_pairMember bv)
-  have mem := (src.2 a b).trans ((and_iff_right aX).trans (and_iff_right bX))
+  have mem : Structure.PairMember (kp_pair_l K) a b R ↔ M.mem a b := by chaseₛ
   constructor
   · intro uv
     obtain_dep ⟨x',_,y',_,xu',yv',xy',_,_⟩ := read'.mp uv
     have inj := (co_inj0_iff_l K).mp edges.1
-    have ex := inj.2 x' x u xu' xu
-    have ey := inj.2 y' y v yv' yv
-    exact mem.mp (xy.mpr (ex ▸ ey ▸ xy'))
+    chaseₛ
   · intro ab
     have ord a (aβ : M.mem a β) : Rr_truth_d I X R φ (fun _ : Fin 1 => a) :=
       (rr_truth_mem_l I tr src φ (KP.ord0_delta_l _) _).mpr
@@ -291,8 +282,7 @@ theoremₛ il_height_cols_rank_l {ω L C P α T Q G z c X R κ J H i d Y S ν μ
     exact ⟨a,by balance [cc, cap, row.new_entry, row.new_model, inj.1.input_mem_of_pairMember] ,
       b,ww b (inj.1.output_mem_of_pairMember ab),tag⟩)
   have OV := v_relation_mem_l I' rank lim wV edges.2.1
-  obtain_dep ⟨D,W,A,U,B,hist,dU,wU,aU,uU,bU⟩ := il_history0_rank_l ZC hw new lin zα empty root' src
-    κX JX kx th un steps' limits' sizeα sizeX prod ops codes lim rank wV cV aV TV NV GV HV νμ lim₀ rank₀
+  obtain_dep ⟨D,W,A,U,B,hist,dU,wU,aU,uU,bU⟩ := fillₛ il_history0_rank_l via []
   have low := ZF.v_mono_l I' Z' rank rank₀ (lim₀.1.transitive.memberSubset νμ)
   obtain_dep ⟨yU,sU⟩ := row.new_model.1.mem_l M (v_transitive_l I' rank₀) (low d' dV)
   let v : Fin 22 → M.Domain := fun j => [U₀,ω,L,C,α,T,N,G',z,κ,J,H',D,W,A,U,B,i,d',g,O,c].get j

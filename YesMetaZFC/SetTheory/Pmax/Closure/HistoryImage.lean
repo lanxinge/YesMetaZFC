@@ -38,12 +38,7 @@ include W Z in
 /-- 指定旧腿随完整图运输，反向同样保留精确见证。 -/
 theoremₛ co_history_leg_iff_l {G i j f} :
     It_map_d G i j f ↔ It_map_d (e G) (e i) (e j) (e f) := by
-  let ρ : Env N 4 := ⟨fun k => [G,i,j,f].get k,fun _ => G⟩
-  exact it_map0_iff_l.symm.trans
-    ((it_map0_sat_l W.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-      ((delta0_image_l e ei ef (it_map0_delta_l ..) ρ).trans
-        ((it_map0_sat_l Z.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).trans
-          it_map0_iff_l)))
+  transferₛ via e using [it_map0_iff_l]
 
 include Z in
 /-- 阶段相容性经原图的逐点包含双向保持，包括入腿的全部定义域。 -/
@@ -56,13 +51,11 @@ theoremₛ co_history_stage_image_l {ω z c κ U α T Q G H β S Q' G' H' i}
   have mem {a b : N.Domain} : M.mem (e a) (e b) ↔ N.mem a b := image_member_l e ei ef
   have val {F : N.Domain} (rel : N.IsSetRelation J F) {x : M.Domain} (a : Rd_entry_d (e i) x (e F)) :
       ∃ y, e y = x := by
-    obtain_dep ⟨_,b,_,_,eq⟩ := (image_entries_l e ef rel (e i) x).mp a
-    exact ⟨b,eq⟩
+    balance via [(image_entries_l e ef rel (e i) x).mp a]
   have arrow {F : N.Domain} (rel : N.IsSetRelation J F) {k f : M.Domain} (a : It_map_d (e F) k (e i) f) :
       ∃ g, e g = f := by
     obtain_dep ⟨r,_,rf⟩ := a
-    obtain_dep ⟨s,g,_,_,eq⟩ := (image_entries_l e ef rel r f).mp rf
-    exact ⟨g,eq⟩
+    balance via [(image_entries_l e ef rel r f).mp rf]
   have earlier k (h : k = e i ∨ M.mem k (e i)) : ∃ j, (j = i ∨ N.mem j i) ∧ e j = k := by
     rcases h with rfl | h
     · exact ⟨i,.inl rfl,rfl⟩

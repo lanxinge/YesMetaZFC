@@ -48,8 +48,7 @@ theoremₛ il_ideal_generic_l {κ D c R P J} (tr : M.TransitiveSet D)
       let v : L.Domain := ⟨x,xD⟩
       exact (mem v c).mp ((hc v).mpr (h.elim (fun h => .inl ((mem v a).mpr h)) (fun h => .inr ((mem v b).mpr h))))
   let φ : Delta0UnarySchema 1 := {code := .neg (.mem 0 1), delta0 := .neg (.mem ..)}
-  let ρ : Env M 1 := ⟨fun _ => J,fun _ => J⟩
-  obtain_dep ⟨Q,qD,pos⟩ := il_delta_separate_l Z src tr kp φ ρ (fun _ => jD) pD
+  obtain_dep ⟨Q,qD,pos⟩ := il_delta_separate_l Z src tr kp φ envₛ[J] (fun _ => jD) pD
   have q p : M.mem p Q ↔ M.mem p P ∧ ¬ M.mem p J := pos p
   have kQ := (q κ).mpr ⟨field.top,proper⟩
   obtain_dep ⟨T,order,O,rels⟩ := id_quotient_order_l (ZF.modelsKP Z) Q
@@ -91,11 +90,10 @@ theoremₛ il_ideal_generic_l {κ D c R P J} (tr : M.TransitiveSet D)
       (fun hx => h ⟨x,hx⟩)
     exact ((q A).mp (g.proper A au).1).2 (ea ▸ (mem e j).mp ej)
   · intro A C ap cp comp
-    let ξ : Env M 2 := ⟨Fin.cases C (fun _ => A),fun _ => A⟩
     let τ : Delta0UnarySchema 2 := {
       code := closedₛ .disj (Formula.subset .newest (.bound 2)) (Formula.subset .newest (.bound 1))
       delta0 := deltaₛ .disj (.atom ..) (.atom ..) }
-    obtain_dep ⟨E,eD,raw⟩ := il_delta_separate_l Z src tr kp τ ξ
+    obtain_dep ⟨E,eD,raw⟩ := il_delta_separate_l Z src tr kp τ envₛ[C, A]
       (Fin.cases ((power C).mp cp).1 (fun _ => ((power A).mp ap).1)) qD
     have see p : M.mem p E ↔ M.mem p Q ∧ (M.MemberSubset p A ∨ M.MemberSubset p C) :=
       (raw p).trans (and_congr_right fun _ => by

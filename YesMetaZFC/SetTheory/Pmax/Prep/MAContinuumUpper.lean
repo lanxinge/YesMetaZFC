@@ -131,9 +131,7 @@ theoremₛ ma_ccc_continuum_upper_l (hZFC : M.Models ZFC)
         refine ⟨r, hrMem, (hφG n r).mpr ⟨c, hc, fun k q hkq => ?_, fun p hp ⟨a, haP, hane, haF, hpa⟩ => ?_⟩⟩
         · have hqD := hrFn.output_mem_of_pairMember hkq
           exact Or.inr ((hA_n q).mp (hDn_sub q hqD))
-        · obtain_dep ⟨q, hqD, hpq⟩ := hDn_pred p hp ⟨a, (hA_n a).mpr ⟨haP, hane, haF⟩, hpa⟩
-          obtain_dep ⟨k, _, hqk⟩ := hg.1.2.2 q hqD
-          exact ⟨k, q, hrHit q k hqk, ((hA_n q).mp (hDn_sub q hqD)).2.1, hpq⟩
+        · chaseₛ
       · obtainₛ r, hrFn, hrSpec := ⟪k ∈ ω ↦ q ∈ P' | q = P⟫ using I
         · rintro _ _ _ h; exact h ▸ (hP' P).mpr (Or.inr rfl)
         have hrMem : M.mem r A_sp := (hA_sp r).mpr hrFn
@@ -258,8 +256,7 @@ theoremₛ ma_decided_continuum_l (hZFC : M.Models ZFC)
   let hEKP := ZF.modelsKP hEZF
   let J := kpair_interpretation_l E hE.1 (KP.exists_pair hEKP)
   obtain_dep ⟨Pow_ω, hPow_ω, hLower⟩ :=
-    ma_decided_continuum_lower_l hZFC hω hκInf hηInf hΦ hFib he₀ hA hPair hTriv he₀B hTsp hsη hIter hDη hVη hGη
-      e_η hi_η he_η hv_η
+    (fillₛ ma_decided_continuum_lower_l via [])
   let G_dec := Pull_generic_d M F_emb G_η
   have hPull_inh := hEmb.embed.pull_inhabited_l hOdec hZF hGη
   have hGdec : Generic_d M D_dec V_dec D_dec G_dec :=

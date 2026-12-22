@@ -103,11 +103,10 @@ theoremₛ co_shell_club_ground_l (Z : M.Models ZF) {B R z ω b H C}
       sub.mp (inc (e n) (e m) (e X) (e Y) (mem.mpr nm)
         (image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZF₀.1 n X f |>.mp nx)
         (image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZF₀.1 m Y f |>.mp my))
-    obtainₛ A, ha := ⟪ranₛ(f)⟫
-    obtainₛ Y₀, hy := ⟪⋃A⟫
+    letₛ Y₀ := ⟪⋃(ranₛ(f) as A)⟫ with hy
     have un₀ : Cc_union_d I f Y₀ := fun x =>
-      (hy x).trans ⟨fun ⟨W,wa,xw⟩ => let ⟨n,nw⟩ := (ha W).mp wa; ⟨n,W,nw,xw⟩,
-        fun ⟨n,W,nw,xw⟩ => ⟨W,(ha W).mpr ⟨n,nw⟩,xw⟩⟩
+      (hy x).trans ⟨fun ⟨W,wa,xw⟩ => let ⟨n,nw⟩ := (hA W).mp wa; ⟨n,W,nw,xw⟩,
+        fun ⟨n,W,nw,xw⟩ => ⟨W,(hA W).mpr ⟨n,nw⟩,xw⟩⟩
     have eq : Y = e Y₀ := ZF₀.1.eq_of_same_members _ _ fun x => by
       constructor
       · intro xy
@@ -138,8 +137,7 @@ theoremₛ co_woodin_shell_selection_club_l {ω δ L A R B V N S F i δ' H H' K 
   obtain_dep ⟨_,_,src,dst,map,_,_⟩ := strong.models
   have hA := map.1.1.input_mem_of_pairMember image
   obtain_dep ⟨C₀,c₀,read₀⟩ := co_shell_club_pull_l CM hw HK d
-  obtainₛ u, hu := ⟪∅[M]⟫
-  obtainₛ T, hT := ⟪u ∪ {τ}⟫
+  letₛ T := ⟪(∅[M] as u) ∪ {τ}⟫
   have tK : M.MemberSubset T K := fun x hx =>
     ((hT x).mp hx).elim (fun h => (hu x h).elim) (fun e => e.symm ▸ HK τ τH)
   have uω : M.CardinalLessOrEqual I u ω :=

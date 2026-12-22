@@ -84,9 +84,7 @@ theoremₛ cl_stage_rows_iff_l {ω Ω z δ a E F N J X}
       obtain ⟨P⟩ := roots i p ip
       exact_pack ⟨p,P,r,v,ip,ir,tag,check,nf.2 i _ _ iv iy,jf.2 i _ _ il₀ il⟩
     refine_pack ⟨⟨ff,fd⟩,⟨nf,nd⟩,⟨jf,jd⟩,?_,row,?_,?_,union,?_⟩
-    · intro i r ir
-      obtain_dep ⟨p,v,ip,tag,check,_,_⟩ := valid i r ir
-      exact ⟨p,v,ip,tag,check⟩
+    · balance via [valid]
     · intro i Y L iy il
       obtain_dep ⟨p,P,_,v,_,_,_,check,hy,hl⟩ := row i Y L iy il
       exact hy ▸ hl ▸ cl_limit_record_theory_l Z wf hw P check
@@ -124,30 +122,12 @@ theoremₛ Cl_row_core_d.columns_unique_l {ω Ω z δ a E F N J X F' N' J' X'}
     exact ⟨vy.symm.trans (ey.trans wv),vl.symm.trans (el.trans wu)⟩
   have carrier i Y : Rd_entry_d i Y N ↔ Rd_entry_d i Y N' := by
     constructor
-    · intro iy
-      have iw := (h.models.2 i).mpr ⟨Y,iy⟩
-      obtain_dep ⟨V,iv⟩ := (k.models.2 i).mp iw
-      obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iw
-      obtain_dep ⟨U,iu⟩ := (k.ideals.2 i).mp iw
-      exact (match_at iy iv il iu).1.symm ▸ iv
-    · intro iv
-      have iw := (k.models.2 i).mpr ⟨Y,iv⟩
-      obtain_dep ⟨V,iy⟩ := (h.models.2 i).mp iw
-      obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iw
-      obtain_dep ⟨U,iu⟩ := (k.ideals.2 i).mp iw
-      exact (match_at iy iv il iu).1 ▸ iy
+    · chaseₛ [h, k]
+    · chaseₛ [k, h]
   have ideal i L : Rd_entry_d i L J ↔ Rd_entry_d i L J' := by
     constructor
-    · intro il
-      have iw := (h.ideals.2 i).mpr ⟨L,il⟩
-      obtain_dep ⟨Y,iy⟩ := (h.models.2 i).mp iw
-      obtain_dep ⟨U,iu⟩ := (k.ideals.2 i).mp iw
-      exact (match_at iy ((carrier i Y).mp iy) il iu).2.symm ▸ iu
-    · intro iu
-      have iw := (k.ideals.2 i).mpr ⟨L,iu⟩
-      obtain_dep ⟨Y,iy⟩ := (h.models.2 i).mp iw
-      obtain_dep ⟨U,il⟩ := (h.ideals.2 i).mp iw
-      exact (match_at iy ((carrier i Y).mp iy) il iu).2 ▸ il
+    · chaseₛ [h.ideals, h.models, k.ideals, carrier]
+    · chaseₛ [k.ideals, h.models, h.ideals, carrier]
   have n := h.models.1.1.eq_of_pairMember_iff Z.1 k.models.1.1 carrier
   have j := h.ideals.1.1.eq_of_pairMember_iff Z.1 k.ideals.1.1 ideal
   exact ⟨n,j,Z.1.eq_of_same_members X X' (fun x => (h.union x).trans (n.symm ▸ (k.union x).symm))⟩

@@ -61,11 +61,7 @@ theoremₛ il_limit_descent_pull_l {ω α T Q G δ μ b Y S f} (hw : M.IsOmega �
     obtain_dep ⟨l,jl⟩ := diag.map_l Z jk
     have old := diag.elementary j δ p₀ a A U b Y S jp ja db pre dst
     have move := diag.elementary j k l a A U c X R jl ja kc pre src
-    obtain_dep ⟨x',_,xx⟩ := move.1.1.2.2 x (old.1.1.input_mem_of_pairMember xy)
-    have x'y : Rd_entry_d x' y p := by
-      obtain_dep ⟨y',_,x'y'⟩ := mp.1.1.2.2 x' (move.1.1.output_mem_of_pairMember xx)
-      have e := old.1.1.1.2 x y' y (diag.comp j k δ l p p₀ jl kp₀ jp x x' y' xx x'y') xy
-      exact e ▸ x'y'
+    obtain_dep ⟨x', x'y⟩ : ∃ x', Rd_entry_d x' y p := by chaseₛ [diag]
     refine ⟨x', mp.1.1.input_mem_of_pairMember x'y, ⟨y,iy,x'y⟩, ?_⟩
     intro x'' hx'
     obtain_dep ⟨y',iy',xy'⟩ := hx'
