@@ -111,10 +111,7 @@ private theoremₛ positive_internalization
         exact False.elim <| hConsistent
           (Derives.neg_elim hFormula
             (R.proof.checked_sound hChecked))
-  have hComparison := R.assembly.positive proofCode
-    (IntrinsicQuotation.quote formula)
-    (IntrinsicQuotation.negation (IntrinsicQuotation.quote formula))
-    hPositive' hNoSmaller
+  haveₛ hComparison := R.assembly.positive via []
   exact hComparison.theory_weaken R.raw_subset
 
 private theoremₛ negative_internalization
@@ -147,10 +144,7 @@ private theoremₛ negative_internalization
           (Derives.neg_elim
             (R.proof.checked_sound hChecked)
             hFormula)
-  have hComparison := R.assembly.negative proofCode
-    (IntrinsicQuotation.quote formula)
-    (IntrinsicQuotation.negation (IntrinsicQuotation.quote formula))
-    hNegative' hNoSmaller
+  haveₛ hComparison := R.assembly.negative via []
   simpa [predicate_of, predicate, rosser_predicate] using!
     hComparison.theory_weaken R.raw_subset
 

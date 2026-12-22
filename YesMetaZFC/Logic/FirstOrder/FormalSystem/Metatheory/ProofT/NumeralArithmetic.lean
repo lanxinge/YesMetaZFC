@@ -68,9 +68,7 @@ theoremₛ numeral_mem_of_lt
             (mem_successor_of_mem
               (Γ := ([] : Context signature free))
               (numₘ(n)) (numₘ(m)))
-        simpa [finite_numeral_term] using
-          FirstOrder.Derives.imp_elim
-            hLift hPrevious
+        balance [FirstOrder.Derives.imp_elim]
 
 /--
 严格较小的标准 numeral 不等于较大的标准 numeral。
@@ -195,10 +193,7 @@ theoremₛ numeral_not_mem_of_not_lt
           (FirstOrder.Derives.context_weaken_cons
             (FirstOrder.Derives.context_weaken_cons
               (numeral_ne hIrreflexive hSuccessor hNe)))
-      · exact FirstOrder.Derives.neg_elim
-          (FirstOrder.Derives.assumption (by simp [member]))
-          (FirstOrder.Derives.context_weaken_cons
-            (FirstOrder.Derives.context_weaken_cons hPreviousNeg))
+      · derive_prop
 
 /-- 对象理论能够判定不同标准 numeral 互异。 -/
 structure NumeralArithmetic (T : SetTheory) where

@@ -263,10 +263,7 @@ theoremₛ rosser_comparison_negative
     have hNegationPoint : Δ ⊢ₘ[T]
         ¬ₘ G.condition point
           ((left : SetOpenTerm []).weakenFree SetSort.set) :=
-      neg_apply_two_eq_subst_left G.condition
-        ((left : SetOpenTerm []).weakenFree SetSort.set)
-        (numₘ(index)) point
-        (FirstOrder.Derives.eq_symm hEquality) hNegation
+      (fillₛ neg_apply_two_eq_subst_left via [FirstOrder.Derives.eq_symm hEquality])
     have hLeft' : Δ ⊢ₘ[T]
         G.condition point
           ((left : SetOpenTerm []).weakenFree SetSort.set) :=

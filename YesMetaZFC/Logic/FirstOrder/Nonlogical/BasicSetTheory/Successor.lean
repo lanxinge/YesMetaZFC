@@ -130,11 +130,7 @@ theoremₛ successor_paper_condition_iff_member_condition
     (element source : SetOpenTerm free) :
     Γ ⊢ₘ[T]
       successor_paper_condition element source ↔ₘ
-        successor_member_condition element source := by
-  simpa [successor_paper_condition, successor_member_condition] using
-    (Metatheory.Derives.neg_imp_disj_iff_m
-      (T := T) (Γ := Γ)
-      (φ := element ≐ₘ source) (ψ := element ∈ₘ source))
+        successor_member_condition element source := by balance [Metatheory.Derives.neg_imp_disj_iff_m]
 
 /-- 文献后继规格与现代后继规格等价。 -/
 theoremₛ successor_paper_spec_iff_spec
@@ -167,8 +163,7 @@ theoremₛ binary_union_singleton_condition_iff_successor_condition
   let Δ : Context signature free := singleton_spec source singleton :: Γ
   have hSingleton : Δ ⊢ₘ[T] singleton_spec source singleton :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  have hSingletonAt := singleton_spec_membership_iff
-    source singleton element hSingleton
+  haveₛ hSingletonAt := singleton_spec_membership_iff .. element hSingleton
   apply FirstOrder.Derives.iff_intro
   · have hCases :
         binary_union_member_condition source singleton element :: Δ ⊢ₘ[T]
@@ -304,9 +299,7 @@ theoremₛ successor_unique
   let condition : SetOpenFormula (SetSort.set :: free) :=
     successor_member_condition element
       (source.weakenFree SetSort.set)
-  simpa [successor_spec, condition, element] using
-    (membership_specification_unique
-      (Γ := Γ) left right condition)
+  balance [membership_specification_unique]
 
 /-- 文献后继存在式与现代后继存在式等价。 -/
 theoremₛ successor_paper_exists_iff_exists
@@ -315,14 +308,8 @@ theoremₛ successor_paper_exists_iff_exists
     Γ ⊢ₘ[T]
       successor_paper_exists source ↔ₘ successor_exists source := by
   unfold successor_paper_exists successor_exists
-  apply Metatheory.Derives.exists_iff_mono
-  let candidate : SetOpenTerm (SetSort.set :: free) :=
-    FreshVariable.newest
-      (σ := signature) (free := free) SetSort.set
-  simpa [candidate, FreshVariable.newest] using!
-    (successor_paper_spec_iff_spec
-      (T := T) (Γ := FreshVariable.extendContext SetSort.set Γ)
-      (source.weakenFree SetSort.set) candidate)
+  balance [Metatheory.Derives.exists_iff_mono, successor_paper_spec_iff_spec, FreshVariable.extendContext,
+    source.weakenFree]
 
 /-- 文献写法的后继存在式同样由规范见证导出。 -/
 theoremₛ successor_paper_exists_derives
@@ -342,9 +329,7 @@ theoremₛ successor_paper_unique
   let condition : SetOpenFormula (SetSort.set :: free) :=
     successor_paper_condition element
       (source.weakenFree SetSort.set)
-  simpa [successor_paper_spec, condition, element] using
-    (membership_specification_unique
-      (Γ := Γ) left right condition)
+  balance [membership_specification_unique]
 
 /-- 后继函数符号定义公理可在任意集合项处实例化。 -/
 theoremₛ successor_definition_instance_derives
@@ -365,9 +350,7 @@ theoremₛ successor_term_eq_witness_derives
     {free} {Γ}
     (source) :
     Γ ⊢ₘ[successor_operator_theory]
-      Sₘ(source) ≐ₘ successor_witness_term source := by
-  simpa [successor_definition_instance] using
-    (successor_definition_instance_derives (Γ := Γ) source)
+      Sₘ(source) ≐ₘ successor_witness_term source := by balance [successor_definition_instance_derives]
 
 /-- 后继规格的候选单孔模板在顶部实例化后恢复开放规格。 -/
 @[simp] theoremₛ successor_spec_instantiateTop_context

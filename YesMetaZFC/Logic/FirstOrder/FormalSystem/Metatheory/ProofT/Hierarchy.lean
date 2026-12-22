@@ -245,9 +245,7 @@ theoremₛ rosser_provability_sigma1
     {bound free}
     (code : SetTerm bound free) :
     Formula.IsSigma1 set_levy_bound
-      (G.rosser_provability D code) := by
-  simpa [rosser_provability] using
-    G.comparison_sigma1 D code (neg_codeₘ(code))
+      (G.rosser_provability D code) := by balance [G.comparison_sigma1]
 
 /-- Rosser 不可证性谓词的正式 `Pi1` 分类。 -/
 theoremₛ neg_rosser_provability_pi1

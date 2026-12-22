@@ -142,12 +142,7 @@ theoremₛ line_instance_intro
       innerBody, sequenceOne, certificatesOne, indexOne,
       sequenceTwo, certificatesTwo, indexTwo, premiseIndexTwo,
       bodyCodeTwo] using hExists
-  have hLine : Γ ⊢ₘ[T]
-      verifier.line_condition
-        sequence certificates (numₘ(index)) := by
-    apply FirstOrder.Derives.disj_intro_right
-    balance [FirstOrder.Derives.disj_intro_right]
-  simpa [IntrinsicCheckedLine.line_instance] using hLine
+  balance [FirstOrder.Derives.disj_intro_right]
 
 /--
 Quine quotation 直接生成全称推广 checked 行；公式码良构、码域成员和顶部抽象
@@ -194,8 +189,7 @@ theoremₛ quote_line_instance_intro
   have hBodyBoundFormal :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         bodyCode ∈ₘ ωₘ :=
-    QuineEncoding.formula_code_at_code_mem_of_derives
-      (numₘ(1)) bodyCode hBodyCodeFormal
+    (fillₛ QuineEncoding.formula_code_at_code_mem_of_derives .. hBodyCodeFormal)
   have hBodyCode : Γ ⊢ₘ[T]
       formula_code_atₘ(numₘ(1), bodyCode) := by
     exact FirstOrder.Derives.context_weaken
@@ -216,8 +210,7 @@ theoremₛ quote_line_instance_intro
     exact FirstOrder.Derives.context_weaken
       (Γ := ([] : Context signature [])) (Δ := Γ) (by simp)
       (FirstOrder.Derives.theory_weaken hExpression (by
-        simpa [sourceCode, bodyCode] using
-          (QuineEncoding.quote_formula_abstract_free_top formula)))
+        balance [QuineEncoding.quote_formula_abstract_free_top]))
   let abstractBody : SetFormula [SetSort.set] [] :=
     formula_abstract_free_top_condition
       (.bvar .here) (bodyCode.weakenBound SetSort.set)
@@ -247,12 +240,7 @@ theoremₛ quote_line_instance_intro
       VariableSubstitution.liftBound, VariableSubstitution.weakenBound,
       finite_numeral_term_substituteMapped]
       using hAbstractTarget
-  apply line_instance_intro verifier sequence certificates bodyCode
-    premiseIndex index hPremiseBound hBodyBound
-  · simpa [bodyCode] using hCertificate
-  · exact hBodyCode
-  · exact hAbstract
-  · simpa [bodyCode] using hCurrent
+  balance [line_instance_intro, hCertificate, hBodyCode, hAbstract, hCurrent]
 
 end IntrinsicForallGeneralization
 end ProofT

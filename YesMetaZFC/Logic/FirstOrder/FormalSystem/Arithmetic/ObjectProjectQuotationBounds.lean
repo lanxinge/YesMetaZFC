@@ -47,8 +47,7 @@ set_option autoImplicit false
 
 private theoremₛ cons_tail (head tail : Nat) :
     tail < godel_pair_value 1 (godel_pair_value head tail) + 1 := by
-  exact Nat.lt_succ_of_le (Nat.le_trans (right_le_godel_pair_value head tail)
-    (right_le_godel_pair_value _ _))
+  balance [Nat.lt_succ_of_le, Nat.le_trans, right_le_godel_pair_value]
 
 private theoremₛ atom_le (tag : Nat) (children : List Tree) :
     treeValue (.node tag children) ≤ treeValue (atom tag children) := by

@@ -102,16 +102,12 @@ theoremₛ variable_ext_m {Γ : SortContext σ₀} {C : Z2.sort_m → Sort u}
 @[simp] theoremₛ renaming_id_m {Γ} :
     @Eq (VariableRenaming (context_m Γ) (context_m Γ))
       (renaming_m VariableRenaming.id) VariableRenaming.id := by
-  apply variable_ext_m
-  intro s v
-  exact renaming_variable_m _ v
+  balance [variable_ext_m, renaming_variable_m]
 
 @[simp] theoremₛ renaming_weaken_m {Γ} (s : Arithmetic.sort_m) :
     @Eq (VariableRenaming (context_m Γ) (context_m (s :: Γ)))
       (renaming_m (VariableRenaming.weaken s)) (VariableRenaming.weaken Z2.sort_m.num) := by
-  apply variable_ext_m
-  intro t v
-  exact renaming_variable_m _ v
+  balance [variable_ext_m, renaming_variable_m]
 
 @[simp] theoremₛ renaming_lift_m {Γ Δ} (s ρ) :
     @Eq (VariableRenaming (context_m (s :: Γ)) (context_m (s :: Δ)))

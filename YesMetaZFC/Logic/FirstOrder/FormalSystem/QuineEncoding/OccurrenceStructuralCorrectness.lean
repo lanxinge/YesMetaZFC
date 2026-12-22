@@ -232,10 +232,8 @@ theoremₛ quote_arguments_free_index_occurs
   match arguments with
   | .nil => exact False.elim h
   | .cons x xs =>
-      apply occ_cons index (quote_term x) (quote_arguments xs)
-        (quote_arguments_code_mem_expression (.cons x xs))
-      exact h.imp (quote_term_free_index_occurs index x)
-        (quote_arguments_free_index_occurs index xs)
+      refine_balance [occ_cons, quote_term x, quote_arguments xs, quote_arguments_code_mem_expression (.cons x xs)]
+      balance [h.imp, quote_term_free_index_occurs, quote_arguments_free_index_occurs]
 
 end
 

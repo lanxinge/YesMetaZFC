@@ -189,8 +189,7 @@ theoremₛ branch_positive (kind n input output)
     Derives intrinsic_zfc_theory [] (branch kind (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) := by
   obtain ⟨closed, hRun, rfl⟩ := Option.map_eq_some_iff.mp h
   obtain ⟨bodies, hBodies, rfl⟩ := inputs_of_run kind n input closed hRun
-  exact bounded_transport kind _ _ _ (Metatheory.Derives.equality_symm (limit_evaluate _ _))
-    (bounded_positive kind n input bodies hBodies)
+  balance [bounded_transport, Metatheory.Derives.equality_symm, limit_evaluate, bounded_positive]
 
 theoremₛ branch_negative (kind) (n : Nat) (input : Tree) (output : Nat)
     (h : (SchemaClosure.run kind n input).map treeValue ≠ some output) :

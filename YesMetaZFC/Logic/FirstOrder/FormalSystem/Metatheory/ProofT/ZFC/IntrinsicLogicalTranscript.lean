@@ -106,8 +106,7 @@ theoremₛ intrinsic_zfc_equality_reflexivity_row_instance
       (sequence ·ₘ numₘ(index)) ≐ₘ equality_reflexivity_row_formula_code row) :
     Γ ⊢ₘ[intrinsic_zfc_theory]
       row_instance checked_verifier sequence certificates index := by
-  have hPayloadBound := intrinsic_zfc_certificate_payload_bound_of_at certificates
-    (equality_reflexivity_row_branch_code row) index hBranchBound hLogicalCertificate
+  haveₛ hPayloadBound := intrinsic_zfc_certificate_payload_bound_of_at via []
   have hLine := quote_equality_reflexivity_line_intro
     (T := intrinsic_zfc_theory)
     expression_encoding_theory_subset_intrinsic_zfc_theory
@@ -115,9 +114,7 @@ theoremₛ intrinsic_zfc_equality_reflexivity_row_instance
     (by simpa [equality_reflexivity_row_formula_code] using hCurrent)
   have hFormulaAt := intrinsic_zfc_quote_formula_code_at (Γ := Γ)
     (.equal row.term row.term)
-  simpa only [row_instance] using FirstOrder.Derives.conj_intro
-    (formula_condition_of_equality checked_verifier _ _
-      (Metatheory.Derives.equality_symm hCurrent) hFormulaAt) hLine
+  balance [FirstOrder.Derives.conj_intro, formula_condition_of_equality, Metatheory.Derives.equality_symm]
 
 end ZFC
 end ProofT
@@ -218,15 +215,11 @@ theoremₛ intrinsic_zfc_logical_transcript_row_formula_code_member
         intrinsic_zfc_forall_distribution_formula_code_member
           row.antecedent row.consequent
   | vacuous_forall row =>
-      simpa [logical_transcript_row_formula_code,
-        vacuous_forall_row_formula_code] using
-        intrinsic_zfc_vacuous_forall_formula_code_member row.body
+      balance [intrinsic_zfc_vacuous_forall_formula_code_member]
   | equality_substitution row =>
-      simpa [logical_transcript_row_formula_code] using
-        intrinsic_zfc_equality_substitution_formula_code_member row
+      balance [intrinsic_zfc_equality_substitution_formula_code_member]
   | equality_reflexivity row =>
-      simpa [logical_transcript_row_formula_code] using
-        intrinsic_zfc_equality_reflexivity_formula_code_member row
+      balance [intrinsic_zfc_equality_reflexivity_formula_code_member]
 
 theoremₛ intrinsic_zfc_logical_transcript_row_certificate_member
     .. [QuotationNumbering σ]
@@ -236,28 +229,15 @@ theoremₛ intrinsic_zfc_logical_transcript_row_certificate_member
       logical_transcript_row_certificate_code row ∈ₘ ωₘ := by
   cases row with
   | specialization row =>
-      simpa [logical_transcript_row_certificate_code,
-        logical_transcript_row_branch_code] using
-        intrinsic_zfc_specialization_certificate_member
-          row.body row.replacement
+      balance [intrinsic_zfc_specialization_certificate_member]
   | forall_distribution row =>
-      simpa [logical_transcript_row_certificate_code,
-        logical_transcript_row_branch_code] using
-        intrinsic_zfc_forall_distribution_certificate_member
-          row.antecedent row.consequent
+      balance [intrinsic_zfc_forall_distribution_certificate_member]
   | vacuous_forall row =>
-      simpa [logical_transcript_row_certificate_code,
-        logical_transcript_row_branch_code,
-        vacuous_forall_row_branch_code] using
-        intrinsic_zfc_vacuous_forall_certificate_member row.body
+      balance [intrinsic_zfc_vacuous_forall_certificate_member]
   | equality_substitution row =>
-      simpa [logical_transcript_row_certificate_code,
-        logical_transcript_row_branch_code] using
-        intrinsic_zfc_equality_substitution_certificate_member row
+      balance [intrinsic_zfc_equality_substitution_certificate_member]
   | equality_reflexivity row =>
-      simpa [logical_transcript_row_certificate_code,
-        logical_transcript_row_branch_code] using
-        intrinsic_zfc_equality_reflexivity_certificate_member row
+      balance [intrinsic_zfc_equality_reflexivity_certificate_member]
 
 theoremₛ intrinsic_zfc_logical_transcript_row_instance
     .. [QuotationNumbering σ]
@@ -326,10 +306,8 @@ theoremₛ intrinsic_zfc_logical_transcript_condition
   apply intro_of_mapped_rows intrinsic_zfc_row_support checked_verifier rows
     logical_transcript_row_formula_code logical_transcript_row_certificate_code hNonempty
     (intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega rows.length)
-  · intro row _
-    exact intrinsic_zfc_logical_transcript_row_formula_code_member row
-  · intro row _
-    exact intrinsic_zfc_logical_transcript_row_certificate_member row
+  · balance [intrinsic_zfc_logical_transcript_row_formula_code_member]
+  · balance [intrinsic_zfc_logical_transcript_row_certificate_member]
   · intro index hIndex hCurrent hLogicalCertificate
     let row := rows[index]
     have hBranchBound :
@@ -337,23 +315,15 @@ theoremₛ intrinsic_zfc_logical_transcript_condition
           logical_transcript_row_branch_code row ∈ₘ ωₘ := by
       cases row with
       | specialization row =>
-          simpa [logical_transcript_row_branch_code] using
-            intrinsic_zfc_specialization_branch_certificate_member
-              row.body row.replacement
+          balance [intrinsic_zfc_specialization_branch_certificate_member]
       | forall_distribution row =>
-          simpa [logical_transcript_row_branch_code] using
-            intrinsic_zfc_forall_distribution_branch_certificate_member
-              row.antecedent row.consequent
+          balance [intrinsic_zfc_forall_distribution_branch_certificate_member]
       | vacuous_forall row =>
-          simpa [logical_transcript_row_branch_code,
-            vacuous_forall_row_branch_code] using
-            intrinsic_zfc_vacuous_forall_branch_certificate_member row.body
+          balance [intrinsic_zfc_vacuous_forall_branch_certificate_member]
       | equality_substitution row =>
-          simpa [logical_transcript_row_branch_code] using
-            intrinsic_zfc_equality_substitution_branch_certificate_member row
+          balance [intrinsic_zfc_equality_substitution_branch_certificate_member]
       | equality_reflexivity row =>
-          simpa [logical_transcript_row_branch_code] using
-            intrinsic_zfc_equality_reflexivity_branch_certificate_member row
+          balance [intrinsic_zfc_equality_reflexivity_branch_certificate_member]
     balance [intrinsic_zfc_logical_transcript_row_instance]
 
 theoremₛ intrinsic_zfc_vacuous_forall_transcript_condition

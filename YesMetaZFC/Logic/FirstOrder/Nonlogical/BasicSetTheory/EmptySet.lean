@@ -103,14 +103,7 @@ theoremₛ empty_separation_spec_iff
     apply FirstOrder.Derives.imp_intro
     apply FirstOrder.Derives.iff_intro
     · apply FirstOrder.Derives.iff_intro
-      · have hLeft := FirstOrder.Derives.iff_elim_left
-          (FirstOrder.Derives.assumption (T := T) (by simp :
-            (member ↔ₘ (sourceMember ∧ₘ ¬ₘ reflexive)) ∈
-              (member ::
-                (member ↔ₘ (sourceMember ∧ₘ ¬ₘ reflexive)) ::
-                  reflexive :: FreshVariable.extendContext SetSort.set Γ)))
-          (FirstOrder.Derives.assumption (T := T) List.mem_cons_self)
-        exact FirstOrder.Derives.conj_elim_right hLeft
+      · derive_prop
       · have hNotReflexive :
             (¬ₘ reflexive) ::
               (member ↔ₘ (sourceMember ∧ₘ ¬ₘ reflexive)) ::
@@ -138,22 +131,7 @@ theoremₛ empty_separation_spec_iff
                   reflexive :: FreshVariable.extendContext SetSort.set Γ)))
           hConjunction
     · apply FirstOrder.Derives.iff_intro
-      · have hNotReflexive := FirstOrder.Derives.iff_elim_left
-          (FirstOrder.Derives.assumption (T := T) (by simp :
-            (member ↔ₘ ¬ₘ reflexive) ∈
-              (member :: (member ↔ₘ ¬ₘ reflexive) :: reflexive ::
-                FreshVariable.extendContext SetSort.set Γ)))
-          (FirstOrder.Derives.assumption (T := T) List.mem_cons_self)
-        have hSourceMember :
-            member :: (member ↔ₘ ¬ₘ reflexive) :: reflexive ::
-              FreshVariable.extendContext SetSort.set Γ ⊢ₘ[T]
-                sourceMember :=
-          FirstOrder.Derives.contradiction_elim
-          (FirstOrder.Derives.assumption (T := T) (by simp : reflexive ∈
-            (member :: (member ↔ₘ ¬ₘ reflexive) :: reflexive ::
-              FreshVariable.extendContext SetSort.set Γ)))
-          hNotReflexive
-        balance [FirstOrder.Derives.conj_intro]
+      · derive_prop
       · have hConjunction :
             (sourceMember ∧ₘ ¬ₘ reflexive) ::
               (member ↔ₘ ¬ₘ reflexive) :: reflexive ::
@@ -178,9 +156,7 @@ theoremₛ empty_set_unique
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[extensionality_theory]
       empty_set_spec left ⟶ₘ empty_set_spec right ⟶ₘ (left ≐ₘ right) := by
-  simpa [empty_set_spec] using
-    (membership_specification_unique
-      (Γ := Γ) left right (empty_condition (bound := []) (free := free)))
+  balance [membership_specification_unique]
 
 /-- 空集常量定义公理可在任意候选项处实例化。 -/
 theoremₛ empty_set_definition_instance_derives
@@ -403,12 +379,8 @@ theoremₛ not_set_has_member_implies_empty_set_spec
     apply FirstOrder.Derives.imp_intro
     apply FirstOrder.Derives.imp_intro
     apply FirstOrder.Derives.iff_intro
-    · exact FirstOrder.Derives.contradiction_elim
-        (FirstOrder.Derives.assumption List.mem_cons_self)
-        (FirstOrder.Derives.assumption (by simp))
-    · exact FirstOrder.Derives.contradiction_elim
-        (FirstOrder.Derives.assumption (by simp))
-        (FirstOrder.Derives.assumption List.mem_cons_self)
+    · derive_prop
+    · derive_prop
   simpa [set_has_member, empty_set_spec, empty_condition,
     membership_specification, element, member, reflexive,
     FreshVariable.newest] using!

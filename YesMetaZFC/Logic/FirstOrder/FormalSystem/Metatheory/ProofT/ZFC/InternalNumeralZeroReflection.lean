@@ -35,12 +35,10 @@ theoremₛ zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   rw [← hCode]
   exact h
 
-theoremₛ successor_nonzero_derives : Derives intrinsic_zfc_theory [] successorNonzeroBody :=
-  Derives.imp_elim
-    (Derives.theory_weaken intrinsic_zfc_arithmetic_support.toArithmeticSupport.contains_empty_set
-      (member_implies_set_nonempty (.fvar .here) Sₘ(.fvar .here)))
-    (Derives.theory_weaken intrinsic_zfc_arithmetic_support.toArithmeticSupport.contains_successor
-      (mem_successor_self (.fvar .here)))
+theoremₛ successor_nonzero_derives : Derives intrinsic_zfc_theory [] successorNonzeroBody := by
+  balance [Derives.imp_elim, (member_implies_set_nonempty (.fvar .here) Sₘ(.fvar .here)).theory_weaken
+    intrinsic_zfc_arithmetic_support.contains_empty_set,
+    (mem_successor_self (.fvar .here)).theory_weaken intrinsic_zfc_arithmetic_support.contains_successor]
 
 theoremₛ nonzero (h𝒩)
     {input named : 𝒩.Carrier .set} (hInput : mem 𝒩 input (w 𝒩)) (hNamed hGraph) (hNonzero : input ≠ z 𝒩) :

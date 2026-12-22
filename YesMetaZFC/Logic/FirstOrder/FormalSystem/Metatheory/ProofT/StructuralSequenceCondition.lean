@@ -249,12 +249,7 @@ theoremₛ object_sequence_code_step_condition_delta0
     Formula.IsDelta0 set_levy_bound
       (object_sequence_code_step_condition
         sequence trace index element) := by
-  exact Formula.IsDelta0.conj
-    (Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.membership 𝒂ₘ(element, ωₘ))
-    (Formula.IsDelta0.equal
-      (trace ·ₘ Sₘ(index))
-      (Sₘ(godel_pairₘ(trace ·ₘ index, element))))
+  balance [Formula.IsDelta0.conj, Formula.IsDelta0.rel, Formula.IsDelta0.equal, trace]
 
 theoremₛ object_sequence_code_row_condition_delta0
     {bound free}
@@ -262,12 +257,7 @@ theoremₛ object_sequence_code_row_condition_delta0
     Formula.IsDelta0 set_levy_bound
       (object_sequence_code_row_condition
         sequence trace code index) := by
-  exact Formula.IsDelta0.conj
-    (Formula.IsDelta0.rel (ℬ := set_levy_bound)
-      RelationSymbol.membership
-      𝒂ₘ(sequence ·ₘ index, Sₘ(code)))
-    (object_sequence_code_step_condition_delta0
-      sequence trace index (sequence ·ₘ index))
+  balance [Formula.IsDelta0.conj, Formula.IsDelta0.rel, sequence, object_sequence_code_step_condition_delta0]
 
 theoremₛ object_sequence_code_pointwise_condition_delta0
     {bound free}
@@ -280,11 +270,7 @@ theoremₛ object_sequence_code_pointwise_condition_delta0
     trace.weakenBound SetSort.set
   let codeOne : SetTerm (SetSort.set :: bound) free :=
     code.weakenBound SetSort.set
-  have hRow := object_sequence_code_row_condition_delta0
-    sequenceOne traceOne codeOne (.bvar .here)
-  simpa [object_sequence_code_pointwise_condition, sequenceOne,
-    traceOne, codeOne, Formula.LevyBound.boundedForall] using
-    Formula.IsDelta0.bounded_forall (domₘ(sequence)) hRow
+  balance [Formula.IsDelta0.bounded_forall, object_sequence_code_row_condition_delta0]
 
 private theoremₛ object_sequence_trace_code_bound_delta0
     {bound free}
@@ -301,10 +287,7 @@ private theoremₛ object_sequence_trace_code_bound_delta0
     Formula.IsDelta0.rel (ℬ := set_levy_bound)
       RelationSymbol.membership
       𝒂ₘ(traceOne ·ₘ (.bvar .here), Sₘ(codeOne))
-  simpa [sequence_trace_code_bound, traceOne, codeOne,
-    Formula.LevyBound.boundedForall] using
-    (Formula.IsDelta0.bounded_forall
-      (domₘ(trace)) hBody)
+  balance [Formula.IsDelta0.bounded_forall]
 
 private theoremₛ object_sequence_domain_code_bound_delta0
     {bound free}
@@ -354,10 +337,7 @@ theoremₛ object_sequence_code_trace_condition_delta0
     object_sequence_code_trace_body sequenceOne codeOne (.bvar .here)
   have hBody := object_sequence_code_trace_body_delta0
     sequenceOne codeOne (.bvar .here)
-  simpa [object_sequence_code_trace_condition, sequenceOne, codeOne,
-    traceBody, Formula.LevyBound.boundedExists] using
-    Formula.IsDelta0.bounded_exists
-      (seq_spaceₘ(ωₘ)) hBody
+  balance [Formula.IsDelta0.bounded_exists]
 
 theoremₛ object_sequence_code_condition_delta0
     {bound free}
@@ -369,18 +349,14 @@ theoremₛ object_sequence_code_condition_delta0
       sequence_domain_code_bound sequence code)
   have hPrefix : Formula.IsDelta0 set_levy_bound prefixFormula := by
     balance [Formula.IsDelta0.conj, Formula.IsDelta0.rel, RelationSymbol.membership]
-  have hTrace := object_sequence_code_trace_condition_delta0 sequence code
-  simpa [object_sequence_code_condition, prefixFormula] using
-    Formula.IsDelta0.conj hPrefix hTrace
+  balance [Formula.IsDelta0.conj, object_sequence_code_trace_condition_delta0]
 
 theoremₛ structural_proof_sequence_code_condition_delta0
     {bound free}
     (sequence code : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (structural_proof_sequence_code_condition sequence code) := by
-  simpa [structural_proof_sequence_code_condition] using
-    object_sequence_code_condition_delta0
-      (syntax_formula_code_set_term : SetTerm bound free) sequence code
+  balance [object_sequence_code_condition_delta0]
 
 end ProofT
 end FormalSystem

@@ -36,10 +36,7 @@ noncomputable def formula_condition_template : FormulaTemplate.Unary where
 
 theoremₛ formula_condition_template_delta0 :
     Formula.IsDelta0 set_levy_bound
-      formula_condition_template.body := by
-  simpa [formula_condition_template] using
-    formula_payload_condition_delta0
-      (.fvar .here : SetOpenTerm [SetSort.set])
+      formula_condition_template.body := by balance [formula_payload_condition_delta0]
 
 noncomputable def checked_verifier_for
     (branches : List (BoundedBinaryBranch schema_free)) : CheckedVerifier :=

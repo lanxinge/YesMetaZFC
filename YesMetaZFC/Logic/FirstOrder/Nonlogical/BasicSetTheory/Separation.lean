@@ -136,9 +136,7 @@ theoremₛ separation_unique
     Γ ⊢ₘ[extensionality_theory]
       predicate.separation_spec source left ⟶ₘ
         predicate.separation_spec source right ⟶ₘ (left ≐ₘ right) := by
-  simpa [separation_spec] using
-    (membership_specification_unique
-      (Γ := Γ) left right (predicate.separation_condition source))
+  balance [membership_specification_unique]
 
 end SetPredicate
 end BasicSetTheory

@@ -132,8 +132,7 @@ theoremₛ kernelMatrix (kind) {middle n input output}
 theoremₛ kernel (kind) {n input output}
     (hn hi ho) :
     Positive 𝒩 (SchemaKernelJoin.condition kind n input output) :=
-  ternary (SchemaKernelJoin.template kind)
-    (quantify h𝒩 1 (successor h𝒩 (fvar _)) (kernelMatrix h𝒩 kind (bvar _) (fvar _) (fvar _) (fvar _))) hn hi ho
+  fillₛ ternary via [quantify h𝒩 1 (successor h𝒩 (fvar _)) (kernelMatrix h𝒩 kind (bvar _) (fvar _) (fvar _) (fvar _))]
 
 theoremₛ packetMatrix (tag : Nat) (kind) {env}
     {packet output} (he : ∀ i, Evaluates 𝒩 (env i))

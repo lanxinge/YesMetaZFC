@@ -89,11 +89,7 @@ theoremₛ fixed_row_instance
   have hFormulaAtSequence :
       ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
         formula_code_atₘ(numₘ(0), fixed_formula_sequence ·ₘ numₘ(index)) :=
-    formula_code_at_of_equality
-      (numₘ(0) : SetOpenTerm [])
-      fixed_table.formula_elements[index]
-      (fixed_formula_sequence ·ₘ numₘ(index))
-      hFormulaValue hFormulaAtElement
+    (fillₛ formula_code_at_of_equality via [])
   have hCertificateValue :
       ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
         fixed_certificate_sequence ·ₘ numₘ(index) ≐ₘ
@@ -175,10 +171,7 @@ theoremₛ fixed_row_instance
       ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
         Sₘ(fixed_certificate_sequence ·ₘ numₘ(index)) ≐ₘ
           Sₘ(numₘ(ProofCode.godel_pair_value 1 row.1)) :=
-    successor_of_equality
-      (fixed_certificate_sequence ·ₘ numₘ(index))
-      (numₘ(ProofCode.godel_pair_value 1 row.1))
-      hCertificateFull
+    (fillₛ successor_of_equality .. hCertificateFull)
   have hPayloadBound :
       ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
         certificate_payload_bound
@@ -207,17 +200,8 @@ theoremₛ fixed_row_instance
       Term.rename, Term.renameMapped, Arguments.renameMapped,
       Renaming.emptyFree, Term.embedClosed, Arguments.embedClosed] using
       hFixedCondition
-  exact FirstOrder.Derives.conj_intro
-    (show ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
-      checked_verifier.formula_condition
-        (fixed_formula_sequence ·ₘ numₘ(index)) from by
-      change ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
-        formula_code_atₘ(numₘ(0), fixed_formula_sequence ·ₘ numₘ(index))
-      exact hFormulaAtSequence)
-    (IntrinsicTheoryLine.line_instance_intro
-      checked_verifier fixed_formula_sequence fixed_certificate_sequence
-      (numₘ(row.1) : SetOpenTerm []) index
-      hPayloadBound hCertificateValue hCondition)
+  balance [FirstOrder.Derives.conj_intro, hFormulaAtSequence, fixed_formula_sequence,
+    IntrinsicTheoryLine.line_instance_intro]
 
 theoremₛ fixed_sequence_condition :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]

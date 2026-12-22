@@ -90,8 +90,7 @@ theoremₛ bounded_witness_closure_delta0
   | nil outer =>
       simpa [bounded_witness_closure] using hBody
   | cons bound rest ih =>
-      simpa [bounded_witness_closure] using
-        Formula.IsDelta0.bounded_exists bound (ih hBody)
+      balance [Formula.IsDelta0.bounded_exists, ih]
 
 /-! ## 有界闭包的类型化运输 -/
 
@@ -181,8 +180,7 @@ theoremₛ bounded_witness_closure_cons_intro
             result.boundSubstitution result.freeSubstitution)) :
     Γ ⊢ₘ[T]
       bounded_witness_closure (.cons bound rest) body := by
-  apply bounded_exists_intro bound (bounded_witness_closure rest body)
-    witness hBound
+  refine_balance [bounded_exists_intro bound (bounded_witness_closure rest body)]
   change Γ ⊢ₘ[T]
     Formula.substituteMapped
       (VariableSubstitution.instantiateTop witness)
@@ -254,8 +252,7 @@ theoremₛ bounded_witness_closure_intro_assignment
         outerSubstitution VariableSubstitution.freeId := by
   induction plan with
   | nil outer =>
-      simpa [BoundedWitnessAssignment.finalSubstitution,
-        bounded_witness_closure] using hBody
+      balance [hBody]
   | @cons outer inner bound rest ih =>
       rcases assignment with ⟨⟨witness, hBound⟩, tail⟩
       let transformedBound : SetOpenTerm free :=
@@ -422,11 +419,7 @@ theoremₛ BoundedBinaryBranch.condition_closed_delta0
     (formula certificate) :
     Formula.IsDelta0 set_levy_bound
       (branch.condition_closed formula certificate) := by
-  simpa [BoundedBinaryBranch.condition_closed] using
-    bounded_witness_closure_delta0 branch.plan
-      (branch.delta0
-        (weaken_bound_context branch.bound formula)
-        (weaken_bound_context branch.bound certificate))
+  balance [bounded_witness_closure_delta0, branch.delta0, weaken_bound_context]
 
 theoremₛ BoundedBinaryBranch.condition_closed_sigma1
     ..
@@ -457,10 +450,7 @@ theoremₛ bounded_binary_condition_list_delta0
   | nil =>
       exact Formula.IsDelta0.falsum
   | cons branch rest ih =>
-      simpa [bounded_binary_condition_list] using
-        Formula.IsDelta0.disj
-          (branch.condition_closed_delta0 formula certificate)
-          ih
+      balance [Formula.IsDelta0.disj, branch.condition_closed_delta0]
 
 theoremₛ bounded_binary_condition_list_of_mem
     {T : SetTheory}
@@ -479,11 +469,8 @@ theoremₛ bounded_binary_condition_list_of_mem
       simp at hBranch
   | cons head rest ih =>
       rcases List.mem_cons.mp hBranch with rfl | hBranch
-      · simpa [bounded_binary_condition_list] using
-          FirstOrder.Derives.disj_intro_left hCondition
-      · simpa [bounded_binary_condition_list] using
-          FirstOrder.Derives.disj_intro_right
-            (ih hBranch)
+      · balance [FirstOrder.Derives.disj_intro_left]
+      · balance [FirstOrder.Derives.disj_intro_right, ih]
 
 theoremₛ bounded_binary_condition_list_neg
     {T : SetTheory}
@@ -498,8 +485,7 @@ theoremₛ bounded_binary_condition_list_neg
       ¬ₘ(bounded_binary_condition_list branches formula certificate) := by
   induction branches with
   | nil =>
-      exact FirstOrder.Derives.neg_intro
-        (FirstOrder.Derives.assumption List.mem_cons_self)
+      derive_prop
   | cons head rest ih =>
       let headCondition : SetOpenFormula free :=
         head.condition_closed formula certificate
@@ -511,8 +497,7 @@ theoremₛ bounded_binary_condition_list_neg
         apply ih
         intro branch hBranch
         exact hReject branch (by simp [hBranch])
-      simpa [bounded_binary_condition_list, headCondition, restCondition]
-        using IntrinsicSchema.disj_neg hHeadNeg hRestNeg
+      balance [IntrinsicSchema.disj_neg]
 
 /-- 带闭包 schema 分支的统一有限析取。 -/
 noncomputable def bounded_condition_list
@@ -536,10 +521,7 @@ theoremₛ bounded_condition_list_delta0
   | nil =>
       exact Formula.IsDelta0.falsum
   | cons branch rest ih =>
-      simpa [bounded_condition_list] using
-        Formula.IsDelta0.disj
-          (branch.condition_closed_delta0 formula certificate base)
-          ih
+      balance [Formula.IsDelta0.disj, branch.condition_closed_delta0]
 
 theoremₛ bounded_condition_list_of_mem
     {T : SetTheory}
@@ -557,11 +539,8 @@ theoremₛ bounded_condition_list_of_mem
       simp at hBranch
   | cons head rest ih =>
       rcases List.mem_cons.mp hBranch with rfl | hBranch
-      · simpa [bounded_condition_list] using
-          FirstOrder.Derives.disj_intro_left hCondition
-      · simpa [bounded_condition_list] using
-          FirstOrder.Derives.disj_intro_right
-            (ih hBranch)
+      · balance [FirstOrder.Derives.disj_intro_left]
+      · balance [FirstOrder.Derives.disj_intro_right, ih]
 
 theoremₛ bounded_condition_list_neg
     {T : SetTheory}
@@ -576,8 +555,7 @@ theoremₛ bounded_condition_list_neg
       ¬ₘ(bounded_condition_list branches formula certificate base) := by
   induction branches with
   | nil =>
-      exact FirstOrder.Derives.neg_intro
-        (FirstOrder.Derives.assumption List.mem_cons_self)
+      derive_prop
   | cons head rest ih =>
       let headCondition : SetOpenFormula free :=
         head.condition_closed formula certificate base
@@ -589,8 +567,7 @@ theoremₛ bounded_condition_list_neg
         apply ih
         intro branch hBranch
         exact hReject branch (by simp [hBranch])
-      simpa [bounded_condition_list, headCondition, restCondition]
-        using IntrinsicSchema.disj_neg hHeadNeg hRestNeg
+      balance [IntrinsicSchema.disj_neg]
 
 end ProofT
 end FormalSystem

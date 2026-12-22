@@ -54,39 +54,21 @@ theoremₛ separation_ne_hilbertize {n} (schema : Project.UnarySchema n) :
     project_sentence (_root_.YesMetaZFC.SetTheory.Axioms.Schema.separation schema) ≠
       Formula.hilbertize SetSort.set
         (project_sentence (_root_.YesMetaZFC.SetTheory.Axioms.Schema.separation schema)) := by
-  apply ne_hilbertize_of_false
-  exact (forallClosure_isHilbert
-    (_root_.YesMetaZFC.SetTheory.Axioms.Schema.separationCore schema) (by
-      simp [_root_.YesMetaZFC.SetTheory.Axioms.Schema.separationCore,
-        Formula.FreeClosed, schema.code.closed])).trans (by
-      simp only [_root_.YesMetaZFC.SetTheory.Axioms.Schema.separationCore,
-        project_formula, isHilbert])
+  balance [ne_hilbertize_of_false, forallClosure_isHilbert]
 
 /-- 收集实例的像集存在量词保留在当前内在 AST 中。 -/
 theoremₛ collection_ne_hilbertize {n} (schema : Project.BinarySchema n) :
     project_sentence (_root_.YesMetaZFC.SetTheory.Axioms.Schema.collection schema) ≠
       Formula.hilbertize SetSort.set
         (project_sentence (_root_.YesMetaZFC.SetTheory.Axioms.Schema.collection schema)) := by
-  apply ne_hilbertize_of_false
-  exact (forallClosure_isHilbert
-    (_root_.YesMetaZFC.SetTheory.Axioms.Schema.collectionCore schema) (by
-      simp [_root_.YesMetaZFC.SetTheory.Axioms.Schema.collectionCore, Formula.FreeClosed,
-        Project.Formula.forallMem, Project.Formula.existsMem,
-        Project.Term.newest, schema.code.closed])).trans (by
-      simp only [_root_.YesMetaZFC.SetTheory.Axioms.Schema.collectionCore, project_formula, isHilbert, Bool.and_false])
+  balance [ne_hilbertize_of_false, forallClosure_isHilbert]
 
 /-- Jech 风格替换也有同一旧 quotation 冲突；此声明不把替换新增为 ZFC 原始公理。 -/
 theoremₛ replacement_ne_hilbertize .. (schema) :
     project_sentence (_root_.YesMetaZFC.SetTheory.Axioms.Schema.replacement schema) ≠
       Formula.hilbertize SetSort.set
         (project_sentence (_root_.YesMetaZFC.SetTheory.Axioms.Schema.replacement schema)) := by
-  apply ne_hilbertize_of_false
-  exact (forallClosure_isHilbert
-    (_root_.YesMetaZFC.SetTheory.Axioms.Schema.replacementCore schema) (by
-      simp [_root_.YesMetaZFC.SetTheory.Axioms.Schema.replacementCore, Formula.FreeClosed,
-        Project.Formula.existsMem,
-        Project.Term.newest, schema.code.closed])).trans (by
-      simp only [_root_.YesMetaZFC.SetTheory.Axioms.Schema.replacementCore, project_formula, isHilbert, Bool.and_false])
+  balance [ne_hilbertize_of_false, forallClosure_isHilbert]
 
 /-- 新 quotation 在所有上述碰撞对上均保持严格区分。 -/
 theoremₛ intrinsic_quote_ne_hilbertize (formula)

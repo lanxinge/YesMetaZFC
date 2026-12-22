@@ -158,8 +158,7 @@ theoremₛ natural_le_lt_transitivity_instance_derives
     (Γ := Γ) body (.cons upper (.cons middle (.cons point .nil)))
     (by simpa [natural_le_lt_transitivity_axiom, body] using
       natural_le_lt_transitivity_axiom_derives)
-  simpa only [subst_free, body, natural_le_lt_transitivity_instance] using
-    hInstance
+  balance [hInstance]
 
 /-- 配数坐标界可在任意开放上下文中直接实例化。 -/
 theoremₛ natural_godel_pairing_coordinate_bound_instance_derives
@@ -174,8 +173,7 @@ theoremₛ natural_godel_pairing_coordinate_bound_instance_derives
     (Γ := Γ) body (.cons right (.cons left .nil))
     (by simpa [natural_godel_pairing_coordinate_bound_axiom, body] using
       natural_godel_pairing_coordinate_bound_axiom_derives)
-  simpa only [subst_free, body,
-    natural_godel_pairing_coordinate_bound_instance] using hInstance
+  balance [hInstance]
 
 /-- 两个自然数坐标都严格小于带后继外壳的配数节点。 -/
 theoremₛ natural_godel_pairing_coordinates_lt_node

@@ -137,13 +137,7 @@ theoremₛ intrinsic_zfc_specialization_row_instance
           (quote (Formula.instantiateTop replacement body) : SetOpenTerm [])) :
     Γ ⊢ₘ[intrinsic_zfc_theory]
       row_instance checked_verifier sequence certificates index := by
-  have hPayloadBound := intrinsic_zfc_certificate_payload_bound_of_at
-    certificates
-    (specialization_certificate_code_term
-      (quote body : SetOpenTerm [])
-      (quote_term replacement : SetOpenTerm [])
-      (quote (Formula.instantiateTop replacement body) : SetOpenTerm []))
-    index hBranchBound hLogicalCertificate
+  haveₛ hPayloadBound := intrinsic_zfc_certificate_payload_bound_of_at via []
   have hLine := quote_specialization_line_intro
     (T := intrinsic_zfc_theory)
     expression_encoding_theory_subset_intrinsic_zfc_theory
@@ -151,9 +145,7 @@ theoremₛ intrinsic_zfc_specialization_row_instance
     hPayloadBound hLogicalCertificate hCurrent
   have hFormulaAt := intrinsic_zfc_quote_formula_code_at (Γ := Γ)
     (.imp (.forallE sort body) (Formula.instantiateTop replacement body))
-  simpa only [row_instance] using FirstOrder.Derives.conj_intro
-    (formula_condition_of_equality checked_verifier _ _
-      (Metatheory.Derives.equality_symm hCurrent) hFormulaAt) hLine
+  balance [FirstOrder.Derives.conj_intro, formula_condition_of_equality, Metatheory.Derives.equality_symm]
 
 theoremₛ intrinsic_zfc_specialization_transcript_condition
     {σ} [QuotationNumbering σ]
@@ -172,11 +164,7 @@ theoremₛ intrinsic_zfc_specialization_transcript_condition
     balance [intrinsic_zfc_specialization_formula_code_member]
   · intro row _
     balance [intrinsic_zfc_specialization_certificate_member]
-  · intro index hIndex hCurrent hCertificate
-    let row := rows[index]
-    exact intrinsic_zfc_specialization_row_instance _ _ row.body row.replacement index
-      (intrinsic_zfc_specialization_branch_certificate_member row.body row.replacement)
-      hCertificate hCurrent
+  · balance [intrinsic_zfc_specialization_row_instance, intrinsic_zfc_specialization_branch_certificate_member]
 
 theoremₛ intrinsic_zfc_singleton_specialization_sequence_condition
     .. [QuotationNumbering σ]
@@ -285,12 +273,7 @@ theoremₛ intrinsic_zfc_forall_distribution_row_instance
           (quote consequent : SetOpenTerm [])) :
     Γ ⊢ₘ[intrinsic_zfc_theory]
       row_instance checked_verifier sequence certificates index := by
-  have hPayloadBound := intrinsic_zfc_certificate_payload_bound_of_at
-    certificates
-    (forall_distribution_certificate_code_term
-      (quote antecedent : SetOpenTerm [])
-      (quote consequent : SetOpenTerm []))
-    index hBranchBound hLogicalCertificate
+  haveₛ hPayloadBound := intrinsic_zfc_certificate_payload_bound_of_at via []
   have hLine := quote_forall_distribution_line_intro
     (T := intrinsic_zfc_theory)
     expression_encoding_theory_subset_intrinsic_zfc_theory
@@ -299,9 +282,7 @@ theoremₛ intrinsic_zfc_forall_distribution_row_instance
   have hFormulaAt := intrinsic_zfc_quote_formula_code_at (Γ := Γ)
     (.imp (.forallE sort (.imp antecedent consequent))
       (.imp (.forallE sort antecedent) (.forallE sort consequent)))
-  simpa only [row_instance] using FirstOrder.Derives.conj_intro
-    (formula_condition_of_equality checked_verifier _ _
-      (Metatheory.Derives.equality_symm hCurrent) hFormulaAt) hLine
+  balance [FirstOrder.Derives.conj_intro, formula_condition_of_equality, Metatheory.Derives.equality_symm]
 
 theoremₛ intrinsic_zfc_forall_distribution_transcript_condition
     {σ} [QuotationNumbering σ]
@@ -320,11 +301,7 @@ theoremₛ intrinsic_zfc_forall_distribution_transcript_condition
     balance [intrinsic_zfc_forall_distribution_formula_code_member]
   · intro row _
     balance [intrinsic_zfc_forall_distribution_certificate_member]
-  · intro index hIndex hCurrent hCertificate
-    let row := rows[index]
-    exact intrinsic_zfc_forall_distribution_row_instance _ _ row.antecedent row.consequent index
-      (intrinsic_zfc_forall_distribution_branch_certificate_member row.antecedent row.consequent)
-      hCertificate hCurrent
+  · balance [intrinsic_zfc_forall_distribution_row_instance, intrinsic_zfc_forall_distribution_branch_certificate_member]
 
 structure VacuousForallRow
     (σ : Signature) (sort : σ.SortSymbol) (free : SortContext σ) where
@@ -371,8 +348,7 @@ theoremₛ intrinsic_zfc_vacuous_forall_formula_code_member
       related_formula_code_atₘ(NonlogicalSymₘ, Sₘ(numₘ(0)), code) := by
     simpa [code, finite_numeral_term] using
       related_quote_formula_code_at_of_depth body 1 (by simp)
-  have hAllRelated := related_formula_universal_code_at_intro
-    (numₘ(0)) code hZeroCarrier hBodyRelatedOne hBodyBound
+  haveₛ hAllRelated := related_formula_universal_code_at_intro .. hZeroCarrier hBodyRelatedOne hBodyBound
   exact FirstOrder.Derives.theory_weaken
     intrinsic_syntax_carrier_theory_subset_intrinsic_zfc_theory
     (intrinsic_syntax_carrier_formula_mem_of_related (numₘ(0)) _
@@ -448,9 +424,7 @@ theoremₛ intrinsic_zfc_vacuous_forall_row_instance
     FirstOrder.Derives.context_weaken (by simp)
       (FirstOrder.Derives.theory_weaken
         formal_language_encoding_theory_subset_intrinsic_zfc_theory hFormulaAtFormal)
-  simpa only [row_instance] using FirstOrder.Derives.conj_intro
-    (formula_condition_of_equality checked_verifier _ _
-      (Metatheory.Derives.equality_symm hCurrent) hFormulaAt) hLine
+  balance [FirstOrder.Derives.conj_intro, formula_condition_of_equality, Metatheory.Derives.equality_symm]
 
 end ZFC
 end ProofT

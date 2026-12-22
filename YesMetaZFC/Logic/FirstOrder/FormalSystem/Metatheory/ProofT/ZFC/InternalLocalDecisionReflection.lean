@@ -28,8 +28,7 @@ theoremₛ localMatrix (rule : ObjectLocalDecision.Rule T)
 
 theoremₛ localRule (rule hQueries) :
     Positive 𝒩 rule.template.body :=
-  quantify h𝒩 rule.arity (successor h𝒩 (fvar _))
-    (localMatrix h𝒩 rule hQueries (fun _ => bvar _) (fvar _))
+  fillₛ quantify via [successor h𝒩 (fvar _), localMatrix h𝒩 rule hQueries (fun _ => bvar _) (fvar _)]
 
 /-- 先证明任意规则，再对原有限规则表作析取，不展开或重写领域规则。 -/
 theoremₛ localTest (C : CertificateCore T)

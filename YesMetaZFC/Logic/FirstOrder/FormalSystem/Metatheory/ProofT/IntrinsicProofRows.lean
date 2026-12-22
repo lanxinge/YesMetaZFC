@@ -182,27 +182,18 @@ theoremₛ row_syntax_formula_mem_of_graph
   have hOrdinary : Γ ⊢ₘ[T]
       proof_sequence_graph_term rows ∈ₘ
         seq_spaceₘ(syntax_formula_code_set_term) :=
-    nonempty_sequence_space_member_implies_sequence_space
-      S.toFiniteSequenceSpaceSupport syntax_formula_code_set_term
-        (proof_sequence_graph_term rows)
-      hFormulaCodeNonempty hSequence
+    (fillₛ nonempty_sequence_space_member_implies_sequence_space via [S.toFiniteSequenceSpaceSupport])
   have hDomain : Γ ⊢ₘ[T]
       domₘ(proof_sequence_graph_term rows) ≐ₘ numₘ(rows.length) :=
     proof_sequence_graph_domain_eq
       (Γ := Γ) S.toFiniteSequenceSpaceSupport.toFiniteSequenceGraphSupport rows
   have hIndexMember : Γ ⊢ₘ[T]
       numₘ(index) ∈ₘ domₘ(proof_sequence_graph_term rows) :=
-    row_index_mem_of_domain
-      S.toFiniteSequenceSpaceSupport.toArithmeticSupport
-      (proof_sequence_graph_term rows)
-      rows.length index hDomain hIndex
+    (fillₛ row_index_mem_of_domain via [S.toFiniteSequenceSpaceSupport.toArithmeticSupport])
   have hApplication : Γ ⊢ₘ[T]
       (proof_sequence_graph_term rows ·ₘ numₘ(index)) ∈ₘ
         syntax_formula_code_set_term :=
-    sequence_space_member_application_mem
-      S.toFiniteSequenceSpaceSupport syntax_formula_code_set_term
-        (proof_sequence_graph_term rows) (numₘ(index))
-      hFormulaCodeNonempty hOrdinary hIndexMember
+    (fillₛ sequence_space_member_application_mem via [S.toFiniteSequenceSpaceSupport])
   have hValue := proof_row_value_of_graph
     (Γ := Γ)
     S.toFiniteSequenceSpaceSupport.toFiniteSequenceEvaluationSupport rows index hIndex
@@ -314,8 +305,7 @@ theoremₛ nat_sequence_graph_ne
     have hApplicationEquality : Δ ⊢ₘ[T]
         (leftSequence ·ₘ numₘ(index)) ≐ₘ
           (rightSequence ·ₘ numₘ(index)) :=
-      function_application_term_congr_function_of_equality
-        leftSequence rightSequence (numₘ(index)) hEquality
+      (fillₛ function_application_term_congr_function_of_equality .. (numₘ(index)) hEquality)
     have hLeftValueSymm : Δ ⊢ₘ[T]
         numₘ(leftToken) ≐ₘ (leftSequence ·ₘ numₘ(index)) :=
       Metatheory.Derives.equality_symm hLeftValue

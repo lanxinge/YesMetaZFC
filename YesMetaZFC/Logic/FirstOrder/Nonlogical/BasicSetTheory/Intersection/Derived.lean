@@ -22,10 +22,7 @@ theoremₛ intersection_eq_iff_spec
     Γ ⊢ₘ[intersection_operator_theory]
       set_nonempty_condition family ⟶ₘ
         ((candidate ≐ₘ ⋂ₘ family) ↔ₘ
-          intersection_spec family candidate) := by
-  simpa [intersection_definition_instance] using
-    (intersection_definition_instance_derives
-      (Γ := Γ) family candidate)
+          intersection_spec family candidate) := by balance [intersection_definition_instance_derives]
 
 /-- 非空族的一元交项满足直接成员规格。 -/
 theoremₛ intersection_term_spec_derives
@@ -109,8 +106,7 @@ theoremₛ unordered_pair_left_mem_derives
     Γ ⊢ₘ[pairing_operator_theory] left ∈ₘ {left, right}ₘ := by
   have hSpecification :=
     unordered_pair_term_spec_derives (Γ := Γ) left right
-  have hAt := pair_spec_membership_iff
-    left right {left, right}ₘ left hSpecification
+  haveₛ hAt := pair_spec_membership_iff via [left]
   balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.disj_intro_left,
     Metatheory.Derives.equality_refl]
 
@@ -121,8 +117,7 @@ theoremₛ unordered_pair_right_mem_derives
     Γ ⊢ₘ[pairing_operator_theory] right ∈ₘ {left, right}ₘ := by
   have hSpecification :=
     unordered_pair_term_spec_derives (Γ := Γ) left right
-  have hAt := pair_spec_membership_iff
-    left right {left, right}ₘ right hSpecification
+  haveₛ hAt := pair_spec_membership_iff via [right]
   balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.disj_intro_right,
     Metatheory.Derives.equality_refl]
 
@@ -155,10 +150,7 @@ theoremₛ binary_intersection_term_eq_intersection_pair_derives
     .. {Γ}
     (left right) :
     Γ ⊢ₘ[binary_intersection_operator_theory]
-      (left ∩ₘ right) ≐ₘ (⋂ₘ {left, right}ₘ) := by
-  simpa [binary_intersection_definition_instance] using
-    (binary_intersection_definition_instance_derives
-      (Γ := Γ) left right)
+      (left ∩ₘ right) ≐ₘ (⋂ₘ {left, right}ₘ) := by balance [binary_intersection_definition_instance_derives]
 
 /-- 配对规格把“属于每个配对成员”化为同时属于两个端点。 -/
 theoremₛ pair_common_member_condition_iff
@@ -226,10 +218,7 @@ theoremₛ pair_common_member_condition_iff
       FirstOrder.Derives.assumption (by
         simp [Θ, conjunction, FreshVariable.extendContext])
     have hCases := FirstOrder.Derives.iff_elim_left
-      (pair_spec_membership_iff
-        (left.weakenFree SetSort.set)
-        (right.weakenFree SetSort.set)
-        (pair.weakenFree SetSort.set) member hPair')
+      (fillₛ pair_spec_membership_iff .. member hPair')
       (FirstOrder.Derives.assumption List.mem_cons_self)
     apply FirstOrder.Derives.disj_elim hCases
     · have hEquality :

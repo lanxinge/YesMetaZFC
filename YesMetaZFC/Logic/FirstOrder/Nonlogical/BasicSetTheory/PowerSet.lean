@@ -92,9 +92,7 @@ theoremₛ power_set_term_spec_derives
     .. {Γ}
     (source) :
     Γ ⊢ₘ[power_set_operator_theory]
-      power_set_spec source (𝒫ₘ(source)) := by
-  simpa [power_set_definition_instance] using
-    (power_set_definition_instance_derives (Γ := Γ) source)
+      power_set_spec source (𝒫ₘ(source)) := by balance [power_set_definition_instance_derives]
 
 /-- 规范幂集项的成员关系等价于子集关系。 -/
 theoremₛ mem_power_set_term_iff_subset
@@ -113,12 +111,7 @@ theoremₛ power_set_unique
     (source left right : SetOpenTerm free) :
     Γ ⊢ₘ[extensionality_theory]
       power_set_spec source left ⟶ₘ
-        power_set_spec source right ⟶ₘ (left ≐ₘ right) := by
-  let subset : SetOpenFormula (SetSort.set :: free) :=
-    let element : SetOpenTerm (SetSort.set :: free) := .fvar .here
-    element ⊆ₘ source.weakenFree SetSort.set
-  simpa [power_set_spec, subset] using
-    (membership_specification_unique (Γ := Γ) left right subset)
+        power_set_spec source right ⟶ₘ (left ≐ₘ right) := by balance [membership_specification_unique]
 
 /-- 一个集合等于规范幂集项，当且仅当它满足幂集规格。 -/
 theoremₛ power_set_eq_iff_spec
@@ -150,8 +143,7 @@ theoremₛ power_set_eq_iff_spec
           power_set_spec source candidate ↔ₘ
             power_set_spec source power := by
       simpa [body, power_set_spec, membership_specification] using! hCongruence
-    simpa [power] using
-      FirstOrder.Derives.iff_elim_right hCongruence' hPowerSpec
+    balance [FirstOrder.Derives.iff_elim_right]
   · have hCandidateSpec :
         (power_set_spec source candidate :: Γ) ⊢ₘ[power_set_operator_theory]
           power_set_spec source candidate :=
@@ -170,8 +162,7 @@ theoremₛ power_set_eq_iff_spec
       FirstOrder.Derives.context_weaken_cons
         (assumption := power_set_spec source candidate)
         (FirstOrder.Derives.theory_weaken (by
-          intro sentence hSentence
-          exact Or.inr (Or.inr (Or.inr hSentence)))
+          theory_inclusion)
           (power_set_unique (Γ := Γ) source candidate power))
     balance [FirstOrder.Derives.imp_elim, (FirstOrder.Derives.imp_elim hUnique hCandidateSpec)]
 

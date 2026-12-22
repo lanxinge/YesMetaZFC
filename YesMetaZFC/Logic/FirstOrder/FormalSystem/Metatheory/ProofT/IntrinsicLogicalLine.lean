@@ -80,14 +80,7 @@ theoremₛ line_instance_intro
     bounded_exists_intro
       (Sₘ(certificates ·ₘ numₘ(index))) logicalBody certificateCode
       hPayloadBound hBody
-  have hLine : Γ ⊢ₘ[T]
-      verifier.line_condition
-        sequence certificates (numₘ(index)) := by
-    apply FirstOrder.Derives.disj_intro_left
-    simpa [CheckedVerifier.line_condition,
-      line_condition_with_logical, logicalBody, sequenceOne,
-      certificatesOne, indexOne, certificateVariable] using hBranch
-  simpa [IntrinsicCheckedLine.line_instance] using hLine
+  balance [FirstOrder.Derives.disj_intro_left]
 
 end IntrinsicLogicalLine
 end ProofT

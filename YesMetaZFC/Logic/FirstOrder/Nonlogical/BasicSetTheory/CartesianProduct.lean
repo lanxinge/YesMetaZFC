@@ -326,9 +326,7 @@ theoremₛ cartesian_product_exists_derives
       intro sentence hSentence
       rcases hSentence with rfl | hExtensionality
       · exact Or.inl ⟨free, left, right, rfl⟩
-      · exact Or.inr
-          (extensionality_theory_subset_cartesian_product_base_theory
-            hExtensionality))
+      · balance [Or.inr, extensionality_theory_subset_cartesian_product_base_theory])
     hGeneric
   simpa only [cartesian_product_exists, cartesian_product_spec,
     SetPredicate.separation_exists, SetPredicate.separation_spec,

@@ -71,8 +71,7 @@ theoremₛ accept_rule (rule) (hRule : rule ∈ rules) (values : Fin rule.arity 
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
     (hPremises : ∀ premise, premise ∈ rule.premises → Acceptance rules (premise.eval values)) :
     Acceptance rules (rule.head.eval values) :=
-  Acceptance.of_rule rule hRule values
-    (fun i => rule.head.variable_le values (head_variables rule hRule i)) hGuards hPremises
+  fillₛ Acceptance.of_rule via [fun i => rule.head.variable_le values (head_variables rule hRule i)]
 
 theoremₛ rulesFor_zero : rulesFor rules 0 = termRules := rfl
 

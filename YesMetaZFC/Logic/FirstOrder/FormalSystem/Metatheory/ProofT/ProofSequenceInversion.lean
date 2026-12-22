@@ -138,11 +138,9 @@ theoremₛ proof_sequence_code_prefix_unique
         Γ ⊢ₘ[T]
           (sequence ·ₘ numₘ(index)) ≐ₘ
             nat_sequence_graph_term (rows[index]'hIndex)) := by
-  refine sequence_code_prefix_l C sequence trace nat_sequence_code_value nat_sequence_graph_term
-    rows length hZero ?_ ?_ hFinal
+  refine_balance [sequence_code_prefix_l]
   · intro i hi last
-    apply proof_sequence_step_code_elim C sequence trace code 0 i bound
-      hCodeEquality (hStep i hi) (hTraceBound i (Nat.le_of_lt hi)) last
+    refine_balance [proof_sequence_step_code_elim, hStep i hi, hTraceBound i (Nat.le_of_lt hi)]
     intro _ _ _ _ impossible _
     exact Nat.noConfusion impossible
   · intro i hi n row last
@@ -152,9 +150,8 @@ theoremₛ proof_sequence_code_prefix_unique
     intro m _ a _ eq inner
     obtain ⟨rfl, rfl⟩ := godel_pair_value_eq_iff.mp (Nat.succ.inj eq)
     -- 外码确定行码后，直接在行见证的上下文中反演这一个自然数序列。
-    have line := nat_sequence_code_condition_unique_of_code_equality C S
-      (sequence.weakenFree SetSort.set ·ₘ numₘ(i)) proof_sequence_row_code_term row inner
-      (FirstOrder.Derives.assumption List.mem_cons_self)
+    haveₛ line := nat_sequence_code_condition_unique_of_code_equality via
+      [FirstOrder.Derives.assumption List.mem_cons_self]
     simpa [nat_sequence_graph_term, standard_sequence_from_weakenFree,
       finite_numeral_term_weakenFree, Function.comp_def] using
       FirstOrder.Derives.conj_intro (FirstOrder.Derives.eq_symm
@@ -172,8 +169,7 @@ theoremₛ proof_sequence_code_replay_of_data
       domₘ(sequence) ≐ₘ numₘ(length))
     (hZero hStep hTraceBound hCodeEquality hFinal) :
     Γ ⊢ₘ[T] sequence ≐ₘ proof_sequence_graph_term rows := by
-  have hUnique := proof_sequence_code_prefix_unique C S sequence trace code rows
-    length bound hZero hStep hTraceBound hCodeEquality hFinal
+  haveₛ hUnique := proof_sequence_code_prefix_unique via []
   apply function_equality_of_finite_values C.toFiniteCore S.toFiniteSequenceEvaluationSupport
     sequence (rows.map (fun row => nat_sequence_graph_term row)) hFunction
   · simpa only [List.length_map] using FirstOrder.Derives.eq_trans hDomain hUnique.1

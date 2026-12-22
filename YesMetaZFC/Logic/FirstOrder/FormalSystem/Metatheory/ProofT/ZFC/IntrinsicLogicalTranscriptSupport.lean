@@ -96,9 +96,7 @@ theoremₛ intrinsic_zfc_certificate_payload_bound_of_at
   have hNodeEqS : Γ ⊢ₘ[intrinsic_zfc_theory]
       Sₘ(godel_pairₘ(numₘ(0), certificate)) ≐ₘ
         Sₘ(certificates ·ₘ numₘ(index)) :=
-    successor_term_congr_of_equality
-      (godel_pairₘ(numₘ(0), certificate))
-      (certificates ·ₘ numₘ(index)) hNodeEq
+    (fillₛ successor_term_congr_of_equality .. hNodeEq)
   have hCoordinateAxiom : Γ ⊢ₘ[intrinsic_zfc_theory]
       ((numₘ(0) ∈ₘ (ωₘ : SetOpenTerm free)) ∧ₘ
         (certificate ∈ₘ ωₘ)) ⟶ₘ

@@ -57,9 +57,7 @@ private theoremₛ positive .. (C : CertificateCore T)
         (List.mem_cons_of_mem _ List.mem_cons_self)⟩
   unfold template FormulaTemplate.apply_one FormulaTemplate.instantiate
   apply quantify_positive (values := values)
-  · intro i
-    simpa [Term.substituteMapped, Arguments.substituteMapped, VariableSubstitution.cons, finite_numeral_term]
-      using numeral_mem_of_lt hSuccessor (Nat.lt_succ_of_le (hBound i))
+  · balance [numeral_mem_of_lt, Nat.lt_succ_of_le, hBound]
   · simpa [Term.substituteMapped, VariableSubstitution.cons, numeralSubstitution, project_bound_index, project_bound_variable, Variable.index, values] using hMatrix
 
 private theoremₛ negative {T} (C test root)

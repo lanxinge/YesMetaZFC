@@ -184,10 +184,7 @@ theoremₛ nat_sequence_value_code_bound_delta0
     Formula.IsDelta0.rel (ℬ := set_levy_bound)
       RelationSymbol.membership
       𝒂ₘ(sequenceOne ·ₘ (.bvar .here), codeOne)
-  simpa [nat_sequence_value_code_bound, sequenceOne, codeOne,
-    Formula.LevyBound.boundedForall] using
-    (Formula.IsDelta0.bounded_forall
-      (domₘ(sequence)) hBody)
+  balance [Formula.IsDelta0.bounded_forall]
 
 theoremₛ sequence_trace_code_bound_delta0
     {bound free}
@@ -204,10 +201,7 @@ theoremₛ sequence_trace_code_bound_delta0
     Formula.IsDelta0.rel (ℬ := set_levy_bound)
       RelationSymbol.membership
       𝒂ₘ(traceOne ·ₘ (.bvar .here), Sₘ(codeOne))
-  simpa [sequence_trace_code_bound, traceOne, codeOne,
-    Formula.LevyBound.boundedForall] using
-    (Formula.IsDelta0.bounded_forall
-      (domₘ(trace)) hBody)
+  balance [Formula.IsDelta0.bounded_forall]
 
 theoremₛ nat_sequence_code_condition_delta0
     ..
@@ -270,8 +264,7 @@ theoremₛ nat_sequence_code_condition_delta0
   have hTrace :
       Formula.IsDelta0 set_levy_bound
         (.existsE SetSort.set traceBody) :=
-    Formula.IsDelta0.guarded_exists
-      (seq_spaceₘ(ωₘ)) hTraceBody hTraceGuard
+    (fillₛ Formula.IsDelta0.guarded_exists via [hTraceBody])
   have hPrefix :
       Formula.IsDelta0 set_levy_bound
         (((sequence ∈ₘ seq_spaceₘ(ωₘ)) ∧ₘ
@@ -415,10 +408,7 @@ theoremₛ proof_sequence_terminal_condition_delta0
   have hLastBody :
       Formula.IsDelta0 set_levy_bound lastBody := by
     balance [Formula.IsDelta0.conj, Formula.IsDelta0.equal]
-  simpa [proof_sequence_terminal_condition, sequenceOne, conclusionOne,
-    lastBody, Formula.LevyBound.boundedExists] using
-    (Formula.IsDelta0.bounded_exists
-      (domₘ(sequence)) hLastBody)
+  balance [Formula.IsDelta0.bounded_exists]
 
 /-! ## 结构化证书条件的层级分类 -/
 
@@ -488,16 +478,7 @@ theoremₛ modus_ponens_line_condition_delta0
         𝒂ₘ(sequenceTwo ·ₘ premiseIndex,
           sequenceTwo ·ₘ implicationIndex,
           sequenceTwo ·ₘ indexTwo))
-  have hInner :
-      Formula.IsDelta0 set_levy_bound
-        (Formula.LevyBound.boundedExists set_levy_bound
-          implicationIndexOne innerBody) :=
-    Formula.IsDelta0.bounded_exists implicationIndexOne hInnerBody
-  simpa [modus_ponens_line_condition, sequenceOne, certificatesOne,
-    indexOne, sequenceTwo, certificatesTwo, indexTwo,
-    implicationIndexOne, implicationIndex, premiseIndex, innerBody,
-    Formula.LevyBound.boundedExists] using
-    (Formula.IsDelta0.bounded_exists index hInner)
+  balance [Formula.IsDelta0.bounded_exists]
 
 theoremₛ theory_certificate_line_condition_delta0
     (verifier : Delta0CheckedVerifier)
@@ -531,11 +512,7 @@ theoremₛ theory_certificate_line_condition_delta0
           (sequenceOne ·ₘ indexOne)
           (VariableSubstitution.cons certificateCode
             VariableSubstitution.empty)))
-  simpa [theory_certificate_line_condition, sequenceOne, certificatesOne,
-    indexOne, certificateCode, body,
-    Formula.LevyBound.boundedExists] using
-    (Formula.IsDelta0.bounded_exists
-      (Sₘ(certificates ·ₘ index)) hBody)
+  balance [Formula.IsDelta0.bounded_exists]
 
 theoremₛ forall_generalization_line_condition_delta0
     ..
@@ -585,16 +562,7 @@ theoremₛ forall_generalization_line_condition_delta0
               sequenceTwo ·ₘ premiseIndex, bodyCode)))
         (Formula.IsDelta0.equal
           (sequenceTwo ·ₘ indexTwo) (all_codeₘ(bodyCode))))
-  have hBodyWitness : Formula.IsDelta0 set_levy_bound
-      (Formula.LevyBound.boundedExists set_levy_bound
-        (ωₘ : SetTerm (SetSort.set :: bound) free) innerBody) :=
-    Formula.IsDelta0.bounded_exists
-      (ωₘ : SetTerm (SetSort.set :: bound) free) hInnerBody
-  simpa [forall_generalization_line_condition, sequenceOne,
-    certificatesOne, indexOne, sequenceTwo,
-    certificatesTwo, indexTwo, premiseIndex, bodyCode, innerBody,
-    Formula.LevyBound.boundedExists] using
-    (Formula.IsDelta0.bounded_exists index hBodyWitness)
+  balance [Formula.IsDelta0.bounded_exists]
 
 theoremₛ line_condition_with_logical_delta0
     (verifier)
@@ -807,16 +775,7 @@ theoremₛ code_condition_delta0
       [SetSort.set, SetSort.set, SetSort.set, SetSort.set]
       [SetSort.set, SetSort.set] :=
     .bvar .here
-  have hBody := code_condition_body_delta0 verifier
-    proofCodeFour conclusionFour sequence certificates formulaCode certificateCode
-  have hClosed := bounded_witness_closure_delta0
-    (code_condition_plan proofCode) hBody
-  simpa [code_condition, code_condition_plan, bounded_witness_closure,
-    proofCode, conclusion,
-    proofCodeOne, conclusionOne, proofCodeTwo, conclusionTwo,
-    proofCodeThree, conclusionThree, proofCodeFour, conclusionFour,
-    sequence, certificates, formulaCode, certificateCode,
-    Formula.LevyBound.boundedExists] using! hClosed
+  balance [code_condition_body_delta0, bounded_witness_closure_delta0]
 
 namespace Delta0CheckedVerifier
 

@@ -345,8 +345,7 @@ theoremₛ binary_intersection_definition_instance_derives
         SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons right (.cons left .nil))
     (by exact Or.inl rfl)
-  simpa only [subst_free, binary_intersection_definition_instance] using
-    hInstance
+  balance [hInstance]
 
 /-- 从族中一个成员分离公共元素，与直接交集规格等价。 -/
 theoremₛ intersection_separation_spec_iff_of_mem
@@ -396,10 +395,7 @@ theoremₛ intersection_separation_spec_iff_of_mem
           hCommon)
         (FirstOrder.Derives.context_weaken_cons hSourceMember)
       exact FirstOrder.Derives.conj_intro hElementSource hCommon
-  have hCongruence := Metatheory.Derives.iff_right_congr_m
-    (φ := element ∈ₘ candidate.weakenFree SetSort.set) hCondition
-  simpa [intersection_member_condition, element, common, sourceMember,
-    FreshVariable.newest] using! hCongruence
+  balance [Metatheory.Derives.iff_right_congr_m, element]
 
 /-- 同一族的两个交集候选必相等。 -/
 theoremₛ intersection_unique
@@ -412,9 +408,7 @@ theoremₛ intersection_unique
   let condition : SetOpenFormula (SetSort.set :: free) :=
     intersection_member_condition
       (family.weakenFree SetSort.set) element
-  simpa [intersection_spec, condition, element] using
-    (membership_specification_unique
-      (Γ := Γ) left right condition)
+  balance [membership_specification_unique]
 
 /-- 一个直接交集候选立即见证交集存在。 -/
 theoremₛ intersection_spec_implies_exists
@@ -484,10 +478,7 @@ theoremₛ intersection_exists_of_member
       (source.weakenFree SetSort.set) candidate)
     hSourceMember
   have hDirect := FirstOrder.Derives.iff_elim_left hBridge hSeparationSpec
-  have hExists := FirstOrder.Derives.exists_intro_newest hDirect
-  simpa [intersection_exists, intersection_spec,
-    intersection_member_condition, membership_specification,
-    candidate, FreshVariable.newest] using! hExists
+  balance [FirstOrder.Derives.exists_intro_newest]
 
 /-- 非空族的交集存在。 -/
 theoremₛ intersection_exists_derives

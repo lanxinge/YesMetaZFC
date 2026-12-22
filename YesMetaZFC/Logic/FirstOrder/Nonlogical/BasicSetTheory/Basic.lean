@@ -45,13 +45,7 @@ theoremₛ equality_implies_membership_agreement
       SetSort.set
   let body : Formula signature [SetSort.set] (SetSort.set :: free) :=
     element.weakenBound SetSort.set ∈ₘ (.bvar .here)
-  have hAgreement :=
-    Metatheory.Derives.equality_iff_of_equality
-      (T := T)
-      (Γ := FreshVariable.extendContext SetSort.set
-        ((left ≐ₘ right) :: Γ))
-      body hEquality
-  simpa [membership_agreement, element, body] using! hAgreement
+  balance [Metatheory.Derives.equality_iff_of_equality, T, FreshVariable.extendContext]
 
 /-- 容器等式可运输任意固定项的成员关系。 -/
 theoremₛ membership_right_iff_of_equality

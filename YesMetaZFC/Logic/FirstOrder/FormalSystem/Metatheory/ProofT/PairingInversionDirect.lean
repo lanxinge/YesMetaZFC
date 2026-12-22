@@ -31,12 +31,7 @@ private theoremₛ lift_closed
     Derives T ([] : Context signature free)
       (Formula.renameFree
         (VariableRenaming.empty : VariableRenaming [] free)
-        formula) := by
-  simpa using
-    FirstOrder.Derives.free_renaming
-      (T := T)
-      (ρ := (VariableRenaming.empty : VariableRenaming [] free))
-      hFormula
+        formula) := by balance [FirstOrder.Derives.free_renaming]
 
 private theoremₛ pair_formula_rename_empty
     {free : SetContext} (tag value : Nat) :
@@ -338,10 +333,7 @@ theoremₛ pair_left_unique
   have hRightEquality :
       Δ ⊢ₘ[T]
         right ≐ₘ numₘ((godel_unpair_value raw).2) :=
-    pair_right_unique
-      C raw value right
-      (FirstOrder.Derives.context_weaken_cons hRightBound)
-      hPairValue
+    (fillₛ pair_right_unique via [FirstOrder.Derives.context_weaken_cons hRightBound, hPairValue])
   by_cases hCode :
       raw =
         godel_pair_value value

@@ -100,9 +100,7 @@ theoremₛ quantify_positive {T : SetTheory} {sourceFree free : SetContext}
       simp only [inner, Formula.substituteMapped_liftBound_instantiateTop]
       rw [← numeralSubstitution_cons]
       exact hBody
-    have hExists := bounded_exists_intro
-      (bound.substituteMapped VariableSubstitution.empty fs) inner (numₘ(values 0))
-      (hBound 0) hInstance
+    haveₛ hExists := bounded_exists_intro .. (hBound 0) hInstance
     simpa only [Formula.LevyBound.boundedExists, Formula.substituteMapped,
       Formula.LevyBound.membership_substituteMapped, Term.substituteMapped_weakenBound,
       Term.embedBoundClosed_substituteMapped, inner] using! hExists

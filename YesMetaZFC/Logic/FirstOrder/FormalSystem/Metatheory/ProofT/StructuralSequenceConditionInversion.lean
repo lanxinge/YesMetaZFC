@@ -66,10 +66,7 @@ theoremₛ structural_proof_sequence_code_condition_parts
       structural_proof_sequence_code_condition sequence code) :
     ObjectSequenceConditionParts (T := T) Γ
       (syntax_formula_code_set_term : SetOpenTerm free) sequence code := by
-  simpa [structural_proof_sequence_code_condition] using
-    object_sequence_code_condition_parts
-      (syntax_formula_code_set_term : SetOpenTerm free)
-      sequence code hCondition
+  balance [object_sequence_code_condition_parts]
 
 /-! ## 轨迹见证 -/
 
@@ -160,24 +157,12 @@ theoremₛ object_sequence_code_trace_parts_of_assumption
   have hPointwise := FirstOrder.Derives.conj_elim_left hPointwiseAndFinal
   have hFinal := FirstOrder.Derives.conj_elim_right hPointwiseAndFinal
   exact {
-    trace_space := by
-      simpa [object_sequence_code_trace_context,
-        object_sequence_code_trace_term] using hSpace
-    domain_eq := by
-      simpa [object_sequence_code_trace_context,
-        object_sequence_code_trace_term] using hDomain
-    code_bound := by
-      simpa [object_sequence_code_trace_context,
-        object_sequence_code_trace_term] using hCodeBound
-    zero_value := by
-      simpa [object_sequence_code_trace_context,
-        object_sequence_code_trace_term] using hZero
-    pointwise := by
-      simpa [object_sequence_code_trace_context,
-        object_sequence_code_trace_term] using hPointwise
-    final_code := by
-      simpa [object_sequence_code_trace_context,
-        object_sequence_code_trace_term] using hFinal
+    trace_space := by balance [hSpace]
+    domain_eq := by balance [hDomain]
+    code_bound := by balance [hCodeBound]
+    zero_value := by balance [hZero]
+    pointwise := by balance [hPointwise]
+    final_code := by balance [hFinal]
   }
 
 /-- 打开结构码轨迹存在式，并把见证交给后续反演。 -/
@@ -198,15 +183,12 @@ theoremₛ object_sequence_code_trace_elim
       (sequence.weakenBound SetSort.set)
       (code.weakenBound SetSort.set)
       (.bvar .here)
-  apply bounded_exists_elim (seq_spaceₘ(ωₘ)) body conclusion
-    (by simpa [body, object_sequence_code_trace_condition] using hTrace)
+  refine_balance [bounded_exists_elim (seq_spaceₘ(ωₘ)) body]
   have hOpened : object_sequence_code_trace_context Γ sequence code ⊢ₘ[T]
       Formula.openBoundTop (σ := signature) SetSort.set
         (bounded_exists_body (seq_spaceₘ(ωₘ)) body) :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  simpa [body, object_sequence_code_trace_context] using
-    hCase (object_sequence_code_trace_parts_of_assumption
-      sequence code hOpened)
+  balance [hCase, object_sequence_code_trace_parts_of_assumption]
 
 /-! ## 逐点消去 -/
 

@@ -107,10 +107,7 @@ theoremₛ intrinsic_zfc_logical_transcript_formula_sequence_code_condition
       (T := intrinsic_zfc_theory)
       intrinsic_syntax_carrier_theory_subset_intrinsic_zfc_theory
       element (hElementMember element hElement)
-  simpa [elements] using
-    intrinsic_zfc_object_sequence_code_condition
-      (source := (syntax_formula_code_set_term : SetOpenTerm []))
-      elements hSourceNonempty hElementMember hElementOmega
+  balance [intrinsic_zfc_object_sequence_code_condition]
 
 theoremₛ intrinsic_zfc_logical_transcript_certificate_sequence_code_condition
     .. [QuotationNumbering σ]
@@ -139,10 +136,7 @@ theoremₛ intrinsic_zfc_logical_transcript_certificate_sequence_code_condition
     rcases List.mem_map.mp (by simpa [elements] using hElement) with
       ⟨row, hRow, rfl⟩
     exact intrinsic_zfc_logical_transcript_row_certificate_member row
-  simpa [elements] using
-    intrinsic_zfc_object_sequence_code_condition
-      (source := (ωₘ : SetOpenTerm []))
-      elements hSourceNonempty hElementMember hElementMember
+  balance [intrinsic_zfc_object_sequence_code_condition]
 
 /-! ## 内在证明图 -/
 
@@ -201,18 +195,12 @@ noncomputable def intrinsic_zfc_provability (formula : SetSentence) : SetSentenc
 theoremₛ intrinsic_zfc_provability_sigma1
     (formula : SetSentence) :
     Formula.IsSigma1 set_levy_bound
-      (intrinsic_zfc_provability formula) := by
-  simpa [intrinsic_zfc_provability] using
-    intrinsic_zfc_graph.provability_sigma1
-      (QuineEncoding.quote formula)
+      (intrinsic_zfc_provability formula) := by balance [intrinsic_zfc_graph.provability_sigma1]
 
 theoremₛ intrinsic_zfc_neg_provability_pi1
     (formula) :
     Formula.IsPi1 set_levy_bound
-      (¬ₘ intrinsic_zfc_provability formula) := by
-  simpa [intrinsic_zfc_provability] using
-    intrinsic_zfc_graph.neg_provability_pi1
-      (QuineEncoding.quote formula)
+      (¬ₘ intrinsic_zfc_provability formula) := by balance [intrinsic_zfc_graph.neg_provability_pi1]
 
 /-! ## 内在 Rosser 谓词 -/
 
@@ -220,9 +208,7 @@ theoremₛ intrinsic_zfc_neg_provability_pi1
 theoremₛ intrinsic_zfc_rosser_assembly :
     RosserAssembly intrinsic_zfc_theory
       intrinsic_zfc_graph intrinsic_zfc_core :=
-  rosser_assembly_of_core
-    intrinsic_zfc_core intrinsic_zfc_graph
-    intrinsic_zfc_numeral_mem_code_domain
+  fillₛ rosser_assembly_of_core .. intrinsic_zfc_graph intrinsic_zfc_numeral_mem_code_domain
 
 /-- 以内在后继链码域为定义域的 Rosser 谓词。 -/
 noncomputable def intrinsic_zfc_rosser_predicate
@@ -233,18 +219,13 @@ noncomputable def intrinsic_zfc_rosser_predicate
 theoremₛ intrinsic_zfc_rosser_predicate_sigma1
     (code : QuineEncoding.Code) :
     Formula.IsSigma1 set_levy_bound
-      (intrinsic_zfc_rosser_predicate code) := by
-  simpa [intrinsic_zfc_rosser_predicate] using
-    intrinsic_zfc_graph.rosser_provability_sigma1
-      intrinsic_zfc_core.code_domain code
+      (intrinsic_zfc_rosser_predicate code) := by balance [intrinsic_zfc_graph.rosser_provability_sigma1]
 
 theoremₛ intrinsic_zfc_neg_rosser_predicate_pi1
     (code) :
     Formula.IsPi1 set_levy_bound
       (¬ₘ intrinsic_zfc_rosser_predicate code) := by
-  simpa [intrinsic_zfc_rosser_predicate] using
-    intrinsic_zfc_graph.neg_rosser_provability_pi1
-      intrinsic_zfc_core.code_domain code
+  balance [intrinsic_zfc_graph.neg_rosser_provability_pi1]
 
 end ZFC
 end ProofT

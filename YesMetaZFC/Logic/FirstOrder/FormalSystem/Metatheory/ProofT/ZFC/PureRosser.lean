@@ -128,12 +128,10 @@ theoremₛ agreement_iff_comparison : Agreement ↔ ComparisonAgreement := by
     constructor
     · intro hTarget
       apply Classical.byContradiction
-      intro hSourceFalse
-      exact (hNeg.mpr hSourceFalse) hTarget
+      balance [hNeg.mpr]
     · intro hSourceTrue
       apply Classical.byContradiction
-      intro hTargetFalse
-      exact (hNeg.mp hTargetFalse) hSourceTrue
+      balance [hNeg.mp]
   · intro hAgrees 𝒩 h𝒩
     exact (fixed_point_truth (PureZFCModels.reduct_models h𝒩)).trans
       ((not_congr (hAgrees 𝒩 h𝒩)).trans (hSource 𝒩 h𝒩).symm)

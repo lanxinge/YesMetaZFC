@@ -31,7 +31,6 @@ theoremₛ second_incompleteness_m (D ψ hψ)
     (hT : Derives.Consistent T ([] : Context σ [])) :
     ¬ Derives T [] (.neg (F .falsum)) := by
   intro h
-  exact hT (D.loeb_m .falsum ψ hψ
-    (Derives.imp_elim (Derives.logical_axiom (.explosion (F .falsum) .falsum)) h))
+  exact hT (fillₛ D.loeb_m .. hψ (Derives.imp_elim (Derives.logical_axiom (.explosion (F .falsum) .falsum)) h))
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.DerivabilityConditions_m

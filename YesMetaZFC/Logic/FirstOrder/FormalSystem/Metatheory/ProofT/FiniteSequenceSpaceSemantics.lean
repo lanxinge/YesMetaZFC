@@ -259,8 +259,7 @@ theoremₛ finite_sequence_member_condition_implies_finite_sequence
     have hDomainOmega : Δ ⊢ₘ[T]
         domₘ(sequence.weakenFree SetSort.set) ∈ₘ ωₘ :=
       FirstOrder.Derives.iff_elim_left
-        (membership_left_iff_of_equality
-          length (domₘ(sequence.weakenFree SetSort.set)) ωₘ hLengthDomain)
+        (fillₛ membership_left_iff_of_equality .. ωₘ hLengthDomain)
         hLength
     have hResult : Δ ⊢ₘ[T]
         is_function_formula (sequence.weakenFree SetSort.set) ∧ₘ
@@ -329,8 +328,7 @@ theoremₛ standard_sequence_mem_nonempty_sequence_space
       standard_sequence elements ∈ₘ seq₊_spaceₘ(target) := by
   have hSpace : Γ ⊢ₘ[T]
       standard_sequence elements ∈ₘ seq_spaceₘ(target) :=
-    standard_sequence_mem_sequence_space
-      S elements target hLengthOmega hTargetNonempty hTargetMember
+    (fillₛ standard_sequence_mem_sequence_space via [])
   have hZeroDomain : Γ ⊢ₘ[T]
       numₘ(0) ∈ₘ domₘ(standard_sequence elements) := by
     have hLengthPositive : 0 < elements.length := by
@@ -360,8 +358,7 @@ theoremₛ sequence_space_member_application_mem
       is_mapping_formula
         (sequence.weakenFree SetSort.set)
         length (source.weakenFree SetSort.set)
-  have hCondition := sequence_space_member_implies_member_condition
-    S source sequence hNonempty hMembership
+  haveₛ hCondition := sequence_space_member_implies_member_condition via []
   have hExist : Γ ⊢ₘ[T] body.existsFreeTop SetSort.set := by
     simpa [body, length, finite_sequence_member_condition] using hCondition
   apply FirstOrder.Derives.exists_elim hExist

@@ -227,15 +227,9 @@ theoremₛ substituteMapped
         (MembershipGuard.membership (ℬ := ℬ)
           (set := set.substituteMapped boundSubstitution freeSubstitution))
   | conj_left hLeft ih =>
-      simpa [Formula.substituteMapped] using
-        (MembershipGuard.conj_left (ℬ := ℬ)
-          (set := set.substituteMapped boundSubstitution freeSubstitution)
-          ih)
+      balance [MembershipGuard.conj_left]
   | conj_right hRight ih =>
-      simpa [Formula.substituteMapped] using
-        (MembershipGuard.conj_right (ℬ := ℬ)
-          (set := set.substituteMapped boundSubstitution freeSubstitution)
-          ih)
+      balance [MembershipGuard.conj_right]
 
 end MembershipGuard
 
@@ -259,8 +253,7 @@ theoremₛ substituteMapped
   | truth =>
       exact IsDelta0.truth
   | rel relation arguments =>
-      exact IsDelta0.rel relation
-        (arguments.substituteMapped boundSubstitution freeSubstitution)
+      balance [IsDelta0.rel]
   | equal left right =>
       balance [IsDelta0.equal]
   | neg hBody ih =>

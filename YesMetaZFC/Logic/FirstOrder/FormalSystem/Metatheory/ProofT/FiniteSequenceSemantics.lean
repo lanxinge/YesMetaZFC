@@ -114,13 +114,7 @@ private theoremₛ pair_condition_index_ne
           ¬ₘ (index ≐ₘ numₘ(previous)) := by
   induction elements generalizing start with
   | nil =>
-      apply FirstOrder.Derives.imp_intro
-      apply FirstOrder.Derives.falsum_elim
-      have hFalse :
-          (Formula.falsum :: ([] : Context signature free)) ⊢ₘ[T]
-            Formula.falsum :=
-        FirstOrder.Derives.assumption List.mem_cons_self
-      simpa [standard_sequence_pair_member_condition] using hFalse
+      derive_prop
   | cons head tail ih =>
       let headCase : SetOpenFormula free :=
         (index ≐ₘ numₘ(start)) ∧ₘ (value ≐ₘ head)

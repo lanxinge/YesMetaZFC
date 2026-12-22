@@ -564,8 +564,7 @@ theoremₛ godel_pairing_definition_instance_derives
     (Γ := Γ) body (.cons candidate (.cons right (.cons left .nil)))
     (by simpa [godel_pairing_definition_axiom, body] using
       godel_pairing_core_axiom_derives)
-  simpa only [subst_free, body, godel_pairing_definition_instance,
-    godel_pairing_condition, natural_leq_condition] using hInstance
+  balance [hInstance]
 
 /-- 两个自然数的配数仍属于 `ω`。 -/
 theoremₛ godel_pairing_mem_omega

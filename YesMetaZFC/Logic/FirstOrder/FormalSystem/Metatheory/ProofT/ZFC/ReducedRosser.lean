@@ -111,9 +111,7 @@ theoremₛ delta0Sentence_independent
   refine ⟨fun h => hIndependent.1 (Derives.iff_elim_right fixed_point h), ?_⟩
   intro h
   apply hIndependent.2
-  apply Derives.neg_intro
-  exact Derives.neg_elim
-    (Derives.iff_elim_left fixed_point.context_weaken_cons
-      (Derives.assumption List.mem_cons_self)) h.context_weaken_cons
+  unfold delta0Sentence at h
+  deriveₘ only [fixed_point, h]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedRosser

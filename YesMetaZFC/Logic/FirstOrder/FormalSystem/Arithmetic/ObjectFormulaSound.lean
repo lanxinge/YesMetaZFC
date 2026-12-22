@@ -188,8 +188,7 @@ private theoremₛ rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : F
 
 /-- 三个入口从同一条布尔检查结果恢复类型信息。 -/
 private theorem checked_meaning {n : Nat} (h : check rules rank n = true) : Meaning n :=
-  check_sound rules rank descending Meaning
-    (fun r hr v _ => rule_sound r hr v) n h
+  fillₛ check_sound via [descending, fun r hr v _ => rule_sound r hr v]
 
 /-- 接受任意自然数即保证当前 AST 的良构性，包括排序和两个变量上下文。 -/
 theoremₛ checked_sound (bound free input)

@@ -27,8 +27,7 @@ theoremₛ discharge_extendContext {σ : Signature.{u, v, w}}
   | nil =>
       rfl
   | cons assumption rest ih =>
-      simpa [FreshVariable.extendContext, discharge] using
-        ih (Formula.imp assumption formula)
+      balance [ih]
 
 end Context
 
@@ -53,9 +52,7 @@ theoremₛ forall_elim {σ : Signature.{u, v, w}}
     (term : OpenTerm σ free sort)
     (hUniversal : Derives T Γ (.forallE sort body)) :
     Derives T Γ (body.instantiateTop term) :=
-  imp_elim
-    (logical_axiom (.forall_specialization sort body term))
-    hUniversal
+  fillₛ imp_elim via [logical_axiom (.forall_specialization sort body term)]
 
 /--
 全称引入：证明体位于由规范新变量扩张的上下文中。局部假设逐层经 vacuous forall

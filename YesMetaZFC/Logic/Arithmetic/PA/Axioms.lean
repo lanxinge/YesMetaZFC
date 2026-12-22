@@ -33,8 +33,7 @@ theoremₛ extends_q_m : Theory.Extends theory_m Q.theory_m := axiom_m.robinson
 /-- 将归纳公理的参数闭包重新打开，不引入额外归纳原则。 -/
 theoremₛ induction_derives_m {Δ : SortContext signature_m}
     (φ : Formula signature_m [] (.num :: Δ)) : Derives theory_m [] (induction_m φ) :=
-  Metatheory.Derives.forall_close_open (induction_m φ)
-    (Derives.theory_axiom (axiom_m.induction φ))
+  fillₛ Metatheory.Derives.forall_close_open .. (Derives.theory_axiom (axiom_m.induction φ))
 
 /-- 使用当前公式的归纳实例就能在任意局部上下文中归纳。 -/
 theoremₛ induction_from_m {T : Theory signature_m} {Δ : SortContext signature_m} {Γ : Context signature_m Δ}

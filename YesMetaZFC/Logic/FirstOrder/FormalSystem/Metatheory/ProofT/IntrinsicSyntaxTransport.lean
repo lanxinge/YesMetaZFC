@@ -169,8 +169,7 @@ universe u v w
     | here =>
         rfl
     | there previous =>
-        exact Term.instantiateTop_weakenBound
-          witness (boundSubstitution previous)
+        balance [Term.instantiateTop_weakenBound]
   · intro resultSort entry
     balance [Term.instantiateTop_weakenBound]
 

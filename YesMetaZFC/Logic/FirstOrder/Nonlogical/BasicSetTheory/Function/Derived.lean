@@ -85,8 +85,7 @@ theoremₛ is_mapping_definition_instance_derives
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
     (.cons target (.cons source (.cons function .nil)))
     (by exact Or.inl rfl)
-  simpa only [subst_free, is_mapping_definition_instance,
-    is_mapping_condition] using hInstance
+  balance [hInstance]
 
 theoremₛ function_application_definition_instance_derives
     {free} {Γ}
@@ -104,8 +103,7 @@ theoremₛ function_application_definition_instance_derives
         SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]))
     (.cons value (.cons argument (.cons function .nil)))
     (by exact Or.inl rfl)
-  simpa only [subst_free, function_application_definition_instance] using
-    hInstance
+  balance [hInstance]
 
 /-! ## 公开定义合同 -/
 
@@ -457,8 +455,7 @@ theoremₛ function_application_eq_of_graph
       Δ ⊢ₘ[function_application_theory]
         ((value ≐ₘ (function ·ₘ argument)) ↔ₘ membership) := by
     balance [FirstOrder.Derives.imp_elim, function_application_eq_iff_graph]
-  simpa [guard, membership, Δ] using
-    (FirstOrder.Derives.iff_elim_right hContract hMembership)
+  balance [FirstOrder.Derives.iff_elim_right]
 
 /-- 映射在定义域内的规范函数值落入目标集。 -/
 theoremₛ is_mapping_application_mem_target

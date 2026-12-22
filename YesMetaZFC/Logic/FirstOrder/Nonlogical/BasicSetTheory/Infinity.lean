@@ -192,8 +192,7 @@ theoremₛ infinity_omega_definition_instance_derives
     (Γ := Γ) body (.cons candidate .nil)
     (by simpa [omega_definition_axiom, body] using
       infinity_omega_axiom_derives)
-  simpa only [subst_free, body, omega_definition_instance, omega_spec] using
-    hInstance
+  balance [hInstance]
 
 /-- `ω` 满足归纳集谓词。 -/
 theoremₛ infinity_omega_inductive_derives
@@ -241,9 +240,7 @@ theoremₛ infinity_finite_numeral_mem_omega
   | zero =>
       exact infinity_zero_mem_omega
   | succ number ih =>
-      simpa [finite_numeral_term] using
-        infinity_successor_mem_omega
-          (numₘ(number) : SetOpenTerm free) ih
+      balance [infinity_successor_mem_omega]
 
 end BasicSetTheory
 end Nonlogical

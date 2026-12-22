@@ -32,7 +32,6 @@ theoremₛ derives_m {T} (hQ : Theory.Extends T theory_m)
     {Δ} {Γ}
     (k : Robinson.base_m) (ρ : VariableSubstitution signature_m (parameters_m k) [] Δ) :
     Derives T Γ ((template_m k).substituteFree ρ) :=
-  Metatheory.Derives.forall_close_elim (template_m k) ρ
-    (Derives.theory_axiom (hQ (.base k)))
+  fillₛ Metatheory.Derives.forall_close_elim .. ρ (Derives.theory_axiom (hQ (.base k)))
 
 end YesMetaZFC.Logic.Arithmetic.Q

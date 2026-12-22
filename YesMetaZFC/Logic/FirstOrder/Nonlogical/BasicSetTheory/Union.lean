@@ -187,9 +187,7 @@ theoremₛ union_term_spec_derives
     .. {Γ}
     (source) :
     Γ ⊢ₘ[union_operator_theory]
-      union_spec source (⋃ₘ source) := by
-  simpa [union_definition_instance] using
-    (union_definition_instance_derives (Γ := Γ) source)
+      union_spec source (⋃ₘ source) := by balance [union_definition_instance_derives]
 
 /-- 并集规格在任意元素处的点态实例。 -/
 theoremₛ union_spec_membership_iff
@@ -214,9 +212,7 @@ theoremₛ union_unique
   let condition : SetOpenFormula (SetSort.set :: free) :=
     union_witness_condition
       (source.weakenFree SetSort.set) element
-  simpa [union_spec, condition, element] using
-    (membership_specification_unique
-      (Γ := Γ) left right condition)
+  balance [membership_specification_unique]
 
 /-- 一个集合等于规范并集项，当且仅当它满足并集规格。 -/
 theoremₛ union_eq_iff_spec
@@ -248,8 +244,7 @@ theoremₛ union_eq_iff_spec
           union_spec source candidate ↔ₘ union_spec source union := by
       simpa [body, union_spec, union_witness_condition,
         membership_specification] using! hCongruence
-    simpa [union] using
-      FirstOrder.Derives.iff_elim_right hCongruence' hUnionSpec
+    balance [FirstOrder.Derives.iff_elim_right]
   · have hCandidateSpec :
         (union_spec source candidate :: Γ) ⊢ₘ[union_operator_theory]
           union_spec source candidate :=
@@ -268,8 +263,7 @@ theoremₛ union_eq_iff_spec
       FirstOrder.Derives.context_weaken_cons
         (assumption := union_spec source candidate)
         (FirstOrder.Derives.theory_weaken (by
-          intro sentence hSentence
-          exact Or.inr (Or.inr hSentence))
+          theory_inclusion)
           (union_unique (Γ := Γ) source candidate union))
     balance [FirstOrder.Derives.imp_elim, (FirstOrder.Derives.imp_elim hUnique hCandidateSpec)]
 
@@ -334,9 +328,7 @@ theoremₛ binary_union_term_eq_union_pair_derives
     {free} {Γ}
     (left right) :
     Γ ⊢ₘ[binary_union_operator_theory]
-      (left ∪ₘ right) ≐ₘ (⋃ₘ {left, right}ₘ) := by
-  simpa [binary_union_definition_instance] using
-    (binary_union_definition_instance_derives (Γ := Γ) left right)
+      (left ∪ₘ right) ≐ₘ (⋃ₘ {left, right}ₘ) := by balance [binary_union_definition_instance_derives]
 
 /-- 二元并规格在任意元素处的点态实例。 -/
 theoremₛ binary_union_spec_membership_iff

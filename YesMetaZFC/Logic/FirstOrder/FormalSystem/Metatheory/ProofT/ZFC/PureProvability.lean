@@ -57,8 +57,7 @@ theoremₛ checked_iff_m (φ : Sentence ℒ) :
   constructor
   · rintro ⟨p, h⟩
     exact (derives_iff_m φ).mp (ReducedNaturalProofPresentation.presentation.checked_sound h)
-  · intro h
-    exact ReducedNaturalProofPresentation.presentation.checked_complete (embed_derives_m h)
+  · balance [ReducedNaturalProofPresentation.presentation.checked_complete, embed_derives_m]
 
 theoremₛ necessitation_m {φ : Sentence ℒ} (h : Derives PureModel.theory [] φ) :
     Derives PureModel.theory [] (provable_m φ) :=
@@ -71,10 +70,8 @@ theoremₛ distribution_m (φ ψ : Sentence ℒ) :
 
 theoremₛ introspection_m (φ) :
     Derives PureModel.theory [] (.imp (provable_m φ) (provable_m (provable_m φ))) := by
-  have h : Derives intrinsic_zfc_theory []
-      (.imp (ReducedProvability.provable (embed_m φ)) (embed_m (provable_m φ))) :=
-    Derives.imp_elim (Derives.logical_axiom (.biconditional_elim_left _ _))
-      (source_roundtrip_m (embed_m φ))
+  haveₛ h := Derives.imp_elim via [Derives.logical_axiom (.biconditional_elim_left _ _),
+    source_roundtrip_m (embed_m φ)]
   exact translate_derives_imp_m
     (Derives.imp_trans (ReducedProvability.introspection (embed_m φ))
       (ReducedProvability.derivability_m.imp_m h))

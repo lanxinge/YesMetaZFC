@@ -14,8 +14,7 @@ theoremₛ forest_cons_shape (input : List Tree) (head tail : Nat)
     (h : listValue (input.map treeValue) = godel_pair_value 1 (godel_pair_value head tail) + 1) :
     ∃ first rest, input = first :: rest ∧ treeValue first = head ∧ listValue (rest.map treeValue) = tail := by
   obtain ⟨xs, he, rfl⟩ := listValue_cons h
-  obtain ⟨x, ys, rfl, hx, rfl⟩ := List.map_eq_cons_iff.mp he
-  exact ⟨x, ys, rfl, hx, rfl⟩
+  balance via [List.map_eq_cons_iff.mp he]
 
 theoremₛ application_shape (input : Tree) (symbol fields : Nat)
     (h : treeValue input = godel_pair_value 2

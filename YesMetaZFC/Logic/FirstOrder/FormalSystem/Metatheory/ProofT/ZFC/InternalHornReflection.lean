@@ -176,8 +176,7 @@ theoremₛ horn_rule_bounded_values (h𝒩 rules rule hRule)
 
 theoremₛ horn_rule_values (h𝒩 rules rule hRule hVariables values hv hg hp) :
     HornProv 𝒩 rules (ObjectHornSemantics.exprValue 𝒩 values rule.head) :=
-  horn_rule_bounded_values h𝒩 rules rule hRule values hv
-    (fun i => PureSourceHornConstruction.expr_bound h𝒩 hv rule.head (hVariables i)) hg hp
+  fillₛ horn_rule_bounded_values via [fun i => PureSourceHornConstruction.expr_bound h𝒩 hv rule.head (hVariables i)]
 
 theoremₛ hornProv_agrees (h𝒩 rules) {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩)) :
     HornProv 𝒩 rules root ↔ HornProv (PureSourceNumerals.canonical h𝒩) rules root := by

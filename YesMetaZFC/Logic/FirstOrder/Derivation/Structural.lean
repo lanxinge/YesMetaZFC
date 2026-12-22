@@ -286,9 +286,7 @@ theoremₛ contraction {σ : Signature.{u, v, w}}
     cases hMem with
     | head => exact .head _
     | tail _ hMem =>
-        cases hMem with
-        | head => exact .head _
-        | tail _ hTail => exact .tail assumption hTail) hDerives
+        balance via []) hDerives
 
 /-- 沿理论包含关系搬运局部推导。 -/
 theoremₛ theory_weaken {σ : Signature.{u, v, w}}

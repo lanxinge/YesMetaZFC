@@ -52,8 +52,7 @@ theoremₛ natural_successor (h𝒩)
 theoremₛ natural (h𝒩)
     .. (hInput hNamed hGraph) :
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) naturalBody) :=
-  numeral_induction h𝒩 naturalBody (natural_zero h𝒩)
-    (fun _ _ hi hn hg hp => natural_successor h𝒩 hi hn hg hp) hInput hNamed hGraph
+  fillₛ numeral_induction via [natural_zero h𝒩, fun _ _ hi hn hg hp => natural_successor h𝒩 hi hn hg hp]
 
 /-- 消去源定理的自然数前提，生成每个内部数码实例的证明。 -/
 theoremₛ of_natural_derives (h𝒩)
@@ -74,8 +73,7 @@ theoremₛ onNaturals_derives (body hDerives) :
   change mem 𝒩 input (w 𝒩) → _
   intro hInput
   apply (atNumber_satisfies _ _ _).mpr
-  intro named hNamed hGraph
-  exact of_natural_derives h𝒩 body hDerives hInput hNamed hGraph
+  balance [of_natural_derives]
 
 /-- 每个内部数码可证明属于 ω 的闭句子版本。 -/
 theoremₛ natural_derives : Derives intrinsic_zfc_theory []

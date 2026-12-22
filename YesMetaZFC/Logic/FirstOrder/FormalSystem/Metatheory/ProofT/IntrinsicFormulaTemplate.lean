@@ -212,8 +212,7 @@ noncomputable def apply_four
   unfold apply_one
   rw [instantiate_substituteMapped]
   apply Formula.substituteMapped_congr
-  · intro sort entry
-    cases entry
+  · balance via []
   · intro sort entry
     cases entry with
     | here => rfl
@@ -234,8 +233,7 @@ noncomputable def apply_four
   unfold apply_two
   rw [instantiate_substituteMapped]
   apply Formula.substituteMapped_congr
-  · intro sort entry
-    cases entry
+  · balance via []
   · intro sort entry
     cases entry with
     | here => rfl
@@ -315,8 +313,7 @@ noncomputable def apply_four
   unfold apply_three
   rw [instantiate_substituteMapped]
   apply Formula.substituteMapped_congr
-  · intro sort entry
-    cases entry
+  · balance via []
   · intro sort entry
     cases entry with
     | here => rfl
@@ -345,8 +342,7 @@ noncomputable def apply_four
   unfold apply_four
   rw [instantiate_substituteMapped]
   apply Formula.substituteMapped_congr
-  · intro sort entry
-    cases entry
+  · balance via []
   · intro sort entry
     cases entry with
     | here => rfl

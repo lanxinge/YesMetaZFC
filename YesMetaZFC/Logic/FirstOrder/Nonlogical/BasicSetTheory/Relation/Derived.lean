@@ -192,10 +192,8 @@ theoremₛ relation_domain_separation_instance_derives
       intro sentence hSentence
       rcases hSentence with rfl | hExtensionality
       · exact Or.inl ⟨free, relation, rfl⟩
-      · exact Or.inr
-          (relation_base_theory_subset_relation_predicate_theory
-            (extensionality_theory_subset_relation_base_theory
-              hExtensionality)))
+      · balance [Or.inr, relation_base_theory_subset_relation_predicate_theory,
+        extensionality_theory_subset_relation_base_theory])
     hGeneric
   simpa only [relation_coordinate_separation_exists,
     relation_coordinate_separation_spec,
@@ -223,10 +221,8 @@ theoremₛ relation_range_separation_instance_derives
       intro sentence hSentence
       rcases hSentence with rfl | hExtensionality
       · exact Or.inl ⟨free, relation, rfl⟩
-      · exact Or.inr
-          (relation_base_theory_subset_relation_domain_operator_theory
-            (extensionality_theory_subset_relation_base_theory
-              hExtensionality)))
+      · balance [Or.inr, relation_base_theory_subset_relation_domain_operator_theory,
+        extensionality_theory_subset_relation_base_theory])
     hGeneric
   simpa only [relation_coordinate_separation_exists,
     relation_coordinate_separation_spec,

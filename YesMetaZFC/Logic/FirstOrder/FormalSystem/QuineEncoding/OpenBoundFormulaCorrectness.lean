@@ -236,14 +236,11 @@ private theoremₛ quote_hilbert_relation_open_bound_last
               | nil =>
                   have hTargetTyped :
                       QuotationNumbering.membership_domain relation hKind ▸
-                          Arguments.instantiateLastBound
-                            prefixContext replacement arguments =
+                          (fillₛ Arguments.instantiateLastBound .. replacement arguments) =
                         Arguments.cons
-                          (Term.instantiateLastBound
-                            prefixContext replacement left)
+                          (fillₛ Term.instantiateLastBound .. replacement left)
                           (Arguments.cons
-                            (Term.instantiateLastBound
-                              prefixContext replacement right)
+                            (fillₛ Term.instantiateLastBound .. replacement right)
                             Arguments.nil) := by
                     have hMapped := congrArg
                       (fun typedArguments =>
@@ -266,20 +263,16 @@ private theoremₛ quote_hilbert_relation_open_bound_last
                     balance [quote_membership_arguments_cons_eq]
                   have hTargetQuote :
                       quote_relation relation
-                          (Arguments.instantiateLastBound
-                            prefixContext replacement arguments) =
+                          (fillₛ Arguments.instantiateLastBound .. replacement arguments) =
                         mem_codeₘ(
                           (quote_term
-                            (Term.instantiateLastBound
-                              prefixContext replacement left) :
+                            (fillₛ Term.instantiateLastBound .. replacement left) :
                             SetOpenTerm []),
                           (quote_term
-                            (Term.instantiateLastBound
-                              prefixContext replacement right) :
+                            (fillₛ Term.instantiateLastBound .. replacement right) :
                             SetOpenTerm [])) := by
                     rw [quote_relation_membership_eq relation
-                      (Arguments.instantiateLastBound
-                        prefixContext replacement arguments) hKind]
+                      (fillₛ Arguments.instantiateLastBound .. replacement arguments) hKind]
                     balance [quote_membership_arguments_cons_eq]
                   refine_balance [quote_hilbert_open_bound_last_of_shape]
                   change ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
@@ -290,8 +283,7 @@ private theoremₛ quote_hilbert_relation_open_bound_last
                       (quote_term replacement : SetOpenTerm [])
                       (quote_relation relation arguments)
                       (quote_relation relation
-                        (Arguments.instantiateLastBound
-                          prefixContext replacement arguments))
+                        (fillₛ Arguments.instantiateLastBound .. replacement arguments))
                   rw [hSourceQuote, hTargetQuote]
                   exact formula_transform_binary_shape
                     .openBound (numₘ(0))
@@ -301,19 +293,15 @@ private theoremₛ quote_hilbert_relation_open_bound_last
                     (quote_term left : SetOpenTerm [])
                     (quote_term right : SetOpenTerm [])
                     (quote_term
-                      (Term.instantiateLastBound
-                        prefixContext replacement left) : SetOpenTerm [])
+                      (fillₛ Term.instantiateLastBound .. replacement left) : SetOpenTerm [])
                     (quote_term
-                      (Term.instantiateLastBound
-                        prefixContext replacement right) : SetOpenTerm [])
+                      (fillₛ Term.instantiateLastBound .. replacement right) : SetOpenTerm [])
                     (quote_term_open_bound_last replacement left)
                     (quote_term_open_bound_last replacement right)
   | predicate =>
-      have hSourceQuote := quote_relation_predicate_eq
-        relation arguments hKind
-      have hTargetQuote := quote_relation_predicate_eq relation
-        (Arguments.instantiateLastBound prefixContext replacement arguments)
-        hKind
+      haveₛ hSourceQuote := quote_relation_predicate_eq via [arguments]
+      haveₛ hTargetQuote := quote_relation_predicate_eq via
+        [Arguments.instantiateLastBound prefixContext replacement arguments]
       refine_balance [quote_hilbert_open_bound_last_of_shape]
       change ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
         syntax_transform_shape_condition
@@ -323,8 +311,7 @@ private theoremₛ quote_hilbert_relation_open_bound_last
           (quote_term replacement : SetOpenTerm [])
           (quote_relation relation arguments)
           (quote_relation relation
-            (Arguments.instantiateLastBound
-              prefixContext replacement arguments))
+            (fillₛ Arguments.instantiateLastBound .. replacement arguments))
       rw [hSourceQuote, hTargetQuote]
       exact formula_transform_predicate_shape
         .openBound (numₘ(0))
@@ -334,8 +321,7 @@ private theoremₛ quote_hilbert_relation_open_bound_last
         (numₘ(QuotationNumbering.relation_number relation))
         (quote_arguments arguments : SetOpenTerm [])
         (quote_arguments
-          (Arguments.instantiateLastBound
-            prefixContext replacement arguments) : SetOpenTerm [])
+          (fillₛ Arguments.instantiateLastBound .. replacement arguments) : SetOpenTerm [])
         (finite_numeral_mem_expression (σ.relArity relation))
         (finite_numeral_mem_expression
           (QuotationNumbering.relation_number relation))

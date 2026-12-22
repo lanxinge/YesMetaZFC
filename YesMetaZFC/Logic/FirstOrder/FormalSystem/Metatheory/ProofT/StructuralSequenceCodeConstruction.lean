@@ -351,8 +351,7 @@ theoremₛ object_sequence_code_trace_last
     .. (elements) :
     (object_sequence_code_trace elements)[elements.length]? =
       some (object_sequence_code_from (numₘ(0)) elements) := by
-  simpa [object_sequence_code_trace] using
-    object_sequence_code_trace_from_last (numₘ(0)) elements
+  balance [object_sequence_code_trace_from_last]
 
 theoremₛ object_sequence_code_trace_from_step
     .. (seed elements index element)
@@ -435,10 +434,9 @@ theoremₛ object_sequence_code_point_mem_successor_from
     (hPoint : Γ ⊢ₘ[T] point ∈ₘ seed) :
     Γ ⊢ₘ[T]
       point ∈ₘ Sₘ(object_sequence_code_from seed elements) := by
-  exact S.natural_mem_successor_trans point seed _ hSeed
-    (object_sequence_code_from_mem_omega S seed elements hSeed hElements)
-    (S.member_successor_of_member seed point hPoint)
-    (object_sequence_code_seed_mem_successor S seed elements hSeed hElements)
+  exact fillₛ S.natural_mem_successor_trans via [object_sequence_code_from_mem_omega S seed elements hSeed hElements,
+    S.member_successor_of_member seed point hPoint,
+    object_sequence_code_seed_mem_successor S seed elements hSeed hElements]
 
 theoremₛ object_sequence_code_element_mem_successor
     .. (S)
@@ -463,8 +461,7 @@ theoremₛ object_sequence_code_element_mem_successor
               object_sequence_code_step seed head ∈ₘ ωₘ := by
             simpa [object_sequence_code_step] using
               S.successor_mem_omega (godel_pairₘ(seed, head)) hPair
-          have hCoordinates := S.pairing_coordinates_lt
-            seed head hSeed hHead
+          haveₛ hCoordinates := S.pairing_coordinates_lt .. hSeed hHead
           have hHeadStep : Γ ⊢ₘ[T]
               head ∈ₘ object_sequence_code_step seed head := by
             simpa [object_sequence_code_step] using
@@ -483,10 +480,7 @@ theoremₛ object_sequence_code_element_mem_successor
               (by
                 have hHead : Γ ⊢ₘ[T] head ∈ₘ ωₘ :=
                   hElements head (by simp)
-                have hPair := S.pairing_mem_omega seed head hSeed hHead
-                simpa [object_sequence_code_step] using
-                  S.successor_mem_omega
-                    (godel_pairₘ(seed, head)) hPair)
+                balance [S.successor_mem_omega, S.pairing_mem_omega])
               (by
                 intro value hValue
                 exact hElements value (by simp [hValue]))
@@ -518,8 +512,7 @@ theoremₛ object_sequence_code_terminal_mem_omega
     S.pairing_mem_omega
       (object_sequence_code_from (numₘ(0)) elements)
       (numₘ(elements.length))
-      (object_sequence_code_from_mem_omega S
-        (numₘ(0)) elements (S.finite_numeral_mem_omega 0) hElements)
+      (fillₛ object_sequence_code_from_mem_omega via [S.finite_numeral_mem_omega 0])
       (S.finite_numeral_mem_omega elements.length)
 
 theoremₛ object_sequence_code_terminal_domain_bound
@@ -532,11 +525,9 @@ theoremₛ object_sequence_code_terminal_domain_bound
   have hCoordinates := S.pairing_coordinates_lt
     (object_sequence_code_from (numₘ(0)) elements)
     (numₘ(elements.length))
-    (object_sequence_code_from_mem_omega S
-      (numₘ(0)) elements (S.finite_numeral_mem_omega 0) hElements)
+    (fillₛ object_sequence_code_from_mem_omega via [S.finite_numeral_mem_omega 0])
     (S.finite_numeral_mem_omega elements.length)
-  simpa [object_sequence_code_value] using
-    FirstOrder.Derives.conj_elim_right hCoordinates
+  balance [FirstOrder.Derives.conj_elim_right]
 
 theoremₛ object_sequence_code_point_mem_terminal
     .. (S)
@@ -557,17 +548,13 @@ theoremₛ object_sequence_code_point_mem_terminal
   have hTerminalOmega : Γ ⊢ₘ[T]
       godel_pairₘ(object_sequence_code_from seed elements,
         numₘ(elements.length)) ∈ₘ ωₘ :=
-    S.pairing_mem_omega
-      (object_sequence_code_from seed elements)
-      (numₘ(elements.length)) hFinalOmega hLengthOmega
+    (fillₛ S.pairing_mem_omega .. hFinalOmega hLengthOmega)
   have hFinalMember : Γ ⊢ₘ[T]
       object_sequence_code_from seed elements ∈ₘ
         Sₘ(godel_pairₘ(object_sequence_code_from seed elements,
           numₘ(elements.length))) := by
     exact FirstOrder.Derives.conj_elim_left <|
-      S.pairing_coordinates_lt
-        (object_sequence_code_from seed elements)
-        (numₘ(elements.length)) hFinalOmega hLengthOmega
+      (fillₛ S.pairing_coordinates_lt .. hFinalOmega hLengthOmega)
   balance [StructuralSequenceCodeSupport.natural_mem_successor_trans]
 
 theoremₛ standard_object_sequence_value
@@ -626,10 +613,8 @@ theoremₛ object_sequence_code_condition_intro_standard
   have hSequenceSpace : Γ ⊢ₘ[T]
       sequence ∈ₘ seq_spaceₘ(source) := by
     simpa [sequence] using
-      standard_sequence_mem_sequence_space
-        S.toFiniteSequenceSpaceSupport elements source
-        (S.finite_numeral_mem_omega elements.length)
-        hSourceNonempty hElementMember
+      (fillₛ standard_sequence_mem_sequence_space via
+        [S.toFiniteSequenceSpaceSupport, S.finite_numeral_mem_omega elements.length])
   have hCodeOmega : Γ ⊢ₘ[T] code ∈ₘ ωₘ := by
     simpa [code] using
       object_sequence_code_terminal_mem_omega S elements hElementOmega
@@ -712,12 +697,8 @@ theoremₛ object_sequence_code_condition_intro_standard
           elements index hIndex
         have hElementOmegaAt := hElementOmega (elements[index]'hIndex)
           (List.getElem_mem hIndex)
-        have hRowBoundRaw := object_sequence_code_element_mem_successor S
-          (numₘ(0)) elements index (elements[index]'hIndex) hElementGet
-          (S.finite_numeral_mem_omega 0) hElementOmega
-        have hRowBound := object_sequence_code_point_mem_terminal S
-          (numₘ(0)) elements (elements[index]'hIndex)
-          (S.finite_numeral_mem_omega 0) hElementOmega hRowBoundRaw
+        haveₛ hRowBoundRaw := object_sequence_code_element_mem_successor via [S.finite_numeral_mem_omega 0]
+        haveₛ hRowBound := object_sequence_code_point_mem_terminal via [S.finite_numeral_mem_omega 0]
         have hRowMember : Γ ⊢ₘ[T]
             (sequence ·ₘ numₘ(index)) ∈ₘ Sₘ(code) :=
           FirstOrder.Derives.iff_elim_right
@@ -738,11 +719,7 @@ theoremₛ object_sequence_code_condition_intro_standard
           (object_sequence_code_from (numₘ(0)) (elements.take index))
           (sequence ·ₘ numₘ(index)) (elements[index]'hIndex)
           hTraceCurrent hSequenceValue
-        have hSuccessor := successor_term_congr_of_equality
-          (godel_pairₘ(trace ·ₘ numₘ(index), sequence ·ₘ numₘ(index)))
-          (godel_pairₘ(
-            object_sequence_code_from (numₘ(0)) (elements.take index),
-            (elements[index]'hIndex))) hPair
+        haveₛ hSuccessor := successor_term_congr_of_equality .. hPair
         have hStep : Γ ⊢ₘ[T]
             object_sequence_code_step_condition
               sequence trace (numₘ(index))
@@ -779,19 +756,14 @@ theoremₛ object_sequence_code_condition_intro_standard
       elements elements.length (by omega))
   have hTraceAtDomain : Γ ⊢ₘ[T]
       trace ·ₘ numₘ(elements.length) ≐ₘ trace ·ₘ domₘ(sequence) :=
-    function_application_term_congr_argument_of_equality
-      trace (numₘ(elements.length)) (domₘ(sequence))
-      (Metatheory.Derives.equality_symm hSequenceDomain)
+    (fillₛ function_application_term_congr_argument_of_equality via
+      [trace, Metatheory.Derives.equality_symm hSequenceDomain])
   have hFinalAtDomain : Γ ⊢ₘ[T]
       object_sequence_code_from (numₘ(0)) elements ≐ₘ
         trace ·ₘ domₘ(sequence) :=
     Metatheory.Derives.equality_trans
       (Metatheory.Derives.equality_symm hTraceFinal) hTraceAtDomain
-  have hPair := pair_congr_of_equalities
-      (object_sequence_code_from (numₘ(0)) elements)
-      (trace ·ₘ domₘ(sequence))
-      (numₘ(elements.length)) (domₘ(sequence))
-      hFinalAtDomain (Metatheory.Derives.equality_symm hSequenceDomain)
+  haveₛ hPair := pair_congr_of_equalities .. hFinalAtDomain (Metatheory.Derives.equality_symm hSequenceDomain)
   have hFinal : Γ ⊢ₘ[T]
       code ≐ₘ godel_pairₘ(trace ·ₘ domₘ(sequence), domₘ(sequence)) := by
     simpa [code] using! hPair

@@ -92,17 +92,7 @@ private theoremₛ quote_hilbert_neg_abstract_free_top_last
         (quote_hilbert
           ((.neg body : Formula σ bound (introduced :: free))
             |>.abstractFreeTopLast bound introduced) : SetOpenTerm [])) := by
-  apply quote_hilbert_abstract_free_top_last_of_shape
-  simpa [quote_hilbert, Formula.abstractFreeTopLast,
-    Substitution.abstractFreeTopLast, Formula.substitute,
-    Formula.substituteMapped] using
-    formula_transform_negation_shape
-      .abstractFreeTop (numₘ(0)) (numₘ(0))
-      (numₘ(bound.length))
-      (quote_hilbert body : SetOpenTerm [])
-      (quote_hilbert
-        (body.abstractFreeTopLast bound introduced) : SetOpenTerm [])
-      hBody
+  balance [quote_hilbert_abstract_free_top_last_of_shape, formula_transform_negation_shape]
 
 private theoremₛ quote_hilbert_imp_abstract_free_top_last
     {σ : Signature} [QuotationNumbering σ]
@@ -133,20 +123,7 @@ private theoremₛ quote_hilbert_imp_abstract_free_top_last
         (quote_hilbert
           ((.imp left right : Formula σ bound (introduced :: free))
             |>.abstractFreeTopLast bound introduced) : SetOpenTerm [])) := by
-  apply quote_hilbert_abstract_free_top_last_of_shape
-  simpa [quote_hilbert, Formula.abstractFreeTopLast,
-    Substitution.abstractFreeTopLast, Formula.substitute,
-    Formula.substituteMapped] using
-    formula_transform_implication_shape
-      .abstractFreeTop (numₘ(0)) (numₘ(0))
-      (numₘ(bound.length))
-      (quote_hilbert left : SetOpenTerm [])
-      (quote_hilbert right : SetOpenTerm [])
-      (quote_hilbert
-        (left.abstractFreeTopLast bound introduced) : SetOpenTerm [])
-      (quote_hilbert
-        (right.abstractFreeTopLast bound introduced) : SetOpenTerm [])
-      hLeft hRight
+  balance [quote_hilbert_abstract_free_top_last_of_shape, formula_transform_implication_shape]
 
 private theoremₛ quote_hilbert_all_abstract_free_top_last
     {σ : Signature} [QuotationNumbering σ]
@@ -275,10 +252,8 @@ private theoremₛ quote_hilbert_relation_abstract_free_top_last
                     (quote_term_abstract_free_top_last left)
                     (quote_term_abstract_free_top_last right)
   | predicate =>
-      have hSourceQuote := quote_relation_predicate_eq
-        relation arguments hKind
-      have hTargetQuote := quote_relation_predicate_eq relation
-        (arguments.abstractFreeTopLast bound introduced) hKind
+      haveₛ hSourceQuote := quote_relation_predicate_eq via [arguments]
+      haveₛ hTargetQuote := quote_relation_predicate_eq via [arguments.abstractFreeTopLast bound introduced]
       apply quote_hilbert_abstract_free_top_last_of_shape
       change ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
         syntax_transform_shape_condition

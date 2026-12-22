@@ -38,8 +38,7 @@ theoremₛ accept_rule (rule hRule) (values : Fin rule.arity → Nat)
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
     (hPremises : ∀ premise, premise ∈ rule.premises → Acceptance rules (premise.eval values)) :
     Acceptance rules (rule.head.eval values) :=
-  Acceptance.of_rule rule hRule values
-    (fun index => rule.head.variable_le values (head_variables rule hRule index)) hGuards hPremises
+  fillₛ Acceptance.of_rule via [fun index => rule.head.variable_le values (head_variables rule hRule index)]
 
 theoremₛ term_accept (depth : Nat) (input : Tree) (h : SchemaTerm.check depth input = true) :
     Acceptance rules (row 0 depth input) := by

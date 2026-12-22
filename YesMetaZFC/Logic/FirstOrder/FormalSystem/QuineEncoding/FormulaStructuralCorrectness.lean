@@ -231,8 +231,7 @@ private theoremₛ formula_code_at_of_universal
         formula_code_atₘ(Sₘ(depth), body)) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       formula_code_atₘ(depth, all_codeₘ(body)) := by
-  have hBodyCode := formula_code_at_code_mem_of_derives
-    (Sₘ(depth) : SetOpenTerm []) body hBody
+  haveₛ hBodyCode := formula_code_at_code_mem_of_derives via []
   have hCode :=
     structural_node_code_mem_formal_language_encoding_theory
       (Γ := ([] : Context signature [])) StructuralCodeTag.universal [body]
@@ -246,15 +245,7 @@ private theoremₛ formula_code_at_of_universal
     depth (all_codeₘ(body) : SetOpenTerm []) body hBody
     (Metatheory.Derives.equality_refl
       (all_codeₘ(body) : SetOpenTerm []))
-  exact formula_code_at_of_condition_branch depth
-    (all_codeₘ(body) : SetOpenTerm []) hDepth
-    (by
-      simpa [structural_node_code_term, structural_list_code_term] using! hCode)
-          (FirstOrder.Derives.disj_intro_right
-            (FirstOrder.Derives.disj_intro_right
-              (FirstOrder.Derives.disj_intro_right
-                (FirstOrder.Derives.disj_intro_right
-                  (FirstOrder.Derives.disj_intro_right hBranch)))))
+  balance [formula_code_at_of_condition_branch, FirstOrder.Derives.disj_intro_right]
 
 theoremₛ formula_code_at_implication_intro
     (depth left right hDepth)
@@ -304,11 +295,7 @@ private theoremₛ formula_code_at_of_equality
     left right hLeft hRight
     (Metatheory.Derives.equality_refl
       (structural_node_code_term .equality [left, right] : SetOpenTerm []))
-  exact formula_code_at_of_condition_branch depth
-    (structural_node_code_term .equality [left, right] : SetOpenTerm []) hDepth
-    (by
-      simpa using hCode)
-    (FirstOrder.Derives.disj_intro_left hBranch)
+  balance [formula_code_at_of_condition_branch, hCode, structural_node_code_term, FirstOrder.Derives.disj_intro_left]
 
 theoremₛ formula_code_at_equality_intro
     (depth left right hDepth)
@@ -350,16 +337,10 @@ theoremₛ quote_relation_formula_code_at_of_depth
           | cons right tail =>
               cases tail with
               | nil =>
-                  have hLeft := quote_term_code_at_of_depth
-                    left depth hBound
-                  have hRight := quote_term_code_at_of_depth
-                    right depth hBound
-                  have hLeftCode := term_code_at_code_mem_of_derives
-                    (numₘ(depth))
-                    (quote_term left : SetOpenTerm []) hLeft
-                  have hRightCode := term_code_at_code_mem_of_derives
-                    (numₘ(depth))
-                    (quote_term right : SetOpenTerm []) hRight
+                  haveₛ hLeft := quote_term_code_at_of_depth via [left]
+                  haveₛ hRight := quote_term_code_at_of_depth via [right]
+                  haveₛ hLeftCode := term_code_at_code_mem_of_derives .. hLeft
+                  haveₛ hRightCode := term_code_at_code_mem_of_derives .. hRight
                   have hCode :=
                     structural_node_code_mem_formal_language_encoding_theory
                       (Γ := ([] : Context signature []))
@@ -396,8 +377,7 @@ theoremₛ quote_relation_formula_code_at_of_depth
                       SetOpenTerm [])
                     hDepth
                     (by
-                      simpa [structural_node_code_term,
-                        structural_list_code_term] using! hCode)
+                      theory_inclusion)
                     (FirstOrder.Derives.disj_intro_right
                       (FirstOrder.Derives.disj_intro_left hBranch))
                   have hQuote :
@@ -411,8 +391,7 @@ theoremₛ quote_relation_formula_code_at_of_depth
                   rw [hQuote]
                   exact hResult
   | predicate =>
-      have hArguments := quote_arguments_term_list_code_at_of_depth
-        arguments depth hBound
+      haveₛ hArguments := quote_arguments_term_list_code_at_of_depth via [arguments]
       have hArgumentsCode := term_list_code_at_code_mem_of_derives
         (numₘ(depth))
         (numₘ(σ.relArity relation))
@@ -469,8 +448,7 @@ theoremₛ quote_relation_formula_code_at_of_depth
           SetOpenTerm [])
         hDepth
         (by
-          simpa [structural_node_code_term, structural_list_code_term] using!
-            hCode)
+          theory_inclusion)
         (FirstOrder.Derives.disj_intro_right
           (FirstOrder.Derives.disj_intro_right
             (FirstOrder.Derives.disj_intro_left hBranch)))
@@ -516,12 +494,7 @@ theoremₛ quote_formula_code_at_of_depth
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       formula_code_atₘ(
         numₘ(depth),
-        (quote formula : SetOpenTerm [])) := by
-  simpa [quote] using
-    (quote_hilbert_formula_code_at_of_depth
-      (σ := σ) (bound := bound) (free := free)
-      (Formula.hilbertize QuotationNumbering.objectSort formula)
-      depth hBound)
+        (quote formula : SetOpenTerm [])) := by balance [quote_hilbert_formula_code_at_of_depth]
 
 theoremₛ quote_hilbert_formula_code_at
     .. [QuotationNumbering σ]
@@ -540,11 +513,7 @@ theoremₛ quote_formula_code_at
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       formula_code_atₘ(
         numₘ(bound.length),
-        (quote formula : SetOpenTerm [])) := by
-  simpa [quote] using
-    (quote_hilbert_formula_code_at
-      (σ := σ) (bound := bound) (free := free)
-      (Formula.hilbertize QuotationNumbering.objectSort formula))
+        (quote formula : SetOpenTerm [])) := by balance [quote_hilbert_formula_code_at]
 
 /-! ## 表达式理论共享的 quotation 码域与深度事实 -/
 

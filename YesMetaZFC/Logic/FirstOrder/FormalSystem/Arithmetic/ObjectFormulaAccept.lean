@@ -16,8 +16,7 @@ theoremₛ accept_rule (rule : Rule) (hRule : rule ∈ rules) (values : Fin rule
     (hGuards : ∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values)
     (hPremises : ∀ premise, premise ∈ rule.premises → Acceptance rules (premise.eval values)) :
     Acceptance rules (rule.head.eval values) :=
-  Acceptance.of_rule rule hRule values
-    (fun i => rule.head.variable_le values (head_variables rule hRule i)) hGuards hPremises
+  fillₛ Acceptance.of_rule via [fun i => rule.head.variable_le values (head_variables rule hRule i)]
 
 noncomputable def termRow (bound free : Nat) (input : Tree) : Nat := nodeValue 0 [bound, free, treeValue input]
 noncomputable def argumentRow (bound free count : Nat) (input : List Tree) : Nat :=

@@ -94,10 +94,7 @@ theoremₛ equality_iff_of_equalities {σ : Signature.{u, v, w}}
     have hLeft' := equality_symm
       (FirstOrder.Derives.context_weaken_cons
         (assumption := Formula.equal left₁ right₁) hLeft)
-    have hMiddle := equality_trans hLeft' hSource
-    exact equality_trans hMiddle
-      (FirstOrder.Derives.context_weaken_cons
-        (assumption := Formula.equal left₁ right₁) hRight)
+    balance [equality_trans, FirstOrder.Derives.context_weaken_cons, Formula.equal]
   · have hTarget :
         (left₂ ≐ₘ right₂) :: Γ ⊢ₘ[T] left₂ ≐ₘ right₂ :=
       FirstOrder.Derives.assumption List.mem_cons_self
@@ -199,9 +196,7 @@ theoremₛ forall_equality_symm {σ : Signature.{u, v, w}}
       (((left ≐ₘ right) ⟶ₘ (right ≐ₘ left)).forallFreeTop sort
         |>.forallFreeTop sort) := by
   dsimp
-  apply FirstOrder.Derives.forall_intro
-  apply FirstOrder.Derives.forall_intro
-  exact equality_symm_imp
+  balance [FirstOrder.Derives.forall_intro, equality_symm_imp]
 
 /-- 等式传递性的三变量全称闭包。 -/
 theoremₛ forall_equality_trans {σ : Signature.{u, v, w}}
@@ -218,10 +213,7 @@ theoremₛ forall_equality_trans {σ : Signature.{u, v, w}}
         ((middle ≐ₘ right) ⟶ₘ (left ≐ₘ right))).forallFreeTop sort
         |>.forallFreeTop sort |>.forallFreeTop sort) := by
   dsimp
-  apply FirstOrder.Derives.forall_intro
-  apply FirstOrder.Derives.forall_intro
-  apply FirstOrder.Derives.forall_intro
-  exact equality_trans_imp
+  balance [FirstOrder.Derives.forall_intro, equality_trans_imp]
 
 end Derives
 end Metatheory

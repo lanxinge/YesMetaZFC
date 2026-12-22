@@ -330,12 +330,8 @@ theoremₛ related_quote_relation_formula_code_at_of_depth
                   have hRight := related_quote_term_code_at_of_depth right depth hBound
                   have hLeftFormal := quote_term_code_at_of_depth left depth hBound
                   have hRightFormal := quote_term_code_at_of_depth right depth hBound
-                  have hLeftCode := term_code_at_code_mem_of_derives
-                    (numₘ(depth))
-                    (quote_term left : SetOpenTerm []) hLeftFormal
-                  have hRightCode := term_code_at_code_mem_of_derives
-                    (numₘ(depth))
-                    (quote_term right : SetOpenTerm []) hRightFormal
+                  haveₛ hLeftCode := term_code_at_code_mem_of_derives .. hLeftFormal
+                  haveₛ hRightCode := term_code_at_code_mem_of_derives .. hRightFormal
                   have hCodeFormal :=
                     structural_node_code_mem_formal_language_encoding_theory
                       (Γ := ([] : Context signature []))
@@ -373,8 +369,7 @@ theoremₛ related_quote_relation_formula_code_at_of_depth
                       (quote_term right : SetOpenTerm [])) : SetOpenTerm [])
                     hDepth
                     (by
-                      simpa [structural_node_code_term,
-                        structural_list_code_term] using! hCode)
+                      theory_inclusion)
                     (FirstOrder.Derives.disj_intro_right
                       (FirstOrder.Derives.disj_intro_left hBranch))
                   have hQuote :
@@ -461,8 +456,7 @@ theoremₛ related_quote_relation_formula_code_at_of_depth
           (quote_arguments arguments : SetOpenTerm [])) : SetOpenTerm [])
         hDepth
         (by
-          simpa [structural_node_code_term, structural_list_code_term] using!
-            hCode)
+          theory_inclusion)
         (FirstOrder.Derives.disj_intro_right
           (FirstOrder.Derives.disj_intro_right
             (FirstOrder.Derives.disj_intro_left hBranch)))
@@ -541,11 +535,7 @@ theoremₛ related_quote_formula_code_at_of_depth
       related_formula_code_atₘ(
         NonlogicalSymₘ,
         numₘ(depth),
-        (quote formula : SetOpenTerm [])) := by
-  simpa [quote] using
-    (related_quote_hilbert_formula_code_at_of_depth
-      (σ := σ) (bound := bound) (free := free)
-      (Formula.hilbertize QuotationNumbering.objectSort formula) depth hBound)
+        (quote formula : SetOpenTerm [])) := by balance [related_quote_hilbert_formula_code_at_of_depth]
 
 theoremₛ related_quote_formula_code_at
     .. [QuotationNumbering σ]
@@ -600,11 +590,7 @@ theoremₛ intrinsic_syntax_carrier_formula_mem_of_related
   have hIff := FirstOrder.Derives.imp_elim hDefinition hSubset
   have hSpec := FirstOrder.Derives.iff_elim_left hIff
     (by
-      rw [hSetEq]
-      exact Metatheory.Derives.equality_refl
-        (T := intrinsic_syntax_carrier_theory)
-        (Γ := ([] : Context signature []))
-        (RelFormulaCodeₘ(symbols)))
+      derive_prop)
   have hAt := FirstOrder.Derives.forall_elim
     (term := code) hSpec
   have hAt' :

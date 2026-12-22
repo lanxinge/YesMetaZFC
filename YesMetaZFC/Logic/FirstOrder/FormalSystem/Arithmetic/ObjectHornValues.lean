@@ -138,16 +138,14 @@ theoremₛ listValue_cons {input} {head tail}
 
 theoremₛ tree_node_zero (input : NatPacket.Tree) (tag)
     (h : IntrinsicQuotation.treeValue input = nodeValue tag []) : input = .node tag [] := by
-  apply IntrinsicQuotation.treeValue_injective
-  simpa using h
+  balance [IntrinsicQuotation.treeValue_injective, h]
 
 theoremₛ tree_node_one (input) (tag value : Nat)
     (h : IntrinsicQuotation.treeValue input = nodeValue tag [value]) :
     ∃ body, input = .node tag [body] ∧ IntrinsicQuotation.treeValue body = value := by
   obtain ⟨k, xs⟩ := input
   obtain ⟨rfl, hxs⟩ := nodeValue_eq_iff _ _ _ _ |>.mp ((treeValue_node k xs).symm.trans h)
-  obtain ⟨x, rfl, hx⟩ := List.map_eq_singleton_iff.mp hxs
-  exact ⟨x, rfl, hx⟩
+  balance via [List.map_eq_singleton_iff.mp hxs]
 
 theoremₛ tree_node_two (input) (tag leftValue rightValue : Nat)
     (h : IntrinsicQuotation.treeValue input = nodeValue tag [leftValue, rightValue]) :

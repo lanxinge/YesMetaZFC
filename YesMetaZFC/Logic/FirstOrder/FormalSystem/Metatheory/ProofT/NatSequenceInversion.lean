@@ -58,11 +58,7 @@ theoremₛ nat_sequence_code_step_numeral_eq
     ([] : Context signature []) ⊢ₘ[T]
       Sₘ(godel_pairₘ(numₘ(accumulator), numₘ(item))) ≐ₘ
         numₘ(nat_sequence_code_step accumulator item) := by
-  have hPair := C.pair_value accumulator item
-  have hStep := successor_term_congr_of_equality
-    (godel_pairₘ(numₘ(accumulator), numₘ(item)))
-    (numₘ(godel_pair_value accumulator item)) hPair
-  simpa [nat_sequence_code_step, finite_numeral_term, successor_term] using hStep
+  balance [C.pair_value, successor_term_congr_of_equality]
 
 private theoremₛ lift_closed
     {T : SetTheory} {free : SetContext}
@@ -72,12 +68,7 @@ private theoremₛ lift_closed
     ([] : Context signature free) ⊢ₘ[T]
       Formula.renameFree
         (VariableRenaming.empty : VariableRenaming [] free)
-        formula := by
-  simpa using
-    FirstOrder.Derives.free_renaming
-      (T := T)
-      (ρ := (VariableRenaming.empty : VariableRenaming [] free))
-      hFormula
+        formula := by balance [FirstOrder.Derives.free_renaming]
 
 theoremₛ nat_sequence_code_step_numeral_at
     {T : SetTheory}
@@ -285,8 +276,7 @@ theoremₛ nat_sequence_code_replay_of_data
       domₘ(sequence) ≐ₘ numₘ(length))
     (hZero hStep hValueBound hTraceBound hFinal) :
     Γ ⊢ₘ[T] sequence ≐ₘ nat_sequence_graph_term tokens := by
-  have hUnique := nat_sequence_code_prefix_unique C sequence trace tokens
-    length bound hZero hStep hValueBound hTraceBound hFinal
+  haveₛ hUnique := nat_sequence_code_prefix_unique via []
   apply function_equality_of_finite_values C.toFiniteCore S sequence
     (tokens.map (fun token => numₘ(token))) hFunction
   · simpa only [List.length_map] using FirstOrder.Derives.eq_trans hDomain hUnique.1

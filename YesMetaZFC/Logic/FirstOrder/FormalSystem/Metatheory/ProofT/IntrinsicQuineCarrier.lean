@@ -465,13 +465,7 @@ theoremₛ related_quote_arguments_term_list_code_at_of_depth
                 (code_nilₘ : SetOpenTerm []) := by
         balance [FirstOrder.Derives.disj_intro_left, FirstOrder.Derives.conj_intro,
           Metatheory.Derives.equality_refl]
-      have hResult := related_term_list_code_at_of_condition
-        NonlogicalSymₘ
-        (numₘ(depth))
-        (numₘ(0))
-        (code_nilₘ : SetOpenTerm [])
-        hDepth hLength hCode hBranch
-      simpa [quote_arguments] using hResult
+      balance [related_term_list_code_at_of_condition]
   | @Arguments.cons _ _ _ sort sorts head tail =>
       have ihTail := related_quote_arguments_term_list_code_at_of_depth tail
       have ihHead := related_quote_term_code_at_of_depth head
@@ -493,17 +487,10 @@ theoremₛ related_quote_arguments_term_list_code_at_of_depth
       have hTail := ihTail depth hBound
       have hHeadDirect := quote_term_code_at_of_depth
         (σ := σ) (bound := bound) (free := free) head depth hBound
-      have hHeadCode := term_code_at_code_mem_of_derives
-        (numₘ(depth))
-        (quote_term head : SetOpenTerm [])
-        hHeadDirect
+      haveₛ hHeadCode := term_code_at_code_mem_of_derives via []
       have hTailDirect := quote_arguments_term_list_code_at_of_depth
         (σ := σ) (bound := bound) (free := free) tail depth hBound
-      have hTailCode := term_list_code_at_code_mem_of_derives
-        (numₘ(depth))
-        (numₘ(sorts.length))
-        (quote_arguments tail : SetOpenTerm [])
-        hTailDirect
+      haveₛ hTailCode := term_list_code_at_code_mem_of_derives via []
       have hCodeFormal := structural_raw_node_mem_formal_language_encoding_theory
         (Γ := ([] : Context signature [])) StructuralCodeTag.listCons
         (godel_pairₘ(
@@ -532,15 +519,7 @@ theoremₛ related_quote_arguments_term_list_code_at_of_depth
           (code_consₘ(
             (quote_term head : SetOpenTerm []),
             (quote_arguments tail : SetOpenTerm [])) : SetOpenTerm []))
-      have hResult := related_term_list_code_at_of_condition
-        NonlogicalSymₘ
-        (numₘ(depth))
-        (numₘ((sort :: sorts).length))
-        (code_consₘ(
-          (quote_term head : SetOpenTerm []),
-          (quote_arguments tail : SetOpenTerm [])) : SetOpenTerm [])
-        hDepth hLengthMem hCode
-        (FirstOrder.Derives.disj_intro_right hBranch)
+      haveₛ hResult := related_term_list_code_at_of_condition via [FirstOrder.Derives.disj_intro_right hBranch]
       simpa [quote_arguments] using hResult
 
 end

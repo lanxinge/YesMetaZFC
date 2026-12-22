@@ -41,9 +41,7 @@ private theoremₛ consistent_open_m
   apply hT
   have τ : VariableSubstitution signature parameters [] [] :=
     fun {s} _ => by cases s; exact (numₘ(0) : SetOpenTerm [])
-  simpa only [Context.substituteFree, Formula.substituteFree, Formula.substitute,
-    Substitution.free_map, Formula.substituteMapped, List.map_nil] using
-    Derives.free_substitution τ h
+  balance [Derives.free_substitution]
 
 theoremₛ biconditional_unprovable_m (P hT) :
     ¬ Derives intrinsic_zfc_theory [] (predicate_m P (liarFormula_m P) ↔ₘ liarFormula_m P) :=

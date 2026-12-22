@@ -195,8 +195,7 @@ theoremₛ quote_relation_predicate_eq
     cases hFalse
   · rename_i h
     have hEq : h = hKind := Subsingleton.elim _ _
-    cases hEq
-    rfl
+    balance via []
 
 /-- Hilbert 核公式的直接结构码。 -/
 noncomputable def quote_hilbert {σ : Signature.{u, v, w}} [QuotationNumbering σ]

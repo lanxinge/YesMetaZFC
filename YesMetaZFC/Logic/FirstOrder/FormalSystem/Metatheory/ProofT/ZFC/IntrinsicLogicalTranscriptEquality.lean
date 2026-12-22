@@ -138,8 +138,7 @@ theoremₛ intrinsic_zfc_equality_substitution_row_instance
       (sequence ·ₘ numₘ(index)) ≐ₘ equality_substitution_row_formula_code row) :
     Γ ⊢ₘ[intrinsic_zfc_theory]
       row_instance checked_verifier sequence certificates index := by
-  have hPayloadBound := intrinsic_zfc_certificate_payload_bound_of_at certificates
-    (equality_substitution_row_branch_code row) index hBranchBound hLogicalCertificate
+  haveₛ hPayloadBound := intrinsic_zfc_certificate_payload_bound_of_at via []
   have hLine := quote_equality_substitution_line_intro
     (T := intrinsic_zfc_theory)
     expression_encoding_theory_subset_intrinsic_zfc_theory
@@ -152,9 +151,7 @@ theoremₛ intrinsic_zfc_equality_substitution_row_instance
     (.imp (.equal row.left row.right)
       (.imp (equality_substitution_row_left_result row)
         (equality_substitution_row_right_result row)))
-  simpa only [row_instance] using FirstOrder.Derives.conj_intro
-    (formula_condition_of_equality checked_verifier _ _
-      (Metatheory.Derives.equality_symm hCurrent) hFormulaAt) hLine
+  balance [FirstOrder.Derives.conj_intro, formula_condition_of_equality, Metatheory.Derives.equality_symm]
 
 end ZFC
 end ProofT

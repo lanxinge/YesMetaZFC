@@ -194,9 +194,7 @@ theoremₛ pair_unique
     pair_member_condition element
       (first.weakenFree SetSort.set)
       (second.weakenFree SetSort.set)
-  simpa [pair_spec, condition, element] using
-    (membership_specification_unique
-      (Γ := Γ) left right condition)
+  balance [membership_specification_unique]
 
 /-- 重复元素的配对规格恰好就是单点集规格。 -/
 theoremₛ pair_repeated_spec_iff_singleton_spec
@@ -212,14 +210,7 @@ theoremₛ pair_repeated_spec_iff_singleton_spec
       (σ := signature) (free := free) SetSort.set
   let equality : SetOpenFormula (SetSort.set :: free) :=
     member ≐ₘ element.weakenFree SetSort.set
-  have hIdempotent :
-      FreshVariable.extendContext SetSort.set Γ ⊢ₘ[T]
-        (equality ∨ₘ equality) ↔ₘ equality :=
-    Metatheory.Derives.disj_idem_m
-  have hCongruence := Metatheory.Derives.iff_right_congr_m
-    (φ := member ∈ₘ candidate.weakenFree SetSort.set) hIdempotent
-  simpa [pair_member_condition, member, equality,
-    FreshVariable.newest] using! hCongruence
+  balance [Metatheory.Derives.disj_idem_m, Metatheory.Derives.iff_right_congr_m, member]
 
 /-- 配对存在公理推出任意集合的单点集存在。 -/
 theoremₛ singleton_exists_derives
@@ -362,8 +353,7 @@ theoremₛ unordered_pair_eq_transport
   have hCandidateEquality :
       Δ ⊢ₘ[T] candidate ≐ₘ {leftFirst, leftSecond}ₘ :=
     FirstOrder.Derives.assumption (by simp [Δ])
-  exact Metatheory.Derives.equality_trans
-    hCandidateEquality hPairEquality
+  balance [Metatheory.Derives.equality_trans]
 
 /-- 单点集定义公理可在任意集合项处实例化。 -/
 theoremₛ singleton_definition_instance_derives
@@ -385,9 +375,7 @@ theoremₛ singleton_term_eq_pair_derives
     {free} {Γ}
     (element) :
     Γ ⊢ₘ[singleton_operator_theory]
-      {element}ₘ ≐ₘ {element, element}ₘ := by
-  simpa [singleton_definition_instance] using
-    (singleton_definition_instance_derives (Γ := Γ) element)
+      {element}ₘ ≐ₘ {element, element}ₘ := by balance [singleton_definition_instance_derives]
 
 /-- 定义扩张中的单点集项满足单点集规格。 -/
 theoremₛ singleton_term_spec_derives
@@ -421,8 +409,7 @@ theoremₛ singleton_term_spec_derives
     (pair_repeated_spec_iff_singleton_spec
       (T := singleton_operator_theory) (Γ := Γ) element repeatedPair)
     hPairSpec
-  simpa [singleton] using
-    FirstOrder.Derives.iff_elim_right hCongruence' hRepeatedSpec
+  balance [FirstOrder.Derives.iff_elim_right]
 
 /-- 配对规格在任意成员项处的点态实例。 -/
 theoremₛ pair_spec_membership_iff
@@ -460,20 +447,16 @@ theoremₛ pair_spec_right_unique
     FirstOrder.Derives.assumption (by simp [Δ])
   have hRightSpec : Δ ⊢ₘ[T] pair_spec first right pair :=
     FirstOrder.Derives.assumption (by simp [Δ])
-  have hLeftAtLeft := pair_spec_membership_iff
-    first left pair left hLeftSpec
-  have hRightAtLeft := pair_spec_membership_iff
-    first right pair left hRightSpec
+  haveₛ hLeftAtLeft := pair_spec_membership_iff .. left hLeftSpec
+  haveₛ hRightAtLeft := pair_spec_membership_iff .. left hRightSpec
   have hLeftMem : Δ ⊢ₘ[T] left ∈ₘ pair := by
     balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.disj_intro_right,
       Metatheory.Derives.equality_refl]
   have hLeftCases :
       Δ ⊢ₘ[T] (left ≐ₘ first) ∨ₘ (left ≐ₘ right) :=
     FirstOrder.Derives.iff_elim_left hRightAtLeft hLeftMem
-  have hRightAtRight := pair_spec_membership_iff
-    first right pair right hRightSpec
-  have hLeftAtRight := pair_spec_membership_iff
-    first left pair right hLeftSpec
+  haveₛ hRightAtRight := pair_spec_membership_iff .. right hRightSpec
+  haveₛ hLeftAtRight := pair_spec_membership_iff .. right hLeftSpec
   have hRightMem : Δ ⊢ₘ[T] right ∈ₘ pair := by
     balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.disj_intro_right,
       Metatheory.Derives.equality_refl]

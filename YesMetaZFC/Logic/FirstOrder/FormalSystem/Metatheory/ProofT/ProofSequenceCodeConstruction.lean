@@ -94,9 +94,7 @@ private theoremₛ standard_proof_trace_last_value
       (nat_sequence_graph_term (bound := []) (free := free)
           (proof_sequence_code_trace rows) ·ₘ numₘ(rows.length)) ≐ₘ
         numₘ(proof_sequence_code_value rows) := by
-  simpa only [nat_sequence_graph_term, standard_sequence, proof_sequence_code_trace] using
-    standard_sequence_map_value R (fun value => (numₘ(value) : SetOpenTerm free))
-      (proof_sequence_code_trace_last rows)
+  balance [standard_sequence_map_value, proof_sequence_code_trace_last]
 
 private theoremₛ standard_proof_trace_step
     {T}
@@ -119,9 +117,7 @@ private theoremₛ standard_proof_trace_step
   have hRight := nat_sequence_code_step_of_values (Γ := Γ) C
     (standard_proof_trace_value R rows index (Nat.le_of_lt hIndex))
     (FirstOrder.Derives.eq_refl (numₘ(nat_sequence_code_value (rows[index]'hIndex))))
-  simpa only [nat_sequence_graph_term, standard_sequence,
-    finite_numeral_term, successor_term] using
-    (Metatheory.Derives.equality_trans hNext (FirstOrder.Derives.eq_symm hRight))
+  balance [Metatheory.Derives.equality_trans, FirstOrder.Derives.eq_symm]
 
 private theoremₛ proof_sequence_row_condition_intro
     ..
@@ -175,8 +171,7 @@ private theoremₛ proof_sequence_row_condition_intro
         (nat_sequence_graph_term (bound := []) (free := free) row)
         rowCode := by
     simpa [rowCode] using
-      nat_sequence_code_condition_intro_standard
-        C R.toFiniteSequenceSpaceSupport row hNumeralOmega
+      (fillₛ nat_sequence_code_condition_intro_standard via [R.toFiniteSequenceSpaceSupport, row])
   have hOuter := standard_proof_trace_step
     (Γ := Γ) C
       R.toFiniteSequenceSpaceSupport.toFiniteSequenceEvaluationSupport

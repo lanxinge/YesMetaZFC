@@ -30,10 +30,7 @@ theoremₛ substituteFree_discharge {σ : Signature.{u, v, w}}
   | nil =>
       rfl
   | cons assumption rest ih =>
-      simpa [discharge, Context.substituteFree,
-        Formula.substituteFree, Substitution.free_map, Formula.substitute,
-        Formula.substituteMapped] using
-        ih (Formula.imp assumption formula)
+      balance [ih]
 
 end Context
 
@@ -72,8 +69,7 @@ theoremₛ free_renaming {σ : Signature.{u, v, w}}
     | cons assumption rest ih =>
         change (assumption.substituteFree τ :: Context.substituteFree τ rest) =
           (assumption.renameFree ρ :: rest.map (Formula.renameFree ρ))
-        exact congr
-          (congrArg List.cons (Formula.substituteFree_of_renaming ρ assumption)) ih
+        balance [congr, congrArg, Formula.substituteFree_of_renaming]
   rw [← hContext]
   simpa [τ] using free_substitution τ hFormula
 

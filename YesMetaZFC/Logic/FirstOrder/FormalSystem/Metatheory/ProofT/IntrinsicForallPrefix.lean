@@ -216,10 +216,7 @@ theoremₛ forall_prefix_code_condition_delta0
   let body := forall_prefix_trace_body
     binderCountOne coreOne codeOne trace
   have hBody : Formula.IsDelta0 set_levy_bound body := by balance [forall_prefix_trace_body_delta0]
-  simpa [forall_prefix_code_condition, binderCountOne, coreOne,
-    codeOne, trace, body, Formula.LevyBound.boundedExists] using
-    Formula.IsDelta0.bounded_exists
-      (seq_spaceₘ(ωₘ)) hBody
+  balance [Formula.IsDelta0.bounded_exists]
 
 end ProofT
 end FormalSystem

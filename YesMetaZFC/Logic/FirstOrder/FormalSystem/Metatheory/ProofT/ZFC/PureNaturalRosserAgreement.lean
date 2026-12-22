@@ -192,12 +192,8 @@ theoremₛ comparison_naturals (h𝒩 formula) :
       (IntrinsicQuotation.quote formula) (IntrinsicQuotation.negation (IntrinsicQuotation.quote formula))).TrueIn 𝒩 ↔ _
   rw [← IntrinsicQuotation.quote_negation]
   apply natural_comparison_satisfies
-  · intro code hCode
-    exact (unary_satisfies successor_code_domain
-      (templateEnv (.cons code .nil) : Env 𝒩 [] [.set]) (.fvar .here)).mp
-        (RosserDomainBoundary.natural_in_domain h𝒩 hCode)
-  · intro code smaller hCode hSmaller
-    exact member_natural h𝒩 hCode hSmaller
+  · balance [unary_satisfies, templateEnv, RosserDomainBoundary.natural_in_domain]
+  · balance [member_natural]
 
 /-- 仅要求同一个结论在所有内部自然数证明码上的对应。 -/
 noncomputable def ProofAgreement (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula : SetSentence) : Prop :=

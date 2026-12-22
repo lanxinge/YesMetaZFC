@@ -53,8 +53,7 @@ theoremₛ inconsistent_cons_iff {σ : Signature.{u, v, w}}
     Inconsistent T (formula :: Γ) ↔
       Derives T Γ (.neg formula) := by
   constructor
-  · intro hFalse
-    exact neg_intro hFalse
+  · balance [neg_intro]
   · intro hNegation
     change Derives T Γ (.imp formula .falsum)
     balance [imp_elim, (logical_axiom (.explosion formula .falsum))]

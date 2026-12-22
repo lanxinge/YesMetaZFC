@@ -133,10 +133,7 @@ theoremₛ condition_rows_delta0
     ..
     (rows formula certificate) :
     Formula.IsDelta0 set_levy_bound
-      (condition_rows rows formula certificate) := by
-  simpa [condition_rows] using
-    IntrinsicSchema.binary_condition_list_delta0
-      (rows.map row_branch) formula certificate
+      (condition_rows rows formula certificate) := by balance [IntrinsicSchema.binary_condition_list_delta0]
 
 theoremₛ condition_delta0
     (A)

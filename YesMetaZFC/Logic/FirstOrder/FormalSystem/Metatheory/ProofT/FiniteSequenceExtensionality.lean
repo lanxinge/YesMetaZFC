@@ -28,9 +28,7 @@ private theoremₛ term_substituteMapped_weakenFree_cons
             (VariableRenaming.weaken SetSort.set))) =
         term.weakenFree SetSort.set := by
   rw [Term.substituteMapped_weakenFree_tail]
-  simpa only [VariableSubstitution.cons, Term.weakenFree, Arguments.weakenFree,
-    Term.rename, Arguments.rename, Renaming.weakenFree, Renaming.free] using
-    Term.substituteMapped_of_renaming (VariableRenaming.weaken SetSort.set) term
+  balance [Term.substituteMapped_of_renaming]
 
 private theoremₛ arguments_substituteMapped_weakenFree_cons
       .. {sorts}
@@ -43,9 +41,7 @@ private theoremₛ arguments_substituteMapped_weakenFree_cons
               (VariableRenaming.weaken SetSort.set))) =
         arguments.weakenFree SetSort.set := by
   rw [Arguments.substituteMapped_weakenFree_tail]
-  simpa only [VariableSubstitution.cons, Term.weakenFree, Arguments.weakenFree,
-    Term.rename, Arguments.rename, Renaming.weakenFree, Renaming.free] using
-    Arguments.substituteMapped_of_renaming (VariableRenaming.weaken SetSort.set) arguments
+  balance [Arguments.substituteMapped_of_renaming]
 
 theoremₛ function_equality_of_extensional_agreement
     {T}
@@ -177,8 +173,7 @@ theoremₛ function_equality_of_extensional_agreement
       (fun hSentence => S.contains_function_application
         (extensionality_theory_subset_function_application_theory hSentence))
       (extensionality_instance_derives (Γ := Γ) left right)
-  simpa [extensionality_instance, agreement_to_equality] using
-    FirstOrder.Derives.imp_elim hExtensionality hMembershipAgreement
+  balance [FirstOrder.Derives.imp_elim]
 
 /-- 任意同域函数只需给出标准位置的值，即等于该值列的规范有限图。 -/
 theoremₛ function_equality_of_finite_values

@@ -138,8 +138,7 @@ theoremₛ Rejection.not_member .. (C) (A : ArithmeticSupport T)
 
 theoremₛ negative .. (C A) (rejection) :
     Derives T [] (¬ₘ condition rules (numₘ(root) : Code)) :=
-  ObjectTrace.negative (step rules) ωₘ root
-    (fun _ trace hClosed => rejection.not_member C A trace hClosed)
+  fillₛ ObjectTrace.negative via [ωₘ, fun _ trace hClosed => rejection.not_member C A trace hClosed]
 
 /-- 有良基下降的失败分支可直接组装拒绝证书；rank 仅用于元层终止证明。 -/
 theoremₛ Rejection.of_rank (rules) (bad : Nat → Prop) (rank : Nat → Nat)

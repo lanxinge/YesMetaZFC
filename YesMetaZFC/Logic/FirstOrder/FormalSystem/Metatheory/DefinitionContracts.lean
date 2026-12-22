@@ -230,8 +230,7 @@ theoremₛ modus_ponens_definition_instance_derives
       (structural_node_code_term tag fields).substituteFree τ =
         structural_node_code_term tag (fields.map fun f => f.substituteFree τ) := fun _ tag fields =>
     structural_node_code_term_substituteMapped VariableSubstitution.boundId _ tag fields
-  simpa only [subst_free, body, modus_ponens_condition, hNode, List.map,
-    hNum] using hInstance
+  balance [hInstance]
 
 /-- 三条公式码证书和蕴含码等式足以推出一次对象化 modus ponens。 -/
 theoremₛ modus_ponens_derives_of_condition

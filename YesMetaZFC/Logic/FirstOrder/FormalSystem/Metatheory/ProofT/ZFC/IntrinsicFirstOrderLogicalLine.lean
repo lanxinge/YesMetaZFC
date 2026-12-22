@@ -225,13 +225,9 @@ theoremₛ specialization_line_intro
   have hBranch : Γ ⊢ₘ[T]
       (specialization_branch (free := free)).condition_closed
         (sequence ·ₘ numₘ(index)) certificate :=
-    specialization_branch_intro
-      (sequence ·ₘ numₘ(index)) certificate payload body replacement result
-      hPayload hBody hReplacement hResult hCertificate hPayloadCode
-      hBodyCode hReplacementCode hResultCode hOpen hFormula
-  exact logical_branch_line_intro specialization_branch
-    (by simp [logical_branches, first_order_branches])
-    sequence certificates certificate index hPayloadBound hLogicalCertificate hBranch
+    (fillₛ specialization_branch_intro via [])
+  exact fillₛ logical_branch_line_intro .. (by simp [logical_branches, first_order_branches]) sequence certificates
+    certificate index hPayloadBound hLogicalCertificate hBranch
 
 /--
 宿主内在语法的 Quine quotation 直接生成 specialization checked 行。公式码、项码、
@@ -297,18 +293,15 @@ theoremₛ quote_specialization_line_intro
   have hBodyBoundFormal :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         bodyCode ∈ₘ ωₘ :=
-    QuineEncoding.formula_code_at_code_mem_of_derives
-      (numₘ(1)) bodyCode hBodyCodeFormal
+    (fillₛ QuineEncoding.formula_code_at_code_mem_of_derives .. hBodyCodeFormal)
   have hReplacementBoundFormal :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         replacementCode ∈ₘ ωₘ :=
-    QuineEncoding.term_code_at_code_mem_of_derives
-      (numₘ(0)) replacementCode hReplacementCodeFormal
+    (fillₛ QuineEncoding.term_code_at_code_mem_of_derives .. hReplacementCodeFormal)
   have hResultBoundFormal :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         resultCode ∈ₘ ωₘ :=
-    QuineEncoding.formula_code_at_code_mem_of_derives
-      (numₘ(0)) resultCode hResultCodeFormal
+    (fillₛ QuineEncoding.formula_code_at_code_mem_of_derives .. hResultCodeFormal)
   have hBodyCode : Γ ⊢ₘ[T]
       formula_code_atₘ(numₘ(1), bodyCode) :=
     lift_formal_derives hExpression hBodyCodeFormal
@@ -324,8 +317,7 @@ theoremₛ quote_specialization_line_intro
   have hOpen : Γ ⊢ₘ[T]
       formula_open_bound_condition replacementCode bodyCode resultCode := by
     exact lift_expression_derives hExpression (by
-      simpa [bodyCode, replacementCode, resultCode] using
-        QuineEncoding.quote_formula_open_bound replacement body)
+      balance [QuineEncoding.quote_formula_open_bound])
   have hInnerBound : Γ ⊢ₘ[T]
       godel_pairₘ(replacementCode, resultCode) ∈ₘ ωₘ :=
     godel_pairing_mem_omega_of_extends
@@ -428,13 +420,9 @@ theoremₛ forall_distribution_line_intro
   have hBranch : Γ ⊢ₘ[T]
       (forall_distribution_branch (free := free)).condition_closed
         (sequence ·ₘ numₘ(index)) certificate :=
-    forall_distribution_branch_intro
-      (sequence ·ₘ numₘ(index)) certificate payload antecedent consequent
-      hPayload hAntecedent hConsequent hCertificate hPayloadCode
-      hAntecedentCode hConsequentCode hFormula
-  exact logical_branch_line_intro forall_distribution_branch
-    (by simp [logical_branches, first_order_branches])
-    sequence certificates certificate index hPayloadBound hLogicalCertificate hBranch
+    (fillₛ forall_distribution_branch_intro via [])
+  exact fillₛ logical_branch_line_intro .. (by simp [logical_branches, first_order_branches]) sequence certificates
+    certificate index hPayloadBound hLogicalCertificate hBranch
 
 /-- 宿主内在语法的 Quine quotation 直接生成全称分配 checked 行。 -/
 theoremₛ quote_forall_distribution_line_intro
@@ -485,13 +473,11 @@ theoremₛ quote_forall_distribution_line_intro
   have hAntecedentBoundFormal :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         antecedentCode ∈ₘ ωₘ :=
-    QuineEncoding.formula_code_at_code_mem_of_derives
-      (numₘ(1)) antecedentCode hAntecedentCodeFormal
+    (fillₛ QuineEncoding.formula_code_at_code_mem_of_derives .. hAntecedentCodeFormal)
   have hConsequentBoundFormal :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         consequentCode ∈ₘ ωₘ :=
-    QuineEncoding.formula_code_at_code_mem_of_derives
-      (numₘ(1)) consequentCode hConsequentCodeFormal
+    (fillₛ QuineEncoding.formula_code_at_code_mem_of_derives .. hConsequentCodeFormal)
   have hAntecedentCode : Γ ⊢ₘ[T]
       formula_code_atₘ(numₘ(1), antecedentCode) :=
     lift_formal_derives hExpression hAntecedentCodeFormal
@@ -576,12 +562,9 @@ theoremₛ vacuous_forall_line_intro
   have hBranch : Γ ⊢ₘ[T]
       (vacuous_forall_branch (free := free)).condition_closed
         (sequence ·ₘ numₘ(index)) certificate :=
-    vacuous_forall_branch_intro
-      (sequence ·ₘ numₘ(index)) certificate body
-      hBody hCertificate hBodyCode hFormula
-  exact logical_branch_line_intro vacuous_forall_branch
-    (by simp [logical_branches, first_order_branches])
-    sequence certificates certificate index hPayloadBound hLogicalCertificate hBranch
+    (fillₛ vacuous_forall_branch_intro via [])
+  exact fillₛ logical_branch_line_intro .. (by simp [logical_branches, first_order_branches]) sequence certificates
+    certificate index hPayloadBound hLogicalCertificate hBranch
 
 /-- 宿主内在语法的 Quine quotation 直接生成空泛全称 checked 行。 -/
 theoremₛ quote_vacuous_forall_line_intro
@@ -619,8 +602,7 @@ theoremₛ quote_vacuous_forall_line_intro
   have hBodyBoundFormal :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         bodyCode ∈ₘ ωₘ :=
-    QuineEncoding.formula_code_at_code_mem_of_derives
-      (numₘ(0)) bodyCode hBodyCodeFormal
+    (fillₛ QuineEncoding.formula_code_at_code_mem_of_derives .. hBodyCodeFormal)
   have hBodyCode : Γ ⊢ₘ[T]
       formula_code_atₘ(numₘ(0), bodyCode) :=
     lift_formal_derives hExpression hBodyCodeFormal
@@ -731,9 +713,8 @@ theoremₛ equality_substitution_line_intro
       (sequence ·ₘ numₘ(index)) certificate payload left right body
         leftResult rightResult hPayload hLeft hRight hBody hLeftResult
         hRightResult hCertificate hPayloadCode hOpenLeft hOpenRight hFormula
-  exact logical_branch_line_intro equality_substitution_branch
-    (by simp [logical_branches, first_order_branches])
-    sequence certificates certificate index hPayloadBound hLogicalCertificate hBranch
+  exact fillₛ logical_branch_line_intro .. (by simp [logical_branches, first_order_branches]) sequence certificates
+    certificate index hPayloadBound hLogicalCertificate hBranch
 
 /--
 宿主内在语法的 Quine quotation 直接生成等式替换 checked 行。两次 bound 顶槽打开、
@@ -822,28 +803,23 @@ theoremₛ quote_equality_substitution_line_intro
   have hLeftBoundFormal :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         leftCode ∈ₘ ωₘ :=
-    QuineEncoding.term_code_at_code_mem_of_derives
-      (numₘ(0)) leftCode hLeftCodeFormal
+    (fillₛ QuineEncoding.term_code_at_code_mem_of_derives .. hLeftCodeFormal)
   have hRightBoundFormal :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         rightCode ∈ₘ ωₘ :=
-    QuineEncoding.term_code_at_code_mem_of_derives
-      (numₘ(0)) rightCode hRightCodeFormal
+    (fillₛ QuineEncoding.term_code_at_code_mem_of_derives .. hRightCodeFormal)
   have hBodyBoundFormal :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         bodyCode ∈ₘ ωₘ :=
-    QuineEncoding.formula_code_at_code_mem_of_derives
-      (numₘ(1)) bodyCode hBodyCodeFormal
+    (fillₛ QuineEncoding.formula_code_at_code_mem_of_derives .. hBodyCodeFormal)
   have hLeftResultBoundFormal :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         leftResultCode ∈ₘ ωₘ :=
-    QuineEncoding.formula_code_at_code_mem_of_derives
-      (numₘ(0)) leftResultCode hLeftResultCodeFormal
+    (fillₛ QuineEncoding.formula_code_at_code_mem_of_derives .. hLeftResultCodeFormal)
   have hRightResultBoundFormal :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         rightResultCode ∈ₘ ωₘ :=
-    QuineEncoding.formula_code_at_code_mem_of_derives
-      (numₘ(0)) rightResultCode hRightResultCodeFormal
+    (fillₛ QuineEncoding.formula_code_at_code_mem_of_derives .. hRightResultCodeFormal)
   have hLeftBound : Γ ⊢ₘ[T] leftCode ∈ₘ ωₘ := by balance [lift_formal_derives]
   have hRightBound : Γ ⊢ₘ[T] rightCode ∈ₘ ωₘ := by balance [lift_formal_derives]
   have hBodyBound : Γ ⊢ₘ[T] bodyCode ∈ₘ ωₘ := by balance [lift_formal_derives]
@@ -852,13 +828,11 @@ theoremₛ quote_equality_substitution_line_intro
   have hOpenLeft : Γ ⊢ₘ[T]
       formula_open_bound_condition leftCode bodyCode leftResultCode := by
     exact lift_expression_derives hExpression (by
-      simpa [leftCode, bodyCode, leftResultCode] using
-        QuineEncoding.quote_formula_open_bound left body)
+      balance [QuineEncoding.quote_formula_open_bound])
   have hOpenRight : Γ ⊢ₘ[T]
       formula_open_bound_condition rightCode bodyCode rightResultCode := by
     exact lift_expression_derives hExpression (by
-      simpa [rightCode, bodyCode, rightResultCode] using
-        QuineEncoding.quote_formula_open_bound right body)
+      balance [QuineEncoding.quote_formula_open_bound])
   have hResultPairBound : Γ ⊢ₘ[T]
       godel_pairₘ(leftResultCode, rightResultCode) ∈ₘ ωₘ :=
     godel_pairing_mem_omega_of_extends
@@ -965,12 +939,9 @@ theoremₛ equality_reflexivity_line_intro
   have hBranch : Γ ⊢ₘ[T]
       (equality_reflexivity_branch (free := free)).condition_closed
         (sequence ·ₘ numₘ(index)) certificate :=
-    equality_reflexivity_branch_intro
-      (sequence ·ₘ numₘ(index)) certificate payload term
-      hPayload hTerm hCertificate hPayloadCode hTermCode hFormula
-  exact logical_branch_line_intro equality_reflexivity_branch
-    (by simp [logical_branches, first_order_branches])
-    sequence certificates certificate index hPayloadBound hLogicalCertificate hBranch
+    (fillₛ equality_reflexivity_branch_intro via [])
+  exact fillₛ logical_branch_line_intro .. (by simp [logical_branches, first_order_branches]) sequence certificates
+    certificate index hPayloadBound hLogicalCertificate hBranch
 
 /-- 宿主内在语法的 Quine quotation 直接生成等式自反 checked 行。 -/
 theoremₛ quote_equality_reflexivity_line_intro
@@ -1009,8 +980,7 @@ theoremₛ quote_equality_reflexivity_line_intro
   have hTermBoundFormal :
       ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
         termCode ∈ₘ ωₘ :=
-    QuineEncoding.term_code_at_code_mem_of_derives
-      (numₘ(0)) termCode hTermCodeFormal
+    (fillₛ QuineEncoding.term_code_at_code_mem_of_derives .. hTermCodeFormal)
   have hTermCode : Γ ⊢ₘ[T] term_code_atₘ(numₘ(0), termCode) := by balance [lift_formal_derives]
   have hTermBound : Γ ⊢ₘ[T] termCode ∈ₘ ωₘ := by balance [lift_formal_derives]
   apply equality_reflexivity_line_intro

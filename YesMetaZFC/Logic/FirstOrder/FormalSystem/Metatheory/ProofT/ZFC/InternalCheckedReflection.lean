@@ -104,8 +104,7 @@ theoremₛ checked_rule_bounded_terms (h𝒩 env values hv rules localCondition)
     exact (atomic_reflection h𝒩 env values hv true
       (horn_expr_evaluation h𝒩 env values hv inputs hInputs g.1)
       (horn_expr_evaluation h𝒩 env values hv inputs hInputs g.2)).1 (hGuards g hg))
-  have hQuery := InternalPositiveFormula.unary_terms localCondition hPositive env values hv
-    (horn_expr_evaluation h𝒩 env values hv inputs hInputs rule.head) hLocal
+  haveₛ hQuery := InternalPositiveFormula.unary_terms via [horn_expr_evaluation h𝒩 env values hv inputs hInputs rule.head]
   have hPremise := allOf_values h𝒩 values hv (rule.premises.map (fun p => ObjectCheckedTrace.condition rules localCondition (p.term inputs))) (by
     intro body hb; obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hb
     balance [Iff.mpr, checked_term_transfer, horn_expr_evaluation, hPremises])

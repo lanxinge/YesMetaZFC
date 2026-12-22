@@ -69,12 +69,7 @@ theoremₛ line_of_sequence
       Formula.LevyBound.boundedForall] using!
       FirstOrder.Derives.conj_elim_right hCondition
   have hResult :=
-    bounded_forall_elim
-      (domₘ(sequence))
-      lineBody
-      (numₘ(index))
-      hAllLines
-      hIndexDomain
+    (fillₛ bounded_forall_elim via [hAllLines])
   have hLine := FirstOrder.Derives.conj_elim_right hResult
   simpa [line_instance, lineBody, allLines, sequenceOne, certificatesOne,
     indexVariable, Formula.LevyBound.boundedForall] using! hLine
@@ -108,12 +103,7 @@ theoremₛ formula_and_line_of_sequence
       Formula.LevyBound.boundedForall] using!
       FirstOrder.Derives.conj_elim_right hCondition
   have hResult :=
-    bounded_forall_elim
-      (domₘ(sequence))
-      lineBody
-      (numₘ(index))
-      hAllLines
-      hIndexDomain
+    (fillₛ bounded_forall_elim via [hAllLines])
   have hFormulaRaw := FirstOrder.Derives.conj_elim_left hResult
   have hLineRaw := FirstOrder.Derives.conj_elim_right hResult
   have hFormula : Γ ⊢ₘ[T]

@@ -233,8 +233,7 @@ theoremₛ is_relation_member_reverse_mem_double_union_square
   have hRepresentedSquare : Δ ⊢ₘ[relation_plane_theory]
       represented ∈ₘ square :=
     FirstOrder.Derives.iff_elim_left
-      (membership_left_iff_of_equality
-        member represented square hRepresentation)
+      (fillₛ membership_left_iff_of_equality .. square hRepresentation)
       hMemberSquare
   have hSwappedSquare : Δ ⊢ₘ[relation_plane_theory]
       swapped ∈ₘ square := by
@@ -275,8 +274,7 @@ theoremₛ ordered_pair_reverse_is_ordered_pair
           (Γ := Γ) pair)
   have hCondition : Γ ⊢ₘ[relation_plane_theory]
       is_ordered_pair_condition reverse :=
-    is_ordered_pair_condition_intro
-      reverse right left hEquality
+    (fillₛ is_ordered_pair_condition_intro .. hEquality)
   balance [FirstOrder.Derives.iff_elim_right,
     FirstOrder.Derives.theory_weaken relation_function_theory_subset_relation_plane_theory,
     is_ordered_pair_definition_instance_derives]

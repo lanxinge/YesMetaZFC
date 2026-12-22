@@ -443,8 +443,7 @@ theoremₛ witness_row_formula_mem_of_code_body
     simpa [CheckedVerifier.sequence_condition,
       StructuredCertificateCondition.sequence_condition] using hMember
   have hSequences :=
-    witness_sequences_of_code_body
-      P verifier number sequence certificates formulaCode certificateCode hBody
+    (fillₛ witness_sequences_of_code_body via [])
   have hSequenceEquality := FirstOrder.Derives.conj_elim_left hSequences
   let rows : List (List Nat) :=
     proof_sequence_decode (godel_unpair_value number).1
@@ -453,8 +452,7 @@ theoremₛ witness_row_formula_mem_of_code_body
         seq₊_spaceₘ(syntax_formula_code_set_term) := by
     balance [FirstOrder.Derives.iff_elim_left, membership_left_iff_of_equality]
   simpa [rows] using
-    (row_syntax_formula_mem_of_graph
-      P.row_support rows index hIndex hCanonicalPositive)
+    (fillₛ row_syntax_formula_mem_of_graph via [P.row_support, hCanonicalPositive])
 
 /-- 总证明码 body 的终端条件可直接归一到规范证明序列。 -/
 theoremₛ witness_terminal_of_code_body
@@ -470,15 +468,13 @@ theoremₛ witness_terminal_of_code_body
           (proof_sequence_decode (godel_unpair_value number).1))
         conclusion := by
   have hSequences :=
-    witness_sequences_of_code_body
-      P verifier number sequence certificates formulaCode certificateCode hBody
+    (fillₛ witness_sequences_of_code_body via [])
   have hSequence := FirstOrder.Derives.conj_elim_left hSequences
   have hPairAndTerminal :=
     FirstOrder.Derives.conj_elim_right
       (FirstOrder.Derives.conj_elim_right hBody)
   have hTerminal := FirstOrder.Derives.conj_elim_right hPairAndTerminal
-  balance [terminal_condition_of_conclusion_eq, terminal_condition_of_sequence_eq,
-    proof_sequence_graph_term, proof_sequence_decode]
+  balance [terminal_condition_of_conclusion_eq, terminal_condition_of_sequence_eq]
 
 /-- 总证明码的终端不匹配直接推出对象层矛盾。 -/
 theoremₛ code_body_falsum_of_terminal_mismatch
@@ -511,15 +507,11 @@ theoremₛ code_body_falsum_of_terminal_mismatch
   have hTerminal : Γ ⊢ₘ[T]
       proof_sequence_terminal_condition canonicalSequence conclusion := by
     simpa [canonicalSequence, rows] using
-      (witness_terminal_of_code_body
-        P verifier number sequence certificates formulaCode certificateCode
-          conclusion hBody hConclusion)
+      (fillₛ witness_terminal_of_code_body via [])
   apply terminal_falsum_of_domain_eq
     P.certificate_core.toFiniteCore canonicalSequence conclusion rows.length
     hDomain hTerminal
-  intro index hIndex hLast
-  simpa [canonicalSequence, rows] using
-    (hMismatch index hIndex hLast)
+  balance [hMismatch]
 
 /-- 总证明码的终端行值不匹配直接推出对象层矛盾。 -/
 theoremₛ code_body_falsum_of_row_mismatch
@@ -551,15 +543,12 @@ theoremₛ code_body_falsum_of_row_mismatch
   have hTerminal : Γ ⊢ₘ[T]
       proof_sequence_terminal_condition canonicalSequence conclusion := by
     simpa [canonicalSequence, rows] using
-      (witness_terminal_of_code_body
-        P verifier number sequence certificates formulaCode certificateCode
-          conclusion hBody hConclusion)
+      (fillₛ witness_terminal_of_code_body via [])
   apply terminal_falsum_of_proof_sequence_row_mismatch
     P.certificate_core.toFiniteCore
       P.row_support.toFiniteSequenceSpaceSupport.toFiniteSequenceEvaluationSupport
       rows conclusion hDomain hTerminal
-  intro index hIndex hLast
-  simpa [rows] using (hMismatch index hIndex hLast)
+  balance [hMismatch]
 
 /-- 总证明码的目标行列表不匹配直接推出对象层矛盾。 -/
 theoremₛ code_body_falsum_of_row_list_mismatch
@@ -595,16 +584,13 @@ theoremₛ code_body_falsum_of_row_list_mismatch
   have hTerminal : Γ ⊢ₘ[T]
       proof_sequence_terminal_condition canonicalSequence conclusion := by
     simpa [canonicalSequence, rows] using
-      (witness_terminal_of_code_body
-        P verifier number sequence certificates formulaCode certificateCode
-          conclusion hBody hConclusion)
+      (fillₛ witness_terminal_of_code_body via [])
   apply terminal_falsum_of_proof_sequence_list_mismatch
     P.certificate_core.toFiniteCore
       P.row_support.toFiniteSequenceSpaceSupport.toFiniteSequenceEvaluationSupport
       rows targetRow conclusion
     hTargetConclusion hDomain hTerminal
-  intro index hIndex hLast
-  simpa [rows] using (hMismatch index hIndex hLast)
+  balance [hMismatch]
 
 end IntrinsicCheckedWitness
 end ProofT

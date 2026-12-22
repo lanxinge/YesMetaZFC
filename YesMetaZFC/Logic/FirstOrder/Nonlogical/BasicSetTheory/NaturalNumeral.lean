@@ -30,9 +30,7 @@ theoremₛ finite_numeral_mem_of_lt
   | succ right ih =>
       by_cases hEq : left = right
       · subst left
-        simpa [finite_numeral_term] using
-          (mem_successor_self
-            (Γ := Γ) (numₘ(right) : SetOpenTerm free))
+        balance [mem_successor_self]
       · have hPrev : left < right := by omega
         have hMember := ih hPrev
         have hStep := FirstOrder.Derives.imp_elim

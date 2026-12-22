@@ -74,8 +74,7 @@ theoremₛ bounded_exists_intro
     rw [instantiate_top_membership]
     exact hBound
   apply FirstOrder.Derives.exists_intro witness
-  simpa [Formula.LevyBound.boundedExists] using
-    FirstOrder.Derives.conj_intro hBoundAt hBody
+  balance [FirstOrder.Derives.conj_intro]
 
 /--
 有界全称引入：在规范 fresh 槽及其成员假设下证明主体后，直接封闭为有界全称。
@@ -305,8 +304,7 @@ theoremₛ bounded_exists_elim
   have hExist' : Γ ⊢ₘ[T] opened.existsFreeTop SetSort.set := by
     simpa [opened, bounded_exists_body,
       Formula.LevyBound.boundedExists] using hExist
-  exact FirstOrder.Derives.exists_elim hExist' (by
-    simpa [opened] using hCase)
+  balance [FirstOrder.Derives.exists_elim, hCase]
 
 /-- 标准有限界上的存在命题可由逐点否定拒绝，见证不预先假定为宿主 numeral。 -/
 theoremₛ bounded_exists_numeral_neg

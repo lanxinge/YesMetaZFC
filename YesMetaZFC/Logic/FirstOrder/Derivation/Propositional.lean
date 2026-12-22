@@ -115,18 +115,12 @@ theoremₛ conj_elim_left {σ : Signature.{u, v, w}}
     {T : Theory σ} {free : SortContext σ}
     {Γ : Context σ free} {left right : OpenFormula σ free}
     (hConjunction : Derives T Γ (.conj left right)) :
-    Derives T Γ left :=
-  imp_elim
-    (logical_axiom (.conjunction_elim_left left right))
-    hConjunction
+    Derives T Γ left := fillₛ imp_elim via [logical_axiom (.conjunction_elim_left left right)]
 
 /-- 合取消去右分量。 -/
 theoremₛ conj_elim_right ..
     (hConjunction) :
-    Derives T Γ right :=
-  imp_elim
-    (logical_axiom (.conjunction_elim_right left right))
-    hConjunction
+    Derives T Γ right := fillₛ imp_elim via [logical_axiom (.conjunction_elim_right left right)]
 
 /-- 析取左引入。 -/
 theoremₛ disj_intro_left {σ : Signature.{u, v, w}}

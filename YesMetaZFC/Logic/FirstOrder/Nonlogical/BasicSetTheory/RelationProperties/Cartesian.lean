@@ -226,8 +226,7 @@ theoremₛ ordered_pair_mem_cartesian_product
       cartesian_product_operator_theory_subset_relation_plane_theory
       (cartesian_product_term_spec_derives
         (Γ := Δ) left right)
-  have hPoint := cartesian_product_spec_membership_iff
-    left right (left ×ₘ right) ⟨first, second⟩ₘ hSpec
+  haveₛ hPoint := cartesian_product_spec_membership_iff .. ⟨first, second⟩ₘ hSpec
   have hBound := FirstOrder.Derives.imp_elim
     (FirstOrder.Derives.imp_elim
       (ordered_pair_mem_cartesian_product_bound

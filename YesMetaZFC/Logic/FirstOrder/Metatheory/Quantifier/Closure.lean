@@ -121,15 +121,13 @@ theoremₛ forall_close_open {σ : Signature.{u, v, w}}
     Derives T ([] : Context σ free) body := by
   induction free with
   | nil =>
-      simpa [Formula.forall_close_nil, Formula.fromSentence,
-        Renaming.emptyFree] using hClosed
+      balance [hClosed]
   | cons sort free ih =>
       have hUniversal : Derives T ([] : Context σ free)
           (body.forallFreeTop sort) := by
         refine_balance [ih]
         simpa only [Formula.forall_close_cons] using hClosed
-      have hBody := FirstOrder.Derives.forall_elim_newest hUniversal
-      simpa [FreshVariable.extendContext] using hBody
+      balance [FirstOrder.Derives.forall_elim_newest]
 
 /--
 全称闭包可一次性在任意目标 free 上下文中按类型化项替换实例化，并随后进入任意

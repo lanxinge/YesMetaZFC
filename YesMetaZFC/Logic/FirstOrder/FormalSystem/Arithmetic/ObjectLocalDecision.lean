@@ -76,9 +76,7 @@ theoremₛ positive {T} (C : CertificateCore T)
         (q.1.positive _ (hQueries q hq))
   unfold template FormulaTemplate.apply_one FormulaTemplate.instantiate
   apply quantify_positive (values := values)
-  · intro i
-    simpa [Term.substituteMapped, Arguments.substituteMapped, VariableSubstitution.cons, finite_numeral_term]
-      using numeral_mem_of_lt hSuccessor (Nat.lt_succ_of_le (hBound i))
+  · balance [numeral_mem_of_lt, Nat.lt_succ_of_le, hBound]
   · simpa [matrix_substituteMapped, Term.substituteMapped, VariableSubstitution.cons] using hMatrix
 
 theoremₛ negative {T} (C rule root) (h : rule.checked root = false) :

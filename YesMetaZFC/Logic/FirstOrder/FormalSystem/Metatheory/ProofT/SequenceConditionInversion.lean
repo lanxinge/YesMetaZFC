@@ -229,9 +229,7 @@ theoremₛ nat_sequence_code_trace_elim
   have hBody :
       nat_sequence_trace_context Γ sequence code ⊢ₘ[T] opened :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  simpa [opened, nat_sequence_trace_context] using
-    hCase (nat_sequence_code_trace_parts_of_assumption
-      sequence code hBody)
+  balance [hCase, nat_sequence_code_trace_parts_of_assumption]
 
 /-- 自然数序列值界在任意定义域点的直接实例化。 -/
 theoremₛ nat_sequence_value_code_bound_at
@@ -395,9 +393,7 @@ theoremₛ proof_sequence_code_row_elim
       Formula.openBoundTop (σ := signature) SetSort.set
         (bounded_exists_body code body) :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  simpa [body, proof_sequence_row_context] using
-    hCase (proof_sequence_code_row_parts_of_assumption
-      sequence trace code index hBody)
+  balance [hCase, proof_sequence_code_row_parts_of_assumption]
 
 /-- 二维编码轨迹存在式打开后的规范轨迹项。 -/
 noncomputable def proof_sequence_trace_term
@@ -494,15 +490,12 @@ theoremₛ proof_sequence_code_trace_elim
       (sequence.weakenBound SetSort.set)
       (code.weakenBound SetSort.set)
       (.bvar .here)
-  apply bounded_exists_elim (seq_spaceₘ(ωₘ)) body conclusion
-    (by simpa [body, proof_sequence_code_trace_condition] using hTrace)
+  refine_balance [bounded_exists_elim (seq_spaceₘ(ωₘ)) body]
   have hOpened : proof_sequence_trace_context Γ sequence code ⊢ₘ[T]
       Formula.openBoundTop (σ := signature) SetSort.set
         (bounded_exists_body (seq_spaceₘ(ωₘ)) body) :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  simpa [body, proof_sequence_trace_context] using
-    hCase (proof_sequence_code_trace_parts_of_assumption
-      sequence code hOpened)
+  balance [hCase, proof_sequence_code_trace_parts_of_assumption]
 
 /-- 统一运输递归轨迹的内部界与末值，不依赖具体行编码。 -/
 theoremₛ sequence_trace_numeral_data

@@ -25,8 +25,7 @@ theoremₛ liar_fixed_point_m {T} (S : ObjectDiagonal.Support T)
     (P) :
     Derives T [] (liarSentence_m S.core.code_domain P ↔ₘ
       ¬ₘ P (IntrinsicQuotation.quote (liarSentence_m S.core.code_domain P))) := by
-  simpa only [liarSentence_m, negative_apply_m] using
-    ObjectDiagonal.fixedPoint_spec S (negativeTemplate_m P)
+  balance [ObjectDiagonal.fixedPoint_spec]
 
 namespace Parameters
 variable {parameters : SetContext}
@@ -38,8 +37,7 @@ theoremₛ liar_fixed_point_m .. (S)
     (P : ObjectDiagonal.ParameterFormula_m parameters) :
     Derives T [] (liarFormula_m S.core.code_domain P ↔ₘ
       ¬ₘ P.instantiateFreeTop (ObjectParameterDiagonal.quote_m (liarFormula_m S.core.code_domain P))) := by
-  simpa only [liarFormula_m, Formula.instantiateFreeTop_neg] using
-    ObjectParameterDiagonal.fixed_point_m S (¬ₘ P)
+  balance [ObjectParameterDiagonal.fixed_point_m]
 
 end Parameters
 

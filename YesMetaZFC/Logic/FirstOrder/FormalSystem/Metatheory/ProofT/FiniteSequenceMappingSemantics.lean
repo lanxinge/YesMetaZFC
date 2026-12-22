@@ -31,8 +31,7 @@ private theoremₛ standard_sequence_pair_condition_value_mem
         start elements index value ⟶ₘ value ∈ₘ target := by
   induction elements generalizing start Γ with
   | nil =>
-      balance [FirstOrder.Derives.imp_intro, FirstOrder.Derives.falsum_elim,
-        FirstOrder.Derives.assumption, List.mem_cons_self]
+      derive_prop
   | cons head tail ih =>
       let headCase : SetOpenFormula free :=
         (index ≐ₘ numₘ(start)) ∧ₘ (value ≐ₘ head)
@@ -222,9 +221,7 @@ theoremₛ standard_sequence_from_range_subset
   have hExplicitMember : Ξ ⊢ₘ[T]
       ⟨(pair)₀ₘ, (pair)₁ₘ⟩ₘ ∈ₘ sequence₂ :=
     FirstOrder.Derives.iff_elim_left
-      (membership_left_iff_of_equality
-        pair ⟨(pair)₀ₘ, (pair)₁ₘ⟩ₘ
-        sequence₂ hPairRepresentation)
+      (fillₛ membership_left_iff_of_equality .. sequence₂ hPairRepresentation)
       hPairMember
   have hTargetMember' : ∀ element, element ∈
       elements₂ → Ξ ⊢ₘ[T] element ∈ₘ target₂ := by

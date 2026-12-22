@@ -33,9 +33,7 @@ theoremₛ relation_converse_separation_instance_derives
       intro sentence hSentence
       rcases hSentence with rfl | hExtensionality
       · exact Or.inl ⟨free, relation, rfl⟩
-      · exact Or.inr
-          (extensionality_theory_subset_relation_plane_theory
-            hExtensionality))
+      · balance [Or.inr, extensionality_theory_subset_relation_plane_theory])
     hGeneric
   simpa only [relation_converse_separation_exists,
     relation_converse_separation_spec,
@@ -182,9 +180,7 @@ theoremₛ relation_converse_unique
   let condition : SetOpenFormula (SetSort.set :: free) :=
     relation_converse_member_condition
       (relation.weakenFree SetSort.set) element
-  simpa [relation_converse_spec, condition, element] using
-    (membership_specification_unique
-      (Γ := Γ) first second condition)
+  balance [membership_specification_unique]
 
 /-- 同一对参数的两个关系复合候选必相等。 -/
 theoremₛ relation_composition_unique
@@ -199,9 +195,7 @@ theoremₛ relation_composition_unique
     relation_composition_member_condition
       (first.weakenFree SetSort.set)
       (second.weakenFree SetSort.set) element
-  simpa [relation_composition_spec, condition, element] using
-    (membership_specification_unique
-      (Γ := Γ) left right condition)
+  balance [membership_specification_unique]
 
 /-! ## 规范函数项 -/
 

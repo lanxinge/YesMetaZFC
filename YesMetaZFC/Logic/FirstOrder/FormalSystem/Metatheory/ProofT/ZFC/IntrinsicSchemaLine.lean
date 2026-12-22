@@ -276,13 +276,7 @@ theoremₛ replacement_line_intro
   have hBranch : Γ ⊢ₘ[T]
       replacement_branch.condition_closed
         (sequence ·ₘ numₘ(index)) certificate :=
-    replacement_branch_intro
-      (sequence ·ₘ numₘ(index)) certificate parameter bodyCode
-      firstOutputCode secondOutputCode underOneCode underTwoCode imageCode
-      hParameter hBodyCarrier hFirstOutputCarrier hSecondOutputCarrier
-      hUnderOneCarrier hUnderTwoCarrier hImageCarrier hCertificate hBody
-      hFirstOutput hSecondOutput hUnderOne hUnderTwo hImage hCore
-      hFormula hPrefix
+    (fillₛ replacement_branch_intro via [])
   have hCondition : Γ ⊢ₘ[T]
       IntrinsicVerifier.replacement_checked_verifier.condition
         (sequence ·ₘ numₘ(index)) certificate := by

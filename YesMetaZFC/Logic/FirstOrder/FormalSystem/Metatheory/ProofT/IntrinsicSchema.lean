@@ -57,10 +57,7 @@ theoremₛ binary_condition_list_delta0
   | nil =>
       exact Formula.IsDelta0.falsum
   | cons branch rest ih =>
-      simpa [binary_condition_list] using
-        Formula.IsDelta0.disj
-          (branch.delta0 formula certificate)
-          ih
+      balance [Formula.IsDelta0.disj, branch.delta0]
 
 theoremₛ disj_neg
     {T : SetTheory}
@@ -84,8 +81,7 @@ theoremₛ binary_condition_list_neg
     Γ ⊢ₘ[T] ¬ₘ(binary_condition_list branches formula certificate) := by
   induction branches with
   | nil =>
-      exact FirstOrder.Derives.neg_intro
-        (FirstOrder.Derives.assumption List.mem_cons_self)
+      derive_prop
   | cons head rest ih =>
       have hHeadNeg : Γ ⊢ₘ[T] ¬ₘ(head.condition formula certificate) := by
         exact hReject head (by simp)
@@ -94,8 +90,7 @@ theoremₛ binary_condition_list_neg
         apply ih
         intro branch hBranch
         exact hReject branch (by simp [hBranch])
-      simpa [binary_condition_list] using
-        disj_neg hHeadNeg hRestNeg
+      balance [disj_neg]
 
 theoremₛ binary_condition_of_mem
     {T : SetTheory}
@@ -113,11 +108,8 @@ theoremₛ binary_condition_of_mem
       simp at hBranch
   | cons head rest ih =>
       rcases List.mem_cons.mp hBranch with rfl | hBranch
-      · simpa [binary_condition_list] using
-          FirstOrder.Derives.disj_intro_left hCondition
-      · simpa [binary_condition_list] using
-          FirstOrder.Derives.disj_intro_right
-            (ih hBranch)
+      · balance [FirstOrder.Derives.disj_intro_left]
+      · balance [FirstOrder.Derives.disj_intro_right, ih]
 
 /-! ## 三元 schema 条件 -/
 
@@ -158,10 +150,7 @@ theoremₛ condition_list_delta0
   | nil =>
       exact Formula.IsDelta0.falsum
   | cons branch rest ih =>
-      simpa [condition_list] using
-        Formula.IsDelta0.disj
-          (branch.delta0 formula certificate base)
-          ih
+      balance [Formula.IsDelta0.disj, branch.delta0]
 
 theoremₛ condition_list_neg
     {T : SetTheory}
@@ -175,8 +164,7 @@ theoremₛ condition_list_neg
     Γ ⊢ₘ[T] ¬ₘ(condition_list branches formula certificate base) := by
   induction branches with
   | nil =>
-      exact FirstOrder.Derives.neg_intro
-        (FirstOrder.Derives.assumption List.mem_cons_self)
+      derive_prop
   | cons head rest ih =>
       have hHeadNeg : Γ ⊢ₘ[T] ¬ₘ(head.condition formula certificate base) := by
         exact hReject head (by simp)
@@ -185,8 +173,7 @@ theoremₛ condition_list_neg
         apply ih
         intro branch hBranch
         exact hReject branch (by simp [hBranch])
-      simpa [condition_list] using
-        disj_neg hHeadNeg hRestNeg
+      balance [disj_neg]
 
 theoremₛ condition_of_mem
     {T : SetTheory}
@@ -204,11 +191,8 @@ theoremₛ condition_of_mem
       simp at hBranch
   | cons head rest ih =>
       rcases List.mem_cons.mp hBranch with rfl | hBranch
-      · simpa [condition_list] using
-          FirstOrder.Derives.disj_intro_left hCondition
-      · simpa [condition_list] using
-          FirstOrder.Derives.disj_intro_right
-            (ih hBranch)
+      · balance [FirstOrder.Derives.disj_intro_left]
+      · balance [FirstOrder.Derives.disj_intro_right, ih]
 
 end IntrinsicSchema
 end ProofT

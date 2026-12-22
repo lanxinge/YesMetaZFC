@@ -14,8 +14,7 @@ theoremₛ le_refl_m {T} (hQ : Theory.Extends T theory_m)
 theoremₛ le_succ_m .. (hQ)
     {Δ} {Γ}
     (t) : Derives T Γ (le_m t (succ_m t)) :=
-  le_intro_m (succ_m zero_m) (Derives.eq_trans (add_succ_m hQ t zero_m)
-    (succ_congr_m (add_zero_m hQ t)))
+  fillₛ le_intro_m .. (Derives.eq_trans (add_succ_m hQ t zero_m) (succ_congr_m (add_zero_m hQ t)))
 
 theoremₛ lt_succ_m .. (hQ)
     {Δ} {Γ}

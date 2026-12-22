@@ -30,8 +30,7 @@ private theoremₛ treeValue_eq (left right : Tree) (h : treeValue left = treeVa
       have hPair := godel_pair_value_eq_iff.mp (Nat.add_right_cancel h)
       have hChildren := forestValue_eq xs ys hPair.2
       cases hPair.1
-      cases hChildren
-      rfl
+      balance via []
 termination_by sizeOf left
 
 private theoremₛ forestValue_eq (left right : List Tree) (h : forestValue left = forestValue right) : left = right := by

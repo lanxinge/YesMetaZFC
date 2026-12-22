@@ -175,8 +175,7 @@ theoremₛ terminal_falsum_of_domain_eq
         (domₘ(sequence)) body := by
     simpa [proof_sequence_terminal_condition, body, sequenceOne,
       conclusionOne] using hTerminal
-  apply bounded_exists_elim
-    (domₘ(sequence)) body Formula.falsum hExist
+  refine_balance [bounded_exists_elim (domₘ(sequence)) body]
   let opened : SetOpenFormula (SetSort.set :: free) :=
     Formula.openBoundTop (σ := signature) SetSort.set
       (bounded_exists_body (domₘ(sequence)) body)
@@ -223,14 +222,9 @@ theoremₛ terminal_falsum_of_domain_eq
   have hIndexMember : Δ ⊢ₘ[T] witness ∈ₘ numₘ(length) := by
     simpa only [finite_numeral_term_weakenFree] using
       (FirstOrder.Derives.iff_elim_left
-        (membership_right_iff_of_equality
-          witness
-          (domₘ(sequence.weakenFree SetSort.set))
-          ((numₘ(length)).weakenFree SetSort.set)
-          hDomainAt)
+        (fillₛ membership_right_iff_of_equality via [witness, hDomainAt])
         hWitnessMember)
-  refine C.member_elim length witness Formula.falsum ?_ ?_
-  · exact hIndexMember
+  refine_balance [C.member_elim]
   · intro index hIndex
     let Ε : Context signature (SetSort.set :: free) :=
       (witness ≐ₘ numₘ(index)) :: Δ
@@ -249,8 +243,7 @@ theoremₛ terminal_falsum_of_domain_eq
       FirstOrder.Derives.context_weaken_cons hDomainWitness
     have hSuccessorEquality : Ε ⊢ₘ[T]
         Sₘ(witness) ≐ₘ Sₘ(numₘ(index)) :=
-      successor_term_congr_of_equality
-        witness (numₘ(index)) hIndexEquality
+      (fillₛ successor_term_congr_of_equality .. hIndexEquality)
     have hDomainIndex : Ε ⊢ₘ[T]
         domₘ(sequence.weakenFree SetSort.set) ≐ₘ
           (numₘ(index + 1)).weakenFree SetSort.set := by
@@ -373,9 +366,7 @@ theoremₛ terminal_falsum_of_standard_sequence_mismatch
     Γ ⊢ₘ[T] Formula.falsum := by
   refine_balance [terminal_falsum_of_domain_eq]
   intro index hIndex hLast
-  apply falsum_of_equality_context_transport
-    (elements[index]'hIndex)
-    (standard_sequence elements ·ₘ numₘ(index)) conclusion
+  refine_balance [falsum_of_equality_context_transport (elements[index]'hIndex)]
   · simpa [standard_sequence] using (row_value_of_standard_sequence (Γ := Γ) S 0 index hIndex)
   · balance [hMismatch]
 

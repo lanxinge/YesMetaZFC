@@ -66,8 +66,7 @@ theoremₛ ordered_pair_reverse_definition_instance_derives
         SetOpenTerm [SetSort.set, SetSort.set]))
     (.cons candidate (.cons pair .nil))
     (by exact Or.inl rfl)
-  simpa only [subst_free, ordered_pair_reverse_definition_instance,
-    ordered_pair_reverse_spec] using hInstance
+  balance [hInstance]
 
 /-! ## 有序对谓词 -/
 
@@ -132,10 +131,7 @@ theoremₛ ordered_pair_term_left_projection_eq
     ordered_pair_operator_theory_subset_left_projection_operator_theory
     (ordered_pair_term_left_projection_spec
       (Γ := Γ) left right)
-  have hGraph := FirstOrder.Derives.imp_elim
-    hDefinition hIsOrdered
-  simpa [pair] using
-    (FirstOrder.Derives.iff_elim_right hGraph hSpec)
+  balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.imp_elim]
 
 /-- 右投影函数项在规范有序对上返回第二坐标。 -/
 theoremₛ ordered_pair_term_right_projection_eq
@@ -154,10 +150,7 @@ theoremₛ ordered_pair_term_right_projection_eq
     ordered_pair_operator_theory_subset_right_projection_operator_theory
     (ordered_pair_term_right_projection_spec
       (Γ := Γ) left right)
-  have hGraph := FirstOrder.Derives.imp_elim
-    hDefinition hIsOrdered
-  simpa [pair] using
-    (FirstOrder.Derives.iff_elim_right hGraph hSpec)
+  balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.imp_elim]
 
 /-! ## 谓词前提下的投影 -/
 

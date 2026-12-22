@@ -500,10 +500,7 @@ free 上下文顶部变量抽象成 binder 后，在扩展上下文中以规范�
     {bound free} (introduced body) :
     ((body.abstractFreeTop).renameMapped VariableRenaming.id
         (VariableRenaming.weaken introduced)).instantiateTop
-      (Term.newestFree introduced) = body := by
-  simpa only [Formula.weakenFree, Formula.rename,
-    Renaming.weakenFree, Renaming.free] using
-    Formula.instantiateTop_weakenFree_abstractFreeTop introduced body
+      (Term.newestFree introduced) = body := by balance [Formula.instantiateTop_weakenFree_abstractFreeTop]
 
 /-- 显式恒等重命名不改变公式。 -/
 @[simp] theoremₛ Formula.renameMapped_id
@@ -1216,8 +1213,7 @@ namespace VariableSubstitution
   cases entry with
   | here => rfl
   | there previous =>
-      exact Term.weakenFree_weakenBound
-        freeIntroduced boundIntroduced (substitution previous)
+      balance [Term.weakenFree_weakenBound]
 
 end VariableSubstitution
 

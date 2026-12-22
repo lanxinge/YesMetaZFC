@@ -127,9 +127,7 @@ theoremₛ components_unique
   have hLeftEquality :
       Γ ⊢ₘ[T]
         formulaCode ≐ₘ numₘ((godel_unpair_value number).1) :=
-    IntrinsicPairing.pair_left_unique
-      C number formulaCode certificateCode
-      hFormulaBound' hCertificateBound' hPair
+    (fillₛ IntrinsicPairing.pair_left_unique via [])
   have hPairCongruence :
       Γ ⊢ₘ[T]
         godel_pairₘ(formulaCode, certificateCode) ≐ₘ

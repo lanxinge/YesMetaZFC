@@ -66,8 +66,7 @@ theoremₛ numeral_successor_step
     FirstOrder.Derives.assumption (by simp [Δ])
   have hSuccessorEquality :
       Δ ⊢ₘ[T] Sₘ(point) ≐ₘ Sₘ(numₘ(i)) :=
-    successor_term_congr_of_equality
-      point (numₘ(i)) hEquality
+    (fillₛ successor_term_congr_of_equality .. hEquality)
   by_cases hNext : i + 1 = n
   · apply FirstOrder.Derives.disj_intro_left
     simpa [conclusion, finite_numeral_term, ← hNext] using
@@ -86,9 +85,7 @@ theoremₛ numeral_successor_step
         Δ ⊢ₘ[T]
           (Sₘ(point) ∈ₘ numₘ(n)) ↔ₘ
             (Sₘ(numₘ(i)) ∈ₘ numₘ(n)) :=
-      membership_left_iff_of_equality
-        (Sₘ(point)) (Sₘ(numₘ(i))) (numₘ(n))
-        hSuccessorEquality
+      (fillₛ membership_left_iff_of_equality .. (numₘ(n)) hSuccessorEquality)
     apply FirstOrder.Derives.disj_intro_right
     balance [FirstOrder.Derives.iff_elim_right]
 
@@ -105,18 +102,9 @@ theoremₛ successor_code_domain_numeral
           (∅ₘ ∈ₘ numₘ(n))) := by
     cases n with
     | zero =>
-        apply FirstOrder.Derives.disj_intro_left
-        simpa [finite_numeral_term] using
-          (Metatheory.Derives.equality_refl
-            (T := T)
-            (Γ := ([] : Context signature []))
-            (∅ₘ : SetOpenTerm []))
+        balance [FirstOrder.Derives.disj_intro_left, Metatheory.Derives.equality_refl]
     | succ n =>
-        apply FirstOrder.Derives.disj_intro_right
-        simpa [finite_numeral_term] using
-          (numeral_mem_of_lt
-            hSuccessor
-            (Nat.zero_lt_succ n))
+        balance [FirstOrder.Derives.disj_intro_right, numeral_mem_of_lt, Nat.zero_lt_succ]
   have hOpenStep :
       Derives T ([] : Context signature [SetSort.set]) (
         ((.fvar .here : SetOpenTerm [SetSort.set]) ∈ₘ numₘ(n)) ⟶ₘ
@@ -201,18 +189,11 @@ theoremₛ successor_code_cut
                 (∅ₘ ∈ₘ Sₘ(∅ₘ)) :=
           membership_left_iff_of_equality
             point ∅ₘ (Sₘ(∅ₘ)) hEquality
-        apply FirstOrder.Derives.disj_intro_left
-        simpa [finite_numeral_term] using
-          FirstOrder.Derives.iff_elim_right hTransport hSelf
+        balance [FirstOrder.Derives.disj_intro_left, FirstOrder.Derives.iff_elim_right]
       · let Δ : Context signature free :=
           (∅ₘ ∈ₘ point) :: Γ
         apply FirstOrder.Derives.disj_intro_right
-        simpa [finite_numeral_term] using
-          (FirstOrder.Derives.assumption
-            (T := T)
-            (Γ := Δ)
-            (formula := (∅ₘ : SetOpenTerm free) ∈ₘ point)
-            (by simp [Δ]))
+        derive_prop
   | succ q ih =>
       apply FirstOrder.Derives.imp_intro
       let domain : SetOpenFormula free :=

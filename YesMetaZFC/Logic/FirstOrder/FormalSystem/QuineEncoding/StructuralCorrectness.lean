@@ -240,9 +240,7 @@ private theoremₛ term_code_at_of_application_branch
     (term_code_at_definition_instance_derives
       (Γ := ([] : Context signature [])) depth code)
   refine_balance [FirstOrder.Derives.conj_intro]
-  · apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.disj_intro_right
-    balance [FirstOrder.Derives.disj_intro_right]
+  · balance [FirstOrder.Derives.disj_intro_right]
 
 theoremₛ term_code_at_code_mem_of_derives
     (depth code)

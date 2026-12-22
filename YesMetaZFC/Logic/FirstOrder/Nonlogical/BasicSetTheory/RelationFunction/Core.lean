@@ -441,15 +441,8 @@ theoremₛ ordered_pair_paper_exists_iff_exists
       ordered_pair_paper_exists left right ↔ₘ
         ordered_pair_exists left right := by
   unfold ordered_pair_paper_exists ordered_pair_exists
-  apply Metatheory.Derives.exists_iff_mono
-  let pair : SetOpenTerm (SetSort.set :: free) :=
-    FreshVariable.newest
-      (σ := signature) (free := free) SetSort.set
-  simpa [pair, FreshVariable.newest] using!
-    (ordered_pair_paper_spec_iff_spec
-      (T := T) (Γ := FreshVariable.extendContext SetSort.set Γ)
-      (left.weakenFree SetSort.set)
-      (right.weakenFree SetSort.set) pair)
+  balance [Metatheory.Derives.exists_iff_mono, ordered_pair_paper_spec_iff_spec, FreshVariable.extendContext,
+    left.weakenFree, right.weakenFree]
 
 theoremₛ ordered_pair_exists_derives
     {free} {Γ}
@@ -470,9 +463,7 @@ theoremₛ ordered_pair_unique
     (first second left right : SetOpenTerm free) :
     Γ ⊢ₘ[extensionality_theory]
       ordered_pair_spec first second left ⟶ₘ
-        ordered_pair_spec first second right ⟶ₘ (left ≐ₘ right) := by
-  simpa [ordered_pair_spec] using
-    (pair_unique (Γ := Γ) {first}ₘ {first, second}ₘ left right)
+        ordered_pair_spec first second right ⟶ₘ (left ≐ₘ right) := by balance [pair_unique]
 
 theoremₛ ordered_pair_definition_instance_derives
     {free} {Γ}

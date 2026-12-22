@@ -127,9 +127,7 @@ private theoremₛ standard_nat_sequence_trace_last_value
       (nat_sequence_graph_term (bound := []) (free := free)
           (nat_sequence_code_trace tokens) ·ₘ numₘ(tokens.length)) ≐ₘ
         numₘ(nat_sequence_code_value tokens) := by
-  simpa only [nat_sequence_graph_term, standard_sequence, nat_sequence_code_trace] using
-    standard_sequence_map_value S (fun value => (numₘ(value) : SetOpenTerm free))
-      (nat_sequence_code_trace_last tokens)
+  balance [standard_sequence_map_value, nat_sequence_code_trace_last]
 
 private theoremₛ standard_nat_sequence_step
     {T}
@@ -153,9 +151,7 @@ private theoremₛ standard_nat_sequence_step
   have hRight := nat_sequence_code_step_of_values (Γ := Γ) C
     (standard_nat_sequence_trace_value S tokens index (Nat.le_of_lt hIndex))
     (standard_nat_sequence_value S tokens index hIndex)
-  simpa only [nat_sequence_graph_term, standard_sequence,
-    finite_numeral_term, successor_term] using
-    (Metatheory.Derives.equality_trans hNext (FirstOrder.Derives.eq_symm hRight))
+  balance [Metatheory.Derives.equality_trans, FirstOrder.Derives.eq_symm]
 
 /-! ## 自然数序列总码 -/
 
@@ -266,9 +262,8 @@ theoremₛ nat_sequence_code_condition_intro_standard
         R.toFiniteSequenceEvaluationSupport tokens)
   have hTraceAtDomain : Γ ⊢ₘ[T]
       trace ·ₘ numₘ(tokens.length) ≐ₘ trace ·ₘ domₘ(sequence) :=
-    function_application_term_congr_argument_of_equality
-      trace (numₘ(tokens.length)) (domₘ(sequence))
-      (Metatheory.Derives.equality_symm hSequenceDomain)
+    (fillₛ function_application_term_congr_argument_of_equality via
+      [trace, Metatheory.Derives.equality_symm hSequenceDomain])
   have hFinal : Γ ⊢ₘ[T] code ≐ₘ trace ·ₘ domₘ(sequence) := by
     balance [Metatheory.Derives.equality_trans, Metatheory.Derives.equality_symm]
   have hTraceBody : Γ ⊢ₘ[T]

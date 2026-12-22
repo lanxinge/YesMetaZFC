@@ -66,9 +66,7 @@ theoremₛ standard_numeral_trace_step
     (Nat.le_of_lt hIndex)
   have hNext := standard_numeral_trace_value (Γ := Γ) S values length (index + 1)
     (Nat.succ_le_iff.mpr hIndex)
-  exact FirstOrder.Derives.eq_trans hNext (FirstOrder.Derives.eq_trans hStep
-    (FirstOrder.Derives.eq_symm
-      (Metatheory.Derives.term_context_congr_of_equality step hCurrent)))
+  balance [FirstOrder.Derives.eq_trans, FirstOrder.Derives.eq_symm, Metatheory.Derives.term_context_congr_of_equality]
 
 private noncomputable def standard_addition_trace_elements
     {free : SetContext} (left right : Nat) :

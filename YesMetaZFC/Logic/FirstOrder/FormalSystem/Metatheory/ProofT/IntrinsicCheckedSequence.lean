@@ -164,23 +164,7 @@ theoremₛ intro_of_numeral_domain
   have hAllDomain : Γ ⊢ₘ[T]
       Formula.LevyBound.boundedForall set_levy_bound (domₘ(sequence)) lineBody :=
     bounded_forall_of_bound_eq hDomain hAllNumeral
-  have hPrefix :
-      Γ ⊢ₘ[T]
-        ((((sequence ∈ₘ
-              seq₊_spaceₘ(syntax_formula_code_set_term)) ∧ₘ
-            (certificates ∈ₘ seq₊_spaceₘ(ωₘ))) ∧ₘ
-          (domₘ(sequence) ≐ₘ domₘ(certificates))) ∧ₘ
-        (numₘ(0) ∈ₘ domₘ(sequence))) :=
-    FirstOrder.Derives.conj_intro
-      (FirstOrder.Derives.conj_intro
-        (FirstOrder.Derives.conj_intro
-          hSequenceSpace hCertificatesSpace)
-        hDomains)
-      hZero
-  simpa [CheckedVerifier.sequence_condition,
-    StructuredCertificateCondition.sequence_condition,
-    lineBody, row_body] using!
-    FirstOrder.Derives.conj_intro hPrefix hAllDomain
+  balance [FirstOrder.Derives.conj_intro]
 
 /-- 正长度定义域自动给出零下标成员，不再要求调用方单独证明非空性。 -/
 theoremₛ intro_of_positive_numeral_domain
@@ -254,15 +238,10 @@ theoremₛ intro_of_standard_sequences
   have hSequenceSpace : Γ ⊢ₘ[T]
       standard_sequence elements ∈ₘ
         seq₊_spaceₘ(syntax_formula_code_set_term) :=
-    standard_sequence_mem_nonempty_sequence_space
-      S elements syntax_formula_code_set_term hLengthOmega
-      (R.formula_code_nonempty (Γ := Γ))
-      hElementMember hElementsNonempty
+    (fillₛ standard_sequence_mem_nonempty_sequence_space via [R.formula_code_nonempty (Γ := Γ)])
   have hCertificatesSpace : Γ ⊢ₘ[T]
       standard_sequence certificates ∈ₘ seq₊_spaceₘ(ωₘ) :=
-    standard_sequence_mem_nonempty_sequence_space
-      S certificates ωₘ hCertificatesLengthOmega hOmegaNonempty
-      hCertificateMember hCertificatesNonempty
+    (fillₛ standard_sequence_mem_nonempty_sequence_space via [])
   have hSequenceDomain : Γ ⊢ₘ[T]
       domₘ(standard_sequence elements) ≐ₘ numₘ(elements.length) :=
     standard_sequence_domain_eq

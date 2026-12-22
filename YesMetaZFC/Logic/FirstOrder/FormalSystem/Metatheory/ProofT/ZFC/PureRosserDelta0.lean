@@ -54,10 +54,7 @@ theoremₛ no_closed_delta0_equivalent
   rcases closed_decided formula hDelta with hTrue | hFalse
   · balance [hIndependent.1, Derives.iff_elim_right]
   · apply hIndependent.2
-    apply Derives.neg_intro
-    exact Derives.neg_elim
-      (Derives.iff_elim_left hEquivalent.context_weaken_cons
-        (Derives.assumption List.mem_cons_self)) hFalse.context_weaken_cons
+    deriveₘ
 
 /-- 纯 ∈ 矩阵：¬∃ p∈ω，p∈positive 且 ∀q∈p，q∉negative。 -/
 noncomputable def matrix {bound free : SortContext ℒ}
@@ -235,8 +232,7 @@ theoremₛ representation_satisfies (formula) :
         | cons negative rest =>
           cases rest
           exact ⟨omega, positive, negative, hParameters, hMatrix⟩
-  · rintro ⟨omega, positive, negative, hParameters, hMatrix⟩
-    exact ⟨.cons omega (.cons positive (.cons negative .nil)), hParameters, hMatrix⟩
+  · balance via []
 
 theoremₛ representation_correct (hℳ) :
     PureRosser.sentence.TrueIn ℳ ↔ (representation ReducedRosser.sentence).TrueIn ℳ := by

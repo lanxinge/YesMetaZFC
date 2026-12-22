@@ -265,17 +265,10 @@ theoremₛ formula_transform_universal_preserve_shape
             syntax_transform_operation_term .abstractFreeTop))) := by
     rcases hOperation with rfl | rfl | rfl | rfl
     · balance [FirstOrder.Derives.disj_intro_left, Metatheory.Derives.equality_refl]
-    · exact FirstOrder.Derives.disj_intro_right
-        (FirstOrder.Derives.disj_intro_left
-          (Metatheory.Derives.equality_refl
-            (syntax_transform_operation_term .closeFree :
-              SetOpenTerm [])))
-    · exact FirstOrder.Derives.disj_intro_right
-        (FirstOrder.Derives.disj_intro_right
-          (FirstOrder.Derives.disj_intro_left
-            (Metatheory.Derives.equality_refl
-              (syntax_transform_operation_term .openBound :
-                SetOpenTerm []))))
+    · balance [FirstOrder.Derives.disj_intro_right, FirstOrder.Derives.disj_intro_left,
+      Metatheory.Derives.equality_refl, syntax_transform_operation_term]
+    · balance [FirstOrder.Derives.disj_intro_right, FirstOrder.Derives.disj_intro_left,
+      Metatheory.Derives.equality_refl, syntax_transform_operation_term]
     · balance [FirstOrder.Derives.disj_intro_right, Metatheory.Derives.equality_refl]
   have hBranch : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       universal_formula_transform_condition
