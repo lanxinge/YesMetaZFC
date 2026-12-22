@@ -31,9 +31,7 @@ private theoremₛ dj_lower_club_slice_of_l (Z : M.Models ZF) {κ F V}
   have ob := Structure.IsOrdinal.of_union k hb (fun a ha => (rows a ha).elim fun _ q => q.1)
   obtain_dep ⟨B, hB⟩ := ja_value_exists_l K F b
   obtain_dep ⟨U, cut, st, pre, _⟩ := dj_stage_sup_l (D := κ) Z ⟨a₀, aJ⟩ hb hB (by
-    intro a ha
-    obtain_dep ⟨_, oa, T, W, it, cross, hT, _⟩ := rows a ha
-    exact ⟨oa, T, W, hT, cross, it⟩)
+    balance via [rows])
   refine ⟨b, B, U, ob, hB, cut, st, fun x hx => ⟨?_, ?_⟩⟩
   · intro xB
     obtain_dep ⟨a, T, W, ha, hT, cross, it, xT⟩ := pre x xB

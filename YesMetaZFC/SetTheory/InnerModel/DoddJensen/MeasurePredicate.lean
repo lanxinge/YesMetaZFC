@@ -42,10 +42,7 @@ theoremₛ dj_mark_eq_l {D X U f g : M.Domain} (hU : Base_d D U)
   obtain_dep ⟨B, hB, mark⟩ := hf
   obtain_dep ⟨E, hE, ea, eb⟩ := hU.meet A B hA hB
   refine ⟨E, hE, fun i hi => ?_⟩
-  obtain_dep ⟨x, hx, hix, hig⟩ := same i (ea i hi)
-  obtain_dep ⟨y, hy, hiy⟩ := mark i (eb i hi)
-  have e := fn.2.2 i (fn.bound_l hix).1 x hx y (fn.bound_l hiy).2 hix hiy
-  exact ⟨x, e.symm ▸ hy, hig⟩
+  chaseₛ
 
 set_predicate Dj_mark_class_d / dj_mark_class_m (U p B) in M :=
   ⟪∃ f, rd_entry0_sat_l(f, B, p) ∧ Dj_mark_rep_d(U, f)⟫
@@ -67,9 +64,7 @@ theoremₛ dj_mark_const_l (Z) {D X U G p C x B}
   constructor
   · rintro ⟨A, hA, mark⟩
     obtain_dep ⟨i, hi⟩ := hU.proper A hA
-    obtain_dep ⟨y, hy, hiy⟩ := mark i hi
-    have hiD := hU.base.bounds A hA i hi
-    exact fn.2.2 i hiD y (fn.bound_l hiy).2 x hx hiy (val i hiD) ▸ hy
+    chaseₛ
   · exact fun h => ⟨D, hU.base.top, fun i hi => ⟨x, h, val i hi⟩⟩
 
 set_predicate Dj_lift_pred_d / dj_lift_pred_m (U p C P) in M :=

@@ -81,8 +81,7 @@ theoremₛ directed_l : Dj_directed_d κ θ j := by
   have known g (gl : M.mem g L) (fn : Fn0_d κ κ g) :=
     r.agree_l C sq g (cl.transitive_l Z gl) (.inr (fun z hz => (sq z).mpr (fn.1 z hz)))
   intro x y hx hy
-  obtain_dep ⟨t,row⟩ := r.combine_l Z (known p pl fp) (known q ql fq) fp fq all hx hy
-  exact ⟨t,p,q,row⟩
+  balance via [r.combine_l Z (known p pl fp) (known q ql fq) fp fq all hx hy]
 
 end Dj_region_map_d
 

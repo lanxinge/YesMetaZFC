@@ -42,8 +42,7 @@ theoremₛ dj_small_truth_l (reg : M.IsRegularCardinal I χ) (wc : M.mem ω χ) 
   · intro p pr
     obtain_dep ⟨x,y,xX,yX,_,tag⟩ := (dj_membership_l Z m p).mp pr
     exact ⟨x,xX,y,yX,tag⟩
-  exact ZFC.h_function_l C hw reg wc h ae
-    (inj.1.mono_target_l I (ZF.h_transitive_l I Z h ω (ZF.h_transitive_l I Z h A ae ω wa)))
+  exact fillₛ ZFC.h_function_l via [inj.1.mono_target_l I (ZF.h_transitive_l I Z h ω (ZF.h_transitive_l I Z h A ae ω wa))]
 
 local_alias "D" => dj_core_model_l Z ω
 local_alias "W" => dj_core_zf_l Z hw

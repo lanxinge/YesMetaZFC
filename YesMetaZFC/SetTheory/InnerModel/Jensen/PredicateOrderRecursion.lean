@@ -125,8 +125,7 @@ theoremₛ ra_order_value_unique_l (K : M.Models KPi) {A a U R V S}
   obtain_dep ⟨p, hp, h⟩ := h
   obtain_dep ⟨q, hq, g⟩ := g
   have e := ra_order_rec_unique_l K hp hq
-  subst q
-  balance [kpair_injective_l]
+  chaseₛ
 
 theoremₛ ra_order_value_equation_l (K : M.Models KPi) .. (h) :
     ∃ Y, Rp_union_d false Y U ∧ Rp_union_d true Y R ∧ ∀ W T,

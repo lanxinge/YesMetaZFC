@@ -70,8 +70,7 @@ theoremₛ rc_local_extend_l (hKP) {C A F T y : M.Domain} (hC)
       · exact ⟨A, (hs A).mpr (Or.inr rfl), y, hyB, hp⟩
     · intro a ha
       rcases (hs a).mp ha with ha | he
-      · obtain_dep ⟨z, hz, he⟩ := h.function.2.1 a ha
-        exact ⟨z, tb z hz, (entry a z).mpr (Or.inl he)⟩
+      · chaseₛ [h]
       · subst a; exact ⟨y, hyB, (entry A y).mpr (Or.inr ⟨rfl, rfl⟩)⟩
     · intro a _ z _ v _ hz hv
       rcases (entry a z).mp hz with hz | hz <;> rcases (entry a v).mp hv with hv | hv
@@ -82,8 +81,7 @@ theoremₛ rc_local_extend_l (hKP) {C A F T y : M.Domain} (hC)
   obtain_dep ⟨D, hDC, hd⟩ := rc_local_cover_l hKP hC hBC hb st fn hS hG φ ρ (by
     intro a ha z haz
     rcases (hs a).mp ha with ha | he
-    · have hazF : Rd_entry_d a z F := ((entry a z).mp haz).elim id
-        (fun he => (KP.mem_irrefl_d hKP A (he.1 ▸ ha)).elim)
+    · have hazF : Rd_entry_d a z F := by chaseₛ [h]
       obtain_dep ⟨R, hRT, hr, hrφ⟩ := h.step a ha
       obtain_dep ⟨w, hwT, hw⟩ := hrφ z (h.function.bound_l hazF).2 hazF
       have old := res0_restriction_l hKP h.function hr
@@ -96,8 +94,7 @@ theoremₛ rc_local_extend_l (hKP) {C A F T y : M.Domain} (hC)
         (fun he => (KP.mem_irrefl_d hKP A (h.function.bound_l he).1).elim) And.right
       subst z
       refine_pack ⟨F, tb F h.graph, W, hL W (by simp), ⟨(fn0_function_l hKP h.function).1.1, fun b v => ?_⟩, hw⟩
-      exact ⟨fun he => ⟨(h.function.bound_l he).1, (entry b v).mpr (Or.inl he)⟩,
-        fun ⟨hbA, he⟩ => ((entry b v).mp he).elim id (fun e => (KP.mem_irrefl_d hKP A (e.1 ▸ hbA)).elim)⟩)
+      chaseₛ [h])
   exact hd.in_value_l hKP.1 hDC ((hs A).mpr (Or.inr rfl)) ((entry A y).mpr (Or.inr ⟨rfl, rfl⟩))
 
 end YesMetaZFC.SetTheory.InnerModel

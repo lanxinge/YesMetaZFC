@@ -84,7 +84,7 @@ theoremₛ trace_l (ty : M.TransitiveSet Y) (A : M.Domain) : ∃ B, M.MemberSubs
 variable (oa : M.IsOrdinal a) (lx : Ja_value_d A a X) (ty : M.TransitiveSet Y) (co : Ra_cofinal_d Y j)
 include oa lx ty co
 omit ab in
-theoremₛ closed_l (fin : Ra_fin_map_d k X A Y B j) : Ra_closed_d B Y := by
+theoremₛ closed_l {H} (cl₀ : Ra_closed_d H X) (fin : Ra_fin_map_d k X H Y B j) : Ra_closed_d B Y := by
   have cl : Rd_closed_d Y := by
     intro op x y z hx hy hz t val
     obtain_dep ⟨U,V,uv,tu,_,all⟩ := fin.cover_l Z ⟨a,oa,lx⟩ co [x,y,z] (by
@@ -100,8 +100,8 @@ theoremₛ closed_l (fin : Ra_fin_map_d k X A Y B j) : Ra_closed_d B Y := by
   refine ⟨cl,?_⟩
   intro x hx y cut
   obtain_dep ⟨U,V,uv,_,tv,xv⟩ := fin.cover_l Z ⟨a,oa,lx⟩ co [x] (by simpa using hx) ⟨x,hx⟩
-  obtain_dep ⟨P,trace⟩ := ra_cut_exists_l k A U
-  have px := (ja_value_closed_l K oa lx).2 U (f.inject.1.input_mem_of_pairMember uv) P trace
+  obtain_dep ⟨P,trace⟩ := ra_cut_exists_l k H U
+  have px := cl₀.2 U (f.inject.1.input_mem_of_pairMember uv) P trace
   obtain_dep ⟨Q,qy,pq⟩ := f.inject.1.2.2 P px
   have target := fin.cut uv pq trace
   have sub := tv x (xv x (by simp))
@@ -119,8 +119,8 @@ theoremₛ active_l (hw : M.IsOmega ω) (ne : ∃ x, M.mem x X) (sub : M.MemberS
   obtain_dep ⟨y,hy,_⟩ := f.inject.1.2.2 x hx
   obtain_dep ⟨d,S,sy⟩ := spred_exists_l I Z ⟨y,hy⟩ by'
   have emb : Spred_s1_emb_d I X A Y B j :=
-    ⟨c,R,d,S,sx,sy,fin.sigma1_l Z ⟨a,oa,lx⟩ ty co sx sy⟩
-  exact ⟨B,by',spred_cofinal_level_l I Z hw oa lx ty (f.closed_l Z oa lx ty co fin) emb co,emb,fin⟩
+    ⟨c,R,d,S,sx,sy,fin.sigma1_l Z ⟨a,oa,lx⟩ (ja_value_closed_l K oa lx) ty co sx sy⟩
+  exact ⟨B,by',spred_cofinal_level_l I Z hw oa lx ty (f.closed_l Z oa lx ty co (ja_value_closed_l K oa lx) fin) emb co,emb,fin⟩
 
 /-- 谓词是源层元素时，拼出的迹就是整个谓词的像。 -/
 theoremₛ level_l (hw : M.IsOmega ω) : Ra_level_d B Y ∧ Spred_s1_emb_d I X A Y B j := by

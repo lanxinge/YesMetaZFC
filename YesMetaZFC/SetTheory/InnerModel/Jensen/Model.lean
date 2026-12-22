@@ -159,11 +159,9 @@ theoremₛ l_model_kp_l (hM) : (l_model_l hM).Models KP := by
       exact ⟨fun h v => h v.val, fun h => (same z x).mp h ▸ (fun _ => Iff.rfl)⟩
   | separation φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ.toUnarySchema)).mpr
-    intro b
     balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, l_model_separation_l]
   | collection φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.collectionCore φ.toBinarySchema)).mpr
-    intro b
     balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, l_model_collection_l]
 
 end YesMetaZFC.SetTheory.InnerModel

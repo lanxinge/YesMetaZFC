@@ -32,7 +32,6 @@ theoremₛ ja_retarget_l (Z : M.Models ZF) {U a X D Y f}
       · exact ⟨d, dy, (read d i).mpr fun w wy iw =>
           (vy ((fn0_function_l k fn).1.2 i w v iw iv ▸ wy)).elim⟩)
   refine ⟨g, gx, fg, fun i hi w wy iw => ?_⟩
-  obtain_dep ⟨v, _, iv⟩ := fg.2.1 i hi
-  exact ((read v i).mp (choose i v iv) w wy iw).symm ▸ iv
+  chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

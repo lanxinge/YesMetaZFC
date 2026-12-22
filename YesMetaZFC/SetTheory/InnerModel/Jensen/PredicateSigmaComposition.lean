@@ -21,10 +21,8 @@ theoremₛ spred_s0_atoms_l (k : M.Models KP) {c d X A R Y B S j x y u v}
   have hy := f.inject.1.input_mem_of_pairMember yv
   have hu := f.inject.1.output_mem_of_pairMember xu
   have hv := f.inject.1.output_mem_of_pairMember yv
-  let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 2 :=
-    ⟨Fin.cases ⟨x, hx⟩ (fun _ => ⟨y, hy⟩), fun _ => ⟨x, hx⟩⟩
-  let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 2 :=
-    ⟨Fin.cases ⟨u, hu⟩ (fun _ => ⟨v, hv⟩), fun _ => ⟨u, hu⟩⟩
+  let ρ := envₛ[(smdl_structure_l I (R := R) sx.1.2.1) | x, y]
+  let η := envₛ[(smdl_structure_l I (R := S) sy.1.2.1) | u, v]
   have rep : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val j := Fin.cases xu (fun _ => yv)
   have mem : M.mem x y ↔ M.mem u v := (pr_mem_sat_l I k sx ρ (.bound 0) (.bound 1)).symm.trans
     ((f.source _ (pr_mem_closed_l _ _ rfl rfl) (.member _ _) ρ η rep).trans
@@ -36,8 +34,7 @@ theoremₛ spred_s0_atoms_l (k : M.Models KP) {c d X A R Y B S j x y u v}
     change Formula.satisfies ρ (.mem (.bound 0) (.bound 0)) ↔ Formula.satisfies η (.mem (.bound 0) (.bound 0)) at t
     rw [Formula.satisfies_mem_iff, Formula.satisfies_mem_iff] at t
     exact (spred_read_l I k sx x x).1.symm.trans (t.trans (spred_read_l I k sy u u).1)
-  have eq : x = y ↔ u = v := ⟨fun e => f.inject.1.1.2 y u v (e ▸ xu) yv,
-    fun e => f.inject.2 x y v (e ▸ xu) yv⟩
+  have eq : x = y ↔ u = v := by chaseₛ
   rw [sx.2.2, sy.2.2, and_iff_right hx, and_iff_right hy, and_iff_right hu, and_iff_right hv]
   exact or_congr mem (and_congr eq diag)
 
@@ -81,6 +78,8 @@ theoremₛ spred_s1_delta_l (k) ..
     (dp cp ρ η image) : Formula.satisfies ρ p ↔ Formula.satisfies η p := by
   balance [Spred_s0map_d.base_l, f.s0_l]
 
+attribute [transfer_link] Spred_s0map_d.base_l spred_s1_delta_l
+
 /-- 有界初等图保持一对已在载体中的谓词截面。 -/
 theoremₛ Spred_s0map_d.cut_l (k) {c d X A R Y B S j x u y v}
     (sx sy) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
@@ -99,11 +98,7 @@ theoremₛ Spred_s0map_d.cut_l (k) {c d X A R Y B S j x u y v}
 /-- 传递载体之间的有界初等图保持实际的包含关系。 -/
 theoremₛ Spred_s0map_d.subset_l (k) {c d X A R Y B S j x u y v}
     (sx sy) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
-    (tx ty xu yv) : M.MemberSubset x y ↔ M.MemberSubset u v := by
-  let ρ (a b : M.Domain) : Env M 2 := ⟨Fin.cases a (fun _ => b), fun _ => a⟩
-  have h := f.base_l I k sx sy tx ty (p := Formula.subset .newest (.bound 1))
-    (.atom ..) ((Formula.subset_freeClosed_iff ..).mpr ⟨rfl,rfl⟩) (ρ x y) (ρ u v) (Fin.cases xu (fun _ => yv))
-  exact (Formula.satisfies_subset_iff ..).symm.trans (h.trans (Formula.satisfies_subset_iff ..))
+    (tx ty xu yv) : M.MemberSubset x y ↔ M.MemberSubset u v := by transferₛ via f
 
 /-- 图搬运 rudimentary 生成规则的实际取值。 -/
 theoremₛ Spred_s0map_d.rud_l (k)
@@ -123,12 +118,7 @@ theoremₛ Spred_s0map_d.rud_l (k)
 theoremₛ Spred_s0map_d.transitive_l (k) {c d X A R Y B S j x y}
     (sx sy) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
     (tx ty) (xy : M.PairMember I x y j) :
-    M.TransitiveSet x ↔ M.TransitiveSet y := by
-  let ρ (x : M.Domain) : Env M 1 := ⟨fun _ => x,fun _ => x⟩
-  let p := Formula.isTransitive (.newest : Term 1)
-  have test := f.base_l I k sx sy tx ty (p := p) (Formula.isTransitive_delta0 _)
-    (Formula.isTransitive_freeClosed _ rfl) (ρ x) (ρ y) (fun _ => xy)
-  exact (Formula.satisfies_isTransitive_iff ..).symm.trans (test.trans (Formula.satisfies_isTransitive_iff ..))
+    M.TransitiveSet x ↔ M.TransitiveSet y := by transferₛ via f
 
 /-- 有界初等图保持实际分离集的成员方程。 -/
 theoremₛ delta_separates_l {j U U' D D'}
@@ -205,10 +195,7 @@ theoremₛ spred_s1_comp_l (Z : M.Models ZF) {c d e X Y N R S T f g : M.Domain}
       ∀ x z, M.PairMember I x z j ↔ M.mem x X ∧ ∃ y, M.PairMember I x y f ∧ M.PairMember I y z g := by
   obtainₛ j, fn, graph := ⟪g ∘ f⟫ via a.inject.1, b.inject.1
   refine ⟨j, ⟨⟨fn, ?_⟩, ?_⟩, graph⟩
-  · intro x y z xz yz
-    obtain_dep ⟨_, u, xu, uz⟩ := (graph x z).mp xz
-    obtain_dep ⟨_, v, yv, vz⟩ := (graph y z).mp yz
-    exact a.inject.2 x y v (b.inject.2 u v z uz vz ▸ xu) yv
+  · chaseₛ
   · intro n p hp dp ρ τ rep
     have ex i := ((graph _ _).mp (rep i)).2
     let y i := Classical.choose (ex i)

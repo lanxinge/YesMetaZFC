@@ -38,11 +38,7 @@ private theoremₛ Dj_history_d.follow_l {k : M.Models KP}
     (xy : Rd_entry_d x y f) (xz : Rd_entry_d x z p) : Rd_entry_d y z g := by
   obtain ⟨hi,hj⟩ := h.diagram.order.bound i j (h.diagram.map_bound_l ij)
   have ht := (h.diagram.order.bound j t (h.diagram.map_bound_l jt)).2
-  obtain_dep ⟨a,A,B,c,R,si⟩ := h.at_l hi
-  obtain_dep ⟨b,Y,W,d,S,sj⟩ := h.at_l hj
-  obtain_dep ⟨u,C,B',e,T,st⟩ := h.at_l ht
-  obtain_dep ⟨z',_,yz⟩ := (h.arrow_function_l jt sj st).2.2 y ((h.arrow_function_l ij si sj).output_mem_of_pairMember xy)
-  exact (h.arrow_function_l it si st).1.2 x z' z (h.diagram.comp i j t f g p ij jt it x y z' xy yz) xz ▸ yz
+  chaseₛ [h.diagram]
 
 private theoremₛ dj_initial_of_height_l (Z)
     {F a b X U Y V} (oa : M.IsOrdinal a) (ob : M.IsOrdinal b) (ab : M.mem a b)

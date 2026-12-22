@@ -60,9 +60,7 @@ private theoremₛ Dj_prepared_d.not_all_low_l {D X U α L Q G R H}
     exact ⟨a,Y,V,h.iterate_l Z tip,(cut.2 i a).mpr ⟨iw,tip.1⟩⟩
   have fn : Fn0_d ω η c := fn0_of_function_l k
     ⟨cut.isSetFunction h.index_function,cut.isDomainOf h.index_domain up,by
-      intro i iw
-      obtain_dep ⟨a,ia⟩ := (h.index_domain i).mp (up i iw)
-      exact ⟨a,low i iw a ia,(cut.2 i a).mpr ⟨iw,ia⟩⟩⟩
+      chaseₛ [h.index_domain, cut]⟩
   have cb := prep.critical_sequence_l C hw wm reg top lim front first et st seq fn
   obtain_dep ⟨z,zero,zw⟩ := hw.1.1
   have lw : M.IsLimitOrdinal ω := ⟨hw.isOrdinal k,⟨z,zw⟩,fun i iw =>

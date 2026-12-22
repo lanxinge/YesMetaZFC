@@ -76,8 +76,7 @@ set_predicate Ra_tm_graph_d / ra_tm_graph_m (X G H) in M using l,l.1,(kp_pair_l 
 theoremₛ Ra_tm_at_d.read_l {l : M.Models KP} {q} (h : Ra_tm_at_d l X G q y)
     (px : M.mem p X) (xx : M.mem x X) (pair : KPair_d M q p x) : Ra_tm_d l X G p x y := by
   rcases h with ⟨_,_,_,_,r,val⟩ | bad
-  · obtain ⟨rfl,rfl⟩ := kpair_injective_l M r pair
-    exact val
+  · chaseₛ
   · exact (bad.1 ⟨p,px,x,xx,pair⟩).elim
 
 theoremₛ ra_tm_at_total_l (tr : M.TransitiveSet X) (cl : Rd_closed_d X)

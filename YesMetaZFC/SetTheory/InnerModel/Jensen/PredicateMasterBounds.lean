@@ -75,12 +75,11 @@ theoremₛ Ra_r1_gen_d.recode_l (Z : M.Models ZF) {ω A α e Y R ρ u v a i s n 
         rfl
       · refine (Formula.satisfies_bind_closed_l ⟨pr_swt_m,pr_swt_closed_l⟩ _ (.bound 19) arg).trans ?_
         apply Formula.closed_env_l _ pr_swt_closed_l
-        funext j
-        exact Fin.cases rfl args j
+        rowₛ
     have lookup (d : Fin 5 → N.Domain) :
         (∃ l, Formula.satisfies (σ d l) c) ↔ Ra_nv_val_d k A Y L u P (d 0).val :=
       pr_nv_eval_read_l Z oa hY og hL hs (ξ d) (.bound 0) (.bound 7) (.bound 6)
-    have truth := pr_swt_read_l Z hw oa hY hs (fun _ _ => Iff.rfl) η' ha iw
+    have truth := pr_swt_read_l Z hw oa hY hs (ja_value_closed_l (ZF.models_kpi_l Z) oa hY) η' ha iw
     change Formula.satisfies η φ ↔ _
     simp only [φ,rt_exists_sat_l]
     constructor

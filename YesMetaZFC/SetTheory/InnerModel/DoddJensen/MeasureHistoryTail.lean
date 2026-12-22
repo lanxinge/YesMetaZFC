@@ -48,11 +48,8 @@ private theoremₛ Dj_reindex_d.limit_l (Z : M.Models ZF)
     read i x f ((hF.2 i x).mpr ⟨hi,ix⟩)
   have maps i f : Rd_entry_d i f P ↔ M.mem i j ∧ It_map_d g i j f := by
     refine ⟨fun ip => ?_,fun ⟨hi,ij⟩ => ?_⟩
-    · have hi := (dp i).mpr ⟨f,ip⟩
-      obtain_dep ⟨x,_,ix⟩ := he.2.2 i (sub i hi)
-      exact ⟨hi,(m.maps i j x y f ix jy).mpr ((legs x f).mp ((proj hi ix).mp ip)).2⟩
-    · obtain_dep ⟨x,_,ix⟩ := he.2.2 i (sub i hi)
-      exact (proj hi ix).mpr ((legs x f).mpr ⟨(r.order i j x y ix jy).mp hi,(m.maps i j x y f ix jy).mp ij⟩)
+    · chaseₛ [dp, m.maps, legs, proj]
+    · chaseₛ [proj, legs, r.order, m.maps]
   obtain_dep ⟨l',q',g',b',u',p⟩ := dj_prefix_exists_l Z j l q g b u
   obtain ⟨d',linear⟩ := p.rel_diagram_l k m.diagram.relation m.diagram.linear lim.1 sub
   have codes i c X R (ic : Rd_entry_d i c q') (sm : Smdl_d I c X R) :

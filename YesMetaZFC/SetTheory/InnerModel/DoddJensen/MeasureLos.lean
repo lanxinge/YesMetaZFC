@@ -281,9 +281,7 @@ theoremₛ dj_los_delta_l (Z) {U a X D R c G p C T : M.Domain}
     intro f ρ rep
     rw [Formula.satisfies_falsum_iff]
     exact ⟨False.elim, fun ⟨A, hA, test⟩ => by
-      obtain_dep ⟨i, hi⟩ := hU.proper A hA
-      obtain_dep ⟨e, _, hm⟩ := test i hi
-      exact (Formula.satisfies_falsum_iff (⟨e, fun _ => i⟩ : Env M _)).mp hm⟩
+      balance [Formula.satisfies_falsum_iff] via [hU.proper, test]⟩
   | truth =>
     intro f ρ rep
     rw [Formula.satisfies_truth_iff]

@@ -95,10 +95,7 @@ private theoremₛ Ra_si_list_d.unique_l (Z : M.Models ZF) {m n B L G}
     exact ⟨a, ia, (iu a q).mp aq⟩
   have mc : Mc_map_d m n V := by
     refine ⟨fn0_of_function_l k fn, ?_, ?_⟩
-    · intro q hq
-      obtain_dep ⟨a, ha, qa⟩ := j.1.1.2.2 q hq
-      obtain_dep ⟨i, hi, ia⟩ := f.2 a ha
-      exact ⟨i, (comp i q).mpr ⟨hi, a, ia, (iu a q).mpr qa⟩⟩
+    · chaseₛ
     · intro i j q r iv jv
       obtain_dep ⟨a, ia, qa⟩ := values iv
       obtain_dep ⟨b, jb, rb⟩ := values jv
@@ -106,22 +103,9 @@ private theoremₛ Ra_si_list_d.unique_l (Z : M.Models ZF) {m n B L G}
   have fixed {i q : M.Domain} (iv : Rd_entry_d i q V) : i = q :=
     mc_fixed_transitive_l K om.transitive (fun _ h => h) (fn.input_mem_of_pairMember iv) (mc.canonical_l K on.transitive iv)
   have eq : m = n := Z.1.eq_of_same_members m n fun i => ⟨fun hi => by
-    obtain_dep ⟨q, hq, iv⟩ := fn.2.2 i hi
-    exact (fixed iv).symm ▸ hq, fun hi => by
-      obtain_dep ⟨q, iv⟩ := mc.onto i hi
-      exact fixed iv ▸ fn.input_mem_of_pairMember iv⟩
-  subst n
-  refine ⟨rfl, f.1.1.1.1.eq_of_pairMember_iff Z.1 j.1.1.1.1 (fun i a => ⟨?_, ?_⟩)⟩
-  · intro ia
-    obtain_dep ⟨q, _, iv⟩ := fn.2.2 i (f.1.1.input_mem_of_pairMember ia)
-    obtain_dep ⟨b, ib, qb⟩ := values iv
-    have eq := f.1.1.1.2 i b a ib ia
-    exact (fixed iv).symm ▸ (eq ▸ qb)
-  · intro ia
-    obtain_dep ⟨q, _, iv⟩ := fn.2.2 i (j.1.1.input_mem_of_pairMember ia)
-    obtain_dep ⟨b, ib, qb⟩ := values iv
-    have eq := j.1.1.1.2 i b a ((fixed iv).symm ▸ qb) ia
-    exact eq ▸ ib
+    chaseₛ, fun hi => by
+      chaseₛ⟩
+  chaseₛ
 
 private theoremₛ Ra_si_head_d.unique_l (Z) {p e B f D : M.Domain}
     (h : Ra_si_head_d p e B) (g : Ra_si_head_d p f D) : e = f ∧ B = D := by
@@ -136,8 +120,7 @@ private theoremₛ Ra_si_head_d.unique_l (Z) {p e B f D : M.Domain}
     · exact eq.symm
   subst f
   refine ⟨rfl, Z.1.eq_of_same_members B D (fun b => ?_)⟩
-  exact ⟨fun hb => ((g.2.2.2 b (h.2.2.1 b hb)).2.2).mpr (((h.2.2.2 b (h.2.2.1 b hb)).2.2).mp hb),
-    fun hb => ((h.2.2.2 b (g.2.2.1 b hb)).2.2).mpr (((g.2.2.2 b (g.2.2.1 b hb)).2.2).mp hb)⟩
+  chaseₛ [g.2.2, h.2.2]
 
 private theoremₛ Ra_si_number_d.decode_l (Z) {W e z i} (h : Ra_si_number_d W e z i) :
     ∃ a b, Oc_quad_d (kp_pair_l (ZF.modelsKP Z)) z i a b e := by

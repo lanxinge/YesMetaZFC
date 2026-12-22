@@ -148,8 +148,7 @@ theoremₛ Dj_history_d.measure_edge_l
   have sub := st.ordinal.transitive l (hw.subset_limitOrdinal k st.limit_l l hl)
   have qq := h.fixed_tuple_l z oj so sj hw hn (fq.mono_target_l sub)
   have rr := h.fixed_tuple_l z oj so sj hw hm (fr.mono_target_l sub)
-  let ρ (a P D F J A B : M.Domain) : Env M 12 :=
-    ⟨fun i => [a,l,n,m,q,r,P,D,F,J,A,B].get i, fun _ => a⟩
+  let ρ (a P D F J A B : M.Domain) := envₛ[a, l, n, m, q, r, P, D, F, J, A, B]
   let φ : Delta0UnarySchema 12 := {
     code := closedₛ dj_color_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) .newest

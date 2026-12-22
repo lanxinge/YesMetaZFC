@@ -129,8 +129,7 @@ theoremₛ po_node_iff_l (hM) {A B c d a b e x y z : M.Domain} {k l}
       ⟨j, a', _, b', _, e', _, x', _, y', _, z', _, hp, hq, h⟩⟩
     · exact (pc_leaf_node_false_l hKP hp hc).elim
     · obtain_dep ⟨t', _, v, _, ht, _, he⟩ := hc
-      obtain_dep ⟨s', _, w, _, hs, _, hf⟩ := hd
-      exact Or.inl (tag_l hKP ht hs he hf hp hq h)
+      balance [Or.inl, tag_l] via [hd]
     · obtain_dep ⟨u, ha, hb, he⟩ := pc_node_inj_l hKP hp hc
       obtain_dep ⟨v, hx, hy, hz⟩ := pc_node_inj_l hKP hq hd
       exact .inr ⟨u.symm.trans v, ha ▸ hb ▸ he ▸ hx ▸ hy ▸ hz ▸ h⟩

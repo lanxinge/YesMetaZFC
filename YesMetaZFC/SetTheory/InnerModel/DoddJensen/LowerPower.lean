@@ -80,11 +80,10 @@ theoremₛ dj_lower_powers_l (Z) {D X U E Y V r}
       (∀ C, M.mem C B ↔ M.MemberSubset C r ∧ M.mem C Y) ∧
       (M.MemberSubset A B ∨ M.MemberSubset B A) := by
   let k := ZF.modelsKP Z
-  obtainₛ P, hp := ⟪𝒫(r)⟫
-  obtainₛ A, ha := ⟪z ∈ P | z ∈ X⟫
+  letₛ A := ⟪z ∈ (𝒫(r) as P) | z ∈ X⟫ with ha
   obtainₛ B, hb := ⟪z ∈ P | z ∈ Y⟫
-  have ax C := (ha C).trans (and_congr (hp C) Iff.rfl)
-  have by' C := (hb C).trans (and_congr (hp C) Iff.rfl)
+  have ax C := (ha C).trans (and_congr (hP C) Iff.rfl)
+  have by' C := (hb C).trans (and_congr (hP C) Iff.rfl)
   refine ⟨A, B, ax, by', ?_⟩
   rcases dj_bounded_subsets_compare_l Z p q with f | g
   · exact .inl fun C hc => (by' C).mpr

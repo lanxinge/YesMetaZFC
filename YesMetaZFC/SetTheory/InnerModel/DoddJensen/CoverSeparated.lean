@@ -47,8 +47,7 @@ private theoremₛ dj_pattern_l {d} (reg : M.IsRegularCardinal I d.val)
       code := closedₛ Formula.existsMem (.bound 1) (.conj (rd_entry0_m .newest (.bound 1) (.bound 3))
         (.mem (.bound 4) .newest))
       delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..)) }
-    let η : Env M 3 := ⟨fun i => [Y,f,x].get i, fun _ => γ⟩
-    obtain_dep ⟨p, cp, sep⟩ := a.property.sep_l Z hw ψ η
+    obtain_dep ⟨p, cp, sep⟩ := a.property.sep_l Z hw ψ envₛ[Y, f, x]
       (Fin.cases cy (Fin.cases cf (Fin.cases (d.property.transitive_l Z xd) (fun i => i.elim0))))
     have test i : M.mem i p ↔ M.mem i γ ∧ ∃ X, M.mem X Y ∧ Rd_entry_d X i f ∧ M.mem x X := by
       refine (sep i).trans (and_congr_right fun _ => ?_)

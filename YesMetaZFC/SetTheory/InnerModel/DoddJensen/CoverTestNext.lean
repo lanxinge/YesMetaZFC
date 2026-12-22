@@ -110,8 +110,7 @@ theoremₛ next_l (ob : M.IsOrdinal b) (ly : Ja_value_d R b t.U)
       exact left.choose_l (p.mem_l ia) (code _ _ iu ia) (call _ _ iu ib)
     have pos : Dj_positive_d t.toDj_collapse_m H T := tr.pos_l Z (t.los_l Z) (t.call_l Z pr fn) fn sn src dst
     have cmp : Dj_compare_d t.toDj_collapse_m h.O P := (t.los_l Z).compare_l Z h.index h.order ob ly oβ ord
-    have out := pos.choose_l Z cmp (ra_order_coherence_l K h.index h.order).2.1
-      (ra_order_coherence_l K oβ ord).2.1 ans
+    haveₛ out := pos.choose_l via [(ra_order_coherence_l K h.index h.order).2.1, (ra_order_coherence_l K oβ ord).2.1]
     exact Z.1.eq_of_same_members _ _ fun z => (out z).trans (right.choose_l p.inside_l tag xv z).symm
   have no := s.win.inter_l Z (x.untagged_l Z old) (x.untagged_l Z search)
   obtain_dep ⟨i,⟨iv,call⟩,⟨none₀,none₁⟩,eq⟩ := s.win.realize_l Z

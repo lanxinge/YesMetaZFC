@@ -23,8 +23,7 @@ theoremₛ dj_mouse_wellorder_l (Z : M.Models ZFC) {ω C} (hw : M.IsOmega ω)
   obtain_dep ⟨κ,F,_,stage,keys⟩ := dj_family_comparison_l Z hw (Structure.IsOrdinal.of_no_members empty) fam
   let φ : BinarySchema 1 := { code := closedₛ[dj_mouse_lt_m_freeClosed _ _ _ rfl rfl rfl]
     (dj_mouse_lt_m (.bound 2) (.bound 1) .newest) }
-  let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  have sat s t : φ.denote ρ s t ↔ Dj_mouse_lt_d k ω s t := readₛ dj_mouse_lt_sat_l k ..
+  have sat s t : φ.denote envₛ[ω] s t ↔ Dj_mouse_lt_d k ω s t := readₛ dj_mouse_lt_sat_l k ..
   obtainₛ R, rR, rel := ⟪s, t ∈ C | Dj_mouse_lt_d(ω, s, t)⟫ using I
   have read {s t x y} (sC : M.mem s C) (tC : M.mem t C)
       (sx : Dj_mouse_key_d k ω κ F s x) (ty : Dj_mouse_key_d k ω κ F t y) :

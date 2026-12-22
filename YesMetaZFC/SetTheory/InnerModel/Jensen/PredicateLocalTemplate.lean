@@ -28,8 +28,7 @@ theoremₛ Rd_local_d.sigma_l (h : Rd_local_d W C) (ac : M.mem A C) (hs : Spred_
   obtain_dep ⟨F,fc,rel⟩ := h.table_l k ψ ρ (Fin.cases (h.self_l k) (fun _ => h.subset_l k ac hs.2.1))
   refine ⟨F,fc,fun p => (rel p).trans (exists_congr fun x => and_congr_right fun xw =>
     exists_congr fun y => and_congr_right fun yw => and_congr_right fun _ => ?_)⟩
-  let σ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2 :=
-    ⟨Fin.cases ⟨x,xw⟩ (fun _ => ⟨y,yw⟩),fun _ => ⟨x,xw⟩⟩
+  let σ := envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | x, y]
   simp only [ψ,schema_read]
   let η := (ρ.push x).push y
   have env : Pr_trace_env_d I (hs := hs) (Fin.cases 1 (fun _ => 0)) (.bound 2) (.bound 3) σ η :=

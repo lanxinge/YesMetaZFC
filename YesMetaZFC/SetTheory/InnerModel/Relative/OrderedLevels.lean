@@ -51,8 +51,7 @@ private theoremₛ ja_order_cut_l (K : M.Models KPi) (wf : WellFounded M.mem) (s
     (cover : ∀ x, M.mem x C → ∃ a, Ja_order_access_d s C x a) :
     ∃ a R, M.IsOrdinal a ∧ Ja_order_value_d s a C R := by
   let kp := (KPi.models_iff_l.mp K).1
-  let ρ : Env M 2 := ⟨Fin.cases C (fun _ => s),fun _ => s⟩
-  obtain_dep ⟨B,chosen⟩ := KP.s1_collection_l kp ja_order_access_s ρ C (fun x hx =>
+  obtain_dep ⟨B,chosen⟩ := KP.s1_collection_l kp ja_order_access_s envₛ[C, s] C (fun x hx =>
     (cover x hx).imp fun a h => (ja_order_access_sat_l kp).mpr h)
   obtainₛ A, ha := ⟪{B, B}⟫
   obtain_dep ⟨θ,oθ,upper⟩ := KPi.ordinal_bound_l K A
@@ -103,8 +102,7 @@ private theoremₛ ja_order_hull_l (K : M.Models KPi) (wf sep)
   have closed := (jh_step_spec_l K step).1
   have trC := jh_step_transitive_l K old.1 step
   let φ : UnarySchema 2 := {code := .existsE ja_order_access_s.schema.code}
-  let ρ : Env M 2 := ⟨Fin.cases C (fun _ => s),fun _ => s⟩
-  obtain_dep ⟨D,hd⟩ := sep φ ρ C
+  obtain_dep ⟨D,hd⟩ := sep φ envₛ[C, s] C
   have test x : M.mem x D ↔ M.mem x C ∧ ∃ b, Ja_order_access_d s C x b := by
     apply (hd x).trans
     exact and_congr_right fun _ => exists_congr fun _ => ja_order_access_sat_l kp

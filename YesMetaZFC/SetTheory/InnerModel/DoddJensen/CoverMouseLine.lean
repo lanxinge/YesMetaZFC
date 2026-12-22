@@ -73,8 +73,7 @@ private theoremₛ Dj_mouse_sync_m.line_image_l {F : List M.Domain} {c₀}
   let ξ : Env M 3 := ⟨Fin.cases ω (Fin.cases s (fun _ => c)),fun _ => ω⟩
   have eq := m.sat_l Z hw (show roll ∈ [roll] from List.mem_singleton.mpr rfl) ρ ξ
     (Fin.cases (m.omega_l Z hw) (Fin.cases q.seed (fun _ => cc)))
-  have back : Dj_critical_seq_d l o t u := (dj_critical_seq_sat_l l ρ .newest (.bound 1) (.bound 2)).mp
-    (eq.mpr ((dj_critical_seq_sat_l k ξ .newest (.bound 1) (.bound 2)).mpr seq))
+  have back : Dj_critical_seq_d l o t u := by transferₛ from seq via eq
   obtain_dep ⟨D,X,U,code,all⟩ := back
   refine ⟨ff,q.θ,q.R,q.t,D.val,X.val,U.val,q.index,q.pool,q.first,rt_triple_image_l m.trans m.ne_l code,?_⟩
   intro i iw

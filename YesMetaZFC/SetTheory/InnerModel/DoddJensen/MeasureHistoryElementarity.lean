@@ -71,8 +71,7 @@ private theoremₛ pr_map_comp_l (k : M.Models KP) {c X R d Y S e V T f g h : M.
   let I := kp_pair_l k
   intro ρ η rep
   have mid i : ∃ y, M.mem y Y ∧ Rd_entry_d (ρ.bound i).val y f ∧ Rd_entry_d y (η.bound i).val g := by
-    obtain_dep ⟨y, xy, yz⟩ := (comp.2 _ _).mp (rep i)
-    exact ⟨y, fn.output_mem_of_pairMember xy, xy, yz⟩
+    chaseₛ
   obtain_dep ⟨y, hy⟩ := sy.2.1
   let σ : Env (smdl_structure_l I (R := S) sy.2.1) n :=
     ⟨fun i => ⟨Classical.choose (mid i), (Classical.choose_spec (mid i)).1⟩, fun _ => ⟨y, hy⟩⟩

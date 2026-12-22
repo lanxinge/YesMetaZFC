@@ -97,8 +97,7 @@ theoremₛ Dj_prepared_d.successor_wf_l (raw : Dj_gap_raw_d η Y Y r D E) : Wf_r
   obtain_dep ⟨w₀,ww⟩ := hit w (by simp [S])
   have join {x y z} (xy : Rd_entry_d x y σ) (yz : Rd_entry_d y z p) : Rd_entry_d x z j :=
     (comp x z).mpr ⟨(m.mem_l Z hw xy ub).mpr (top.src_l yz),y,xy,yz⟩
-  have commute : ∀ ⦃x z⦄, Rd_entry_d x z j → ∃ y, Rd_entry_d x y σ ∧ Rd_entry_d y z p :=
-    fun _ _ xz => ((comp _ _).mp xz).2
+  have commute : ∀ ⦃x z⦄, Rd_entry_d x z j → ∃ y, Rd_entry_d x y σ ∧ Rd_entry_d y z p := by chaseₛ
   have atP {x y} (xy : Rd_entry_d x y j) := inv.2.1.1.output_mem_of_pairMember xy
   obtain_dep ⟨T,⟨_,_,res,_,sub,_⟩,got⟩ := reserve τ (atP (join te et)) Q (atP (join rr rq)) N (atP (join hl ln))
   obtain_dep ⟨L₀,U,V,ll,lt,ux,vy,first,wf⟩ := res.pull_l Z hw dc inv.2.1 m top

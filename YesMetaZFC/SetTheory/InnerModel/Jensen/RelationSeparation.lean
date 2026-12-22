@@ -24,8 +24,7 @@ theoremₛ form_l {φ} (d : φ.IsDelta0) (c : φ.FreeClosed)
         (∀ u, M.mem u D → (M.mem u w ↔ F x y z u)) → M.mem w E := by
   obtain ⟨h⟩ := cd.chart_l
   obtain_dep ⟨l, r, hl, hr, pair⟩ := t.split_l Z
-  let ρ (a b : M.Domain) : Env M 4 :=
-    ⟨Fin.cases (h.π (l a)) (Fin.cases (h.π (l (r a))) (Fin.cases (h.π (r (r a))) (fun _ => h.π b))), fun _ => L⟩
+  let ρ (a b : M.Domain) := envₛ[h.π (l a), h.π (l (r a)), h.π (r (r a)), h.π b]
   have rel := t.bind_l Z (fun a b => Formula.satisfies (ρ a b) φ) (by
     intro f g hf hg
     refine h.delta_l Z t d c (v := fun x => ρ (f x) (g x)) ?_

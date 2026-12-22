@@ -18,7 +18,7 @@ theoremₛ base_l : Dj_base_d k δ Y W δ Y W g := by
   obtain_dep ⟨c,R,src⟩ := spred_exists_l I Z ⟨δ,st.index⟩ wy
   obtain_dep ⟨_,_,ly⟩ := st.level
   have ty := ja_value_trans_l (ZF.models_kpi_l Z) ly
-  exact ⟨st.level,ty,⟨c,R,c,R,src,src,((ra_fin_map_iff_l k).mp m.1).s0_l Z st.level ty src src⟩,m.2.1⟩
+  exact ⟨st.level,ty,⟨c,R,c,R,src,src,((ra_fin_map_iff_l k).mp m.1).s0_l Z st.level (st.level.closed_l (ZF.models_kpi_l Z)) ty src src⟩,m.2.1⟩
 
 theoremₛ apply_l {x y r u v t} (xy : Rd_entry_d x y g) (ru : Rd_entry_d r u g)
     (vt : Rd_entry_d v t g) (xr : Rd_entry_d x r v) : Rd_entry_d y u t := by

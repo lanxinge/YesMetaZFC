@@ -44,8 +44,7 @@ theoremₛ dj_history_append_l (Z : M.Models ZF)
     have eb := uf.2.1.2 α B W s.2.1 ((us α W).mpr (.inr ⟨rfl, rfl⟩))
     have ec := p.relation.model_function.2 α c d s.2.2.1 ((qs α d).mpr (.inr ⟨rfl, rfl⟩))
     subst c
-    obtain ⟨ey, er⟩ := smdl_unique_l I ((smdl0_iff_l k).mp s.2.2.2) model.2.1
-    exact ⟨ex, ey, eb, rfl, er⟩
+    balance via [smdl_unique_l I ((smdl0_iff_l k).mp s.2.2.2) model.2.1]
   have pref : Dj_prefix_d α l q g a u L Q G K U := by
     have ord i j : Rd_entry_d i j L ↔ M.mem i α ∧ M.mem j α ∧ Rd_entry_d i j l :=
       (dj_linear_order_read_l k h.diagram.order (fun i j hi hj => h.linear i hi j hj)).trans
@@ -75,8 +74,7 @@ theoremₛ dj_history_append_l (Z : M.Models ZF)
   · intro i x A B c R s
     rcases bound s with hi | rfl
     · balance [h.stages, read]
-    · obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := tip s
-      exact ⟨stage, B, model⟩
+    · chaseₛ
   · intro i x A B c R zero s
     rcases bound s with hi | rfl
     · balance [h.root, read]
@@ -86,8 +84,7 @@ theoremₛ dj_history_append_l (Z : M.Models ZF)
         exact (zero j hj).elim
   · intro i j x A B c R y A' B' c' R' ij si sj
     rcases bound sj with hj | rfl
-    · obtain_dep ⟨f, jf, next⟩ := h.successor i j x A B c R y A' B' c' R' ij
-        (read (oa.transitive j hj i ij.predecessor_mem) si) (read hj sj)
+    · obtain_dep ⟨f, jf, next⟩ := fillₛ h.successor .. ij (read (oa.transitive j hj i ij.predecessor_mem) si) (read hj sj)
       exact ⟨f, before i j f jf, next⟩
     · obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := tip sj
       rcases step with ⟨j, w, C, E, t, T, f, sj, atj, next, jf⟩ | ⟨lim, _⟩
@@ -104,8 +101,7 @@ theoremₛ dj_history_append_l (Z : M.Models ZF)
         have ec := h.diagram.model_function.2 i c t si'.2.2.1 atj.2.2.1
         subst c
         have eA := (smdl_unique_l I ((smdl0_iff_l k).mp si'.2.2.2) ((smdl0_iff_l k).mp atj.2.2.2)).1
-        subst w C E
-        exact ⟨f, legs i f jf, next⟩
+        chaseₛ
       · exact (it_successor_not_limit_l Z.1 (oa.mem ij.predecessor_mem) ij lim).elim
   · intro j x A B c R lim s
     rcases bound s with hj | rfl

@@ -32,8 +32,7 @@ theoremₛ Dj_mouse_construct_d.seed_iff_l (tc : Tc_d A S) :
 theoremₛ dj_core_of_single_l (hx : Dj_constructible_d k ω x) : Dj_core_d k ω x := by
   rcases hx with h | ⟨s, m, h⟩
   · obtainₛ r, empty := ⟪∅[M]⟫
-    obtain_dep ⟨A, a⟩ := dj_slice_l Z ω (Structure.IsOrdinal.of_no_members empty)
-    exact ⟨r, A, a, dj_mouse_construct_of_l_l Z h⟩
+    balance [dj_mouse_construct_of_l_l] via [dj_slice_l Z ω (Structure.IsOrdinal.of_no_members empty)]
   · obtain_dep ⟨r, V, vr, sv⟩ := ZF.v_cover_l I Z s
     obtain_dep ⟨A, a⟩ := dj_slice_l Z ω (v_ordinal_l I vr)
     refine ⟨r, A, a, Dj_mouse_construct_d.mono_l Z (s := s) ?_ h⟩
@@ -144,13 +143,12 @@ theoremₛ dj_core_zf_l (hw) : N.Models ZF := by
   obtain_dep ⟨_, rc⟩ := dj_core_class_l Z hw
   refine_balance [Rc_def_d.zf_l]
   intro g a b c ha hb hc y val
-  obtainₛ P, pair := ⟪{a, b}⟫
-  obtainₛ X, ins := ⟪P ∪ {c}⟫
+  letₛ X := ⟪({a, b} as P) ∪ {c}⟫ with ins
   obtain_dep ⟨r, A, h, all⟩ := dj_core_bound_l Z hw X
   obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l I Z A
   have lift x hx h := (Dj_mouse_construct_d.seed_iff_l Z tc).mp (all x hx h)
-  have ta := lift a ((ins a).mpr (.inl ((pair a).mpr (.inl rfl)))) ha
-  have tb := lift b ((ins b).mpr (.inl ((pair b).mpr (.inr rfl)))) hb
+  have ta := lift a ((ins a).mpr (.inl ((hP a).mpr (.inl rfl)))) ha
+  have tb := lift b ((ins b).mpr (.inl ((hP b).mpr (.inr rfl)))) hb
   have tc' := lift c ((ins c).mpr (.inr rfl)) hc
   exact ⟨r, A, h, T, tc, by balance [Relative.la_closed_l, K₀]⟩
 

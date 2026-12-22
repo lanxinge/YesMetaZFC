@@ -54,8 +54,7 @@ theoremₛ lr_frame_l (hw : M.IsOmega ω) (inj : M.IsSetInjectionFromTo I j B N)
     (and_congr_right fun _ => and_congr_right fun _ => test i x)
   refine ⟨f,h.trans T tb f ft,⟨?_,?_,?_⟩,fun i x ix => ((edge i x).mp ix).2.2.1⟩
   · intro p pf
-    obtain_dep ⟨i,iv,x,xv,tag,_⟩ := (rel p).mp pf
-    exact ⟨i,iv,x,xv,tag⟩
+    balance via [(rel p).mp pf]
   · intro i iv
     obtain_dep ⟨x,xv,ok⟩ := total i iv
     let χ : Delta0UnarySchema (n+1) := {

@@ -40,9 +40,7 @@ private def dj_slot_l {d n} (i : Fin n) : Fin (d+n) := ⟨i.val, by omega⟩
   | succ n ih =>
     refine Fin.cases ?_ (fun j => ?_) i
     · rfl
-    · have eq : dj_slot_l (d := d) j.succ = (dj_slot_l (d := d) j).succ := Fin.ext rfl
-      rw [eq]
-      exact ih (fun j => e j.succ) j
+    · balance [ih]
 
 private noncomputable def dj_enumerate_m {d : Nat} (B i : Term d) :
     (n : Nat) → (Fin n → Term d) → Formula 1 (d+n) → Formula 1 d
@@ -84,10 +82,7 @@ private theoremₛ dj_enumerate_sat_l (k : M.Models KP) {d n} (ρ B i f p) :
       obtain_dep ⟨v, hv, hval, sat⟩ := hr
       let g : Fin (n+1) → M.Domain := Fin.cases v e
       refine ⟨g, ?_, ?_⟩
-      · intro j
-        induction j using Fin.cases with
-        | zero => simpa only [g, Fin.cases_zero] using And.intro hv hval
-        | succ j => simpa only [g, Fin.cases_succ] using he j
+      · balance [Fin.cases, And.intro, he]
       · change Formula.satisfies ((dj_push_l ρ (fun j : Fin n => g j.succ)).push (g 0)) p
         simpa only [g, Fin.cases_succ, Fin.cases_zero] using sat
     · rintro ⟨e, he, h⟩
@@ -223,10 +218,7 @@ theoremₛ dj_choose_witness_l (Z) {A a X D S} (oa hX hD) (hS : M.mem S X) (sub 
   rcases (sat v i).mp (read i v hiv) with ⟨_, e, he, hs⟩ | ⟨hn, _⟩
   · let q : Fin (n+1) → M.Domain := Fin.cases v e
     refine ⟨q, ?_, ?_⟩
-    · intro j
-      induction j using Fin.cases with
-      | zero => simpa only [q, Fin.cases_zero] using hiv
-      | succ j => simpa only [q, Fin.cases_succ] using he j
+    · balance [Fin.cases, hiv, he]
     · exact (Formula.closed_env_l θ θc (funext (Fin.cases rfl (fun _ => rfl)))).mp hs
   · exact (hn hi).elim
 

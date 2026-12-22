@@ -11,6 +11,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {ω η B d U W Y P N j V c S : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
+local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 variable (h : Dj_active_m k ω η B d U W Y P)
   (t : Dj_collapse_m k h.V η B h.a W N j h.Ξ)
@@ -26,7 +27,8 @@ theoremₛ select_l (s : Dj_site_m t) {n} (f : Fin n → M.Domain) (fw : ∀ i, 
   have mw := h.prev_l Z
   obtain_dep ⟨u,cu,vals⟩ := h.inputs_l Z s.win.pool f fw
   obtain_dep ⟨v,cv,a,aw,rows⟩ := b.pack_l Z mw u cu
-  obtain_dep ⟨p,q,pw,qw,ask⟩ := h.base.select_l Z h.omega h.old h.layer h.rank h.order h.model a aw pr cl
+  obtain_dep ⟨p,q,pw,qw,ask⟩ := h.base.select_l Z h.omega h.old h.layer
+    (ja_value_closed_l K h.old h.layer) (ra_order_coherence_l K h.rank h.order).2.1 h.model a aw pr cl
   obtain_dep ⟨A,ab,read⟩ := h.trace_of_l Z s.low (cv.query_l Z b (b.eval_l Z mw) pw)
   obtain_dep ⟨w,cw,run⟩ := b.run_l Z cv qw
   obtain_dep ⟨g,gw,ret⟩ := h.realize_l Z s.low s.win.pool cw

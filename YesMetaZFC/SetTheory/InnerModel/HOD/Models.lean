@@ -64,11 +64,9 @@ theoremₛ ha_model_zf_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) : (ha_mod
     exact ⟨⟨x, ha_trans_l X.property hx⟩, hx, fun y hy => hm y.val hy⟩
   | separation φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ)).mpr
-    intro b
     balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, ha_model_separation_l]
   | collection φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.collectionCore φ)).mpr
-    intro b
     balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, ha_model_collection_l]
 
 noncomputable abbrev hb_model_l (hZF : M.Models ZF) (A : M.Domain) := ha_model_l hZF false A

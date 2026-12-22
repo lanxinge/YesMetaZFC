@@ -132,8 +132,7 @@ theoremₛ Spred_s0map_d.agrees_on_initial_l (Z : M.Models ZF)
       have ⟨atU,elemU⟩ := (read i).mp ih U iu
       exact ja_agree_micro_l k sx sy sc hf hg tx ty tc cx cy (wX U insideW) trans atU elemU (succ i j U V hij iu jv))
     intro x hx
-    obtain_dep ⟨i,U,iu,hu⟩ := (cover x).mp hx
-    exact ((read i).mp (all i (fn.input_mem_of_pairMember iu)) U iu).2 x hu
+    chaseₛ
   -- 两张图把已经识别的宏起层送到同一索引的实际历史值。
   let θ : Env M 5 := ⟨fun i => [a,A,B,f,g].get i,fun _ => a⟩
   let φ : UnarySchema 5 := {

@@ -74,8 +74,7 @@ theoremₛ Ra_tm_line_d.mono_l (sub : M.MemberSubset T U) (h : Ra_tm_line_d k X 
 theoremₛ Ra_tm_d.mem_l (tr : M.TransitiveSet X) (h : Ra_tm_d k X G p x y) :
     M.mem p X ∧ M.mem x X ∧ M.mem y X := by
   obtain_dep ⟨T,tx,_,w,wt,r,pair,code⟩ := h
-  obtain ⟨px,rx⟩ := code.mem_l M tr (tr T tx w wt)
-  exact ⟨px,pair.mem_l M tr rx⟩
+  balance [pair.mem_l] via [code.mem_l M tr (tr T tx w wt)]
 
 theoremₛ Ra_tm_run_d.union_l (cl : Rd_closed_d X) (tx : M.mem T X) (ux : M.mem U X)
     (ht : Ra_tm_run_d k X G T) (hu : Ra_tm_run_d k X G U) :

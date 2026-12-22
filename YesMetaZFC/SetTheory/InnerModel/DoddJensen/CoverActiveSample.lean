@@ -51,9 +51,7 @@ theoremₛ sample_point_l {H D} (ch : Oc_club_d θ H) (dl : M.mem D L) :
   obtain_dep ⟨B,cb,ab⟩ := oc_inter_club_l I Z h.omega r.uncountable r.regular ch ca
   obtain_dep ⟨K,ck,all⟩ := oc_inter_club_l I Z h.omega r.uncountable r.regular cb ce
   obtain_dep ⟨z,zk,_⟩ := ck.2 ω r.uncountable
-  obtain ⟨zb,ze⟩ := (all z).mp zk
-  obtain ⟨zh,za⟩ := (ab z).mp zb
-  exact ⟨z,zh,ad z za,fix z ze⟩
+  chaseₛ
 
 include src dst pos pos'
 

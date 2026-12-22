@@ -3,7 +3,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateDefinable
 
 /-! # 相对 Jensen 宏后继上的名字消去
 
-若 A 属于 X = Jₐ[A]，下一层在 X 上恰好给出带内部有限参数的可定义子集。
+若 A 是 X = Jₐ[A] 的任意子集，下一层在 X 上恰好给出带内部有限参数的可定义子集。
 定义一个后继层子集只需传入它的一个名字，公式和输入槽都允许非标准。
 -/
 
@@ -62,22 +62,23 @@ theoremₛ Ra_named_d.def_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_
 
 /-- 宏后继中落在 D 上的子集都可由底层的内部公式定义，不要求 D 本身在底层。 -/
 theoremₛ ra_def_of_step_l {B} (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
-    (ax : M.mem A X) (step : Ja_step_d A X Y) (hs : Spred_d I c X B R)
+    (step : Ja_step_d B X Y) (hs : Spred_d I c X B R)
     (uy : M.mem U Y) (ud : M.MemberSubset U D) (dx : M.MemberSubset D X) :
     Ra_def_subset_d I ω c X D U := by
   obtainₛ E,space := ⟪ω ⟶ X⟫ using I
-  exact (ra_named_step_l Z hw oa lev hs space ax step uy).def_l Z hw oa lev hs space ud dx
+  exact (ra_named_step_l Z hw oa lev hs space step uy).def_l Z hw oa lev hs space ud dx
 
 section
 local_alias "k" => ZF.modelsKP Z
 local_alias "J" => kp_pair_l k
 
 /-- 固定谓词提升式 (2.1) 的相对域版本。 -/
-theoremₛ ja_step_def_iff_l {B} (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
-    (ax : M.mem A X) (step : Ja_step_d A X Y) (hs : Spred_d J c X B R) (cut : Ra_cut_d A X B)
+theoremₛ ja_step_def_iff_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
+    (step : Ja_step_d A X Y) (hs : Spred_d J c X A R)
     (dy : M.mem D Y) (dx : M.MemberSubset D X) (ud : M.MemberSubset U D) :
-    M.mem U Y ↔ Ra_def_subset_d J ω c X D U :=
-  ⟨fun uy => ra_def_of_step_l Z hw oa lev ax step hs uy ud dx,
+    M.mem U Y ↔ Ra_def_subset_d J ω c X D U := by
+  have cut := ra_cut_iff_l.mpr (fun z => (and_iff_right_of_imp (hs.2.1 z)).symm)
+  exact ⟨fun uy => ra_def_of_step_l Z hw oa lev step hs uy ud dx,
     fun h => h.step_l Z hw oa lev step hs cut dy dx⟩
 
 end

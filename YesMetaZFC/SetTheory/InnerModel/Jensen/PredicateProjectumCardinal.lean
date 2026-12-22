@@ -31,7 +31,7 @@ private theoremₛ pr_swi_sigma1_l : Pr_sigma1_d pr_swi_m :=
 
 private theoremₛ pr_swi_read_l (Z : M.Models ZF) {ω A B α c C R n F r}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
+    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (amen : Ra_closed_d B C)
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 6)
     (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω (ρ.bound 2).val n F r) (hi : M.mem (ρ.bound 3).val ω) :
     Formula.satisfies ρ pr_swi_m ↔ ∃ x : {y // M.mem y C}, Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω c C
@@ -54,18 +54,14 @@ private theoremₛ pr_swi_read_l (Z : M.Models ZF) {ω A B α c C R n F r}
     simp only [pr_swi_m, rt_exists_m, pr_swi_body_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       pr_swc_sat_l k hs tr, arrow]
     rfl
-  have check (x : {v // M.mem v C}) := ja_s1_witness_cert_l Z hw oa hC hs same ha a.property u.property hi x.property (s := s.val)
-  rw [read]
-  constructor
-  · rintro ⟨x, U, D, S, W, cert, h⟩
-    exact ⟨x, (check x).mpr ⟨U, D, S, W, cert⟩, h⟩
-  · rintro ⟨x, truth, pair⟩
-    balance via [check]
+  have check (x : {v // M.mem v C}) := ja_s1_witness_cert_l Z hw oa hC hs
+    amen ha a.property u.property hi x.property (s := s.val)
+  chaseₛ
 
 /-- 沿层内单射把任意域上的 Σ₁ 截面压到投影以下。保留解码式，
 使得像一旦落到更早的层，原表也能在那里复原。 -/
 theoremₛ Ra_pr1_d.image_separation_l (Z) {ω A B α c C R ρ κ f X D}
-    (hw oa hC hs same)
+    (hw oa hC hs amen)
     (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (lt : M.mem κ ρ)
     (low : M.MemberSubset κ C) (fC : M.mem f C)
     (hf : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f X κ)
@@ -92,20 +88,15 @@ theoremₛ Ra_pr1_d.image_separation_l (Z) {ω A B α c C R ρ κ f X D}
     let z : {y // M.mem y C} := ⟨y, low y hy⟩
     have sat : Formula.satisfies (ρ₀.push z) pr_swi_m ↔ ∃ x : {v // M.mem v C},
         Ssk_wit_d I ω c C u a i s x.val ∧ Rd_entry_d x.val y f :=
-      pr_swi_read_l Z hw oa hC hs same (ρ₀.push z) ha iw
+      pr_swi_read_l Z hw oa hC hs amen (ρ₀.push z) ha iw
     refine ((read z).trans sat).trans ⟨?_, ?_⟩
-    · rintro ⟨x, q, h⟩
-      exact ⟨x.val, (spec _).mpr ⟨hf.1.input_mem_of_pairMember h, q⟩, h⟩
+    · chaseₛ
     · rintro ⟨x, dx, h⟩
       have q := (spec x).mp dx
       exact ⟨⟨x, (rd_entry_transitive_l tr fC h).1⟩, q.2, h⟩
   refine ⟨E,eC,fun y hy => ((image y).mp hy).1,fun x => ⟨?_,?_⟩⟩
-  · intro dx
-    obtain_dep ⟨y,yκ,xy⟩ := hf.1.2.2 x ((spec x).mp dx).1
-    exact ⟨y,(image y).mpr ⟨yκ,x,dx,xy⟩,xy⟩
-  · rintro ⟨y,ye,xy⟩
-    obtain_dep ⟨_,z,zd,zy⟩ := (image y).mp ye
-    exact (hf.2 x z y xy zy).symm ▸ zd
+  · chaseₛ
+  · chaseₛ
 
 /-- 只用图和像所在的层作有界分离，函数的定义域无需另外给出。 -/
 theoremₛ ja_preimage_mem_l (Z) {A α C f E D} (oa hC fC) (eC : M.mem E C)
@@ -129,7 +120,7 @@ theoremₛ ja_preimage_mem_l (Z) {A α C f E D} (oa hC fC) (eC : M.mem E C)
 
 /-- 第一投影无法在原层内单射到任何严格较小的序数。 -/
 theoremₛ Ra_pr1_d.no_small_injection_l (Z) {ω A B α c C R ρ κ f}
-    (hw oa hC hs same)
+    (hw oa hC hs amen)
     (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (lt : M.mem κ ρ) (fC : M.mem f C) :
     ¬ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f ρ κ := by
   let K := ZF.models_kpi_l Z
@@ -137,7 +128,7 @@ theoremₛ Ra_pr1_d.no_small_injection_l (Z) {ω A B α c C R ρ κ f}
   have tr := ja_value_trans_l K hC
   have sub : M.MemberSubset ρ C := fun x hx => (hf.1.2.2 x hx).elim fun y q => (rd_entry_transitive_l tr fC q.2).1
   obtain_dep ⟨D,no,defD⟩ := hρ.2.1
-  obtain_dep ⟨E,eC,_,dec⟩ := hρ.image_separation_l Z hw oa hC hs same lt
+  obtain_dep ⟨E,eC,_,dec⟩ := hρ.image_separation_l Z hw oa hC hs amen lt
     (fun y hy => sub y (hρ.1.transitive κ lt y hy)) fC hf defD
   exact no (ja_preimage_mem_l Z oa hC fC eC dec)
 
@@ -157,7 +148,7 @@ theoremₛ Ra_r1_d.small_subset_mem_l (Z) {ω A α c C R ρ p β B Q d S ξ D}
     have eq := Z.1.eq_of_same_members δ ρ (fun x => (ord x).trans (h.height x).symm)
     exact ra_acceptable_initial_subset_l Z oa hC acc ba h.level (hρ.1.mem lt) ((h.height ξ).mp lt).1
       (eq ▸ dc) (fun x hx => ((h.height x).mp hx).1)
-      (fun f fc => hρ.no_small_injection_l Z hw oa hC hs (fun _ _ => Iff.rfl) lt fc) dC sub
+      (fun f fc => hρ.no_small_injection_l Z hw oa hC hs (ja_value_closed_l K oa hC) lt fc) dC sub
   · exact (KP.mem_irrefl_d k α (h.index.2.1 α ab)).elim
 
 /-- 主码的任一合法列在严格小于投影的截面上可在低层取迹。 -/

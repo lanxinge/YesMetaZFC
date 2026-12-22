@@ -72,8 +72,7 @@ theoremₛ cont_l (li : M.IsLimitOrdinal i) (ix : Rd_entry_d i x r.N) (y : M.Dom
   refine (r.history.index_limit_l Z li ik y).trans ⟨?_,?_⟩
   · rintro ⟨j,z,ji,jz,yz⟩
     exact ⟨j,z,ji,(r.res.2 _ _).mpr ⟨(r.stage_l Z).ordinal.transitive i it j ji,jz⟩,yz⟩
-  · rintro ⟨j,z,ji,jz,yz⟩
-    exact ⟨j,z,ji,((r.res.2 _ _).mp jz).2,yz⟩
+  · chaseₛ [r.res]
 
 theoremₛ cofinal_l (xt : M.mem x θ) : ∃ i y, M.mem i θ ∧ Rd_entry_d i y r.N ∧ M.mem x y := by
   obtain_dep ⟨i,y,it,iy,xy⟩ := (r.history.index_limit_l Z (r.stage_l Z).limit_l r.tip.1 x).mp xt

@@ -34,8 +34,7 @@ theoremₛ dj_gap_bad_iff_l :
       ∃ D E, Dj_gap_raw_d η X X r D E ∧ Fn0_d ω D w ∧ Wf_desc_d E w ∧ Dj_gap_points_d ω w C := by
   have code p : Dj_gap_code_d η X X r p ↔ ∃ x : Rep, KPair_d M p x.fn x.pt := by
     constructor
-    · rintro ⟨f,fx,s,tag,v,ve,δ,vd,sd,fn⟩
-      exact ⟨⟨v,δ,f,s,ve,vd,sd,fx,fn⟩,tag⟩
+    · balance via []
     · rintro ⟨x,tag⟩
       exact ⟨x.fn,x.member,x.pt,tag,x.dom,x.low,x.image,x.move,x.index,x.graph⟩
   constructor
@@ -114,8 +113,7 @@ include raw fn desc hw
 theoremₛ Dj_gap_raw_d.escape_l (inside : M.MemberSubset X A) (pts : Dj_gap_points_d ω w C) :
     ¬ ∀ s, M.mem s C → ∃ x, Rd_entry_d x s j := by
   intro hit
-  obtainₛ V',un := ⟪⋃ U⟫
-  obtainₛ W,read := ⟪y ∈ V' | Dj_gap_read_d(w,σ,j,y)⟫
+  letₛ W := ⟪y ∈ (⋃ U as V') | Dj_gap_read_d(w,σ,j,y)⟫ with read
   have value i (iw : M.mem i ω) : ∃ p f s g u y, Rd_entry_d i p w ∧ KPair_d M p f s ∧
       Rd_entry_d f g σ ∧ Rd_entry_d u s j ∧ Rd_entry_d u y g ∧ M.mem y W := by
     obtain_dep ⟨p,pd,ip⟩ := fn.2.1 i iw
@@ -128,7 +126,7 @@ theoremₛ Dj_gap_raw_d.escape_l (inside : M.MemberSubset X A) (pts : Dj_gap_poi
     obtain_dep ⟨Y,yu,ty⟩ := src.inject.1.2.2 T ta
     have gg : Fn0_d v Y g := by transferₛ from ft via src.delta using [dv,ty,fg] reading fn0_sat_l
     obtain_dep ⟨y,hy,uy⟩ := gg.2.1 u uv
-    exact ⟨p,x.fn,x.pt,g,u,y,ip,tag,fg,us,uy,(read y).mpr ⟨(un y).mpr ⟨Y,yu,hy⟩,i,p,x.fn,x.pt,g,u,ip,tag,fg,us,uy⟩⟩
+    exact ⟨p,x.fn,x.pt,g,u,y,ip,tag,fg,us,uy,(read y).mpr ⟨(hV' y).mpr ⟨Y,yu,hy⟩,i,p,x.fn,x.pt,g,u,ip,tag,fg,us,uy⟩⟩
   obtain_dep ⟨o,_,ow⟩ := hw.1.1
   obtain_dep ⟨_,_,_,_,_,z,_,_,_,_,_,zw⟩ := value o ow
   obtain_dep ⟨b,bw,min⟩ := KP.mem_minimal_exists_d k ⟨z,zw⟩

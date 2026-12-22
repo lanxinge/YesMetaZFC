@@ -18,8 +18,7 @@ theoremₛ Dj_mouse_lt_d.construct_l (Z : M.Models ZF) {ω s t} (hw : M.IsOmega 
   let K₀ := ZF.models_kpi_l Z
   obtain_dep ⟨κ, E, Y, U, C, W, v, ty, iterate, cv, recovered⟩ := h.construct_from_iterate_l Z hw
   have m : Dj_mouse1_d k ω E Y U := by
-    obtain_dep ⟨_, _, _, _, _, _, tm, _⟩ := h
-    obtain_dep ⟨D, X, V, tx, mouse, _⟩ := tm
+    obtain_dep ⟨_, _, _, _, _, _, ⟨D, X, V, tx, mouse, _⟩, _⟩ := h
     obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l ty tx
     exact mouse
   obtain_dep ⟨S, hS⟩ := ZF.tc_exists_l (kp_pair_l k) Z t

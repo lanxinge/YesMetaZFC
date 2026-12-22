@@ -25,18 +25,15 @@ theorem Fn0_d.bound_l {A B F a b : M.Domain} (h : Fn0_d A B F) (ha : Rd_entry_d 
     M.mem a A ∧ M.mem b B := by
   obtain_dep ⟨p, hp, hpf⟩ := ha
   obtain_dep ⟨x, hx, y, hy, hxy⟩ := h.1 p hpf
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hxy
-  exact ⟨hx, hy⟩
+  chaseₛ
 
 theorem fn0_function_l (hKP : M.Models KP) {A B F : M.Domain} (h : Fn0_d A B F) :
     M.IsSetFunctionFromTo (kp_pair_l hKP) F A B := by
   refine ⟨⟨?_, ?_⟩, ?_, h.2.1⟩
   · intro p hp
     balance via [h.1 p hp]
-  · intro a b c hb hc
-    balance [h.2.2, (h.bound_l hb).1, (h.bound_l hb).2, (h.bound_l hc).2]
-  · exact fun a => ⟨fun ha => (h.2.1 a ha).elim fun b hb => ⟨b, hb.2⟩,
-      fun ⟨b, hb⟩ => (h.bound_l hb).1⟩
+  · chaseₛ
+  · chaseₛ
 
 theorem fn0_of_function_l (hKP : M.Models KP) {A B F : M.Domain}
     (h : M.IsSetFunctionFromTo (kp_pair_l hKP) F A B) : Fn0_d A B F := by
@@ -81,8 +78,7 @@ theorem res0_restriction_l (hKP : M.Models KP) {R F X Y A : M.Domain}
     obtain_dep ⟨x, hx, y, _, hxy⟩ := h.2.1 p hpr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hxy
     exact ⟨hx, p, hp, h.1 p hpr⟩
-  · rintro ⟨ha, hab⟩
-    exact (h.2.2 a ha b (hF.bound_l hab).2).mpr hab
+  · chaseₛ [h.2]
 
 theorem res0_exists_l (hKP : M.Models KP) (F A Y : M.Domain) :
     ∃ R, Res0_d R F A Y := by

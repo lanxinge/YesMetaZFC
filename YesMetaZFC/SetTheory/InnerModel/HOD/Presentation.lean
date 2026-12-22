@@ -33,8 +33,7 @@ theoremₛ ob_code_bound_l {A T} (h : ∀ y, M.mem y T → Ob_d A y) :
   obtainₛ κ, hκ := ⟪⋃D⟫
   refine ⟨κ, Structure.IsOrdinal.of_union (ZF.modelsKP hZF) hκ (fun α ha => ((hD α).mp ha).2), ?_⟩
   intro y hy
-  obtain_dep ⟨α, hαC, hh⟩ := hC y hy
-  obtain_dep ⟨hα, q, hqα, hq⟩ := hh
+  obtain_dep ⟨α, hαC, hα, q, hqα, hq⟩ := hC y hy
   exact ⟨q, (hκ q).mpr ⟨α, (hD α).mpr ⟨hαC, hα⟩, hqα⟩, hq⟩
 
 /-- 实际集合解码图：源域可定义且由序数组成，值域精确覆盖给定集合。 -/
@@ -62,9 +61,7 @@ theoremₛ ob_code_graph_l .. (hT : Ob_d A T) (h) :
     exact (ob_eval_unique_l I hZF hqz hy) ▸ hz
   refine_pack ⟨κ, C, F, hκ, fun q hq => ((hC q).mp hq).1, oa_bracket_l.mp hCo,
     by balance [fn0_of_function_l] , eqn, ?_⟩
-  intro y hy
-  obtain_dep ⟨q, hqκ, hq⟩ := cover y hy
-  exact ⟨q, (eqn q y).mpr ⟨(hC q).mpr ⟨hqκ, y, hy, hq⟩, hq⟩⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_0_Coding
@@ -111,21 +108,15 @@ theoremₛ hb_presentation_l {A x} (hx : Hb_d A x) :
     obtain_dep ⟨a, b, hab⟩ := hR.1 p hp
     exact ⟨a, b, (hR.2 a b ⟨p, hab, hp⟩).1, (hR.2 a b ⟨p, hab, hp⟩).2, hab⟩
   refine_pack ⟨κ, C, R, T, F, hκ, hCκ, bound, hoC, hoR, fn, ⟨?_, ?_⟩, cover x ht.2.1⟩
-  · intro p hp
-    balance via [fn.1 p hp]
+  · chaseₛ
   · intro a y hay
     obtain_dep ⟨ha, hy⟩ := (entry a y).mp hay
     refine ⟨ha, fun b hb _ => (fn.2.1 b hb).imp fun _ h => h.2, fun z => ?_⟩
     constructor
     · intro hz
       obtain_dep ⟨b, hbz⟩ := cover z (ht.1 y (fn.bound_l hay).2 z hz)
-      obtain_dep ⟨hb, hzb⟩ := (entry b z).mp hbz
-      exact ⟨b, hb, (rel b a).mpr ⟨hb, ha, (sat b a).mpr ⟨z, y, hzb, hy, hz⟩⟩, hbz⟩
-    · rintro ⟨b, _, hba, hbz⟩
-      obtain_dep ⟨v, w, hv, hw, hvw⟩ := (sat b a).mp ((rel b a).mp hba).2.2
-      have eqv := ob_eval_unique_l I hZF hv ((entry b z).mp hbz).2
-      have eqw := ob_eval_unique_l I hZF hw hy
-      exact eqv ▸ eqw ▸ hvw
+      chaseₛ
+    · chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_Presentation

@@ -48,9 +48,8 @@ theoremₛ subset_test_l {H u : M.Domain} {x : Dj_term_m G δ} (choice : Dj_choi
   have eq := s.constant_subset_l Z pool sq full crit (d := δ) s.move (fun _ h => h)
     (fun _ h => h) (fun i ik => iff_of_true ik (crit.above i ik)) ⟨g, gg, con, x.pt, x.index, gv⟩
   subst v
-  let ρ : Env M 2 := ⟨Fin.cases u (fun _ => δ), fun _ => u⟩
   have test := s.subset_l Z choice (.bound 0 : Term 2) (.bound 1) rfl rfl x.pt x.index
-    (Fin.cases x.fn (fun _ => g)) (Fin.cases x.member (fun _ => gg)) ρ (Fin.cases xu (fun _ => gv))
+    (Fin.cases x.fn (fun _ => g)) (Fin.cases x.member (fun _ => gg)) envₛ[u, δ] (Fin.cases xu (fun _ => gv))
   refine test.mono_l ?_
   intro i hi a ia
   have ik := ((s.functions _ x.member).bound_l ia).1

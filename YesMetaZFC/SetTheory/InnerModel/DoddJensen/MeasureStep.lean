@@ -45,8 +45,7 @@ theoremₛ Dj_raw_d.unique_l (k : M.Models KP) {D X U R c G p C T R' c' G' p' C'
   have v := (rp_model0_iff_l k).mp b.2.2.2
   have ec := u.unique_l (kp_pair_l k) k.1 v
   have es := smdl_unique_l (kp_pair_l k) u.code (ec.symm ▸ v.code)
-  have ep := u.map.projection.1.1.eq_of_pairMember_iff k.1 v.map.projection.1.1
-    (fun f B => (u.map.classes f B).trans (v.map.classes f B).symm)
+  have ep : p = p' := by chaseₛ [u.map, v.map]
   exact ⟨rfl, rfl, ec, ep, es.1, es.2⟩
 
 /-- 常值代表的商类由实际商投影读取。 -/
@@ -73,12 +72,9 @@ theoremₛ dj_const_member_l (Z) {D X U R c G p C T f B E x}
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
   have hix := hgx i (hU.bounds A hA i hi)
   constructor
-  · rintro ⟨y, hy, z, _, hiy, hiz, hyz⟩
-    have e := fn.2.2 i (fn.bound_l hix).1 y hy x hx hiy hix
-    exact ⟨z, hiz, e ▸ ((hr y z).mp hyz).2.2⟩
+  · chaseₛ
   · rintro ⟨z, hiz, hxz⟩
-    have hz := (h.map.functions f (h.map.projection.input_mem_of_pairMember hf)).bound_l hiz
-    exact ⟨x, hx, z, hz.2, hix, hiz, (hr x z).mpr ⟨hx, hz.2, hxz⟩⟩
+    chaseₛ [h.map]
 
 /-- 传递像与常值像的交集从代表函数的测度纤维恢复为原层中的集合。 -/
 theoremₛ dj_collapsed_trace_l (Z : M.Models ZF) {U a X D R c G p C T Y F E f B b}

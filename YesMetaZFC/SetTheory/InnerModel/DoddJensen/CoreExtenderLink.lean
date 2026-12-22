@@ -29,8 +29,7 @@ include s t sub
 theoremₛ link_total_l (cx : Dj_core_d k ω x) :
     ∃ y, Dj_link_d k ω κ j α β x y := by
   obtain_dep ⟨f,ξ,v⟩ := s.represent_l C hw cx
-  obtain_dep ⟨y,w⟩ := t.switch_l C hw v (sub _ v.index_l)
-  exact ⟨y,f,ξ,v,w⟩
+  balance via [t.switch_l C hw v (sub _ v.index_l)]
 
 variable (xy : Dj_link_d k ω κ j α β x y)
 include xy

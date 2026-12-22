@@ -55,9 +55,7 @@ theoremₛ dj_seed_bound_l (tc : Tc_d A T) (ly : Relative.Ja_value_d T θ Y) :
     let ρ : Env N 2 := ⟨Fin.cases a (fun _ => u), fun _ => a⟩
     let η : Env M 2 := ⟨Fin.cases A (fun _ => x), fun _ => A⟩
     have mem : (⟨2, dj_mouse_construct_m .newest (.bound 1), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ [p] := List.mem_cons_self ..
-    have reflect := g.sat_l Z hw mem ρ η (Fin.cases aa (fun _ => xx))
-    have c : Dj_mouse_construct_d a u := (dj_mouse_construct_sat_l l ρ .newest (.bound 1)).mp
-      (reflect.mpr ((dj_mouse_construct_sat_l k η .newest (.bound 1)).mpr cx))
+    have c : Dj_mouse_construct_d a u := by transferₛ from cx via g
     obtain_dep ⟨R, i, X, tr, oi, lx, xX, _, ib, _⟩ := rt_dj_construct_l Z g (a := a) (u := u) c
     obtain rfl := tc_unique_l Z.1 tc tr
     obtainₛ _, inc := ⟪i ↪ B⟫ using I via (g.trans i ib)

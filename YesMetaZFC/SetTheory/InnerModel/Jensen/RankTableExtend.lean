@@ -63,8 +63,7 @@ theoremₛ Rk_table_d.extend_l (Z) {P a C T D f Y}
     constructor
     · rintro ⟨p, pair, pg⟩
       obtain_dep ⟨x', hx, r', hr, pair', lab⟩ := (sat p).mp ((read p).mp pg).2
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
-      exact ⟨hx, hr, lab⟩
+      chaseₛ
     · rintro ⟨hx, hr, lab⟩
       obtain_dep ⟨p, pair⟩ := I.total x r
       exact ⟨p, pair, (read p).mpr ⟨(prod p).mpr ⟨x, r, hx, hr, pair⟩,
@@ -104,8 +103,7 @@ theoremₛ Rk_table_d.extend_depth_l (Z) ..
       let ψ : Delta0UnarySchema 1 := {
         code := closedₛ Formula.subset .newest (.bound 1)
         delta0 := deltaₛ .atom .. }
-      let ρ : Env M 1 := ⟨fun _ => S, fun _ => S⟩
-      obtain_dep ⟨B, bC, pick⟩ := ja_separation_l Z oa lev hY ψ ρ (fun _ => sC)
+      obtain_dep ⟨B, bC, pick⟩ := ja_separation_l Z oa lev hY ψ envₛ[S] (fun _ => sC)
       have spec x : M.mem x B ↔ M.mem x Y ∧ M.MemberSubset x S := by
         simp only [pick x, ψ, schema_eval, Formula.satisfies_subset_iff]; rfl
       have next x : M.mem x B ↔ M.mem x Y ∧ Rd_depth_d T (m + 1) x :=

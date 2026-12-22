@@ -99,8 +99,7 @@ theoremₛ dj_singular_successor_l {a t : D.Domain} (sing : M.IsSingularCardinal
   · have lim := (KP.kp_limit_image_l l k e im.inj im.full).mp reg.isLimitOrdinal
     obtain_dep ⟨v,cf⟩ := ZF.cofinality_exists_l I Z lim
     have ab := (nb.2 a ca.1).mpr (ZF.exists_inclusionInjection W J (fun _ h => h))
-    have av := dj_regular_high_l C hw no sing
-      (KP.kp_sub_image_l (M := D) (N := M) e im.full (nb.1.transitive a ab)) reg cf
+    haveₛ av := dj_regular_high_l via [KP.kp_sub_image_l (M := D) (N := M) e im.full (nb.1.transitive a ab)]
     obtain_dep ⟨_,ba⟩ := (next.2 b.val lim.1).mp lt
     obtain_dep ⟨f,s⟩ := cf.hasCofinalSequence
     exact (ZF.cardinal_not_le_member_l I Z cf.isCardinal av

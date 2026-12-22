@@ -45,7 +45,7 @@ def Dj_cases_d (μ κ η j A Q U S : M.Domain) : Prop :=
        ⟨δ, dj_core_ordinal_l Z δ od⟩ ∧
        ∃ E F : D.Domain, H_d J t E ∧ H_d J ⟨τ, dj_core_ordinal_l Z τ ot⟩ F ∧
          Rd_entry_d E.val F.val j ∧ M.MemberSubset E.val A) ∧
-     ¬ Lr_wide_d ω η ∧ ¬ Lr_wide_d ω τ ∧ ¬ Dj_count_bound_d k ω μ ∧
+     ¬ Lr_wide_d ω η ∧ ¬ Lr_wide_d ω τ ∧ ¬ Ca_count_bound_d I ω μ ∧
        Dj_separation_d k ω μ δ ∧
        ∃ a H V F, Dj_break_d k ω κ Q U a H V ∧ Dj_escape_d k ω κ V F ∧
          ((∀ x, M.MemberSubset x κ → Dj_core_d k ω x → Dj_lower_d k x) ∨

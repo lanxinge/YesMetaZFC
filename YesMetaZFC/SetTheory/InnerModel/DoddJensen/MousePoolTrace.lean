@@ -60,8 +60,7 @@ theoremₛ lr_core_image_l {V : N.Domain} {W : M.Domain}
     (core : (⟨2, dj_core_m .newest (.bound 1), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
     (vw : Rd_entry_d V.val W j) (cv : Dj_core_d l o V) : Dj_core_d k ω W := by
   let ρ : Env N 2 := ⟨Fin.cases o (fun _ => V), fun _ => o⟩
-  let η : Env M 2 := ⟨Fin.cases ω (fun _ => W), fun _ => ω⟩
-  have sat := h.sat_l Z hw core ρ η (Fin.cases (h.omega_l Z hw) (fun _ => vw))
+  have sat := h.sat_l Z hw core ρ envₛ[ω, W] (Fin.cases (h.omega_l Z hw) (fun _ => vw))
   balance [Iff.mp, dj_core_sat_l, (sat.mp ((dj_core_sat_l l ρ .newest (.bound 1)).mpr cv))]
 
 theoremₛ Dj_basis_layers_d.recover_l {r a A T Y}

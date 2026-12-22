@@ -189,16 +189,8 @@ theoremₛ spred_micro_image_l (Z) ..
     obtain_dep ⟨D, _, eD⟩ := inj.1.2.2 C (hX.2 S hSX C hc)
     let pair (a b : M.Domain) : Env M 2 := ⟨Fin.cases a (fun _ => b), fun _ => a⟩
     have next' : M.SuccessorOf s u := by transferₛ from hs via ed using [h.1]
-    have ts' : M.TransitiveSet s := by
-      let ρ : Env M 1 := ⟨fun _ => S, fun _ => S⟩
-      let η : Env M 1 := ⟨fun _ => s, fun _ => s⟩
-      have abs := spred_delta_l I Z hw ed hx hy (Formula.isTransitive .newest) (Formula.isTransitive_freeClosed _ rfl)
-        (Formula.isTransitive_delta0 _) ρ η (fun _ => es)
-      exact (Formula.satisfies_isTransitive_iff ..).mp (abs.mp ((Formula.satisfies_isTransitive_iff ..).mpr ts))
-    have hv' : Rd_step_d s w := by
-      have abs := spred_delta_l I Z hw ed hx hy (rd_step_m (.bound 1) .newest) (rd_step_m_freeClosed _ _ rfl rfl)
-        (rd_step_delta_l ..) (pair V S) (pair w s) (Fin.cases ew (fun _ => es))
-      exact (rd_step_sat_l h ..).mp (abs.mp ((rd_step_sat_l h ..).mpr hv))
+    have ts' : M.TransitiveSet s := by transferₛ from ts via ed
+    have hv' : Rd_step_d s w := by transferₛ from hv via ed
     have hd := (spred_cut_image_l I Z hw ed hx hy es eD).mp hc
     let row (a b c d : M.Domain) : Env M 4 := ⟨Fin.cases a (Fin.cases b (Fin.cases c (fun _ => d))), fun _ => a⟩
     have abs := spred_delta_l I Z hw ed hx hy (ra_extend_m (.bound 3) (.bound 2) (.bound 1) .newest)

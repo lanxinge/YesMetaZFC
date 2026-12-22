@@ -93,27 +93,25 @@ theoremₛ pc_apply_exists_l (hM) (k : Rd_sym) {a b d u v w x : M.Domain}
   obtain_dep ⟨p, hp⟩ := pc_triple_exists_l hKP a b d
   obtain_dep ⟨c, hc⟩ := (kp_pair_l hKP).total tag p
   obtain_dep ⟨r, hr⟩ := pc_triple_exists_l hKP n c x
-  obtainₛ E, he := ⟪F ∪ G⟫
-  obtainₛ D, he' := ⟪E ∪ H⟫
-  obtainₛ K, hk := ⟪D ∪ {r}⟫
-  have fi : M.MemberSubset F K := fun s hs => (hk s).mpr (Or.inl ((he' s).mpr (Or.inl ((he s).mpr (Or.inl hs)))))
-  have gi : M.MemberSubset G K := fun s hs => (hk s).mpr (Or.inl ((he' s).mpr (Or.inl ((he s).mpr (Or.inr hs)))))
-  have hi : M.MemberSubset H K := fun s hs => (hk s).mpr (Or.inl ((he' s).mpr (Or.inr hs)))
+  letₛ K := ⟪((F ∪ G as E) ∪ H as D) ∪ {r}⟫ with hk
+  have fi : M.MemberSubset F K := fun s hs => (hk s).mpr (Or.inl ((hD s).mpr (Or.inl ((hE s).mpr (Or.inl hs)))))
+  have gi : M.MemberSubset G K := fun s hs => (hk s).mpr (Or.inl ((hD s).mpr (Or.inl ((hE s).mpr (Or.inr hs)))))
+  have hi : M.MemberSubset H K := fun s hs => (hk s).mpr (Or.inl ((hD s).mpr (Or.inr hs)))
   obtain_dep ⟨T, ht, hT⟩ := pc_cover_l hM [A, B, C, K, n, c, x, tag, p]
   have ai : M.MemberSubset A T := ht A (hT A (by simp))
   have bi : M.MemberSubset B T := ht B (hT B (by simp))
   have ci : M.MemberSubset C T := ht C (hT C (by simp))
   have old {V U} (hu : Pc_cert_d V U) (hv : M.MemberSubset V K) (hU : M.MemberSubset U T) (s : M.Domain) (hs : M.mem s V) :
       ∃ h, M.mem h T ∧ ∃ c, M.mem c T ∧ ∃ x, M.mem x T ∧ Rd_triple_d s h c x ∧ KP.N0_d h ∧ Pc_step_d T K h c x := by
-    obtain_dep ⟨h, hh, c, hc, x, hx, he, hn, hs⟩ := hu.row s hs
-    exact_pack ⟨h, hU h hh, c, hU c hc, x, hU x hx, he, hn, pc_step_mono_l hU hv hs⟩
+    obtain_dep ⟨h, hh, c, hc, x, hx, hE, hn, hs⟩ := hu.row s hs
+    exact_pack ⟨h, hU h hh, c, hU c hc, x, hU x hx, hE, hn, pc_step_mono_l hU hv hs⟩
   have read {V h c x} (hv : M.MemberSubset V K) (hh : M.mem h n) (hx : Pc_at_d V h c x) : Pc_read_d K n c x :=
     ⟨h, hh, hx.elim fun s hs => ⟨s, hv s hs.1, hs.2⟩⟩
   have cert : Pc_cert_d K T := by
     refine ⟨ht, hT K (by simp), fun s hs => ?_⟩
     rcases (hk s).mp hs with hs | heq
-    · rcases (he' s).mp hs with hs | hs
-      · exact ((he s).mp hs).elim (old hF fi ai s) (old hG gi bi s)
+    · rcases (hD s).mp hs with hs | hs
+      · exact ((hE s).mp hs).elim (old hF fi ai s) (old hG gi bi s)
       · balance [old]
     · subst s
       exact_pack ⟨n, hT n (by simp), c, hT c (by simp), x, hT x (by simp), hr, hn, Or.inr

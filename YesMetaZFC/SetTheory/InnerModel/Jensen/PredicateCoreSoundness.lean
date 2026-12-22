@@ -28,8 +28,7 @@ private theoremₛ spred_fixed_rud_l (k : M.Models KP) {c C A R j Q}
   have sat t : Formula.satisfies (ρ.push t) q ↔ Rd_fun_d f x y z t := by
     simp only [q, jc_rud_s, schema_read, rd_graph_sat_l k]
     rfl
-  have image : ∀ i, M.PairMember I ((ρ.push v).bound i) ((ρ.push w).bound i) j :=
-    Fin.cases vw (Fin.cases xx (Fin.cases yy (fun _ => zz)))
+  have image : ∀ i, M.PairMember I ((ρ.push v).bound i) ((ρ.push w).bound i) j := by rowₛ
   have h := spred_s1_delta_l I k hs hs emb tr tr (jc_rud_s f).delta0 (jc_rud_s f).code.closed
     (ρ.push v) (ρ.push w) image
   have e := rd_fun_unique_l k.1 val ((sat w).mp (h.mp ((sat v).mpr val)))
@@ -70,10 +69,8 @@ theoremₛ Ra_c1_d.self_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H j b}
     obtain_dep ⟨y, yC, xy⟩ := emb.inject.1.2.2 x xC
     let x' : {v // M.mem v C} := ⟨x, xC⟩
     let y' : {v // M.mem v C} := ⟨y, yC⟩
-    let ρ₀ : Env (smdl_structure_l I (R := R) hs.1.2.1) 4 := ⟨fun k =>
-      [⟨u, sub u uq⟩, ⟨a, sub a aQ⟩, ⟨i, sub i iQ⟩, ⟨s, sub s sQ⟩].get k, fun _ => x'⟩
-    have image : ∀ k, M.PairMember I ((ρ₀.push x').bound k).val ((ρ₀.push y').bound k).val j :=
-      Fin.cases xy (Fin.cases (fix uq) (Fin.cases (fix aQ) (Fin.cases (fix iQ) (Fin.cases (fix sQ) (fun k => k.elim0)))))
+    let ρ₀ := envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | u, a, i, s]
+    have image : ∀ k, M.PairMember I ((ρ₀.push x').bound k).val ((ρ₀.push y').bound k).val j := by rowₛ
     have h₀ := (pr_skw_read_l Z oa hC ob hL hs (fun _ _ => Iff.rfl) (ρ₀.push x')).mpr val
     have h₁ := (emb.source _ pr_skw_closed_l pr_skw_sigma1_l (ρ₀.push x') (ρ₀.push y') image).mp h₀
     have sk := ja_skw_l Z hw oa hC hs (fun _ _ => Iff.rfl) ρ₀ ha iw
@@ -83,8 +80,7 @@ theoremₛ Ra_c1_d.self_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H j b}
   have hQ := hull.2.2 Q (fun x hx => ((ht x).mp hx).elim (low x) (fun e => e.symm ▸ pq)) fixed_closed
   have all x (hx : M.mem x C) : Rd_entry_d x x j := by
     obtain_dep ⟨y, yH, xy⟩ := h.range.1.1.2.2 x hx
-    have e := h.range.1.2 x y y xy (fix (hQ y yH))
-    exact e.symm ▸ xy
+    chaseₛ
   exact ⟨Z.1.eq_of_same_members H C fun x => ⟨hull.2.1.1 x,
     fun hx => h.range.1.1.output_mem_of_pairMember (all x hx)⟩, all⟩
 

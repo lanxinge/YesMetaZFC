@@ -129,8 +129,7 @@ theoremₛ ja_ix_exists_l (Z) {ω A α B a m F r i} (hw)
   intro l lm x xb lx
   obtain_dep ⟨p,lp,o,q,i,j,t,op,ij,it,ot⟩ := ((hg.2 l x).mp lx).2
   have pU := (rd_entry_transitive_l tu' fU lp).2
-  obtainₛ S, hS := ⟪ω × ω⟫ using I
-  obtainₛ T, hT := ⟪ω × S⟫ using I
+  letₛ T := ⟪ω × (ω × ω as S)⟫ using I
   obtain_dep ⟨o',ow',q',qS,op'⟩ := (hT p).mp (sfm_node_mem_l I Z hw hS hT
     (ow.transitive m mw l lm) (ha.2.1.2.2 l p lp))
   obtain ⟨eo,eq⟩ := kpair_injective_l M op' op

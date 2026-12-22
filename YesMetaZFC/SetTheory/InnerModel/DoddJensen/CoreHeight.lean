@@ -82,8 +82,7 @@ theoremₛ dj_family_at_l {κ F} (hw : M.IsOmega ω) (stage : Dj_compare_stage_d
         Ja_value_d F a X ∧ Ra_cut_d F X U ∧ M.mem x X := by
   have total s (sa : M.mem s A) : ∃ a, Dj_mheight_d k ω κ F s a := by
     obtain_dep ⟨v, key⟩ := keys s sa
-    obtain_dep ⟨a, ρ, p, tuple, _⟩ := key.tuple_l
-    balance via []
+    balance via [key.tuple_l]
   obtainₛ J, image := ⟪s ∈ A ↦ a | Dj_mheight_d(ω, κ, F, s, a)⟫
   case unique => exact fun s _ a b ha hb => ha.unique_l z hb
   have read a : M.mem a J ↔ ∃ s, M.mem s A ∧ Dj_mheight_d k ω κ F s a :=
@@ -110,8 +109,7 @@ theoremₛ dj_family_at_l {κ F} (hw : M.IsOmega ω) (stage : Dj_compare_stage_d
     balance via [read]
   · intro x xy
     obtain_dep ⟨c, X, U, jc, lx, cu, _, xx⟩ := pre x xy
-    obtain_dep ⟨t, ta, ht⟩ := (read c).mp jc
-    balance via []
+    balance via [(read c).mp jc]
 
 /-- 任一非空鼠模型集在足够高的共同临界点有实际的比较并层。 -/
 theoremₛ dj_family_stage_l {δ} (hw) (od : M.IsOrdinal δ)

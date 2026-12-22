@@ -55,8 +55,7 @@ theoremₛ Dj_elementary_d.trace_l (elem : Dj_elementary_d k ω E F j)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag tag'
     obtain_dep ⟨i, ik, xi, yi⟩ := (sat x y).mp val
     obtain_dep ⟨z, _, xz⟩ := fn.2.2 x (te T xe x xt)
-    have zy := out.2 z y i (name x z xz i ik xi) yi
-    exact ⟨xt, ((res.2 x y).mp (zy ▸ xz)).2⟩
+    chaseₛ
   · rintro ⟨xt, xj⟩
     have xy := (res.2 x y).mpr ⟨te T xe x xt, xj⟩
     obtain_dep ⟨i, ik, xi⟩ := inj.1.2.2 x xt

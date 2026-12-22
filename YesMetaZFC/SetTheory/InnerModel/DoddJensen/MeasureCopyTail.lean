@@ -84,8 +84,7 @@ theoremₛ copy_tail_l {u v p} (re : Ot_reindex_d I α i α u) (re' : Ot_reindex
   obtain_dep ⟨g', zg⟩ := (copy.domain z).mp hz
   obtain rfl := rec.2.1 z g' zg zero
   obtain_dep ⟨k', nk⟩ := (copy.domain n).mp hn
-  have square := copy.square z n _ _ p p' zg nk ((left.maps z n i n p zx nu).mpr ip)
-    ((right.maps z n j n p' zy nv).mpr jp)
+  have square : Dj_copy_square_d g' p p' k' := by chaseₛ [copy, left.maps, right.maps]
   have s₁ := (left.at_l nu).mpr sn
   have s₂ := (right.at_l nv).mpr sn
   have st := (h.stages _ _ _ _ _ _ sn).1
@@ -94,11 +93,7 @@ theoremₛ copy_tail_l {u v p} (re : Ot_reindex_d I α i α u) (re' : Ot_reindex
     ⟨e, F, e, F, top, top, copy.stages n k' e T H F e T H F nk s₁.2.2.1 s₂.2.2.1 top top⟩,
     copy.critical n k' r r nk s₁.1 s₂.1⟩
   refine ⟨k', base, ?_, ?_⟩
-  · intro x y xy
-    obtain_dep ⟨u', ub, xu⟩ := h0.inject.1.2.2 x ((h.arrow_function_l ip si sn).input_mem_of_pairMember xy)
-    obtain_dep ⟨y', _, uy⟩ := (h.arrow_function_l jp sj sn).2.2 u' ub
-    obtain rfl := (h.arrow_function_l ip si sn).1.2 x y' y (h.diagram.comp i j n _ _ _ leg jp ip x u' y' xu uy) xy
-    exact square x u' y' y' xu xy uy
+  · chaseₛ [h.diagram]
   · intro v r₁ r₂ x y vn hr hs rx sy
     exact rec.seeds_l Z s t src.2.2.1 dst.2.2.1 nk vn ((left.indices _ _ _ hr).mpr rx)
       ((right.indices _ _ _ hs).mpr sy)

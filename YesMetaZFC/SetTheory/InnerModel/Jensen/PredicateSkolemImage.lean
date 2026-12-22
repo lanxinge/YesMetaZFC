@@ -49,12 +49,9 @@ theoremₛ Spred_s1map_d.sw_graph_l (Z : M.Models ZF)
   let I := kp_pair_l k
   let cl {x y} (xy : Rd_entry_d x y j) := f.inject.1.input_mem_of_pairMember xy
   let cr {x y} (xy : Rd_entry_d x y j) := f.inject.1.output_mem_of_pairMember xy
-  let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 4 :=
-    ⟨fun l => [⟨u,cl uu⟩,⟨a,cl aa⟩,⟨i,cl ii⟩,⟨s,cl ss⟩].get l,fun _ => ⟨u,cl uu⟩⟩
-  let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 4 :=
-    ⟨fun l => [⟨u',cr uu⟩,⟨a',cr aa⟩,⟨i',cr ii⟩,⟨s',cr ss⟩].get l,fun _ => ⟨u',cr uu⟩⟩
-  have par : ∀ l, Rd_entry_d (ρ.bound l).val (η.bound l).val j :=
-    Fin.cases uu (Fin.cases aa (Fin.cases ii (Fin.cases ss (fun l => l.elim0))))
+  let ρ := envₛ[(smdl_structure_l I (R := R) sx.1.2.1) | u, a, i, s]
+  let η := envₛ[(smdl_structure_l I (R := S) sy.1.2.1) | u', a', i', s']
+  have par : ∀ l, Rd_entry_d (ρ.bound l).val (η.bound l).val j := by rowₛ
   have left (x : {z // M.mem z X}) : Formula.satisfies (ρ.push x) pr_skw_m ↔ Ra_sw_val_d k A X L u a i s x.val :=
     pr_skw_read_l Z oa hx og hl sx (fun _ _ => Iff.rfl) (ρ.push x)
   have right (y : {z // M.mem z Y}) : Formula.satisfies (η.push y) pr_skw_m ↔ Ra_sw_val_d k B Y P u' a' i' s' y.val :=

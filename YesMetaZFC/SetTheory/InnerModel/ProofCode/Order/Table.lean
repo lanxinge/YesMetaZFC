@@ -119,10 +119,7 @@ theoremₛ pn_pair_at_l (hKP φ ρ) {p v w}
     (hv : M.mem v (ρ.bound 0)) (hw : M.mem w (ρ.bound 0)) (hp : KPair_d M p v w) :
     (∃ T, (pn_pair_s φ).toBinarySchema.denote ρ p T) ↔ φ.schema.denote (jh_env_l p) v w := by
   rw [pn_pair_sat_l hKP]
-  refine ⟨?_, fun h => ⟨v, hv, w, hw, hp, h⟩⟩
-  rintro ⟨x, _, y, _, he, h⟩
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M he hp
-  exact h
+  chaseₛ
 
 noncomputable def Pn_table_d (X R : M.Domain) : Prop :=
   ∀ p, M.mem p R ↔ ∃ v, M.mem v X ∧ ∃ w, M.mem w X ∧ KPair_d M p v w ∧ Pn_lt_d v w
@@ -147,8 +144,7 @@ theoremₛ Pn_table_d.entry_l (hKP) {X R v w} (hr : Pn_table_d X R) :
   constructor
   · rintro ⟨p, hp, hpR⟩
     obtain_dep ⟨x, hx, y, hy, he, h⟩ := (hr p).mp hpR
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M he hp
-    exact ⟨hx, hy, h⟩
+    chaseₛ
   · rintro ⟨hv, hw, h⟩
     obtain_dep ⟨p, hp⟩ := (kp_pair_l hKP).total v w
     exact ⟨p, hp, (hr p).mpr ⟨v, hv, w, hw, hp, h⟩⟩

@@ -176,8 +176,7 @@ theoremₛ ja_order_rep_l (Z) {A a C} (oa : M.IsOrdinal a)
   · refine_balance [ra_order_cut_l, ja_value_closed_l, ja_value_trans_l]
     intro x hx
     obtain_dep ⟨c, hc, U, hU, hxU⟩ := (ja_limit_l K lim hV x).mp hx
-    obtain_dep ⟨d, T, od, h⟩ := (sat c).mp (ih c hc) (ob.mem hc) U hU
-    exact ⟨d, U, ja_value_mem_l K hc hU hV, T, od, h, hxU⟩
+    balance [ja_value_mem_l] via [(sat c).mp (ih c hc) (ob.mem hc) U hU]
 
 /-- 每个层内元素都已出现在属于原层的有序微层中。 -/
 theoremₛ ja_order_cover_l (Z) {A a C x} (oa)

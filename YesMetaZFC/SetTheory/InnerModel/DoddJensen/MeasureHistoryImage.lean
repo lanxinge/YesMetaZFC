@@ -28,8 +28,7 @@ private theoremₛ dj_restr_image_l {G D g} (h : Dj_restr_d G D g) : Dj_restr_d 
     exact ⟨e a, e b, image_kpair_l e full t⟩
   · intro xy
     obtain_dep ⟨a, b, ab, rfl, rfl⟩ := (image_entries_l e full h.1 _ _).mp xy
-    obtain_dep ⟨ha, ab⟩ := (h.2 a b).mp ab
-    exact ⟨mem.mpr ha, read.mp ab⟩
+    balance [h.2, mem.mpr, read.mp] via [(h.2 a b).mp ab]
   · rintro ⟨hx, xy⟩
     obtain_dep ⟨a, b, ab, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full xy
     exact read.mp ((h.2 a b).mpr ⟨mem.mp hx, ab⟩)
@@ -50,11 +49,8 @@ private theoremₛ dj_prefix_image_l {β L Q G K U t q g a u}
     constructor
     · intro ij
       obtain_dep ⟨x, y, xy, rfl, rfl⟩ := (image_entries_l e full p.1 _ _).mp ij
-      obtain_dep ⟨hx, hy, xy⟩ := (p.2.1 x y).mp xy
-      exact ⟨mem.mpr hx, mem.mpr hy, read.mp xy⟩
-    · rintro ⟨hi, hj, ij⟩
-      obtain_dep ⟨x, y, xy, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full ij
-      exact read.mp ((p.2.1 x y).mpr ⟨mem.mp hi, mem.mp hj, xy⟩)
+      chaseₛ [p.2]
+    · chaseₛ [p.2]
 
 theoremₛ dj_at_pull_l {Q K V} {i a X U c R}
     (at' : Dj_at_d (e Q) (e K) (e V) i a X U c R) : ∃ i₀ a₀ X₀ U₀ c₀ R₀,
@@ -64,10 +60,7 @@ theoremₛ dj_at_pull_l {Q K V} {i a X U c R}
   obtain_dep ⟨_, U₀, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full iU
   obtain_dep ⟨_, c₀, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full ic
   obtain_dep ⟨X₀, R₀, _, rfl, rfl⟩ := image_kpair_pull_l k l.1 e ei full ((smdl0_iff_l l).mp model).1
-  let ρ : Env M 3 := ⟨fun j => [c₀, X₀, R₀].get j, fun _ => c₀⟩
-  have m := (smdl0_sat_l k.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-    ((delta0_image_l e ei full (smdl0_delta_l (.bound 0) (.bound 1) (.bound 2)) ρ).mpr
-      ((smdl0_sat_l l.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr model))
+  have m : Smdl0_d c₀ X₀ R₀ := by transferₛ from model via e
   have read a b F : Rd_entry_d a b F ↔ Rd_entry_d (e a) (e b) (e F) :=
     image_entry_iff_l e ei full (KP.exists_pair k) l.1 a b F
   exact ⟨i₀, a₀, X₀, U₀, c₀, R₀, ⟨ia₀, (read i₀ U₀ V).mpr iU, (read i₀ c₀ Q).mpr ic, m⟩, rfl, rfl, rfl, rfl, rfl, rfl⟩
@@ -107,8 +100,7 @@ theoremₛ Dj_history_d.image_l {D X U α L Q G K V} (h : Dj_history_d k D X U �
   · intro i j a Y W c R b Y' W' d S ij s t
     obtain_dep ⟨i₀, a₀, Y₀, W₀, c₀, R₀, s₀, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull s
     obtain_dep ⟨j₀, b₀, Y₁, W₁, d₀, S₀, t₀, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull t
-    obtain_dep ⟨f, hG, step⟩ := h.successor i₀ j₀ a₀ Y₀ W₀ c₀ R₀ b₀ Y₁ W₁ d₀ S₀
-      ((image_successor_iff_l k l.1 e ei full).mpr ij) s₀ t₀
+    obtain_dep ⟨f, hG, step⟩ := fillₛ h.successor via [(image_successor_iff_l k l.1 e ei full).mpr ij]
     exact ⟨e f, map.mp hG, by balance [step.image_l]⟩
   · intro j b Y W d S lim st
     obtain_dep ⟨j₀, b₀, Y₀, W₀, d₀, S₀, t, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull st
@@ -118,8 +110,7 @@ theoremₛ Dj_history_d.image_l {D X U α L Q G K V} (h : Dj_history_d k D X U �
       step.image_l k l e ei full, fun i f => ⟨?_, ?_⟩⟩
     · intro fi
       obtain_dep ⟨i₀, f₀, fi₀, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full fi
-      obtain_dep ⟨hi, ij⟩ := (leg i₀ f₀).mp fi₀
-      exact ⟨mem.mpr hi, map.mp ij⟩
+      balance [leg, mem.mpr, map.mp] via [(leg i₀ f₀).mp fi₀]
     · rintro ⟨hi, ij⟩
       obtain_dep ⟨i₀, _, rfl⟩ := (full j₀ i).mp hi
       obtain_dep ⟨_, _, f₀, _, _, _, rfl⟩ := it_map_pull_l k l e ei full ij

@@ -95,8 +95,7 @@ theoremₛ level_l : Dj_tail_level_d l r.c r.β r.b r.R r.D := by
     have sub := r.bounds_l Z xd
     obtain_dep ⟨i,il,tail⟩ := r.decision_l Z xr sub
     refine ⟨sub,i,il,fun j jl ji => ?_⟩
-    obtain_dep ⟨z,_,jz⟩ := r.column.2.1 j jl
-    exact ⟨z,(tail j z jl ji jz).mpr xd,jz⟩
+    chaseₛ [r.column.2]
   · intro e
     obtain_dep ⟨i,il,tail⟩ := r.decision_l Z xr e.1
     obtain_dep ⟨j,z,jl,ji,jz,zx⟩ := e.meet_l Z r.limit.1 il

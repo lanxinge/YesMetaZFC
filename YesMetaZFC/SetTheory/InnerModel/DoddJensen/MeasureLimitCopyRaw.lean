@@ -137,8 +137,7 @@ theoremₛ Dj_limit_raw_d.copy_l (Z)
   · rintro ⟨i,a,b,g,u,v,ig,ab,ua,vb,ub,vd⟩
     exact proj u v B D ub ((read u v).mpr ⟨(l₀.projection.bound_l ub).1,i,a,b,g,ua,vb,ig,ab⟩) vd
   · intro B D U V bu dv
-    have eq : B = D ↔ U = V := ⟨fun e => F_inj.1.1.2 D U V (e ▸ bu) dv,
-      fun e => F_inj.2 B D V (e ▸ bu) dv⟩
+    have eq : B = D ↔ U = V := by chaseₛ
     have read_mem {C S E X Y} (m : Di_mem_d C S E) (hx : M.mem X C) (hy : M.mem Y C) :
         Rd_entry_d X Y E ↔ Rd_entry_d X Y S ∧ X ≠ Y :=
       (m.2 X Y).trans ((and_iff_right hx).trans (and_iff_right hy))

@@ -70,9 +70,7 @@ theoremₛ relation_l {R Q} (sq : M.IsCartesianProduct I Q d.val d.val)
     · rintro ⟨_, i, si, pi⟩
       obtain_dep ⟨q, qr, qi⟩ := (enc i).mp ((sep i).mp si).2
       exact inj.2 q p i qi pi ▸ qr
-    · intro pr
-      obtain_dep ⟨i, ik, pi⟩ := inj.1.2.2 p (sub p pr)
-      exact ⟨sub p pr, i, (sep i).mpr ⟨ik, (enc i).mpr ⟨p, pr, pi⟩⟩, pi⟩
+    · chaseₛ
   exact same ▸ ty
 
 end Dj_cutoff_d

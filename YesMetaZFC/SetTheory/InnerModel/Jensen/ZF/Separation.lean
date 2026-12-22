@@ -101,8 +101,7 @@ theoremₛ jl_closed_layer_l (hZF : M.Models ZF) (Φ : Lr_family)
   let hKP := ZF.modelsKP hZF
   let I := kp_pair_l hKP
   obtainₛ ω, hω := ⟪ωₛ[M]⟫
-  obtainₛ e, he := ⟪∅[M]⟫
-  obtainₛ P, hp := ⟪{A.val, e}⟫
+  letₛ P := ⟪{A.val, (∅[M] as e)}⟫ with hp
   obtain_dep ⟨_, V, hv, _, hpV, hc⟩ := ZF.lr_closed_layer_l I hZF hω (jl_cut_queries_l ++ jl_queries_l Φ) P
   have ht := v_transitive_l I hv
   obtain_dep ⟨a, U, ha, hcut⟩ := jl_cut_l hM ht ⟨e, he, ht P hpV e ((hp e).mpr (Or.inr rfl))⟩

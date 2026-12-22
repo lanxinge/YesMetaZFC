@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverSeparated
-import YesMetaZFC.SetTheory.Card.PowerFunction
+import YesMetaZFC.SetTheory.Card.CountablePower
 
 /-! # 可数交失败时的两份见证
 
@@ -17,26 +17,12 @@ variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "I" => kp_pair_l k
 
-def Dj_count_bound_d (l : M.Models KP) (ω μ : M.Domain) : Prop :=
-  ∀ F, M.IsFunctionSpace (kp_pair_l l) F ω μ → M.CardinalLessOrEqual (kp_pair_l l) F μ
-
-/-- 所有无限基数的幂集基数都满足这里的可数闭性。 -/
-theoremₛ dj_count_power_l {ν P} (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω ν)
-    (power : M.IsPowerSetOf P ν) (eq : M.Equinumerous I μ P) : Dj_count_bound_d k ω μ := by
-  intro F space
-  obtainₛ H, hs := ⟪ω ⟶ P⟫ using I
-  obtain_dep ⟨_, bij⟩ := ZF.equinumerous_functionSpace Z I space hs (Structure.Equinumerous.refl Z I ω) eq
-  obtain_dep ⟨_, inj⟩ := ZF.power_function_bound_l I Z hw inf inf.2 power hs
-  obtain_dep ⟨_, rev⟩ := eq.symm Z I
-  obtain_dep ⟨_, fh⟩ := ZF.exists_compositionInjection Z I bij.1 inj
-  exact ZF.exists_compositionInjection Z I fh rev.1
-
 structure Dj_escape_d (l : M.Models KP) (ω κ V F : M.Domain) : Prop where
   seq : Fn0_d ω V F
   empty : ¬ ∃ y, M.mem y κ ∧ ∀ i x, Rd_entry_d i x F → M.mem y x
   unbounded : ∀ T, Dj_small_d l ω κ T → ∃ i x, Rd_entry_d i x F ∧ ¬ M.mem x T
 
-theoremₛ Dj_lift_d.escape_l (hw) (h : Dj_lift_d k ω μ δ κ τ η B j A Φ)
+theoremₛ Dj_lift_d.escape_l (hw : M.IsOmega ω) (h : Dj_lift_d k ω μ δ κ τ η B j A Φ)
     (u : Ed_filter_d I j κ κ U) (sq : M.IsCartesianProduct I Q κ κ)
     (agree : Dj_agree_d k ω κ Q A) (wide : Lr_wide_d ω κ)
     (vu : M.MemberSubset V U) (bad : ¬ Dj_cc_d ω κ V) : ∃ F, Dj_escape_d k ω κ V F := by
@@ -91,7 +77,7 @@ theoremₛ Dj_separation_d.countable_l (hw : M.IsOmega ω)
 
 theoremₛ Dj_separation_d.unclosed_l (hd : M.IsHartogsNumber I δ μ)
     (reg : M.IsRegularCardinal I δ) (om : M.IsOrdinal μ)
-    (sep) : ¬ Dj_count_bound_d k ω μ := by
+    (sep) : ¬ Ca_count_bound_d I ω μ := by
   obtain_dep ⟨ν, T, L, low, _, _, sm, _, st, _⟩ := sep
   have tm : M.CardinalLessOrEqual I T μ := by
     rcases low with eq | lt

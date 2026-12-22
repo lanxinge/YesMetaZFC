@@ -72,9 +72,7 @@ theoremₛ Dj_collapse_m.projects.args_l {u : Dj_site_m t} (pr : t.projects s u 
 namespace Dj_collapse_m
 
 theoremₛ ne_l : ∃ x, M.mem x t.U := by
-  obtain_dep ⟨i,id⟩ := t.quotient.model.2.1
-  obtain_dep ⟨x,xu,_⟩ := t.iso.function.2.1 i id
-  exact ⟨x,xu⟩
+  chaseₛ [t.quotient.model.2, t.iso.function.2]
 
 variable {n : Nat}
 

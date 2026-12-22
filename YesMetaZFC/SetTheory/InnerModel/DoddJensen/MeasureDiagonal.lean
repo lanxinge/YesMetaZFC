@@ -65,12 +65,7 @@ private theoremₛ Dj_succ_d.diag_l {b Y V f n B E} (hw st) (next : Dj_succ_d κ
   have nn := fix n nk
   have fixed s (fs : Fn0_d n κ s) : Rd_entry_d s s f := by
     obtain_dep ⟨t, _, st'⟩ := fn.2.2 s (st.tuple_mem_l Z hw hn fs)
-    let η (x y : M.Domain) : Env M 3 := ⟨Fin.cases n (Fin.cases x (fun _ => y)), fun _ => n⟩
-    let φ := fn0_m (.newest : Term 3) (.bound 1) (.bound 2)
-    have tr := p.base_l I k sx sy tx ty (p := φ) (fn0_delta_l ..)
-      (by simp -implicitDefEqProofs [φ]) (η κ s) (η b t) (Fin.cases nn (Fin.cases mv (fun _ => st')))
-    have ft : Fn0_d n b t := (fn0_sat_l Z.1 (η b t) _ _ _).mp
-      (tr.mp ((fn0_sat_l Z.1 (η κ s) _ _ _).mpr fs))
+    have ft : Fn0_d n b t := by transferₛ from fs via p
     suffices s = t from this.symm ▸ st'
     apply fs.ext_l Z.1 ft
     intro i hi
@@ -83,13 +78,7 @@ private theoremₛ Dj_succ_d.diag_l {b Y V f n B E} (hw st) (next : Dj_succ_d κ
     have ss := fixed s fs
     obtain_dep ⟨A, ax, ak, au, row⟩ := rows s ((p.mem_l k sx sy ss bb).mpr sb)
     obtain_dep ⟨A', _, aa⟩ := fn.2.2 A ax
-    let η (x u r : M.Domain) : Env M 5 := ⟨fun i => [x, u, r, n, s].get i, fun _ => x⟩
-    let φ := ra_last_row_m (.newest : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-    have tr := p.base_l I k sx sy tx ty (p := φ) (ra_last_row_delta_l ..)
-      (by simp -implicitDefEqProofs [φ]) (η κ A E) (η b A' E')
-      (Fin.cases mv (Fin.cases aa (Fin.cases ee (Fin.cases nn (Fin.cases ss (fun i => i.elim0))))))
-    have row' : Ra_last_row_d b A' E' n s := (ra_last_row_sat_l Z.1 (η b A' E') _ _ _ _ _).mp
-      (tr.mp ((ra_last_row_sat_l Z.1 (η κ A E) _ _ _ _ _).mpr row))
+    have row' : Ra_last_row_d b A' E' n s := by transferₛ from row via p
     exact (row' κ kb).mp ((next.seed_l Z st aa ak).mp au)
   let φ : Delta0UnarySchema 3 := {
     code := closedₛ dj_diag_m (.bound 1) (.bound 2) (.bound 3) .newest

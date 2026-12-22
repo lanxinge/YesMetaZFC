@@ -25,14 +25,8 @@ theoremₛ real_tc_image_l (hM : M.Models KP) (hN : Extensional N)
       ∀ x, N.mem x (e U) ↔ ∃ y, N.mem y (e B) ∧ N.mem x y := by
     intro x
     constructor
-    · intro hx
-      obtain ⟨a,ha,rfl⟩ := (full U x).mp hx
-      obtain_dep ⟨b,hb,ab⟩ := (un a).mp ha
-      exact ⟨e b,(image_member_l e inj full).mpr hb,(image_member_l e inj full).mpr ab⟩
-    · rintro ⟨y,hy,xy⟩
-      obtain ⟨b,hb,rfl⟩ := (full B y).mp hy
-      obtain ⟨a,ab,rfl⟩ := (full b x).mp xy
-      balance [Iff.mpr, image_member_l, ((un a).mpr ⟨b,hb,ab⟩)]
+    · chaseₛ
+    · chaseₛ
   apply rf_seed_l (image_transitive_l e full trans) (fun x hx => ?_) (ne.elim fun x hx => ⟨e x,(image_member_l e inj full).mpr hx⟩)
     (union un) (union un')
   · intro x
@@ -47,14 +41,10 @@ theoremₛ real_tc_image_l (hM : M.Models KP) (hN : Extensional N)
       · exact Or.inr (Or.inr (Or.inr (Or.inr ((image_member_l e inj full).mpr ha))))
     · rintro (rfl | hx | hx | hx | hx)
       · exact ⟨B,(seed B).mpr (Or.inl rfl),rfl⟩
-      · obtain_dep ⟨a,ha,eq⟩ := (full B x).mp hx
-        exact ⟨a,(seed a).mpr (Or.inr (Or.inl ha)),eq⟩
-      · obtain_dep ⟨a,ha,eq⟩ := (full U x).mp hx
-        exact ⟨a,(seed a).mpr (Or.inr (Or.inr (Or.inl ha))),eq⟩
-      · obtain_dep ⟨a,ha,eq⟩ := (full V x).mp hx
-        exact ⟨a,(seed a).mpr (Or.inr (Or.inr (Or.inr (Or.inl ha)))),eq⟩
-      · obtain_dep ⟨a,ha,eq⟩ := (full D x).mp hx
-        exact ⟨a,(seed a).mpr (Or.inr (Or.inr (Or.inr (Or.inr ha)))),eq⟩
+      · chaseₛ
+      · chaseₛ
+      · chaseₛ
+      · chaseₛ
   · obtain ⟨a,ha,rfl⟩ := (full B x).mp hx
     transferₛ from (reals a ha) via e
 

@@ -92,14 +92,12 @@ theoremₛ Dj_lift_d.mouse_cover_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardin
     apply (pre x).mpr
     rcases (seed x).mp hx with xr | rfl
     · have xe := g.height.transitive r re x xr
-      obtain_dep ⟨y,yf,xy⟩ := cover x xr
-      exact ⟨y,yf,agree xe xy⟩
+      chaseₛ
     · exact ⟨q,qf,pq⟩
   refine ⟨H,core,size,?_⟩
   intro i ie y iy
   have edge := agree ie iy
   obtain_dep ⟨v,vf,iv⟩ := (pre i).mp (all.2.2 _ seedG pull i (map.inject.1.input_mem_of_pairMember edge))
-  have yf : M.mem y F := map.inject.1.1.2 i v y iv edge ▸ vf
-  exact low y (target ie iy) yf
+  chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

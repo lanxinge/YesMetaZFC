@@ -35,9 +35,8 @@ private theoremₛ dj_description_reflect_l {u : N.Domain} {x : M.Domain} (ux : 
     (mem : (⟨2, dj_description_m .newest (.bound 1), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
     (hx : Dj_core_d k ω x) : Dj_description_d l ⟨ω, h.omega⟩ u := by
   let w : N.Domain := ⟨ω, h.omega⟩
-  let ρ : Env N 2 := ⟨Fin.cases w (fun _ => u), fun _ => w⟩
   let η : Env M 2 := ⟨Fin.cases ω (fun _ => x), fun _ => ω⟩
-  have eq := h.sat_l Z hw mem ρ η (Fin.cases (h.omega_l Z hw) (fun _ => ux))
+  have eq := h.sat_l Z hw mem envₛ[w, u] η (Fin.cases (h.omega_l Z hw) (fun _ => ux))
   balance [Iff.mp, dj_description_sat_l,
     (eq.mpr ((dj_description_sat_l k η .newest (.bound 1)).mpr (dj_description_l C hw hx)))]
 
@@ -60,8 +59,7 @@ private theoremₛ dj_pull_l
   obtain_dep ⟨r, a, lim, basis, ex⟩ := dj_description_reflect_l C hw h (u := u) xy m hy
   obtain_dep ⟨θ, rt⟩ := h.value_l r.property
   obtain_dep ⟨A, aj⟩ := h.value_l a.property
-  have ext := dj_basis_image_l C hw h (r := r) (a := a) aj rt n basis
-  balance [ex.core_l]
+  balance [dj_basis_image_l, ex.core_l]
 
 /-- 把 K 中单射的存在性反射到传递载体。对见证再用一次核心模型谓词的反射，
     只需把它的像认作 K 集合，即可经凝聚把见证本身拉回 K。 -/
@@ -81,8 +79,7 @@ private theoremₛ dj_pull_size_l (pull : Dj_pull_d k ω j)
   obtain_dep ⟨_, f, fc, fi⟩ := sm
   obtain_dep ⟨g, fg⟩ := h.value_l f.property
   let ξ : Env N 2 := ⟨Fin.cases w (fun _ => f), fun _ => w⟩
-  let ζ : Env M 2 := ⟨Fin.cases ω (fun _ => g), fun _ => ω⟩
-  have rel := h.sat_l Z hw n ξ ζ (Fin.cases (h.omega_l Z hw) (fun _ => fg))
+  have rel := h.sat_l Z hw n ξ envₛ[ω, g] (Fin.cases (h.omega_l Z hw) (fun _ => fg))
   have cg : Dj_core_d k ω g := by
     balance [Iff.mp, dj_core_sat_l, (rel.mp ((dj_core_sat_l l ξ .newest (.bound 1)).mpr fc))]
   exact ⟨pull x y xy small.1, f.val, pull f.val g fg cg,

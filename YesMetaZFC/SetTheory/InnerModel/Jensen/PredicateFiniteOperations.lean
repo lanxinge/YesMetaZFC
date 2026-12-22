@@ -68,12 +68,10 @@ theoremₛ Ra_op_rule_d.mono_l (r : Ra_op_rule_d d U W Y L H P n F)
   refine r.imp_right fun t => t.imp_right fun t => t.imp_right fun t => t.imp_right fun t => t.imp ?_ ?_
   · rintro ⟨A,ay,a,v⟩
     refine ⟨A,ay,sub _ _ a,v.imp_right fun w => w.imp_right ?_⟩
-    rintro ⟨B,by',b,o⟩
-    exact ⟨B,by',sub _ _ b,o⟩
+    chaseₛ
   · rintro ⟨i,hin,v⟩
     refine ⟨i,hin,v.imp (sub _ _) ?_⟩
-    rintro ⟨A,ay,a,o⟩
-    exact ⟨A,ay,sub _ _ a,o⟩
+    chaseₛ
 
 namespace Ra_finite_ops_d
 variable (h : Ra_finite_ops_d ω d U W Y L H P)

@@ -46,8 +46,7 @@ theoremₛ Rd_closed_d.pair_l (k : M.Models KP) {X x y} (cl : Rd_closed_d X)
 theoremₛ Rd_closed_d.tag_l (k : M.Models KP) {X x} (cl : Rd_closed_d X)
     (n : Nat) (hx : M.mem x X) : ∃ p, M.mem p X ∧ Ra_tag_d n X p x := by
   obtain_dep ⟨z,zx,hz⟩ := cl.numeral_l k hx n
-  obtain_dep ⟨p,px,pair⟩ := cl.pair_l k zx hx
-  exact ⟨p,px,z,zx,hz,pair⟩
+  balance via [cl.pair_l k zx hx]
 
 section
 variable (Z : M.Models ZF) {b : Idf_base_m I} {c A : M.Domain}

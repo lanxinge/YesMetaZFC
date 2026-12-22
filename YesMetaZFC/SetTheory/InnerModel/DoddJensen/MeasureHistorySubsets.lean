@@ -39,11 +39,10 @@ theoremₛ Dj_history_d.fixed_subset_l (Z)
   have fn := h.arrow_function_l ij si sj
   obtain_dep ⟨C', _, cc⟩ := fn.2.2 C hC
   let ρ : Env M 2 := ⟨Fin.cases C (fun _ => r), fun _ => r⟩
-  let η : Env M 2 := ⟨Fin.cases C' (fun _ => r), fun _ => r⟩
   let p : Formula 1 2 := Formula.subset (.bound 0) (.bound 1)
   have d : p.IsDelta0 := .atom ..
   have cp : p.FreeClosed := by simp -implicitDefEqProofs [p]
-  have read := h.delta_l Z ij si sj d cp ρ η
+  have read := h.delta_l Z ij si sj d cp ρ envₛ[C', r]
     (Fin.cases cc (fun _ => h.fixed_l Z ij si.1 ra))
   have sub' : M.MemberSubset C' r := (Formula.satisfies_subset_iff ..).mp (read.mp ((Formula.satisfies_subset_iff ..).mpr sub))
   have same x (xr : M.mem x r) : M.mem x C ↔ M.mem x C' :=

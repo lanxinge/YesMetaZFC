@@ -44,9 +44,7 @@ theoremₛ Dj_numbered_map_d.no_chain_l
   obtain_dep ⟨small,_,z,X,_,rfl,_,rz,_,wz,hz⟩ := left.source_l C hw
   have capture : Dj_window_hit_d k ω t.val P.val G B q := by
     intro n nw
-    obtain_dep ⟨y,_,ny⟩ := seq.2.1 n nw
-    obtain_dep ⟨x,xy⟩ := hit n y ny
-    exact ⟨y,x,xy,records n y ny⟩
+    chaseₛ
   exact capture.exclude_l C hw w inf hd big.toDj_frame_d right.2.2.2.2.2.1 ov vd chain rows
     rz wz hz small.toDj_frame_d small.limit.1 left.1 lower
     (ov.transitive c (ov.transitive b bv c cb)) emb kv fix rel h

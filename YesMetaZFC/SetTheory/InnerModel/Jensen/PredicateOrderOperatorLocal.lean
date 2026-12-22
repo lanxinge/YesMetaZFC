@@ -150,8 +150,7 @@ theoremₛ ra_order_op_in_l (k ρ) {C B F p}
     · exact fun q h => ((spec q).mp h).2
   have joined := ra_order_join_in_l k cl.1 tc hB tb hY (fun q h => ((spec q).mp h).1) ρ hj (by
     intro q hq
-    obtain_dep ⟨x, _, h⟩ := (hy q).mp hq
-    obtain_dep ⟨_, _, W, T, _, _, _, tag⟩ := h
+    obtain_dep ⟨x, _, _, _, W, T, _, _, _, tag⟩ := (hy q).mp hq
     exact ⟨W, T, tag⟩)
   balance [si_comp_l, cl.1]
 

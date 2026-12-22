@@ -48,8 +48,7 @@ theoremₛ external_wf_l {A H D E}
     obtain_dep ⟨t, tag⟩ := I.total B s
     exact ⟨t, (read p t).mpr ⟨g, ξ, n, P, F, s, F', B, pair, fam g gh, label, comp, tag⟩⟩
   · intro p t pt
-    obtain_dep ⟨_, _, n, P, _, s, _, B, _, _, label, comp, tag⟩ := (read p t).mp pt
-    obtain_dep ⟨hn, _, _, sp, _, ss, _⟩ := label
+    obtain_dep ⟨_, _, n, P, _, s, _, B, _, _, ⟨hn, _, _, sp, _, ss, _⟩, comp, tag⟩ := (read p t).mp pt
     exact ⟨B, s, n, tag, hn, ss.1, fun w fw => comp.1.2.1 w ((sp w).mpr (fn0_function_l k fw))⟩
   · intro p q t u pq pt qu
     obtain_dep ⟨g, ξ, n, P, F, s, F', B, ps, fg, a, comp, ts⟩ := (read p t).mp pt

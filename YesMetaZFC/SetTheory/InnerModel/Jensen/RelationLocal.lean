@@ -61,16 +61,14 @@ variable (h : Rd_local_d W C)
 include h
 
 theoremₛ subset_l (rc : M.mem R C) (rw : M.MemberSubset R W) : Rd_enclosed_d C R := by
-  obtain_dep ⟨T,tc,tr,_,rt⟩ := rd_bounded_enclosed_l k h.closed h.carrier h.trans rc rw
-  exact ⟨rc,T,tc,tr,rt⟩
+  balance via [rd_bounded_enclosed_l k h.closed h.carrier h.trans rc rw]
 
 theoremₛ self_l : Rd_enclosed_d C W := h.subset_l k h.carrier (fun _ x => x)
 
 theoremₛ graph_l (fc : M.mem F C) (fn : Fn0_d W W F) : Rd_enclosed_d C F := by
   refine h.subset_l k fc ?_
   intro p pf
-  obtain_dep ⟨x,xw,y,yw,xy⟩ := fn.1 p pf
-  exact h.inner .opair x y x xw yw xw p (rd_opair_value_l k.1 xy)
+  balance [h.inner, fn.1, rd_opair_value_l, k.1] via [fn.1]
 
 theoremₛ table_l {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
     (par : ∀ i, Rd_enclosed_d C (ρ.bound i)) :
@@ -79,8 +77,7 @@ theoremₛ table_l {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
     (Fin.cases (h.self_l k) par)
   refine ⟨S,sc,fun p => (read p).trans ((and_congr_right fun _ => rw_slice_sat_l k.1 φ ρ W p).trans ?_)⟩
   refine ⟨And.right,fun val => ⟨?_,val⟩⟩
-  obtain_dep ⟨x,xw,y,yw,xy,_⟩ := val
-  exact h.inner .opair x y x xw yw xw p (rd_opair_value_l k.1 xy)
+  balance [h.inner, rd_opair_value_l, k.1] via [val]
 
 /-- 给出实际矩阵及其单值性，函数图就在 C 内。 -/
 theoremₛ function_l {n} (φ : Delta0BinarySchema n) (ρ : Env M n)

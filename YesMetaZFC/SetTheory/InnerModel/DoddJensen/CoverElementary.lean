@@ -98,13 +98,8 @@ theoremₛ Dj_factor_d.elementary_l {N p f E} {Ψ}
   have fn := fn0_of_function_l k (res.isSetFunctionFromTo q.map.1 (g.trans X xb))
   have out : Fn0_d X E r := by
     apply fn.retarget_l
-    intro x a xa
-    obtain_dep ⟨y, _, xy'⟩ := gu.1.1.2.2 x (fn.bound_l xa).1
-    obtain_dep ⟨z, az⟩ := h.value_l (fn.bound_l xa).2
-    have eq := g.toLr_map_d.unique_l ((uj.2 x y).mp xy').2 (q.commute ((res.2 x a).mp xa).2 az)
-    exact (h.mem_l Z hw az ey).mpr (eq ▸ gu.1.1.output_mem_of_pairMember xy')
-  refine ⟨c, U, e, V, r, src, mid, res, smap_factor_l I Z gu gv (fn0_function_l k out) ?_⟩
-  intro x a y xa ay
-  exact (uj.2 x y).mpr ⟨(out.bound_l xa).1, q.commute ((res.2 x a).mp xa).2 ((vp.2 a y).mp ay).2⟩
+    chaseₛ [h.mem_l Z hw]
+  refine ⟨c, U, e, V, r, src, mid, res, ?_⟩
+  chaseₛ [smap_factor_l]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -25,6 +25,8 @@ structure Dj_factor_d (l : M.Models KP) (B j N p f : M.Domain) : Prop where
   map : M.IsSetInjectionFromTo (kp_pair_l l) f B N
   commute : ∀ {x y z}, Rd_entry_d x y f → Rd_entry_d y z p → Rd_entry_d x z j
 
+attribute [chase_open] Dj_factor_d
+
 namespace Dj_lift_d
 
 include hw g in

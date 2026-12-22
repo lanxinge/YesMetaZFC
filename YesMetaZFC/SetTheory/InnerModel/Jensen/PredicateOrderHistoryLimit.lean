@@ -137,9 +137,7 @@ theoremₛ ra_order_limit_in_l (K ρ) {C a B R p}
         b, h.2.1, q, h.2.2.1, tag, h⟩⟩
   have fn : Fn0_d a B F := by
     refine ⟨?_, ?_, fun i _ q _ r _ hq hr => ra_order_rec_unique_l K ((entry i q).mp hq).2 ((entry i r).mp hr).2⟩
-    · intro z hz
-      obtain_dep ⟨_, i, _, q, hq, tag, h⟩ := (row z).mp hz
-      exact ⟨i, ra_order_seen_lt_l K ρ oa.1 lev h, q, hq, tag⟩
+    · chaseₛ
     · intro i hi
       obtain_dep ⟨q, h⟩ := find i hi
       exact ⟨q, h.2.2.1, (entry i q).mpr ⟨hi, ra_order_seen_state_l k ρ h⟩⟩

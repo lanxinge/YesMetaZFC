@@ -74,8 +74,7 @@ theoremₛ rt_mem_graph_l (hKP : M.Models KP) {U E} (he : Rd_fun_d .mem U U U E)
   constructor
   · rintro ⟨p, hp, hpE⟩
     obtain_dep ⟨x, y, hx, hy, hxy, hp'⟩ := (he p).mp hpE
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
-    exact ⟨hx, hy, hxy⟩
+    chaseₛ
   · rintro ⟨ha, hb, hab⟩
     obtain_dep ⟨p, hp⟩ := (kp_pair_l hKP).total a b
     exact ⟨p, hp, (he p).mpr ⟨a, b, ha, hb, hab, hp⟩⟩

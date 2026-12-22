@@ -60,10 +60,7 @@ theoremₛ ja_coordinates_l {ω} (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (lev :
       kpair0_sat_l Z.1]
     rfl
   obtain_dep ⟨q, qx', fq, b⟩ := ja_uniform_l Z oa lev kx kx χ η (Fin.cases qx (Fin.cases fx (fun _ => kx))) (by
-    intro t tk
-    obtain_dep ⟨x, xq, tx⟩ := fn.2.1 t tk
-    obtain_dep ⟨i, ik, j, jk, pair⟩ := (sq x).mp xq
-    exact ⟨j, jk, (right j t).mpr ⟨x, xq, tx, i, ik, pair⟩⟩)
+    chaseₛ)
   refine ⟨p, q, px, qx', fp, fq, fun i ik j jk => ?_⟩
   obtain_dep ⟨x, pair⟩ := I.total i j
   have xq := (sq x).mpr ⟨i, ik, j, jk, pair⟩

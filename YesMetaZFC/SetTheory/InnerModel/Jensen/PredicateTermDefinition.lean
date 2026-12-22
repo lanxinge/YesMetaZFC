@@ -96,9 +96,7 @@ theoremₛ ra_tm_graph_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_c
   have all := ra_tm_at_total_l Z tr cl fn
   obtain_dep ⟨H,defH,hf,row⟩ := ra_idf_function_l Z test
     (fun q qx => (all q qx).imp (fun _ h => ⟨h.1,h.2.1⟩)) (by
-      intro q y z qx _ _ hy hz
-      obtain_dep ⟨_,_,_,eq⟩ := all q qx
-      exact (eq y hy).symm.trans (eq z hz))
+      chaseₛ)
   exact ⟨H,⟨hf,row⟩,defH⟩
 
 end YesMetaZFC.SetTheory.InnerModel

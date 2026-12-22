@@ -56,8 +56,7 @@ theoremₛ capture_power_l {S P} (hd : M.IsHartogsNumber I δ μ)
     balance [ZF.exists_compositionInjection] via [(hd.2 i (hd.1.mem id')).mp id']
   have fix x (xr : M.mem x R) : Rd_entry_d x x j := by
     obtain_dep ⟨_, _, _, _, _, tr, src, dst, g, _⟩ := m.graph
-    exact g.fixed_subset_l Z hw m.trans tr src dst ss pt (m.trans R (m.src_l rh) x xr)
-      ((dj_subsets_iff_l.mp ra x).mp xr).2
+    exact fillₛ g.fixed_subset_l via [m.trans, m.trans R (m.src_l rh) x xr, ((dj_subsets_iff_l.mp ra x).mp xr).2]
   have same : R = P := by
     apply Z.1.eq_of_same_members
     intro y

@@ -19,10 +19,9 @@ theoremₛ Spred_s0map_d.pred_l (k : M.Models KP) {c X A R d Y B S j a b}
   let I := kp_pair_l k
   let x : {u // M.mem u X} := ⟨a,f.inject.1.input_mem_of_pairMember ab⟩
   let y : {u // M.mem u Y} := ⟨b,f.inject.1.output_mem_of_pairMember ab⟩
-  let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 1 := ⟨fun _ => x,fun _ => x⟩
   let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 1 := ⟨fun _ => y,fun _ => y⟩
   let p : Formula 1 1 := .mem .newest .newest
-  have h := f.source p ⟨rfl,rfl⟩ (.predicate _) ρ η (fun _ => ab)
+  have h := f.source p ⟨rfl,rfl⟩ (.predicate _) envₛ[x] η (fun _ => ab)
   simp only [p,Formula.satisfies_mem_iff] at h
   exact (spred_read_l I k sx a a).1.symm.trans (h.trans (spred_read_l I k sy b b).1)
 
@@ -44,13 +43,7 @@ theoremₛ Spred_s0map_d.kpair_l (k) {c X A R d Y B S j a b p a' b' p'}
     (sx sy f) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (aa : Rd_entry_d a a' j) (bb : Rd_entry_d b b' j) (pp : Rd_entry_d p p' j) :
     KPair_d M p a b ↔ KPair_d M p' a' b' := by
-  let ρ (a b p : M.Domain) : Env M 3 := ⟨fun i => [a,b,p].get i,fun _ => p⟩
-  let φ := kpair0_m (.bound 2 : Term 3) (.bound 0) (.bound 1)
-  have read a b p : Formula.satisfies (ρ a b p) φ ↔ KPair_d M p a b := kpair0_sat_l k.1 ..
-  have same : ∀ i, Rd_entry_d ((ρ a b p).bound i) ((ρ a' b' p').bound i) j :=
-    Fin.cases aa (Fin.cases bb (Fin.cases pp (fun i => i.elim0)))
-  exact (read a b p).symm.trans ((f.base_l _ k sx sy tx ty (kpair0_delta_l ..)
-    (kpair0_m_freeClosed _ _ _ rfl rfl rfl) _ _ same).trans (read a' b' p'))
+  transferₛ along j
 
 theoremₛ Spred_s0map_d.kpair_preimage_l (k) {c X A R d Y B S j p p' a b}
     (sx sy f tx ty pp) (ab : KPair_d M p' a b) :
@@ -74,23 +67,12 @@ theoremₛ Spred_s0map_d.kpair_preimage_l (k) {c X A R d Y B S j p p' a b}
   exact ⟨x,y,xx,yy,pair⟩
 
 theoremₛ Spred_s0map_d.ordinal_l (k) {c X A R d Y B S j a b}
-    (sx sy f tx ty ab) : M.IsOrdinal a ↔ M.IsOrdinal b := by
-  let ρ (x : M.Domain) : Env M 1 := ⟨fun _ => x,fun _ => x⟩
-  let φ := KP.ord0_m (.newest : Term 1)
-  have read x : Formula.satisfies (ρ x) φ ↔ M.IsOrdinal x := KP.ord0_sat_l k (ρ x) .newest
-  exact (read a).symm.trans ((f.base_l _ k sx sy tx ty (KP.ord0_delta_l _) (KP.ord0_m_freeClosed .newest rfl)
-    (ρ a) (ρ b) (fun _ => ab)).trans (read b))
+    (sx sy f tx ty ab) : M.IsOrdinal a ↔ M.IsOrdinal b := by transferₛ via f
 
 theoremₛ Spred_s0map_d.entry_l (k) {c X A R d Y B S j a b F a' b' F'}
     (sx sy f tx ty aa bb) (ff : Rd_entry_d F F' j) :
     Rd_entry_d a b F ↔ Rd_entry_d a' b' F' := by
-  let ρ (a b F : M.Domain) : Env M 3 := ⟨fun i => [a,b,F].get i,fun _ => F⟩
-  let φ := rd_entry0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
-  have read a b F : Formula.satisfies (ρ a b F) φ ↔ Rd_entry_d a b F := rd_entry0_sat_l k.1 ..
-  have same : ∀ i, Rd_entry_d ((ρ a b F).bound i) ((ρ a' b' F').bound i) j :=
-    Fin.cases aa (Fin.cases bb (Fin.cases ff (fun i => i.elim0)))
-  exact (read a b F).symm.trans ((f.base_l _ k sx sy tx ty (rd_entry0_delta_l ..)
-    (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl) _ _ same).trans (read a' b' F'))
+  transferₛ along j
 
 /-- 图的值域用实际集合表示，逆图正是成员关系的坍塌。 -/
 theoremₛ Spred_s0map_d.range_collapse_l (Z : M.Models ZF) {c X A R d Y B S j}
@@ -120,17 +102,10 @@ theoremₛ Spred_s1map_d.native_truth_l (Z)
     let I := kp_pair_l (ZF.modelsKP Z)
     Ssk_wit_d I ω c X p a i s x ↔ Ssk_wit_d I ω d Y q a i t y := by
   let I := kp_pair_l (ZF.modelsKP Z)
-  let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 5 :=
-    ⟨fun u => [⟨x,f.inject.1.input_mem_of_pairMember xy⟩,⟨p,f.inject.1.input_mem_of_pairMember pq⟩,
-      ⟨a,f.inject.1.input_mem_of_pairMember aa⟩,⟨i,f.inject.1.input_mem_of_pairMember ii⟩,
-      ⟨s,f.inject.1.input_mem_of_pairMember st⟩].get u,fun _ => ⟨x,f.inject.1.input_mem_of_pairMember xy⟩⟩
-  let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 5 :=
-    ⟨fun u => [⟨y,f.inject.1.output_mem_of_pairMember xy⟩,⟨q,f.inject.1.output_mem_of_pairMember pq⟩,
-      ⟨a,f.inject.1.output_mem_of_pairMember aa⟩,⟨i,f.inject.1.output_mem_of_pairMember ii⟩,
-      ⟨t,f.inject.1.output_mem_of_pairMember st⟩].get u,fun _ => ⟨y,f.inject.1.output_mem_of_pairMember xy⟩⟩
-  have same : ∀ u, Rd_entry_d (ρ.bound u).val (η.bound u).val j :=
-    Fin.cases xy (Fin.cases pq (Fin.cases aa (Fin.cases ii (Fin.cases st (fun j => j.elim0)))))
-  exact (pr_swt_read_l Z hw ox hX sx (fun _ _ => Iff.rfl) ρ ha iw).symm.trans
-    ((f.source _ pr_swt_closed_l pr_swt_sigma1_l ρ η same).trans (pr_swt_read_l Z hw oy hY sy (fun _ _ => Iff.rfl) η ha iw))
+  let ρ := envₛ[smdl_structure_l I (R := R) sx.1.2.1 | x,p,a,i,s]
+  let η := envₛ[smdl_structure_l I (R := S) sy.1.2.1 | y,q,a,i,t]
+  have same : ∀ u, Rd_entry_d (ρ.bound u).val (η.bound u).val j := by rowₛ
+  exact (pr_swt_read_l Z hw ox hX sx (ja_value_closed_l (ZF.models_kpi_l Z) ox hX) ρ ha iw).symm.trans
+    ((f.source _ pr_swt_closed_l pr_swt_sigma1_l ρ η same).trans (pr_swt_read_l Z hw oy hY sy (ja_value_closed_l (ZF.models_kpi_l Z) oy hY) η ha iw))
 
 end YesMetaZFC.SetTheory.InnerModel

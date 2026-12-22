@@ -126,7 +126,8 @@ theoremₛ ja_skp_ordinal_l (Z) {ω A B α C d R u a i s l F r}
       Ra_skp_check_d k T.val z.val U.val J.val S.val W.val (ρ.bound 0).val :=
     pr_skp_mat_sat_l Z hs tr _
   refine ⟨p, pC, fin, ord, fun ρ eq => ?_⟩
-  have locality := ja_s1_witness_local_l Z (s := s) hw oa hC hs same ha aC hu hi (ρ.bound 0).property
+  have locality := ja_s1_witness_local_l Z (s := s) hw oa hC hs
+    (ja_value_closed_l (ZF.models_kpi_l Z) oa (ja_value_congr_l (ZF.models_kpi_l Z) oa hC same)) ha aC hu hi (ρ.bound 0).property
   simp only [pr_skp_m, Formula.satisfies_exists_iff]
   constructor
   · rintro ⟨z', T', V', D, U, J, S, W, h⟩

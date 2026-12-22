@@ -47,7 +47,7 @@ theoremₛ Dj_shift_d.elementary_l {γ a X U b Y V f}
   obtain_dep ⟨c, R, sx⟩ := spred_exists_l I Z ⟨a, x.index⟩ ux
   obtain_dep ⟨d, S, sy⟩ := spred_exists_l I Z ⟨b, y.index⟩ vy
   obtain_dep ⟨_,_,ly⟩ := y.level
-  exact ⟨c,R,d,S,sx,sy,((ra_fin_map_iff_l k).mp h.1).sigma1_l Z x.level (ja_value_trans_l K₀ ly) h.2.1 sx sy⟩
+  exact ⟨c,R,d,S,sx,sy,((ra_fin_map_iff_l k).mp h.1).sigma1_l Z x.level (x.level.closed_l (ZF.models_kpi_l Z)) (ja_value_trans_l K₀ ly) h.2.1 sx sy⟩
 
 /-- 在高层的比较像中读到一个初段及其参数，也能在低层同时读到二者。
     真初段本身是目标的元素，因而可和参数合成一个有序对。 -/

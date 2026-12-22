@@ -866,13 +866,9 @@ theoremₛ rf_seed_exists_l (hM : M.Models KP) (D B : M.Domain) :
     ∃ U V S, (∀ x, M.mem x U ↔ ∃ y, M.mem y B ∧ M.mem x y) ∧
       (∀ x, M.mem x V ↔ ∃ y, M.mem y U ∧ M.mem x y) ∧
       ∀ x, M.mem x S ↔ x = B ∨ M.mem x B ∨ M.mem x U ∨ M.mem x V ∨ M.mem x D := by
-  obtainₛ U, un := ⟪⋃B⟫
-  obtainₛ V, un' := ⟪⋃U⟫
-  obtainₛ W, w := ⟪V ∪ D⟫
-  obtainₛ T, t := ⟪U ∪ W⟫
-  obtainₛ K, k := ⟪B ∪ T⟫
+  letₛ K := ⟪B ∪ ((⋃B as U) ∪ ((⋃U as V) ∪ D as W) as T)⟫ with k
   obtainₛ S, s := ⟪K ∪ {B}⟫
-  exact_pack ⟨U,V,S,un,un',fun x => by rw [s x,k x,t x,w x]; exact or_comm⟩
+  exact_pack ⟨U,V,S,hU,hV,fun x => by rw [s x,k x,hT x,hW x]; exact or_comm⟩
 
 noncomputable def Rf_seed0_d (D B S : M.Domain) : Prop := ∀ x, M.mem x S ↔ x = B ∨ M.mem x B ∨
   (∃ r, M.mem r B ∧ M.mem x r) ∨ (∃ r, M.mem r B ∧ ∃ p, M.mem p r ∧ M.mem x p) ∨ M.mem x D

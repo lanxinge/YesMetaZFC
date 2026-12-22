@@ -240,8 +240,7 @@ theoremₛ ja_order_successor_l (K : M.Models KPi) (wf) {s C O a b U R V S}
       obtain ⟨rfl,rfl⟩ := ja_order_value_unique_l K w u
       obtain ⟨rfl,rfl⟩ := rw_successor_unique_l h.1 d step
       exact rw_end_refl_l (fun _ _ => (rw_successor_bounded_l step).entry_l)
-  obtain ⟨rfl,rfl⟩ := rw_join_top_l h.1 hu hr bound
-    ((read A T).mpr (.inr ⟨a,ab.predecessor_mem,U,R,u,step⟩)) top
+  obtain ⟨rfl,rfl⟩ := fillₛ rw_join_top_l via [h.1, (read A T).mpr (.inr ⟨a,ab.predecessor_mem,U,R,u,step⟩)]
   exact step
 
 theoremₛ ja_order_limit_l (K : M.Models KPi) (wf) {s C O a U R}

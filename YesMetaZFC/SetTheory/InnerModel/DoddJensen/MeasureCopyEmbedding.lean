@@ -17,6 +17,8 @@ set_predicate Dj_copy_square_d / dj_copy_square_m (j i₀ i q) in M using e :=
   ⟪∀ x y z w, rd_entry0_sat_l(x,y,j) → rd_entry0_sat_l(x,z,i₀) →
     rd_entry0_sat_l(y,w,i) → rd_entry0_sat_l(z,w,q)⟫
 
+attribute [chase_open] Dj_copy_square_d
+
 variable (e : Extensional M) in
 set_predicate Dj_succ_rep_d / dj_succ_rep_m (d Y B Y' p F) in M using e :=
   ⟪∃ r c G C T, Dj_raw_d(d,Y,B,r,c,G,p,C,T) ∧ wc_iso_sat_l(C,T,Y',F)⟫
@@ -134,8 +136,7 @@ theoremₛ Dj_succ_d.copy_l (Z)
       (Fin.cases dd (Fin.cases xy (Fin.cases ff (fun j => j.elim0))))
     have point' := (read D y f').mp (test.mp ((read d x f).mpr point))
     have yt := (const y t).mpr ⟨g.inject.1.output_mem_of_pairMember xy,v,⟨f',fv,point'⟩,vt⟩
-    have eq := (fn0_function_l k fn).1.2 y t w yt yw
-    exact eq ▸ (route z t).mpr ⟨s,v,sz,(qrep s v).mpr ⟨f,f',fs,ff,fv⟩,vt⟩
+    chaseₛ
   have pure {n} {φ : Formula 1 n} (dp : φ.IsDelta0) (cp : φ.FreeClosed) (ρ η : Env M n)
       (rep : ∀ j, Rd_entry_d (ρ.bound j) (η.bound j) q) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
     have ex j := dj_real_rep_exists_l Z m₀.map iso₀ (inj.1.input_mem_of_pairMember (rep j))

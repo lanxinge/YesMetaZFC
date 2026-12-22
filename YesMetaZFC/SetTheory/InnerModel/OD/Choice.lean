@@ -36,8 +36,7 @@ set_predicate Od_choices_d / od_choices_m (A C) in M using I :=
 
 theoremₛ od_choices_exists_l (hZF) (I : kpair_convention_l.Interpretation M)
     .. (hA) : ∃ C, Od_d C ∧ Od_choices_d I A C := by
-  obtainₛ U, hU := ⟪⋃A⟫
-  obtainₛ C, hc := ⟪x ∈ U | ∃ a ∈ A, Od_pick_d(a, x)⟫ using I
+  letₛ C := ⟪x ∈ (⋃A as U) | ∃ a ∈ A, Od_pick_d(a, x)⟫ using I with hc
   have hC : Od_choices_d I A C := fun x => (hc x).trans (⟨And.right, fun ⟨a, ha, hx⟩ => ⟨(hU x).mpr ⟨a, ha, hx.1⟩, a, ha, hx⟩⟩)
   let ψ : UnarySchema 1 := { code := closedₛ od_choices_m (.bound 1) .newest }
   refine ⟨C, od_unique_parameter_l hZF hA ψ (fun D => ?_), hC⟩

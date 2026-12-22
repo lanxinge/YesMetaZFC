@@ -136,11 +136,9 @@ theoremₛ zf_l : N.Models ZF := by
     exact ⟨⟨y, rc.sub_trans_l x.property yx⟩, yx, fun t ht => min t.val ht⟩
   | separation φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ)).mpr
-    intro b
     balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, rc.separate_l]
   | collection φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.collectionCore φ)).mpr
-    intro b
     balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, rc.collection_l]
 
 end Rc_def_d

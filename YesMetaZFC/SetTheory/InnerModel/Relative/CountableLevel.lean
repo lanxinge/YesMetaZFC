@@ -21,21 +21,19 @@ private theoremₛ ja_countable_value_l {ω S α D} (hw : M.IsOmega ω) (trS : M
   have old : Formula.satisfies (⟨v,fun _ => ω⟩ : Env M 4) ψ.matrix.code.erase :=
     (Formula.closed_env_l _ ψ.matrix.code.closed slots).mp
       ((UnarySchema.denote_iff ψ.matrix.toUnarySchema _ t).mp cert)
-  obtainₛ U, union := ⟪S ∪ α⟫
-  obtainₛ P, add := ⟪U ∪ {S}⟫
-  obtainₛ A, add' := ⟪P ∪ {α}⟫
-  have incl x (hx : M.mem x U) : M.mem x A := (add' x).mpr (.inl ((add x).mpr (.inl hx)))
+  letₛ A := ⟪((S ∪ α as U) ∪ {S} as P) ∪ {α}⟫ with add'
+  have incl x (hx : M.mem x U) : M.mem x A := (add' x).mpr (.inl ((hP x).mpr (.inl hx)))
   have trA : M.TransitiveSet A := by
     intro x hx y hy
     apply incl y
     rcases (add' x).mp hx with hx | rfl
-    · rcases (add x).mp hx with hx | rfl
-      · exact (union y).mpr (((union x).mp hx).elim (fun h => .inl (trS x h y hy))
+    · rcases (hP x).mp hx with hx | rfl
+      · exact (hU y).mpr (((hU x).mp hx).elim (fun h => .inl (trS x h y hy))
           (fun h => .inr (oα.transitive x h y hy)))
-      · exact (union y).mpr (.inl hy)
-    · exact (union y).mpr (.inr hy)
+      · exact (hU y).mpr (.inl hy)
+    · exact (hU y).mpr (.inr hy)
   have cnt := ZF.countable_insert_l I Z hw
-    (ZF.countable_insert_l I Z hw (ZF.countable_union_two_l I Z hw cs ca union) add) add'
+    (ZF.countable_insert_l I Z hw (ZF.countable_union_two_l I Z hw cs ca hU) hP) add'
   obtain_dep ⟨F,_,fv⟩ := ZF.finite_params_l I Z hw v
   obtainₛ p, pair := ⟪{A, F}⟫
   obtain_dep ⟨ν,V,rank,pV⟩ := ZF.v_cover_l I Z p
@@ -46,7 +44,7 @@ private theoremₛ ja_countable_value_l {ω S α D} (hw : M.IsOmega ω) (trS : M
   obtain_dep ⟨B,_,w,trB,small,_,inside,fixed,_,_,_,_,compare⟩ := sc_countable_params_l CM hw tr ⟨A,aV⟩ trA cnt
     (tr A aV) v vV
   have hα : w 2 = α := fixed 2 ((add' α).mpr (.inr rfl))
-  have hS : w 3 = S := fixed 3 ((add' S).mpr (.inl ((add S).mpr (.inr rfl))))
+  have hS : w 3 = S := fixed 3 ((add' S).mpr (.inl ((hP S).mpr (.inr rfl))))
   have mat := (compare ψ.matrix.code.erase ψ.matrix.code.closed ψ.matrix.delta0).mpr old
   have env : w = ((((ja_env_l S).push α).push (w 1)).push (w 0)).bound := by
     funext i

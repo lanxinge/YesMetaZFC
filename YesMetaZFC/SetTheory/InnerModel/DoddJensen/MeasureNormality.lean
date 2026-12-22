@@ -75,9 +75,7 @@ theoremₛ dj_real_normal_l (Z : M.Models ZF) {U a X D R c G p C T Y F V d}
     · intro p hp
       obtain_dep ⟨i, hi, y, _, he⟩ := fn.1 p hp
       exact ⟨i, hi, y, range i y ⟨p, he, hp⟩, he⟩
-    · intro i hi
-      obtain_dep ⟨y, _, iy⟩ := fn.2.1 i hi
-      exact ⟨y, range i y iy, iy⟩
+    · chaseₛ
   obtain_dep ⟨y, hy, E, hE, val⟩ := tar A A₁ f (inside 1) fn' (fun i hi v _ iv => reg i v hi iv)
   exact ⟨y, E, hy, dj_real_mark_sup_l Z oa hX hD hU hG h hr hF pred q' (fun x hx => (hq.1 x hx).2) E hE, val⟩
 

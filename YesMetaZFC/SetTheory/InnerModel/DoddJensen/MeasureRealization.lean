@@ -37,11 +37,7 @@ theoremₛ dj_real_const_graph_l (Z) ..
   let bij := hF.bijection_l k
   obtainₛ g, hg, read := ⟪F ∘ j⟫ via hj.1, bij.1.1
   refine ⟨g, ⟨hg, ?_⟩, ?_⟩
-  · intro x y z hx hy
-    obtain_dep ⟨_, B, hx, hb⟩ := (read x z).mp hx
-    obtain_dep ⟨_, E, hy, he⟩ := (read y z).mp hy
-    have eq := bij.1.2 B E z hb he
-    exact hj.2 x y B hx (eq.symm ▸ hy)
+  · chaseₛ
   · intro x y
     refine (read x y).trans (and_congr_right fun hx => exists_congr fun B => ?_)
     exact and_congr ((spec x B).trans (and_iff_right hx)) Iff.rfl
@@ -61,10 +57,7 @@ theoremₛ wc_collapse_delta_l (Z) {C T c Y F}
   obtain_dep ⟨d, S, hdY, read⟩ := smdl_membership_l I Z ⟨y, hy⟩
   have ny : Smem_d I d Y S := ⟨hdY, read⟩
   have iso := smap_of_iso_l I Z hw src hdY (hF.bijection_l k) (fun a b v w ha hb => by
-    have av := hF.function.bound_l ha
-    have bw := hF.function.bound_l hb
-    exact (hF.member a av.1 b bw.1 v av.2 w bw.2 ha hb).trans ((read v w).trans
-      ((and_iff_right av.2).trans (and_iff_right bw.2))).symm)
+    chaseₛ [hF])
   let η' : Env (smdl_structure_l I (R := S) hdY.2.1) n :=
     ⟨fun i => ⟨η.bound i, (hF.function.bound_l (link i)).2⟩, fun _ => ⟨y, hy⟩⟩
   exact (smap_source_l I Z hw src hdY iso φ hc ρ η' link).trans

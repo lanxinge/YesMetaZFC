@@ -77,9 +77,7 @@ theoremₛ ra_mc_exists_l (Z) {ω c C ρ p} (hw) :
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I Z hw ρ
-  obtainₛ P, hP := ⟪ω × S⟫ using I
-  obtainₛ T, hT := ⟪ρ × P⟫ using I
-  obtainₛ Q, hQ := ⟪q ∈ T | Ra_mc_row_d(ω, c, C, ρ, p, q)⟫
+  letₛ Q := ⟪q ∈ (ρ × (ω × S as P) as T) | Ra_mc_row_d(ω, c, C, ρ, p, q)⟫ using I
   refine ⟨Q, fun q => (hQ q).trans ⟨And.right, ?_⟩⟩
   intro h
   have row := h

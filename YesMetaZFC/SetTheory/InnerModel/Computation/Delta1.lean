@@ -149,8 +149,7 @@ theoremₛ cd_step_spec_l (hKP) .. (d ρ) (x y A B : M.Domain)
     ∃ e o, (∀ t, ¬ M.mem t e) ∧ (∀ t, M.mem t o ↔ t = e) ∧
       ∀ t, M.mem t B ↔ (t = o ∧ Cd_seen_d d.pos ρ x y A) ∨ (t = e ∧ Cd_seen_d d.neg ρ x y A) := by
   let η := ((ρ.push x).push y).push A
-  obtainₛ e, he := ⟪∅[M]⟫
-  obtainₛ o, ho := ⟪{e, e}⟫
+  letₛ o := ⟪{(∅[M] as e), e}⟫
   have hz : Cp_eval_d .zero η e := he
   have hOne : Cp_eval_d cp_one_l η o := (cp_pair_iff_l hKP hz hz o).mpr ho
   obtainₛ D, hD := ⟪{e, o}⟫
@@ -224,8 +223,7 @@ theoremₛ cd_eval_iff_l (hM hVL) ..
 theoremₛ cd_basic_in_j_l (hM) .. (p) (ρ : Env (l_model_l hM) n)
     (x y v : (l_model_l hM).Domain) :
     Cs_eval_d (cd_compile_l (cd_basic_l p)) ((ρ.push x).push y) v ↔ Cp_bit_d (Cp_eval_d p (ρ.push x) y) v := by
-  have h := cd_eval_iff_l (l_model_kpi_l hM) (l_model_vl_l hM) (cd_basic_l p) ρ x y
-    (cd_basic_compl_l (l_model_kp_l hM) p ρ x y) v
+  haveₛ h := cd_eval_iff_l via [l_model_kpi_l hM, l_model_vl_l hM, cd_basic_compl_l (l_model_kp_l hM) p ρ x y, v]
   simpa only [cd_basic_l, cp_graph_sat_l (l_model_kp_l hM)] using h
 
 end YesMetaZFC.SetTheory.InnerModel

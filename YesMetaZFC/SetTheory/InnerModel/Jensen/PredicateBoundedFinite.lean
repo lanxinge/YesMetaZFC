@@ -46,9 +46,7 @@ theoremₛ Spred_s0map_d.nat_fixed_l (Z : M.Models ZF) {ω X A c R Y B d S j}
       let ψ := KP.succ0_m (.bound 0 : Term 2) (.bound 1)
       let ξ (x : M.Domain) : Env M 2 := ⟨Fin.cases x (fun _ => n),fun _ => n⟩
       have read x : Formula.satisfies (ξ x) ψ ↔ M.SuccessorOf x n := KP.succ0_sat_l Z.1 (ξ x) (.bound 0) (.bound 1)
-      have dp : ψ.IsDelta0 := KP.succ0_delta_l ..
-      have cp : ψ.FreeClosed := KP.succ0_m_freeClosed _ _ rfl rfl
-      have same := Spred_s0map_d.base_l I k sx sy f tx ty dp cp (ξ s) (ξ y) (Fin.cases sy' (fun _ => (sat n).mp ih))
+      have same : Formula.satisfies (ξ s) ψ ↔ Formula.satisfies (ξ y) ψ := by transferₛ along j
       have eq := Structure.SuccessorOf.eq Z.1 ((read y).mp (same.mp ((read s).mpr ns))) ns
       exact (sat s).mpr (eq ▸ sy')
   exact fun n hn => (sat n).mp (all n hn)

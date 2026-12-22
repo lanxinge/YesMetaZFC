@@ -110,9 +110,7 @@ theoremₛ rows_l :
     obtain_dep ⟨_, _, _, eq⟩ := ex i hi
     exact (eq x hx).trans (eq y hy).symm
   obtain_dep ⟨E, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ρ (target := D) total single (by
-    intro i T ia h
-    obtain_dep ⟨U, ud, u⟩ := bound i ia
-    exact single i ia U T u h ▸ ud)
+    chaseₛ)
   refine ⟨E, ?_⟩
   intro a an P Q c lp rq dc
   have ia := (tail _).mpr ⟨a.iw, an⟩
@@ -123,9 +121,7 @@ theoremₛ rows_l :
   intro x xd y yd
   constructor
   · rintro ⟨z, xy, zt⟩
-    obtain_dep ⟨_, _, _, _, tag, val⟩ := (out z).mp zt
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M xy tag
-    exact val
+    chaseₛ
   · intro h
     obtain_dep ⟨z, xy⟩ := I.total x y
     exact ⟨z, xy, (out z).mpr ⟨x, xd, y, yd, xy, h⟩⟩

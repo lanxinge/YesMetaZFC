@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestEvaluation
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestMonotone
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaQuery
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrdinalSubstitution
@@ -11,14 +12,14 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrdinalSubstitution
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
-variable {M : Structure.{u}} {ω A α X γ L c R n G H : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {ω A α X B L c R n G H : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
-variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
-  (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X L) (hs : Spred_d I c X A R)
+variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d B α X)
+  (closed : Ra_closed_d A X) (well : M.IsSetCodedWellOrder I L X) (hs : Spred_d I c X A R)
   (g : Ra_grade_d k ω A X L n G H)
-include hw oa lev og ord hs g
+include hw oa lev closed well hs g
 
 /-- 在任何等级上都能直接调用一级原生见证图。此处的公式码可以随输入而变。 -/
 theoremₛ Ra_grade_d.native_l :
@@ -30,8 +31,7 @@ theoremₛ Ra_grade_d.native_l :
         ∀ z, M.mem z o → ∀ w, M.mem w o → z = w := by
   have t := ja_base_l K oa lev hs.1.2.1
   obtain_dep ⟨e,empty,ew⟩ := hw.1.1
-  obtainₛ E,space := ⟪ω ⟶ X⟫ using I
-  obtain_dep ⟨F,T,h,_⟩ := ra_grade_exists_l Z hw oa lev og ord hs space e ew
+  obtain_dep ⟨F,T,h⟩ := ra_grade_total_l Z t.trans t.closed well hw A e ew
   have flag := h.zero_l empty
   have up := h.extend_l Z t hw g (fun x xe => (empty x xe).elim)
   obtain_dep ⟨id,ix,var⟩ := t.var_l k
@@ -42,19 +42,16 @@ theoremₛ Ra_grade_d.native_l :
   obtain_dep ⟨o,ox,qo⟩ := flag.1.2.2 q qx
   have answer := flag.decode_l t.trans code qo
   have ⟨ux,ax,ix,sx⟩ := code.mem_l t.trans qx
-  let N := smdl_structure_l I (R := R) hs.1.2.1
-  let σ : Env N 4 := ⟨fun j => [⟨u,ux⟩,⟨a,ax⟩,⟨i,ix⟩,⟨s,sx⟩].get j,fun _ => ⟨u,ux⟩⟩
-  have graph (z : N.Domain) := pr_skw_read_l Z oa lev og ord hs (fun _ _ => Iff.rfl) (σ.push z)
-  have sk := ja_skw_l Z hw oa lev hs (fun _ _ => Iff.rfl) σ ha iw
+  have sk := Ra_sw_val_d.realizes_l Z hw oa lev hs closed well ha ax ux iw (s := s)
   have sound z (zo : M.mem z o) : Ssk_wit_d I ω c X u a i s z := by
     obtain ⟨zx,good⟩ := (answer z).mp zo
-    exact sk.1 _ ((graph ⟨z,zx⟩).mpr good)
+    exact sk.1 ⟨z,zx⟩ good
   have one z (zo : M.mem z o) w (wo : M.mem w o) : z = w :=
-    ((answer z).mp zo).2.unique_l ((answer w).mp wo).2 (ra_order_coherence_l K og ord).2.1
+    ((answer z).mp zo).2.unique_l ((answer w).mp wo).2 well
   refine ⟨o,copy q o (call (var qx) ox qo),⟨fun ⟨z,zo⟩ => ⟨z,t.trans o ox z zo,sound z zo⟩,?_⟩,sound,one⟩
   rintro ⟨z,zx,dz⟩
-  obtain_dep ⟨r,good,_⟩ := sk.2 ⟨⟨z,zx⟩,dz⟩
-  exact ⟨r.val,(answer r.val).mpr ⟨r.property,(graph r).mp good⟩⟩
+  obtain_dep ⟨r,good⟩ := sk.2 ⟨⟨z,zx⟩,dz⟩
+  exact ⟨r.val,(answer r.val).mpr ⟨r.property,good⟩⟩
 
 /-- 每个测试等级都能询问一个固定的 Σ₁ 式。非空性等价于有解，每个返回值确为解。 -/
 theoremₛ Ra_grade_d.query_l {D : M.Domain → M.Domain → Prop} {φ : Formula 1 2}
@@ -64,7 +61,7 @@ theoremₛ Ra_grade_d.query_l {D : M.Domain → M.Domain → Prop} {φ : Formula
     ∃ p, M.mem p X ∧ ∀ ⦃u y⦄, Ra_tm_d k X G p u y →
       ((∃ z, M.mem z y) ↔ ∃ z, M.mem z X ∧ D u z) ∧ ∀ z, M.mem z y → D u z := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨p,px,ask⟩ := g.native_l Z hw oa lev og ord hs
+  obtain_dep ⟨p,px,ask⟩ := g.native_l Z hw oa lev closed well hs
   -- 输入槽 0 在求值时被新值覆盖，槽 1 从默认值读取。
   obtain_dep ⟨a,m,P,r,v,ha,num,compile⟩ := pr_s1_code_l I Z hw pr cl
   obtain_dep ⟨w,wx⟩ := hs.1.2.1
@@ -88,9 +85,8 @@ theoremₛ Ra_grade_d.query_l {D : M.Domain → M.Domain → Prop} {φ : Formula
   have yo := val.unique_l Z t.trans t.closed g.functions_l.1 (comp (pack (var ux) (con ux) tag) out)
   subst o
   let N := smdl_structure_l I (R := R) hs.1.2.1
-  let ρ : Env N 1 := ⟨fun _ => ⟨u,ux⟩,fun _ => ⟨u,ux⟩⟩
   have read (z : N.Domain) : Ssk_wit_d I ω c X u a (v 0) s z.val ↔ D u z.val :=
-    (compile.default_read_l Z hw hs t.trans ux ha.1 num (num 1) fn ρ
+    (compile.default_read_l Z hw hs t.trans ux ha.1 num (num 1) fn envₛ[N | u]
       (fun j : Fin 0 => j.elim0) rfl z).trans (spec _)
   exact ⟨hit.trans (exists_congr fun z => and_congr_right fun zx => read ⟨z,zx⟩),
     fun z zy => (read ⟨z,t.trans _ (val.mem_l t.trans).2.2 z zy⟩).mp (sound z zy)⟩
@@ -101,7 +97,7 @@ theoremₛ Ra_grade_d.test_l {P : M.Domain → Prop} {φ : Formula 1 2}
     (spec : ∀ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2, Formula.satisfies ρ φ ↔ P (ρ.bound 1).val) :
     ∃ p, M.mem p X ∧ ∀ x, M.mem x X → (Ra_pos_d X H p x ↔ P x) := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨p,px,ask⟩ := g.query_l Z hw oa lev og ord hs (D := fun x _ => P x) pr cl spec
+  obtain_dep ⟨p,px,ask⟩ := g.query_l Z hw oa lev closed well hs (D := fun x _ => P x) pr cl spec
   refine ⟨p,px,fun x xx => ?_⟩
   obtain_dep ⟨_,_,val,_⟩ := ra_tm_function_l Z t.trans t.closed g.functions_l.1 p px x xx
   exact (g.unfold_l.2.1.pos_l Z t g.functions_l.1 val).trans
@@ -115,7 +111,7 @@ theoremₛ Ra_grade_d.partial_l {D : M.Domain → M.Domain → Prop} {φ : Formu
     (one : ∀ ⦃x y z⦄, M.mem x X → M.mem y X → M.mem z X → D x y → D x z → y = z) :
     ∃ p, M.mem p X ∧ ∀ ⦃x y⦄, M.mem x X → M.mem y X → D x y → Ra_tm_d k X G p x y := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨p,px,ask⟩ := g.query_l Z hw oa lev og ord hs pr cl spec
+  obtain_dep ⟨p,px,ask⟩ := g.query_l Z hw oa lev closed well hs pr cl spec
   obtain_dep ⟨q,qx,un⟩ := t.union_l k px
   refine ⟨q,qx,?_⟩
   intro x y xx yx dy

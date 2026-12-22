@@ -50,8 +50,7 @@ theoremₛ dj_span_l (mem : (⟨3, dj_basis_layers_m .newest (.bound 1) (.bound 
     fun ht hs le' => (pool.2.1.height_l Z hw h basis le su _ ht).2 _ hs le', fun hr ha f sub tc ly =>
     by
       obtain_dep ⟨V,rfl,cv⟩ := pool.recover_l C hw h basis su le hr ha f sub tc ly
-      obtain_dep ⟨W,vw⟩ := h.value_l V.property
-      exact ⟨W,vw,lr_core_image_l C hw h (V := V) core vw cv⟩⟩
+      balance [lr_core_image_l] via [h.value_l V.property]⟩
   intro s t st short
   let r : N.Domain := ⟨s,h.src_l st⟩
   exact (pool.1 r).mpr (pool.2.2.1.short_l Z h.trans h.ne_l h.native hw short)

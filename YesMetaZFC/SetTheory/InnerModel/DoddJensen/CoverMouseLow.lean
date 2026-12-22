@@ -52,11 +52,10 @@ theoremₛ dj_low_relation_l (ve : M.mem v η) (sq : M.IsCartesianProduct I Q v 
 theoremₛ Dj_low_table_d.rank_l (lim : M.IsLimitOrdinal d) (ed : M.MemberSubset η d)
     (rank : V_d I d V) (low : Dj_low_table_d η x) : M.mem x V := by
   obtain_dep ⟨v,ve,sub⟩ := low
-  obtainₛ P,pow := ⟪𝒫(v)⟫
-  obtainₛ Q,sq := ⟪𝒫(P)⟫
-  have pv := v_power_mem_l I rank lim (ZF.v_ordinal_mem_l I Z rank (ed v ve)) pow
+  letₛ Q := ⟪𝒫((𝒫(v) as P))⟫ with sq
+  have pv := v_power_mem_l I rank lim (ZF.v_ordinal_mem_l I Z rank (ed v ve)) hP
   exact v_subset_mem_l I rank (v_power_mem_l I rank lim pv sq)
-    fun p px => (sq p).mpr fun q qp => (pow q).mpr (sub p px q qp)
+    fun p px => (sq p).mpr fun q qp => (hP q).mpr (sub p px q qp)
 
 namespace Dj_table_domain_d
 variable (h : Dj_table_domain_d η B X L)

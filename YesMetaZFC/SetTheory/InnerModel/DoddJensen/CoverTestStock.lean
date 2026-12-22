@@ -98,9 +98,7 @@ theoremₛ project_l : Dj_projectable_d v L X D := by
   obtain_dep ⟨z,zx,comp⟩ := t.comp_l k px qx
   obtain_dep ⟨s,sd,val⟩ := h.realize_l Z ve pool zx
   refine ⟨s,sd,((pool s).mp sd).1,fun i iv => ?_⟩
-  obtain_dep ⟨l,lv,il⟩ := gn.2.1 i iv
-  obtain_dep ⟨x,xx,lx⟩ := fn.2.1 l lv
-  exact ⟨l,lv,x,xx,il,lx,(val _ iv _).mpr (comp (read i l il) (run l x lx))⟩
+  chaseₛ
 
 end Dj_test_m
 end YesMetaZFC.SetTheory.InnerModel

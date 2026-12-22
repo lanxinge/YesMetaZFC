@@ -84,8 +84,7 @@ theoremₛ dj_limit_out_total_l (Z) {α L Q G K}
     obtain ⟨u, hu⟩ := I.total Y V
     obtain ⟨t, ht⟩ := I.total b u
     obtain ⟨r, hr⟩ := I.total t P
-    have nonempty : ∃ i, M.mem i α ∧ ∃ a, Rd_entry_d i a K :=
-      ne.imp fun i hi => ⟨hi, (diagram.index_domain i).mp hi⟩
+    have nonempty : ∃ i, M.mem i α ∧ ∃ a, Rd_entry_d i a K := by chaseₛ [diagram.index_domain]
     exact ⟨r, Or.inl ⟨b, Y, V, P, t, ⟨u, hu, ht⟩, hr, A, p, H, R, q, c, C, S, E, F, raw, iso, pred, proj, nonempty, crit⟩⟩
   · obtainₛ e, he := ⟪∅[M]⟫
     exact ⟨e, Or.inr ⟨he, A, p, H, R, q, c, C, S, E, raw, wf⟩⟩

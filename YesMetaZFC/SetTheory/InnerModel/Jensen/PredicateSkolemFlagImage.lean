@@ -56,8 +56,7 @@ theoremₛ quad_preimage_l {a b x y} (qr : Rd_entry_d q r j) (quad : Rd_quad_d r
   obtain_dep ⟨p,xy,t,bp,at'⟩ := quad
   obtain_dep ⟨a',t',aa,tt,h⟩ := f.kpair_preimage_l k sx sy tx ty qr at'
   obtain_dep ⟨b',p',bb,pp,g⟩ := f.kpair_preimage_l k sx sy tx ty tt bp
-  obtain_dep ⟨x',y',xx,yy,w⟩ := f.kpair_preimage_l k sx sy tx ty pp xy
-  exact ⟨a',b',x',y',aa,bb,xx,yy,p',w,t',g,h⟩
+  balance via [f.kpair_preimage_l k sx sy tx ty pp xy]
 
 end Spred_s0map_d
 

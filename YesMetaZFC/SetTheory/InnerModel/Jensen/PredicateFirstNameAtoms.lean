@@ -119,8 +119,7 @@ theoremₛ pr_name_pair_read_l (Z : M.Models ZF) {A B α β c C R L}
     dsimp only
     rw [pr_name_pair_body_m, Formula.satisfies_conj_iff, Formula.satisfies_conj_iff, pr_name_atom_sat_l k hs tr]
     apply and_congr
-    · exact pr_skw_body_congr_l k hs tr _ _ (fun j =>
-        rt_push_old_l (rt_push_d ((ρ.push y).push x) 8 v) w ⟨j.val, by omega⟩) rfl rfl rfl rfl rfl
+    · balance [pr_skw_body_congr_l, rt_push_old_l]
     · exact and_congr (pr_skw_body_congr_l k hs tr _ _ (fun j =>
         (rt_push_new_l (rt_push_d ((ρ.push y).push x) 8 v) w j).trans
           (rt_push_new_l ((ρ.push y).push x) w j).symm) rfl rfl rfl rfl rfl) Iff.rfl

@@ -66,8 +66,7 @@ theoremₛ ja_tail_into_l (Z : M.Models ZF) {ω A α Y θ ρ} (hw : M.IsOmega ω
     constructor
     · rintro ⟨p,_,kp,ep⟩
       obtain_dep ⟨yw,a,b,kt,code⟩ := (hE.entry_l k y p).mp ep
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M kt kp
-      exact ⟨yw,code⟩
+      chaseₛ
     · rintro ⟨yw,code⟩
       obtain_dep ⟨p,kp⟩ := I.total i n
       exact ⟨p,clB .opair i n i (nat i iw) (nat n nw) (nat i iw) p (rd_opair_value_l Z.1 kp),kp,
@@ -115,9 +114,7 @@ theoremₛ ja_tail_into_l (Z : M.Models ZF) {ω A α Y θ ρ} (hw : M.IsOmega ω
   have entry x y : Rd_entry_d x y F ↔ M.mem x ρ ∧ M.mem y θ ∧ P x y := by
     constructor
     · rintro ⟨q,kq,qF⟩
-      obtain_dep ⟨a,ar,b,bθ,kp,rel⟩ := (sat q).mp ((hF q).mp qF).2
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M kq kp
-      exact ⟨ar,bθ,rel⟩
+      chaseₛ
     · rintro ⟨xr,yθ,h⟩
       obtain_dep ⟨q,kq⟩ := I.total x y
       exact ⟨q,kq,(hF q).mpr ⟨(hX q).mpr ⟨x,xr,y,yθ,kq⟩,(sat q).mpr ⟨x,xr,y,yθ,kq,h⟩⟩⟩
@@ -187,10 +184,8 @@ theoremₛ ja_square_into_l (Z) .. (hw oa hY) (lim : M.IsLimitOrdinal ρ) (rY) :
       ∃ X F, M.mem X Y ∧ M.mem F Y ∧ M.IsCartesianProduct I X r r ∧ M.IsSetInjectionFromTo I F X r) := by
     have ev : φ.denote η r ↔ Ra_sq_into_d k Y r := readₛ ra_sq_into_sat_l k ..
     exact ev.trans ⟨fun h ry lo => by
-      obtain_dep ⟨X,xy,F,fy,hx,hf⟩ := h ry lo
-      exact ⟨X,F,xy,fy,hx,hf⟩,fun h ry lo => by
-      obtain_dep ⟨X,F,xy,fy,hx,hf⟩ := h ry lo
-      exact ⟨X,xy,F,fy,hx,hf⟩⟩
+      balance via [h],fun h ry lo => by
+      chaseₛ⟩
   apply (sat ρ).mp (ZF.mem_ind_l M Z I φ η ?_ ρ) rY lim
   intro r ih
   apply (sat r).mpr
@@ -201,8 +196,7 @@ theoremₛ ja_square_into_l (Z) .. (hw oa hY) (lim : M.IsLimitOrdinal ρ) (rY) :
   · -- t 的有限尾给出包含它的最小限界。
     obtain_dep ⟨b,n,l,F,tail⟩ := oc_tail_exists_l Z hw lr tr'
     obtain_dep ⟨nw,base,add⟩ := tail.value_l Z hw
-    obtain_dep ⟨e,_,_,eb⟩ := tail.2.2.2.2.2.1
-    have br := (tail.2.2.2.1.bound_l eb).2
+    have br : M.mem b r := by chaseₛ [tail.2.2.2.2.2, tail.2.2.2]
     have ob := lr.1.mem br
     obtain_dep ⟨s,bs,_⟩ := ZF.ordinalAddition_existsUnique Z I b ow
     have ls := (ZF.ordinalAddition_isNormalOrdinalFunction Z I ob).limit_value (hw.isLimitOrdinal k) bs

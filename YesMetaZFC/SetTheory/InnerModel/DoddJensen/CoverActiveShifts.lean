@@ -32,10 +32,8 @@ theoremₛ Dj_regular_lift_d.shifts_l (tt : Rd_entry_d θ θ h.target.g) :
   let J := t.F
   let A := t.B
   let Ξ := h.Ξ
-  obtainₛ G,src := ⟪θ ⟶ θ⟫ using I
-  obtainₛ M',into := ⟪Q ⟶ Q⟫ using I
-  obtainₛ C,join := ⟪G ∪ M'⟫
-  obtainₛ E,_rel,read := ⟪f,b ∈ C | ∃ g, rd_entry0_sat_l(f,g,H) ∧ Dj_shift_quot_d(η,W,Ξ,j,J,A,Q,g,b)⟫ using I
+  letₛ E := ⟪f,b ∈ ((θ ⟶ θ as G) ∪ (Q ⟶ Q as M') as C) |
+    ∃ g, rd_entry0_sat_l(f,g,H) ∧ Dj_shift_quot_d(η,W,Ξ,j,J,A,Q,g,b)⟫ using I with _rel, read
   have unpack {f b} (fb : Rd_entry_d f b E) : ∃ g, Rd_entry_d f g H ∧
       Dj_shift_quot_d η W h.Ξ j t.F t.B t.U g b := ((read f b).mp fb).2.2
   have system : Fs_system_d k ω θ t.U E D := by
@@ -44,8 +42,8 @@ theoremₛ Dj_regular_lift_d.shifts_l (tt : Rd_entry_d θ θ h.target.g) :
       obtain_dep ⟨g,fg⟩ := sys.realize sh
       obtain ⟨m,low⟩ := move sh fg
       obtain_dep ⟨b,q⟩ := (h.shift_l Z gap m low).quotient_l Z t
-      exact ⟨b,(read f b).mpr ⟨(join f).mpr (.inl ((src f).mpr (sh.map_l I))),
-        (join b).mpr (.inr ((into b).mpr (fn0_function_l k q.1))),g,fg,q⟩⟩
+      exact ⟨b,(read f b).mpr ⟨(hC f).mpr (.inl ((hG f).mpr (sh.map_l I))),
+        (hC b).mpr (.inr ((hM' b).mpr (fn0_function_l k q.1))),g,fg,q⟩⟩
     · intro i l f b sh fb
       obtain_dep ⟨g,fg,q⟩ := unpack fb
       obtain ⟨m,low⟩ := move sh fg

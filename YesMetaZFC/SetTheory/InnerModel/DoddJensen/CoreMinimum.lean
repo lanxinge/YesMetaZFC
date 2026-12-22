@@ -32,8 +32,7 @@ theoremₛ dj_generator_least_l (Z : M.Models ZFC) {ω x} (hw : M.IsOmega ω)
   have earlier s b : ψ.denote (ρ.push b) s ↔ Dj_mouse_code_d k ω s ∧ Dj_mouse_construct_d s x ∧ Dj_mouse_lt_d k ω s b := by
     simp only [ψ, schema_eval, Formula.satisfies_conj_iff, dj_mouse_code_sat_l k, dj_mouse_construct_sat_l k, dj_mouse_lt_sat_l k]
     rfl
-  obtainₛ B, hB := ⟪{ω, x}⟫
-  obtainₛ A, hA := ⟪B ∪ {t}⟫
+  letₛ A := ⟪({ω, x} as B) ∪ {t}⟫
   obtain_dep ⟨δ, V, hV, _, aV, closed⟩ := ZF.lr_closed_layer_l I z hw [⟨3, ψ⟩] A
   have inside y (hy : M.mem y A) := v_transitive_l I hV A aV y hy
   have tV := inside t ((hA t).mpr (.inr rfl))
@@ -80,8 +79,7 @@ theoremₛ Im_d.dj_construct_l (h : Im_d (M := M) (N := N) e) (W : N.Models ZF) 
     obtain_dep ⟨a₀, rfl⟩ := h.ord a oa
     have oa₀ := (KP.kp_ord_image_l l k e ei full).mpr oa
     obtain_dep ⟨Y₀, lev₀⟩ := Relative.ja_value_exists_l T₀ L a₀
-    have out := Relative.ja_value_image_l e ei full lev₀
-    have eqY := Relative.ja_value_unique_l (e T₀) K out lev
+    have eqY : e Y₀ = Y := by balance [Relative.ja_value_image_l, Relative.ja_value_unique_l]
     exact ⟨T₀, tc₀, a₀, Y₀, ⟨oa₀, lev₀⟩, h.mem_l.mp (eqY.symm ▸ hx)⟩
 
 end

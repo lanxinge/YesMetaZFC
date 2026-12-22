@@ -16,8 +16,7 @@ theoremₛ Rw_bound_d.entry_l {U R} (h : Rw_bound_d U R) {x y} (he : Rd_entry_d 
     M.mem x U ∧ M.mem y U := by
   obtain_dep ⟨p, hp, hpR⟩ := he
   obtain_dep ⟨a, ha, b, hb, hq⟩ := h p hpR
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hp
-  exact ⟨ha, hb⟩
+  chaseₛ
 theoremₛ Rw_rel_d.bounded_l {r : M.Domain → M.Domain → Prop} {U R} (h : Rw_rel_d r U R) : Rw_bound_d U R := by
   intro p hp
   balance via [h]
@@ -67,8 +66,7 @@ theoremₛ Rw_rel_d.entry_l (hKP) {r} {X S x y} (hs : Rw_rel_d r X S) :
   constructor
   · rintro ⟨p, hp, hpS⟩
     obtain_dep ⟨a, ha, b, hb, he, h⟩ := (hs p).mp hpS
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M he hp
-    exact ⟨ha, hb, h⟩
+    chaseₛ
   · rintro ⟨hx, hy, h⟩
     obtain_dep ⟨p, hp⟩ := (kp_pair_l hKP).total x y
     exact ⟨p, hp, (hs p).mpr ⟨x, hx, y, hy, hp, h⟩⟩
@@ -86,8 +84,7 @@ theoremₛ Rw_rel_d.wellorder_l (hKP) ..
   refine ⟨⟨?_, ⟨fun x hx h => hi x hx ((entry x x).mp h).2.2, ?_⟩, ?_⟩, ?_⟩
   · intro p hp
     balance via [(hs p).mp hp]
-  · intro x hx y hy z hz h g
-    exact (entry x z).mpr ⟨hx, hz, ht x hx y hy z hz ((entry x y).mp h).2.2 ((entry y z).mp g).2.2⟩
+  · chaseₛ
   · intro x hx y hy
     exact (hc x hx y hy).elim (fun he => Or.inl (he ▸ (fun _ => Iff.rfl))) (fun h =>
       h.elim (fun h => Or.inr (Or.inl ((entry x y).mpr ⟨hx, hy, h⟩))) (fun h => Or.inr (Or.inr ((entry y x).mpr ⟨hy, hx, h⟩))))

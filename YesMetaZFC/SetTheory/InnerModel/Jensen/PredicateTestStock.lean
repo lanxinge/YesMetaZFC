@@ -85,7 +85,8 @@ theoremₛ Ra_grade_d.apply_l (vx : M.mem v X) (fx : M.mem f X) (fn : Fn0_d v X 
       (pr_base_sat_l I k hs t.trans _ φ hd).trans (ra_apply_wit_sat_l Z.1 _ .newest (.bound 2) (.bound 1))
     rw [Formula.satisfies_exists_iff]
     exact ⟨fun ⟨u,h⟩ => ⟨u.val,u.property,(val u).mp h⟩,fun ⟨u,ux,h⟩ => ⟨⟨u,ux⟩,(val ⟨u,ux⟩).mpr h⟩⟩
-  obtain_dep ⟨a,ax,run⟩ := g.partial_l Z hw oa lev og ord hs (D := D)
+  obtain_dep ⟨a,ax,run⟩ := g.partial_l Z hw oa lev
+      (ja_value_closed_l K oa lev) (ra_order_coherence_l K og ord).2.1 hs (D := D)
     (.existsE (.bounded (.pure hd))) (pr_base_closed_l φ cl) read (by
       rintro _ y z _ _ _ ⟨_,_,_,_,_,_,_,_,s,sn,iy⟩ ⟨_,_,_,_,_,_,_,_,r,_,iz⟩
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M s r

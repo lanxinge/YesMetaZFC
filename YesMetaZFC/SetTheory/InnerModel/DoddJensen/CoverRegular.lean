@@ -73,9 +73,7 @@ theoremₛ core_regular_l {d} (lim' : M.IsLimitOrdinal d.val)
   refine ⟨⟨lim.1, ?_⟩, lim.hasCofinalOrdinalSequence_self W J, ?_⟩
   · rintro a ad ⟨f, bij⟩
     apply impossible ad bij.1.1
-    intro x xd
-    obtain_dep ⟨y, yd, xy⟩ := lim.2.2 x xd
-    balance via [bij.2 y yd]
+    chaseₛ [lim.2, bij]
   · rintro a ⟨f, seq⟩
     rcases KP.ordinal_trichotomy_l l lim.1 seq.isIncreasing.1.1.1 with eq | lt | gt
     · exact .inl eq

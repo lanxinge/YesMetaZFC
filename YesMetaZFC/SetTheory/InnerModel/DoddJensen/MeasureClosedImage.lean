@@ -58,13 +58,10 @@ theoremₛ identify_l {i a T N c R b H W d S f A q}
     mc_fixed_transitive_l kp (ja_value_trans_l kp lt) (fun _ hx => hx)
       (col.function.bound_l xy).1 (col.canonical_l kp ta xy)
   have fixed x (xt : M.mem x T) : Rd_entry_d x x q := by
-    obtain_dep ⟨y, _, xy⟩ := col.function.2.1 x xt
-    exact (eq xy).symm ▸ xy
+    chaseₛ
   refine ⟨Z.1.eq_of_same_members T A (fun x => ⟨fun xt => (col.function.bound_l (fixed x xt)).2, ?_⟩),
     eq (rec'.critical i q a b iq si.1 ti.1), fixed⟩
-  intro xa
-  obtain_dep ⟨y, yx'⟩ := onto x xa
-  exact eq yx' ▸ (col.function.bound_l yx').1
+  chaseₛ
 
 end Dj_copy_record_d
 

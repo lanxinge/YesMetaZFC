@@ -96,8 +96,7 @@ theoremₛ rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : En
     · exact fun h => (entry b c).mpr ⟨F, hFP, h⟩
     · intro h
       obtain_dep ⟨v, _, hv⟩ := hF.function.2.1 b (hF.hereditary a (hF.function.bound_l haf).1 b hb)
-      have he := rc_value_unique_l hM φ ρ hu (value b c h) (hF.value_l hv)
-      exact he.symm ▸ hv
+      chaseₛ
   classical
   by_cases hx : M.mem x D
   · obtain_dep ⟨y, _, hy⟩ := fn.2.1 x hx
@@ -127,8 +126,7 @@ theoremₛ rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : En
         · exact ⟨x, (hA x).mpr (Or.inr rfl), y, (hT y).mpr (Or.inr rfl), hp⟩
       · intro a ha
         rcases (hA a).mp ha with ha | he
-        · obtain_dep ⟨b, hb, he⟩ := fn.2.1 a ha
-          exact ⟨b, (hT b).mpr (Or.inl hb), (entries a b).mpr (Or.inl he)⟩
+        · chaseₛ
         · exact ⟨y, (hT y).mpr (Or.inr rfl), (entries a y).mpr (Or.inr ⟨he, rfl⟩)⟩
       · rcases (entries a b).mp hb with hb | hb <;>
           rcases (entries a c).mp hc with hc | hc

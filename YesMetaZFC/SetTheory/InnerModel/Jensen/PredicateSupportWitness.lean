@@ -75,8 +75,7 @@ theoremₛ Ra_r1_d.pullback_program_l (Z : M.Models ZF)
   let ψ := ra_pn_m (.bound 0 : Term 7) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
   have sat U P b s F : Formula.satisfies (Θ U P b s F) ψ ↔ Ra_pn_d U n l P b s F := ra_pn_sat_l k ..
   have cp : ψ.FreeClosed := by balance [ra_pn_m_freeClosed, Eq.refl]
-  have image : ∀ q, Rd_entry_d ((Θ U P b s F).bound q) ((Θ U' P' b' s' F').bound q) j :=
-    Fin.cases uu (Fin.cases nn (Fin.cases ll (Fin.cases pp (Fin.cases bb (Fin.cases ss (Fin.cases ff (fun q => q.elim0)))))))
+  have image : ∀ q, Rd_entry_d ((Θ U P b s F).bound q) ((Θ U' P' b' s' F').bound q) j := by rowₛ
   have dst := (sat ..).mp ((f.base_l I k s₀ h.model tr₀ tr (ra_pn_delta_l ..) cp _ _ image).mp ((sat ..).mpr src))
   obtain_dep ⟨sf,onto,cap',fF',app'⟩ := dst
   have p'r := (f.low_image_l Z hw s₀ h.model tr₀ tr cl₀ nat₀ lim₀.1 h.height pp ⟨m,mw,le⟩ pr).2

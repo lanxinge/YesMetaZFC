@@ -38,8 +38,7 @@ private theoremₛ ra_finite_run_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) (A
       Formula.satisfies_isLimitLengthSequenceWithUnion_iff I h.1]; rfl
   have total := ZF.zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences Z I (fun y => y = X)
     (Ra_micro_d A) ⟨X, rfl, fun _ e => e⟩ (fun U => by
-      obtain ⟨V, hv⟩ := ra_micro_exists_l h A U
-      exact ⟨V, hv, fun _ hy => ra_micro_unique_l h hy hv⟩)
+      balance [ra_micro_unique_l] via [ra_micro_exists_l h A U])
   have op : M.IsClassFunctionOnTransfiniteSequences I (ra_finite_op_s.denote ρ) := by
     intro s hs
     obtain_dep ⟨Y, hy, uniq⟩ := total s hs
@@ -150,19 +149,16 @@ theoremₛ ja_step_finite_l (Z) {ω A X Y} (hw)
       i (hf.input_mem_of_pairMember hi) U hi
     · obtainₛ S, hs := ⟪b ∈ ω | ∀ V, rd_entry0_sat_l(b, V, F) → V ∈ Y ∧ Trans(V)⟫
       exact ⟨S, hs⟩
-    · intro e he V hv
-      have eq := hf.1.2 e X V (zero e he) hv
-      exact eq ▸ ⟨spec.2.2, hx⟩
+    · chaseₛ
     · intro b hb ih c hbc V hv
       obtain_dep ⟨U, _, hu⟩ := hf.2.2 b hb
       obtain ⟨hUY, htU⟩ := ih U hu
       have step := succ b c U V hbc hu hv
       exact ⟨ra_micro_closed_l h spec.1 hUY htU step, ra_micro_trans_l h htU step⟩
-  obtainₛ R, hr := ⟪ranₛ(F)⟫
-  obtainₛ W, hW := ⟪⋃R⟫
+  letₛ W := ⟪⋃(ranₛ(F) as R)⟫
   have union t : M.mem t W ↔ ∃ i U, Rd_entry_d i U F ∧ M.mem t U :=
-    (hW t).trans ⟨fun ⟨U, hu, ht⟩ => ((hr U).mp hu).imp (fun _ hi => ⟨U, hi, ht⟩),
-      fun ⟨i, U, hi, ht⟩ => ⟨U, (hr U).mpr ⟨i, hi⟩, ht⟩⟩
+    (hW t).trans ⟨fun ⟨U, hu, ht⟩ => ((hR U).mp hu).imp (fun _ hi => ⟨U, hi, ht⟩),
+      fun ⟨i, U, hi, ht⟩ => ⟨U, (hR U).mpr ⟨i, hi⟩, ht⟩⟩
   have inc := ZF.cc_increasing_of_successor_l I Z hw hf (fun i j U V h hU hV =>
     (ra_micro_spec_l (ZF.modelsKP Z) (succ i j U V h hU hV)).1)
   have merge {i j U V : M.Domain} (hi : Rd_entry_d i U F) (hj : Rd_entry_d j V F) :
@@ -186,8 +182,8 @@ theoremₛ ja_step_finite_l (Z) {ω A X Y} (hw)
       obtain_dep ⟨j, V, hj, hb⟩ := (union b).mp hb
       obtain_dep ⟨l, D, hl, hc⟩ := (union c).mp hc
       obtain_dep ⟨m, E, hm, hUE, hVE⟩ := merge hi hj
-      obtain_dep ⟨r, T, hr, hET, hDT⟩ := merge hm hl
-      obtain_dep ⟨s, B, S, hs, hS, hB⟩ := advance hr
+      obtain_dep ⟨r, T, hR, hET, hDT⟩ := merge hm hl
+      obtain_dep ⟨s, B, S, hs, hS, hB⟩ := advance hR
       have into x (h : M.mem x T) : M.mem x S := (hS x).mpr (Or.inl h)
       exact (union t).mpr ⟨s, B, hs, (hB t).mpr (Or.inr (Or.inl ⟨k, a, b, c,
         into a (hET a (hUE a ha)), into b (hET b (hVE b hb)), into c (hDT c hc), hv⟩))⟩

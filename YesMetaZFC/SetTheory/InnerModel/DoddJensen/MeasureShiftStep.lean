@@ -43,7 +43,7 @@ theoremₛ function_l {F H} (p : Dj_shift_d Z γ a X U b Y V f)
   have ty := ja_value_trans_l K₀ ly
   obtain_dep ⟨c, R, sx⟩ := spred_exists_l I Z ⟨a, x.index⟩ ux
   obtain_dep ⟨d, S, sy⟩ := spred_exists_l I Z ⟨b, y.index⟩ vy
-  have m := j.s0_l Z x.level ty sx sy
+  have m := j.s0_l Z x.level (x.level.closed_l (ZF.models_kpi_l Z)) ty sx sy
   obtain_dep ⟨T, xt, tt, ft⟩ := ja_transitive_enclosure_l Z lx (j.inject.1.input_mem_of_pairMember fh)
   obtain_dep ⟨D, _, td⟩ := j.inject.1.2.2 T xt
   have short := fn.retarget_l (C := D) fun _ _ uv =>
@@ -71,7 +71,7 @@ theoremₛ lift_l .. (sy : Dj_stage_d b Y V) (vy)
   obtain_dep ⟨d, S, my⟩ := spred_exists_l I Z ⟨b, sy.index⟩ vy
   have cx : Dj_stage_model_d I X U c U R := ⟨⟨fun x hx => ⟨ux x hx, hx⟩, fun _ _ hx => hx⟩, mx⟩
   have cy : Dj_stage_model_d I Y V d V S := ⟨⟨fun x hx => ⟨vy x hx, hx⟩, fun _ _ hx => hx⟩, my⟩
-  have m := j.s0_l Z sx.level (ja_value_trans_l K₀ ly) mx my
+  have m := j.s0_l Z sx.level (sx.level.closed_l (ZF.models_kpi_l Z)) (ja_value_trans_l K₀ ly) mx my
   obtain_dep ⟨sx', aa, fix, _, _, _, _, c', R', _, mx', _⟩ := dj_succ_stage_l Z sx nx
   obtain_dep ⟨sy', _, _, _, _, _, _, d', S', _, my', _⟩ := dj_succ_stage_l Z sy ny
   obtain_dep ⟨q, q₀, ab, square, code⟩ := Dj_succ_d.copy_l Z sx sy nx ny cx cy mx' my' m p.2.2.1

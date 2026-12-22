@@ -58,10 +58,7 @@ theoremₛ relation_edge_l {A E E' m n P D F J F' J' s v ξ η g h' B T t u}
         (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))))) }
   have read a P D F J E w : φ.denote (ρ a P D F J E) w ↔ Dj_edge_test_d a l n m q r P D F J E w :=
     readₛ dj_edge_test_sat_l Z.1 ..
-  have params : ∀ i, Rd_entry_d ((ρ κ P D F J E).bound i) ((ρ b P' D' F' J' E').bound i) f :=
-    Fin.cases kb (Fin.cases (fixed l hl) (Fin.cases (fixed n hn) (Fin.cases (fixed m hm)
-      (Fin.cases qq (Fin.cases rr (Fin.cases pp (Fin.cases dd (Fin.cases ff' (Fin.cases jj'
-        (Fin.cases ee (fun i => i.elim0)))))))))))
+  have params : ∀ i, Rd_entry_d ((ρ κ P D F J E).bound i) ((ρ b P' D' F' J' E').bound i) f := by rowₛ
   have ps := (h.tuple_space_l Z oj so sj hw hn sp pp s).mpr (fn0_function_l k ss.1)
   have dv := (h.tuple_space_l Z oj so sj hw hm sd dd v).mpr (fn0_function_l k vv.1)
   have xb := ((h.fn_image_l Z oj so sj pp kb ff').mp ff).bound_l sx

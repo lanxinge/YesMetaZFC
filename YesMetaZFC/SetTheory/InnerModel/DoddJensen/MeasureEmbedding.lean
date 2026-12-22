@@ -31,8 +31,7 @@ theoremₛ dj_const_graph_l (Z) ..
   case total => exact fun x hx => (dj_const_class_exists_l Z cl hD hG h hx).imp fun B h => h.2
   case bound =>
     intro x B _ hx
-    obtain_dep ⟨f, hf, _⟩ := hx
-    exact h.projection.output_mem_of_pairMember hf
+    balance [h.projection.output_mem_of_pairMember] via [hx]
   refine ⟨j, ⟨hj, ?_⟩, spec⟩
   intro x y B hx hy
   obtain_dep ⟨hx, f, hf, fv⟩ := (spec x B).mp hx

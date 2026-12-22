@@ -68,9 +68,7 @@ theoremₛ Dj_lim_copy_d.append_l (k : M.Models KP)
         exact leg i h₀ p q ih
           (mapNew gs₀ (fun p => (s.relation.order.bound i α (s.relation.map_bound_l p)).2) hi pmap)
           (mapNew gs (fun q => (t.relation.order.bound i α (t.relation.map_bound_l q)).2) hi qmap)
-      · subst i h₀
-        intro x y z w xy xz yw
-        exact (s'.relation.identity α p pmap x z xz) ▸ (t'.relation.identity α q qmap y w yw) ▸ xy
+      · chaseₛ [s'.relation, t'.relation]
   · intro i h₀ a' b' ih ia ib
     rcases (js i h₀).mp ih with ih | ⟨rfl,rfl⟩
     · have hi := (h.domain i).mpr ⟨h₀,ih⟩
@@ -126,16 +124,8 @@ theoremₛ dj_history_copy_root_l (Z : M.Models ZF) {z a X U c A R b Y V d B S f
     obtain ⟨rfl,rfl,rfl⟩ := read p sx ic s'.1
     obtain ⟨rfl,rfl,rfl⟩ := read t sy id' t'.1
     exact g
-  · intro i j g₀ g₁ p₀ p₁ ig jg ip jp
-    obtain ⟨iz,gf⟩ := tag ig
-    subst i g₀
-    obtain ⟨jz,hf⟩ := tag jg
-    subst j g₁
-    intro x y u v xy xu yv
-    exact p.diagram.identity z p₀ ip x u xu ▸ t.diagram.identity z p₁ jp y v yv ▸ xy
-  · intro i j a₀ b₀ ij ia ib
-    obtain ⟨rfl,rfl⟩ := tag ij
-    exact (index p ia).symm ▸ (index t ib).symm ▸ ab
+  · chaseₛ [p.diagram, t.diagram]
+  · chaseₛ
 
 /-- 后继的旧入腿先通过前驱阶段，再通过超幂；两个交换方块的复合给出新方块。 -/
 theoremₛ dj_history_copy_successor_l (Z)
@@ -176,16 +166,8 @@ theoremₛ dj_history_copy_successor_l (Z)
     have hi := (h.domain i).mpr ⟨j,ij⟩
     have le := (dj_diagram_order_l k sd).mpr ⟨hi,pre.predecessor_mem,
       ((pre i).mp hi).elim Or.inr (fun same => .inl (Z.1.eq_of_same_members i ξ same))⟩
-    obtain_dep ⟨p₀,ip₀⟩ := sd.relation.map_l le
-    obtain_dep ⟨q₀,iq₀⟩ := td.relation.map_l le
-    have comp₀ := s'.relation.comp_graph_l ((gs₀ i ξ p₀).mpr (.inl ip₀))
-      ((gs₀ ξ α e₀).mpr (.inr ⟨rfl,.inr last₀⟩)) ((gs₀ i α p).mpr (.inr ⟨rfl,.inr ip⟩))
-    have comp := t'.relation.comp_graph_l ((gs i ξ q₀).mpr (.inl iq₀))
-      ((gs ξ α e).mpr (.inr ⟨rfl,.inr last⟩)) ((gs i α q).mpr (.inr ⟨rfl,.inr iq⟩))
-    intro x y z w xy xz yw
-    obtain_dep ⟨u,xu,uz⟩ := (comp₀.2 x z).mp xz
-    obtain_dep ⟨v,yv,vw⟩ := (comp.2 y w).mp yw
-    balance [tip, (h.square i ξ j h₀ p₀ q₀ ij hξ ip₀ iq₀ x y u v xy xu yv)]
+    chaseₛ [sd.relation.map_l, td.relation.map_l, h.square, tip,
+      s'.relation.comp_graph_l, t'.relation.comp_graph_l, gs₀, gs]
   obtain_dep ⟨J',copy,restr,entry⟩ := h.append_l k sd td s' t' hβ src.2 dst.2 cf crit qs₀ qs ks₀ ks gs₀ gs leg
   have sub : M.MemberSubset α β := fun i hi => (hβ i).mpr (.inl hi)
   have p₀ := H₀.compare_prefix_l Z s sub

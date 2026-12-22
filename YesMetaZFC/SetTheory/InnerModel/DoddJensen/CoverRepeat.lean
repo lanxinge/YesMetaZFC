@@ -76,8 +76,7 @@ theoremₛ repeat_cc_l .. (wide : Lr_wide_d ω κ)
   have fk : Fn0_d ω κ g := (fn0_of_function_l k idx).retarget_l (by
     intro i b ib
     obtain_dep ⟨_, y, iy, yb⟩ := (lift i b).mp ib
-    obtain_dep ⟨_, x, _, xy⟩ := (comp i y).mp iy
-    exact h.index_low_l Z hw xy fe num yb)
+    balance [h.index_low_l] via [(comp i y).mp iy])
   obtain_dep ⟨γ, gk, bound⟩ := wide g fk
   apply rep G fp ⟨γ, gk, ?_⟩
   · refine ⟨fun i y iy => (image i y iy).1, ?_⟩
@@ -87,9 +86,7 @@ theoremₛ repeat_cc_l .. (wide : Lr_wide_d ω κ)
     obtain_dep ⟨y, xy⟩ := m.value_l (fb.bound_l ix).2
     exact (m.mem_l Z hw (h.fixed z zk) xy).mpr
       (common i y ((comp i y).mpr ⟨(fn.bound_l ix).1, x, ix, xy⟩))
-  · intro i y iy
-    obtain_dep ⟨b, _, yb⟩ := num.1.2.2 y (fp.bound_l iy).2
-    exact ⟨b, bound i b ((lift i b).mpr ⟨(fp.bound_l iy).1, y, iy, yb⟩), yb⟩
+  · chaseₛ
 
 end Dj_lift_d
 

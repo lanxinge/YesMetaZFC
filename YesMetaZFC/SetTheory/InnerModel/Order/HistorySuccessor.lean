@@ -90,13 +90,11 @@ theoremₛ rw_op_insert_in_l (hKP : M.Models KP) {C T F G r a p q U R V S}
     constructor
     · intro x hxX
       rcases (hx' x).mp hxX with hxX | hxp
-      · obtain_dep ⟨y, hyY, w, hwT, hw⟩ := old x hxX
-        exact ⟨y, (hy' y).mpr (Or.inl hyY), w, tb w hwT, hw⟩
+      · chaseₛ
       · subst x; exact ⟨q, (hy' q).mpr (Or.inr rfl), W, hL W (by simp), hwq⟩
     · intro y hyY
       rcases (hy' y).mp hyY with hyY | hyq
-      · obtain_dep ⟨x, hxX, w, hwT, hw⟩ := back y hyY
-        exact ⟨x, (hx' x).mpr (Or.inl hxX), w, tb w hwT, hw⟩
+      · chaseₛ
       · subst y; exact ⟨p, (hx' p).mpr (Or.inr rfl), W, hL W (by simp), hwq⟩
 
 end YesMetaZFC.SetTheory.InnerModel

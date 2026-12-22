@@ -138,24 +138,24 @@ theoremₛ Ra_fs_cert_d.space_l (Z) {ω X b E m D H} (hw : M.IsOmega ω)
     subst F
     exact (ra_fs_next_iff_l Z (ow.mem iw) sj ((sat i).mp ih ((hs i).mpr (.inl ib)) A iA)).mp next
 
-/-- 完整有限赋值空间的整份有界证书都在原 Jensen 层。 -/
-theoremₛ ja_finite_space_cert_l (Z) {ω A α C X b E} (hw)
-    (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hx : M.mem X C) (bw : M.mem b ω)
+/-- 含每个有限幂的 rud 闭包也包含核验给定有限幂的整张表。 -/
+theoremₛ rd_finite_space_cert_l (Z) {ω C X b E} (hw)
+    (cl : Rd_closed_d C) (wc : M.MemberSubset ω C) (hx : M.mem X C)
+    (powers : ∀ i, M.mem i ω → ∃ F, M.mem F C ∧ M.IsFunctionSpace (kp_pair_l (ZF.modelsKP Z)) F i X)
+    (bw : M.mem b ω)
     (hE : M.IsFunctionSpace (kp_pair_l (ZF.modelsKP Z)) E b X) :
     ∃ m D H, M.mem m C ∧ M.mem D C ∧ M.mem H C ∧ Ra_fs_cert_d X b E m D H := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
-  have cl := (ja_value_closed_l K oa hC).1
   obtain_dep ⟨w, hw', wnat⟩ := KPi.exists_omega_l K
   have nat i : M.mem i ω ↔ KP.N0_d i := (hw'.eq_l Z.1 hw) ▸ wnat i
   obtain_dep ⟨m, hs, mw⟩ := hw.1.2 b bw
   let φ : BinarySchema 1 := { code := closedₛ Formula.isFunctionSpace kpair_convention_l .newest (.bound 1) (.bound 2) }
-  let ρ : Env M 1 := ⟨fun _ => X, fun _ => X⟩
-  have sat i F : φ.denote ρ i F ↔ M.IsFunctionSpace I F i X := by
+  have sat i F : φ.denote envₛ[X] i F ↔ M.IsFunctionSpace I F i X := by
     simp only [φ, schema_read, Formula.satisfies_isFunctionSpace_iff I Z.1]; rfl
-  have ex i (hi : M.mem i m) := ja_finite_space_l Z hw oa hC hx (ow.transitive m mw i hi)
+  have ex i (hi : M.mem i m) := powers i (ow.transitive m mw i hi)
   have uniq {i F G : M.Domain} (hf : M.IsFunctionSpace I F i X) (hg : M.IsFunctionSpace I G i X) :
       F = G := Z.1.eq_of_same_members F G fun f => (hf f).trans (hg f).symm
   obtainₛ H, hn, read := ⟪i ∈ m ↦ F ∈ C | sat(i, F)⟫ using I
@@ -176,7 +176,7 @@ theoremₛ ja_finite_space_cert_l (Z) {ω A α C X b E} (hw)
     · exact (hs e).mpr (.inl lt)
     · exact (he b gt).elim
   obtain_dep ⟨B, bD, eB⟩ := fn.2.1 e em
-  refine ⟨m, D, H, ja_natural_mem_l Z hC hx ((nat m).mp mw), dc, hc, (nat b).mp bw, hs, fn,
+  refine ⟨m, D, H, wc m mw, dc, hc, (nat b).mp bw, hs, fn,
     ⟨e, em, he, B, bD, eB, (ra_fs_zero_iff_l Z he).mpr (((read e B).mp eB).2)⟩,
     ?_, (read b E).mpr ⟨hs.predecessor_mem, hE⟩⟩
   intro i ib

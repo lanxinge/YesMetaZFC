@@ -63,8 +63,7 @@ theoremₛ it_rel_diagram_image_l {α L Q G} (h : It_rel_diagram_d (kp_pair_l k)
       ∃ a b Y S, Rd_entry_d a b Q ∧ Smdl_d (kp_pair_l k) b Y S ∧ e a = i ∧ e b = c ∧ e Y = X ∧ e S = R := by
     obtain_dep ⟨a, b, ab, ha, rfl⟩ := (image_entries_l e full h.model_function.1 _ _).mp ic
     obtain_dep ⟨Y, S, m₀⟩ := h.models a b ab
-    obtain ⟨eqY, eqS⟩ := smdl_unique_l (kp_pair_l l) (image_smdl_l e ei full k l m₀) m
-    exact ⟨a, b, Y, S, ab, m₀, ha, rfl, eqY, eqS⟩
+    balance via [smdl_unique_l (kp_pair_l l) (image_smdl_l e ei full k l m₀) m]
   refine ⟨(dj_linear_order_image_l k l e ei full h.order linear).1,
     KP.kp_function_image_l k l e ei full h.model_function, kp_domain_image_l k l e ei full h.model_domain, ?_,
     KP.kp_function_image_l k l e ei full h.map_function, kp_domain_image_l k l e ei full h.map_domain, ?_, ?_, ?_⟩

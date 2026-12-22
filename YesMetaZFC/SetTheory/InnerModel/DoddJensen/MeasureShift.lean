@@ -35,8 +35,7 @@ theoremₛ trace_model_l (ux : M.MemberSubset U X) (si : Dj_at_d Q K V i a A N c
     · obtain ⟨_, rfl, rfl⟩ := h.root i a A N c R empty si
       exact ux
     · obtain_dep ⟨q, T, F, v, E, st⟩ := h.at_l (h.diagram.order.ordinal.transitive i hi t step.predecessor_mem)
-      obtain_dep ⟨_, _, next⟩ := h.successor t i q T F v E a A N c R step st si
-      obtain_dep ⟨_, _, _, _, _, _, _, _, _, pred, _⟩ := next
+      obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, pred, _⟩ := h.successor t i q T F v E a A N c R step st si
       exact fun x hx => ((pred x).mp hx).1
     · obtain_dep ⟨_, _, _, _, _, _, _, _, dst, _⟩ := h.limit_access_l Z hi lim si
       exact dst.2.1
@@ -89,10 +88,7 @@ theoremₛ Ra_fin_map_d.comp_l {X U Y V T W f g}
   have mid {x z} (xz : Rd_entry_d x z h) := ((read x z).mp xz).2
   have m : Ra_fin_map_d k X U T W h := by
     refine ⟨⟨fn, ?_⟩, ?_, ?_, ?_, ?_⟩
-    · intro x y z xz yz
-      obtain_dep ⟨a, xa, az⟩ := mid xz
-      obtain_dep ⟨b, yb, bz⟩ := mid yz
-      exact p.inject.2 x y b (q.inject.2 a b z az bz ▸ xa) yb
+    · chaseₛ [p.inject, q.inject]
     · intro x y r s xr ys
       obtain_dep ⟨_, xu, ur⟩ := mid xr
       obtain_dep ⟨_, yv, vs⟩ := mid ys

@@ -17,9 +17,7 @@ include hw m
 theoremₛ dj_ordinal_preimage_l (ba : Rd_entry_d β α j) (oa : M.IsOrdinal α) :
     β = α ∨ M.mem β α := by
   obtain_dep ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := m.graph
-  have ord := m.delta_l Z hw (KP.ord0_m (.newest : Term 1)) (by simp -implicitDefEqProofs)
-    (KP.ord0_delta_l ..) ⟨fun _ => β,fun _ => β⟩ ⟨fun _ => α,fun _ => α⟩ (fun _ => ba)
-  have ob : M.IsOrdinal β := (KP.ord0_sat_l k ..).mp (ord.mpr ((KP.ord0_sat_l k ..).mpr oa))
+  have ob : M.IsOrdinal β := by transferₛ from oa via m
   rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | gt
   · exact .inl eq
   · exact .inr lt

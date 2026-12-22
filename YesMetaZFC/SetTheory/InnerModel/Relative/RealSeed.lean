@@ -42,10 +42,9 @@ theoremₛ tc_real_reach_mem_l {A T} (tr : M.TransitiveSet T) (hA : M.mem A T)
 theoremₛ tc_real_reach_l (z : M.Models ZF) {ω A T} (hω : M.IsOmega ω)
     (reals : ∀ r, M.mem r A → Fn0_d ω ω r) (tc : Tc_d (M := M) A T) :
     ∀ x, M.mem x T ↔ tc_real_reach_d M 4 x A := by
-  let σ : Env M 1 := ⟨fun _ => A,fun _ => A⟩
   let φ : UnarySchema 1 := {
     code := closedₛ[cr_reach_free_l 4 _ _ rfl rfl] cr_reach_m 4 .newest (.bound 1) }
-  have hit x : φ.denote σ x ↔ tc_real_reach_d M 4 x A := readₛ cr_reach_sat_l z.1 4 ..
+  have hit x : φ.denote envₛ[A] x ↔ tc_real_reach_d M 4 x A := readₛ cr_reach_sat_l z.1 4 ..
   obtainₛ S, hS := ⟪x ∈ T | hit(x)⟫
   have read x : M.mem x S ↔ tc_real_reach_d M 4 x A :=
     (hS x).trans ⟨And.right, fun h => ⟨tc_real_reach_mem_l tc.1 tc.2.1 4 h, h⟩⟩

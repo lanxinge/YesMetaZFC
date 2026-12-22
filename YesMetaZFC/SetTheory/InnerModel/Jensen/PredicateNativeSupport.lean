@@ -40,14 +40,7 @@ theoremₛ Ra_ns_d.image_l (k : M.Models KP) {c R X A d S Y B j W P a i s W' P' 
     (sx : Spred_d (kp_pair_l k) c X A R) (sy : Spred_d (kp_pair_l k) d Y B S)
     (f : Spred_s0map_d (kp_pair_l k) c R d S j sx.1 sy.1) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (ww : Rd_entry_d W W' j) (pp : Rd_entry_d P P' j) (aa : Rd_entry_d a a' j) (ii : Rd_entry_d i i' j) (ss : Rd_entry_d s s' j) :
-    Ra_ns_d k W P a i s ↔ Ra_ns_d k W' P' a' i' s' := by
-  let ρ (W P a i s : M.Domain) : Env M 5 := ⟨fun l => [W,P,a,i,s].get l,fun _ => W⟩
-  let φ := ra_ns_m (.bound 0 : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-  have read W P a i s : Formula.satisfies (ρ W P a i s) φ ↔ Ra_ns_d k W P a i s := ra_ns_sat_l k ..
-  have pc : φ.FreeClosed := by balance [ra_ns_m_freeClosed, Eq.refl]
-  have image : ∀ l, Rd_entry_d ((ρ W P a i s).bound l) ((ρ W' P' a' i' s').bound l) j :=
-    Fin.cases ww (Fin.cases pp (Fin.cases aa (Fin.cases ii (Fin.cases ss (fun l => l.elim0)))))
-  exact (read W P a i s).symm.trans ((f.base_l _ k sx sy tx ty (ra_ns_delta_l ..) pc _ _ image).trans (read W' P' a' i' s'))
+    Ra_ns_d k W P a i s ↔ Ra_ns_d k W' P' a' i' s' := by transferₛ via f
 
 theoremₛ Ra_ns_d.unique_l (Z : M.Models ZF) {ω W W' P a a' i i' s s'} (hw : M.IsOmega ω)
     (h : Ra_ns_d (ZF.modelsKP Z) W P a i s) (g : Ra_ns_d (ZF.modelsKP Z) W' P a' i' s') :
@@ -74,8 +67,7 @@ theoremₛ Ra_ns_d.unique_l (Z : M.Models ZF) {ω W W' P a a' i i' s s'} (hw : M
     obtain ⟨un,xU⟩ := h.2.2.1.bound_l ux
     obtain_dep ⟨y,yU,uy⟩ := g.2.2.1.2.1 u un
     exact f.2 u y x (g.2.2.2.2 u un y yU uy) (h.2.2.2.2 u un x xU ux) ▸ uy
-  exact ⟨eq,rfl,(fn0_function_l k hf.2.2.1).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l k hg.2.2.1).1.1
-    (fun _ _ => ⟨sub hf hg,sub hg hf⟩)⟩
+  chaseₛ [hf.2.2, Z, hg.2.2]
 
 /-- 从实际支持读回 Skolem 名字，并恢复序数实参界。 -/
 theoremₛ Ra_ns_d.read_l (Z) {ω ρ W P a i s} (hw)
@@ -111,8 +103,7 @@ theoremₛ ja_ns_exists_l (Z) {ω A α B ρ a m D r i n s} (hw)
   obtain_dep ⟨ha,T,E,roots,re⟩ := ha
   obtain_dep ⟨V,b,X,η,S,t,Y,θ,Q,H,G,c,z,j,vB,bB,xB,ηB,sB,tB,yB,θB,qB,hB',gB,cB,zB,jB,ix⟩ :=
     ja_ix_exists_l Z hw oa hB nat iw ha
-  obtain_dep ⟨_,hz,_,pair⟩ := ix.read_l Z hw
-  obtain_dep ⟨m',_,r',_,_,ha',hg,hc,hz'⟩ := hz
+  obtain_dep ⟨_, ⟨m',_,r',_,_,ha',hg,hc,hz'⟩, _, pair⟩ := ix.read_l Z hw
   have rw := (hw.isOrdinal k).transitive m' ha'.2.1.1 r' ha'.2.2
   have zw := oc_pair_natural_l I Z hw (oc_seq_natural_l I Z hw hg.1 hc) rw hz'
   have jw := oc_pair_natural_l I Z hw zw iw pair

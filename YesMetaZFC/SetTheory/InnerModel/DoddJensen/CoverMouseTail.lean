@@ -40,9 +40,8 @@ local_alias "I" => kp_pair_l k
 
 include Z in
 theoremₛ dj_tail_filter_l (ξ c d : M.Domain) : ∃ F, ∀ x, M.mem x F ↔ Dj_eventual_d ξ c d x := by
-  obtainₛ P,pow := ⟪𝒫(d)⟫
-  obtainₛ F,read := ⟪x ∈ P | Dj_eventual_d(ξ,c,d,x)⟫
-  exact ⟨F,fun x => (read x).trans ⟨And.right,fun h => ⟨(pow x).mpr h.1,h⟩⟩⟩
+  letₛ F := ⟪x ∈ (𝒫(d) as P) | Dj_eventual_d(ξ,c,d,x)⟫ with read
+  exact ⟨F,fun x => (read x).trans ⟨And.right,fun h => ⟨(hP x).mpr h.1,h⟩⟩⟩
 
 include Z in
 theoremₛ Dj_tail_level_d.trace_l (f : ∀ x, M.mem x F ↔ Dj_eventual_d ξ c d x)

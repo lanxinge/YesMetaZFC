@@ -75,14 +75,9 @@ theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
       ((read pp oo .eq).trans (((h.equality P' O').trans ((and_iff_right (name_image pp)).trans (and_iff_right (name_image oo)))).symm))
   have eqv : Qt_equiv_d N₀ E₀ := by
     constructor
-    · intro P pn
-      obtain_dep ⟨P',p'n,pp⟩ := rfn.2.2 P pn
-      exact (eq pp pp).mpr (h.equivalence.refl P' p'n)
+    · chaseₛ
     · intro P O po
-      obtain_dep ⟨pn,on,_⟩ := (equality P O).mp po
-      obtain_dep ⟨P',_,pp⟩ := rfn.2.2 P pn
-      obtain_dep ⟨O',_,oo⟩ := rfn.2.2 O on
-      exact (eq oo pp).mpr (h.equivalence.symm P' O' ((eq pp oo).mp po))
+      chaseₛ [rfn.2, h.equivalence]
     · intro P O T po ot
       obtain_dep ⟨pn,on,_⟩ := (equality P O).mp po
       have tn := ((equality O T).mp ot).2.1
@@ -111,8 +106,7 @@ theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
     balance [Iff.mpr, classes.kernel_l, Z.1, ((eq pp oo).mpr ((h.classes.kernel_l Z.1 h.equivalence pw ow).mp rfl))]
   obtain_dep ⟨S₀,rel,edges⟩ := ra_nq_edges_l Z N₀ q₀ B₀ Q₀ X₀ (v .mem) (v .mark)
   refine ⟨N₀,E₀,q₀,X₀,S₀,j₀,g₀,names,equality,eqv,classes,rinj,image,⟨gf,fun _ _ _ => inj⟩,rel,edges,?_,?_⟩
-  · intro P U V pu
-    exact ⟨rep pu,fun pV => commute P U V pu ((proj P V).mpr ⟨(classes.function.bound_l pu).1,pV⟩)⟩
+  · chaseₛ
   intro U V U' V' uu vv
   have eqClass : U = V ↔ U' = V' := ⟨fun e => gf.1.2 V U' V' (e ▸ uu) vv,fun e => inj (e ▸ uu) vv⟩
   have edge_at {P O} (pu : Rd_entry_d P U q₀) (ov : Rd_entry_d O V q₀) :

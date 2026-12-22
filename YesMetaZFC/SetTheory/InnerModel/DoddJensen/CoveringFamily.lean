@@ -100,8 +100,6 @@ theoremₛ Dj_core_d.union_cover_l (inf : M.IsInfiniteCardinal I ω μ)
   obtainₛ U,un := ⟪⋃ F⟫
   refine ⟨U,cf.union_l Z hw un,fun x xx => (un x).mpr (hit x xx),
     ZFC.infinite_union_l I C hw inf size un ?_⟩
-  intro y yf
-  obtain_dep ⟨_,f,_,inj⟩ := small y yf
-  exact ⟨f,inj⟩
+  balance via [small]
 
 end YesMetaZFC.SetTheory.InnerModel

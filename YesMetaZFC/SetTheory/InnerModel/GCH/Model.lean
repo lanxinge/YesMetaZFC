@@ -39,8 +39,7 @@ theoremₛ jh_subset_bound_l (hZFC) {ω κ θ V x} (hω hκ)
   obtainₛ G, hG := ⟪idₛ(κ)⟫ using I
   have hc := ZF.infinite_insert_l I hZF hω hκ ⟨G, hG.1⟩ hA
   obtain_dep ⟨X, hs, hAX, hXκ⟩ := Internal.s1_hull_l I hZFC hω hκ ⟨x, hU 1⟩ hAU hc
-  obtain_dep ⟨b, B, F, hb, hf, hbx, fixed⟩ := jc_bounded_condensation_l hM ha.1 ha.2 hs
-  obtain ⟨H, hH⟩ := hbx
+  obtain_dep ⟨b, B, F, hb, hf, ⟨H, hH⟩, fixed⟩ := jc_bounded_condensation_l hM ha.1 ha.2 hs
   obtain ⟨K, hK⟩ := hXκ
   have hbθ := (hθ.2 b hb.1).mpr (ZF.exists_compositionInjection hZF I hH hK)
   have hxx := fixed κ hκ.1.1.transitive (fun z hz => hAX z ((hA z).mpr (Or.inl hz)))

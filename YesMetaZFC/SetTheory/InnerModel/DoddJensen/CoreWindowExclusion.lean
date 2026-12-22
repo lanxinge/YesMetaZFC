@@ -53,8 +53,6 @@ theoremₛ Dj_window_model_d.exclude_l {μ} (hd : M.IsHartogsNumber I δ μ)
   apply h.exclude_l Z hw m left right kn at' fix nd inside bn
   apply lower a ad S front sub
   apply h.pull_l Z hw m left right kn at' chain
-  intro i f edge
-  obtain_dep ⟨g,gf⟩ := hit i f edge
-  exact ⟨g,gf,recover g f gf (rows i f edge)⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

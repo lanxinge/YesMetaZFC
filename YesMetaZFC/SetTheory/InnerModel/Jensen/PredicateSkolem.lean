@@ -165,6 +165,48 @@ theoremₛ pr_skw_body_congr_l (k) ..
   simp only [pr_skw_body_m, Formula.satisfies_conj_iff, pr_osc_sat_l k hs tr, pr_cut_term_sat_l _ k hs tr,
     pr_sw_min_sat_l k hs tr, hw, hx, hu, ha, hi, hf]
 
+/-- 良序使用的谓词与证书使用的谓词可以分别取迹。 -/
+private theoremₛ ra_sw_segment_l (Z : M.Models ZF) {A B A' B' α β C L x u a i s : M.Domain}
+    (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (ob : M.IsOrdinal β) (ord : Ra_order_value_d A β C L)
+    (old : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y A'))
+    (marks : ∀ y, M.mem y C → (M.mem y B ↔ M.mem y B')) (amen : Ra_closed_d B C) :
+    let k := ZF.modelsKP Z
+    (∃ w V S E b p T D : {y // M.mem y C},
+      (Ra_cut_d A' T.val D.val ∧ Ra_osc_d D.val b.val p.val T.val V.val S.val) ∧
+      Ra_cut_d B' V.val E.val ∧ Ra_sw_min_d k E.val V.val S.val u a i s w.val x) ↔
+      Ra_sw_val_d k B C L u a i s x := by
+  let k := ZF.modelsKP Z
+  let K := ZF.models_kpi_l Z
+  have tr := ja_value_trans_l K hC
+  have trace {V E} (vC : M.mem V C) (h : Ra_cut_d B' V E) (y : M.Domain) (hy : M.mem y V) :
+      M.mem y B ↔ M.mem y E :=
+    (marks y (tr V vC y hy)).trans (((ra_cut_iff_l.mp h) y).trans (and_iff_right hy)).symm
+  dsimp only
+  constructor
+  · rintro ⟨w, V, S, E, b, p, T, D, hist, cut, hw, check, least, value⟩
+    obtain_dep ⟨d, od, hV⟩ := (ja_order_seg_cert_l Z oa hC V.property old).mp ⟨b, p, T, D, hist⟩
+    have tv := (ra_order_coherence_l K od hV).1
+    have init := ra_order_inside_l K od ob hV ord V.property
+    have eq {y} (hy : M.mem y V.val) := ra_sw_pack_trace_l (C := C) (u := u) (a := a) (i := i) (s := s)
+      k tv init.1 hy (trace V.property cut)
+    refine ⟨w.val, w.property, (eq hw).mpr check, fun y hy => ?_, value⟩
+    obtain ⟨yv, h⟩ := (init.2 y w.val hw).mp hy
+    exact fun h' => least y yv h ((eq yv).mp h')
+  · rintro ⟨w, wC, check, least, value⟩
+    obtain_dep ⟨d, V, vC, S, od, hV, wV⟩ := ja_order_cover_l Z oa hC wC
+    obtain ⟨b, p, T, D, hist⟩ := (ja_order_seg_cert_l Z oa hC vC old).mpr ⟨d, od, hV⟩
+    have sC := (hist.2.2.1.mem_l M tr p.property).2
+    obtain ⟨E, cut⟩ := ra_cut_exists_l k B V
+    have cut' : Ra_cut_d B' V E := ra_cut_iff_l.mpr fun y => ((ra_cut_iff_l.mp cut) y).trans
+      (and_congr_right fun hy => marks y (tr V vC y hy))
+    have eC := amen.2 V vC E cut
+    have tv := (ra_order_coherence_l K od hV).1
+    have init := ra_order_inside_l K od ob hV ord vC
+    have eq {y} (hy : M.mem y V) := ra_sw_pack_trace_l (C := C) (u := u) (a := a) (i := i) (s := s)
+      k tv init.1 hy (trace vC cut')
+    exact ⟨⟨w, wC⟩, ⟨V, vC⟩, ⟨S, sC⟩, ⟨E, eC⟩, b, p, T, D, hist, cut', wV,
+      (eq wV).mp check, fun y hy h hy' => least y ((init.2 y w wV).mpr ⟨hy, h⟩) ((eq hy).mpr hy'), value⟩
+
 theoremₛ pr_skw_read_l (Z : M.Models ZF) {A B α β c C R L}
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (ob : M.IsOrdinal β) (ord : Ra_order_value_d A β C L)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
@@ -179,43 +221,13 @@ theoremₛ pr_skw_read_l (Z : M.Models ZF) {A B α β c C R L}
   let i := (ρ.bound 3).val
   let s := (ρ.bound 4).val
   let x := (ρ.bound 0).val
-  let P := Ra_sw_pack_d k A C u a i s
   have read : Formula.satisfies ρ pr_skw_m ↔ ∃ w V S E b p T D : {y // M.mem y C},
       (Ra_cut_d B T.val D.val ∧ Ra_osc_d D.val b.val p.val T.val V.val S.val) ∧
       Ra_cut_d B V.val E.val ∧ Ra_sw_min_d k E.val V.val S.val u a i s w.val x := by
     simp only [pr_skw_m, rt_exists_m, pr_skw_body_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       pr_osc_sat_l k hs tr, pr_cut_term_sat_l _ k hs tr, pr_sw_min_sat_l k hs tr]
     rfl
-  have trace {V E} (vC : M.mem V C) (h : Ra_cut_d B V E) (y : M.Domain) (hy : M.mem y V) :
-      M.mem y A ↔ M.mem y E :=
-    (same y (tr V vC y hy)).trans (((ra_cut_iff_l.mp h) y).trans (and_iff_right hy)).symm
-  change Formula.satisfies ρ pr_skw_m ↔
-    ∃ w, M.mem w C ∧ P w ∧ (∀ t, Rd_entry_d t w L → ¬ P t) ∧ Ra_sw_first_d w x
-  rw [read]
-  constructor
-  · rintro ⟨w, V, S, E, b, p, T, D, hist, cut, hw, check, least, value⟩
-    obtain_dep ⟨d, od, hV⟩ := (ja_order_seg_cert_l Z oa hC V.property same).mp ⟨b, p, T, D, hist⟩
-    have tv := (ra_order_coherence_l K od hV).1
-    have init := ra_order_inside_l K od ob hV ord V.property
-    have eq {y} (hy : M.mem y V.val) := ra_sw_pack_trace_l (C := C) (u := u) (a := a) (i := i) (s := s)
-      k tv init.1 hy (trace V.property cut)
-    refine ⟨w.val, w.property, (eq hw).mpr check, fun y hy => ?_, value⟩
-    obtain ⟨yv, h⟩ := (init.2 y w.val hw).mp hy
-    exact fun h' => least y yv h ((eq yv).mp h')
-  · rintro ⟨w, wC, check, least, value⟩
-    obtain_dep ⟨d, V, vC, S, od, hV, wV⟩ := ja_order_cover_l Z oa hC wC
-    obtain ⟨b, p, T, D, hist⟩ := (ja_order_seg_cert_l Z oa hC vC same).mpr ⟨d, od, hV⟩
-    have sC := (hist.2.2.1.mem_l M tr p.property).2
-    obtain ⟨E, cut⟩ := ra_cut_exists_l k A V
-    have cut' : Ra_cut_d B V E := ra_cut_iff_l.mpr fun y => ((ra_cut_iff_l.mp cut) y).trans
-      (and_congr_right fun hy => same y (tr V vC y hy))
-    have eC := (ja_value_closed_l K oa hC).2 V vC E cut
-    have tv := (ra_order_coherence_l K od hV).1
-    have init := ra_order_inside_l K od ob hV ord vC
-    have eq {y} (hy : M.mem y V) := ra_sw_pack_trace_l (C := C) (u := u) (a := a) (i := i) (s := s)
-      k tv init.1 hy (trace vC cut')
-    exact ⟨⟨w, wC⟩, ⟨V, vC⟩, ⟨S, sC⟩, ⟨E, eC⟩, b, p, T, D, hist, cut', wV,
-      (eq wV).mp check, fun y hy h hy' => least y ((init.2 y w wV).mpr ⟨hy, h⟩) ((eq hy).mpr hy'), value⟩
+  exact read.trans (ra_sw_segment_l Z oa hC ob ord same same (ja_value_closed_l K oa hC))
 
 /-- 任意槽位上的证书等价于同一张选值图的原证书。 -/
 theoremₛ pr_skw_body_read_l (Z) {A B α β c C R L}
@@ -270,8 +282,7 @@ theoremₛ ra_sw_cert_value_l (Z) {A B α β c C R L x u a i s}
       Ra_sw_val_d (ZF.modelsKP Z) A C L u a i s x := by
   let k := ZF.modelsKP Z
   let tr := ja_value_trans_l (ZF.models_kpi_l Z) hC
-  let ρ : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) 5 := ⟨fun j =>
-    [⟨x, xC⟩, ⟨u, uC⟩, ⟨a, aC⟩, ⟨i, iC⟩, ⟨s, sC⟩].get j, fun _ => ⟨x, xC⟩⟩
+  let ρ := envₛ[(smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) | x, u, a, i, s]
   have cert (v : Fin 8 → {y // M.mem y C}) : Formula.satisfies (rt_push_d ρ 8 v)
       (pr_skw_body_m (fun j => .bound ⟨j.val, by omega⟩) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12)) ↔
       Ra_sw_cert_d k B (v 0).val (v 1).val (v 2).val (v 3).val (v 4).val (v 5).val (v 6).val (v 7).val x u a i s := by
@@ -301,50 +312,37 @@ theoremₛ Ra_sw_val_d.unique_l {k} {A C L u a i s x y}
   · exact (qm p lt hp).elim
   · exact (pm q lt hq).elim
 
-/-- 原生内部 Σ₁ 式有见证时，统一的 Σ₁ 图选出唯一返回值，且该值满足原式。 -/
-theoremₛ ja_skw_l (Z) {ω A B α c C R n F r}
-    (hw : M.IsOmega ω) (oa hC hs same)
-    (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 4)
-    (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω (ρ.bound 1).val n F r) (hi : M.mem (ρ.bound 2).val ω) :
-    let P := Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω c C (ρ.bound 0).val (ρ.bound 1).val (ρ.bound 2).val (ρ.bound 3).val
-    (∀ x : {y // M.mem y C}, Formula.satisfies (ρ.push x) pr_skw_m → P x.val) ∧
-      ((∃ x : {y // M.mem y C}, P x.val) → ∃ x : {y // M.mem y C}, Formula.satisfies (ρ.push x) pr_skw_m ∧
-        ∀ y : {y // M.mem y C}, Formula.satisfies (ρ.push y) pr_skw_m → y = x) := by
+/-- 对任意良序取最小的整份证书。只要求解释谓词在载体中可截取。 -/
+theoremₛ Ra_sw_val_d.realizes_l (Z : M.Models ZF) {ω A α B c C R L u a i s n F r}
+    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
+    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (closed : Ra_closed_d B C)
+    (wo : M.IsSetCodedWellOrder (kp_pair_l (ZF.modelsKP Z)) L C)
+    (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a n F r)
+    (aC : M.mem a C) (uC : M.mem u C) (hi : M.mem i ω) :
+    let P := Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω c C u a i s
+    let Q := Ra_sw_val_d (ZF.modelsKP Z) B C L u a i s
+    (∀ x : {y // M.mem y C}, Q x.val → P x.val) ∧
+      ((∃ x : {y // M.mem y C}, P x.val) → ∃ x : {y // M.mem y C}, Q x.val) := by
   let k := ZF.modelsKP Z
-  let K := ZF.models_kpi_l Z
-  have tr := ja_value_trans_l K hC
-  have cl := (ja_value_closed_l K oa hC).1
-  obtain_dep ⟨β, L, ob, hL⟩ := ja_order_rep_l Z oa hC
-  have wo := (ra_order_coherence_l K ob hL).2.1
-  let u := (ρ.bound 0).val
-  let a := (ρ.bound 1).val
-  let i := (ρ.bound 2).val
-  let s := (ρ.bound 3).val
-  let P := Ssk_wit_d (kp_pair_l k) ω c C u a i s
-  let Q := Ra_sw_pack_d k A C u a i s
-  have read (x : {y // M.mem y C}) : Formula.satisfies (ρ.push x) pr_skw_m ↔
-      ∃ w, M.mem w C ∧ Q w ∧ (∀ t, Rd_entry_d t w L → ¬ Q t) ∧ Ra_sw_first_d w x.val :=
-    pr_skw_read_l Z oa hC ob hL hs same (ρ.push x)
-  have cut {U D} (hU : M.mem U C) : Ra_cut_d A U D ↔ Ra_cut_d B U D := by
-    simp only [ra_cut_iff_l]
-    exact forall_congr' fun y => iff_congr Iff.rfl (and_congr_right fun hy => same y (tr U hU y hy))
-  have truth_at (x : {y // M.mem y C}) := ja_s1_witness_local_l Z hw oa hC hs same ha
-    (ρ.bound 1).property (ρ.bound 0).property hi x.property (s := s)
+  have cl := closed.1
+  let Q := Ra_sw_pack_d k B C u a i s
+  have truth_at (x : {y // M.mem y C}) := ja_s1_witness_local_l Z hw oa hC hs closed ha
+    aC uC hi x.property (s := s)
   refine ⟨fun x hx => ?_, ?_⟩
-  · obtain_dep ⟨w, _, h, _, hx⟩ := (read x).mp hx
+  · obtain_dep ⟨w, _, h, _, hx⟩ := hx
     obtain_dep ⟨v, inC, tag, pred, cert⟩ := h
     obtain_dep ⟨_, _, _, _, pair⟩ := ra_sw_first_l tag
     obtain_dep ⟨_, _, _, _, pair'⟩ := hx
     have eq := (kpair_injective_l M pair pair').1
     obtain_dep ⟨tu, hu, hv, rel, truth⟩ := cert
-    exact (truth_at x).mpr ⟨v 1, inC 1, tu, hu, eq ▸ hv, v 2, inC 2, (cut (inC 1)).mp pred,
+    exact (truth_at x).mpr ⟨v 1, inC 1, tu, hu, eq ▸ hv, v 2, inC 2, pred,
       v 3, v 4, inC 3, inC 4, rel, eq ▸ truth⟩
   · rintro ⟨x, hx⟩
     obtain_dep ⟨U, uC, tu, uU, xU, D, dC, hD, S, W, sC, wC, rel, truth⟩ := (truth_at x).mp hx
     let v : Fin 5 → {y // M.mem y C} := fun j => [x, ⟨U, uC⟩, ⟨D, dC⟩, ⟨S, sC⟩, ⟨W, wC⟩].get j
     obtain_dep ⟨w, tag⟩ := rt_tuple_exists_l k (fun j => (v j).val)
-    have check : Q w := ⟨_, fun j => (v j).property, tag, (cut uC).mpr hD, tu, uU, xU, rel, truth⟩
-    obtainₛ E, mem := ⟪t ∈ C | ra_sw_pack_sat_l(A, C, u, a, i, s, t)⟫
+    have check : Q w := ⟨_, fun j => (v j).property, tag, hD, tu, uU, xU, rel, truth⟩
+    obtainₛ E, mem := ⟪t ∈ C | ra_sw_pack_sat_l(B, C, u, a, i, s, t)⟫
     obtain_dep ⟨p, hp, least⟩ := wo.least E (fun t ht => ((mem t).mp ht).1)
       ⟨w, (mem w).mpr ⟨rd_tuple_mem_l k cl tag (fun j => (v j).property), check⟩⟩
     obtain ⟨pC, pQ⟩ := (mem p).mp hp
@@ -358,10 +356,81 @@ theoremₛ ja_skw_l (Z) {ω A B α c C R n F r}
     have cert := pQ
     obtain ⟨z, inC, pack, _, _⟩ := cert
     let y : {y // M.mem y C} := ⟨z 0, inC 0⟩
-    have val : Ra_sw_val_d k A C L u a i s y.val :=
+    have val : Ra_sw_val_d k B C L u a i s y.val :=
       ⟨p, pC, pQ, strict, ra_sw_first_l pack⟩
-    refine ⟨y, (read y).mpr val, ?_⟩
-    intro y' hy'
-    exact Subtype.ext (Ra_sw_val_d.unique_l ((read y').mp hy') val wo)
+    exact ⟨y,val⟩
+
+/-- 原生内部 Σ₁ 式有见证时，统一的 Σ₁ 图选出唯一返回值，且该值满足原式。 -/
+theoremₛ ja_skw_l (Z) {ω A B α c C R n F r}
+    (hw : M.IsOmega ω) (oa hC hs same)
+    (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 4)
+    (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω (ρ.bound 1).val n F r) (hi : M.mem (ρ.bound 2).val ω) :
+    let P := Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω c C (ρ.bound 0).val (ρ.bound 1).val (ρ.bound 2).val (ρ.bound 3).val
+    (∀ x : {y // M.mem y C}, Formula.satisfies (ρ.push x) pr_skw_m → P x.val) ∧
+      ((∃ x : {y // M.mem y C}, P x.val) → ∃ x : {y // M.mem y C}, Formula.satisfies (ρ.push x) pr_skw_m ∧
+        ∀ y : {y // M.mem y C}, Formula.satisfies (ρ.push y) pr_skw_m → y = x) := by
+  let k := ZF.modelsKP Z
+  let K := ZF.models_kpi_l Z
+  have level := ja_value_congr_l K oa hC same
+  obtain_dep ⟨β, L, ob, hL⟩ := ja_order_rep_l Z oa level
+  have wo := (ra_order_coherence_l K ob hL).2.1
+  have read (x : {y // M.mem y C}) := pr_skw_read_l Z oa level ob hL hs (fun _ _ => Iff.rfl) (ρ.push x)
+  have sk := Ra_sw_val_d.realizes_l Z hw oa level hs (ja_value_closed_l K oa level) wo ha
+    (ρ.bound 1).property (ρ.bound 0).property hi (s := (ρ.bound 3).val)
+  refine ⟨fun x hx => sk.1 x ((read x).mp hx),fun h => ?_⟩
+  obtain_dep ⟨y,val⟩ := sk.2 h
+  exact ⟨y,(read y).mpr val,fun z hz => Subtype.ext (((read z).mp hz).unique_l val wo)⟩
+
+private noncomputable def pr_sw_frame_m {n} (A D b p T V S : Term n) : Formula 1 n :=
+  .conj (pr_base_m (ra_cut_m A T D)) (pr_base_m (ra_osc_m D b p T V S))
+
+derive_free_closed pr_sw_frame_m
+
+set_option backward.isDefEq.respectTransparency false in
+private theoremₛ pr_sw_frame_sat_l (k : M.Models KP) {c C B R}
+    (hs : Spred_d (kp_pair_l k) c C B R) (tr : M.TransitiveSet C) {n}
+    (ρ : Env (smdl_structure_l (kp_pair_l k) (R := R) hs.1.2.1) n) (A D b p T V S : Term n) :
+    Formula.satisfies ρ (pr_sw_frame_m A D b p T V S) ↔
+      Ra_cut_d (A.eval ρ).val (T.eval ρ).val (D.eval ρ).val ∧
+        Ra_osc_d (D.eval ρ).val (b.eval ρ).val (p.eval ρ).val (T.eval ρ).val (V.eval ρ).val (S.eval ρ).val := by
+  rw [pr_sw_frame_m,Formula.satisfies_conj_iff,pr_base_sat_l _ k hs tr _ _ (ra_cut_delta_l ..),
+    pr_base_sat_l _ k hs tr _ _ (ra_osc_delta_l ..)]
+  exact and_congr (by simpa only [pr_eval_l] using
+    (ra_cut_sat_l (pr_env_l _ (hs := hs) ρ) A T D)) (by simpa only [pr_eval_l] using
+    (ra_osc_sat_l k (pr_env_l _ (hs := hs) ρ) D b p T V S))
+
+/-- 把构造谓词作为第六个实参。前五个槽仍依次为值、默认参数、程序、位置和赋值。 -/
+theoremₛ ra_sw_parameter_l (Z : M.Models ZF) {A B α β c C R L : M.Domain}
+    (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (ob : M.IsOrdinal β) (ord : Ra_order_value_d A β C L)
+    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (amen : Ra_closed_d B C) :
+    ∃ φ : Formula 1 6, Pr_sigma1_d φ ∧ φ.FreeClosed ∧
+      ∀ ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 6,
+        (ρ.bound 5).val = A → (Formula.satisfies ρ φ ↔ Ra_sw_val_d (ZF.modelsKP Z) B C L
+          (ρ.bound 1).val (ρ.bound 2).val (ρ.bound 3).val (ρ.bound 4).val (ρ.bound 0).val) := by
+  let k := ZF.modelsKP Z
+  have tr := ja_value_trans_l (ZF.models_kpi_l Z) hC
+  let g : Formula 1 14 :=
+    .conj (pr_sw_frame_m (.bound 13) .newest (.bound 3) (.bound 2) (.bound 1) (.bound 6) (.bound 5))
+      (.conj (pr_cut_m (.bound 6) (.bound 4)) (pr_base_m (ra_sw_min_m (.bound 4) (.bound 6) (.bound 5)
+        (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 7) (.bound 8))))
+  have dg : Pr_delta_d g := .conj (.conj (.pure (ra_cut_delta_l ..)) (.pure (ra_osc_delta_l ..)))
+    (.conj (.cut ..) (.pure (ra_sw_min_delta_l ..)))
+  have cg : g.FreeClosed := ⟨pr_sw_frame_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl,
+    pr_cut_closed_l _ _ rfl rfl,pr_base_closed_l _ (ra_sw_min_m_freeClosed _ _ _ _ _ _ _ _ _
+      rfl rfl rfl rfl rfl rfl rfl rfl rfl)⟩
+  refine ⟨rt_exists_m 8 g,.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
+    (.existsE (.existsE (.bounded dg)))))))),(rt_exists_closed_l _).mpr cg,?_⟩
+  intro ρ eq
+  have read : Formula.satisfies ρ (rt_exists_m 8 g) ↔
+      ∃ w V S E b p T D : {y // M.mem y C},
+        (Ra_cut_d (ρ.bound 5).val T.val D.val ∧ Ra_osc_d D.val b.val p.val T.val V.val S.val) ∧
+        Ra_cut_d B V.val E.val ∧ Ra_sw_min_d k E.val V.val S.val (ρ.bound 1).val
+          (ρ.bound 2).val (ρ.bound 3).val (ρ.bound 4).val w.val (ρ.bound 0).val := by
+    simp only [rt_exists_m,g,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+      pr_sw_frame_sat_l k hs tr,pr_cut_term_sat_l _ k hs tr,pr_sw_min_sat_l k hs tr]
+    rfl
+  rw [eq] at read
+  exact read.trans (ra_sw_segment_l Z oa hC ob ord (fun _ _ => Iff.rfl)
+    (fun _ _ => Iff.rfl) amen)
 
 end YesMetaZFC.SetTheory.InnerModel

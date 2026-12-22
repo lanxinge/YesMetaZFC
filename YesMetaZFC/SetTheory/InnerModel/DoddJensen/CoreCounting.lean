@@ -30,12 +30,10 @@ theoremₛ dj_count_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
   obtain_dep ⟨_, wm⟩ := inf.2
   have ik : M.IsInfiniteCardinal I ω κ := ⟨(ZFC.hartogs_regular_l I C hw inf hk).isCardinal,
     ZF.exists_compositionInjection Z I wm inc⟩
-  obtainₛ S, ins := ⟪U ∪ {U}⟫
-  obtainₛ D, prod := ⟪κ ×ₖ S⟫
-  obtainₛ J, idx := ⟪κ ×ₖ D⟫
+  letₛ J := ⟪κ ×ₖ (κ ×ₖ (U ∪ {U} as S) as D)⟫ with idx
   obtainₛ W, sq := ⟪κ ×ₖ κ⟫
-  have sk := ZF.infinite_insert_l I Z hw ik small ins
-  have dk := ZF.infinite_product_l I Z hw ik (self κ) sk prod
+  have sk := ZF.infinite_insert_l I Z hw ik small hS
+  have dk := ZF.infinite_product_l I Z hw ik (self κ) sk hD
   have jk := ZF.infinite_product_l I Z hw ik (self κ) dk idx
   let η : Env M 3 := ⟨fun i => [ω, μ, U].get i, fun _ => ω⟩
   let φ : BinarySchema 3 := ⟨closedₛ dj_block_mem_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest⟩
@@ -51,7 +49,7 @@ theoremₛ dj_count_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
       (fun s sa => (fam s).mpr ⟨low s sa, (front s sa).1.mouse_l⟩) (fun s su => ((fam s).mp su).2)
     obtain_dep ⟨v, av⟩ := I.total α t
     obtain_dep ⟨i, ri⟩ := I.total r v
-    have vd := (prod v).mpr ⟨α, ak, t, (ins t).mpr tu, av⟩
+    have vd := (hD v).mpr ⟨α, ak, t, (hS t).mpr tu, av⟩
     exact ⟨i, (idx i).mpr ⟨r, rk, v, vd, ri⟩,
       (sat i x).mpr ⟨Y, ⟨r, α, t, A, T, ⟨v, av, ri⟩, cut, tc, lev, bound⟩, xy⟩⟩
   obtain_dep ⟨_, pw⟩ := ZFC.cover_bound_l I C φ η jk sq fibers cover

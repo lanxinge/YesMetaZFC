@@ -43,9 +43,7 @@ theoremₛ Dj_cutoff_d.enumerable_l : Ra_enumerable_d d.val Y := by
         exact ⟨v, vt, (read v i).mpr (fun _ => iv)⟩
       · exact ⟨x, xt, (read x i).mpr fun q => (ia q).elim⟩)
   refine ⟨T, f, ty, tr, xt, fy, fn, fun y yt => ?_⟩
-  obtain_dep ⟨i, ia, iy⟩ := bij.2 y yt
-  obtain_dep ⟨v, _, iv⟩ := fn.2.1 i (ad i ia)
-  exact ⟨i, bij.1.1.1.2 i v y ((read v i).mp (choose i v iv) ia) iy ▸ iv⟩
+  chaseₛ
 
 theoremₛ Dj_break_d.closed_l {a X Q} (br : Dj_break_d k ω d.val Q U a X V)
     (yx : M.mem Y X) : Dj_low_closed_d d.val Y X := by

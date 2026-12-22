@@ -47,8 +47,7 @@ theoremₛ dj_family_code_l {A} (fam : ∀ s, M.mem s A → Dj_mouse_code_d k ω
   obtainₛ a, un := ⟪⋃J⟫
   have oa := Structure.IsOrdinal.of_union k un (fun b hb => ((read b).mp hb).2)
   refine ⟨a, oa, fun s sa => ?_⟩
-  obtain_dep ⟨b, bb, hb⟩ := cover s sa
-  obtain_dep ⟨ob, D, db, hd, ds⟩ := hb
+  obtain_dep ⟨b, bb, ob, D, db, hd, ds⟩ := cover s sa
   exact ⟨oa, D, fun i hi => (un i).mpr ⟨b, (read b).mpr ⟨bb, ob⟩, db i hi⟩, hd, ds⟩
 
 /-- 严格共尾族的共同编码界及以上的每个序数都缺少内部幂集。 -/

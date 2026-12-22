@@ -51,6 +51,9 @@ structure Spred_s1map_d {X Y : M.Domain} (c R d S j : M.Domain)
       (∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val j) →
       (Formula.satisfies ρ p ↔ Formula.satisfies η p)
 
+attribute [chase_arrow j] Spred_s0map_d Spred_s1map_d
+attribute [chase_project] Spred_s0map_d Spred_s1map_d
+
 theoremₛ Spred_s1map_d.s0_l {X Y c R d S j : M.Domain} {hx : Smdl_d I c X R} {hy : Smdl_d I d Y S}
     (h : Spred_s1map_d I c R d S j hx hy) : Spred_s0map_d I c R d S j hx hy :=
   ⟨h.inject,fun p hp hd => h.source p hp (.bounded hd)⟩
@@ -134,7 +137,6 @@ theoremₛ spred_s1sub_collapse_l (Z) {ω c d U A R X S} (hw)
     exact (smap_source_l I Z hw hd.1 hc.1 hj p hp ρ ξ same).trans
       ((he.source p hp qs ⟨η.bound, η.free⟩ ⟨ξ.bound, ξ.free⟩ (fun _ => rfl)).symm)
   refine ⟨B, D, F, j, hb, hf, ⟨e, T, c, R, hd, hm, preserve⟩, bij, inv, fun y => ?_⟩
-  exact (hD y).trans (exists_congr fun x => ⟨fun ⟨hx, hxy⟩ => ⟨((cut x).mp hx).2, hxy⟩,
-    fun ⟨hx, hxy⟩ => ⟨(cut x).mpr ⟨(hf.function.bound_l hxy).1, hx⟩, hxy⟩⟩)
+  chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -43,17 +43,14 @@ theoremₛ Ra_first_gap_d.unary_l :
   exact ⟨W,wy,low,fun wl => out (ja_preimage_mem_l Z lim.1 lev fl wl read)⟩
 
 /-- 新集合在 X 外，定义它的程序及所有集合参数都按 X 的内部语言给出。 -/
-theoremₛ Ra_first_gap_d.definable_l (rel : M.IsSetRelationOn I R i) (hs : Spred_d I c X R S) :
+theoremₛ Ra_first_gap_d.definable_l (hs : Spred_d I c X R S) :
     ∃ u W, M.mem i u ∧ M.mem ω u ∧ M.mem u η ∧ M.IsLimitOrdinal u ∧ M.mem W Y ∧
       M.MemberSubset W u ∧ ¬ M.mem W L ∧ ¬ M.mem W X ∧ Ra_def_subset_d I ω c X u W := by
   obtain_dep ⟨u,W,iu,ωu,ue,lu,wy,wu,wl⟩ := gap.unary_l Z hw lev ht ie
-  have ix := ja_value_ordinals_l K gap.ordinal gap.level i (gap.above i ie)
-  have rx := (ja_value_closed_l K gap.ordinal gap.level).relation_l k ix rel
   have ux := ja_value_ordinals_l K gap.ordinal gap.level u (gap.above u ue)
   have sub := ja_value_trans_l K gap.level u ux
-  have cut := ra_cut_iff_l.mpr (fun z => (and_iff_right_of_imp (hs.2.1 z)).symm)
   have uy := (ja_step_spec_l K gap.step).2.1 u ux
   exact ⟨u,W,iu,ωu,ue,lu,wy,wu,wl,fun wx => wl (gap.old ue wx (.inl wu)),
-    (ja_step_def_iff_l Z hw gap.ordinal gap.level rx gap.step hs cut uy sub wu).mp wy⟩
+    (ja_step_def_iff_l Z hw gap.ordinal gap.level gap.step hs uy sub wu).mp wy⟩
 
 end YesMetaZFC.SetTheory.InnerModel

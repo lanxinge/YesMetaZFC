@@ -24,8 +24,7 @@ theoremₛ js_successor_l (hM) {a b U R V S} (ha : M.IsOrdinal a)
   have he := (rw_successor_correct_l hKP hi.2.1 hw).2.2
   obtain_dep ⟨Y, hv, hr, hy⟩ := js_value_equation_l hM hV
   have bound B T (h : Rd_entry_d B T Y) : Rw_bound_d B T := by
-    obtain_dep ⟨_, _, _, _, _, h⟩ := (hy B T).mp h
-    exact rw_successor_bounded_l h
+    balance [rw_successor_bounded_l] via [(hy B T).mp h]
   have top B T (h : Rd_entry_d B T Y) : Rw_end_d B T A Q := by
     obtain_dep ⟨c, hc, D, F, hd, h⟩ := (hy B T).mp h
     rcases (hs c).mp hc with hc | hc

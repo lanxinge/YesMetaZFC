@@ -9,7 +9,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestDefinition
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
-variable {M : Structure.{u}} {ω A α X γ L c R n G H a b d f D v : M.Domain}
+variable {M : Structure.{u}} {ω A α X B L c R n G H a b d f D v : M.Domain}
 
 variable (k : M.Models KP) (o : Rd_sym) in
 private set_predicate Ra_rud_wit_d / ra_rud_wit_m (T q w) in M using k,k.1,o :=
@@ -22,11 +22,10 @@ variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
-variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
-  (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X L) (hs : Spred_d I c X A R)
+variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d B α X)
+  (closed : Ra_closed_d A X) (well : M.IsSetCodedWellOrder I L X) (hs : Spred_d I c X A R)
   (g : Ra_grade_d k ω A X L n G H)
 include oa lev hs
-
 
 /-- 把三元基本运算的三个输入合在一个参数中，供单槽查询使用。 -/
 theoremₛ ra_rud_query_l (o : Rd_sym) :
@@ -58,7 +57,7 @@ theoremₛ ra_rud_query_l (o : Rd_sym) :
   obtain ⟨yt,zt⟩ := yz.mem_l M tr rt
   exact ⟨T,tx,x,xt,y,yt,z,zt,⟨r,yz,xr⟩,h⟩
 
-include hw og ord g
+include hw closed well g
 
 theoremₛ Ra_grade_d.rud_l (o : Rd_sym) :
     ∃ p, M.mem p X ∧ ∀ ⦃q x y z w⦄, M.mem q X → Rd_triple_d q x y z →
@@ -66,7 +65,7 @@ theoremₛ Ra_grade_d.rud_l (o : Rd_sym) :
   have t := ja_base_l K oa lev hs.1.2.1
   obtain_dep ⟨φ,pr,cl,read⟩ := ra_rud_query_l Z oa lev hs o
   let P (q w : M.Domain) := ∃ x y z, Rd_triple_d q x y z ∧ Rd_fun_d o x y z w
-  obtain_dep ⟨p,px,run⟩ := g.partial_l Z hw oa lev og ord hs (D := P) pr cl read (by
+  obtain_dep ⟨p,px,run⟩ := g.partial_l Z hw oa lev closed well hs (D := P) pr cl read (by
     rintro _ _ _ _ _ _ ⟨_,_,_,u,h⟩ ⟨_,_,_,v,l⟩
     obtain ⟨rfl,rfl,rfl⟩ := u.unique_l v
     exact rd_fun_unique_l Z.1 h l)
@@ -82,7 +81,7 @@ theoremₛ Ra_grade_d.combine_l (o : Rd_sym) (ax : M.mem a X) (bx : M.mem b X) (
   have t := ja_base_l K oa lev hs.1.2.1
   obtain_dep ⟨q,qx,pair⟩ := t.pair_l k bx dx
   obtain_dep ⟨r,rx,triple⟩ := t.pair_l k ax qx
-  obtain_dep ⟨l,lx,op⟩ := g.rud_l Z hw oa lev og ord hs o
+  obtain_dep ⟨l,lx,op⟩ := g.rud_l Z hw oa lev closed well hs o
   obtain_dep ⟨p,px,comp⟩ := t.comp_l k rx lx
   refine ⟨p,px,?_⟩
   intro u x y z w hu hv hj val
@@ -95,7 +94,7 @@ theoremₛ Ra_grade_d.inverse_l (fx : M.mem f X) (inj : M.IsSetInjectionFromTo I
   have t := ja_base_l K oa lev hs.1.2.1
   obtain_dep ⟨a,ax,con⟩ := t.const_l k fx
   obtain_dep ⟨b,bx,var⟩ := t.var_l k
-  obtain_dep ⟨q,qx,fiber⟩ := g.combine_l Z hw oa lev og ord hs .fiber ax bx ax
+  obtain_dep ⟨q,qx,fiber⟩ := g.combine_l Z hw oa lev closed well hs .fiber ax bx ax
   obtain_dep ⟨p,px,un⟩ := t.union_l k qx
   refine ⟨p,px,?_⟩
   intro x y xy

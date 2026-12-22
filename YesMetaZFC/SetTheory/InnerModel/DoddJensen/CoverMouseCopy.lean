@@ -81,8 +81,6 @@ theoremₛ Dj_iterate_d.copy_low_l (it : Dj_iterable_d k e P R) (run : Dj_iterat
   have low' : Dj_low_table_d e y := by transferₛ from low via delta using [de,edge,dj_low_table_delta_l]
   have fix := h.low_rank_l Z hu hz si (.inr rfl) rank x (low.rank_l Z sx.limit_l (fun _ h => h) rank)
   have fix' := t.low_rank_l Z tv tz ti (.inr rfl) rank' y (low'.rank_l Z sp.limit_l (fun _ h => h) rank')
-  have xx := fix.1.mpr xy
-  exact copy.square z i f q u v zf iq hu tv x y x y ((res.2 x y).mpr ⟨xx,edge⟩)
-    (fix.2 xx) (fix'.2 ((m.mem_l Z hw edge xp).mp xx))
+  chaseₛ [copy]
 
 end YesMetaZFC.SetTheory.InnerModel

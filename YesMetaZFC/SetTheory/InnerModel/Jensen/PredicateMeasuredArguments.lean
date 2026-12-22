@@ -11,6 +11,7 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {ω d U W Y P n p : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
+local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 variable (t : Ra_measured_m k ω d U W Y P) (nw : M.mem n ω) {r : Nat}
 include t
@@ -35,8 +36,10 @@ theoremₛ pack_l (f : Fin r → M.Domain → M.Domain) (cf : ∀ j, Ra_calc_d W
   | succ r ih =>
     obtain_dep ⟨v,cv,a,aw,values⟩ := ih (fun j => f j.succ) (fun j => cf j.succ)
     obtain_dep ⟨u,cu,pair⟩ := (cf 0).pair_l Z t cv
-    obtain_dep ⟨l,lw,left⟩ := t.base.axis_l Z t.omega t.old t.layer t.rank t.order t.model true
-    obtain_dep ⟨s,sw,right⟩ := t.base.axis_l Z t.omega t.old t.layer t.rank t.order t.model false
+    obtain_dep ⟨l,lw,left⟩ := t.base.axis_l Z t.omega t.old t.layer
+      (ja_value_closed_l K t.old t.layer) (ra_order_coherence_l K t.rank t.order).2.1 t.model true
+    obtain_dep ⟨s,sw,right⟩ := t.base.axis_l Z t.omega t.old t.layer
+      (ja_value_closed_l K t.old t.layer) (ra_order_coherence_l K t.rank t.order).2.1 t.model false
     obtain_dep ⟨b,rows⟩ := Classical.axiomOfChoice fun j => (t.base_l Z).comp_l k sw (aw j)
     refine ⟨u,cu,Fin.cases l b,Fin.cases lw (fun j => (rows j).1),?_⟩
     intro i iw
@@ -47,7 +50,8 @@ theoremₛ truth_l (f : Fin r → M.Domain → M.Domain) (cf : ∀ j, Ra_calc_d 
     {φ : Formula 1 r} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
     Ra_dec_d W P n (fun i => Formula.satisfies (⟨fun j => f j i,fun _ => i⟩ : Env M r) φ) := by
   obtain_dep ⟨u,cu,a,aw,vals⟩ := t.pack_l Z nw f cf
-  obtain_dep ⟨p,pw,truth⟩ := t.base.truth_l Z t.omega t.old t.layer t.rank t.order t.model a aw hd hc
+  obtain_dep ⟨p,pw,truth⟩ := t.base.truth_l Z t.omega t.old t.layer
+    (ja_value_closed_l K t.old t.layer) (ra_order_coherence_l K t.rank t.order).2.1 t.model a aw hd hc
   exact (cu.query_l Z t (t.eval_l Z nw) pw).congr_l fun i iw =>
     truth _ (cu.into_l Z t iw) ⟨fun j => f j i,fun _ => i⟩ (vals i iw)
 
@@ -59,7 +63,8 @@ theoremₛ pick_l (f : Fin r → M.Domain → M.Domain) (cf : ∀ j, Ra_calc_d W
         (∃ y, M.mem y W ∧ Formula.satisfies ((ρ i).push y) φ) → Formula.satisfies ((ρ i).push (g i)) φ := by
   intro ρ
   obtain_dep ⟨u,cu,a,aw,vals⟩ := t.pack_l Z nw f cf
-  obtain_dep ⟨p,q,pw,qw,ask⟩ := t.base.pick_l Z t.omega t.old t.layer t.rank t.order t.model a aw hd hc
+  obtain_dep ⟨p,q,pw,qw,ask⟩ := t.base.pick_l Z t.omega t.old t.layer
+    (ja_value_closed_l K t.old t.layer) (ra_order_coherence_l K t.rank t.order).2.1 t.model a aw hd hc
   obtain_dep ⟨g,cg,val⟩ := t.run_l Z cu qw
   have row i iw := ask _ (cu.into_l Z t iw) (ρ i) (vals i iw)
   refine ⟨(cu.query_l Z t (t.eval_l Z nw) pw).congr_l fun i iw => (row i iw).1,g,cg,?_⟩

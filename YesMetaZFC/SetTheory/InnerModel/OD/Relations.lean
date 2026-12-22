@@ -12,10 +12,9 @@ include hZF
 
 theoremₛ ob_product_l (A : M.Domain) {X Y P} (hX : Ob_d A X) (hY : Ob_d A Y)
     (hP : M.IsCartesianProduct I P X Y) : Ob_d A P := by
-  let ρ : Env M 2 := (⟨fun _ => Y, fun _ => Y⟩ : Env M 1).push X
   let φ : UnarySchema 2 := {
     code := closedₛ Formula.isCartesianProduct kpair_convention_l .newest (.bound 1) (.bound 2) }
-  exact ob_closed_l hZF A φ ρ (Fin.cases hX (fun _ => hY)) (fun Q => by
+  exact ob_closed_l hZF A φ envₛ[X, Y] (Fin.cases hX (fun _ => hY)) (fun Q => by
     simp only [schema_read, φ]
     exact (Formula.satisfies_isCartesianProduct_iff I _ _ _ _).trans
       ⟨fun hQ => hZF.1.eq_of_same_members Q P (fun p => (hQ p).trans (hP p).symm),
@@ -40,9 +39,7 @@ theoremₛ ob_relation_l (A) {n} (φ : BinarySchema n) (ρ : Env M n)
   have entry a b : Rd_entry_d a b R ↔ M.mem a C ∧ M.mem b C ∧ φ.denote ρ a b := by
     constructor
     · rintro ⟨p, hp, hpR⟩
-      obtain_dep ⟨c, hc, d, hd, hq, hcd⟩ := (mem p).mp hpR
-      obtain ⟨rfl, rfl⟩ := (I).injective hp hq
-      exact ⟨hc, hd, hcd⟩
+      chaseₛ
     · rintro ⟨ha, hb, hab⟩
       obtain_dep ⟨p, hp⟩ := (I).total a b
       exact ⟨p, hp, (mem p).mpr ⟨a, ha, b, hb, hp, hab⟩⟩

@@ -157,8 +157,7 @@ theoremₛ Rj_family_d.cover_l (Z : M.Models ZF) {C : M.Domain → Prop} {ω A X
   obtain_dep ⟨_,F,fn,start,next,inside,_,cover⟩ := ja_step_finite_l Z hw tr step
   have all := hw.induction (fun i => ∀ S, Rd_entry_d i S F → ∃ D, C D ∧ M.mem S D)
     (sep F) (by
-      intro e empty S es
-      exact fn.1.2 e X S (start e empty) es ▸ base) (by
+      chaseₛ) (by
       intro i iw ih j ij S js
       obtain_dep ⟨U,_,iu⟩ := fn.2.2 i iw
       obtain_dep ⟨D,cd,ud⟩ := ih U iu

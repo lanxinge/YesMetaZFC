@@ -7,10 +7,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrdinalEnumeration
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
-variable {M : Structure.{u}} {κ Y X V U a b : M.Domain} (Z : M.Models ZF)
-local_alias "k" => ZF.modelsKP Z
-local_alias "K" => ZF.models_kpi_l Z
-local_alias "I" => kp_pair_l k
+variable {M : Structure.{u}} {κ Y X : M.Domain} (k : M.Models KP)
 
 /-- 每个元素都有可在层内由 κ 枚举的传递容器。 -/
 def Ra_enumerable_d (κ Y : M.Domain) : Prop :=
@@ -23,46 +20,48 @@ structure Ra_agree_d (κ Y X : M.Domain) : Prop where
   small : Ra_enumerable_d κ Y
   power : ∀ R, M.mem R X → M.MemberSubset R κ → M.mem R Y
 
-namespace Ra_agree_d
-variable (ob : M.IsOrdinal b) (ly : Ja_value_d V b Y)
-  (oa : M.IsOrdinal a) (lx : Ja_value_d U a X) (h : Ra_agree_d κ Y X)
-include Z ob ly oa lx h
-
-/-- 拉回到 κ 上分离，再沿原枚举推出。无须在任一层内形成幂集。 -/
-theoremₛ subset_l {B R} (by' : M.mem B Y) (rx : M.mem R X) (rb : M.MemberSubset R B) :
+include k in
+/-- 拉回到 κ 上再沿原枚举推出。逆像是各纤维的并，正像是受限图的值域。
+    只用两侧的有限基闭性，不要求任一侧实现分离模式。 -/
+theoremₛ Ra_agree_d.subset_l (cy : Rd_closed_d Y) (cx : Rd_closed_d X) (h : Ra_agree_d κ Y X)
+    {B R} (by' : M.mem B Y) (rx : M.mem R X) (rb : M.MemberSubset R B) :
     M.mem R Y := by
-  obtain_dep ⟨T, f, _, tr, bt, fy, fn, onto⟩ := h.small B by'
-  let φ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))
-    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let ρ : Env M 2 := ⟨Fin.cases R (fun _ => f), fun _ => R⟩
-  have read i : φ.denote ρ i ↔ ∃ z, M.mem z R ∧ Rd_entry_d i z f := by
-    simp only [schema_read, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨S, sx, sep⟩ := ja_separation_l Z oa lx (h.sub κ h.index) φ ρ
-    (Fin.cases rx (fun _ => h.sub f fy))
-  have sy := h.power S sx (fun i si => ((sep i).mp si).1)
-  let ψ : Delta0UnarySchema 2 := {
-    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
-    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
-  let η : Env M 2 := ⟨Fin.cases S (fun _ => f), fun _ => S⟩
-  have dec x : ψ.denote η x ↔ ∃ i, M.mem i S ∧ Rd_entry_d i x f := by
-    simp only [schema_read, ψ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l Z.1]
-    rfl
-  obtain_dep ⟨E, ey, back⟩ := ja_separation_l Z ob ly by' ψ η (Fin.cases sy (fun _ => fy))
-  have eq : E = R := by
-    apply Z.1.eq_of_same_members
-    intro x
-    rw [back, dec]
+  obtain_dep ⟨T,f,ty,tr,bt,fy,fn,onto⟩ := h.small B by'
+  have fx := h.sub f fy
+  obtain_dep ⟨A,ax,fibers⟩ := cx.exists_l k .fibers fx rx fx
+  obtain_dep ⟨S,sx,all'⟩ := cx.exists_l k .union ax ax ax
+  have pre i : M.mem i S ↔ ∃ x, M.mem x R ∧ Rd_entry_d i x f := by
+    apply (all' i).trans
     constructor
-    · rintro ⟨_, i, si, ix⟩
-      obtain_dep ⟨z, zr, iz⟩ := (read i).mp ((sep i).mp si).2
-      exact (fn0_function_l k fn).1.2 i z x iz ix ▸ zr
+    · rintro ⟨P,pa,ip⟩
+      obtain_dep ⟨x,xr,fib⟩ := (fibers P).mp pa
+      exact ⟨x,xr,(fib i).mp ip⟩
+    · rintro ⟨x,xr,ix⟩
+      obtain_dep ⟨P,fib⟩ := rd_fun_exists_l k .fiber f x f
+      exact ⟨P,(fibers P).mpr ⟨x,xr,fib⟩,(fib i).mpr ix⟩
+  have sy := h.power S sx fun i si => by
+    chaseₛ
+  obtain_dep ⟨P,py,prod⟩ := cy.exists_l k .prod sy ty sy
+  obtain_dep ⟨L,ly,left⟩ := cy.exists_l k .diff fy py fy
+  obtain_dep ⟨G,gy,cut⟩ := cy.exists_l k .diff fy ly fy
+  obtain_dep ⟨E,ey,ran⟩ := cy.exists_l k .range gy gy gy
+  have eq : E = R := by
+    apply k.1.eq_of_same_members
+    intro x
+    apply (ran x).trans
+    constructor
+    · rintro ⟨i,p,ix,pg⟩
+      obtain ⟨pf,out⟩ := (cut p).mp pg
+      have pp := Classical.byContradiction fun bad => out ((left p).mpr ⟨pf,bad⟩)
+      obtain_dep ⟨j,y,js,_,jy⟩ := (prod p).mp pp
+      obtain ⟨rfl,rfl⟩ := kpair_injective_l M ix jy
+      obtain_dep ⟨z,zr,iz⟩ := (pre i).mp js
+      exact (fn0_function_l k fn).1.2 i z x iz ⟨p,ix,pf⟩ ▸ zr
     · intro xr
-      obtain_dep ⟨i, ix⟩ := onto x (tr B bt x (rb x xr))
-      exact ⟨rb x xr, i, (sep i).mpr ⟨(fn.bound_l ix).1, (read i).mpr ⟨x, xr, ix⟩⟩, ix⟩
+      have xt := tr B bt x (rb x xr)
+      obtain_dep ⟨i,p,ix,pf⟩ := onto x xt
+      have si := (pre i).mpr ⟨x,xr,p,ix,pf⟩
+      exact ⟨i,p,ix,(cut p).mpr ⟨pf,fun pl => ((left p).mp pl).2 ((prod p).mpr ⟨i,x,si,xt,ix⟩)⟩⟩
   exact eq ▸ ey
-
-end Ra_agree_d
 
 end YesMetaZFC.SetTheory.InnerModel

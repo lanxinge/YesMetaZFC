@@ -9,7 +9,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestBoolean
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
-variable {M : Structure.{u}} {ω A α X γ L c R n G H q y : M.Domain}
+variable {M : Structure.{u}} {ω A α X B L c R n G H q y : M.Domain}
 
 variable (e : Extensional M) in
 private set_predicate Ra_up_wit_d / ra_up_wit_m (T q y) in M using e :=
@@ -33,10 +33,10 @@ private theoremₛ ra_up_one_l {w} (a : ∃ T, M.mem T X ∧ Ra_up_wit_d T q y)
   obtain ⟨rfl,rfl,rfl⟩ := t.unique_l t'
   exact senv_update_unique_l I Z.1 ((se_update0_l k fs ib zt).mp sy) ((se_update0_l k fs' ib' zt').mp sw)
 
-variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
-  (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X L) (hs : Spred_d I c X A R)
+variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d B α X)
+  (closed : Ra_closed_d A X) (well : M.IsSetCodedWellOrder I L X) (hs : Spred_d I c X A R)
   (g : Ra_grade_d k ω A X L n G H)
-include hw oa lev og ord hs g
+include hw oa lev closed well hs g
 
 /-- 一个项同时处理所有内部有限赋值、合法槽位与替换值。 -/
 theoremₛ Ra_grade_d.update_l :
@@ -55,7 +55,7 @@ theoremₛ Ra_grade_d.update_l :
       (pr_base_sat_l I k hs t.trans _ φ hd).trans (ra_up_wit_sat_l Z.1 _ .newest (.bound 2) (.bound 1))
     rw [Formula.satisfies_exists_iff]
     exact ⟨fun ⟨u,h⟩ => ⟨u.val,u.property,(val u).mp h⟩,fun ⟨u,ux,h⟩ => ⟨⟨u,ux⟩,(val ⟨u,ux⟩).mpr h⟩⟩
-  obtain_dep ⟨p,px,run⟩ := g.partial_l Z hw oa lev og ord hs (D := D)
+  obtain_dep ⟨p,px,run⟩ := g.partial_l Z hw oa lev closed well hs (D := D)
     (.existsE (.bounded (.pure hd))) (pr_base_closed_l φ cl) read (fun _ _ _ _ _ _ => ra_up_one_l Z)
   refine ⟨p,px,?_⟩
   intro i z s b q y bw ib zx fn code upd

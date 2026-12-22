@@ -38,10 +38,9 @@ theoremₛ rd_iter_op_sat_l (hKP : M.Models KP) (U F Y : M.Domain) :
   · rintro ⟨_, R, _, V, _, H, _, hr, hv, hh, hy⟩
     exact_pack ⟨R, V, H, hr, hv, hh, hy⟩
   · rintro ⟨R, V, H, hr, hv, hh, hy⟩
-    obtainₛ P, hp := ⟪{R, V}⟫
-    obtainₛ T, ht := ⟪P ∪ {H}⟫
-    exact_pack ⟨T, R, (ht R).mpr (Or.inl ((hp R).mpr (Or.inl rfl))),
-      V, (ht V).mpr (Or.inl ((hp V).mpr (Or.inr rfl))), H, (ht H).mpr (Or.inr rfl), hr, hv, hh, hy⟩
+    letₛ T := ⟪({R, V} as P) ∪ {H}⟫ with ht
+    exact_pack ⟨T, R, (ht R).mpr (Or.inl ((hP R).mpr (Or.inl rfl))),
+      V, (ht V).mpr (Or.inl ((hP V).mpr (Or.inr rfl))), H, (ht H).mpr (Or.inr rfl), hr, hv, hh, hy⟩
 
 theoremₛ rd_iter_op_total_l (hKP U F) :
     ∃ Y, rd_iter_op_s.schema.denote (rd_seed_env_l U) F Y := by

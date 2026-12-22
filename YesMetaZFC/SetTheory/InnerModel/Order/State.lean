@@ -75,8 +75,7 @@ theoremₛ rw_state_pair_l (hE) {p q U R V S}
   · rintro ⟨A, B, C, D, ha, hb, h, hq'⟩
     have he : A = U := (rp_proj_pair_l hE hp false).mp ha; subst A
     have he : B = R := (rp_proj_pair_l hE hp true).mp hb; subst B
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq' hq
-    exact h
+    chaseₛ
   · exact fun h => ⟨U, R, V, S, (rp_proj_pair_l hE hp false).mpr rfl, (rp_proj_pair_l hE hp true).mpr rfl, h, hq⟩
 
 end YesMetaZFC.SetTheory.InnerModel

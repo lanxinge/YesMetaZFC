@@ -50,15 +50,13 @@ theoremₛ Dj_first_d.pull_l
     let ρ : Env N 3 := ⟨Fin.cases o (Fin.cases b (fun _ => p)),fun _ => o⟩
     let ξ : Env M 3 := ⟨Fin.cases ω (Fin.cases θ (fun _ => Q)),fun _ => ω⟩
     have eq := h.sat_l Z hw layers ρ ξ (Fin.cases (h.omega_l Z hw) (Fin.cases et (fun _ => pq)))
-    exact (dj_basis_layers_sat_l l ρ .newest (.bound 1) (.bound 2)).mp
-      (eq.mpr ((dj_basis_layers_sat_l k ξ .newest (.bound 1) (.bound 2)).mpr (basis.pool_l C hw lim.1)))
+    transferₛ from (basis.pool_l C hw lim.1) via eq
   have localFirst : Dj_first_d l o b u r := by
     let ρ : Env N 4 := ⟨Fin.cases o (Fin.cases b (Fin.cases u (fun _ => r))),fun _ => o⟩
     let ξ : Env M 4 := ⟨Fin.cases ω (Fin.cases θ (Fin.cases T (fun _ => t))),fun _ => ω⟩
     have eq := h.sat_l Z hw read ρ ξ
       (Fin.cases (h.omega_l Z hw) (Fin.cases et (Fin.cases mv (fun _ => st))))
-    exact (dj_first_sat_l l ρ .newest (.bound 1) (.bound 2) (.bound 3)).mp
-      (eq.mpr ((dj_first_sat_l k ξ .newest (.bound 1) (.bound 2) (.bound 3)).mpr first))
+    transferₛ from first via eq
   have le := (h.limit_l Z hw et).mpr lim
   have front := pool.2.1.front_l Z hw h basis le pq
   have rp : N.mem r p := (pool.1 r).mpr localFirst.1

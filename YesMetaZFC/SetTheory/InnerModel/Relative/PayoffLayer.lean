@@ -124,25 +124,7 @@ theoremₛ la0_rc_cert_inner_outer_l
       (rc_cert_m φ e (Term.bound 2) (Term.bound 1) (Term.bound 0)) := hd.mp hi
   have ho' := (rc_cert_sat_l (M := M) hZF.1 φ (image_env_l (M := N) (N := M) Subtype.val η)
     (fun i => Term.bound ⟨i.val + 3, by omega⟩) (Term.bound 2) (Term.bound 1) (Term.bound 0)).mp ho
-  have hρo :
-      (⟨fun i => (Term.bound ⟨i.val + 3, by omega⟩).eval
-        (image_env_l (M := N) (N := M) Subtype.val η),
-        (image_env_l (M := N) (N := M) Subtype.val η).free⟩ : Env M n) =
-        image_env_l (M := N) (N := M) Subtype.val ρ := by
-    rw [Env.mk.injEq]
-    constructor
-    · funext i
-      simp [η, image_env_l, Env.push]
-    · rfl
-  rw [hρo] at ho'
-  have hAeval : (Term.bound (2 : Fin (n + 3))).eval
-      (image_env_l (M := N) (N := M) Subtype.val η) = A.val := by rfl
-  have hFeval : (Term.bound (1 : Fin (n + 3))).eval
-      (image_env_l (M := N) (N := M) Subtype.val η) = F.val := by rfl
-  have hTeval : (Term.bound (0 : Fin (n + 3))).eval
-      (image_env_l (M := N) (N := M) Subtype.val η) = T.val := by rfl
-  rw [hAeval, hFeval, hTeval] at ho'
-  exact ho'
+  balance [ho']
 
 theoremₛ la0_rd_entry_inner_outer_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S)
@@ -213,8 +195,7 @@ theoremₛ la0_inner_of_outer_l
   let a' : N.Domain := ⟨a, la_ordinal_l S hM hS ha.1⟩
   obtain_dep ⟨Y', hY'⟩ := ja_value_exists_l (M := N) s
     (ZF.models_kpi_l (la_model_zf_l S hZF hS)) a'
-  have hYout := la0_ja_value_inner_outer_l hZF hS hY'
-  have heq : Y = Y'.val := ja_value_unique_l S hM ha.2 hYout
+  have heq : Y = Y'.val := by balance [la0_ja_value_inner_outer_l, ja_value_unique_l, ha.2]
   have hmem : N.mem ⟨x, hx0⟩ Y' := by
     change M.mem x Y'.val
     rw [← heq]
@@ -444,8 +425,7 @@ theoremₛ La0_layered_family_d.inner_l
         ∃ T, (la_model_l S (ZF.models_kpi_l hZF)).mem T C ∧
           La0_d S T.val x.val := by
   let hM := ZF.models_kpi_l hZF
-  obtain_dep ⟨C, pool, cover, layer⟩ := family
-  obtain_dep ⟨a, Y, hY, hCY⟩ := pool
+  obtain_dep ⟨C, ⟨a, Y, hY, hCY⟩, cover, layer⟩ := family
   let C' : (la_model_l S hM).Domain := ⟨C, ⟨a, Y, hY, hCY⟩⟩
   refine ⟨C', ?_⟩
   intro x hx

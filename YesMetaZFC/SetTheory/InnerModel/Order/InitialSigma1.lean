@@ -46,8 +46,7 @@ theoremₛ js_initial_unique_l (hE) {x I K : M.Domain}
 theoremₛ js_initial_in_l (hM) {C x} (hC : Rd_closed_d C)
     (hc : M.TransitiveSet C) (hx : Js_access_d C x) : ∃ I, M.mem I C ∧ Js_initial_d x I := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨a, U, R, ha, hu, hUC, hx⟩ := hx
-  obtain_dep ⟨p, hp, hpUR⟩ := hu
+  obtain_dep ⟨a, U, R, ha, ⟨p, hp, hpUR⟩, hUC, hx⟩ := hx
   obtain_dep ⟨T, hTC, ht, hpT, _⟩ := js_state_in_l hM hC hc (js_env_l x) ha hp hpUR hUC
   have bounds := po_pair_bound_l ht hpT hpUR
   let φ : Delta0UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2), delta0 := deltaₛ rd_entry0_delta_l .. }

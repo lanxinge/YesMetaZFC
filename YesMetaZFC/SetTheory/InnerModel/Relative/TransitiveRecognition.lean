@@ -23,8 +23,7 @@ private theoremₛ ja_jh_up_l .. (tr nc) (hm : M.Models KP) (hc : (rt_model_l C 
   let ρ : Env (rt_model_l C nc) 0 := ⟨Fin.elim0,fun _ => Y⟩
   let τ : Env M 0 := image_env_l Subtype.val ρ
   have hs : jh_step_s.schema.denote ρ Y T := (jh_step_sat_l hc ρ Y T).mpr h
-  have up : jh_step_s.schema.denote τ Y.val T.val := @ja_s1_up_l M C tr nc 0 jh_step_s ρ Y T hs
-  balance [Iff.mp, jh_step_sat_l, Y.val, T.val]
+  balance [ja_s1_up_l, Iff.mp, jh_step_sat_l]
 
 theoremₛ ja_local_equation_l .. (hZF : M.Models ZF) {C α}
     (tr nc)
@@ -111,8 +110,7 @@ theoremₛ la_model_all_l .. (hZF) {S} (ts : M.TransitiveSet S) :
   have ord : N.IsOrdinal a₀ := by
     balance [Iff.mpr, Model.Forcing.Internal.image_ordinal_kp_iff_l, ZF.modelsKP]
   obtain ⟨U,hU⟩ := ja_value_exists_l S₀ (ZF.models_kpi_l native) a₀
-  have up : Ja_value_d (M := M) S a U.val := by balance [ja_value_image_l]
-  have eq := ja_value_unique_l S hM hV up
+  have eq : V = U.1 := by balance [ja_value_image_l, ja_value_unique_l]
   exact ⟨a₀,U,⟨ord,hU⟩,show M.mem x.val U.val from eq ▸ xV⟩
 
 /-- 顶层的 ZF 模型性及自身相对构造性直接来自同一个传递模型内的相对构造类。 -/

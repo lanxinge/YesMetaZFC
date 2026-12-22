@@ -8,17 +8,17 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTermTrace
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
-variable {M : Structure.{u}} {ω κ A X L p Q h F G n m c x y z v : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {ω κ J X p Q h F G n m c x y z v : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
-local_alias "Sheet" => Ra_sheet_d k κ A L p Q h X
-local_alias "Line" => Ra_line_d k κ A L p Q h X
-local_alias "TermOf" => Ra_term_d k κ A L p Q h X
+local_alias "Sheet" => Ra_sheet_d κ J p Q h X
+local_alias "Line" => Ra_line_d κ J p Q h X
+local_alias "TermOf" => Ra_term_d κ J p Q h X
 variable (hw : M.IsOmega ω) (wk : M.MemberSubset ω κ) (kx : M.MemberSubset κ X)
   (cl : Rd_closed_d X) (pair : Ra_pairing_d k κ Q h)
 
-include cl in
+include Z cl in
 private theoremₛ ra_merge_l (s : Sheet F) (t : Sheet G) :
     ∃ B, Sheet B ∧ M.MemberSubset F B ∧ M.MemberSubset G B := by
   obtain_dep ⟨B, bx, both⟩ := cl.union_l k s.graph t.graph
@@ -31,7 +31,7 @@ private theoremₛ ra_merge_l (s : Sheet F) (t : Sheet G) :
   · obtain_dep ⟨a, ax, i, ix, u, ux, tag, na, line⟩ := t.row r rg
     exact ⟨a, ax, i, ix, u, ux, tag, na, line.mono_l gb⟩
 
-include hw wk kx cl in
+include Z hw wk kx cl in
 private theoremₛ ra_append_l (s) (hn : KP.N0_d n) (ck : M.mem c κ) (xx : M.mem x X)
     (step : Line F n c x) : TermOf c x := by
   have nx := kx n (wk n (KPi.n0_in_inductive_l K hw.1 hn))
@@ -49,7 +49,7 @@ private theoremₛ ra_append_l (s) (hn : KP.N0_d n) (ck : M.mem c κ) (xx : M.me
 
 include hw wk kx cl pair
 
-theoremₛ ra_term_leaf_l (tr : M.TransitiveSet X) (κx : M.mem κ X) (px : M.mem p X)
+theoremₛ ra_term_leaf_l (tr : M.TransitiveSet X) (xx : M.mem x X)
     (seed : M.mem x κ ∨ x = κ ∨ x = p) :
     ∃ c, TermOf c x := by
   obtainₛ o, zero := ⟪∅[M]⟫
@@ -61,20 +61,20 @@ theoremₛ ra_term_leaf_l (tr : M.TransitiveSet X) (κx : M.mem κ X) (px : M.me
   · obtain_dep ⟨i, tag⟩ := num_exists_l k 0
     have ik := wk i (num_mem_l Z.1 hw tag)
     obtain_dep ⟨c, ck, code⟩ := pair.label_l ik xk
-    exact ⟨c, ra_append_l Z hw wk kx cl base no ck (kx x xk) ⟨i, ik, x, xk, code, .inl ⟨tag, rfl⟩⟩⟩
+    exact ⟨c, ra_append_l Z hw wk kx cl base no ck xx ⟨i, ik, x, xk, code, .inl ⟨tag, rfl⟩⟩⟩
   · obtain_dep ⟨i, tag⟩ := num_exists_l k 1
     have ik := wk i (num_mem_l Z.1 hw tag)
     rcases extra with rfl | rfl
     · obtain_dep ⟨c, ck, code⟩ := pair.label_l ik ok
-      exact ⟨c, ra_append_l Z hw wk kx cl base no ck κx
+      exact ⟨c, ra_append_l Z hw wk kx cl base no ck xx
         ⟨i, ik, o, ok, code, .inr (.inl ⟨tag, .inl ⟨zero, rfl⟩⟩)⟩⟩
     · obtain_dep ⟨c, ck, code⟩ := pair.label_l ik ik
-      exact ⟨c, ra_append_l Z hw wk kx cl base no ck px
+      exact ⟨c, ra_append_l Z hw wk kx cl base no ck xx
         ⟨i, ik, i, ik, code, .inr (.inl ⟨tag, .inr ⟨tag, rfl⟩⟩)⟩⟩
 
 theoremₛ ra_term_node_l {q} (qk : M.mem q κ) (vx : M.mem v X)
     (sx : ∃ i, TermOf i x) (sy : ∃ j, TermOf j y) (sz : ∃ l, TermOf l z)
-    (op : Ra_instr_d k A X L q x y z v) : ∃ c, TermOf c v := by
+    (op : Ra_instr_d J q x y z v) : ∃ c, TermOf c v := by
   obtain_dep ⟨i, ik, E, _, a, _, left, ax⟩ := sx
   obtain_dep ⟨j, jk, D, _, b, _, mid, by'⟩ := sy
   obtain_dep ⟨l, lk, W, _, d, _, right, dz⟩ := sz
@@ -101,5 +101,25 @@ theoremₛ ra_term_node_l {q} (qk : M.mem q κ) (vx : M.mem v X)
       read (fun t ht => bg t (eb t ht)) (limit a (by simp)) ax,
       read (fun t ht => bg t (db t ht)) (limit b (by simp)) by',
       read wg (limit d (by simp)) dz, op⟩)⟩⟩
+
+/-- 所有可由项命名的值组成一个 rudimentary 闭集。序数界本身可以在层外。 -/
+theoremₛ ra_term_set_l (tr : M.TransitiveSet X) (J p : M.Domain) :
+    ∃ S, (∀ y, M.mem y S ↔ M.mem y X ∧ ∃ i, Ra_term_d κ J p Q h X i y) ∧ Rd_closed_d S ∧
+      (∀ x, M.mem x S → ∀ y, M.mem y X → Rd_entry_d x y J → M.mem y S) ∧
+      ∀ {y}, M.mem y X → (M.mem y κ ∨ y = κ ∨ y = p) → M.mem y S := by
+  obtainₛ S, read := ⟪y ∈ X | ∃ i, Ra_term_d(κ, J, p, Q, h, X, i, y)⟫
+  have sub : M.MemberSubset S X := fun y ys => ((read y).mp ys).1
+  have name y ys := ((read y).mp ys).2
+  refine ⟨S,read,?_,?_,fun {y} yx base => (read y).mpr ⟨yx,
+    ra_term_leaf_l Z hw wk kx cl pair tr yx base⟩⟩
+  · intro r u v w us vs ws y val
+    obtain_dep ⟨t, tag⟩ := num_exists_l k (pc_tag_l r)
+    have yx := cl r u v w (sub _ us) (sub _ vs) (sub _ ws) y val
+    exact (read y).mpr ⟨yx, ra_term_node_l Z hw wk kx cl pair (wk _ (num_mem_l Z.1 hw tag)) yx
+      (name u us) (name v vs) (name w ws) (.inr ⟨r, rd_menu_mem_l r, tag, val⟩)⟩
+  · intro x xs y yx xy
+    obtain_dep ⟨o,zero,ow⟩ := hw.1.1
+    have sx := name x xs
+    exact (read y).mpr ⟨yx,ra_term_node_l Z hw wk kx cl pair (wk o ow) yx sx sx sx (.inl ⟨zero,xy⟩)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

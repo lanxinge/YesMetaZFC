@@ -73,8 +73,7 @@ theoremₛ Dj_decode_map_d.result_l (p : Dj_decode_map_d θ E V ρ H s) :
   refine ⟨⟨d, X, U, g, code, tx, fn, fun x hx => (onto x hx).imp fun _ h => h.2,
     fun u v x y a b => rel u (fn.bound_l a).1 v (fn.bound_l b).1 x (fn.bound_l a).2 y (fn.bound_l b).2 a b,
     td, ?_⟩, d, X, U, code, lt⟩
-  exact fun x => ⟨fun hx => (test x (ux x hx)).mp hx, fun h => (test x
-    (h.elim fun _ z => (fn.bound_l z.2).2)).mpr h⟩
+  chaseₛ
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z

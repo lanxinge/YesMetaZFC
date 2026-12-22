@@ -48,8 +48,7 @@ theoremₛ agree_l (u : Dj_reduced_m h j) (ix : Rd_entry_d i x r.c) (iy : Rd_ent
   obtain_dep ⟨_,iz,_⟩ := r.original_l Z ix
   obtain_dep ⟨_,a⟩ := h.span_l Z i
   obtain_dep ⟨_,p⟩ := r.prefix_l Z a ix iz
-  obtain_dep ⟨_,q⟩ := u.prefix_l Z a iy iz
-  exact p.unique_l Z q
+  balance [p.unique_l] via [u.prefix_l Z a iy iz]
 
 omit r in
 theoremₛ finite_l (u : Dj_reduced_m h ω) (big : Dj_reduced_m h θ)

@@ -96,8 +96,7 @@ theoremₛ ha_pair_l (hZF : M.Models ZF) {k A x y} (hx : Ha_d (M := M) k A x) (h
     ∃ p, Ha_d k A p ∧ ∀ z, M.mem z p ↔ z = x ∨ z = y := by
   obtainₛ p, hp := ⟪{x, y}⟫
   let φ : UnarySchema 2 := { code := closedₛ Formula.isUnorderedPair .newest (.bound 1) (.bound 2) }
-  let ρ : Env M 2 := ⟨Fin.cases x (fun _ => y), fun _ => x⟩
-  have ho : Oa_d k A p := oa_unique_l hZF k A φ ρ (Fin.cases (ha_oa_l hx) (fun _ => ha_oa_l hy))
+  have ho : Oa_d k A p := oa_unique_l hZF k A φ envₛ[x, y] (Fin.cases (ha_oa_l hx) (fun _ => ha_oa_l hy))
     (fun q => by
       simp only [schema_read, φ]
       exact (pair_sat_l M hZF.1 _ _ _ _).trans
@@ -108,8 +107,7 @@ theoremₛ ha_union_l (hZF) {k A X} (hX : Ha_d (M := M) k A X) :
     ∃ U, Ha_d k A U ∧ ∀ z, M.mem z U ↔ ∃ y, M.mem y X ∧ M.mem z y := by
   obtainₛ U, hu := ⟪⋃X⟫
   let φ : UnarySchema 1 := { code := closedₛ Formula.isUnion .newest (.bound 1) }
-  let ρ : Env M 1 := ⟨fun _ => X, fun _ => X⟩
-  have ho : Oa_d k A U := oa_unique_l hZF k A φ ρ (fun _ => ha_oa_l hX)
+  have ho : Oa_d k A U := oa_unique_l hZF k A φ envₛ[X] (fun _ => ha_oa_l hX)
     (fun V => by
       simp only [schema_read, φ]
       exact (Formula.satisfies_isUnion_iff _ _ _).trans
@@ -143,8 +141,7 @@ theoremₛ ha_power_l (hZF) .. (hX) :
     ∃ S, Ha_d k A S ∧ ∀ z, M.mem z S ↔ M.MemberSubset z X ∧ Ha_d k A z := by
   obtainₛ P, hp := ⟪𝒫(X)⟫
   let φ : UnarySchema 1 := { code := closedₛ Formula.isPowerSet .newest (.bound 1) }
-  let ρ : Env M 1 := ⟨fun _ => X, fun _ => X⟩
-  have ho : Oa_d k A P := oa_unique_l hZF k A φ ρ (fun _ => ha_oa_l hX)
+  have ho : Oa_d k A P := oa_unique_l hZF k A φ envₛ[X] (fun _ => ha_oa_l hX)
     (fun Q => by
       simp only [schema_read, φ]
       exact (Formula.satisfies_isPowerSet_iff _ _ _).trans

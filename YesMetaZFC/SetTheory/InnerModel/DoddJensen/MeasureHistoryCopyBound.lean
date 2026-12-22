@@ -73,8 +73,7 @@ theoremₛ Dj_copy_record_d.range_bounded_l (Z)
   · have e := Z.1.eq_of_same_members z j (fun x => iff_of_false (zero x) (emp x))
     subst j
     have b := rec.2.1 z q jq zero
-    have a := h.diagram.identity z f zf T A TA
-    exact a ▸ bound x y (b ▸ xy)
+    chaseₛ [h.diagram]
   · obtain_dep ⟨p,ip⟩ := (sd.domain i).mp (o.transitive j hj i ij)
     obtain_dep ⟨d,A₀,B₀,c₀,R₀,d',X₁,U₁,c₁,R₁,A₁,Y₁,si,ti,_,⟨c₂,R₂,jc₂,sm⟩,next⟩ :=
       rec.2.2.1 i j p q ip jq sc

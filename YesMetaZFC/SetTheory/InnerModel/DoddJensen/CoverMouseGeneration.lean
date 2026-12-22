@@ -27,8 +27,7 @@ private theoremₛ Dj_moved_d.bound_l {ρ} (code : Rd_triple_d s D T W) (re : M.
   have upper {x y} (xe : M.mem x η) (ye : M.mem y η) :
       ∃ v, M.mem v η ∧ M.mem x v ∧ M.mem y v := by
     rcases lim.1.compare_eq_l Z.1 xe ye with rfl | lt | gt
-    · obtain_dep ⟨v,ve,xv⟩ := lim.2.2 x xe
-      exact ⟨v,ve,xv,xv⟩
+    · chaseₛ [lim.2]
     · obtain_dep ⟨v,ve,yv⟩ := lim.2.2 y ye
       exact ⟨v,ve,(lim.1.mem ve).transitive y yv x lt,yv⟩
     · obtain_dep ⟨v,ve,xv⟩ := lim.2.2 x xe

@@ -54,11 +54,8 @@ theoremₛ dj_successor_column_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b 
     have fn := (h.relation ξ ξ g c X R c X R gg ic ic src.2.1 src.2.1).1.1
     have comp : It_comp_d g e e := by
       refine ⟨next.inject.1.1.1, fun x z => ⟨?_, ?_⟩⟩
-      · intro xz
-        obtain_dep ⟨y, _, xy⟩ := fn.2.2 x (next.inject.1.input_mem_of_pairMember xz)
-        exact ⟨y, xy, h.identity ξ g gg x y xy ▸ xz⟩
-      · rintro ⟨y, xy, yz⟩
-        exact (h.identity ξ g gg x y xy).symm ▸ yz
+      · chaseₛ [h]
+      · chaseₛ [h]
     exact (read ξ e).mpr ⟨hα.predecessor_mem, ⟨g, gg, comp⟩⟩
   refine ⟨P, ⟨pfn.1, pfn.2.1, ?_, ?_, ?_⟩, last⟩
   · intro i f c₀ X₀ A₀ R₀ ip i0 st
@@ -71,8 +68,7 @@ theoremₛ dj_successor_column_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b 
   · intro i j f u v hf iu jv x y z xy yz
     obtain_dep ⟨r, hr, ru⟩ := link i u iu
     obtain_dep ⟨t, ht, tv⟩ := link j v jv
-    obtain_dep ⟨w, yw, wz⟩ := (tv.2 y z).mp yz
-    exact (ru.2 x z).mpr ⟨w, by balance [h.comp] , wz⟩
+    chaseₛ [h]
   · intro i x f ix ip
     obtain_dep ⟨g, hg, cmp⟩ := link i f ip
     have s := succ

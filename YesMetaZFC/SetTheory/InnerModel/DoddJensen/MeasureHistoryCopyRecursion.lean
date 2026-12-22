@@ -123,15 +123,13 @@ private theoremₛ dj_copy_record_successor_l (Z : M.Models ZF)
     obtain_dep ⟨β',l',q₀',g₀',k₀',u₀',q',g',a',u',J',h,hβ',s',t',copy,pJ,eh,v,iv,code⟩ :=
       dj_history_copy_successor_l Z sγ tγ check pre at' next
     have eq := hβ'.eq Z.1 hβ
-    subst β'
-    exact write s' t' copy pJ eh (.inl ⟨i,v,pre,iv,code⟩)
+    chaseₛ
   · obtain_dep ⟨l',q',g',a',u',P,p',next,_⟩ := t.limit γ δ T N e S' lim tip
     obtain ⟨rfl,rfl,rfl,rfl,rfl⟩ := p.unique_l k p'
     obtain_dep ⟨β',l',q₀',g₀',k₀',u₀',q',g',a',u',J',_,h,hβ',s',t',copy,pJ,eh,_,code⟩ :=
       dj_history_copy_limit_l Z sγ tγ check lim next
     have eq := hβ'.eq Z.1 hβ
-    subst β'
-    exact write s' t' copy pJ eh (.inr ⟨lim,code⟩)
+    chaseₛ
 
 variable (k : M.Models KP) in
 private set_predicate Dj_copy_exists_d / dj_copy_exists_m (β Q₀ G₀ K₀ U₀ Q G K U init) in M using k :=

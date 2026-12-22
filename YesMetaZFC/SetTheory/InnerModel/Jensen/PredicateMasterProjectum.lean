@@ -111,7 +111,10 @@ theoremₛ Ra_mc_d.projectum_le_l (Z) {ω A α e Y R ρ u Q σ}
     · exact (KP.mem_irrefl_d k ρ (ωρ ρ g)).elim
   obtain_dep ⟨β,B,βa,bY,hB,height⟩ := ja_en_prefix_layer_l Z hw oa hY lim rY
   obtain_dep ⟨X,J,xY,jY,hX,inj⟩ := ja_square_into_l Z hw oa hY lim rY
-  obtain_dep ⟨φ,hφ,cφ,test⟩ := code.definable_l Z hw oa hY hs rY uY
+  obtain_dep ⟨φ,hφ,cφ,uniform⟩ := ra_mc_formula_l Z hw
+  have formula := uniform oa hY hs (ja_value_closed_l K oa hY)
+  have test (q : {x // M.mem x Y}) := (formula
+    ⟨fun j => [q,⟨ρ,rY⟩,⟨u,uY⟩].get j,fun _ => ⟨u,uY⟩⟩).trans (code q.val).symm
   obtain_dep ⟨f,zero,fw⟩ := hw.1.1
   have fY := tr ω ωY f fw
   have ob := oa.mem βa
@@ -162,9 +165,7 @@ theoremₛ Ra_mc_d.projectum_le_l (Z) {ω A α e Y R ρ u Q σ}
   have cap q : χ.toUnarySchema.denote ξ q ↔ ∃ z, M.mem z E ∧ Ra_mp_row_d B ρ X J ω f q z := by
     simp only [χ,schema_read,Formula.satisfies_existsMem_iff,ra_mp_row_sat_l k]
     rfl
-  obtain_dep ⟨D,dY,hD⟩ := ja_separation_l Z oa hY bY χ ξ
-    (Fin.cases eY (Fin.cases rY (Fin.cases xY (Fin.cases jY (Fin.cases ωY
-      (Fin.cases fY (Fin.cases bY (fun j => j.elim0))))))))
+  obtain_dep ⟨D,dY,hD⟩ := ja_separation_l Z oa hY bY χ ξ (by rowₛ)
   have eq : D = Q := Z.1.eq_of_same_members D Q fun q => ((hD q).trans (and_congr_right fun _ => cap q)).trans
     ⟨fun ⟨_,z,ze,c⟩ => by
       obtain_dep ⟨q',_,h,c'⟩ := ((marks z).mp ze).2

@@ -62,8 +62,7 @@ theoremₛ Ra_tclosed_d.collapse_l (ts : M.TransitiveSet s) (su : M.MemberSubset
   have low x (xi : M.mem x i) := fixed x (is' x xi)
   have pair x (xa : M.mem x A) : Rd_entry_d x x j := by
     obtain_dep ⟨u,v,code⟩ := rel.1 x xa
-    obtain ⟨ui,vi⟩ := rel.2 u v ⟨x,code,xa⟩
-    exact f.low_pair_l Z dst src tb tx low rb ui vi code
+    balance [f.low_pair_l] via [rel.2 u v ⟨x,code,xa⟩]
   have eq : D = A := by
     apply Z.1.eq_of_same_members
     intro y

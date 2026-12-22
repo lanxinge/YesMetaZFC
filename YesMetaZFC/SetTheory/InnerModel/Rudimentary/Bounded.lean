@@ -141,8 +141,7 @@ theoremₛ ri_unique_l (hE) {k : Ri_sym} {x a b v w : M.Domain}
   | mid | last =>
     obtain_dep ⟨p, q, hp, hv⟩ := h
     obtain_dep ⟨r, s, hr, hw⟩ := g
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hr
-    balance [triple]
+    chaseₛ
   | range => obtain_dep ⟨p, hp⟩ := h; obtain_dep ⟨q, hq⟩ := g; exact (kpair_injective_l M hp hq).2
   | mem => exact kpair_unique_l M hE h.2 g.2
   | fibers => exact hE.eq_of_same_members v w (fun t => (h t).trans (g t).symm)

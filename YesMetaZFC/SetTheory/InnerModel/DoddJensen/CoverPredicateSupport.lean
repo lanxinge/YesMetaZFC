@@ -77,8 +77,7 @@ include m
 theoremₛ two_l {x y} (xe : M.mem x η) (ye : M.mem y η) :
     ∃ v, M.mem v η ∧ M.IsLimitOrdinal v ∧ M.mem x v ∧ M.mem y v := by
   rcases m.limit.1.compare_eq_l Z.1 xe ye with rfl | xy | yx
-  · obtain_dep ⟨v,ve,lv,xv⟩ := m.raise xe
-    exact ⟨v,ve,lv,xv,xv⟩
+  · balance via [m.raise]
   · obtain_dep ⟨v,ve,lv,yv⟩ := m.raise ye
     exact ⟨v,ve,lv,lv.1.transitive y yv x xy,yv⟩
   · obtain_dep ⟨v,ve,lv,xv⟩ := m.raise xe

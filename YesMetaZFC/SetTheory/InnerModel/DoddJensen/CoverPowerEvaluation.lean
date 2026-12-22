@@ -52,8 +52,7 @@ theoremₛ dj_eval_eq_l : Rp_eq_d E V f g ↔ x = y := by
   refine Iff.trans ?_ (iff.trans ((sat F A H κ).trans ?_))
   · exact exists_congr fun T => and_congr_right fun _ => forall_congr' fun i =>
       imp_congr_right fun _ => (sat E f g i).symm
-  · exact ⟨fun ⟨z, _, az, hz⟩ => ((fn0_function_l k af).1.2 κ x z ax az).trans
-      ((fn0_function_l k hf).1.2 κ z y hz hy), fun eq => ⟨x, (af.bound_l ax).2, ax, eq.symm ▸ hy⟩⟩
+  · chaseₛ
 
 theoremₛ dj_eval_mem_l : (∃ T, M.mem T V ∧ Dj_pointwise_d T E E f g) ↔ M.mem x y := by
   let φ : Delta0UnarySchema 3 := {
@@ -73,8 +72,6 @@ theoremₛ dj_eval_mem_l : (∃ T, M.mem T V ∧ Dj_pointwise_d T E E f g) ↔ M
   refine Iff.trans ?_ (iff.trans ((sat F A H κ).trans ?_))
   · exact exists_congr fun T => and_congr_right fun _ => forall_congr' fun i =>
       imp_congr_right fun _ => (sat E f g i).symm
-  · exact ⟨fun ⟨r, _, s, _, ar, hs, rs⟩ =>
-      (fn0_function_l k af).1.2 κ r x ar ax ▸ (fn0_function_l k hf).1.2 κ s y hs hy ▸ rs,
-      fun xy => ⟨x, (af.bound_l ax).2, y, (hf.bound_l hy).2, ax, hy, xy⟩⟩
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -28,10 +28,7 @@ theoremₛ Ra_c1_d.mark_l {ω A α c C R T p H B D j b}
     exact fix x (cl .opair y z y (inc y yt) (inc z zt) (inc y yt) x (rd_opair_value_l Z.1 pair))
   obtain_dep ⟨F,_,inv,read⟩ := h.collapse
   apply Z.1.eq_of_same_members
-  intro y
-  refine (read y).trans ⟨?_,fun hy => ⟨y,hy,(inv y y).mp (point y hy)⟩⟩
-  rintro ⟨x,hx,xy⟩
-  exact (h.range.1.2 y x x ((inv x y).mpr xy) (point x hx)).symm ▸ hx
+  chaseₛ [h.range.1]
 
 /-- 缺失的单个 Σ₁ 截面就足以阻止坍塌到真初段。不要求它先被认作最小投影。 -/
 theoremₛ Ra_c1_d.height_of_missing_l {ω A α c C R T p H B D j b ρ W a n F r i e s}

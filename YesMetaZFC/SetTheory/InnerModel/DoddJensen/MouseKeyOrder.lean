@@ -15,14 +15,12 @@ theoremₛ rd_triple_injective_l {s a ρ p b σ q : M.Domain}
     (x : Rd_triple_d s a ρ p) (y : Rd_triple_d s b σ q) : a = b ∧ ρ = σ ∧ p = q := by
   obtain_dep ⟨u,up,su⟩ := x
   obtain_dep ⟨v,vq,sv⟩ := y
-  obtain ⟨ab,rfl⟩ := kpair_injective_l M su sv
-  exact ⟨ab,kpair_injective_l M up vq⟩
+  chaseₛ
 
 theoremₛ rd_triple_mem_l {s a ρ p T} (h : Rd_triple_d s a ρ p)
     (tr : M.TransitiveSet T) (hs : M.mem s T) : M.mem a T ∧ M.mem ρ T ∧ M.mem p T := by
   obtain_dep ⟨u,up,su⟩ := h
-  obtain ⟨ha,hu⟩ := su.mem_l M tr hs
-  exact ⟨ha,up.mem_l M tr hu⟩
+  balance [su.mem_l, up.mem_l] via [su.mem_l]
 
 variable (k : M.Models KP) in
 set_predicate Dj_key_tuple_d / dj_key_tuple_m (ω s) in M using k, k.1, (kp_pair_l k) :=

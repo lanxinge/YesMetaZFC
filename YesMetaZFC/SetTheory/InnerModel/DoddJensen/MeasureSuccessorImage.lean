@@ -32,8 +32,7 @@ theoremₛ Dj_raw_d.image_l {D X U R c G p C T} (h : Dj_raw_d D X U R c G p C T)
     constructor
     · intro h
       obtain_dep ⟨a, b, ab, rfl, rfl⟩ := (image_entries_l e full ((smdl0_iff_l k).mp model).2.2.1 x y).mp h
-      obtain_dep ⟨ha, hb, h⟩ := (rel a b).mp ab
-      exact ⟨mem.mpr ha, mem.mpr hb, mem.mpr h⟩
+      balance [mem.mpr] via [(rel a b).mp ab]
     · rintro ⟨hx, hy, xy⟩
       obtain_dep ⟨a, ha, rfl⟩ := (full X x).mp hx
       obtain_dep ⟨b, hb, rfl⟩ := (full X y).mp hy

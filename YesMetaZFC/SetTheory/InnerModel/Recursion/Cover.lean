@@ -189,8 +189,7 @@ theoremₛ rc_cert_cover_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env 
     obtainₛ p, hp := ⟪{R, w}⟫
     exact ⟨p, (hψ a p).mpr ⟨R, (hp R).mpr (Or.inl rfl), w, (hp w).mpr (Or.inr rfl),
       y, hyB, res0_of_restriction_l hKP hF hR, hy, hw⟩⟩)
-  obtainₛ P, hP := ⟪{A, F}⟫
-  obtainₛ Q, hQ := ⟪{P, D}⟫
+  letₛ Q := ⟪{({A, F} as P), D}⟫
   obtain_dep ⟨T, ht, hQT⟩ := KPi.transitive_cover_l hM Q
   have hPT := ht Q hQT P ((hQ P).mpr (Or.inl rfl))
   have hDT := ht Q hQT D ((hQ D).mpr (Or.inr rfl))

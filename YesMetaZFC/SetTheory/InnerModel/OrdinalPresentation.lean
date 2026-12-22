@@ -23,12 +23,8 @@ theoremₛ wc_pullback_l (Z : M.Models ZF) {a T f} (tr : M.TransitiveSet T)
       Formula.denote_transportedOrdinalMembership_iff I η i j)
   have fn := bij.1.1
   refine ⟨R, rel, tr, fn0_of_function_l k fn, bij.2, fun i ia x _ ix y yt => ⟨?_, ?_⟩⟩
-  · intro yx
-    obtain_dep ⟨j, ja, jy⟩ := bij.2 y yt
-    exact ⟨j, ja, (read j i).mpr ⟨ja, ia, y, x, jy, ix, yx⟩, jy⟩
-  · rintro ⟨j, _, ji, jy⟩
-    obtain_dep ⟨_, _, u, v, ju, iv, uv⟩ := (read j i).mp ji
-    exact fn.1.2 j u y ju jy ▸ fn.1.2 i v x iv ix ▸ uv
+  · chaseₛ
+  · chaseₛ
 
 theoremₛ wc_image_l (Z : Extensional M) (W : Extensional N) (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)

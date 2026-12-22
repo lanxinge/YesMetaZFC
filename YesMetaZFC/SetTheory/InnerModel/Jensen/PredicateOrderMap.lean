@@ -31,10 +31,8 @@ theoremₛ order_segment_l {x} (xx : M.mem x X) :
   have dx := (cert.2.2.1.mem_l M (ja_value_trans_l K lx) p.property).2
   obtain_dep ⟨U, uy, tu⟩ := f.inject.1.2.2 T tx
   obtain_dep ⟨E, ey, de⟩ := f.inject.1.2.2 D dx
-  let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 2 :=
-    ⟨Fin.cases ⟨T, tx⟩ (fun _ => ⟨D, dx⟩), fun _ => ⟨T, tx⟩⟩
-  let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 2 :=
-    ⟨Fin.cases ⟨U, uy⟩ (fun _ => ⟨E, ey⟩), fun _ => ⟨U, uy⟩⟩
+  let ρ := envₛ[(smdl_structure_l I (R := R) sx.1.2.1) | T, D]
+  let η := envₛ[(smdl_structure_l I (R := S) sy.1.2.1) | U, E]
   have sat := (pr_order_seg_read_l Z oa lx sx (fun _ _ => Iff.rfl) ρ).mpr ⟨u, ou, lt⟩
   have out := f.sigma1_forward_l I pr_order_seg_sigma1_l pr_order_seg_closed_l ρ η
     (Fin.cases tu (fun _ => de)) sat

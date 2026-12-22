@@ -98,8 +98,7 @@ theoremₛ constant_l (xy : Rd_entry_d x y t.g) :
 theoremₛ total_l (fw : M.mem f s.W) : ∃ y, M.mem y t.U ∧ Dj_output_d t.F t.B f s.ξ y := by
   let a := s.win.term_l Z (⟨f,s.ξ,fw,s.coord⟩ : Dj_term_m s.W s.δ) s.low
   obtain_dep ⟨b,bd,fb⟩ := t.quotient.total a
-  obtain_dep ⟨y,yu,by'⟩ := t.iso.function.2.1 b bd
-  exact ⟨y,yu,b,fb,by'⟩
+  balance via [t.iso.function.2.1]
 
 theoremₛ onto_l (yu : M.mem y t.U) :
     ∃ s : Dj_site_m t, ∃ f, M.mem f s.W ∧ Dj_output_d t.F t.B f s.ξ y := by

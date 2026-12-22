@@ -19,9 +19,7 @@ theoremₛ Dj_limit_raw_d.image_l {α L Q G A p H R q c C S E}
     Dj_limit_raw_d (e α) (e L) (e Q) (e G) (e A) (e p) (e H) (e R) (e q) (e c) (e C) (e S) (e E) := by
   obtain_dep ⟨sys, lim, classes, model, mem, ext⟩ := h
   let ρ : Env M 2 := ⟨Fin.cases C (fun _ => E), fun _ => C⟩
-  have ext' := (wc_ext_sat_l l.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mp
-    ((delta0_image_l e ei full (wc_ext_delta_l (.bound 0) (.bound 1)) ρ).mp
-      ((wc_ext_sat_l k.1 ρ (.bound 0) (.bound 1)).mpr ext))
+  have ext' : Wc_ext_d (e (ρ.bound 0)) (e (ρ.bound 1)) := by transferₛ from ext via e
   exact ⟨sys.image_l k l e ei full, lim.image_l k l e ei full, classes.image_l k l e ei full lim,
     (smdl0_iff_l l).mpr (image_smdl_l e ei full k l ((smdl0_iff_l k).mp model)), mem.image_l k l e ei full, ext'⟩
 
@@ -47,10 +45,7 @@ theoremₛ Dj_lim_proj_d.image_l {α q F P} (h : Dj_lim_proj_d α q F P) :
   refine ⟨f'.1, f'.2, ?_, ?_⟩
   · intro i
     constructor
-    · intro hi
-      obtain_dep ⟨a, ha, rfl⟩ := (full α i).mp hi
-      obtain_dep ⟨g, ag⟩ := (h.2.2.1 a).mp ha
-      exact ⟨e g, (read a g P).mp ag⟩
+    · chaseₛ [full, h.2.2, read]
     · rintro ⟨g, ig⟩
       obtain_dep ⟨a, b, ab, rfl, _⟩ := (image_entries_l e full h.1 _ _).mp ig
       balance [Iff.mpr, image_member_l, ((h.2.2.1 a).mpr ⟨b, ab⟩)]

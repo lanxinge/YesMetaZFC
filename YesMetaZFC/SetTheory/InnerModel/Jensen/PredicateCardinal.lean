@@ -1,11 +1,12 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSubsetHull
-import YesMetaZFC.Model.SetTheory.LevyReflection.SmallImage
-import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLevelSize
+import YesMetaZFC.Model.SetTheory.Internal.HereditaryKP
+import YesMetaZFC.Model.SetTheory.LevyReflection.SmallModel
 
 /-! # 子集谓词的 Jensen 层基数界
 
-逆坍塌固定底集及其中的点，因而固定载体里的所有底集子集，无需限制谓词大小。若高度大于 μ，
-凝聚使随后出现的每个低子集都落到高度至多 μ 大的初段。
+任意谓词的层大小已由整层编号控制。谓词由底集的子集组成时，
+再用凝聚把随后出现的每个低子集降到大小至多 μ 的初段。
 -/
 
 namespace YesMetaZFC.SetTheory.InnerModel
@@ -35,47 +36,6 @@ variable (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
   (pred : ∀ x, M.mem x F → M.MemberSubset x κ) (oa : M.IsOrdinal a) (lx : Ja_value_d F a X)
 include hw inf ok km pred oa lx
 
-theoremₛ ja_cardinal_bound_l (am : M.CardinalLessOrEqual I a μ) : M.CardinalLessOrEqual I X μ := by
-  obtain_dep ⟨b, ob, ab⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨r, or', kr⟩ := KP.ordinal_successor_l k ok
-  obtainₛ U, hu := ⟪b ∪ r⟫
-  obtainₛ T, ht := ⟪U ∪ ω⟫
-  obtainₛ E, he := ⟪T ∪ {ω}⟫
-  obtainₛ P, hp := ⟪E ∪ {F}⟫
-  have succ {x y} (s : M.SuccessorOf y x) (xm : M.CardinalLessOrEqual I x μ) :=
-    ZF.infinite_insert_l I Z hw inf xm (S := y) (a := x) (fun z => (s z).trans
-      (or_congr_right ⟨Z.1.eq_of_same_members z x, fun e => e ▸ fun _ => Iff.rfl⟩))
-  have um := ZF.infinite_union_two_l I Z hw inf (succ ab am) (succ kr km) hu
-  have tm := ZF.infinite_union_two_l I Z hw inf um inf.2 ht
-  have pm := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf tm he) hp
-  have ep : M.MemberSubset E P := fun x hx => (hp x).mpr (.inl hx)
-  have tp : M.MemberSubset T P := fun x hx => ep x ((he x).mpr (.inl hx))
-  have up : M.MemberSubset U P := fun x hx => tp x ((ht x).mpr (.inl hx))
-  obtain_dep ⟨B, j, h, small, _, hit⟩ := ZFC.lr_small_model_l C hw inf [] pm
-    (fun x hx => tp x ((ht x).mpr (.inr hx))) (ep ω ((he ω).mpr (.inr rfl)))
-  obtain_dep ⟨bb, _⟩ := h.fixed_l Z hw ob.transitive
-    (fun x hx => (hit x (up x ((hu x).mpr (.inl hx)))).imp fun _ p => p.2)
-  obtain_dep ⟨_, fix⟩ := h.fixed_l Z hw or'.transitive
-    (fun x hx => (hit x (up x ((hu x).mpr (.inr hx)))).imp fun _ p => p.2)
-  have kk := fix κ kr.predecessor_mem
-  have point i (ik : M.mem i κ) := fix i ((kr i).mpr (.inl ik))
-  obtain_dep ⟨G, gb, gf⟩ := hit F ((hp F).mpr (.inr rfl))
-  obtain_dep ⟨_, _, _, _, _, tv, src, dst, g, _⟩ := h.graph
-  have same x (xb : M.mem x B) : M.mem x G ↔ M.mem x F := by
-    obtain_dep ⟨y, xy⟩ := h.value_l xb
-    have stable := g.fixed_subset_l Z hw h.trans tv src dst kk point xb
-    refine (h.mem_l Z hw xy gf).trans ⟨fun yf => ?_, fun xf => ?_⟩
-    · have xk := (g.subset_l Z hw h.trans tv src dst xy kk).mpr (pred y yf)
-      exact h.unique_l xy (stable xk) ▸ yf
-    · exact h.unique_l (stable (pred x xf)) xy ▸ xf
-  obtain_dep ⟨Y, ly⟩ := ja_value_exists_l h.native ⟨G, gb⟩ ⟨a, bb a ab.predecessor_mem⟩
-  have image := ly.image_l Subtype.val (fun _ _ h => Subtype.ext h) (rt_model_full_l h.trans h.ne_l)
-  have yb := h.trans Y.val Y.property
-  have eq := ja_value_unique_l K (ja_value_congr_l K oa image (fun x hx => same x (yb x hx))) lx
-  obtain_dep ⟨_, f⟩ := small
-  obtainₛ _, i := ⟪Y.val ↪ B⟫ using I via yb
-  exact eq ▸ ZF.exists_compositionInjection Z I i f
-
 theoremₛ ja_subsets_stable_l (large : ¬ M.CardinalLessOrEqual I a μ) {b Y}
     (ob : M.IsOrdinal b) (ly : Ja_value_d F b Y) (ky : M.mem κ Y) :
     ∀ x, M.mem x Y → M.MemberSubset x κ → M.mem x X := by
@@ -97,7 +57,7 @@ theoremₛ ja_large_step_l (kx : M.mem κ X) (big : ¬ M.CardinalLessOrEqual I X
   obtain_dep ⟨b, ob, ab⟩ := KP.ordinal_successor_l k oa
   obtain_dep ⟨Y, ly⟩ := ja_value_exists_l K F b
   have ky := ja_value_trans_l K ly X (ja_value_mem_l K ab.predecessor_mem lx ly) κ kx
-  have large := fun am => big (ja_cardinal_bound_l C hw inf ok km pred oa lx am)
+  have large := fun am => big (ja_cardinal_bound_l Z hw inf oa lx am)
   exact ⟨b, Y, ab, ly, by balance [ja_subsets_stable_l]⟩
 
 end YesMetaZFC.SetTheory.InnerModel

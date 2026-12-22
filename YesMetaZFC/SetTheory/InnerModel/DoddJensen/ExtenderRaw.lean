@@ -54,8 +54,7 @@ theoremₛ external_map_l {A H}
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M left tag
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M right tag'
     have fn {p i u} (hp : M.mem p D) (pair : KPair_d M p u i) : Fn0_d κ A u := by
-      obtain_dep ⟨v, vh, _, _, pair'⟩ := (prod p).mp hp
-      exact (kpair_injective_l M pair' pair).1 ▸ fam v vh
+      chaseₛ
     have fg := fn pd left
     have fg' := fn qd right
     exact ⟨R, T, rt, xy, fun i a w z iw az ia =>

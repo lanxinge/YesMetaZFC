@@ -92,8 +92,7 @@ theoremₛ jc_rud_closed_l (hKP) {B} (hb : M.TransitiveSet B)
     (hn : Nonempty {x : M.Domain // M.mem x B})
     (ht : ∀ k, ∀ ρ : Env (rt_model_l B hn) 3, ∃ y, (jc_rud_s k).toUnarySchema.denote ρ y) : Rd_closed_d B := by
   intro k x y z hx hy hz v hv
-  let ρ : Env (rt_model_l B hn) 3 :=
-    ⟨Fin.cases ⟨x, hx⟩ (Fin.cases ⟨y, hy⟩ (fun _ => ⟨z, hz⟩)), fun _ => ⟨x, hx⟩⟩
+  let ρ := envₛ[(rt_model_l B hn) | x, y, z]
   obtain_dep ⟨w, hw⟩ := ht k ρ
   have h := (rt_model_delta_l hb hn (jc_rud_s k).delta0 (ρ.push w)).mp
     ((UnarySchema.denote_iff (jc_rud_s k).toUnarySchema ρ w).mp hw)

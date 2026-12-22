@@ -82,8 +82,7 @@ private theoremₛ table_l {f Q} (fx : M.mem f X) (fn : Fn0_d κ Y f)
   · intro i x ix
     obtain_dep ⟨u, _, iu⟩ := rows.2.1 i (fn.bound_l ix).1
     obtain_dep ⟨_, _, _, _, onto, z, zt, iz⟩ := (row u i).mp (choose i u iu)
-    obtain_dep ⟨_, _, jz⟩ := onto z zt
-    exact (fn0_function_l k fn).1.2 i z x iz ix ▸ put iu jz
+    chaseₛ
 
 /-- 每个从 κ 映入小层的函数都在小层内。 -/
 theoremₛ function_l (coll : ∀ D, M.mem D Y → Ra_collect_d Y D)
@@ -93,7 +92,7 @@ theoremₛ function_l (coll : ∀ D, M.mem D Y → Ra_collect_d Y D)
   obtain_dep ⟨g, T, gx, fg, ran, tr, inc⟩ := h.table_l Z ly oa lx yx fx fn qy sq
   have ty := (h.image_l Z ob ly oa lx (coll Q qy) qy gx fg ran tr).1
   obtain_dep ⟨P, py, prod⟩ := ja_prod_l k cl h.index ty
-  apply h.subset_l Z ob ly oa lx py fx
+  apply h.subset_l k cl (ja_value_closed_l K oa lx).1 py fx
   intro p pf
   obtain_dep ⟨i, ik, v, _, pair⟩ := fn.1 p pf
   exact (prod p).mpr ⟨i, ik, v, inc i v ⟨p, pair, pf⟩, pair⟩

@@ -28,8 +28,7 @@ theoremₛ ja_index0_exists_l (Z : M.Models ZF) {ω A α B ρ i a} (hw : M.IsOme
   obtain_dep ⟨c,n,l,F,tail⟩ := oc_tail_exists_l Z hw lim ar
   obtain_dep ⟨nw,base,add⟩ := tail.value_l Z hw
   have cr : M.mem c ρ := by
-    obtain_dep ⟨z,_,_,zc⟩ := tail.2.2.2.2.2.1
-    exact (tail.2.2.2.1.bound_l zc).2
+    chaseₛ [tail.2.2.2.2.2, tail.2.2.2]
   obtain_dep ⟨t,tw,top⟩ := kp_list_omega_bound_l k hw [i,n]
   have it := top i (by simp) iw
   have nt := top n (by simp) nw
@@ -81,8 +80,7 @@ theoremₛ Ra_is_d.unique_l (Z) {ω U V n m F G P : M.Domain} (hw)
     obtain_dep ⟨j,_,b,_,jb,hb⟩ := g.2.2.2 y yP
     obtain ⟨rfl,rfl⟩ := (hy.value_l Z hw).injective_l Z hw (hb.value_l Z hw)
     exact jb
-  have eq := (fn0_function_l k h.2.1).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l k g.2.1).1.1
-    (fun _ _ => ⟨sub h g,sub g h⟩)
+  have eq : F = G := by chaseₛ [h.2, Z, g.2]
   subst G
   exact ⟨h.2.1.domain_eq_l Z.1 g.2.1,rfl⟩
 
@@ -91,14 +89,7 @@ theoremₛ Ra_is_d.image_l (k : M.Models KP) {c R X A d S Y B j U n F P U' n' F'
     (sx : Spred_d (kp_pair_l k) c X A R) (sy : Spred_d (kp_pair_l k) d Y B S)
     (f : Spred_s0map_d (kp_pair_l k) c R d S j sx.1 sy.1) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (uu : Rd_entry_d U U' j) (nn : Rd_entry_d n n' j) (ff : Rd_entry_d F F' j) (pp : Rd_entry_d P P' j) :
-    Ra_is_d U n F P ↔ Ra_is_d U' n' F' P' := by
-  let ρ (U n F P : M.Domain) : Env M 4 := ⟨fun l => [U,n,F,P].get l,fun _ => U⟩
-  let φ := ra_is_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
-  have read U n F P : Formula.satisfies (ρ U n F P) φ ↔ Ra_is_d U n F P := ra_is_sat_l k ..
-  have pc : φ.FreeClosed := by balance [ra_is_m_freeClosed, Eq.refl]
-  have image : ∀ l, Rd_entry_d ((ρ U n F P).bound l) ((ρ U' n' F' P').bound l) j :=
-    Fin.cases uu (Fin.cases nn (Fin.cases ff (Fin.cases pp (fun l => l.elim0))))
-  exact (read U n F P).symm.trans ((f.base_l _ k sx sy tx ty (ra_is_delta_l ..) pc _ _ image).trans (read U' n' F' P'))
+    Ra_is_d U n F P ↔ Ra_is_d U' n' F' P' := by transferₛ via f
 
 /-- 在同一限序数内读回编码列的所有值。 -/
 theoremₛ Ra_is_d.sequence_l (Z) {ω U n F P ρ} (hw lim) (small : M.MemberSubset P ρ) (h) :
@@ -124,12 +115,8 @@ theoremₛ Ra_is_d.pullback_l (Z) {ω c R X A d S Y B j n n' P P' U' F'}
         ∃ U F : {x // M.mem x D}, Ra_is_d U.val (η.bound 0).val F.val (η.bound 1).val := by
     simp only [φ,Formula.satisfies_exists_iff, pr_base_sat_l I k s tr _ _ dm,mat,ra_is_sat_l k,pr_eval_l]
     rfl
-  let ρ : Env (smdl_structure_l I (R := R) sx.1.2.1) 2 :=
-    ⟨Fin.cases ⟨n,f.inject.1.input_mem_of_pairMember nn⟩ (fun _ => ⟨P,f.inject.1.input_mem_of_pairMember pp⟩),
-      fun _ => ⟨n,f.inject.1.input_mem_of_pairMember nn⟩⟩
-  let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 2 :=
-    ⟨Fin.cases ⟨n',f.inject.1.output_mem_of_pairMember nn⟩ (fun _ => ⟨P',f.inject.1.output_mem_of_pairMember pp⟩),
-      fun _ => ⟨n',f.inject.1.output_mem_of_pairMember nn⟩⟩
+  let ρ := envₛ[(smdl_structure_l I (R := R) sx.1.2.1) | n, P]
+  let η := envₛ[(smdl_structure_l I (R := S) sy.1.2.1) | n', P']
   have eq := f.source φ cp (.existsE (.existsE (.bounded (.pure dm)))) ρ η (Fin.cases nn (fun _ => pp))
   obtain_dep ⟨U,F,h⟩ := (read sx tx ρ).mp (eq.mpr ((read sy ty η).mpr ⟨⟨U',uY⟩,⟨F',fY⟩,code⟩))
   obtain_dep ⟨V,_,uv⟩ := f.inject.1.2.2 U.val U.property
@@ -180,9 +167,7 @@ theoremₛ ja_is_exists_l (Z) {ω A α B ρ n F} (hw oa hB lim nat sub) (nw : M.
     obtain_dep ⟨V,w,pair,wD⟩ := (proj b).mp h
     balance via [ran]
   have small b (bP : M.mem b P) : M.mem b ρ := by
-    obtain_dep ⟨i,w,V,iw,pair⟩ := (code b).mp bP
-    obtain_dep ⟨a,c,W,_,cr,pair',_⟩ := row iw
-    exact (kpair_injective_l M pair' pair).2 ▸ cr
+    chaseₛ
   let ξ : Env M 1 := ⟨fun _ => R,fun _ => R⟩
   let ψ : BinarySchema 1 := {code := closedₛ .existsE (.existsE (.conj
     (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair0_m (.bound 1) .newest (.bound 2))))}
@@ -192,26 +177,17 @@ theoremₛ ja_is_exists_l (Z) {ω A α B ρ n F} (hw oa hB lim nat sub) (nw : M.
   have fin : Finite_d I ω P := ZF.finite_defined_image_l I Z hw
     ⟨n,nw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ ψ ξ
     (fun i hi => by
-      obtain_dep ⟨w,_,iw⟩ := fr.2.2 i hi
-      obtain_dep ⟨_,b,V,_,_,pair,_⟩ := row iw
-      exact ⟨b,(read i b).mpr ⟨w,V,iw,pair⟩⟩)
+      chaseₛ [fr.2])
     (fun i _ b c hb hc => by
       obtain_dep ⟨w,V,iw,pair⟩ := (read i b).mp hb
       obtain_dep ⟨w',W,iw',pair'⟩ := (read i c).mp hc
       have eq := fr.1.2 i w w' iw iw'
-      subst w'
-      exact (kpair_injective_l M pair pair').2)
+      chaseₛ)
     (fun b => (code b).trans ⟨fun ⟨i,w,V,iw,pair⟩ => ⟨i,fr.input_mem_of_pairMember iw,(read i b).mpr ⟨w,V,iw,pair⟩⟩,
       fun ⟨i,_,h⟩ => ⟨i,(read i b).mp h⟩⟩)
   obtain_dep ⟨ω',hw',nn⟩ := KPi.exists_omega_l K
   refine ⟨U,P,uB,pB,fin,small,(nn n).mp ((hw'.eq_l Z.1 hw).symm ▸ nw),f.retarget_l (fun _ _ => aU),?_,?_⟩
-  · intro i hi a _ ia
-    obtain_dep ⟨w,_,iw⟩ := fr.2.2 i hi
-    obtain_dep ⟨a',b,V,ia',_,pair,cert⟩ := row iw
-    exact ⟨b,(code b).mpr ⟨i,w,V,iw,pair⟩,fn.1.2 i a' a ia' ia ▸ cert⟩
-  · intro b bP
-    obtain_dep ⟨i,w,V,iw,pair⟩ := (code b).mp bP
-    obtain_dep ⟨a,c,W,ia,_,pair',cert⟩ := row iw
-    exact ⟨i,fr.input_mem_of_pairMember iw,a,aU ia,ia,(kpair_injective_l M pair' pair).2 ▸ cert⟩
+  · chaseₛ [fr.2, fn.1]
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

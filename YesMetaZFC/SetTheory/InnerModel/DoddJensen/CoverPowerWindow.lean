@@ -48,7 +48,7 @@ variable (agree : Dj_agree_d k ω κ Q A)
 include hw od ot g agree
 
 theoremₛ thin_l :
-    ¬ Lr_wide_d ω η ∧ ¬ Lr_wide_d ω τ ∧ ¬ Dj_count_bound_d k ω μ ∧ Dj_separation_d k ω μ δ := by
+    ¬ Lr_wide_d ω η ∧ ¬ Lr_wide_d ω τ ∧ ¬ Ca_count_bound_d I ω μ ∧ Dj_separation_d k ω μ δ := by
   rcases g.cases with ⟨b, bk, _, _, _, _, _, _, _, x, cx, xb, out⟩ | ⟨_, _, _, _, other⟩
   · exact (out (agree x cx (.inl (fun i ix => g.limit.1.transitive b.val bk i (xb i ix))))).elim
   rcases other with ⟨⟨x, cx, loc, out⟩, _⟩ | ⟨_, _, _, _, _, _, _, _, thin⟩

@@ -51,8 +51,7 @@ theoremₛ directed_l {ω} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ)
   obtain_dep ⟨_, oa, lx⟩ := s.level
   have fn := (s.inject_l Z).1
   obtain_dep ⟨p, q, px, qx, fp, fq, hit⟩ := ja_coordinates_l Z hw oa lx lim (fn.input_mem_of_pairMember s.move)
-  obtain_dep ⟨t,row⟩ := (s.frame_l Z).combine_l Z px qx fp fq hit xd yd
-  exact ⟨t,p,q,row⟩
+  balance via [(s.frame_l Z).combine_l Z px qx fp fq hit xd yd]
 
 end Dj_base_d
 

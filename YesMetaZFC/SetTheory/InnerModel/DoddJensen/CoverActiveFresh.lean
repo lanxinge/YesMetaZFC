@@ -64,15 +64,12 @@ theoremₛ later_l (it : M.mem i θ) (dv : M.mem D V) :
   obtain_dep ⟨l,lt,tail⟩ := h.r.tail_l Z (sub D dv) (st.ultra.base.bounds D dv)
   have next : ∃ j, M.mem j θ ∧ M.mem i j ∧ M.mem l j := by
     rcases st.ordinal.compare_eq_l Z.1 it lt with rfl | il | li
-    · obtain_dep ⟨j,jt,ij⟩ := st.limit_l.2.2 i it
-      exact ⟨j,jt,ij,ij⟩
+    · chaseₛ [st.limit_l.2]
     · obtain_dep ⟨j,jt,lj⟩ := st.limit_l.2.2 l lt
       exact ⟨j,jt,(st.ordinal.mem jt).transitive l lj i il,lj⟩
     · obtain_dep ⟨j,jt,ij⟩ := st.limit_l.2.2 i it
       exact ⟨j,jt,ij,(st.ordinal.mem jt).transitive i ij l li⟩
-  obtain_dep ⟨j,jt,ij,lj⟩ := next
-  obtain_dep ⟨y,_,jy⟩ := h.r.column.2.1 j jt
-  exact ⟨j,y,ij,jy,(tail j y (.inr lj) jy).mp dv⟩
+  chaseₛ [h.r.column.2]
 
 theoremₛ fresh_l (a : Span i A) (iz : Rd_entry_d i z h.r.N) (dv : M.mem D V) :
     ∃ y g, M.mem y D ∧ Rd_entry_d z y g ∧ Dj_base_d k θ T V θ T V g ∧

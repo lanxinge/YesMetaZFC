@@ -16,8 +16,7 @@ theoremₛ Dj_mouse1_d.ordinal_size_l {M : Structure.{u}} (Z : M.Models ZF) {ω 
     ∃ μ, M.IsOrdinal μ ∧ M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP Z)) X μ := by
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨_, _, _, _, _, gen⟩ := m
-  obtain_dep ⟨_, _, _, _, _, _, _, _, ob, hR, _, _⟩ := gen
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, ob, hR, _, _⟩ := m
   have order := (ra_order_coherence_l K ob hR).2.1
   obtain_dep ⟨μ, type, _⟩ := ZF.wellOrderType_existsUnique Z I order
   obtain ⟨f, hf⟩ := type.equinumerous Z I order

@@ -83,8 +83,7 @@ theoremₛ Ra_r1_d.name_dom_l (Z)
   obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   have iC := ja_natural_mem_l Z hC pC ((nat i).mp ((hw'.eq_l Z.1 hw).symm ▸ iw))
   have sC := rd_finite_seq_mem_l Z hw (ja_value_closed_l K oa hC).1 pC bw fn'
-  let ρ₀ : Env (smdl_structure_l I (R := S) hs.1.2.1) 4 :=
-    ⟨fun j => [⟨p, pC⟩, ⟨a, aC⟩, ⟨i, iC⟩, ⟨s, sC⟩].get j, fun _ => ⟨p, pC⟩⟩
+  let ρ₀ := envₛ[(smdl_structure_l I (R := S) hs.1.2.1) | p, a, i, s]
   have sk := ja_skw_l Z hw oa hC hs same ρ₀ ha iw
   have val (x : {y // M.mem y C}) : Formula.satisfies (ρ₀.push x) pr_skw_m ↔ Ra_sw_val_d k A C L p a i s x.val := by
     balance [pr_skw_read_l]

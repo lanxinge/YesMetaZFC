@@ -99,8 +99,7 @@ private theoremₛ ja_np_side_l (Z) {ω A α B ρ P} (hw oa hB lim nat sub) (pB 
     intro y' hy'
     obtain_dep ⟨w',v',iw',pair'⟩ := hy'
     have eq := fr.1.2 i w w' iw iw'
-    subst w'
-    exact (kpair_injective_l M pair pair').1
+    chaseₛ
   obtainₛ S, ran := ⟪ranₛ(J)⟫
   have small' y (hy : M.mem y S) := ((ran y).mp hy).elim fun _ => fj.output_mem_of_pairMember
   have image : M.IsSetFunctionFromTo I J n S := ⟨fj.1,fj.2.1,fun i hi =>
@@ -115,12 +114,10 @@ private theoremₛ ja_np_side_l (Z) {ω A α B ρ P} (hw oa hB lim nat sub) (pB 
   refine ⟨U,S,uB,tu,S_B,fin',small',?_,?_⟩
   · intro x hx
     obtain_dep ⟨i,in',ix⟩ := fn.2 x hx
-    obtain_dep ⟨y,yS,iy⟩ := image.2.2 i in'
-    exact ⟨y,yS,eval ix iy⟩
+    chaseₛ [image.2]
   · intro y hy
     obtain_dep ⟨i,iy⟩ := (ran y).mp hy
-    obtain_dep ⟨x,xP,ix⟩ := fn.1.1.2.2 i (fj.input_mem_of_pairMember iy)
-    exact ⟨x,xP,eval ix iy⟩
+    chaseₛ
 
 /-- 两份有限低序数支持合成一个有限低序数集，解码证书全在同一低层。 -/
 theoremₛ ja_np_exists_l (Z) {ω A α B ρ P Q} (hw oa hB lim nat sub pB) (qB : M.mem Q B)

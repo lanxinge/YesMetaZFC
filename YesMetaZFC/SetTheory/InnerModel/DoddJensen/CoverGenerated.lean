@@ -71,23 +71,19 @@ theoremₛ numbered_l (tt : M.TransitiveSet T) (tx : M.mem T X) (fx : M.mem f X)
     code := closedₛ dj_internal_pair_m (.bound 1) (.bound 2) (.bound 3) .newest
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..))))))) }
-  let ρ : Env M 3 := ⟨fun i => [T,S,f].get i, fun _ => T⟩
-  obtain_dep ⟨R, rx, sep⟩ := ja_separation_l Z br.ordinal br.level qx φ ρ
+  obtain_dep ⟨R, rx, sep⟩ := ja_separation_l Z br.ordinal br.level qx φ envₛ[T, S, f]
     (Fin.cases tx (Fin.cases sx (Fin.cases fx (fun i => i.elim0))))
   have read p : M.mem p R ↔ M.mem p Q ∧ Dj_internal_pair_d T S f p :=
     (sep p).trans (and_congr_right fun _ => readₛ dj_internal_pair_sat_l Z.1 ..)
   have cr := br.old R rx (.inr (fun p pr => ((read p).mp pr).1))
   refine dj_core_iso_l Z hw (g := g) br.stage.ordinal sk cs cr ⟨tt, fg, ?_, ?_, ?_⟩
-  · intro x xt
-    obtain_dep ⟨i, is', xi⟩ := fs.2.1 x xt
-    exact ⟨i, is', (inv i x).mpr xi⟩
+  · chaseₛ
   · exact fun i _ j _ x _ ix jx => inj.1.1.2 x i j ((inv i x).mp ix) ((inv j x).mp jx)
   · intro i is' j js x xt y yt ix jy
     constructor
     · rintro ⟨p, pair, pr⟩
       obtain_dep ⟨_, _, _, _, _, u, _, v, _, tag, ui, vj, uv⟩ := (read p).mp pr
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair tag
-      exact inj.2 u x _ ui ((inv _ x).mp ix) ▸ inj.2 v y _ vj ((inv _ y).mp jy) ▸ uv
+      chaseₛ
     · intro xy
       obtain_dep ⟨p, tag⟩ := I.total i j
       exact ⟨p, tag, (read p).mpr ⟨(sq p).mpr ⟨i, sk i is', j, sk j js, tag⟩,

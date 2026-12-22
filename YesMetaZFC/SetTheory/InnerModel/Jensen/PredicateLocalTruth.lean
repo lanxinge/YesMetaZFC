@@ -7,6 +7,7 @@ import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 
 原层内的传递集构成有向覆盖。Σ₁ 真值沿这个覆盖反射，在某一传递集上由
 完整有限真值表核验。谓词只取该集上的迹，核验所得见证可再上推到原层。
+解释公式的谓词只需在层内可截取，可以与生成 Jensen 层的谓词不同。
 -/
 
 namespace YesMetaZFC.SetTheory.InnerModel
@@ -144,7 +145,7 @@ private theoremₛ ja_transitive_cover_l (Z) ..
 theoremₛ ja_s1_witness_local_l (Z) {ω A B α C d R u a i s x l F r}
     (hw : M.IsOmega ω) (oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) d C B R)
-    (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B))
+    (closed : Ra_closed_d B C)
     (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a l F r) (aC : M.mem a C)
     (hu : M.mem u C) (hi : M.mem i ω) (hx : M.mem x C) :
     Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω d C u a i s x ↔
@@ -155,15 +156,12 @@ theoremₛ ja_s1_witness_local_l (Z) {ω A B α C d R u a i s x l F r}
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
   have tr := ja_value_trans_l K hC
-  have cl := ja_value_closed_l K oa hC
-  have cutC {U D} (uC : M.mem U C) (cut : Ra_cut_d B U D) : M.mem D C :=
-    cl.2 U uC D (ra_cut_iff_l.mpr (fun y => ((ra_cut_iff_l.mp cut) y).trans
-      (and_congr_right fun h => (same y (tr U uC y h)).symm)))
+  have cl := closed.1
   constructor
   · rintro ⟨n, f, g, nw, sf, fill, upd, truth⟩
-    have sC := rd_finite_seq_mem_l Z hw cl.1 hu nw sf
+    have sC := rd_finite_seq_mem_l Z hw cl hu nw sf
     obtain_dep ⟨U₀, u₀C, tu₀, u₀u⟩ := ja_transitive_enclosure_l Z hC hu
-    obtain_dep ⟨U, uC, tu, sub, inside⟩ := rd_finite_enclosed_l k cl.1 u₀C tu₀ [s, x] (by
+    obtain_dep ⟨U, uC, tu, sub, inside⟩ := rd_finite_enclosed_l k cl u₀C tu₀ [s, x] (by
       intro y h
       simp only [List.mem_cons, List.not_mem_nil, or_false] at h
       rcases h with rfl | rfl
@@ -182,13 +180,12 @@ theoremₛ ja_s1_witness_local_l (Z) {ω A B α C d R u a i s x l F r}
     obtain ⟨vC, tv⟩ := (fam V).mp vF
     have cut : Ra_cut_d B V D := ra_cut_iff_l.mpr fun y => ⟨fun h => ⟨hv.2.1 y h, (same' y (hv.2.1 y h)).mp h⟩,
       fun ⟨hy, hb⟩ => (same' y hy).mpr hb⟩
-    have dC := cutC vC cut
+    have dC := closed.2 V vC D cut
     have rC := ja_rel_mem_l Z oa hC vC dC hv
     have uv' := uv u uU
     have xv := uv x xU
     have vv : Ssk_wit_d I ω e V u a i s x := ⟨n, f, g, nw, fn.mono_target_l I uv, fill, upd, valid⟩
-    obtain_dep ⟨W, wC, cert⟩ := ja_fw_local_l Z hw oa hC vC rC aC hv.1 uv' hi xv vv
-    exact ⟨V, vC, tv, uv', xv, D, dC, cut, S, W, rC, wC, ra_rel_of_spred_l Z hv, cert⟩
+    balance [ra_rel_of_spred_l] via [ja_fw_local_l Z hw oa hC vC rC aC hv.1 uv' hi xv vv]
   · rintro ⟨U, uC, tu, uu, xu, D, _, cut, S, W, _, _, rel, cert⟩
     obtain_dep ⟨e, eu⟩ := rel.spred_l Z ⟨u, uu⟩ (fun y hy => ((ra_cut_iff_l.mp cut) y).mp hy |>.1)
     obtain_dep ⟨n, f, g, nw, sf, fill, upd, p⟩ := cert.witness_l Z hw eu.1 uu hi xu
@@ -199,10 +196,10 @@ theoremₛ ja_s1_witness_local_l (Z) {ω A B α C d R u a i s x l F r}
 
 /-- 原生真值测试的统一矩阵接口，供存在量词和同一张证书上的额外检验共同使用。 -/
 theoremₛ ja_s1_witness_cert_l (Z) {ω A B α C d R u a i s x l F r}
-    (hw oa hC hs same ha aC hu hi hx) :
+    (hw oa hC hs closed ha aC hu hi hx) :
     Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω d C u a i s x ↔ (∃ U D S W : {y // M.mem y C},
       Ra_cut_d B U.val D.val ∧ Ra_swc_d (ZF.modelsKP Z) x U.val D.val S.val W.val u a i s) := by
-  refine (ja_s1_witness_local_l Z hw oa hC hs same ha aC hu hi hx).trans ⟨?_, ?_⟩
+  refine (ja_s1_witness_local_l Z hw oa hC hs closed ha aC hu hi hx).trans ⟨?_, ?_⟩
   · rintro ⟨U, uC, tr, uu, xu, D, dC, cut, S, W, sC, wC, rel, cert⟩
     exact ⟨⟨U, uC⟩, ⟨D, dC⟩, ⟨S, sC⟩, ⟨W, wC⟩, cut, tr, uu, xu, rel, cert⟩
   · rintro ⟨U, D, S, W, cut, tr, uu, xu, rel, cert⟩
@@ -223,14 +220,14 @@ theoremₛ pr_swt_sigma1_l : Pr_sigma1_d pr_swt_m :=
 /-- 所有合法内部 Σ₁ 码共享同一个层内 Σ₁ 真值式。 -/
 theoremₛ pr_swt_read_l (Z) {ω A B α c C R n F r}
     (hw oa hC)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (same)
+    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B R) (closed)
     (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 5)
     (ha : Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω (ρ.bound 2).val n F r) (hi : M.mem (ρ.bound 3).val ω) :
     Formula.satisfies ρ pr_swt_m ↔ Ssk_wit_d (kp_pair_l (ZF.modelsKP Z)) ω c C
       (ρ.bound 1).val (ρ.bound 2).val (ρ.bound 3).val (ρ.bound 4).val (ρ.bound 0).val := by
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) hC
   simp only [pr_swt_m, rt_exists_m, pr_swt_body_m, Formula.satisfies_exists_iff, pr_swc_sat_l (ZF.modelsKP Z) hs tr]
-  exact (ja_s1_witness_cert_l Z hw oa hC hs same ha (ρ.bound 2).property (ρ.bound 1).property hi
+  exact (ja_s1_witness_cert_l Z hw oa hC hs closed ha (ρ.bound 2).property (ρ.bound 1).property hi
     (ρ.bound 0).property (s := (ρ.bound 4).val)).symm
 
 end YesMetaZFC.SetTheory.InnerModel

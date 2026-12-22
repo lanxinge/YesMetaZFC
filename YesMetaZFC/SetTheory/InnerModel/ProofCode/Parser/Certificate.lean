@@ -154,10 +154,9 @@ theoremₛ ps_node_rank_l (hM) {h T c a b d} {k} (hh)
   obtain_dep ⟨i, hi, A, F, hf, ha⟩ := ha
   obtain_dep ⟨j, hj, B, G, hg, hb⟩ := hb
   obtain_dep ⟨l, hl, C, H, hhf, hd⟩ := hd
-  obtainₛ E, he := ⟪F ∪ G⟫
-  obtainₛ D, hD := ⟪E ∪ H⟫
-  have fi : M.MemberSubset F D := fun r hr => (hD r).mpr (Or.inl ((he r).mpr (Or.inl hr)))
-  have gi : M.MemberSubset G D := fun r hr => (hD r).mpr (Or.inl ((he r).mpr (Or.inr hr)))
+  letₛ D := ⟪(F ∪ G as E) ∪ H⟫
+  have fi : M.MemberSubset F D := fun r hr => (hD r).mpr (Or.inl ((hE r).mpr (Or.inl hr)))
+  have gi : M.MemberSubset G D := fun r hr => (hD r).mpr (Or.inl ((hE r).mpr (Or.inr hr)))
   have hi' : M.MemberSubset H D := fun r hr => (hD r).mpr (Or.inr hr)
   obtain_dep ⟨U, hu, hU⟩ := pc_cover_l hM [A, B, C, T, D, a, b, d]
   have old {V W} (hf : Ps_cert_d V W) (hw : M.MemberSubset W U) (hf' : M.MemberSubset V D) (r : M.Domain) (hr : M.mem r V) :
@@ -165,7 +164,7 @@ theoremₛ ps_node_rank_l (hM) {h T c a b d} {k} (hh)
     obtain_dep ⟨n, hn, c, hc, hp, ho, hs⟩ := hf.row r hr
     exact_pack ⟨n, hw n hn, c, hw c hc, hp, ho, ps_step_mono_l hw hf' hs⟩
   have cert : Ps_cert_d D U := ⟨hu, hU D (by simp), fun r hr =>
-    ((hD r).mp hr).elim (fun hr => ((he r).mp hr).elim
+    ((hD r).mp hr).elim (fun hr => ((hE r).mp hr).elim
       (old hf (hu A (hU A (by simp))) fi r) (old hg (hu B (hU B (by simp))) gi r))
       (old hhf (hu C (hU C (by simp))) hi' r)⟩
   have read {V n x} (hv : M.MemberSubset V D) (hn : M.mem n h) (hx : Rd_entry_d n x V) : Ps_read_d D h x :=

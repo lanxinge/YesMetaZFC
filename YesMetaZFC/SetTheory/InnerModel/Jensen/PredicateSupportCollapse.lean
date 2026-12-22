@@ -114,12 +114,8 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
   have same {U V U' V' x y} (uu : Rd_entry_d U U' g₀) (vv : Rd_entry_d V V' g₀)
       (ux : Rd_entry_d U' x g) (vy : Rd_entry_d V' y g) : U = V ↔ x = y := by
     constructor
-    · intro eq
-      have e := pull.classMap.1.1.2 V U' V' (eq ▸ uu) vv
-      exact quot.values.1.1.1.2 V' x y (e ▸ ux) vy
-    · intro eq
-      have e := quot.values.1.2 U' V' y (eq ▸ ux) vy
-      exact pull.classMap.2 U V V' (e ▸ uu) vv
+    · chaseₛ [pull.classMap.1.1, quot.values.1.1.1]
+    · chaseₛ [quot.values.1, pull.classMap]
   have mem {U V U' V' x y} (uu : Rd_entry_d U U' g₀) (vv : Rd_entry_d V V' g₀)
       (ux : Rd_entry_d U' x g) (vy : Rd_entry_d V' y g) : Rd_entry_d U V D ↔ M.mem x y := by
     have law := (pull.atoms uu vv).trans (quot.atoms ux vy)
@@ -164,17 +160,11 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
     obtain_dep ⟨_,U,yu,uu⟩ := (jr y U').mp yu'
     exact ⟨U,U',(iv y U).mp yu,uu,ux⟩
   have entry {U U' y x} (uy : Rd_entry_d U y F) (uu : Rd_entry_d U U' g₀) (ux : Rd_entry_d U' x g) : Rd_entry_d y x j' := by
-    have yy := bij.1.1.output_mem_of_pairMember uy
-    exact (graph y x).mpr ⟨yy,U',(jr y U').mpr ⟨yy,U,(iv y U).mpr uy,uu⟩,ux⟩
+    chaseₛ
   have ji : M.IsSetInjectionFromTo I j' Y C := ⟨jf.mono_target_l I hull.2.1.1,fun y z x yx zx => by
-    obtain_dep ⟨U,U',uy,uu,ux⟩ := lift yx
-    obtain_dep ⟨V,V',vz,vv,vx⟩ := lift zx
-    exact bij.1.1.1.2 V y z (((same uu vv ux vx).mpr rfl) ▸ uy) vz⟩
+    chaseₛ⟩
   have param : ∃ y, Rd_entry_d y p j' := by
-    have ex := pIn
-    obtain_dep ⟨U,U',uu,up⟩ := ex
-    obtain_dep ⟨y,_,uy⟩ := bij.1.1.2.2 U (pull.classMap.1.input_mem_of_pairMember uu)
-    exact ⟨y,entry uy uu up⟩
+    chaseₛ [bij.1.1.2, pull.classMap.1]
   obtainₛ A', a' := ⟪y ∈ Y | ∃ x, rd_entry0_sat_l(y, x, j') ∧ x ∈ A⟫
   have mark {y x} (yx : Rd_entry_d y x j') : M.mem y A' ↔ M.mem x A := by
     refine (a' y).trans ⟨?_, fun ax => ⟨jf.input_mem_of_pairMember yx, x, yx, ax⟩⟩
@@ -191,10 +181,7 @@ theoremₛ Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
         ((and_iff_right (ji.1.output_mem_of_pairMember yx)).trans (and_iff_right (ji.1.output_mem_of_pairMember zt)))).symm))
   have named {x y} (xy : Rd_entry_d x y j') : ∃ P P', Finite_d I ω P ∧ M.MemberSubset P ρ₀ ∧ Rd_entry_d P P' j ∧
       Ra_nv_val_d k A C L p P' y := by
-    obtain_dep ⟨U,U',_,uu,ux⟩ := lift xy
-    obtain_dep ⟨P,P',V',z,pf,pr,pp,uv,vz,val⟩ := rep U (pull.classMap.1.input_mem_of_pairMember uu)
-    have e := pull.classMap.1.1.2 U V' U' uv uu
-    exact ⟨P,P',pf,pr,pp,quot.values.1.1.1.2 U' z _ (e ▸ vz) ux ▸ val⟩
+    chaseₛ
   have sound : Spred_s1map_d I e R' c R j' hs'.1 hs.1 := by
     refine_balance [spred_s1map_of_witness_l]
     intro n φ hφ cφ η inside ex
@@ -363,12 +350,10 @@ theoremₛ Ra_r1_d.pullback_projectum_l (Z)
     master,bounded,upper⟩ := h.pullback_collapse_l Z hw oa hC hs hρ og hL seed hull ob₀ h₀ ht₀ lim₀ s₀ f
   obtain_dep ⟨low,extend,mark⟩ := base.agrees_on_initial_l Z hw ob₀ ob h₀ hY a₀ s' hs (hg.s0_l I)
     (ja_value_trans_l K hC) (fun a x oa ax => (ord a x ((ht₀ a).mpr ⟨base.inject.1.input_mem_of_pairMember ax,oa⟩) ax).2)
-  have inc : M.MemberSubset B₀ Y := fun x hx => (f.inject.1.2.2 x hx).elim fun y hy =>
-    hg.inject.1.input_mem_of_pairMember (extend x y hy.2)
+  have inc : M.MemberSubset B₀ Y := by chaseₛ
   have restriction x (hx : M.mem x B₀) y : Rd_entry_d x y g ↔ Rd_entry_d x y j := by
     refine ⟨fun xy => ?_,extend x y⟩
-    obtain_dep ⟨z,_,xz⟩ := f.inject.1.2.2 x hx
-    exact hg.inject.1.1.2 x z y (extend x z xz) xy ▸ xz
+    chaseₛ
   have cut : Ra_cut_d A' B₀ A₀ := ra_cut_iff_l.mpr (fun x =>
     ⟨fun hx => ⟨a₀.2.1 x hx,(mark x (a₀.2.1 x hx)).mp hx⟩,fun ⟨hb,hx⟩ => (mark x hb).mpr hx⟩)
   have closed ξ D (lt : M.mem ξ ρ₀) (hd : Ra_s1_subset_d I ω e Y ξ D) : M.mem D Y := by

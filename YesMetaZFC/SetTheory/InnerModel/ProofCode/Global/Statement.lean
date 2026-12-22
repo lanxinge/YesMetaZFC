@@ -57,8 +57,7 @@ theoremₛ Lo_table_d.entry_l (hKP : M.Models KP) {X R x y} (hr : Lo_table_d X R
   constructor
   · rintro ⟨p, hp, hpR⟩
     obtain_dep ⟨a, ha, b, hb, he, h⟩ := (hr p).mp hpR
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M he hp
-    exact ⟨ha, hb, h⟩
+    chaseₛ
   · rintro ⟨hx, hy, h⟩
     obtain ⟨p, hp⟩ := (kp_pair_l hKP).total x y
     exact ⟨p, hp, (hr p).mpr ⟨x, hx, y, hy, hp, h⟩⟩

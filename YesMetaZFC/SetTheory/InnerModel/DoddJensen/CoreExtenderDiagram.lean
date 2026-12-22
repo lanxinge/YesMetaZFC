@@ -96,10 +96,9 @@ include wf
 theoremₛ collapse_l (ca : Dj_core_d k ω A) (ta : M.TransitiveSet A) (ka : M.mem κ A) :
     ∃ T m, Dj_long_piece_d k ω κ j δ A T m := by
   obtain_dep ⟨G,pool,_⟩ := dj_core_stock_l C hw (s.index_l C) ca
-  obtainₛ B, prod := ⟪G ×ₖ δ⟫
-  obtainₛ R, _rel, read := ⟪x,y ∈ B | Dj_ext_edge_d(κ,j,x,y)⟫ using I
-  obtain_dep ⟨T,F,col⟩ := wc_map_exists_l Z (wf ca ta ka pool.read prod read)
-  balance via [s.piece_l C hw ca ta ka pool.read (T := T) (F := F) ⟨B,R,prod,read,col⟩]
+  letₛ R := ⟪x,y ∈ (G ×ₖ δ as B) | Dj_ext_edge_d(κ,j,x,y)⟫ using I with _rel, read
+  obtain_dep ⟨T,F,col⟩ := wc_map_exists_l Z (wf ca ta ka pool.read hB read)
+  balance via [s.piece_l C hw ca ta ka pool.read (T := T) (F := F) ⟨B,R,hB,read,col⟩]
 
 theoremₛ diagram_l : Dj_diagram_d k ω (Dj_long_piece_d k ω κ j δ) := by
   refine ⟨fun _ _ _ p => p.1,fun _ _ _ => s.bounded_l C hw,?_,

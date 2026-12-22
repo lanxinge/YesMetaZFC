@@ -56,8 +56,7 @@ theoremₛ ra_fs_append_decomp_l (Z : M.Models ZF) {n s X f} (hs : M.SuccessorOf
     ∃ g x, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) g n X ∧ M.mem x X ∧ Ra_fs_append_d n g f x := by
   let I := kp_pair_l (ZF.modelsKP Z)
   obtainₛ g, cut := ⟪f ↾ n⟫ using I
-  obtain_dep ⟨x, hx, nx⟩ := hf.2.2 n hs.predecessor_mem
-  obtain_dep ⟨p, tag, pf⟩ := nx
+  obtain_dep ⟨x, hx, p, tag, pf⟩ := hf.2.2 n hs.predecessor_mem
   have sub : M.MemberSubset g f := by
     intro a ha
     obtain_dep ⟨i, y, code⟩ := cut.1 a ha

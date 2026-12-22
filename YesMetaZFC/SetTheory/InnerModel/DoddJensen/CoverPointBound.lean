@@ -53,8 +53,7 @@ theoremₛ point_l {i} (ik : M.mem i κ) :
     (fun t ht => ((g.basis t).mp ht).mouse_l) κ r
   have above : ∃ b, M.mem b δ ∧ M.mem κ b ∧ M.mem c b := by
     rcases hd.1.compare_eq_l Z.1 g.upper cd with eq | kc | ck
-    · obtain_dep ⟨b,bd,cb⟩ := reg.isLimitOrdinal.2.2 c cd
-      exact ⟨b,bd,eq.symm ▸ cb,cb⟩
+    · chaseₛ [reg.isLimitOrdinal.2]
     · obtain_dep ⟨b,bd,cb⟩ := reg.isLimitOrdinal.2.2 c cd
       exact ⟨b,bd,(hd.1.mem bd).transitive c cb κ kc,cb⟩
     · obtain_dep ⟨b,bd,kb⟩ := reg.isLimitOrdinal.2.2 κ g.upper

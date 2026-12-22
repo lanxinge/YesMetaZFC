@@ -63,9 +63,7 @@ theoremₛ composition_l {R S R' S' P Q} (ab : M.SuccessorOf b.i a.i)
     obtain_dep ⟨h, hz⟩ := s.onto_l Z zd
     suffices hit : Dj_at_seed_d j ξ (fun i => ∃ x y, Rd_entry_d i x f ∧ Rd_entry_d i y g ∧ Rd_entry_d x y P) by
       refine hit.mono_l ?_
-      rintro i ⟨x, y, ix, iy, xy⟩ x' y' ix' iy'
-      exact iff_of_true ((fn0_function_l k ff).1.2 i x x' ix ix' ▸
-        (fn0_function_l k gf).1.2 i y y' iy iy' ▸ xy) uv
+      chaseₛ
     apply (t.decide_l Z xd fg gg cp).resolve_right
     intro no
     obtain_dep ⟨η, p, q, yd, xp, hq⟩ := s.joint xd h.index

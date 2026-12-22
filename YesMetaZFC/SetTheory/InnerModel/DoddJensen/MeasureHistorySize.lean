@@ -33,8 +33,7 @@ private theoremₛ Dj_succ_d.size_le_l (Z : M.Models ZFC) {D X U b Y V j}
     obtain_dep ⟨x,_,xy⟩ := iso.onto y hy
     have xC := (iso.function.bound_l xy).1
     obtain_dep ⟨u,ux⟩ := (m.range x).mp xC
-    have uG := m.projection.input_mem_of_pairMember ux
-    exact ⟨u,uG,(graph u y).mpr ⟨uG,x,ux,xy⟩⟩)
+    chaseₛ [m.projection])
   obtainₛ r, hr := ⟪G ↪ X⟫ using I via (fun u hu => ((raw.2.2.1 u).mp hu).1)
   balance [ZF.exists_compositionInjection]
 

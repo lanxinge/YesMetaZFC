@@ -65,8 +65,7 @@ theoremₛ Dj_history_d.limit_measure_tail_l (Z : M.Models ZF)
   obtain_dep ⟨A', _, CA⟩ := (h.arrow_function_l mj ss sj).2.2 C hC
   obtain_dep ⟨p, tj⟩ := h.map_l (sub t ht) hj (.inr ht)
   have BA := h.diagram.comp t m j e g' p te mj tj B C A' BC CA
-  have eA := (access.inject r).1.1.2 A₀ A' A
-    (h.diagram.comp r.index t j f p r.map ift tj ij A₀ B A' AB BA) A₀A
+  have eA : A' = A := by chaseₛ [h.diagram]
   subst A'
   have stage := (h.stages t a T N c R st).1
   obtain_dep ⟨_, _, hT⟩ := stage.level

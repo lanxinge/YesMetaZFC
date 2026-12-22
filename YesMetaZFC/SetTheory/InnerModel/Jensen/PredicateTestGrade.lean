@@ -34,8 +34,7 @@ theoremₛ unfold_l (g : Ra_grade_d k ω A X L n G H) :
   obtain_dep ⟨F,run,row⟩ := g
   obtain ⟨nw,h,b⟩ := run n G H row
   refine ⟨nw,h,b.imp_right ?_⟩
-  rintro ⟨i,hin,s,t,hi,e,jump⟩
-  exact ⟨i,hin,s,t,hi,⟨F,run,e⟩,jump⟩
+  balance via []
 
 theoremₛ functions_l (g : Ra_grade_d k ω A X L n G H) :
     M.IsSetFunctionFromTo (kp_pair_l k) G X X ∧ M.IsSetFunctionFromTo (kp_pair_l k) H X X := by

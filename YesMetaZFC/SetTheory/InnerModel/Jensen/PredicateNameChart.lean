@@ -31,9 +31,7 @@ theoremₛ ra_cut_read_l (fn : M.IsSetFunctionFromTo I f X B) (onto : M.IsSetSur
     ∀ x, M.mem x y ↔ M.mem x B ∧ P x := by
   intro x
   refine (pu x).trans ⟨fun ⟨_,_,sx,ps⟩ => ⟨fn.output_mem_of_pairMember sx,(spec sx).mp ps⟩,?_⟩
-  rintro ⟨xb,px⟩
-  obtain_dep ⟨s,ss,sx⟩ := onto x xb
-  exact ⟨s,ss,sx,(spec sx).mpr px⟩
+  chaseₛ
 
 include Z in
 theoremₛ ra_cut_copy_l (fn : M.IsSetFunctionFromTo I f X B) (onto : M.IsSetSurjectiveOnto I f X B)
@@ -55,19 +53,26 @@ theoremₛ ra_chart_range_l (fn : M.IsSetFunctionFromTo I f X B)
 
 include Z
 
-/-- 第一轮，⟨0,x⟩ 读作 x，所有其余名字读作 X 自身。 -/
+/-- 第一轮，⟨0,x⟩ 读作 x，⟨1,x⟩ 读作外部谓词 U，空集读作 X 自身。 -/
 theoremₛ ra_named_base_l (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (lev : Ja_value_d A a X)
     (hs : Spred_d I c X U R) (space : M.IsFunctionSpace I E ω X) :
-    Ra_named_d I ω X R E X := by
+    ∃ B, Ra_chart_d I ω X R E B ∧ M.mem X B ∧ M.mem U B := by
   let k := ZF.modelsKP Z
   obtain_dep ⟨b,rfl,rfl,rfl,rfl,_⟩ :=
     Idf_rel_d.unpack_l I hw space (idf_rel_self_l I Z hw X R space)
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) lev
   have cl := (ja_value_closed_l (ZF.models_kpi_l Z) oa lev).1
   let D := b.X
-  let H (p s : M.Domain) := ∀ x, M.mem x D → Ra_tag_d 0 D p x → M.mem s x
-  have h : b.test H :=
-    ((ra_idf_tag_l Z (b := b) tr hs 0 (1 : Fin 3) 0).imp_l Z (ra_idf_mem_l Z tr hs 2 0)).all_l Z
+  let H (p s : M.Domain) := (∀ x, M.mem x D → Ra_tag_d 0 D p x → M.mem s x) ∧
+    ∀ x, M.mem x D → Ra_tag_d 1 D p x → M.mem s U
+  have mark : b.defines (fun v : Fin 3 → M.Domain => M.mem (v 2) U) :=
+    ra_idf_template_l Z hs (.mem (.bound 2) (.bound 2)) ⟨rfl,rfl⟩ fun ρ =>
+      (Formula.satisfies_mem_iff ρ (.bound 2) (.bound 2)).trans
+        (spred_read_l I k hs (ρ.bound 2).val (ρ.bound 2).val).1
+  have h : b.test H := by
+    have tag n := ra_idf_tag_l Z (b := b) tr hs n (1 : Fin 3) 0
+    exact ((tag 0).imp_l Z (ra_idf_mem_l Z tr hs 2 0)).all_l Z |>.and_l Z
+      (((tag 1).imp_l Z mark).all_l Z)
   have d : b.test M.mem := ra_idf_mem_l Z tr hs 0 1
   obtainₛ (point) f,fn,val := ⟪s ∈ D ↦ x ∈ D | ∀ t, t ∈ s ↔ t ∈ x⟫ using I
   case value => exact fun s ss => ⟨s,ss,fun _ => Iff.rfl,fun x e => Z.1.eq_of_same_members s x e⟩
@@ -83,23 +88,34 @@ theoremₛ ra_named_base_l (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (lev : Ja_va
       apply ra_cut_copy_l Z fn onto (cuts p y py) (tr x xx)
       intro s u su
       obtain rfl := ident su
-      exact ⟨fun hit => hit x xx tag,fun sx v _ t => (tag.unique_l k t).2 ▸ sx⟩
+      exact ⟨fun hit => hit.1 x xx tag,fun sx =>
+        ⟨fun v _ t => (tag.unique_l k t).2 ▸ sx,fun _ _ t => (Nat.succ_ne_zero 0 (t.unique_l k tag).1).elim⟩⟩
     exact eq ▸ py
   have inc : M.MemberSubset D C := by
     intro x xx
     obtain_dep ⟨p,px,tag⟩ := cl.tag_l k 0 xx
     exact pres.1.output_mem_of_pairMember (zero p px x xx tag)
-  refine ⟨C,ra_chart_range_l fn pres cuts (fun _ h => h) inc zero,?_⟩
-  obtain_dep ⟨p,hp⟩ := num_exists_l k 0
   obtain_dep ⟨t,tx⟩ := hs.1.2.1
-  obtain_dep ⟨y,yc,py⟩ := pres.1.2.2 p (ja_natural_mem_l Z lev tx (num_natural_l Z.1 hp))
-  have eq : y = D := by
-    apply ra_cut_copy_l Z fn onto (cuts p y py) (fun _ h => h)
-    intro s x sx
-    refine ⟨fun _ => fn.output_mem_of_pairMember sx,fun _ v _ tag => ?_⟩
-    obtain_dep ⟨_,_,_,pair⟩ := tag
-    exact (pair.not_transitive_l M (KP.mem_irrefl_d k) (fun u pu => (hp u pu).elim)).elim
-  change M.mem D C
-  exact eq ▸ yc
+  refine ⟨C,ra_chart_range_l fn pres cuts (fun _ h => h) inc zero,?_,?_⟩
+  · obtain_dep ⟨p,px,hp⟩ := cl.numeral_l k tx 0
+    obtain_dep ⟨y,yc,py⟩ := pres.1.2.2 p px
+    have none {n v} (tag : Ra_tag_d n D p v) : False := by
+      obtain_dep ⟨_,_,_,pair⟩ := tag
+      exact pair.not_transitive_l M (KP.mem_irrefl_d k) (fun u pu => (hp u pu).elim)
+    have eq : y = D := by
+      apply ra_cut_copy_l Z fn onto (cuts p y py) (fun _ h => h)
+      exact fun _ _ sx => ⟨fun _ => fn.output_mem_of_pairMember sx,
+        fun _ => ⟨fun _ _ t => (none t).elim,fun _ _ t => (none t).elim⟩⟩
+    change M.mem D C
+    exact eq ▸ yc
+  · obtain_dep ⟨p,px,tag⟩ := cl.tag_l k 1 tx
+    obtain_dep ⟨y,yc,py⟩ := pres.1.2.2 p px
+    have eq : y = U := by
+      apply ra_cut_copy_l Z fn onto (cuts p y py) hs.2.1
+      intro s u su
+      obtain rfl := ident su
+      exact ⟨fun hit => hit.2 t tx tag,fun h =>
+        ⟨fun _ _ g => (Nat.succ_ne_zero 0 (tag.unique_l k g).1).elim,fun _ _ _ => h⟩⟩
+    exact eq ▸ yc
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -21,7 +21,7 @@ set_predicate Ra_cofinal_d / ra_cofinal_m (Y j) in M using Z.1 :=
 namespace Ra_fin_map_d
 variable {X A Y B j : M.Domain}
 
-theoremₛ cover_l (f : Ra_fin_map_d k X A Y B j) (lx : Ra_level_d A X)
+theoremₛ cover_l (f : Ra_fin_map_d k X A Y B j) {P} (lx : Ra_level_d P X)
     (co : Ra_cofinal_d Y j) (L : List M.Domain) (hL : ∀ y ∈ L, M.mem y Y) (ne : ∃ y, M.mem y Y) :
     ∃ U V, Rd_entry_d U V j ∧ M.TransitiveSet U ∧ M.TransitiveSet V ∧ ∀ y ∈ L, M.mem y V := by
   obtain_dep ⟨a,oa,hx⟩ := lx
@@ -47,12 +47,13 @@ theoremₛ cover_l (f : Ra_fin_map_d k X A Y B j) (lx : Ra_level_d A X)
     · exact tq D ((f.member wd pq).mp (all W (List.mem_singleton.mpr rfl))) _ yd
     · exact tq V ((f.member uv pq).mp (sub U ub)) z (old z h)
 
-theoremₛ sigma1_l {c R d S} (f lx) (ty : M.TransitiveSet Y) (co)
+theoremₛ sigma1_l {c R d S P} (f : Ra_fin_map_d k X A Y B j)
+    (lx : Ra_level_d P X) (cl : Ra_closed_d A X) (ty : M.TransitiveSet Y) (co : Ra_cofinal_d Y j)
     (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) :
     Spred_s1map_d I c R d S j sx.1 sy.1 := by
   obtain_dep ⟨a, oa, hx⟩ := lx
   have tx := ja_value_trans_l K hx
-  have g := f.s0_l Z ⟨a, oa, hx⟩ ty sx sy
+  have g := f.s0_l Z ⟨a, oa, hx⟩ cl ty sx sy
   refine ⟨f.inject, ?_⟩
   intro n p cp dp ρ η par
   refine ⟨by balance [g.sigma1_forward_l] , ?_⟩
@@ -73,7 +74,7 @@ theoremₛ sigma1_l {c R d S} (f lx) (ty : M.TransitiveSet Y) (co)
   have ux := f.inject.1.input_mem_of_pairMember uv
   have vy := f.inject.1.output_mem_of_pairMember uv
   obtain_dep ⟨P, cut⟩ := ra_cut_exists_l k A U
-  obtain_dep ⟨Q, _, pq⟩ := f.inject.1.2.2 P ((ja_value_closed_l K oa hx).2 U ux P cut)
+  obtain_dep ⟨Q, _, pq⟩ := f.inject.1.2.2 P (cl.2 U ux P cut)
   let ξ : Env M (n+2) := ⟨Fin.cases U (Fin.cases P (fun i => (ρ.bound i).val)), fun _ => U⟩
   let ζ : Env M (n+2) := ⟨Fin.cases V (Fin.cases Q (fun i => (η.bound i).val)), fun _ => V⟩
   have src : Pr_trace_env_d I (hs := sx) r u t ρ ξ :=

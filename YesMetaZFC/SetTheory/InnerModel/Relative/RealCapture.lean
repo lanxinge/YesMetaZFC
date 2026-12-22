@@ -34,8 +34,7 @@ theoremₛ la_capture_l {ω μ δ S A P}
   obtain_dep ⟨Y,d,Q,sub,into,ys,el⟩ := selem_hull_bound_l I CM hw inf src (vt P pV) small
   obtain_dep ⟨C,F,j,c',R',ct,iso,jb,read,target,map⟩ := selem_collapse_l Z hw vt model sub el
   have pre x (xp : M.mem x P) : ∃ y, Rd_entry_d y x j := by
-    obtain_dep ⟨y,_,xy⟩ := iso.function.2.1 x (into x xp)
-    exact ⟨y,(read x y).mpr xy⟩
+    chaseₛ
   obtain_dep ⟨_,fix⟩ := mem_embedding_fixed_l Z ct map.1
     (fun _ _ _ _ a b => map.member_l I Z hw target model a b) tr pre
   let ξ : Env M 2 := ⟨Fin.cases S (fun _ => A),fun _ => S⟩
@@ -72,24 +71,20 @@ theoremₛ tc_reals_bound_l {ω B S μ}
   obtainₛ U, union := ⟪⋃D⟫
   have uμ := ZFC.infinite_union_l I CM hw inf dμ union (fun p pd => by
     obtain_dep ⟨i,_,j,_,a,b,ha,hb,hp⟩ := (prod p).mp pd
-    obtainₛ o, empty := ⟪∅[M]⟫
-    obtainₛ s, ins := ⟪o ∪ {a}⟫
-    have sm := ZF.infinite_insert_l I Z hw inf (ZF.exists_inclusionInjection Z I (fun x hx => (empty x hx).elim)) ins
+    letₛ s := ⟪(∅[M] as o) ∪ {a}⟫ with ins
+    have sm := ZF.infinite_insert_l I Z hw inf (ZF.exists_inclusionInjection Z I (fun x hx => (ho x hx).elim)) ins
     exact ZF.infinite_insert_l I Z hw inf sm (fun x => (hp x).trans
-      (or_congr ⟨fun eq => (ins x).mpr (.inr eq),fun hx => ((ins x).mp hx).elim (fun h => (empty x h).elim) id⟩ Iff.rfl)))
-  obtainₛ V, u₀ := ⟪D ∪ U⟫
-  obtainₛ W, u₁ := ⟪ω ∪ V⟫
-  obtainₛ Y, u₂ := ⟪B ∪ W⟫
-  obtainₛ X, ins := ⟪Y ∪ {B}⟫
+      (or_congr ⟨fun eq => (ins x).mpr (.inr eq),fun hx => ((ins x).mp hx).elim (fun h => (ho x h).elim) id⟩ Iff.rfl)))
+  letₛ X := ⟪(B ∪ (ω ∪ (D ∪ U as V) as W) as Y) ∪ {B}⟫ with ins
   have xμ := ZF.infinite_insert_l I Z hw inf (ZF.infinite_union_two_l I Z hw inf small
-    (ZF.infinite_union_two_l I Z hw inf inf.2 (ZF.infinite_union_two_l I Z hw inf dμ uμ u₀) u₁) u₂) ins
+    (ZF.infinite_union_two_l I Z hw inf inf.2 (ZF.infinite_union_two_l I Z hw inf dμ uμ hV) hW) hY) ins
   have sx : M.MemberSubset S X := by
     intro x xs
     have path := (tc_real_reach_l Z hw reals tc x).mp xs
     simp only [tc_real_reach_d] at path
-    have intoB x (xb : M.mem x B) := (ins x).mpr (.inl ((u₂ x).mpr (.inl xb)))
-    have intoW x (xw : M.mem x W) := (ins x).mpr (.inl ((u₂ x).mpr (.inr xw)))
-    have intoV x (xv : M.mem x V) := intoW x ((u₁ x).mpr (.inr xv))
+    have intoB x (xb : M.mem x B) := (ins x).mpr (.inl ((hY x).mpr (.inl xb)))
+    have intoW x (xw : M.mem x W) := (ins x).mpr (.inl ((hY x).mpr (.inr xw)))
+    have intoV x (xv : M.mem x V) := intoW x ((hW x).mpr (.inr xv))
     have pd {r p} (rb : M.mem r B) (pr : M.mem p r) : M.mem p D := (prod p).mpr ((reals r rb).1 p pr)
     rcases path with eq | ⟨r,rb,eq | ⟨p,pr,eq | ⟨q,qp,eq | ⟨y,yq,eq⟩⟩⟩⟩
     · subst x
@@ -97,13 +92,13 @@ theoremₛ tc_reals_bound_l {ω B S μ}
     · subst x
       balance [intoB]
     · subst x
-      exact intoV p ((u₀ p).mpr (.inl (pd rb pr)))
+      exact intoV p ((hV p).mpr (.inl (pd rb pr)))
     · subst x
-      exact intoV q ((u₀ q).mpr (.inr ((union q).mpr ⟨p,pd rb pr,qp⟩)))
+      exact intoV q ((hV q).mpr (.inr ((union q).mpr ⟨p,pd rb pr,qp⟩)))
     · subst x
       obtain_dep ⟨i,iw,j,jw,ij⟩ := (reals r rb).1 p pr
       have yw := ((kpair_union_l M ij y).mp ⟨q,qp,yq⟩).elim (fun e => e.symm ▸ iw) (fun e => e.symm ▸ jw)
-      exact intoW y ((u₁ y).mpr (.inl yw))
+      exact intoW y ((hW y).mpr (.inl yw))
   obtainₛ i, ii := ⟪S ↪ X⟫ using I via sx
   balance [ZF.exists_compositionInjection Z] via [xμ]
 
@@ -112,18 +107,17 @@ theoremₛ la_real_set_capture_l {ω μ δ B S A X}
     (hw inf card μδ reals small tc) (sub : M.MemberSubset A B) (con) (lev : Ja_value_d S δ X) :
     M.mem A X := by
   let kp := ZF.modelsKP Z
-  obtainₛ T, ins := ⟪S ∪ {S}⟫
-  obtainₛ P, ins' := ⟪T ∪ {A}⟫
-  have ts : M.MemberSubset S P := fun x hx => (ins' x).mpr (.inl ((ins x).mpr (.inl hx)))
+  letₛ P := ⟪(S ∪ {S} as T) ∪ {A}⟫ with ins'
+  have ts : M.MemberSubset S P := fun x hx => (ins' x).mpr (.inl ((hT x).mpr (.inl hx)))
   have tp : M.TransitiveSet P := by
     intro x hx y hy
     rcases (ins' x).mp hx with h | rfl
-    · exact ((ins x).mp h).elim (fun h => ts y (tc.1 x h y hy)) (fun e => ts y (e ▸ hy))
+    · exact ((hT x).mp h).elim (fun h => ts y (tc.1 x h y hy)) (fun e => ts y (e ▸ hy))
     · balance [ts, tc.1, tc.2.1, sub]
-  have sp := (ins' S).mpr (.inl ((ins S).mpr (.inr rfl)))
+  have sp := (ins' S).mpr (.inl ((hT S).mpr (.inr rfl)))
   have ap := (ins' A).mpr (.inr rfl)
   have sb := tc_reals_bound_l CM hw inf reals small tc
-  have pb := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf sb ins) ins'
+  have pb := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf sb hT) ins'
   obtain_dep ⟨a,Y,aδ,hy,ay⟩ := la_capture_l CM hw inf card μδ tp sp ap pb con
   balance [ja_mono_l, (ZF.models_kpi_l Z), card.1.transitive.memberSubset]
 

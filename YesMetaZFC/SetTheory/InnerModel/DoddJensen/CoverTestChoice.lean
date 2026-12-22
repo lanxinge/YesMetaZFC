@@ -15,6 +15,7 @@ variable {M : Structure.{u}} {ω R η L a X Y N r v D : M.Domain} {n : Nat}
 namespace Dj_test_m
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
+local_alias "K" => ZF.models_kpi_l Z
 variable (h : Dj_test_m k ω R η L a X Y N r)
   (ve : M.mem v η) (pool : ∀ f, M.mem f D ↔ Fn0_d v X f ∧ M.mem f h.Ξ)
 include h
@@ -32,7 +33,8 @@ theoremₛ trace_l (f : Fin n → M.Domain) (fd : ∀ j, M.mem (f j) D) {φ : Fo
     (hd : φ.IsDelta0) (cl : φ.FreeClosed) :
     ∃ W, M.mem W L ∧ ∀ i, M.mem i W ↔ M.mem i v ∧ Dj_point_d f φ i := by
   obtain_dep ⟨p,px,run⟩ := h.terms_l Z f fun j => ((pool _).mp (fd j)).2
-  obtain_dep ⟨q,qx,truth⟩ := h.grade.truth_l Z h.omega h.ordinal h.level h.index h.order h.model p px hd cl
+  obtain_dep ⟨q,qx,truth⟩ := h.grade.truth_l Z h.omega h.ordinal h.level
+    (ja_value_closed_l K h.ordinal h.level) (ra_order_coherence_l K h.index h.order).2.1 h.model p px hd cl
   let T := h.T
   obtainₛ W,cut := ⟪i ∈ v | Ra_pos_d(X,T,q,i)⟫
   have fn := fun j => ((pool _).mp (fd j)).1
@@ -49,7 +51,8 @@ theoremₛ choose_l (f : Fin n → M.Domain) (fd : ∀ j, M.mem (f j) D) {φ : F
       (∀ i, M.mem i W ↔ M.mem i v ∧ Dj_witness_d X f φ i) ∧
       ∀ i, M.mem i W → Dj_point_d (Fin.cases g f) φ i := by
   obtain_dep ⟨p,px,run⟩ := h.terms_l Z f fun j => ((pool _).mp (fd j)).2
-  obtain_dep ⟨q,z,qx,zx,ask⟩ := h.grade.pick_l Z h.omega h.ordinal h.level h.index h.order h.model p px hd cl
+  obtain_dep ⟨q,z,qx,zx,ask⟩ := h.grade.pick_l Z h.omega h.ordinal h.level
+    (ja_value_closed_l K h.ordinal h.level) (ra_order_coherence_l K h.index h.order).2.1 h.model p px hd cl
   obtain_dep ⟨g,gd,val⟩ := h.realize_l Z ve pool zx
   let T := h.T
   obtainₛ W,cut := ⟪i ∈ v | Ra_pos_d(X,T,q,i)⟫

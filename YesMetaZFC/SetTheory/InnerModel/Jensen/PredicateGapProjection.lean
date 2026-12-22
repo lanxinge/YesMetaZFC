@@ -78,7 +78,7 @@ theoremₛ Ra_first_gap_d.s1_table_l (oe) (pr : Ra_pr1_d k ω c X ρ) (high : M.
   have sub := ja_value_mono_l K gap.above lev gap.level
   have vx := ja_value_ordinals_l K gap.ordinal gap.level v (gap.above v ve)
   obtain_dep ⟨E,ex,low,dec⟩ := pr.image_separation_l Z hw gap.ordinal gap.level hs
-    (fun _ _ => Iff.rfl) (high v ve) (ja_value_trans_l K gap.level v vx) (sub f fl) inj defT
+    (ja_value_closed_l K gap.ordinal gap.level) (high v ve) (ja_value_trans_l K gap.level v vx) (sub f fl) inj defT
   exact ja_preimage_mem_l Z oe lev fl (gap.old ve ex (.inl low)) dec
 
 include lim ht

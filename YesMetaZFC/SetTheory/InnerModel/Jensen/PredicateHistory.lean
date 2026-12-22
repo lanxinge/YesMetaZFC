@@ -76,11 +76,9 @@ private theoremₛ ra_row_unique_l (Z) {A i B F U V} (oi)
   · rcases hv with ⟨j, hj, hs, _⟩ | ⟨_, hV, iv⟩
     · exact (hn j hj hs).elim
     · exact h.1.eq_of_same_members U V (fun t => ⟨fun ht => by
-        obtain_dep ⟨j, hj, W, hW, he, ht⟩ := hU t ht
-        balance [iv] ,
+        chaseₛ ,
         fun ht => by
-          obtain_dep ⟨j, hj, W, hW, he, ht⟩ := hV t ht
-          balance [iu]⟩)
+          chaseₛ⟩)
 
 theoremₛ ra_history_intro_l (Z) {A a Y F} (oa : M.IsOrdinal a)
     (hf : Fn0_d a Y F) (prev : ∀ i U, Rd_entry_d i U F → Ja_value_d A i U)

@@ -25,8 +25,7 @@ include t nf
 theoremₛ Ra_measured_m.section_l (xw : M.mem x W) (zd : M.mem z d) :
     ∃ w, M.mem w W ∧ Ra_section_d W F x z w := by
   obtain_dep ⟨p,pw,xz⟩ := (t.base_l Z).closed.pair_l k xw (t.tall z zd)
-  obtain_dep ⟨w,ww,pw'⟩ := (t.bound_l Z nf).2.1 p pw
-  exact ⟨w,ww,p,pw,xz,pw'⟩
+  balance via [(t.bound_l Z nf).2.1 p pw]
 
 private theoremₛ Ra_measured_m.positive_set_l (xw : M.mem x W) :
     ∃ A, M.mem A Y ∧ ∀ z, M.mem z A ↔ M.mem z d ∧ Ra_pos_d W F x z := by

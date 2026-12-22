@@ -48,8 +48,7 @@ theoremₛ dj_real_trace_l (Z) {U a X D R c G p C T Y F V B W P Q y}
     refine ⟨E, hE, fun i hi => ?_⟩
     obtain_dep ⟨x, hx, hix⟩ := ha i (eA i hi)
     obtain_dep ⟨v, hv, hiv⟩ := hj i (ej i hi)
-    have fn := ((hG f).mp hf).2
-    have eq := fn.2.2 i (hU.base.bounds E hE i hi) x (fn.bound_l hix).2 v (fn.bound_l hiv).2 hix hiv
+    have eq : x = v := by chaseₛ
     exact ⟨v, (ra_cut_iff_l.mp cut v).mpr ⟨hv, eq ▸ hx⟩, hiv⟩
   · rintro ⟨A, hA, ha⟩
     exact ⟨A, hA, fun i hi => (ha i hi).imp fun v hv => ⟨(cut.1 v hv.1).2, hv.2⟩⟩

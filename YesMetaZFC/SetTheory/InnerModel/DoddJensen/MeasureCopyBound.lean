@@ -27,8 +27,7 @@ theoremₛ Dj_succ_copy_d.range_bounded_l (Z : M.Models ZF)
   obtain_dep ⟨b,ob,hX⟩ := h.level
   have ty := ja_value_trans_l K hY
   have tx := ja_value_trans_l K hX
-  obtain_dep ⟨p₀,F₀,p,F,src,dst,_,read⟩ := copy
-  obtain_dep ⟨r₀,c₀,G₀,C₀,V₀,raw₀,_⟩ := src
+  obtain_dep ⟨p₀, F₀, p, F, ⟨r₀,c₀,G₀,C₀,V₀,raw₀,_⟩, dst, _, read⟩ := copy
   obtain_dep ⟨r,c₁,G,C,V,raw,iso⟩ := dst
   obtain_dep ⟨r',G',c',p',C',V',F',raw',iso',_,_,_,const⟩ := next
   obtain ⟨_,_,_,rfl,rfl,rfl⟩ := raw.unique_l k raw'

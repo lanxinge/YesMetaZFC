@@ -216,11 +216,10 @@ theorem rd_fiber0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (R y D : Term n)
 theorem rd_fiber_exists_l (hKP : M.Models KP) (R y : M.Domain) : ∃ D, Rd_fiber_d R y D := by
   obtain_dep ⟨S, hS⟩ := KP.exists_union hKP R
   obtain_dep ⟨T, hT⟩ := KP.exists_union hKP S
-  let ρ : Env M 2 := (⟨fun _ => R, fun _ => R⟩ : Env M 1).push y
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
     delta0 := deltaₛ rd_entry0_delta_l .. }
-  obtain_dep ⟨D, hD⟩ := KP.separation_exists_d hKP φ ρ T
+  obtain_dep ⟨D, hD⟩ := KP.separation_exists_d hKP φ envₛ[y, R] T
   refine ⟨D, fun x => (hD x).trans ?_⟩
   simp only [schema_eval, φ, rd_entry0_sat_l hKP.1]
   exact ⟨And.right, fun h => ⟨(rd_entry_bound_l hS hT h).1, h⟩⟩

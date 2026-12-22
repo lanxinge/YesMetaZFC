@@ -42,8 +42,7 @@ theoremₛ Dj_cutoff_d.homogeneous_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
   have tr := ja_value_trans_l K ly
   have low := tr κ st.index
   let ρ : Env M 4 := ⟨fun i => [ω,S,A,E].get i, fun _ => ω⟩
-  have inside : ∀ i, M.mem (ρ.bound i) Y :=
-    Fin.cases (low ω wk) (Fin.cases sy (Fin.cases ay (Fin.cases ey (fun i => i.elim0))))
+  have inside : ∀ i, M.mem (ρ.bound i) Y := by rowₛ
   let φ : Delta0BinarySchema 4 := {
     code := closedₛ dj_color_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
     delta0 := deltaₛ dj_color_delta_l .. }

@@ -25,8 +25,7 @@ private theoremₛ dj_axis_read_l {left} (tw : M.TransitiveSet W) (pw : M.mem p 
       cases left
       · exact (kpair_union_l M pair y).mpr (.inl rfl)
       · exact (kpair_union_l M pair y).mpr (.inr rfl)
-    obtain_dep ⟨s,sp,ys⟩ := inside
-    exact ⟨s,sp,y,ys,pair⟩
+    balance via [inside]
   · rintro ⟨s,sp,y,ys,pair⟩
     exact ⟨y,tw s (tw p pw s sp) y ys,pair⟩
 

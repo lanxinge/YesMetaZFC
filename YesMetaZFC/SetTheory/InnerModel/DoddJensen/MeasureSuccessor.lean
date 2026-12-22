@@ -53,7 +53,6 @@ theoremₛ dj_measure_successor_l (Z : M.Models ZF) {U a X D R c G p C T}
     intro hDy
     obtain_dep ⟨A, hA, val⟩ := seed.mp hDy
     exact hU.upward A b hA ((read b y).mp hby).1 sub fun i hi => by
-      obtain_dep ⟨v, hv, iv⟩ := val i hi
-      exact ((idVal i v).mp iv).2 ▸ hv
+      chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

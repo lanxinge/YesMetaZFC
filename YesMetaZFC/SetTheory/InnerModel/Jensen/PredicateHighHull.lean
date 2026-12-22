@@ -26,8 +26,7 @@ theoremₛ Ra_order_value_d.mem_l (K : M.Models KPi) {a L}
     (cl) (tr : M.TransitiveSet B) (vb) (xb : M.mem X B)
     (oa : M.IsOrdinal a) (order : Ra_order_value_d V a X L) : M.mem L B := by
   obtain_dep ⟨p, rec', pair⟩ := order
-  obtain_dep ⟨T, tb, tt, pt, _⟩ := ra_order_history_in_l K
-    (cl.with_pred_l (KPi.models_iff_l.mp K).1 vb) tr xb oa rec' pair
+  obtain_dep ⟨T, tb, tt, pt, _⟩ := fillₛ ra_order_history_in_l via [cl.with_pred_l (KPi.models_iff_l.mp K).1 vb]
   balance [tr, (po_pair_bound_l tt pt pair).2]
 
 variable (C : M.Models ZFC)

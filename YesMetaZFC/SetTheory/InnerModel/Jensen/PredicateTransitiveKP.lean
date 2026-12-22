@@ -65,10 +65,9 @@ theoremₛ rt_ss1_l {a n F r} (pg : Ss1_formula_d I w.val a n F r) :
   obtain_dep ⟨⟨code, sf, rn⟩, T, U, lab, ru⟩ := pg
   let m : N.Domain := ⟨n, tr w.val w.property n sf.1⟩
   let t : N.Domain := ⟨r, tr n m.property r rn⟩
-  obtainₛ P, prod := ⟪w ×ₖ w⟫
-  obtainₛ Q, letters := ⟪w ×ₖ P⟫
+  letₛ Q := ⟪w ×ₖ (w ×ₖ w as P)⟫ with letters
   have prod' := image_product_l (hEM := l.1) (hPM := KP.exists_pair l)
-    (hEN := Z.1) (hPN := KP.exists_pair k) e ei full prod
+    (hEN := Z.1) (hPN := KP.exists_pair k) e ei full hP
   have letters' := image_product_l (hEM := l.1) (hPM := KP.exists_pair l)
     (hEN := Z.1) (hPN := KP.exists_pair k) e ei full letters
   have fn := sfm_letter_function_l k hw sf prod' letters'

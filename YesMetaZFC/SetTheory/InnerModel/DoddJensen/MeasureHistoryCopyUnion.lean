@@ -20,10 +20,9 @@ theoremₛ dj_copy_record_union_l (Z : M.Models ZF)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let Record γ J := Dj_copy_record_d k γ Q₀ G₀ K₀ U₀ Q G K U init J
-  let ρ : Env M 9 := ⟨fun i => [Q₀,G₀,K₀,U₀,Q,G,K,U,init].get i,fun _ => β⟩
   let φ : BinarySchema 9 := {code := closedₛ (dj_copy_record_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
     (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) .newest)}
-  have sat γ J : φ.denote ρ γ J ↔ Record γ J := by
+  have sat γ J : φ.denote envₛ[Q₀, G₀, K₀, U₀, Q, G, K, U, init] γ J ↔ Record γ J := by
     simp only [φ,schema_read,dj_copy_record_sat_l k]; rfl
   obtainₛ C, cC := ⟪γ ∈ β ↦ J | sat(γ, J)⟫
   case total => exact old

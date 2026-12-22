@@ -33,8 +33,7 @@ theoremₛ rc_local_restrict_l (hKP : M.Models KP) {C A F T D : M.Domain} (hC : 
   have res := res0_restriction_l hKP h.function gr
   have fn : Fn0_d D T G := by
     refine ⟨gr.2.1, fun a ha => ?_, fun a ha y hy z hz hxy hxz => ?_⟩
-    · obtain_dep ⟨y, hy, he⟩ := h.function.2.1 a (hDA a ha)
-      exact ⟨y, hy, (res.2 a y).mpr ⟨ha, he⟩⟩
+    · chaseₛ [h]
     · exact h.function.2.2 a (hDA a ha) y hy z hz ((res.2 a y).mp hxy).2 ((res.2 a z).mp hxz).2
   obtain_dep ⟨V, hVC, hv, _, hGV⟩ := rd_bounded_enclosed_l hKP hC hTC h.trans hGC
     (fun p hp => h.trans F h.graph p (gr.1 p hp))

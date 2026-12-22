@@ -29,7 +29,7 @@ theoremₛ power_l (no : ¬ Im_measurable_d Z) :
       (∀ Y, Dj_core_d k ω Y → (∃ y, M.mem y Y) → ∀ r,
         ∃ c G p L S, Dj_core_power_d k ω κ Y T r c G p L S) ∧
       (Dj_power_wf_d k ω κ T ∨
-       (¬ Lr_wide_d ω η ∧ ¬ Lr_wide_d ω τ ∧ ¬ Dj_count_bound_d k ω μ ∧ Dj_separation_d k ω μ δ) ∧
+       (¬ Lr_wide_d ω η ∧ ¬ Lr_wide_d ω τ ∧ ¬ Ca_count_bound_d I ω μ ∧ Dj_separation_d k ω μ δ) ∧
        ∃ b : M₀.Domain, M.mem η b.val ∧ M.mem b.val δ ∧ M₀.IsCofinality J v b ∧
          (∀ i, M.mem i b.val → ¬ Dj_descent_d k ω κ U i) ∧
          ∃ ν ξ N p L D V G H f W, Dj_reduction_d Z hw hd.1 bad.ordinal μ ν ξ N p L D V G P H F Φ ∧

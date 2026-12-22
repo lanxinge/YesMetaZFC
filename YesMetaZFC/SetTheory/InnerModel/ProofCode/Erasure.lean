@@ -65,8 +65,7 @@ theoremₛ Ps_cert_d.at_l {F T h c} (hf : Ps_cert_d F T) (hc : Rd_entry_d h c F)
     M.mem h T ∧ M.mem c T ∧ KP.N0_d h ∧ Ps_step_d T F h c := by
   obtain_dep ⟨r, hr, hrf⟩ := hc
   obtain_dep ⟨n, hn, d, hd, hp, ho, hs⟩ := hf.row r hrf
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hr
-  exact ⟨hn, hd, ho, hs⟩
+  chaseₛ
 
 noncomputable def Ps_rank_d (h c : M.Domain) : Prop := ∃ T F, Ps_cert_d F T ∧ Rd_entry_d h c F
 noncomputable def Ps_valid_d (c : M.Domain) : Prop := ∃ h, Ps_rank_d h c
@@ -129,17 +128,14 @@ variable {M : Structure.{u}}
 private theoremₛ pc_table_cover_l (hKP : M.Models KP) {U D} (hu : M.TransitiveSet U)
     (hd : ∀ r, M.mem r D → ∃ a, M.mem a U ∧ ∃ b, M.mem b U ∧ KPair_d M r a b) :
     ∃ T, M.TransitiveSet T ∧ M.MemberSubset U T ∧ M.mem D T := by
-  obtainₛ V, hv := ⟪⋃D⟫
-  obtainₛ W, hw := ⟪U ∪ D⟫
-  obtainₛ X, hx := ⟪W ∪ V⟫
-  obtainₛ T, ht := ⟪X ∪ {D}⟫
-  have hi z : M.mem z T ↔ ((M.mem z U ∨ M.mem z D) ∨ M.mem z V) ∨ z = D := by rw [ht z, hx z, hw z]
+  letₛ T := ⟪((U ∪ D as W) ∪ (⋃D as V) as X) ∪ {D}⟫ with ht
+  have hi z : M.mem z T ↔ ((M.mem z U ∨ M.mem z D) ∨ M.mem z V) ∨ z = D := by rw [ht z, hX z, hW z]
   refine ⟨T, fun z hz t htz => ?_, fun z hz => (hi z).mpr (Or.inl (Or.inl (Or.inl hz))), (ht D).mpr (Or.inr rfl)⟩
   apply (hi t).mpr
   rcases (hi z).mp hz with ((hz | hz) | hz) | rfl
   · exact Or.inl (Or.inl (Or.inl (hu z hz t htz)))
-  · exact Or.inl (Or.inr ((hv t).mpr ⟨z, hz, htz⟩))
-  · obtain_dep ⟨r, hr, hz⟩ := (hv z).mp hz
+  · exact Or.inl (Or.inr ((hV t).mpr ⟨z, hz, htz⟩))
+  · obtain_dep ⟨r, hr, hz⟩ := (hV z).mp hz
     obtain_dep ⟨a, ha, b, hb, hp⟩ := hd r hr
     exact Or.inl (Or.inl (Or.inl (((kpair_union_l M hp t).mp ⟨z, hz, htz⟩).elim
       (fun he => he.symm ▸ ha) (fun he => he.symm ▸ hb))))

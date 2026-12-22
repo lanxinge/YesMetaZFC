@@ -194,9 +194,7 @@ theoremₛ jp_value_exists_l (Z) (φ : UnarySchema n) (ρ : Env M n) {a}
       apply h.1.eq_of_same_members; intro t
       rw [jp_op_equation_l h hy t, ja_value_equation_l K hu t]
       constructor
-      · rintro ⟨c, X, W, e, hs, ht⟩
-        obtain ⟨hx, hw⟩ := eqn e hs
-        exact ⟨c, (hf.1.2.2 c).mpr ⟨X, e⟩, X, hx, W, hw, ht⟩
+      · chaseₛ [hf.1.2]
       · rintro ⟨c, hc, X, hx, W, hw, ht⟩
         obtain ⟨X', he⟩ := (hf.1.2.2 c).mp hc
         obtain ⟨W', hs⟩ := jp_step_exists_l Z φ ρ X'

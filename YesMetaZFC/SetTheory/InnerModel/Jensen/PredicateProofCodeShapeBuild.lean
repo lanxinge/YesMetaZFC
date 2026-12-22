@@ -103,15 +103,13 @@ theoremₛ ra_si_trace_exists_l (Z) {ω A n m B T F R L}
   obtainₛ X, prod := ⟪t × t⟫ using I
   obtain_dep ⟨η, Q, sq⟩ := oc_square_exists_l Z ((hw.isOrdinal k).mem tw) prod
   have target : M.IsSetFunctionFromTo I S n t := ⟨fn.1, fn.2.1, fun i hi => by
-    obtain_dep ⟨z, _, iz⟩ := fn.2.2 i hi
-    exact ⟨z, bound i z iz, iz⟩⟩
+    chaseₛ⟩
   have sub b (hb : M.mem b B) := ((leaf b).mp hb).1
   refine ⟨S, t, X, η, Q, tw, fn, cert, sq, fn0_of_function_l k r.1.1,
     fn0_of_function_l k (s.1.1.mono_target_l I sub), fn0_of_function_l k target, ?_⟩
   intro i hi
   obtain_dep ⟨z, zt, iz⟩ := target.2.2 i hi
   obtain_dep ⟨h, hh, c, hc, x, hx, row, q, qw, a, aw, b, bw, d, dw, code, step⟩ := read i z iz
-  obtain ⟨qt, at', bt, dt, tuple⟩ := code.square_l Z hw tw sq qw aw bw dw zt
-  balance via []
+  balance via [code.square_l Z hw tw sq qw aw bw dw zt]
 
 end YesMetaZFC.SetTheory.InnerModel

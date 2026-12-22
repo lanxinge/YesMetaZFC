@@ -69,8 +69,7 @@ theoremₛ rt_formula_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C) (hU : M.m
         M.mem z.val (e (f i)).val ↔ M.mem z.val (e (f j)).val
       exact ⟨fun he => he ▸ (fun _ => Iff.rfl), (rt_model_ext_l hKP.1 hu hn).eq_of_same_members _ _⟩
   case neg φ ih =>
-    obtain_dep ⟨R, hRC, hR⟩ := ih hφ f
-    simpa only [Formula.satisfies_neg_iff] using rt_neg_l hKP hC hU hRC hR
+    balance [rt_neg_l] via [ih hφ f]
   case conj φ ψ ih jh =>
     obtain_dep ⟨R, hRC, hR⟩ := ih hφ.1 f
     obtain_dep ⟨S, hSC, hS⟩ := jh hφ.2 f
@@ -84,9 +83,7 @@ theoremₛ rt_formula_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C) (hU : M.m
     obtain_dep ⟨S, hSC, hS⟩ := jh hφ.2 f
     simpa only [Formula.satisfies_imp_iff] using rt_imp_l hKP hC hU hRC hSC hR hS
   case iff φ ψ ih jh =>
-    obtain_dep ⟨R, hRC, hR⟩ := ih hφ.1 f
-    obtain_dep ⟨S, hSC, hS⟩ := jh hφ.2 f
-    simpa only [Formula.satisfies_iff_iff] using rt_iff_l hKP hC hU hRC hSC hR hS
+    balance [rt_iff_l] via [ih hφ.1 f, jh hφ.2 f]
   case forallE φ ih =>
     obtain_dep ⟨R, hRC, hR⟩ := ih hφ (Fin.cases 0 (fun i => (f i).succ))
     obtain_dep ⟨S, hSC, hS⟩ := rt_forall_l hKP hC hU hRC hR

@@ -57,9 +57,7 @@ theoremₛ Ra_sw_closed_d.image_l (Z)
   have jf := r.isSetFunctionFromTo f.inject.1 h.1
   have bij : M.IsSetBijectionFromTo I J H H' := by
     refine ⟨⟨⟨jf.1,jf.2.1,?_⟩,fun x y z xz yz => f.inject.2 x y z ((r.2 x z).mp xz).2 ((r.2 y z).mp yz).2⟩,?_⟩
-    · intro x hx
-      obtain_dep ⟨y,_,xy⟩ := jf.2.2 x hx
-      exact ⟨y,(im y).mpr ⟨x,hx,((r.2 x y).mp xy).2⟩,xy⟩
+    · chaseₛ [jf.2, r]
     · intro y hy
       exact ((im y).mp hy).imp fun x hx => ⟨hx.1,(r.2 x y).mpr hx⟩
   obtainₛ E, inv, er := ⟪invₛ(J)⟫ via bij

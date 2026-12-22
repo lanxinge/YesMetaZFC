@@ -23,8 +23,7 @@ theoremₛ dj_table_pull_l (Z : M.Models ZF) {α β e F}
   obtain_dep ⟨D,hD⟩ := it_model_family_l k hf dom
   obtainₛ G, fg, read := ⟪F ∘ e⟫ via he, (fn0_function_l k hD)
   refine ⟨G,fg.1,fg.2.1,fun i j x ij => (read i x).trans ⟨?_,?_⟩⟩
-  · rintro ⟨_,j',ij',jx⟩
-    exact he.1.2 i j' j ij' ij ▸ jx
+  · chaseₛ
   · exact fun jx => ⟨he.input_mem_of_pairMember ij,j,ij,jx⟩
 
 variable (e : Extensional M) in
@@ -106,15 +105,8 @@ theoremₛ Dj_history_d.reindex_l (Z) {D X V α L Q G K U δ β e}
       obtain_dep ⟨x,ix⟩ := point dq ic
       obtain_dep ⟨y,jy⟩ := point dq jd
       balance [h.relation.relation, Iff.mp, maps, mq]
-    · intro i f ii
-      obtain_dep ⟨x,_,ix⟩ := he.2.2 i (mem ii).1
-      balance [h.relation.identity, Iff.mp, maps]
-    · intro i j t f g' p ij jt it a b c ab bc
-      obtain_dep ⟨x,_,ix⟩ := he.2.2 i (mem ij).1
-      obtain_dep ⟨y,_,jy⟩ := he.2.2 j (mem ij).2
-      obtain_dep ⟨z,_,tz⟩ := he.2.2 t (mem jt).2
-      exact h.relation.comp x y z f g' p ((maps i j x y f ix jy).mp ij) ((maps j t y z g' jy tz).mp jt)
-        ((maps i t x z p ix tz).mp it) a b c ab bc
+    · chaseₛ [h.relation]
+    · chaseₛ [h.relation]
   have d : Dj_lim_diagram_d I β l q g b := by
     refine ⟨diagram,?_,fb,db,?_,?_,?_⟩
     · intro i j hi hj

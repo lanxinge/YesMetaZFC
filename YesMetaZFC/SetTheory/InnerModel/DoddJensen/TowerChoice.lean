@@ -65,9 +65,7 @@ theoremₛ select_l {a : Dj_node_m ω H} {R S f g : M.Domain} (cr : M.mem R Λ) 
   obtain_dep ⟨h, ch, fh, sel⟩ := ja_bounded_choice_l Z oa lev t.host.1 cd co wo φ ρ par
     (fun i ik => (ex i ik).imp fun _ e => ⟨e.2.1, e.2.2.1⟩)
   refine ⟨h, (pool.2 h).mpr ⟨fh.retarget_l ?_, ch⟩, fun i x y z ix iy iz mid => ?_⟩
-  · intro i v iv
-    obtain_dep ⟨w, wa, least⟩ := ex i (fh.bound_l iv).1
-    exact rw_fiber_min_unique_l k wo least ((sel i v).mp iv).2 ▸ wa
+  · chaseₛ
   · exact ((read ix iy z).mp ((sel i z).mp iz).2.2.1).resolve_right fun e => e.1 mid
 
 end Dj_tower_d

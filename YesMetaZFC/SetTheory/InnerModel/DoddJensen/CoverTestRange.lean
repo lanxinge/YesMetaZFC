@@ -87,9 +87,6 @@ theoremₛ Dj_hit_d.test_generated_l (oe : M.IsOrdinal η) (ue : M.mem u η) (us
     obtain_dep ⟨y,yd,xy⟩ := cover x xs
     exact (pre x).mpr ⟨y,vu _ (bv _ (db _ yd)),xy⟩
   have all := gen.2.2.2.2 W sw ((pre A).mpr ⟨r,vu _ (bv _ rb),ar⟩) ((pre p).mpr ⟨q,vu _ qv,pq⟩) closed
-  intro x xe y xy
-  have map := (agree x xe y).mp xy
-  obtain_dep ⟨z,zu,xz⟩ := (pre x).mp (all x (fn.input_mem_of_pairMember map))
-  exact fn.1.2 _ _ _ xz map ▸ zu
+  chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

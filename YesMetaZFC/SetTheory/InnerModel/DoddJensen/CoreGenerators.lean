@@ -49,8 +49,7 @@ theoremₛ Dj_mouse_construct_d.mono_l {s t x} (hs : Dj_mouse_construct_d t s)
   exact ⟨S, hS, Relative.la_seed_mono_l Z hS.1 (Relative.la_tc_l Z hS.1 h₀ hT) h₁⟩
 
 theoremₛ dj_mouse_construct_of_l_l {s x : M.Domain} (hx : L_d x) : Dj_mouse_construct_d s x := by
-  obtain_dep ⟨T, hT⟩ := ZF.tc_exists_l (kp_pair_l k) Z s
-  exact ⟨T, hT, Relative.la_of_l_l Z hT.1 hx⟩
+  balance [Relative.la_of_l_l] via [ZF.tc_exists_l (kp_pair_l k) Z s]
 
 theoremₛ Dj_constructible_d.transitive_l {ω x y} (hx : Dj_constructible_d k ω x)
     (hy) : Dj_constructible_d k ω y := by

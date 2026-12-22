@@ -31,8 +31,7 @@ theoremₛ ra_closure_congr_l (K : M.Models KPi) {A B U C}
 theoremₛ ja_step_congr_l (K) {A B X Y}
     (hy : Ja_step_d A X Y)
     (hab : ∀ x, M.mem x Y → ∀ t, M.mem t x → (M.mem t A ↔ M.mem t B)) : Ja_step_d B X Y := by
-  obtain_dep ⟨S, hs, hy⟩ := hy
-  exact ⟨S, hs, ra_closure_congr_l K hy hab⟩
+  balance [ra_closure_congr_l] via [hy]
 
 /-- 较早各层及其宏后继相同，便给出同一层值。 -/
 theoremₛ ja_value_of_prior_l (K) {A B a X} (hX : Ja_value_d A a X)

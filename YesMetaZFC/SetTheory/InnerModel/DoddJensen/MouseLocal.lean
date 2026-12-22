@@ -109,8 +109,7 @@ theoremₛ Dj_height_le_d.local_l {ω s t D X U γ ρ p δ} (hw : M.IsOmega ω)
       Dj_iterate_d k E B W i a Y V ∧ Dj_initial_d C P Y V ∧ M.mem a C ∧ M.mem γ a ∧
       M.mem q C ∧ Finite_d I ω q ∧ (∀ x, M.mem x q → M.IsOrdinal x) ∧
       Dj_origin_d k ω a C P ρ q s := by
-  obtain_dep ⟨κ, F, _, _, _, _, _, _, _, _, left, right, a, b, uv⟩ := lt
-  obtain_dep ⟨_, _, _, code, m, _, u, _, _, su, ku⟩ := left
+  obtain_dep ⟨κ, F, _, _, _, _, _, _, _, _, ⟨_, _, _, code, m, _, u, _, _, su, ku⟩, right, a, b, uv⟩ := lt
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l sc code
   obtain_dep ⟨E, B, W, tc, n, _, v, _, _, tv, kv⟩ := right
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l su a

@@ -24,9 +24,7 @@ private theoremₛ ja_injection_build_l (Z : M.Models ZF) {A α C D E : M.Domain
   have entry x y : Rd_entry_d x y F ↔ M.mem x D ∧ M.mem y E ∧ P x y := by
     constructor
     · rintro ⟨q,kq,qF⟩
-      obtain_dep ⟨a,aD,b,bE,kp,p⟩ := (read q).mp ((hF q).mp qF).2
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M kp kq
-      exact ⟨aD,bE,p⟩
+      chaseₛ
     · rintro ⟨xD,yE,p⟩
       obtain_dep ⟨q,kq⟩ := I.total x y
       exact ⟨q,kq,(hF q).mpr ⟨(hX q).mpr ⟨x,xD,y,yE,kq⟩,(read q).mpr ⟨x,xD,y,yE,kq,p⟩⟩⟩

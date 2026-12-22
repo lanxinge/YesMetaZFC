@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderTrace
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLocalTemplate
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateMeasuredLayer
 
@@ -11,17 +12,6 @@ namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {A a W L C ω d U Y P : M.Domain}
-
-theoremₛ Ra_order_value_d.bound_l (K : M.Models KPi)
-    (oa : M.IsOrdinal a) (order : Ra_order_value_d A a W L) : Rw_bound_d W L := by
-  let k := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨G,w,l,read⟩ := ra_order_value_equation_l K order
-  intro p pl
-  obtain_dep ⟨T,R,tr,pr⟩ := (rp_union_entry_l l p).mp pl
-  obtain_dep ⟨b,ba,B,Q,old,step⟩ := (read T R).mp tr
-  have bounded := (ra_order_step_correct_l k (ra_order_coherence_l K (oa.mem ba) old).2.1 step).2.2.1
-  obtain_dep ⟨x,xt,y,yt,tag⟩ := bounded p pr
-  exact ⟨x,(rp_union_entry_l w x).mpr ⟨T,R,tr,xt⟩,y,(rp_union_entry_l w y).mpr ⟨T,R,tr,yt⟩,tag⟩
 
 private theoremₛ ra_tm_line_delta_l {n} (W G T p x y : Term n) :
     (ra_tm_line_m W G T p x y).IsDelta0 :=
@@ -60,15 +50,12 @@ theoremₛ Ra_measured_m.local_order_l : Rd_enclosed_d C t.L := by
     intro p
     refine (Iff.trans ?_ (rel p).symm)
     constructor
-    · intro pl
-      obtain_dep ⟨x,xw,y,yw,tag⟩ := bound p pl
-      exact ⟨x,xw,y,yw,tag,p,tag,pl⟩
+    · balance via [bound]
     · rintro ⟨_,_,_,_,tag,_,pair,pl⟩
       exact I.unique pair tag ▸ pl
   refine h.subset_l k (eq.symm ▸ qc) ?_
   intro p pl
-  obtain_dep ⟨x,xw,y,yw,tag⟩ := bound p pl
-  exact h.inner .opair x y x xw yw xw p (rd_opair_value_l Z.1 tag)
+  balance [h.inner, rd_opair_value_l, Z.1] via [bound]
 
 theoremₛ Ra_measured_m.local_flag_l : Rd_enclosed_d C t.G := by
   obtain_dep ⟨φ,pr,hc,read⟩ := pr_sw_query_test_l Z

@@ -79,8 +79,7 @@ private theoremₛ pr_sp_name_read_l (Z : M.Models ZF) {ω A B α C c S T W z}
     intro b
     let w : Fin 9 → Term 9 := fun j => .bound (([0,1,2,4,5,6,7,3,8] : List (Fin 9)).get j)
     refine pr_sp_replay_body_congr_l k hs tr _ _ pr_sp_name_slots_l w ?_
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun j => j.elim0))))))))
+    exact by rowₛ
   simp only [pr_sp_name_m, rt_exists_sat_l, Formula.satisfies_conj_iff]
   constructor
   · rintro ⟨a, b, hd, hv⟩
@@ -101,11 +100,22 @@ private theoremₛ pr_sp_name_read_l (Z : M.Models ZF) {ω A B α C c S T W z}
     exact ⟨a, b, (desc a b).mpr ⟨cut, code.congr_l Z (fun y hy =>
       (((ra_cut_iff_l.mp cut) y).trans (and_iff_right hy)).symm), va.symm ▸ data⟩, hr⟩
 
-/-- 规范壳中的每个元素都有第一投影以下的有限序数名字。 -/
-theoremₛ Ra_r1_d.hull_name_l (Z) {ω A B' α c C S ρ p β B Q d R T γ L H x}
+theoremₛ ra_limit_omega_l (Z : M.Models ZF) {ω ρ} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ρ) : M.MemberSubset ω ρ := by
+  let k := ZF.modelsKP Z
+  rcases KP.ordinal_trichotomy_l k (hw.isOrdinal k) lim.1 with eq | lt | gt
+  · exact eq ▸ fun _ h => h
+  · exact lim.1.transitive ω lt
+  · obtain_dep ⟨n,_,ns⟩ := hw.exists_predecessor_of_mem_of_nonempty Z gt lim.2.1
+    obtain_dep ⟨b,br,nb⟩ := lim.2.2 n ns.predecessor_mem
+    exact (((ns b).mp br).elim (fun bn => KP.mem_irrefl_d k n ((lim.1.mem ns.predecessor_mem).transitive b bn n nb))
+      (fun eq => KP.mem_irrefl_d k n (Z.1.eq_of_same_members b n eq ▸ nb))).elim
+
+/-- 在给定极限高度处，用有限序数集给规范壳中的每个元素取名。 -/
+theoremₛ Ra_sw_hull_d.ordinal_name_l (Z) {ω A B' α c C S ρ p β B T γ L H x}
     (hw oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B' S) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B'))
-    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
+    (ob : M.IsOrdinal β) (hB : Ja_value_d A β B) (height : Ra_height_d ρ B)
+    (bc : M.MemberSubset B C) (lim : M.IsLimitOrdinal ρ)
     (og : M.IsOrdinal γ) (hL : Ra_order_value_d A γ C L)
     (seed : ∀ y, M.mem y T ↔ M.mem y ρ ∨ y = p)
     (hull : Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H) (xH : M.mem x H) :
@@ -115,30 +125,56 @@ theoremₛ Ra_r1_d.hull_name_l (Z) {ω A B' α c C S ρ p β B Q d R T γ L H x}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
-  have tB := ja_value_trans_l K h.level
-  have cl := (ja_value_closed_l K h.index.1 h.level).1
-  have nt := ja_pr1_omega_l Z hw oa hC hρ
-  have nat y (yw : M.mem y ω) := ((h.height y).mp (nt y yw)).1
+  have tB := ja_value_trans_l K hB
+  have cl := (ja_value_closed_l K ob hB).1
+  have nt := ra_limit_omega_l Z hw lim
+  have nat y (yw : M.mem y ω) := ((height y).mp (nt y yw)).1
   obtain_dep ⟨n, F, E, i, V, nw, fB, eB, fn, er, fv, ix, rows⟩ :=
-    hull.program_l Z hw og hL h.index.1 h.level h.height nt seed xH
+    hull.program_l Z hw og hL cl (fun y hy => ((height y).mp hy).1) nat seed xH
   have iw := hw.transitive k n nw i (fv.input_mem_of_pairMember ix)
   let v : Fin 4 → {y // M.mem y B} := fun j => [⟨n,nat n nw⟩,⟨F,fB⟩,⟨E,eB⟩,⟨i,nat i iw⟩].get j
   obtain_dep ⟨z, data⟩ := rt_tuple_exists_l k (fun j => (v j).val)
   have zB := rd_tuple_mem_l k cl data (fun j => (v j).property)
-  obtain_dep ⟨P, pB, fin, ord, U, uB, W, wB, code⟩ := ra_si_name_cover_l Z hw h.index.1 h.level zB
-  refine ⟨P, pB, fin, fun y hy => (h.height y).mpr ⟨tB P pB y hy, ord y hy⟩, fun η eq pe => ?_⟩
-  let w (j : Fin 4) : {y // M.mem y C} := ⟨(v j).val, h.initial _ (v j).property⟩
-  have nam := code.congr_l Z (fun y hy => same y (h.initial y (tB U uB y hy)))
-  have hn := pr_sp_name_read_l Z hw oa hC hs same η w (h.initial U uB) (h.initial W wB) (eq.symm ▸ nam) data
-  have rw' := pr_sp_replay_read_l Z hw oa hC og hL hs same (fun y hy => h.initial y (nat y hy))
+  obtain_dep ⟨P, pB, fin, ord, U, uB, W, wB, code⟩ := ra_si_name_cover_l Z hw ob hB zB
+  refine ⟨P, pB, fin, fun y hy => (height y).mpr ⟨tB P pB y hy, ord y hy⟩, fun η eq pe => ?_⟩
+  let w (j : Fin 4) : {y // M.mem y C} := ⟨(v j).val, bc _ (v j).property⟩
+  have nam := code.congr_l Z (fun y hy => same y (bc y (tB U uB y hy)))
+  have hn := pr_sp_name_read_l Z hw oa hC hs same η w (bc U uB) (bc W wB) (eq.symm ▸ nam) data
+  have rw' := pr_sp_replay_read_l Z hw oa hC og hL hs same (fun y hy => bc y (nat y hy))
     (pr_sp_name_env_l η w) nw fn er (fv.mono_target_l I hull.2.1.1) (fun l y q ly lq => pe.symm ▸ rows l y q ly lq)
   exact hn.trans (rw'.trans ⟨fun iy => fv.1.2 i _ _ iy ix, fun he => he.symm ▸ ix⟩)
+
+/-- 每次规范取值都能改成不含最小化算子的单值 Σ₁ 定义。 -/
+theoremₛ Ra_sw_hull_d.ordinal_def_l (Z) {ω A B' α c C S ρ p β B T γ L H x}
+    (hw oa hC)
+    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B' S) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B'))
+    (ob hB height bc lim og hL seed hull xH) :
+    let I := kp_pair_l (ZF.modelsKP Z)
+    ∃ a n F r i e s, Ss1_formula_d I ω a n F r ∧ M.mem i ω ∧ M.mem e ω ∧ M.IsSetFunctionFromTo I s e ρ ∧
+      ∀ y, M.mem y C → (Ssk_wit_d I ω c C p a i s y ↔ y = x) := by
+  let k := ZF.modelsKP Z
+  let I := kp_pair_l k
+  have tr := ja_value_trans_l (ZF.models_kpi_l Z) hC
+  have pc := hull.2.1.1 p (hull.1 p ((seed p).mpr (.inr rfl)))
+  have sub : M.MemberSubset ρ C := fun y hy => bc y ((height y).mp hy).1
+  obtain_dep ⟨P, pB, fin, small, defn⟩ := hull.ordinal_name_l Z hw oa hC hs same ob hB height bc lim og hL seed xH
+  have un : M.IsUnionOf ρ ρ := fun x => ⟨lim.2.2 x, fun ⟨b, br, xb⟩ => lim.1.transitive b br x xb⟩
+  obtain_dep ⟨u, ur, bound⟩ := ZF.finite_union_bound_l I Z hw lim.1 un lim.2.1 fin small
+  obtain_dep ⟨m, mw, le⟩ := fin
+  obtain_dep ⟨n, s, nw, _, fn⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
+  obtain_dep ⟨a, l, F, r, i, e, ha, iw, ew, en, read⟩ := pr_s1_finite_value_l I Z hw nw
+    pr_sp_name_sigma1_l pr_sp_name_closed_l
+  obtain_dep ⟨V,fv,app⟩ := Combinatorics.tr_append_l I k ((hw.isOrdinal k).mem nw) en (fn.1.1.mono_target_l I small) ur
+  have w (y : {t // M.mem t C}) : Ssk_wit_d I ω c C p a i V y.val ↔ y.val = x :=
+    (read fn.1.1 fn.2 bound (fv.mono_target_l I sub) app hs tr pc (bc P pB) y).trans (defn _ rfl rfl)
+  exact ⟨a,l,F,r,i,e,V,ha,iw,ew,fv,fun y yc => w ⟨y,yc⟩⟩
 
 /-- 实参列完全在投影以下的原生 Σ₁ Skolem 名字，其取值域恰为规范壳。 -/
 theoremₛ Ra_r1_d.hull_native_l (Z) {ω A B' α c C S ρ p β B Q d R T H x γ L}
     (hw oa hC)
     (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) c C B' S) (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B'))
-    (hρ h og hL seed hull) :
+    (hρ : Ra_pr1_d (ZF.modelsKP Z) ω c C ρ) (h : Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R)
+    (og hL seed hull) :
     let k := ZF.modelsKP Z
     let I := kp_pair_l k
     M.mem x H ↔ ∃ a n F r i e s, Ss1_formula_d I ω a n F r ∧ M.mem i ω ∧ M.mem e ω ∧ M.IsSetFunctionFromTo I s e ρ ∧
@@ -160,22 +196,14 @@ theoremₛ Ra_r1_d.hull_native_l (Z) {ω A B' α c C S ρ p β B Q d R T H x γ 
   have pc := hull.2.1.1 p ph
   have xc := hull.2.1.1 x xH
   have sub : M.MemberSubset ρ C := fun y hy => h.initial y ((h.height y).mp hy).1
-  obtain_dep ⟨P, pB, fin, small, defn⟩ := h.hull_name_l Z hw oa hC hs same hρ og hL seed hull xH
   have lim := ja_pr1_limit_l Z hw oa hC sub hρ
-  have un : M.IsUnionOf ρ ρ := fun x => ⟨lim.2.2 x, fun ⟨b, br, xb⟩ => lim.1.transitive b br x xb⟩
-  obtain_dep ⟨u, ur, bound⟩ := ZF.finite_union_bound_l I Z hw lim.1 un lim.2.1 fin small
-  obtain_dep ⟨m, mw, le⟩ := fin
-  obtain_dep ⟨n, s, nw, _, fn⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
-  obtain_dep ⟨a, l, F, r, i, e, ha, iw, ew, en, read⟩ := pr_s1_finite_value_l I Z hw nw
-    pr_sp_name_sigma1_l pr_sp_name_closed_l
-  obtain_dep ⟨V,fv,app⟩ := Combinatorics.tr_append_l I k ((hw.isOrdinal k).mem nw) en (fn.1.1.mono_target_l I small) ur
-  have w (y : {t // M.mem t C}) : Ssk_wit_d I ω c C p a i V y.val ↔ y.val = x :=
-    (read fn.1.1 fn.2 bound (fv.mono_target_l I sub) app hs tr pc (h.initial P pB) y).trans (defn _ rfl rfl)
+  obtain_dep ⟨a,l,F,r,i,e,V,ha,iw,ew,fv,uniq⟩ :=
+    hull.ordinal_def_l Z hw oa hC hs same h.index.1 h.level h.height h.initial lim og hL seed xH
+  have w (y : {t // M.mem t C}) := uniq y.val y.property
   have aC := ja_sformula_mem_l Z hw oa hC pc ha.1
   have vC := rd_finite_seq_mem_l Z hw (ja_value_closed_l K oa hC).1 pc ew (fv.mono_target_l I sub)
   have iC := sub i (ja_pr1_omega_l Z hw oa hC hρ i iw)
-  let η : Env (smdl_structure_l I (R := S) hs.1.2.1) 4 :=
-    ⟨fun j => [⟨p,pc⟩,⟨a,aC⟩,⟨i,iC⟩,⟨V,vC⟩].get j, fun _ => ⟨p,pc⟩⟩
+  let η := envₛ[(smdl_structure_l I (R := S) hs.1.2.1) | p, a, i, V]
   have sk := ja_skw_l Z hw oa hC hs same η ha iw
   obtain_dep ⟨y, sat, _⟩ := sk.2 ⟨⟨x, xc⟩, (w ⟨x, xc⟩).mpr rfl⟩
   have eq := (w y).mp (sk.1 y sat)

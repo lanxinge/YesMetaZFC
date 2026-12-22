@@ -72,7 +72,8 @@ theoremₛ ja_fw_local_l (Z) {ω A α C c U R u a i s x} (hw)
     exact ⟨o, (range o).mpr ⟨j, jo⟩, jo⟩⟩
   have program := fb_program_of_l k hF bw bound pf
   obtain_dep ⟨E, D, H, eC, dC, hH, space, eval⟩ := ja_fv_eval_l Z hw oa hC hU hR program
-  obtain_dep ⟨m, P, G, mC, pC, gC, cert⟩ := ja_finite_space_cert_l Z hw oa hC hU bw space
+  obtain_dep ⟨m, P, G, mC, pC, gC, cert⟩ := rd_finite_space_cert_l Z hw cl nt hU
+    (fun _ h => ja_finite_space_l Z hw oa hC hU h) bw space
   obtainₛ E₀, space₀ := ⟪ω ⟶ U⟫ using I
   obtainₛ t, cut := ⟪g ↾ b⟫ using I
   have bsub := ow.transitive b bw

@@ -29,9 +29,7 @@ theoremₛ dj_const_const_l (Z : M.Models ZF) {κ X U R c G p C T B E x y}
   constructor
   · rintro ⟨A, hA, spec⟩
     obtain_dep ⟨i, hi⟩ := hU.proper A hA
-    have hiκ := hU.base.bounds A hA i hi
-    obtain_dep ⟨z, hiz, hxz⟩ := spec i hi
-    exact fn.2.2 i hiκ z (fn.bound_l hiz).2 y hy hiz (val i hiκ) ▸ hxz
+    chaseₛ
   · exact fun hxy => ⟨κ, hU.base.top, fun i hi => ⟨y, val i hi, hxy⟩⟩
 
 theoremₛ dj_regressive_class_l (Z) {κ X U G p C A f B}
@@ -66,11 +64,7 @@ theoremₛ dj_ordinal_predecessor_l (Z) {κ X U R c G p C T B E x}
   have fn := h.map.functions g (h.map.projection.input_mem_of_pairMember hg)
   obtain_dep ⟨A, hA, read⟩ := (h.relation f g B E hf hg).mp hb
   have below i (hi : M.mem i A) y (hiy : Rd_entry_d i y f) : M.mem y x := by
-    obtain_dep ⟨z, hz, w, hw, hiz, hiw, hzw⟩ := read i hi
-    have hiκ := hU.base.bounds A hA i hi
-    have ez := fG.2.2.2 i hiκ z hz y (fG.2.bound_l hiy).2 hiz hiy
-    have ew := fn.2.2 i hiκ w hw x hxX hiw (gx i hiκ)
-    exact ez ▸ ew ▸ ((hr z w).mp hzw).2.2
+    chaseₛ
   obtain_dep ⟨S, hS, hs⟩ := tails x hx
   obtain_dep ⟨L, hL, hLA, hLS⟩ := hU.base.meet A S hA hS
   obtain_dep ⟨y, V, _, hV, val, hj⟩ := dj_regressive_class_l Z tX cX hκ hU.base hn hG h.map hL hf
@@ -143,8 +137,7 @@ theoremₛ dj_no_new_subsets_l (Z) {U a X κ R c G p C T Y F b}
     · intro hy
       have hyk := sub y hy
       obtain_dep ⟨J, hJ, hj⟩ := dj_const_class_exists_l Z cx hκ hG h.map (tx κ hκ y hyk)
-      obtain_dep ⟨z, _, hz⟩ := hF.function.2.1 J hJ
-      exact (spec y).mpr ⟨hyk, J, z, hj, hz, fixed y hyk J z hj hz ▸ hy⟩
+      chaseₛ [hF]
   exact e ▸ hA
 
 /-- 旧 κ 子集由截断函数代表。取 b=κ 时，代表元逐点是恒等函数。 -/
@@ -174,9 +167,7 @@ theoremₛ dj_clip_collapse_l (Z) {U a X κ R c G p C T Y F b}
       obtain_dep ⟨A, hA, spec⟩ := (h.relation g f J B hg hp).mp edge
       have gn := h.map.functions g (h.map.projection.input_mem_of_pairMember hg)
       have memClip i t (hi : M.mem i A) (hit : Rd_entry_d i t g) : M.mem t b ∧ M.mem t i := by
-        obtain_dep ⟨u, hu, v, _, hiu, hiv, huv⟩ := spec i hi
-        have e := gn.2.2 i (gn.bound_l hit).1 u hu t (gn.bound_l hit).2 hiu hit
-        exact e ▸ (((clip i v).mp hiv).2 u).mp ((hr u v).mp huv).2.2
+        chaseₛ
       obtain_dep ⟨t, V, ht, hV, val, hj⟩ := dj_regressive_class_l Z tx cx hκ hU.base hn hG h.map hA hg
         (fun i t hi hit => (memClip i t hi hit).2)
       obtain_dep ⟨W, hW, wA, wV⟩ := hU.base.meet A V hA hV

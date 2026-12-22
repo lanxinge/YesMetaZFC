@@ -61,8 +61,7 @@ theoremₛ Ra_r1_d.pullback_ordinal_l (Z : M.Models ZF)
   have δ : cov.IsDelta0 := .forallMem _ (.existsMem _ (kpair0_delta_l ..))
   have cl : cov.FreeClosed := ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,kpair0_m_freeClosed _ _ _ rfl rfl rfl⟩
   have coords : ∀ i, Rd_entry_d ((σ b U t).bound i) ((σ b' U' t').bound i) j := by
-    intro a
-    exact Fin.cases bb (Fin.cases uu (Fin.cases tt (fun i => i.elim0))) a
+    rowₛ
   have covers := f.base_l I k s₀ h.model tr₀ tr δ cl (σ b U t) (σ b' U' t') coords
   have source : ∀ y, M.mem y b → ∃ q, M.mem q U ∧ KPair_d M q y t := by
     intro y hy
@@ -73,11 +72,8 @@ theoremₛ Ra_r1_d.pullback_ordinal_l (Z : M.Models ZF)
   have xr := ρo.transitive b' br x xb
   have hx := (read ⟨x,val.mem_l trC⟩).mpr ((eval _).mpr val)
   have yes := ((spred_read_l I k h.model q' q').1).mp ((h.query_l Z hw xr kt' pair' mw fs' iw idx num ha).2.mpr hx)
-  let σ₀ : Env (smdl_structure_l I (R := R₀) s₀.1.2.1) 3 :=
-    ⟨fun i => [⟨b,f.inject.1.input_mem_of_pairMember bb⟩,⟨U,uB⟩,⟨t,tB⟩].get i,fun _ => ⟨t,tB⟩⟩
-  let σ₁ : Env (smdl_structure_l I (R := S) h.model.1.2.1) 3 :=
-    ⟨fun i => [⟨b',f.inject.1.output_mem_of_pairMember bb⟩,⟨U',u'B⟩,⟨t',f.inject.1.output_mem_of_pairMember tt⟩].get i,
-      fun _ => ⟨U',u'B⟩⟩
+  let σ₀ := envₛ[(smdl_structure_l I (R := R₀) s₀.1.2.1) | b, U, t]
+  let σ₁ := envₛ[(smdl_structure_l I (R := S) h.model.1.2.1) | b', U', t']
   let ψ : Formula 1 3 := pr_some_m (.bound 0) (pr_some_m (.bound 2)
     (.conj (pr_base_m (kpair0_m .newest (.bound 1) (.bound 4))) (.mem .newest .newest)))
   have ds : Pr_delta_d ψ := .some _ (.some _ (.conj (.pure (kpair0_delta_l ..)) (.predicate _)))

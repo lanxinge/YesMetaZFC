@@ -72,9 +72,7 @@ theoremₛ ja_bounded_choice_l (Z) {A a X D E R}
   have read i v : Rd_entry_d i v f ↔ M.mem i D ∧ Rw_fiber_min_d (φ.toBinarySchema.denote ρ) E R v i := by
     constructor
     · rintro ⟨p, hpair, hpf⟩
-      obtain_dep ⟨j, hj, w, _, hq, hw⟩ := row p hpf
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hpair
-      exact ⟨hj, hw⟩
+      chaseₛ
     · rintro ⟨hi, hv⟩
       obtain ⟨p, hpair⟩ := (kp_pair_l k).total i v
       exact ⟨p, hpair, (hF p).mpr ⟨(hp p).mpr ⟨i, v, hi, hv.1, hpair⟩,

@@ -60,9 +60,7 @@ private theoremₛ rk_merge_local_l (Z : M.Models ZF) {P a C T}
       have ⟨hx, hr⟩ := bounds ⟨p, pair, pg⟩
       exact ⟨x, hx, r, hr, pair⟩
     · obtain_dep ⟨U, hU, D, hD, f, hf, xu, tab⟩ := loc x hx
-      obtain_dep ⟨r, _, xr⟩ := tab.2.2.1.2.1 x xu
-      have xr' := (entry x r).mpr ⟨U, hU, D, hD, f, hf, tab, xr⟩
-      exact ⟨r, (bounds xr').2, xr'⟩
+      chaseₛ [tab.2.2.1.2]
   refine ⟨E, g, eC, gC, tr, oe, fn, fun x _ r _ xr => ?_⟩
   obtain_dep ⟨U, hU, D, hD, f, hf, tab, xr⟩ := (entry x r).mp xr
   have ⟨xu, rd⟩ := tab.2.2.1.bound_l xr

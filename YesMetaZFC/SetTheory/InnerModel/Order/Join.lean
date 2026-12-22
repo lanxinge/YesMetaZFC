@@ -92,8 +92,7 @@ theoremₛ rw_join_unique_l (hE) {X p q} (h : Rw_join_d (M := M) X p) (g : Rw_jo
 theoremₛ Rw_join_d.coordinates_l {X p U R} (h) (hp : KPair_d M p U R) :
     Rp_union_d false X U ∧ Rp_union_d true X R := by
   obtain_dep ⟨A, B, ha, hb, hp'⟩ := h
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp' hp
-  exact ⟨ha, hb⟩
+  chaseₛ
 
 theoremₛ rw_join_entry_l {X R} (h : Rp_union_d true X R) (x y : M.Domain) :
     Rd_entry_d x y R ↔ ∃ A S, Rd_entry_d A S X ∧ Rd_entry_d x y S := by

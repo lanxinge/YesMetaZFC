@@ -73,16 +73,14 @@ theoremₛ Dj_failure_d.window_l {R} (no : ¬ Im_measurable_d Z)
       exact ⟨v.val, (next.2 v cv.1).mpr (ZF.exists_inclusionInjection W J (fun _ h => h)),
         .inl ⟨v, rfl, cv, next⟩⟩
     exact ⟨μ, md, .inr fun v cv n => has ⟨v, cv, n⟩⟩
-  obtainₛ G, ins := ⟪R ∪ {u}⟫
-  obtainₛ E, add := ⟪G ∪ {P}⟫
-  obtainₛ F, add' := ⟪E ∪ {c.val}⟫
+  letₛ F := ⟪((R ∪ {u} as G) ∪ {P} as E) ∪ {c.val}⟫ with add'
   have small := ZF.infinite_insert_l I Z hw inf
     (ZF.infinite_insert_l I Z hw inf
-      (ZF.infinite_insert_l I Z hw inf extra ins) add) add'
+      (ZF.infinite_insert_l I Z hw inf extra hG) hE) add'
   obtain_dep ⟨κ, η, B, j, A, g, prepared, cover, hit⟩ := h.hull_l C hw inf hd small Φ
-  obtain_dep ⟨S, sp⟩ := hit P ((add' P).mpr (.inl ((add P).mpr (.inr rfl))))
+  obtain_dep ⟨S, sp⟩ := hit P ((add' P).mpr (.inl ((hE P).mpr (.inr rfl))))
   obtain_dep ⟨σ, sc⟩ := hit c.val ((add' c.val).mpr (.inr rfl))
-  obtain_dep ⟨z, zu⟩ := hit u ((add' u).mpr (.inl ((add u).mpr (.inl ((ins u).mpr (.inr rfl))))))
+  obtain_dep ⟨z, zu⟩ := hit u ((add' u).mpr (.inl ((hE u).mpr (.inl ((hG u).mpr (.inr rfl))))))
   have zk := (g.toLr_map_d.mem_l Z hw zu g.move).mpr ud
   have uk : M.mem u κ := g.toLr_map_d.unique_l (g.fixed z zk) zu ▸ zk
   obtainₛ Q, sq := ⟪κ ×ₖ κ⟫
@@ -90,14 +88,13 @@ theoremₛ Dj_failure_d.window_l {R} (no : ¬ Im_measurable_d Z)
   have reg := ZFC.hartogs_regular_l I C hw inf hd
   have high := Fc_high_d.of_bound_l I reg.isLimitOrdinal (fun _ sub => ZF.small_subset_bounded_l I Z reg sub md)
   have wide := g.trace wm κ δ g.move high
-  have keep y yr := hit y ((add' y).mpr (.inl ((add y).mpr (.inl ((ins y).mpr (.inl yr))))))
+  have keep y yr := hit y ((add' y).mpr (.inl ((hE y).mpr (.inl ((hG y).mpr (.inl yr))))))
   refine ⟨c, κ, η, σ, B, j, A, Q, U, next, g, prepared wm, sq, u, cover, keep, sc, wide, ?_, ?_, ?_⟩
   · exact mark.imp_left fun ⟨v, eq, hv⟩ => ⟨v, eq.symm ▸ uk, hv⟩
   · rcases h.next_high_l C hw inf hd wo id' next with same | ⟨lt, big⟩
     · exact .inl ⟨same, g.toLr_map_d.inj_l (same ▸ sc) g.image⟩
     · exact .inr ⟨lt, (g.toLr_map_d.mem_l Z hw sc g.image).mpr lt, g.trace wm σ c.val sc big, big⟩
   · intro agree
-    obtain_dep ⟨t, ts, succ⟩ := g.successor_l C hw (d := d) (P := ⟨P, hp⟩) agree no wo id' next pow sc sp
-    exact ⟨t, _, ts, rfl, succ⟩
+    balance via [g.successor_l C hw (d := d) (P := ⟨P, hp⟩) agree no wo id' next pow sc sp]
 
 end YesMetaZFC.SetTheory.InnerModel

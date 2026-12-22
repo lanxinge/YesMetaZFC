@@ -41,14 +41,12 @@ theoremₛ Ra_measured_m.rud_l : Rd_closed_d C := by
   obtainₛ s,fn,_ := ⟪(v 1) ↦ (v 0)⟫ using I via ia
   have sa := rd_finite_seq_mem_l Z hw cl ia (num_mem_l Z.1 hw (num 1)) fn
   let N := smdl_structure_l I (R := t.R) t.model.1.2.1
-  let ρ : Env N 1 := ⟨fun _ => ⟨q,cw q qc⟩,fun _ => ⟨q,cw q qc⟩⟩
   have read (j : N.Domain) : Ssk_wit_d I ω t.c W q a (v 0) s j.val ↔ Rd_fun_d o x y z j.val := by
     refine (compile.default_read_l Z hw t.model base.trans (cw q qc) ha.1 num (num 1)
-      (fn.mono_target_l I aw) ρ (fun j : Fin 0 => j.elim0) rfl j).trans ((spec _).trans ?_)
+      (fn.mono_target_l I aw) envₛ[N | q] (fun j : Fin 0 => j.elim0) rfl j).trans ((spec _).trans ?_)
     exact ⟨fun ⟨_,_,_,u,h⟩ => by obtain ⟨rfl,rfl,rfl⟩ := code.unique_l u; exact h,
       fun h => ⟨x,y,z,code,h⟩⟩
-  let σ : Env N 4 := ⟨fun j => [⟨q,cw q qc⟩,⟨a,aw a aa⟩,⟨v 0,aw _ ia⟩,⟨s,aw s sa⟩].get j,
-    fun _ => ⟨q,cw q qc⟩⟩
+  let σ := envₛ[N | q, a, v 0, s]
   have sk := ja_skw_l Z hw t.old t.layer t.model (fun _ _ => Iff.rfl) σ ha iw
   obtain_dep ⟨j,hj,_⟩ := sk.2 ⟨⟨w,ww⟩,(read ⟨w,ww⟩).mpr val⟩
   have eq := rd_fun_unique_l Z.1 ((read j).mp (sk.1 j hj)) val

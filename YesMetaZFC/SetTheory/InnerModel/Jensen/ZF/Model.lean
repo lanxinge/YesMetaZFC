@@ -121,10 +121,7 @@ theoremₛ l_model_zf_l (hZF : M.Models ZF) : (l_model_l (ZF.models_kpi_l hZF)).
     balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, l_model_full_separation_l]
   | collection φ =>
     rw [Structure.satisfiesSentence_iff]
-    intro f
-    apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.collectionCore φ)).mpr
-    intro b
-    balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, l_model_full_collection_l]
+    balance [Formula.satisfies_forallClosure_iff, Iff.mpr, Axioms.Schema.collection_sat_iff_d, l_model_full_collection_l]
 
 /-- 模型允许外部非标准、非良基；序数、量词和构造历史仍由各自模型内部解释。 -/
 theoremₛ l_model_zfl_l (hZF) : (l_model_l (ZF.models_kpi_l hZF)).Models ZFL := by

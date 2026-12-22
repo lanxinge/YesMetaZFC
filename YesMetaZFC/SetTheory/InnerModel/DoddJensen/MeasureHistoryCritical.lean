@@ -13,9 +13,7 @@ variable {M : Structure.{u}}
 
 theoremₛ Dj_history_d.at_index_l {k : M.Models KP} {D X U α L Q G K V i a : M.Domain}
     (h : Dj_history_d k D X U α L Q G K V) (ia : Rd_entry_d i a K) :
-    ∃ Y W c R, Dj_at_d Q K V i a Y W c R := by
-  obtain_dep ⟨b, Y, W, c, R, s⟩ := h.at_l ((h.index_domain i).mpr ⟨a, ia⟩)
-  exact ⟨Y, W, c, R, h.index_function.2 i b a s.1 ia ▸ s⟩
+    ∃ Y W c R, Dj_at_d Q K V i a Y W c R := by balance via [h.at_l ((h.index_domain i).mpr ⟨a, ia⟩)]
 
 /-- 阶段图的原子关系同时编码了成员和谓词。这里读取真正的成员关系。 -/
 theoremₛ Dj_history_d.mem_iff_l {k} {D X U α L Q G K V i j f x y u v}
@@ -28,8 +26,7 @@ theoremₛ Dj_history_d.mem_iff_l {k} {D X U α L Q G K V i j f x y u v}
   obtain_dep ⟨_, _, _, _, _, src⟩ := h.measured_l ic sx
   obtain_dep ⟨_, _, _, _, _, dst⟩ := h.measured_l jd sy
   have rel := h.diagram.relation i j f c X R d Y S ij ic jd sx sy
-  have eq : x = y ↔ u = v :=
-    ⟨fun e => rel.1.1.1.2 x u v xu (e.symm ▸ yv), fun e => rel.1.2 x y u xu (e.symm ▸ yv)⟩
+  have eq : x = y ↔ u = v := by chaseₛ
   have source := (spred_read_l I k src.2 x y).2.trans
     ((and_iff_right (rel.1.1.input_mem_of_pairMember xu)).trans (and_iff_right (rel.1.1.input_mem_of_pairMember yv)))
   have target := (spred_read_l I k dst.2 u v).2.trans

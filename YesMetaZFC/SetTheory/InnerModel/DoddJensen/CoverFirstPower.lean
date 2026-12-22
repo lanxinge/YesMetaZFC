@@ -28,14 +28,7 @@ theoremₛ dj_pointwise_delta_l {n} (P D E f g : Term n) : (dj_pointwise_m P D E
 theoremₛ dj_pointwise_image_l {P P' D D' E E' f g F H} (hw : M.IsOmega ω)
     (h : Lr_map_d k ω B j Φ) (pp : Rd_entry_d P P' j) (dd : Rd_entry_d D D' j)
     (ee : Rd_entry_d E E' j) (ff : Rd_entry_d f F j) (gh : Rd_entry_d g H j) :
-    Dj_pointwise_d P D E f g ↔ Dj_pointwise_d P' D' E' F H := by
-  let φ := dj_pointwise_m (.newest : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-  let ρ (u v w a b : M.Domain) : Env M 5 := ⟨fun i => [u,v,w,a,b].get i, fun _ => u⟩
-  have sat u v w a b : Formula.satisfies (ρ u v w a b) φ ↔ Dj_pointwise_d u v w a b := dj_pointwise_sat_l Z.1 ..
-  have eq := h.delta_l Z hw φ (by simp -implicitDefEqProofs [φ]) (dj_pointwise_delta_l ..)
-    (ρ P D E f g) (ρ P' D' E' F H)
-    (Fin.cases pp (Fin.cases dd (Fin.cases ee (Fin.cases ff (Fin.cases gh (fun i => i.elim0))))))
-  exact (sat P D E f g).symm.trans (eq.trans (sat P' D' E' F H))
+    Dj_pointwise_d P D E f g ↔ Dj_pointwise_d P' D' E' F H := by transferₛ via h
 
 namespace Dj_raw_d
 variable (hw : M.IsOmega ω) (h : Lr_map_d k ω B j Φ) (kd : Rd_entry_d κ δ j)
@@ -67,8 +60,7 @@ private theoremₛ evaluation_l {f g F H x y a b}
   obtain_dep ⟨_, P', pp, kp⟩ := (u P).mp (vu P pv)
   have before : Dj_pointwise_d P D E f g := by
     intro i ip
-    obtain_dep ⟨r, _, s, _, ir, is', rs⟩ := big i ip
-    exact ⟨r, (fd.bound_l ir).2, s, (ge.bound_l is').2, ir, is', ((raw.2.1 r s).mp rs).2.2⟩
+    chaseₛ [raw.2]
   obtain_dep ⟨r, _, s, _, kr, ks, rs⟩ :=
     (dj_pointwise_image_l Z hw h pp dd ee ff gh).mp before κ kp
   exact (fn0_function_l k fd').1.2 κ r x kr fx ▸ (fn0_function_l k ge').1.2 κ s y ks hy ▸ rs

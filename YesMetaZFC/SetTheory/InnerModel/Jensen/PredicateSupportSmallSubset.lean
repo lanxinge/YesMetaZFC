@@ -94,10 +94,8 @@ theoremₛ Ra_column_amen_d.pullback_l (k : M.Models KP) {X Y P Q ρ σ c R d S 
     ((f.rud_l I k sx sy tx ty .pair tt tt tt uu).mp pair)
     ((f.rud_l I k sx sy tx ty .prod ξξ uu ξξ ww).mp prod) D hd
   obtain_dep ⟨a,b,ab,db⟩ := cof D dY
-  let η : Env (smdl_structure_l I (R := R) sx.1.2.1) 2 :=
-    ⟨Fin.cases ⟨a,f.inject.1.input_mem_of_pairMember ab⟩ (fun _ => ⟨W,wX⟩), fun _ => ⟨W,wX⟩⟩
-  let θ : Env (smdl_structure_l I (R := S) sy.1.2.1) 2 :=
-    ⟨Fin.cases ⟨b,f.inject.1.output_mem_of_pairMember ab⟩ (fun _ => ⟨W',w'Y⟩), fun _ => ⟨W',w'Y⟩⟩
+  let η := envₛ[(smdl_structure_l I (R := R) sx.1.2.1) | a, W]
+  let θ := envₛ[(smdl_structure_l I (R := S) sy.1.2.1) | b, W']
   let φ : Formula 1 2 := pr_some_m .newest (pr_cut_m (.bound 2) .newest)
   have read {X A R c} (s : Spred_d I c X A R) (tr : M.TransitiveSet X)
       (ρ : Env (smdl_structure_l I (R := R) s.1.2.1) 2) :

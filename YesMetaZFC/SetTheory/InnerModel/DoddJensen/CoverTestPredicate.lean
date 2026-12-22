@@ -40,6 +40,7 @@ end
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
+local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 section
@@ -69,7 +70,8 @@ theoremₛ Dj_target_m.los_l : Dj_pred_los_d t.toDj_collapse_m h.model t.model :
     exact hit.2 (Fin.cases x (fun _ => R)) (Fin.cases ix (fun _ => const i hit.1))
   intro s n f fw φ pr cl
   obtain_dep ⟨p,px,run⟩ := h.terms_l Z f fun j => ((s.win.pool _).mp (fw j)).2
-  obtain_dep ⟨q,z,qx,zx,ask⟩ := h.grade.select_l Z h.omega h.ordinal h.level h.index h.order h.model p px pr cl
+  obtain_dep ⟨q,z,qx,zx,ask⟩ := h.grade.select_l Z h.omega h.ordinal h.level
+    (ja_value_closed_l K h.ordinal h.level) (ra_order_coherence_l K h.index h.order).2.1 h.model p px pr cl
   obtain_dep ⟨g,gw,val⟩ := h.realize_l Z s.low s.win.pool zx
   let T := h.T
   let v := s.v

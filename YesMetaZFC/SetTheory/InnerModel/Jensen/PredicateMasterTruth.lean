@@ -26,24 +26,20 @@ private theoremₛ ra_mt_row_delta_l {d} (q ρ x t j s a i m : Term d) (v : Fin 
     .conj (KP.n0_delta_l _) <| .conj (fn0_delta_l ..) <| .conj (ra_ix_delta_l ..) <|
     .conj (Formula.isTransitive_delta0 _) <| .conj (.mem ..) (.conj (ss1_roots0_delta_l ..) (.mem ..))
 
-/-- 投影界本身可作参数时，一条统一的 Σ₁ 式恰好读出整张主码。 -/
-theoremₛ Ra_mc_d.definable_l (Z : M.Models ZF) {ω A α e Y R ρ u Q}
-    (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hY : Ja_value_d A α Y)
-    (hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y A R) (ρY : M.mem ρ Y) (uY : M.mem u Y)
-    (code : Ra_mc_d (ZF.modelsKP Z) ω e Y ρ u Q) :
+/-- 一个统一的 Σ₁ 式，三个参数依次是条目、序数界和理论参数。
+    同一个程序适用于全部 Jensen 层和可截取的解释谓词。 -/
+theoremₛ ra_mc_formula_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) :
     ∃ φ : Formula 1 3, Pr_sigma1_d φ ∧ φ.FreeClosed ∧
-      ∀ q : {z // M.mem z Y}, Formula.satisfies
-        (⟨fun j => [q,⟨ρ,ρY⟩,⟨u,uY⟩].get j,fun _ => ⟨u,uY⟩⟩ :
-          Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 3) φ ↔ M.mem q.val Q := by
+      ∀ {A B α e Y R}, M.IsOrdinal α → Ja_value_d A α Y →
+      ∀ hs : Spred_d (kp_pair_l (ZF.modelsKP Z)) e Y B R, Ra_closed_d B Y →
+      ∀ η : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := R) hs.1.2.1) 3,
+        Formula.satisfies η φ ↔ Ra_mc_row_d (ZF.modelsKP Z) ω e Y
+          (η.bound 1).val (η.bound 2).val (η.bound 0).val := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
-  let tr := ja_value_trans_l K hY
-  let cl := (ja_value_closed_l K oa hY).1
-  let N := smdl_structure_l I (R := R) hs.1.2.1
   obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l K
   have nn x : KP.N0_d x ↔ M.mem x ω := (nat x).symm.trans (hw'.eq_l Z.1 hw ▸ Iff.rfl)
-  have nt x (h : M.mem x ω) := ja_natural_mem_l Z hY uY ((nn x).mpr h)
   -- 外层的七个坐标描述被查询行，内层的十九个坐标核验原生编号和语法。
   let slots (j : Fin 19) : Term 29 := .bound ⟨j.val,by omega⟩
   let D := ra_mt_row_m (.bound 26) (.bound 27) (.bound 19) (.bound 20) (.bound 21) (.bound 22)
@@ -54,8 +50,16 @@ theoremₛ Ra_mc_d.definable_l (Z : M.Models ZF) {ω A α e Y R ρ u Q}
   obtain_dep ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure dD) (pr_base_closed_l D cD) (pr_swt_sigma1_l.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) pr_swt_m).mpr pr_swt_closed_l)
   refine ⟨rt_exists_m 7 (rt_exists_m 19 ψ),(hψ.rt_exists_l (n := 19)).rt_exists_l (n := 7),
-    by balance [Iff.mpr, rt_exists_closed_l] ,fun q => ?_⟩
-  let η : Env N 3 := ⟨fun j => [q,⟨ρ,ρY⟩,⟨u,uY⟩].get j,fun _ => ⟨u,uY⟩⟩
+    by balance [Iff.mpr, rt_exists_closed_l],?_⟩
+  intro A B α e Y R oa hY hs amen η
+  let tr := ja_value_trans_l K hY
+  let cl := (ja_value_closed_l K oa hY).1
+  let N := smdl_structure_l I (R := R) hs.1.2.1
+  let q := η.bound 0
+  let ρ := (η.bound 1).val
+  let u := (η.bound 2).val
+  have uY : M.mem u Y := (η.bound 2).property
+  have nt x (h : M.mem x ω) := ja_natural_mem_l Z hY uY ((nn x).mpr h)
   let σ (a : Fin 7 → N.Domain) (v : Fin 19 → N.Domain) := rt_push_d (rt_push_d η 7 a) 19 v
   let ξ (a : Fin 7 → N.Domain) : Env N 5 := ⟨fun j => [a 0,⟨u,uY⟩,a 4,a 5,a 3].get j,fun _ => ⟨u,uY⟩⟩
   have row (a : Fin 7 → N.Domain) (v : Fin 19 → N.Domain) :
@@ -71,8 +75,7 @@ theoremₛ Ra_mc_d.definable_l (Z : M.Models ZF) {ω A α e Y R ρ u Q}
       rfl
     · refine (Formula.satisfies_bind_closed_l ⟨pr_swt_m,pr_swt_closed_l⟩ _ (.bound 28) arg).trans ?_
       apply Formula.closed_env_l _ pr_swt_closed_l
-      funext j
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))) j
+      rowₛ
   change Formula.satisfies η (rt_exists_m 7 (rt_exists_m 19 ψ)) ↔ _
   simp only [rt_exists_sat_l]
   constructor
@@ -81,10 +84,10 @@ theoremₛ Ra_mc_d.definable_l (Z : M.Models ZF) {ω A α e Y R ρ u Q}
     obtain_dep ⟨f,num,iw,idx⟩ := ix.read_l Z hw
     have hf : Ss1_formula_d I ω (a 4).val (v 10).val (v 11).val (v 12).val :=
       ⟨f, (v 17).val, (v 18).val, (ss1_roots0_read_l tr' fW).mp roots,rr⟩
-    have yes := (pr_swt_read_l Z hw oa hY hs (fun _ _ => Iff.rfl) (ξ a) hf iw).mp sat
-    exact (code q.val).mpr ⟨_,_,_,_,kq,kt,xρ,⟨_,(nn _).mp nw,fn0_function_l k fn⟩,_,_,_,_,_,_,iw,idx,num,hf,yes⟩
+    have yes := (pr_swt_read_l Z hw oa hY hs amen (ξ a) hf iw).mp sat
+    exact ⟨_,_,_,_,kq,kt,xρ,⟨_,(nn _).mp nw,fn0_function_l k fn⟩,_,_,_,_,_,_,iw,idx,num,hf,yes⟩
   · intro h
-    obtain_dep ⟨x,t,j,s,kq,kt,xρ,⟨m,mw,fs⟩,z,i,a,n,F,r,iw,idx,num,ha,yes⟩ := (code q.val).mp h
+    obtain_dep ⟨x,t,j,s,kq,kt,xρ,⟨m,mw,fs⟩,z,i,a,n,F,r,iw,idx,num,ha,yes⟩ := h
     obtain ⟨xY,tY⟩ := kq.mem_l M tr q.property
     obtain ⟨jY,sY⟩ := kt.mem_l M tr tY
     have aY := rd_sformula_mem_l Z hw cl nt ha.1
@@ -107,6 +110,6 @@ theoremₛ Ra_mc_d.definable_l (Z : M.Models ZF) {ω A α e Y R ρ u Q}
     let d₀ : Fin 7 → N.Domain := fun k => [⟨x,xY⟩,⟨t,tY⟩,⟨j,jY⟩,⟨s,sY⟩,⟨a,aY⟩,⟨i,nt i iw⟩,⟨m,nt m mw⟩].get k
     have form : Ss1_formula_d I ω a n F r := ⟨hf,T,E,roots,re⟩
     exact ⟨d₀,v,(row d₀ v).mpr ⟨⟨xρ,kq,kt,(nn m).mpr mw,fn0_of_function_l k fs,ix,tw,fW,
-      (ss1_roots0_read_l tw fW).mpr roots,re⟩,(pr_swt_read_l Z hw oa hY hs (fun _ _ => Iff.rfl) (ξ d₀) form iw).mpr yes⟩⟩
+      (ss1_roots0_read_l tw fW).mpr roots,re⟩,(pr_swt_read_l Z hw oa hY hs amen (ξ d₀) form iw).mpr yes⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

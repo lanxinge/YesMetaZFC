@@ -84,11 +84,7 @@ private theoremₛ Ra_ff_d.step_l (k : M.Models KP) {ρ X J e n l s H c i j a b 
   obtain_dep ⟨_,fs,fh,_,_,step⟩ := h
   obtain_dep ⟨j',_,ij',a',_,b',_,d',_,p,_,ia',ib',jd',kp,pd⟩ := step i hi
   have eq := ij'.eq k.1 ij
-  subst j'
-  have ea := (fn0_function_l k fs).1.2 i a' a ia' ia
-  have eb := (fn0_function_l k fh).1.2 i b' b ib' ib
-  have ed := (fn0_function_l k fh).1.2 j d' d jd' jd
-  exact ⟨p,eb ▸ ea ▸ kp,ed ▸ pd⟩
+  chaseₛ
 
 private set_predicate Ra_ff_diff_d / ra_ff_diff_m (H G i) in M :=
   ⟪∃ x y, rd_entry0_sat_l(i,x,H) ∧ rd_entry0_sat_l(i,y,G) ∧ ¬ Formula.satisfies_extensionalEq_iff_eq(x,y)⟫
@@ -159,9 +155,7 @@ theoremₛ Ra_ff_d.injective_l (Z) {ω ρ X J e n l s t H G c} (hw nw) (inj : M.
     subst w'
     obtain_dep ⟨p,kp,pw⟩ := a.step_l k hi ij ix iv jw
     obtain_dep ⟨q,kq,qw⟩ := b.step_l k hi ij iy iv' jw'
-    have kt : KPair_d M q v x := inj.2 p q w pw qw ▸ kp
-    exact (kpair_injective_l M kt kq).2
-  exact ⟨fun ix => (ft.2.2 i (fs.input_mem_of_pairMember ix)).elim fun y ⟨_,iy⟩ => (same ix iy).symm ▸ iy,
-    fun iy => (fs.2.2 i (ft.input_mem_of_pairMember iy)).elim fun y ⟨_,ix⟩ => same ix iy ▸ ix⟩
+    chaseₛ
+  chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

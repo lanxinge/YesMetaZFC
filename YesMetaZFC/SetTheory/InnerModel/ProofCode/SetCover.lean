@@ -70,8 +70,7 @@ theoremₛ Pc_table_d.entry_l {C F c x} (hf : Pc_table_d C F) :
   constructor
   · rintro ⟨p, hp, hpf⟩
     obtain_dep ⟨d, hd, y, hy, hg⟩ := (hf p).mp hpf
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hg hp
-    exact ⟨hd, hy⟩
+    chaseₛ
   · rintro ⟨hc, n, T, G, hg, r, hr, p, hp, hrc⟩
     exact ⟨p, hp, (hf p).mpr ⟨c, hc, x, ⟨n, T, G, hg, r, hr, p, hp, hrc⟩, hp⟩⟩
 

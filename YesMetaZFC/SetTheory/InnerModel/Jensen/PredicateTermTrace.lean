@@ -10,20 +10,20 @@ import YesMetaZFC.SetTheory.InnerModel.ProofCode.Construction
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
-variable {M : Structure.{u}} {κ A X L p Q h F G n m c x y : M.Domain}
+variable {M : Structure.{u}} {κ J X p Q h F G n m c x y : M.Domain}
 
 variable (k : M.Models KP) in
-set_predicate Ra_line_d / ra_line_m (κ A L p Q h X F n c x) in M using k, k.1 :=
+set_predicate Ra_line_d / ra_line_m (κ J p Q h X F n c x) in M using k, k.1 :=
   ⟪∃ t ∈ κ, ∃ a ∈ κ, Ra_label_d(Q,h,t,a,c) ∧
     ((num0_sat_l[0] (t) ∧ Formula.satisfies_extensionalEq_iff_eq(x,a)) ∨
      (num0_sat_l[1] (t) ∧ ((num0_sat_l[0] (a) ∧ Formula.satisfies_extensionalEq_iff_eq(x,κ)) ∨
         (num0_sat_l[1] (a) ∧ Formula.satisfies_extensionalEq_iff_eq(x,p)))) ∨
      (num0_sat_l[2] (t) ∧ ∃ q ∈ κ, ∃ i ∈ κ, ∃ j ∈ κ, ∃ l ∈ κ,
       Ra_pack_d(κ,Q,h,q,i,j,l,a) ∧ ∃ u ∈ X, ∃ v ∈ X, ∃ w ∈ X,
-        Pc_read_d(F,n,i,u) ∧ Pc_read_d(F,n,j,v) ∧ Pc_read_d(F,n,l,w) ∧ Ra_instr_d(A,X,L,q,u,v,w,x)))⟫
+        Pc_read_d(F,n,i,u) ∧ Pc_read_d(F,n,j,v) ∧ Pc_read_d(F,n,l,w) ∧ Ra_instr_d(J,q,u,v,w,x)))⟫
 
-theoremₛ ra_line_delta_l {d} (κ A L p Q h X F n c x : Term d) :
-    (ra_line_m κ A L p Q h X F n c x).IsDelta0 := by
+theoremₛ ra_line_delta_l {d} (κ J p Q h X F n c x : Term d) :
+    (ra_line_m κ J p Q h X F n c x).IsDelta0 := by
   refine .existsMem _ (.existsMem _ (.conj (ra_label_delta_l ..)
     (.disj (.conj (num0_delta_l ..) (.atom ..))
       (.disj (.conj (num0_delta_l ..) (.disj (.conj (num0_delta_l ..) (.atom ..))
@@ -34,34 +34,34 @@ theoremₛ ra_line_delta_l {d} (κ A L p Q h X F n c x : Term d) :
   exact .conj (pc_read_delta_l ..) (.conj (pc_read_delta_l ..)
     (.conj (pc_read_delta_l ..) (ra_instr_delta_l ..)))
 
-abbrev Ra_sheet_d (k : M.Models KP) (κ A L p Q h X F : M.Domain) : Prop :=
-  Pc_trace_d (Ra_line_d k κ A L p Q h) F X
+abbrev Ra_sheet_d (κ J p Q h X F : M.Domain) : Prop :=
+  Pc_trace_d (Ra_line_d κ J p Q h) F X
 
 variable (k : M.Models KP) in
-set_predicate Ra_sheet_fields_d / ra_sheet_m (κ A L p Q h X F) in M using k, k.1 satisfies ra_sheet_read_l :=
+set_predicate Ra_sheet_fields_d / ra_sheet_m (κ J p Q h X F) in M using k, k.1 satisfies ra_sheet_read_l :=
   ⟪Formula.satisfies_isTransitive_iff(X) ∧ F ∈ X ∧ ∀ r ∈ F, ∃ n ∈ X, ∃ i ∈ X, ∃ x ∈ X,
-    rd_triple0_sat_l(r,n,i,x) ∧ KP.n0_sat_l(n) ∧ Ra_line_d(κ,A,L,p,Q,h,X,F,n,i,x)⟫
+    rd_triple0_sat_l(r,n,i,x) ∧ KP.n0_sat_l(n) ∧ Ra_line_d(κ,J,p,Q,h,X,F,n,i,x)⟫
 
-theoremₛ ra_sheet_delta_l {d} (κ A L p Q h X F : Term d) : (ra_sheet_m κ A L p Q h X F).IsDelta0 :=
+theoremₛ ra_sheet_delta_l {d} (κ J p Q h X F : Term d) : (ra_sheet_m κ J p Q h X F).IsDelta0 :=
   .conj (Formula.isTransitive_delta0 _) (.conj (.mem ..) (.forallMem _ (.existsMem _ (.existsMem _
     (.existsMem _ (.conj (rd_triple0_delta_l ..) (.conj (KP.n0_delta_l _) (ra_line_delta_l ..))))))))
 
-theoremₛ ra_sheet_sat_l (k : M.Models KP) {d} (ρ : Env M d) (κ A L p Q h X F : Term d) :
-    Formula.satisfies ρ (ra_sheet_m κ A L p Q h X F) ↔
-      Ra_sheet_d k (κ.eval ρ) (A.eval ρ) (L.eval ρ) (p.eval ρ) (Q.eval ρ) (h.eval ρ) (X.eval ρ) (F.eval ρ) :=
+theoremₛ ra_sheet_sat_l (k : M.Models KP) {d} (ρ : Env M d) (κ J p Q h X F : Term d) :
+    Formula.satisfies ρ (ra_sheet_m κ J p Q h X F) ↔
+      Ra_sheet_d (κ.eval ρ) (J.eval ρ) (p.eval ρ) (Q.eval ρ) (h.eval ρ) (X.eval ρ) (F.eval ρ) :=
   (ra_sheet_read_l k ρ ..).trans ⟨fun v => ⟨v.1, v.2.1, v.2.2⟩, fun v => ⟨v.trans, v.graph, v.row⟩⟩
 
 variable (k : M.Models KP) in
-set_predicate Ra_term_d / ra_term_m (κ A L p Q h X c x) in M using k, k.1 :=
-  ⟪c ∈ κ ∧ ∃ F ∈ X, ∃ n ∈ X, ra_sheet_sat_l(κ,A,L,p,Q,h,X,F) ∧ Pc_at_d(F,n,c,x)⟫
+set_predicate Ra_term_d / ra_term_m (κ J p Q h X c x) in M using k, k.1 :=
+  ⟪c ∈ κ ∧ ∃ F ∈ X, ∃ n ∈ X, ra_sheet_sat_l(κ,J,p,Q,h,X,F) ∧ Pc_at_d(F,n,c,x)⟫
 
-theoremₛ ra_term_delta_l {d} (κ A L p Q h X c x : Term d) : (ra_term_m κ A L p Q h X c x).IsDelta0 :=
+theoremₛ ra_term_delta_l {d} (κ J p Q h X c x : Term d) : (ra_term_m κ J p Q h X c x).IsDelta0 :=
   .conj (.mem ..) (.existsMem _ (.existsMem _ (.conj (ra_sheet_delta_l ..) (pc_at_delta_l ..))))
 
 variable {k : M.Models KP}
 
-theoremₛ Ra_line_d.mono_l (r : Ra_line_d k κ A L p Q h X F n c x) (fg : M.MemberSubset F G) :
-    Ra_line_d k κ A L p Q h X G n c x := by
+theoremₛ Ra_line_d.mono_l (r : Ra_line_d κ J p Q h X F n c x) (fg : M.MemberSubset F G) :
+    Ra_line_d κ J p Q h X G n c x := by
   obtain_dep ⟨t, tk, a, ak, tag, val⟩ := r
   refine ⟨t, tk, a, ak, tag, val.imp_right (Or.imp_right ?_)⟩
   rintro ⟨e, q, qk, i, ik, j, jk, l, lk, pack, u, ux, v, vx, w, wx, ru, rv, rw, op⟩
@@ -71,8 +71,8 @@ private set_predicate Ra_sheet_same_d / ra_sheet_same_m (F G n) in M :=
   ⟪∀ c x y m, Pc_at_d(F,n,c,x) → Pc_at_d(G,m,c,y) → Formula.satisfies_extensionalEq_iff_eq(x,y)⟫
 
 theoremₛ Ra_term_d.unique_l (Z : M.Models ZF) (pair : Ra_pairing_d k κ Q h)
-    (ord : M.IsSetCodedWellOrder (kp_pair_l k) L X)
-    (s : Ra_term_d k κ A L p Q h X c x) (t : Ra_term_d k κ A L p Q h X c y) : x = y := by
+    (fn : M.IsSetFunction (kp_pair_l k) J)
+    (s : Ra_term_d κ J p Q h X c x) (t : Ra_term_d κ J p Q h X c y) : x = y := by
   obtain_dep ⟨_, F, _, n, _, left, nx⟩ := s
   obtain_dep ⟨_, G, _, m, _, right, my⟩ := t
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => G), fun _ => X⟩
@@ -104,6 +104,6 @@ theoremₛ Ra_term_d.unique_l (Z : M.Models ZF) (pair : Ra_pairing_d k κ Q h)
   obtain rfl := child x₁ x₂
   obtain rfl := child y₁ y₂
   obtain rfl := child z₁ z₂
-  exact op.unique_l ord op'
+  exact op.unique_l fn op'
 
 end YesMetaZFC.SetTheory.InnerModel

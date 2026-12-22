@@ -76,8 +76,6 @@ theoremₛ minimum_l (mg : Rd_entry_d m G P) (le : M.mem m n ∨ m = n)
   have ok := (pos zw).mp ((dst.2 x y xy z).mp zy).2.1
   obtain_dep ⟨v,vb⟩ := (src.read_l Z (h.t.well_l Z) ab).mpr
     ⟨w,m₀.inject.1.output_mem_of_pairMember zw,ok⟩
-  obtain_dep ⟨z',zy',zv⟩ := back v vb
-  obtain rfl := one z' z zy' zy
-  exact m₀.inject.1.1.2 _ _ _ zv zw ▸ vb
+  chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel.Dj_reduced_m

@@ -5,14 +5,14 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestPointwise
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
-variable {M : Structure.{u}} {ω A α X γ L c R n G H p q : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {ω A α X B L c R n G H p q : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
-variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
-  (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X L) (hs : Spred_d I c X A R)
+variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d B α X)
+  (amen : Ra_closed_d A X) (well : M.IsSetCodedWellOrder I L X) (hs : Spred_d I c X A R)
   (g : Ra_grade_d k ω A X L n G H)
-include hw oa lev og ord hs g
+include hw oa lev amen well hs g
 
 /-- 对两个方向使用同一个投影公式，只交换其两个坐标。 -/
 theoremₛ Ra_grade_d.axis_l (left : Bool) :
@@ -33,7 +33,7 @@ theoremₛ Ra_grade_d.axis_l (left : Bool) :
       cases left <;> exact kpair0_sat_l Z.1 _ _ _ _
     rw [Formula.satisfies_exists_iff]
     exact ⟨fun ⟨u,h⟩ => ⟨u.val,u.property,(val u).mp h⟩,fun ⟨u,ux,h⟩ => ⟨⟨u,ux⟩,(val ⟨u,ux⟩).mpr h⟩⟩
-  obtain_dep ⟨p,px,run⟩ := g.partial_l Z hw oa lev og ord hs (D := D)
+  obtain_dep ⟨p,px,run⟩ := g.partial_l Z hw oa lev amen well hs (D := D)
     (.existsE (.bounded (.pure hd))) (pr_base_closed_l φ cl) read (by
       rintro _ _ _ _ _ _ ⟨_,_,a⟩ ⟨_,_,b⟩
       have eq := kpair_injective_l M a b
@@ -53,12 +53,12 @@ theoremₛ Ra_grade_d.binary_l (px : M.mem p X) (qx : M.mem q X) {φ : Formula 1
     ∃ r, M.mem r X ∧ ∀ ⦃i j w x y⦄, KPair_d M w i j → Ra_tm_d k X G p i x → Ra_tm_d k X G q j y →
       (Ra_pos_d X H r w ↔ Formula.satisfies (⟨Fin.cases x (fun _ => y),fun _ => w⟩ : Env M 2) φ) := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨l,lx,left⟩ := g.axis_l Z hw oa lev og ord hs true
-  obtain_dep ⟨d,dx,right⟩ := g.axis_l Z hw oa lev og ord hs false
+  obtain_dep ⟨l,lx,left⟩ := g.axis_l Z hw oa lev amen well hs true
+  obtain_dep ⟨d,dx,right⟩ := g.axis_l Z hw oa lev amen well hs false
   obtain_dep ⟨a,ax,ap⟩ := t.comp_l k lx px
   obtain_dep ⟨b,bx,bq⟩ := t.comp_l k dx qx
   let h : Fin 2 → M.Domain := Fin.cases a (fun _ => b)
-  obtain_dep ⟨r,rx,read⟩ := g.truth_l Z hw oa lev og ord hs h (Fin.cases ax (fun _ => bx)) hd cl
+  obtain_dep ⟨r,rx,read⟩ := g.truth_l Z hw oa lev amen well hs h (Fin.cases ax (fun _ => bx)) hd cl
   refine ⟨r,rx,?_⟩
   intro i j w x y pair ix jy
   have inX := (ix.mem_l t.trans).2.1

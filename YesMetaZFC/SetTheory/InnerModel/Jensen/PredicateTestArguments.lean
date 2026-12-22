@@ -9,14 +9,14 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestRudimentary
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
-variable {M : Structure.{u}} {ω A α X γ L c R n G H b : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {ω A α X B L c R n G H b : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
-variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
-  (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X L) (hs : Spred_d I c X A R)
+variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d B α X)
+  (amen : Ra_closed_d A X) (well : M.IsSetCodedWellOrder I L X) (hs : Spred_d I c X A R)
   (g : Ra_grade_d k ω A X L n G H)
-include hw oa lev og ord hs g
+include hw oa lev amen well hs g
 
 theoremₛ Ra_grade_d.arguments_l (bw : M.mem b ω) {d : Nat}
     (v f : Fin d → M.Domain) (vb : ∀ j, M.mem (v j) b) (inj : Function.Injective v)
@@ -37,7 +37,7 @@ theoremₛ Ra_grade_d.arguments_l (bw : M.mem b ω) {d : Nat}
       (fun _ => vb _) (fun _ _ h => Fin.succ_inj.mp (inj h)) (fun _ => fx _)
     obtain_dep ⟨a,ax,pair⟩ := t.pair_l k (fx 0) px
     obtain_dep ⟨r,rx,tag⟩ := t.prefix_l k (t.trans b bx (v 0) (vb 0)) ax
-    obtain_dep ⟨w,wx,update⟩ := g.update_l Z hw oa lev og ord hs
+    obtain_dep ⟨w,wx,update⟩ := g.update_l Z hw oa lev amen well hs
     obtain_dep ⟨q,qx,comp⟩ := t.comp_l k rx wx
     refine ⟨q,qx,fun x xx e vals => ?_⟩
     obtain_dep ⟨s,ps,sn,args⟩ := prev x xx (fun j => e j.succ) (fun j => vals j.succ)
@@ -68,14 +68,14 @@ theoremₛ Ra_grade_d.select_l {d : Nat} (f : Fin d → M.Domain) (fx : ∀ j, M
   have vb (i : Fin (d+1)) := num_lt_l Z.1 (num i) nb i.isLt
   have inj : Function.Injective v := fun i j eq => Fin.ext (num_injective_l k (num i) (eq.symm ▸ num j))
   obtain_dep ⟨l,lx,con⟩ := t.const_l k ux
-  obtain_dep ⟨z,zx,assign⟩ := g.arguments_l Z hw oa lev og ord hs bw v (Fin.cases l f) vb inj (Fin.cases lx fx)
+  obtain_dep ⟨z,zx,assign⟩ := g.arguments_l Z hw oa lev amen well hs bw v (Fin.cases l f) vb inj (Fin.cases lx fx)
   have iw := num_mem_l Z.1 hw (num 0)
   have ix := ja_nat_subset_l Z hw lev ux _ iw
   have ax := ja_sformula_mem_l Z hw oa lev ux ha.1
   obtain_dep ⟨u₁,h₁,pad⟩ := t.prefix_l k ix zx
   obtain_dep ⟨u₂,h₂,code⟩ := t.prefix_l k ax h₁
   obtain_dep ⟨u₃,h₃,pack⟩ := t.prefix_l k ux h₂
-  obtain_dep ⟨j,jx,ask⟩ := g.native_l Z hw oa lev og ord hs
+  obtain_dep ⟨j,jx,ask⟩ := g.native_l Z hw oa lev amen well hs
   obtain_dep ⟨p,px,comp⟩ := t.comp_l k h₃ jx
   obtain_dep ⟨q,qx,un⟩ := t.union_l k px
   refine ⟨p,q,px,qx,fun x xx ρ vals => ?_⟩

@@ -25,8 +25,7 @@ theoremₛ Dj_copy_record_d.restrict_l (k : M.Models KP)
     balance [sq, up]
   · intro i f a b hf
     balance [crit, up]
-  · intro i f hf
-    exact root i f (up hf)
+  · balance [root, up]
   · intro i j f g hf hg
     balance [succ, up]
   · intro i f hf oi
@@ -60,15 +59,11 @@ theoremₛ dj_copy_record_prefix_iff_l (k)
     refine and_congr_right fun _ => and_congr_right fun dom => ?_
     have inside {i f} (hf : Rd_entry_d i f J) := (dom i).mpr ⟨f,hf⟩
     refine and_congr ?_ (and_congr ?_ ?_)
-    · refine forall_congr' fun i => forall_congr' fun f => forall_congr' fun c => forall_congr' fun X =>
-        forall_congr' fun A => forall_congr' fun R => forall_congr' fun d => forall_congr' fun Y =>
-        forall_congr' fun B => forall_congr' fun S => forall_congr' fun hf => ?_
-      balance [imp_congr, val, p₀.2.2.1, inside, p.2.2.1, Iff.rfl]
+    · chaseₛ [p₀.2.2, p.2.2]
     · refine forall_congr' fun i => forall_congr' fun j => forall_congr' fun f => forall_congr' fun g' =>
         forall_congr' fun p' => forall_congr' fun q' => forall_congr' fun hf => forall_congr' fun hg => ?_
       exact imp_congr (edge p₀ m₀ (inside hf) (inside hg)) (imp_congr (edge p m (inside hf) (inside hg)) Iff.rfl)
-    · refine forall_congr' fun i => forall_congr' fun f => forall_congr' fun x => forall_congr' fun y => forall_congr' fun hf => ?_
-      balance [imp_congr, val, p₀.2.2.2.2.1, inside, p.2.2.2.2.1, Iff.rfl]
+    · chaseₛ [p₀.2.2.2.2, p.2.2.2.2]
   refine ⟨?_,?_⟩
   · intro h
     have inside {i f} (hf : Rd_entry_d i f J) := (h.1.2.1 i).mpr ⟨f,hf⟩
@@ -93,8 +88,7 @@ theoremₛ Dj_copy_record_d.unique_l (Z : M.Models ZF)
     (r' : Dj_copy_record_d (ZF.modelsKP Z) β Q₀ G₀ K₀ U₀ Q G K U init J') : J = J' := by
   let k := ZF.modelsKP Z
   let φ : UnarySchema 2 := {code := closedₛ dj_copy_row_eq_m (.bound 1) (.bound 2) .newest}
-  let ρ : Env M 2 := ⟨Fin.cases J (fun _ => J'),fun _ => J⟩
-  have sat i : φ.denote ρ i ↔ Dj_copy_row_eq_d J J' i := by
+  have sat i : φ.denote envₛ[J, J'] i ↔ Dj_copy_row_eq_d J J' i := by
     simp only [φ,schema_read,dj_copy_row_eq_sat_l Z.1]; rfl
   obtainₛ B, bad := ⟪i ∈ β | ¬ Dj_copy_row_eq_d(J, J', i)⟫
   have all i (hi : M.mem i β) : Dj_copy_row_eq_d J J' i := by

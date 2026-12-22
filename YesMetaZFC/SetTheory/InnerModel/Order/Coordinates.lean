@@ -11,8 +11,7 @@ theoremₛ pc_triple_inj_l {p a b c x y z : M.Domain} (h : Rd_triple_d p a b c) 
     a = x ∧ b = y ∧ c = z := by
   obtain_dep ⟨q, hq, hp⟩ := h
   obtain_dep ⟨r, hr, hg⟩ := g
-  obtain ⟨ha, he⟩ := kpair_injective_l M hp hg; subst r
-  exact ⟨ha, kpair_injective_l M hq hr⟩
+  chaseₛ
 
 theoremₛ pn_triple_unique_l (hE : Extensional M) {v w a h c : M.Domain}
     (hv : Rd_triple_d v a h c) (hw : Rd_triple_d w a h c) : v = w := by

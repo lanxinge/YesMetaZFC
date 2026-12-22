@@ -138,8 +138,7 @@ theoremₛ rw_op_in_l (hKP) {C B F p} (hC hBC hb ρ) (h : Rw_parts_d ρ B F p) :
   have left : Si_cert_d C (rp_union_s false) ρ Y U := by balance [si_comp_l, projection, unary]
   have right : Si_cert_d C (rp_union_s true) ρ Y R := by balance [si_comp_l, projection, unary]
   have joined : Si_cert_d C rw_join_s ρ Y p := by balance [si_pair_l]
-  have im := (rw_state_s.image_matrix_l ρ X Y B).mp hs
-  have stepped := si_image_l hKP hC hBC hb (enclosed Y hY) rw_state_s ρ im.1 im.2
+  have stepped : Si_cert_d C rw_state_s.image ρ X Y := by balance via []
   balance [si_comp_l, unary]
 
 end YesMetaZFC.SetTheory.InnerModel

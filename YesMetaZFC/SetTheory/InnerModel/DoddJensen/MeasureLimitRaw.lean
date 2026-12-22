@@ -59,8 +59,7 @@ theoremₛ dj_limit_raw_l (Z : M.Models ZF) {α L Q G}
   have ord : Di_order_d α L := ⟨h.order.refl, h.order.trans, h.order.bound,
     fun i j hi hj => (linear i j hi hj).elim (fun e => ⟨j, hj, e, h.order.refl j hj⟩)
       (fun e => ⟨i, hi, h.order.refl i hi, e⟩)⟩
-  obtain_dep ⟨_, tr, hQ⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) Q
-  obtain_dep ⟨A, p, H, R, sys⟩ := it_rel_system_kp_l k (ZF.separates_l Z) tr hQ h ord (fun _ hi => hi)
+  obtain_dep ⟨A, p, H, R, sys⟩ := it_rel_system_kp_l k h ord (fun _ hi => hi)
     (fun i j => ⟨fun e => ⟨(ord.bound i j e).1, (ord.bound i j e).2, e⟩, fun e => e.2.2⟩)
   obtain_dep ⟨D, hq⟩ := it_model_family_l k h.model_function h.model_domain
   have nonempty : ∃ z, M.mem z A := by

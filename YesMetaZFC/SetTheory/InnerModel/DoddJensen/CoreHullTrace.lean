@@ -76,8 +76,7 @@ theoremₛ dj_hull_trace_l : Dj_exhaust_d k ω v.val a := by
     · intro xa
       obtain_dep ⟨X,xy,xx⟩ := bij.1.1.2.2 x (h.trans a (h.src_l aa) x xa)
       obtain_dep ⟨i,U,iu,xu⟩ := (un X).mp xy
-      obtain_dep ⟨t,_,it⟩ := gn.2.2 i (fn.input_mem_of_pairMember iu)
-      exact ⟨i,t,it,(atPart iu it xx).mpr ⟨xa,xu⟩⟩
+      chaseₛ
     · rintro ⟨i,t,it,xt⟩
       obtain_dep ⟨U,_,iu⟩ := fn.2.2 i (gn.input_mem_of_pairMember it)
       obtain_dep ⟨X,xx⟩ := h.value_l (h.trans t (gn.output_mem_of_pairMember it) x xt)
@@ -88,7 +87,6 @@ theoremₛ dj_hull_trace_l : Dj_exhaust_d k ω v.val a := by
   obtain_dep ⟨L,tl⟩ := h.value_l (gn.output_mem_of_pairMember it)
   obtain rfl := eq iu cut ((read i t).mp it).2 tl
   let u : D.Domain := ⟨T,sm.1⟩
-  exact dj_hull_size_l C hw tv src dst map refl h (y := u) (b := v) tl fix
-    (dj_small_core_l Z hw (a := u) (d := v) sm)
+  balance [dj_hull_size_l, u, v, dj_small_core_l]
 
 end YesMetaZFC.SetTheory.InnerModel

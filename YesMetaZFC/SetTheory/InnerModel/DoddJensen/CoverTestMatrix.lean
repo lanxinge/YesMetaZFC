@@ -8,6 +8,7 @@ open Definitional.Project Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} {ω R η L a X Y N r v D f g : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
+local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 variable (h : Dj_test_m k ω R η L a X Y N r)
   (ve : M.mem v η) (pool : ∀ f, M.mem f D ↔ Fn0_d v X f ∧ M.mem f h.Ξ)
@@ -22,17 +23,20 @@ theoremₛ matrix_l (fd : M.mem f D) (gd : M.mem g D) {φ : Formula 1 2}
   obtain ⟨gn,ga⟩ := (pool g).mp gd
   obtain_dep ⟨p,px,fp⟩ := h.term_l Z fa
   obtain_dep ⟨q,qx,gq⟩ := h.term_l Z ga
-  obtain_dep ⟨t,tx,truth⟩ := h.grade.binary_l Z h.omega h.ordinal h.level h.index h.order h.model px qx hd cl
+  obtain_dep ⟨t,tx,truth⟩ := h.grade.binary_l Z h.omega h.ordinal h.level
+    (ja_value_closed_l K h.ordinal h.level) (ra_order_coherence_l K h.index h.order).2.1 h.model px qx hd cl
   let T := h.T
-  obtainₛ Q,sq := ⟪v ×ₖ v⟫
-  obtainₛ W,cut := ⟪w ∈ Q | Ra_pos_d(X,T,t,w)⟫
-  have wl := h.degree.product_l Z h.omega h.source h.toRa_first_gap_d h.index h.order h.model
-    (h.limit_l Z) h.height ve ve sq h.next.predecessor_mem h.grade (show Ra_test_d X T Q W from ⟨t,tx,cut⟩)
+  letₛ W := ⟪w ∈ (v ×ₖ v as Q) | Ra_pos_d(X,T,t,w)⟫ with cut
+  have vl := ((h.height v).mp ve).1
+  have wl := h.degree.product_l Z h.omega h.source h.ordinal h.level
+    (ja_value_mono_l K h.above h.source h.level) (ja_value_closed_l K h.ordinal h.level)
+    (ra_order_coherence_l K h.index h.order).2.1 h.model (h.limit_l Z) h.height vl vl hQ
+    h.next.predecessor_mem h.grade (show Ra_test_d X T Q W from ⟨t,tx,cut⟩)
   refine ⟨W,wl,fun i iv j jv => ?_⟩
   obtain_dep ⟨x,_,ix⟩ := fn.2.1 i iv
   obtain_dep ⟨y,_,jy⟩ := gn.2.1 j jv
   have val w (pair : KPair_d M w i j) : M.mem w W ↔ Dj_apply_d f g P i j := by
-    have wq := (sq w).mpr ⟨i,iv,j,jv,pair⟩
+    have wq := (hQ w).mpr ⟨i,iv,j,jv,pair⟩
     exact ((cut w).trans (and_iff_right wq)).trans
       (((truth pair (fp i x ix) (gq j y jy)).trans (read _)).trans (dj_apply_iff_l fn gn ix jy P).symm)
   obtain_dep ⟨w,tag⟩ := I.total i j

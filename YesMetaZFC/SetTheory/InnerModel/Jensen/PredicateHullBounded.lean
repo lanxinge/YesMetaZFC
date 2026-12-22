@@ -76,9 +76,7 @@ theoremₛ contains_l {X V L p a T} (wk : M.MemberSubset ω κ)
   have read y : φ.toUnarySchema.denote ρ y ↔ Ra_sw_val_d k V X L u a i s y :=
     (show φ.denote ρ y ↔ Ra_sw_val0_d k V X L u a i s y from readₛ ra_sw_val0_sat_l k ..).trans
       (ra_sw_val0_iff_l k)
-  obtain_dep ⟨y, yh, _, vy⟩ := h.witness_l Z hw oa lev φ ρ
-    (Fin.cases vh (Fin.cases xh (Fin.cases lh (Fin.cases uh (Fin.cases ah (Fin.cases (nat i iw)
-      (fun _ => sh))))))) (xc x xx) ((read x).mpr val)
+  obtain_dep ⟨y, yh, _, vy⟩ := h.witness_l Z hw oa lev φ ρ (by rowₛ) (xc x xx) ((read x).mpr val)
   have eq := ((read y).mp vy).unique_l val (ra_order_coherence_l K oh order).2.1
   exact (inter x).mpr ⟨xx, Eq.mp (congrArg (fun z => M.mem z H) eq) yh⟩
 

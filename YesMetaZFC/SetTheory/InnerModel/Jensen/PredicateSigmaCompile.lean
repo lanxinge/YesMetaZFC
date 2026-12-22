@@ -39,7 +39,7 @@ private theoremₛ pr_s1_build_l (Z) {ω} (hw : M.IsOmega ω) {d}
     obtain ⟨q, hq⟩ := pr_delta_src_l I (ZF.modelsKP Z) hp hc
     obtain_dep ⟨m, G, r, U, g, hU, _, hr, h⟩ := sb_src_build_l I Z hw q v hσ hv hF hT
     exact ⟨m, G, r, U, U, g, ⟨hU, hU.1, fun _ h => .inl h⟩, hr,
-      fun hs tr hE hf ρ hρ => (h hs tr hE hf _ hρ).trans (hq hs tr ρ)⟩
+      fun hs tr hE hf ρ hρ => (h.read_l I Z g.program hs tr hE hf _ hρ).trans (hq hs tr ρ)⟩
   | @existsE d p hp ih =>
     obtain_dep ⟨τ, hτ, hτω⟩ := hw.1.2 σ hσ
     have hV : ∀ i, M.mem (Fin.cases σ v i) τ :=
@@ -85,7 +85,7 @@ theoremₛ pr_delta_code_l (Z) .. (hw) (hp : Pr_delta_d p) (hc) :
   obtain ⟨q, hq⟩ := pr_delta_src_l I K hp hc
   obtain_dep ⟨m, G, r, U, g, hU, _, hr, h⟩ := sb_src_build_l I Z hw q v (num_mem_l Z.1 hw hσ)
     (fun i => num_lt_l Z.1 (hv i) hσ i.isLt) hF hT
-  exact ⟨m,G,r,U,v,g.program,hU,hr,hv,fun hs tr hE hf ρ args => (h hs tr hE hf _ args).trans (hq hs tr ρ)⟩
+  exact ⟨m,G,r,U,v,g.program,hU,hr,hv,fun hs tr hE hf ρ args => (h.read_l I Z g.program hs tr hE hf _ args).trans (hq hs tr ρ)⟩
 
 /-- 把闭于自由名字的相对 Σ₁ 公式编成单一内部码，参数使用原标准编号。 -/
 theoremₛ pr_s1_code_l (Z) .. (hw) (hp : Pr_sigma1_d p) (hc) :
@@ -111,8 +111,7 @@ theoremₛ pr_pc_internal_l (Z) .. (hw) :
   let y : {z // M.mem z C} := ⟨x, hf.output_mem_of_pairMember hx⟩
   let z : {z // M.mem z C} := ⟨b, hf.output_mem_of_pairMember hb⟩
   let ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2 := ⟨Fin.cases y (fun _ => z), fun _ => y⟩
-  have par : ∀ i, M.PairMember I (v i) (ρ.bound i).val f :=
-    Fin.cases hx (Fin.cases hb (fun i => Fin.elim0 i))
+  have par : ∀ i, M.PairMember I (v i) (ρ.bound i).val f := by rowₛ
   exact (h.sat_l I Z ha.1 hs tr hf ρ par).trans (pr_pc_sat_l I Z hs tr cl ρ)
 
 end YesMetaZFC.SetTheory.InnerModel

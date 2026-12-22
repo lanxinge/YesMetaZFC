@@ -63,9 +63,7 @@ theoremₛ ja_member_fibers_l (Z) {U a X D E f}
       M.mem i D ∧ ∃ z, Rd_entry_d i z f ∧ M.mem y z := by
     constructor
     · rintro ⟨p, hp, hpR⟩
-      obtain_dep ⟨j, hj, y', _, hp', z, _, hz, hyz⟩ := (sat p).mp ((hr p).mp hpR).2
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp' hp
-      exact ⟨hj, z, hz, hyz⟩
+      chaseₛ
     · rintro ⟨hi, z, hz, hyz⟩
       obtain ⟨p, hp⟩ := (kp_pair_l k).total i y
       exact ⟨p, hp, (hr p).mpr ⟨(hprod p).mpr ⟨i, y, hi, hy, hp⟩,
@@ -103,9 +101,7 @@ theoremₛ ja_fiber_graph_l (Z) ..
   have read i v : Rd_entry_d i v f ↔ M.mem i D ∧ Rd_fiber_d R i v := by
     constructor
     · rintro ⟨p, hp, hpf⟩
-      obtain_dep ⟨j, hj, w, _, hq, hw⟩ := (sat p).mp ((hF p).mp hpf).2
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hp
-      exact ⟨hj, hw⟩
+      chaseₛ
     · rintro ⟨hi, hv⟩
       have hvB := (hb v).mpr ⟨i, hi, hv⟩
       obtain ⟨p, hpair⟩ := (kp_pair_l k).total i v
@@ -145,9 +141,7 @@ theoremₛ ja_clip_l (Z) {U a X D b}
   have relation t i (hi : M.mem i D) : Rd_entry_d t i R ↔ M.mem t b ∧ M.mem t i := by
     constructor
     · rintro ⟨p, hpair, hpr⟩
-      obtain_dep ⟨s, hs, j, _, hq, hsj⟩ := (sat p).mp ((hr p).mp hpr).2
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hpair
-      exact ⟨hs, hsj⟩
+      chaseₛ
     · rintro ⟨ht, hti⟩
       obtain ⟨p, hpair⟩ := (kp_pair_l k).total t i
       exact ⟨p, hpair, (hr p).mpr ⟨(hp p).mpr ⟨t, i, ht, hi, hpair⟩,

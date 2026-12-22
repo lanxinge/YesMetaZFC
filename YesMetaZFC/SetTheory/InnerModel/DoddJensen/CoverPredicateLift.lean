@@ -138,14 +138,15 @@ theoremₛ Dj_lift_d.predicate_tables_l (wm : M.mem ω μ) (reg : M.IsRegularCar
     obtain_dep ⟨c,S,ρ,p,hs,hp,er,_⟩ := high
     have ie := lift.height.transitive κ lift.above i gap.support
     obtain_dep ⟨u,W,iu,wu,ue,lu,wy,sub,wl,wx,defW⟩ :=
-      gap.gap.definable_l Z hw gap.source gap.height ie rel hs
+      gap.gap.definable_l Z hw gap.source gap.height ie hs
     have fail : ¬ Ra_s1_subset_d I ω c X u W :=
       fun test => hp.1.2.2 u (er u ue) ⟨W,wx,test⟩
     have a₀ := gap.gap.ordinal
     have x₀ := gap.gap.level
     obtain_dep ⟨γ,O,og,ord⟩ := ja_order_rep_l Z a₀ x₀
     have ux := ja_value_ordinals_l K a₀ x₀ u (gap.gap.above u ue)
-    obtain_dep ⟨n,G,H,degree⟩ := ra_degree_exists_l Z hw a₀ x₀ og ord hs ue
+    obtain_dep ⟨n,G,H,degree⟩ := ra_degree_exists_l Z hw a₀ x₀
+      (ja_value_closed_l K a₀ x₀) (ra_order_coherence_l K og ord).2.1 hs ue
       (ja_value_trans_l K x₀ u ux) wl defW
     refine ⟨c,S,ρ,p,hs,hp,er,⟨u,W,iu,wu,ue,lu,wy,sub,wl,wx,defW,fail⟩,
       ⟨γ,O,n,G,H,og,ord,degree⟩,?_⟩

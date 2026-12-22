@@ -38,9 +38,7 @@ theoremₛ cp0_unique_l (hE) {m n K q s t v : M.Domain} (hq : Fn0_d m n q) (hs :
   intro i hi
   obtain_dep ⟨r, hr, x, hx, hir, hrx, hix⟩ := ht.2 i hi
   obtain_dep ⟨r', hr', y, hy, hir', hry, hiy⟩ := hv.2 i hi
-  have eq := hq.2.2 i hi r' hr' r hr hir' hir
-  have eq := hs.2.2 r hr y hy x hx (eq ▸ hry) hrx
-  exact ⟨x, hix, eq ▸ hiy⟩
+  chaseₛ
 
 theoremₛ cp0_mono_l {m n K L q s t} (hKL : M.MemberSubset K L) (h : Cp0_d m n K q s t) : Cp0_d m n L q s t :=
   ⟨h.1.mono_target_l hKL, fun i hi => (h.2 i hi).imp fun _ hr => ⟨hr.1,
@@ -98,17 +96,11 @@ theoremₛ cp0_exists_l (hKP : M.Models KP) {m n K q s} (hq hs) :
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hKP.1]
     rfl
   obtain_dep ⟨t, ht, hp⟩ := s1_function_l hKP (S1_binary.of_delta0 φ) ρ m K (fun i hi => by
-    obtain_dep ⟨r, hr, hir⟩ := hq.2.1 i hi
-    obtain_dep ⟨x, _, hrx⟩ := hs.2.1 r hr
-    exact ⟨x, (sat i x).mpr ⟨r, hr, hir, hrx⟩⟩) (fun i hi x y hx hy => by
-      obtain_dep ⟨r, hr, hir, hrx⟩ := (sat i x).mp hx
-      obtain_dep ⟨r', hr', hir', hry⟩ := (sat i y).mp hy
-      have eq := hq.2.2 i hi r' hr' r hr hir' hir
-      exact hs.2.2 r hr x (hs.bound_l hrx).2 y (hs.bound_l hry).2 hrx (eq ▸ hry))
+    chaseₛ) (fun i hi x y hx hy => by
+      chaseₛ)
     (fun i _ x hx => ((sat i x).mp hx).elim fun _ hr => (hs.bound_l hr.2.2).2)
   refine ⟨t, ht, fun i hi => ?_⟩
-  obtain_dep ⟨x, hx, hix⟩ := ht.2.1 i hi
-  balance via [(sat i x).mp ((hp i x).mp hix).2]
+  chaseₛ
 
 /-- KP 内部直接生成恒等图，同时返回逐点读取方程。 -/
 theoremₛ fn0_identity_l (hKP) (X : M.Domain) :
@@ -158,11 +150,8 @@ theoremₛ cp0_projection_id_l {n X D q p} (hD : ∀ f, M.mem f D → Fn0_d n X 
     (hs : ∀ f g, Rd_entry_d f g p ↔ M.mem f D ∧ Cp0_d n n X q f g) :
     ∀ f g, Rd_entry_d f g p ↔ M.mem f D ∧ f = g := by
   have fixed f (hf : M.mem f D) : Rd_entry_d f f p := (hs f f).mpr ⟨hf, hD f hf, fun i hi => by
-    obtain_dep ⟨x, hx, hix⟩ := (hD f hf).2.1 i hi
-    exact ⟨i, hi, x, hx, (hq i i).mpr ⟨hi, rfl⟩, hix, hix⟩⟩
-  exact fun f g => ⟨fun h => ⟨(hp.bound_l h).1,
-    by balance [hp.2.2, (hp.bound_l h).1, (hp.bound_l h).2, fixed]⟩,
-    fun ⟨hf, he⟩ => he ▸ fixed f hf⟩
+    chaseₛ⟩
+  chaseₛ
 
 /-- 坐标函数的复合诱导反向的实际投影复合。 -/
 theoremₛ cp0_projection_comp_l {m n l X D E F q s u p r t}

@@ -86,8 +86,7 @@ theoremₛ Dj_mouse_lt_d.construct_from_iterate_l (Z) {ω s t} (hw)
       Rd_triple_d v κ C W ∧ Dj_mouse_construct_d v s := by
   let k := ZF.modelsKP Z
   let K₀ := ZF.models_kpi_l Z
-  obtain_dep ⟨κ, F, l, r, _, ms, mt, lt⟩ := h
-  obtain_dep ⟨D, X, U, sx, m, _, a, ρ, u, sxk, kx⟩ := ms
+  obtain_dep ⟨κ, F, l, r, _, ⟨D, X, U, sx, m, _, a, ρ, u, sxk, kx⟩, mt, lt⟩ := h
   obtain_dep ⟨E, Y, W, ty, _, _, b, σ, v, tyk, ky⟩ := mt
   have le : a = b ∨ M.mem a b := ((dj_tuple_lt_read_l sxk tyk).mp lt).elim Or.inr (fun h => .inl h.1)
   have ab : M.MemberSubset a b := le.elim (fun eq => eq ▸ fun _ h => h) (ky.1.transitive a)

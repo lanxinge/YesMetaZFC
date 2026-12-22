@@ -62,11 +62,7 @@ theoremₛ Dj_succ_d.unique_l (Z) {D X U b Y V j b' Y' V' j' : M.Domain}
   have eF := iso.graph_unique_l Z iso'
   subst Y' F'
   have eV : V = V' := Z.1.eq_of_same_members _ _ fun x => (pred x).trans (pred' x).symm
-  have ej : j = j' := fn.ext_l Z.1 fn' fun x hx => by
-    obtain_dep ⟨y, _, xy⟩ := fn.2.1 x hx
-    exact ⟨y, xy, (read' x y).mpr ((read x y).mp xy)⟩
-  subst j'
-  exact ⟨(fn0_function_l k fn).1.2 D b b' db db', rfl, eV, rfl⟩
+  chaseₛ
 
 /-- 良基原商的唯一后继同时提供带谓词初等映射。 -/
 theoremₛ dj_succ_of_wf_l (Z) {D X U R c G p C T} (s : Dj_stage_d D X U)
@@ -107,8 +103,7 @@ theoremₛ dj_succ_arrow_l (Z) {D X U b Y V j c A R d B S}
     (dst : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y V d B S) :
     Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j src.2.1 dst.2.1 := by
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨_, _, _, A', cut, emb⟩ := dj_succ_stage_l Z s succ
-  obtain_dep ⟨c', R', d', S', sx, sy, m⟩ := emb
+  obtain_dep ⟨_, _, _, A', cut, c', R', d', S', sx, sy, m⟩ := dj_succ_stage_l Z s succ
   have hs : Dj_stage_model_d I X U c' A' R' := ⟨cut, sx⟩
   obtain ⟨rfl, rfl, rfl⟩ := hs.unique_l Z.1 src
   have cutV : Ra_cut_d V Y V := ⟨fun x hx => ⟨sy.2.1 x hx, hx⟩, fun _ _ hx => hx⟩

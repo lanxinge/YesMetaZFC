@@ -39,10 +39,9 @@ theoremₛ Dj_pool_d.stock_l (p : Dj_pool_d Λ κ A G) : Dj_stock_d κ A G (fun 
 include Z
 
 theoremₛ dj_pool_exists_l (host : Dj_host_d κ Λ) (A : M.Domain) : ∃ G, Dj_pool_d Λ κ A G := by
-  obtainₛ S, space := ⟪κ ⟶ A⟫ using I
-  obtainₛ G, sep := ⟪f ∈ S | f ∈ Λ⟫
+  letₛ G := ⟪f ∈ (κ ⟶ A as S) | f ∈ Λ⟫ using I with sep
   exact ⟨G, host, fun f => (sep f).trans (and_congr
-    ((space f).trans ⟨fn0_of_function_l k, fn0_function_l k⟩) Iff.rfl)⟩
+    ((hS f).trans ⟨fn0_of_function_l k, fn0_function_l k⟩) Iff.rfl)⟩
 
 def Dj_apply_d (f g : M.Domain) (P : M.Domain → M.Domain → Prop) (i l : M.Domain) : Prop :=
   ∃ x y, Rd_entry_d i x f ∧ Rd_entry_d l y g ∧ P x y
@@ -53,8 +52,7 @@ theoremₛ dj_apply_iff_l {i l x y} (ff : Fn0_d κ A f) (fg : Fn0_d κ A g)
     Dj_apply_d f g P i l ↔ P x y := by
   refine ⟨?_, fun h => ⟨x, y, ix, ly, h⟩⟩
   rintro ⟨u, v, iu, lv, uv⟩
-  exact ff.2.2 i (ff.bound_l iu).1 u (ff.bound_l iu).2 x (ff.bound_l ix).2 iu ix ▸
-    fg.2.2 l (fg.bound_l lv).1 v (fg.bound_l lv).2 y (fg.bound_l ly).2 lv ly ▸ uv
+  chaseₛ
 
 /-- 先用代表函数构造矩阵，再用低部的一致性将它放入原层。 -/
 theoremₛ Dj_stock_d.matrix_l {P : M.Domain → Prop} {Q}

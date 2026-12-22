@@ -5,13 +5,13 @@ import YesMetaZFC.SetTheory.InnerModel.ProofCode.Uniqueness
 /-! # 在生成界内给规范壳的项编号
 
 用 κ² 到 κ 的单射组合项。十三个非零运算号沿用 Jensen 构造码，
-零号执行一次规范 Skolem 选择，默认值与程序码共用第一个输入槽。
+零号读取给定的一元偏函数。规范选值和有限等级操作都用同一个项语言。
 -/
 
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
-variable {M : Structure.{u}} {κ A X L p Q h : M.Domain}
+variable {M : Structure.{u}} {κ J Q h : M.Domain}
 
 /-- 只要求编号函数是单射，不要求它枚举 κ。 -/
 structure Ra_pairing_d (k : M.Models KP) (κ Q h : M.Domain) : Prop where
@@ -31,12 +31,12 @@ theoremₛ ra_pack_delta_l {n} (κ Q h t i j l a : Term n) : (ra_pack_m κ Q h t
   .existsMem _ (.existsMem _ (.conj (ra_label_delta_l ..) (.conj (ra_label_delta_l ..) (ra_label_delta_l ..))))
 
 variable (k : M.Models KP) in
-set_predicate Ra_instr_d / ra_instr_m (A X L t x y z v) in M using k, k.1 :=
-  ⟪(num0_sat_l[0] (t) ∧ ∃ u ∈ X, ∃ a ∈ X, kpair0_sat_l(x,u,a) ∧ Ra_sw_val0_d(A,X,L,u,a,y,z,v)) ∨
+set_predicate Ra_instr_d / ra_instr_m (J t x y z v) in M using k, k.1 :=
+  ⟪(num0_sat_l[0] (t) ∧ rd_entry0_sat_l(x,v,J)) ∨
     (⋁ˡ r ∈ rd_menu_l, num0_sat_l[pc_tag_l r] (t) ∧ rd_graph_sat_l[r] (x,y,z,v))⟫
 
-theoremₛ ra_instr_delta_l {n} (A X L t x y z v : Term n) : (ra_instr_m A X L t x y z v).IsDelta0 :=
-  .disj (.conj (num0_delta_l ..) (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (ra_sw_val0_delta_l ..)))))
+theoremₛ ra_instr_delta_l {n} (J t x y z v : Term n) : (ra_instr_m J t x y z v).IsDelta0 :=
+  .disj (.conj (num0_delta_l ..) (rd_entry0_delta_l ..))
     (rd_any_delta_l _ _ (fun _r => .conj (num0_delta_l ..) (rd_graph_delta_l ..)))
 
 variable {k : M.Models KP} {i j l t a x y z v : M.Domain}
@@ -59,8 +59,7 @@ theoremₛ Ra_pairing_d.label_inj_l {i' j'} (s)
     (u : Ra_label_d Q h i j a) (v : Ra_label_d Q h i' j' a) : i = i' ∧ j = j' := by
   obtain_dep ⟨p, _, px, pa⟩ := u
   obtain_dep ⟨q, _, qx, qa⟩ := v
-  obtain rfl := s.inj.2 p q a pa qa
-  exact kpair_injective_l M px qx
+  chaseₛ [s.inj]
 
 theoremₛ Ra_pairing_d.pack_inj_l {t' i' j' l'} (s)
     (u : Ra_pack_d κ Q h t i j l a) (v : Ra_pack_d κ Q h t' i' j' l' a) :
@@ -68,15 +67,12 @@ theoremₛ Ra_pairing_d.pack_inj_l {t' i' j' l'} (s)
   obtain_dep ⟨_, _, _, _, ti, jl, bd⟩ := u
   obtain_dep ⟨_, _, _, _, ti', jl', bd'⟩ := v
   obtain ⟨rfl, rfl⟩ := s.label_inj_l bd bd'
-  obtain ⟨rfl, rfl⟩ := s.label_inj_l ti ti'
-  exact ⟨rfl, rfl, s.label_inj_l jl jl'⟩
+  balance via [s.label_inj_l]
 
-theoremₛ Ra_instr_d.unique_l {w} (ord : M.IsSetCodedWellOrder (kp_pair_l k) L X)
-    (a : Ra_instr_d k A X L t x y z v) (b : Ra_instr_d k A X L t x y z w) : v = w := by
-  rcases a with ⟨n, u, _, q, _, pack, val⟩ | ⟨r, _, n, val⟩ <;>
-    rcases b with ⟨m, u', _, q', _, pack', val'⟩ | ⟨s, _, m, val'⟩
-  · obtain ⟨rfl, rfl⟩ := kpair_injective_l M pack pack'
-    exact ((ra_sw_val0_iff_l k).mp val).unique_l ((ra_sw_val0_iff_l k).mp val') ord
+theoremₛ Ra_instr_d.unique_l {w} (fn : M.IsSetFunction (kp_pair_l k) J)
+    (a : Ra_instr_d J t x y z v) (b : Ra_instr_d J t x y z w) : v = w := by
+  rcases a with ⟨n,val⟩ | ⟨r,_,n,val⟩ <;> rcases b with ⟨m,val'⟩ | ⟨s,_,m,val'⟩
+  · exact fn.2 x v w val val'
   · exact (Nat.ne_of_gt (pc_tag_pos_l s) (num_injective_l k m n)).elim
   · exact (Nat.ne_of_gt (pc_tag_pos_l r) (num_injective_l k n m)).elim
   · obtain rfl := pc_tag_inj_l (num_injective_l k n m)

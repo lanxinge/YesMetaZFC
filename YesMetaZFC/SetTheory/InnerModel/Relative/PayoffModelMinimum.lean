@@ -34,8 +34,7 @@ theoremₛ ja_hereditary_l {k : Bool} {A S α Y : M.Domain}
     ⟨fun h => ⟨⟨y,ha_trans_l x.property h⟩,h,rfl⟩,fun ⟨_,h,eq⟩ => eq ▸ h⟩
   have native : N.Models KPi := ZF.models_kpi_l (ha_model_zf_l hZF k A)
   obtain_dep ⟨U,hu⟩ := ja_value_exists_l (M := N) s native a
-  have image := ja_value_image_l (M := N) (N := M) Subtype.val inj full hu
-  have eq : U.val = Y := ja_value_unique_l S (ZF.models_kpi_l hZF) image layer.2
+  have eq : U.val = Y := by balance [ja_value_image_l, ja_value_unique_l, ZF.models_kpi_l, layer.2]
   exact eq ▸ U.property
 
 /-- 基集属于实际遗传参数模型时，整个相对 Jensen 并类包含于该模型。 -/
@@ -61,9 +60,7 @@ theoremₛ dr_parameters_l {ω B S x} (hw : M.IsOmega ω)
   have base := hp_function_family_l hZF (hw.isOrdinal (ZF.modelsKP hZF)) functions
   have defined := ha_oa_l (la_hereditary_l hZF (ha_tc_closed_l hZF base tc) hx)
   obtain_dep ⟨n,s,p,hn,seq,pair,code⟩ := (op_statement_l hZF hw).mp defined
-  obtain_dep ⟨q,value⟩ := (ob_code_l I hZF).mp code
-  exact_pack ⟨n,s,p,q,hn,by balance [fn0_of_function_l] ,pair,
-    value.elim (fun _ h => od_eval_ordinal_l I hZF h.1),value⟩
+  balance [ob_code_l, fn0_of_function_l, od_eval_ordinal_l] via [(ob_code_l I hZF).mp code]
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
 
@@ -143,10 +140,7 @@ theoremₛ fr_encode_l {ω B n s} (hw : M.IsOmega ω) (hn : M.mem n ω)
     rcases hv with ⟨i,hi,j,hj,x,ix,code,jv⟩ | ⟨no,rfl⟩ <;>
       rcases hw with ⟨a,ha,b,hb,y,ay,code',bw⟩ | ⟨no',rfl⟩
     · obtain_dep ⟨ei,ej⟩ := oc_pair_injective_l I hZF code code'
-      subst a b
-      have eq := fs.1.2 i x y ix ay
-      subst y
-      exact (fn0_function_l (ZF.modelsKP hZF) (functions x (seq.bound_l ix).2)).1.2 j v w jv bw
+      chaseₛ
     · exact (no' ⟨i,hi,j,hj,code⟩).elim
     · exact (no ⟨a,ha,b,hb,code'⟩).elim
     · rfl
@@ -166,12 +160,7 @@ theoremₛ fr_encode_l {ω B n s} (hw : M.IsOmega ω) (hn : M.mem n ω)
       (hw.members_areOrdinals (ZF.modelsKP hZF) j hj)
     exact ⟨hj,k,code,(edges k v).mpr ⟨by balance [oc_pair_natural_l] ,
       (Or.inl ⟨i,hi,j,hj,x,ix,code,jv⟩)⟩⟩
-  · rintro ⟨hj,k,code,kv⟩
-    rcases ((edges k v).mp kv).2 with ⟨a,ha,b,_,y,ay,code',bv⟩ | ⟨no,_⟩
-    · obtain_dep ⟨ei,ej⟩ := oc_pair_injective_l I hZF code' code
-      subst a b
-      exact fs.1.2 i y x ay ix ▸ bv
-    · exact (no ⟨i,hi,j,hj,code⟩).elim
+  · chaseₛ
 
 /-- 完整 Baire 基集时，合并后再取二值编码；任意层元素只需
 一个二值实数参数和一个序数码，整个基集继续作为固定集合参数。 -/

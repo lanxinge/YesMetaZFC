@@ -75,8 +75,7 @@ theoremₛ read_l (b : Dj_board_d k ω κ j δ A G T F) :
     (fun _ cx sub => s.subsets (s.inject.1.input_mem_of_pairMember s.move) cx sub)⟩
 
 theoremₛ output_l (fx : Dj_eval_d k ω κ j δ f ξ x) : Dj_core_d k ω x := by
-  obtain_dep ⟨A,G,T,F,b,fg,xd,v⟩ := fx
-  obtain_dep ⟨ca,ta,ka,sp,raw⟩ := b
+  obtain_dep ⟨A, G, T, F, ⟨ca,ta,ka,sp,raw⟩, fg, xd, v⟩ := fx
   obtain_dep ⟨m,p⟩ := s.piece_l C hw ca ta ka sp raw
   have ct := (s.diagram_l C hw s.wf).target_l C hw p
   exact ct.transitive_l Z ((s.real_l C hw ca ta ka sp raw).bound_l Z (x := ⟨f,ξ,fg,xd⟩) v)

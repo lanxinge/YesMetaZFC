@@ -58,9 +58,9 @@ theoremₛ Ra_sp_read_d.exec_l {k : M.Models KP} {ω A C L ρ p n V R j y q : M.
     exact .inr (.inr ⟨ht, a, i, w, e, b, s, u, call, rest⟩)
 
 /-- 每个壳元素都有一个低层程序及其实际值表。运算只引用较小阶段的节点。 -/
-theoremₛ Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p β B T H x}
+theoremₛ Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p B T H x}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (ord : Ra_order_value_d A α C L)
-    (ob : M.IsOrdinal β) (hB : Ja_value_d A β B) (height : Ra_height_d ρ B) (nt : M.MemberSubset ω ρ)
+    (cl : Rd_closed_d B) (sub : M.MemberSubset ρ B) (nat : M.MemberSubset ω B)
     (h : Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H)
     (seed : ∀ y, M.mem y T ↔ M.mem y ρ ∨ y = p) (xH : M.mem x H) :
     let I := kp_pair_l (ZF.modelsKP Z)
@@ -69,7 +69,6 @@ theoremₛ Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p β B T H x
       Rd_entry_d j x V ∧ ∀ i y q, Rd_entry_d i y V → Rd_entry_d i q P →
         Ra_sp_read_d (ZF.modelsKP Z) ω A C L ρ p n V R i y q := by
   let k := ZF.modelsKP Z
-  let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   obtain_dep ⟨D, G, _, Q, fn, read, _, qn, zero, step, union, _⟩ := h.chain_l Z hw oa ord
   obtain_dep ⟨E, f, fe, eH, xE, ff, rows⟩ := ZF.fc_chain_proof_l I Z hw qn zero step union x xH
@@ -81,9 +80,6 @@ theoremₛ Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p β B T H x
   have low {u v i j} (iu : Rd_entry_d i u V) (jv : Rd_entry_d j v V) {a b}
       (ua : Rd_entry_d u a f) (vb : Rd_entry_d v b f) (ab : M.mem a b) : Ra_sp_lower_d R i j :=
     ⟨a, b, pR iu ua, pR jv vb, ab⟩
-  have sub : M.MemberSubset ρ B := fun y hy => ((height y).mp hy).1
-  have nat : M.MemberSubset ω B := fun y hy => sub y (nt y hy)
-  have cl := (ja_value_closed_l K ob hB).1
   obtain_dep ⟨z, nz⟩ := num_exists_l k 0
   obtain_dep ⟨o, no⟩ := num_exists_l k 1
   obtain_dep ⟨t, nt'⟩ := num_exists_l k 2
@@ -127,9 +123,7 @@ theoremₛ Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p β B T H x
         ha, iw, bw, fw, fs, dU, low dU iy ur₀ yj rj, ?_, value⟩)⟩
       intro l d ld
       obtain_dep ⟨_, z, lz, zd⟩ := (wread l d).mp ld
-      obtain_dep ⟨r₁, rj, zr₁⟩ := earlier l z (into lz)
-      have dz := (back z d).mp zd
-      exact ⟨z, lz, dz, low dz iy zr₁ yj rj⟩
+      chaseₛ
   let η : Env M 9 := ⟨fun j => [R, V, n, p, ρ, L, C, A, ω].get j, fun _ => C⟩
   let φ : BinarySchema 9 := {code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
     (ra_sp_read_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5)
@@ -141,8 +135,7 @@ theoremₛ Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p β B T H x
     intro i iw
     obtain_dep ⟨y, _, iy⟩ := bij.1.1.2.2 i iw
     obtain_dep ⟨q, _, iq⟩ := fu.2.2 i iw
-    obtain_dep ⟨c, cB, ok⟩ := compile i y q iy iq
-    exact ⟨c, cB, (sat i c).mpr ⟨y, iy, ok⟩⟩)
+    chaseₛ)
   obtain_dep ⟨j, _, jx⟩ := bij.2 x xE
   exact ⟨n, P, R, j, V, nw, by balance [rd_finite_seq_mem_l] , rB, fp, fr,
     bij.1.1.mono_target_l I eH, jx, fun i y q iy iq => by
@@ -154,9 +147,7 @@ private theoremₛ Ra_sp_call_d.inj_l {q a i w d a' i' w' d' : M.Domain}
     a = a' ∧ i = i' ∧ w = w' ∧ d = d' := by
   obtain_dep ⟨v, z, av, iz, hd⟩ := h
   obtain_dep ⟨v', z', av', iz', hd'⟩ := g
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M av av'
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M iz iz'
-  exact ⟨rfl, rfl, kpair_injective_l M hd hd'⟩
+  chaseₛ
 
 private theoremₛ Ra_sp_exec_d.unique_l (Z) {A α C L p n V W R j x y q}
     (oa ord)
@@ -185,15 +176,10 @@ private theoremₛ Ra_sp_exec_d.unique_l (Z) {A α C L p n V W R j x y q}
     have euu := earlier e u u' low eu eu'
     subst u'
     have common l (lb : M.mem l b) : ∃ x, Rd_entry_d l x s ∧ Rd_entry_d l x s' := by
-      obtain_dep ⟨d, _, ld⟩ := fw.2.2 l lb
-      obtain_dep ⟨a, la, da, low⟩ := params l d ld
-      obtain_dep ⟨a', la', da', _⟩ := params' l d ld
-      exact ⟨a, la, (earlier d a a' low da da').symm ▸ la'⟩
+      chaseₛ
     have eq : s = s' := fs.1.1.eq_of_pairMember_iff Z.1 fs'.1.1 fun l w => ⟨fun lw => by
-      obtain_dep ⟨x, hx, hx'⟩ := common l (fs.input_mem_of_pairMember lw)
-      exact fs.1.2 l x w hx lw ▸ hx', fun lw => by
-      obtain_dep ⟨x, hx, hx'⟩ := common l (fs'.input_mem_of_pairMember lw)
-      exact fs'.1.2 l x w hx' lw ▸ hx⟩
+      chaseₛ, fun lw => by
+      chaseₛ⟩
     subst s'
     exact val.unique_l val' (ra_order_coherence_l (ZF.models_kpi_l Z) oa ord).2.1
 
@@ -227,10 +213,6 @@ theoremₛ ra_sp_program_unique_l (Z) {ω A α C L p n P B R V W}
     have iN := fv.input_mem_of_pairMember ix
     obtain_dep ⟨r, rw, ir⟩ := fr.2.2 i iN
     exact all i iN r rw ir x y ix iy
-  exact fv.1.1.eq_of_pairMember_iff Z.1 fw.1.1 (fun i x => ⟨fun ix => by
-    obtain_dep ⟨y, _, iy⟩ := fw.2.2 i (fv.input_mem_of_pairMember ix)
-    exact (same ix iy).symm ▸ iy, fun iy => by
-    obtain_dep ⟨y, _, ix⟩ := fv.2.2 i (fw.input_mem_of_pairMember iy)
-    exact same ix iy ▸ ix⟩)
+  chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

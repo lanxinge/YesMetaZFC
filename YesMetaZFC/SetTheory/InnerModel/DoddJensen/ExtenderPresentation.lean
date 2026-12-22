@@ -72,6 +72,7 @@ theoremₛ Dj_present_d.base_l (p : Dj_present_d k Λ κ X U δ Y V j A) :
   obtain_dep ⟨c, R, src⟩ := spred_exists_l I Z ⟨κ, g.inject.1.input_mem_of_pairMember move⟩ ux
   obtain_dep ⟨d, S, dst⟩ := spred_exists_l I Z ⟨δ, g.inject.1.output_mem_of_pairMember move⟩ vy
   have ty := ly.elim fun _ h => ja_value_trans_l K h.2
-  exact ⟨⟨lx, ty, ⟨c, R, d, S, src, dst, g.s0_l Z lx ty src dst⟩, move⟩, ly, cy, cv, fix, ran⟩
+  have cl := Ra_level_d.closed_l K (show Ra_level_d U X from lx)
+  exact ⟨⟨lx, ty, ⟨c, R, d, S, src, dst, g.s0_l Z lx cl ty src dst⟩, move⟩, ly, cy, cv, fix, ran⟩
 
 end YesMetaZFC.SetTheory.InnerModel

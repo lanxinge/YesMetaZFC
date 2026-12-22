@@ -65,16 +65,11 @@ private theoremₛ dj_below_l {Φ} (hw)
   let w : N.Domain := ⟨ω, h.omega⟩
   let r : N.Domain := ⟨κ, h.src_l mv⟩
   let a : N.Domain := ⟨x, h.src_l xy⟩
-  let ρ (d : N.Domain) : Env N 3 := ⟨Fin.cases w (Fin.cases d (fun _ => a)), fun _ => w⟩
-  let η (d : M.Domain) : Env M 3 := ⟨Fin.cases ω (Fin.cases d (fun _ => y)), fun _ => ω⟩
-  have eq := h.sat_l Z hw mem (ρ r) (η δ) (Fin.cases (h.omega_l Z hw) (Fin.cases mv (fun _ => xy)))
-  have witness : Dj_below_d l w r a := (dj_below_sat_l l (ρ r) .newest (.bound 1) (.bound 2)).mp
-    (eq.mpr ((dj_below_sat_l k (η δ) .newest (.bound 1) (.bound 2)).mpr low))
+  have witness : Dj_below_d l w r a := by transferₛ from low along j
   obtain_dep ⟨i, ir, sm⟩ := witness
   obtain_dep ⟨v, iv⟩ := h.value_l i.property
-  have rel := h.sat_l Z hw test (ρ i) (η v) (Fin.cases (h.omega_l Z hw) (Fin.cases iv (fun _ => xy)))
-  exact ⟨i.val, ir, pull i.val v x y iv xy ((dj_core_small_sat_l k (η v) .newest (.bound 1) (.bound 2)).mp
-    (rel.mp ((dj_core_small_sat_l l (ρ i) .newest (.bound 1) (.bound 2)).mpr sm)))⟩
+  have back : Dj_small_d k ω v y := by transferₛ from sm along j
+  exact ⟨i.val, ir, pull i.val v x y iv xy back⟩
 
 theoremₛ dj_cover_hull_l (hw) (inf : M.IsInfiniteCardinal I ω μ)
     (hd : M.IsHartogsNumber I δ μ) (size : M.CardinalLessOrEqual I X μ) (Φ : List Lr_formula) :

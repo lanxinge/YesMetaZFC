@@ -75,7 +75,10 @@ theoremₛ tuple_space_l {ω n P P'} (hw hn)
     M.IsFunctionSpace I P' n b := by
   have st := (h.stages i a Y N c R si).1
   obtain_dep ⟨β, ob, lev⟩ := st.level
-  obtain_dep ⟨m, H, J, my, hy, jy, cert⟩ := ja_finite_space_cert_l Z hw ob lev st.index hn space
+  obtain_dep ⟨m, H, J, my, hy, jy, cert⟩ := rd_finite_space_cert_l Z hw
+    (ja_value_closed_l (ZF.models_kpi_l Z) ob lev).1
+    (fun _ t => ja_value_trans_l (ZF.models_kpi_l Z) lev _ st.index _ (hw.subset_limitOrdinal k st.limit_l _ t))
+    st.index (fun _ t => ja_finite_space_l Z hw ob lev st.index t) hn space
   have fn := h.arrow_function_l ij si sj
   obtain_dep ⟨m', _, mm⟩ := fn.2.2 m my
   obtain_dep ⟨H', _, hh⟩ := fn.2.2 H hy
@@ -87,9 +90,7 @@ theoremₛ tuple_space_l {ω n P P'} (hw hn)
   have read x p l u v : Formula.satisfies (ρ x p l u v) φ ↔ Ra_fs_cert_d x n p l u v :=
     ra_fs_cert_sat_l Z.1 ..
   have test := h.delta_l Z ij si sj (p := φ) (ra_fs_cert_delta_l ..)
-    (by simp -implicitDefEqProofs [φ]) (ρ a P m H J) (ρ b P' m' H' J')
-    (Fin.cases ab (Fin.cases nn (Fin.cases pp (Fin.cases mm
-      (Fin.cases hh (Fin.cases jj (fun t => t.elim0)))))))
+    (by simp -implicitDefEqProofs [φ]) (ρ a P m H J) (ρ b P' m' H' J') (by rowₛ)
   exact ((read b P' m' H' J').mp (test.mp ((read a P m H J).mpr cert))).space_l Z hw
 
 /-- 迹先限制在阶段载体上，再限制在纤维集上，与直接取迹相同。 -/

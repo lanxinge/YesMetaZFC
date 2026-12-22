@@ -178,8 +178,7 @@ theoremₛ dj_history_union_l (Z : M.Models ZF) {D X V α} (lim : M.IsLimitOrdin
   · intro i j f a b ij ia jb
     obtain_dep ⟨β, v, hb, hv, hj⟩ := cofinal j (order.bound i j (bound ij)).2
     have hi := earlier hv hj (bound ij)
-    exact hv.critical i j f a b ((maps hb hv hj).mp ij)
-      ((fixed hb hv 2 i a ((hv.index_domain i).mp hi)).mp ia)
+    exact fillₛ hv.critical .. ((maps hb hv hj).mp ij) ((fixed hb hv 2 i a ((hv.index_domain i).mp hi)).mp ia)
       ((fixed hb hv 2 j b ((hv.index_domain j).mp hj)).mp jb)
   · intro i a Y W c R zero s
     obtain_dep ⟨β, v, hb, hv, hi⟩ := cofinal i (stage_mem s)

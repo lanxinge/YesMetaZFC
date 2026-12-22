@@ -30,15 +30,7 @@ theoremₛ Spred_s0map_d.mark_l (k : M.Models KP) {c R X A d S Y B j x y}
 theoremₛ Ra_np_d.image_l (k) {c R X A d S Y B j U P N K U' P' N' K'}
     (sx sy f) (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y)
     (uu : Rd_entry_d U U' j) (pp : Rd_entry_d P P' j) (nn : Rd_entry_d N N' j) (kk : Rd_entry_d K K' j) :
-    Ra_np_d U P N K ↔ Ra_np_d U' P' N' K' := by
-  let ρ (U P N K : M.Domain) : Env M 4 := ⟨fun l => [U,P,N,K].get l,fun _ => P⟩
-  let φ := ra_np_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
-  have read U P N K : Formula.satisfies (ρ U P N K) φ ↔ Ra_np_d U P N K := ra_np_sat_l k ..
-  have p₀ : φ.IsDelta0 := ra_np_delta_l ..
-  have pc : φ.FreeClosed := by balance [ra_np_m_freeClosed, Eq.refl]
-  have image : ∀ l, Rd_entry_d ((ρ U P N K).bound l) ((ρ U' P' N' K').bound l) j :=
-    Fin.cases uu (Fin.cases pp (Fin.cases nn (Fin.cases kk (fun l => l.elim0))))
-  exact (read U P N K).symm.trans ((f.base_l _ k sx sy tx ty p₀ pc _ _ image).trans (read U' P' N' K'))
+    Ra_np_d U P N K ↔ Ra_np_d U' P' N' K' := by transferₛ via f
 
 private theoremₛ Ra_fq_matrix_d.image_l (k) {c R X A d S Y B j P P' : M.Domain}
     (sx sy f tx ty)
@@ -99,16 +91,6 @@ private theoremₛ Ra_fq_params_d.hf_mem_l (Z : M.Models ZF) {ω V}
   exact Fin.cases (nat _ h.length) (Fin.cases (nat _ next)
     (Fin.cases (nat _ (hw.transitive k _ h.length _ h.input)) (Fin.cases (nat _ (hw.transitive k _ h.length _ h.defaultSlot))
       (Fin.cases (nat _ h.program.1) (Fin.cases mem.1 (Fin.cases mem.2 (fun l => l.elim0)))))))
-
-theoremₛ ra_limit_omega_l (Z) {ω ρ} (hw) (lim : M.IsLimitOrdinal ρ) : M.MemberSubset ω ρ := by
-  let k := ZF.modelsKP Z
-  rcases KP.ordinal_trichotomy_l k (hw.isOrdinal k) lim.1 with eq | lt | gt
-  · exact eq ▸ fun _ h => h
-  · exact lim.1.transitive ω lt
-  · obtain_dep ⟨n,_,ns⟩ := hw.exists_predecessor_of_mem_of_nonempty Z gt lim.2.1
-    obtain_dep ⟨b,br,nb⟩ := lim.2.2 n ns.predecessor_mem
-    exact (((ns b).mp br).elim (fun bn => KP.mem_irrefl_d k n ((lim.1.mem ns.predecessor_mem).transitive b bn n nb))
-      (fun eq => KP.mem_irrefl_d k n (Z.1.eq_of_same_members b n eq ▸ nb))).elim
 
 theoremₛ Spred_s0map_d.low_image_l (Z) {ω B₀ Q₀ ρ₀ c₀ R₀ B Q ρ c₁ R₁ j P P'}
     (hw) (s₀ : Spred_d (kp_pair_l (ZF.modelsKP Z)) c₀ B₀ Q₀ R₀)

@@ -60,16 +60,19 @@ theoremₛ Ra_fin_map_d.local_l (k : M.Models KP) {X A Y B j U V}
     obtain_dep ⟨tV,ht⟩ := (read t).mp ((h.member st wt).mp sw)
     exact ⟨⟨s,(h.member st uv).mpr tV⟩,⟨t,tV⟩,st,ht⟩
 
-/-- 相对 Jensen 层上的有限检查等价于带谓词的有界初等性。 -/
-theoremₛ Ra_fin_map_d.s0_l (Z : M.Models ZF) {c R d S X A Y B j}
-    (h : Ra_fin_map_d (ZF.modelsKP Z) X A Y B j) (lx : Ra_level_d A X) (ty : M.TransitiveSet Y)
+theoremₛ Ra_level_d.closed_l (K : M.Models KPi) {A X : M.Domain} (lev : Ra_level_d A X) : Ra_closed_d A X := by
+  balance [ja_value_closed_l] via [lev]
+
+/-- 对可截取的扩张，有限检查给出扩张语言的有界初等性。 -/
+theoremₛ Ra_fin_map_d.s0_l (Z : M.Models ZF) {c R d S X A Y B j L}
+    (h : Ra_fin_map_d (ZF.modelsKP Z) X A Y B j) (lx : Ra_level_d L X)
+    (cl : Ra_closed_d A X) (ty : M.TransitiveSet Y)
     (sx : Spred_d (kp_pair_l (ZF.modelsKP Z)) c X A R) (sy : Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y B S) :
     Spred_s0map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j sx.1 sy.1 := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨a,oa,hX⟩ := lx
-  have cl := ja_value_closed_l K oa hX
+  obtain_dep ⟨_,_,hX⟩ := lx
   have tx := ja_value_trans_l K hX
   refine ⟨h.inject,?_⟩
   intro n p cp dp ρ η par

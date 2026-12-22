@@ -101,14 +101,11 @@ theoremₛ Dj_raw_d.pullback_wf_l (Z)
       (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..))))))
       (dj_rep_mem_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (η A₀ W F₀ F₁) (η A' W' F H)
       (Fin.cases aa (Fin.cases ww (Fin.cases ff (Fin.cases gg (fun i => i.elim0)))))
-    have tr : Dj_rep_mem_d A' W' F H :=
-      (dj_rep_mem_sat_l k.1 (η A' W' F H) ..).mp (test.mp ((dj_rep_mem_sat_l k.1 (η A₀ W F₀ F₁) ..).mpr mem))
+    have tr : Dj_rep_mem_d A' W' F H := by transferₛ from mem via test
     refine (m.relation F H u v hf hg).mpr ⟨A',aU,?_⟩
     intro i hi
     obtain_dep ⟨x,xw,y,yw,fx,hy,xy⟩ := tr i hi
-    have xX := tx W' w'X x xw
-    have yX := tx W' w'X y yw
-    exact ⟨x,xX,y,yX,fx,hy,(raw.2.1 x y).mpr ⟨xX,yX,xy⟩⟩
+    chaseₛ [raw.2]
 
 /-- 若目标有实际的规范后继，源单测度层也有良基的规范后继。 -/
 theoremₛ Dj_stage_d.pullback_successor_l (Z)

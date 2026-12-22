@@ -77,8 +77,7 @@ theoremₛ compress_l (hw : M.IsOmega ω) (ux : M.MemberSubset U X) (lim : M.IsL
     have vd := oc_succ_in_lim_l k lim td tv
     obtain_dep ⟨a', A', N', c', R', s'⟩ := h.at_l (small v (dj v vd))
     obtain_dep ⟨l, _, n⟩ := h.successor t v a A N c R a' A' N' c' R' tv s s'
-    obtain_dep ⟨m, shift, x, xy⟩ := lift a A N f a' A' N' l (h.stages t a A N c R s).1
-      (h.trace_model_l Z ux s).2.2.1 q ⟨F, fh⟩ n
+    obtain_dep ⟨m, shift, x, xy⟩ := fillₛ lift .. (h.stages t a A N c R s).1 (h.trace_model_l Z ux s).2.2.1 q ⟨F, fh⟩ n
     have bv := (tv β).mpr (bt.elim (fun eq => .inr (eq ▸ fun _ => Iff.rfl)) Or.inl)
     exact ⟨v, vd, .inr bv, a', A', N', c', R', m, x, s', shift, xy⟩
   · obtain_dep ⟨_, q, _, _, _, P, pref, access, _, legs⟩ := h.limit_access_l Z hj limit sj

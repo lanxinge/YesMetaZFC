@@ -135,9 +135,7 @@ theoremₛ pair_l (x y : Dj_gap_term_m η X Ξ r) :
       ∃ p q : Dj_term_m G δ, x.pads p ∧ y.pads q := by
   obtain_dep ⟨v,ve,lv,xv,yv⟩ := m.two_l Z x.low y.low
   obtain_dep ⟨δ,G,w⟩ := m.window ve lv
-  obtain_dep ⟨p,xp⟩ := w.pad_l Z x xv lv
-  obtain_dep ⟨q,yq⟩ := w.pad_l Z y yv lv
-  exact ⟨v,δ,G,ve,w,p,q,xp,yq⟩
+  balance via [w.pad_l]
 
 /-- 对定义域可不同的两个代表，等号和隶属表均在 L 中。
 只将比较表送入目标，不要求函数属于 L。 -/

@@ -41,12 +41,7 @@ include hw h
 
 theoremₛ dj_down_image_l {ν} (kn : Rd_entry_d κ ν j) (uw : Rd_entry_d U W j)
     (ab : Rd_entry_d α β j) (de : Rd_entry_d D E j) : Dj_down_d κ U α D ↔ Dj_down_d ν W β E := by
-  let φ := dj_down_m (.newest : Term 4) (.bound 1) (.bound 2) (.bound 3)
-  let ρ (x y a d : M.Domain) : Env M 4 := ⟨fun i => [x,y,a,d].get i, fun _ => x⟩
-  have read x y a d : Formula.satisfies (ρ x y a d) φ ↔ Dj_down_d x y a d := dj_down_sat_l Z.1 ..
-  have eq := h.delta_l Z hw φ (by simp -implicitDefEqProofs [φ]) (dj_down_delta_l ..)
-    (ρ κ U α D) (ρ ν W β E) (Fin.cases kn (Fin.cases uw (Fin.cases ab (Fin.cases de (fun i => i.elim0)))))
-  exact (read κ U α D).symm.trans (eq.trans (read ν W β E))
+  transferₛ via h
 
 private set_predicate Dj_eval_d / dj_eval_m (κ j D y) in M :=
   ⟪∃ f ∈ D, ∃ F, rd_entry0_sat_l(f,F,j) ∧ rd_entry0_sat_l(κ,y,F)⟫

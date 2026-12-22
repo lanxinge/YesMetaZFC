@@ -120,8 +120,7 @@ theoremₛ cardinal_l .. (om size)
   have it : Dj_iterate_d k d.val Y V r.val r.val B A := ⟨α, L, Q', G, R, H, c, S, step, rec, loc⟩
   obtain_dep ⟨t, next⟩ := ZF.exists_hartogsNumber W J r
   obtain_dep ⟨E, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
-  obtain ⟨reg, strong, _⟩ := out.stage_l C hw wk card cut it next hh
-  exact ⟨reg, strong, (fun _ h => out.small_cof_l C hw wk card cut it h om size), B, A, it⟩
+  balance [out.small_cof_l] via [out.stage_l C hw wk card cut it next hh]
 
 end Dj_outer_d
 

@@ -41,11 +41,10 @@ private theoremₛ dj_chain_step_l {i} (im : M.mem i μ) (seq : M.IsSequenceOfLe
   obtain_dep ⟨_,P,_,_,px,⟨ν,vm,inf,pm⟩,seen⟩ := ZFC.fc_small_prefix_l I C hw wm reg im seq rows
   obtain_dep ⟨S,sx,sm,up⟩ := fc_upper_l I C inf tr px pm seen
   obtain_dep ⟨O,ox,om,batch⟩ := dj_gap_batch_l C tr px hw lines inf pm μ
-  obtainₛ B,add := ⟪P ∪ S⟫
-  obtainₛ U,put := ⟪B ∪ O⟫
-  have um := ZF.infinite_union_two_l I Z hw inf (ZF.infinite_union_two_l I Z hw inf pm sm add) om put
+  letₛ U := ⟪(P ∪ S as B) ∪ O⟫ with put
+  have um := ZF.infinite_union_two_l I Z hw inf (ZF.infinite_union_two_l I Z hw inf pm sm hB) om put
   have ux : M.MemberSubset U X := fun x xu =>
-    ((put x).mp xu).elim (fun xb => ((add x).mp xb).elim (px x) (sx x)) (ox x)
+    ((put x).mp xu).elim (fun xb => ((hB x).mp xb).elim (px x) (sx x)) (ox x)
   have seed : ∃ V, M.MemberSubset U V ∧ M.MemberSubset V X ∧ M.CardinalLessOrEqual I V ν ∧
       ∀ x, M.mem x A → Rd_entry_d x i f → M.mem x V := by
     by_cases h : ∃ x, M.mem x A ∧ Rd_entry_d x i f
@@ -58,7 +57,7 @@ private theoremₛ dj_chain_step_l {i} (im : M.mem i μ) (seq : M.IsSequenceOfLe
   obtain_dep ⟨V,uv,vx,vs,place⟩ := seed
   obtain_dep ⟨Y,vy,yx,ym,cl⟩ := ZFC.fc_small_hull_l I C hw fn tm vx ⟨ν,vm,inf,vs⟩
   have by' : M.MemberSubset B Y := fun x h => vy x (uv x ((put x).mpr (.inl h)))
-  refine ⟨Y,yx,ym,cl,fun x h => by' x ((add x).mpr (.inl ((seen x).mpr h))),?_,?_,P,seen,?_⟩
+  refine ⟨Y,yx,ym,cl,fun x h => by' x ((hB x).mpr (.inl ((seen x).mpr h))),?_,?_,P,seen,?_⟩
   · intro j sj x xa xj
     exact vy x (place x xa (Structure.IsSequenceOfLength.length_eq Z.1 sj seq ▸ xj))
   · intro a sa high
@@ -68,7 +67,7 @@ private theoremₛ dj_chain_step_l {i} (im : M.mem i μ) (seq : M.IsSequenceOfLe
       obtainₛ _,inc := ⟪ν ↪ μ⟫ using I via (reg.isCardinal.1.transitive ν vm)
       exact high E ea (ZF.exists_compositionInjection Z I ei inc)
     obtain_dep ⟨b,bs,bb⟩ := up a sa hv
-    exact ⟨b,by' b ((add b).mpr (.inr bs)),bb⟩
+    exact ⟨b,by' b ((hB b).mpr (.inr bs)),bb⟩
   · intro A' j inv τ tp Q qp N np
     obtain_dep ⟨C',res,co⟩ := batch A' j inv τ tp Q qp N np
     exact ⟨C',res,fun x h => vy x (uv x ((put x).mpr (.inr (co x h))))⟩

@@ -88,8 +88,7 @@ theoremₛ well_founded_l {A B' σ p U : M.Domain} {Φ Ψ : List Lr_formula}
   apply wf_of_no_desc_l Z dc
   intro w fn desc
   obtain_dep ⟨C,pts,_⟩ := raw.points_l Z hw fn
-  obtain_dep ⟨z,bad⟩ := res.replay_l Z inj et pr ln lev am gap cut
-    (dj_gap_bad_iff_l.mpr ⟨D,E,raw,fn,desc,pts⟩)
+  obtain_dep ⟨z,bad⟩ := fillₛ res.replay_l via [dj_gap_bad_iff_l.mpr ⟨D,E,raw,fn,desc,pts⟩]
   obtain_dep ⟨_,_,h,f,down,points⟩ := dj_gap_bad_iff_l.mp bad
   obtain_dep ⟨_,_,_,S,_,_,_,_,s,_⟩ := src.graph
   obtain_dep ⟨_,_,_,T,_,_,_,_,t,_⟩ := dst.graph
@@ -97,9 +96,7 @@ theoremₛ well_founded_l {A B' σ p U : M.Domain} {Φ Ψ : List Lr_formula}
   have right : Ra_delta_map_d k B' T p := ⟨t.1,fun {_ φ} d c => dst.delta_l Z hw φ c d⟩
   refine h.escape_l Z hw f down left right (fun x z => ⟨Y,src.src_l yu,x.graph,z.graph⟩)
     ?_ (src.trans Y (src.src_l yu)) points hit
-  intro x u xg
-  obtain ⟨xl,xu'⟩ := (cut.2 _ _).mp xg
-  exact commute xl xu'
+  chaseₛ
 
 end Dj_gap_reserve_d
 end YesMetaZFC.SetTheory.InnerModel

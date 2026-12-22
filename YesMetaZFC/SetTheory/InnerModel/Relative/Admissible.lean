@@ -109,11 +109,9 @@ theoremₛ la_model_kp_l : (E).Models KP := by
       exact ⟨fun h a => h a.val,fun h => (same z x).mp h ▸ (fun _ => Iff.rfl)⟩
   | separation φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ.toUnarySchema)).mpr
-    intro p
     balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, la_model_separation_l]
   | collection φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.collectionCore φ.toBinarySchema)).mpr
-    intro p
     balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, la_model_collection_l]
 
 theoremₛ la_model_kpi_wf_l (wf : WellFounded M.mem) : (E).Models KPi := by

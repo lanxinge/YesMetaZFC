@@ -108,22 +108,17 @@ theoremₛ dj_initial_embedding_l (Z) {D X W Y U c A R d B S}
       fun h => sx.1.2 x xx (cut.2 x xx (sy.1.1 x h).2)⟩
   have incl : Ra_fin_map_d k X A Y B j := by
     refine ⟨⟨fn0_function_l k (fn.mono_target_l sub), ?_⟩, ?_, ?_, ?_, ?_⟩
-    · intro x y p xp yp
-      exact ((entries x p).mp xp).2.trans ((entries y p).mp yp).2.symm
-    · intro x y u v xu yv
-      exact ((entries x u).mp xu).2 ▸ ((entries y v).mp yv).2 ▸ Iff.rfl
-    · intro x u xu h
-      exact ((entries x u).mp xu).2 ▸ h
+    · chaseₛ
+    · chaseₛ
+    · chaseₛ
     · intro x y u v xu yv h
       obtain ⟨xx, rfl⟩ := (entries x u).mp xu
       obtain ⟨_, rfl⟩ := (entries y v).mp yv
       exact ra_cut_iff_l.mpr fun p =>
         ((ra_cut_iff_l.mp h) p).trans (and_congr_right fun px => agree p (tx x xx p px))
-    · intro r x y z w u v p q xu yv zp wq h
-      exact ((entries x u).mp xu).2 ▸ ((entries y v).mp yv).2 ▸
-        ((entries z p).mp zp).2 ▸ ((entries w q).mp wq).2 ▸ h
+    · chaseₛ
   have lev : Ra_level_d A X := ⟨a, oa, ja_value_trace_l K oa (ja_value_trace_l K oa hx cut) sx.1⟩
-  exact ⟨j, incl.s0_l Z lev ty sx.2 sy.2, entries, (entries D D).mpr ⟨dX, rfl⟩⟩
+  exact ⟨j, incl.s0_l Z lev (lev.closed_l (ZF.models_kpi_l Z)) ty sx.2 sy.2, entries, (entries D D).mpr ⟨dX, rfl⟩⟩
 
 /-- 可迭代阶段的初段，只要包含同一个临界点，本身就可迭代。 -/
 theoremₛ Dj_iterable_d.initial_l (Z) ..

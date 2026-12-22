@@ -81,8 +81,7 @@ private theoremₛ ra_sp_op0_read_l {k} {A T n V R j y d} :
       v₄, h₄, v₅, h₅, v₆, h₆, v₇, h₇, ⟨c, hc, z, hz, e', he, eq⟩, arg, cert⟩
     change e' = e at eq
     let v : Fin 8 → M.Domain := fun j => [v₀,v₁,v₂,v₃,v₄,v₅,v₆,v₇].get j
-    have hv : ∀ j, M.mem (v j) T := Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂ (Fin.cases h₃
-      (Fin.cases h₄ (Fin.cases h₅ (Fin.cases h₆ (Fin.cases h₇ fun j => j.elim0)))))))
+    have hv : ∀ j, M.mem (v j) T := by rowₛ
     exact ⟨a, i, w, e, b, s, u, aT, iT, wT, eT, bT, sT, uT, ⟨c, z, hc, hz, eq ▸ he⟩, arg, v, hv, cert⟩
   · rintro ⟨a, i, w, e, b, s, u, aT, iT, wT, eT, bT, sT, uT, ⟨c, z, hc, hz, he⟩, arg, v, hv, cert⟩
     exact ⟨a, aT, i, iT, w, wT, e, eT, b, bT, s, sT, u, uT, v 0, hv 0, v 1, hv 1, v 2, hv 2,
@@ -119,8 +118,7 @@ private theoremₛ Ra_sp_row0_d.exec_l (Z : M.Models ZF) {A B α β c C S L T p 
     refine .inr (.inr ⟨ht, a, i, w, e, b, s, u, call, fn0_function_l k fw,
       fn0_function_l k (fs.mono_target_l sub), eu, (ra_sp_lt0_read_l tr rT).mp low, ?_, val⟩)
     intro l z lz
-    obtain_dep ⟨x, _, lx, zx, lt⟩ := par l (fw.bound_l lz).1 z (fw.bound_l lz).2 lz
-    exact ⟨x, lx, zx, (ra_sp_lt0_read_l tr rT).mp lt⟩
+    balance via [par l (fw.bound_l lz).1 z (fw.bound_l lz).2 lz]
 
 private theoremₛ ja_sp_enclose_l (Z) {A α C x} (oa hC) (xC : M.mem x C) (J : List M.Domain) (hJ : ∀ v ∈ J, M.mem v C) :
     ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ (∀ v ∈ J, M.mem v T) := by

@@ -51,8 +51,7 @@ theoremₛ Ja_member_d.bounded_gap_l (hw : M.IsOmega ω) (oe : M.IsOrdinal η) (
   obtain_dep ⟨β,lim,ab⟩ := kp_ordinal_limit_above_l k (ZF.separates_l Z) hw oa
   obtain_dep ⟨U,lu⟩ := ja_value_exists_l K R β
   have xu := ja_value_mono_l K (lim.1.transitive α ab) lt lu x xt
-  obtain_dep ⟨a,X,Y,_,gap⟩ := ra_first_gap_l Z oe lim le lu be xu low out
-  exact ⟨a,X,Y,gap⟩
+  balance via [ra_first_gap_l Z oe lim le lu be xu low out]
 
 end
 

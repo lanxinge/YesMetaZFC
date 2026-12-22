@@ -21,9 +21,7 @@ set_predicate Ra_def_subset_d / ra_def_subset_m (ω c X D U) in M using I :=
     ∀ x, x ∈ U ↔ x ∈ D ∧ Ssk_wit_d(ω, c, X, u, a, i, s, x)⟫
 
 theoremₛ Ra_s1_subset_d.def_l {ω c X D U} (h : Ra_s1_subset_d I ω c X D U) :
-    Ra_def_subset_d I ω c X D U := by
-  obtain_dep ⟨a,n,F,r,b,s,u,i,ha,rest⟩ := h
-  exact ⟨a,n,F,r,b,s,u,i,ha.1,rest⟩
+    Ra_def_subset_d I ω c X D U := by balance via [h]
 
 section
 variable (Z : M.Models ZF)
@@ -103,9 +101,7 @@ theoremₛ Ra_def_subset_d.step_l {ω A α c X Y B R D U}
   obtain_dep ⟨V,lv⟩ := ja_value_exists_l K A β
   obtain rfl := ja_step_unique_l K step (ja_successor_l K oa ab lx lv)
   have ⟨cl,_,xy⟩ := ja_step_spec_l K step
-  have by' := cl.2 X xy B cut
-  have ry := ja_rel_mem_l Z ob lv xy by' pred
-  exact h.mem_l Z hw ob lv xy ry dy dx pred.1
+  balance [cl.2, ja_rel_mem_l, h.mem_l, pred.1]
 
 end
 end YesMetaZFC.SetTheory.InnerModel

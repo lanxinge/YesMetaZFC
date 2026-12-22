@@ -25,8 +25,7 @@ private theoremₛ dj_subcollapse_l {C A Y V c R d S j H G X U F}
   obtainₛ r, res := ⟪j ↾ G⟫ using I
   have rf := res.isSetFunctionFromTo m.inject.1 gc
   have rh : Fn0_d G H r := (fn0_of_function_l k rf).retarget_l (by
-    intro x y xy
-    exact (im y).mpr ⟨x, (res.2 x y).mp xy⟩)
+    chaseₛ)
   obtainₛ g, gf, graph := ⟪F ∘ r⟫ via (fn0_function_l k rh), (fn0_function_l k iso.function)
   have rows {x z} (xz : Rd_entry_d x z g) : ∃ y, Rd_entry_d x y j ∧ Rd_entry_d y z F := by
     obtain_dep ⟨_, y, xy, yz⟩ := (graph x z).mp xz

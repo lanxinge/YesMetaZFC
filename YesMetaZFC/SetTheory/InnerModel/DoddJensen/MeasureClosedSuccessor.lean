@@ -24,8 +24,7 @@ private theoremₛ dj_bound_rep_l {f}
   obtain_dep ⟨g, gx, fg, keep⟩ := ja_retarget_l Z oa lx st.index yx ⟨D, dy⟩ fx fn
   obtain_dep ⟨A, au, hit⟩ := large
   refine ⟨g, gx, fg, A, au, fun i ia => ?_⟩
-  obtain_dep ⟨w, wy, iw⟩ := hit i ia
-  exact ⟨w, (fn.bound_l iw).2, iw, keep i (fn.bound_l iw).1 w wy iw⟩
+  chaseₛ
 
 /-- 初段中已经有新的代表，故复制箭头打满大超幂中原初段的像。 -/
 theoremₛ Dj_succ_copy_d.covers_l {B Y' X' j q δ U' i T}
@@ -34,8 +33,7 @@ theoremₛ Dj_succ_copy_d.covers_l {B Y' X' j q δ U' i T}
     (copy : Dj_succ_copy_d D Y B Y' D X U X' j q) (next : Dj_succ_d D X U δ X' U' i)
     (yt : Rd_entry_d Y T i) : ∀ y, M.mem y T → ∃ x, Rd_entry_d x y q := by
   obtain_dep ⟨a, oa, lx⟩ := st.level
-  obtain_dep ⟨p₀, F₀, p, F, src, dst, _, read⟩ := copy
-  obtain_dep ⟨_, _, G₀, _, _, raw₀, iso₀⟩ := src
+  obtain_dep ⟨p₀, F₀, p, F, ⟨_, _, G₀, _, _, raw₀, iso₀⟩, dst, _, read⟩ := copy
   obtain_dep ⟨_, _, _, _, _, raw, iso⟩ := dst
   obtain_dep ⟨_, _, _, _, _, _, _, r, s, _, fn', _, const⟩ := next
   obtain ⟨_, _, _, rfl, rfl, rfl⟩ := raw.unique_l k r

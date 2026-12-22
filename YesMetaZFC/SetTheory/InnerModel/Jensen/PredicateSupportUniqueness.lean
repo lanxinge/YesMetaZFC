@@ -100,7 +100,6 @@ theoremₛ ra_r1_extension_unique_l (Z)
       obtain_dep ⟨y,_,xy⟩ := a.inject.1.2.2 x xY
       exact (a.pred_l k s₁ hc xy).trans (b.pred_l k s₂ hc ((edges x y).mp xy)).symm
     exact ⟨fun h => (marks (s₁.2.1 x h)).mp h, fun h => (marks (eqY.symm ▸ s₂.2.1 x h)).mpr h⟩
-  exact ⟨eqY,eqA,a.inject.1.1.1.eq_of_pairMember_iff Z.1 b.inject.1.1.1 edges,
-    by balance [b.inject.2, Iff.mp, edges]⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.InnerModel

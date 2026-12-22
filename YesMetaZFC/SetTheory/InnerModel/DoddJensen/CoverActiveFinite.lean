@@ -42,8 +42,7 @@ theoremₛ Dj_mouse_hull_d.generated_l (wm : M.mem ω μ) (reg : M.IsRegularCard
   have projected : Dj_projected_seq_d k ω s m small.c :=
     ⟨d,X,U,b,H,J,N,move.station,col,p,ph,D,cat.code_l Z hw,seq⟩
   obtain_dep ⟨_,st⟩ := top.value_l g.base
-  have cb := g.prepared.projected_sequence_l C hw wm reg top lim g.span.front g.first g.image st
-    move.finite projected fn
+  haveₛ cb := g.prepared.projected_sequence_l via [top, g.span.front, g.first, g.image, move.finite]
   exact (small.omitted_l Z top no read top.omega cb).elim
 
 end YesMetaZFC.SetTheory.InnerModel

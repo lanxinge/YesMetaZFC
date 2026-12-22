@@ -70,8 +70,7 @@ theoremₛ ja_restrict_injection_l (Z) {P a X f D E B}
     · rintro ⟨hs, ht, p, tag, pf⟩
       exact ⟨p, tag, (read p).mpr ⟨pf, (sat p).mpr ⟨s, hs, t, ht, tag⟩⟩⟩
   have total s (hs : M.mem s B) : ∃ t, M.mem t E ∧ Rd_entry_d s t g := by
-    obtain_dep ⟨t, ht, st⟩ := fn.1.2.2 s (sub s hs)
-    exact ⟨t, ht, (entry s t).mpr ⟨hs, ht, st⟩⟩
+    chaseₛ
   have rel : M.IsSetRelation I g := fun p hp => fn.1.1.1 p ((read p).mp hp).1
   have function : M.IsSetFunction I g :=
     ⟨rel, fun s t u st su => fn.1.1.2 s t u ((entry s t).mp st).2.2 ((entry s u).mp su).2.2⟩

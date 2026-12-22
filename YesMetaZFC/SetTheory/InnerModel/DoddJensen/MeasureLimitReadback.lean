@@ -57,15 +57,12 @@ theoremₛ Dj_limit_raw_d.readback_l (Z : M.Models ZF)
     refine ⟨y, j.1.output_mem_of_pairMember xy, ⟨i,x,f,ux,if',xy⟩, ?_⟩
     intro z uz
     obtain_dep ⟨j',w,g,uw,jg,wz⟩ := uz
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ux uw
-    obtain rfl := cone.function.2 i f g if' jg
-    exact j.1.1.2 x y z xy wz
+    chaseₛ [cone]
   have respects {u v y z} (uv : Rd_entry_d u v H) (uy : Rd_entry_d u y e) (vz : Rd_entry_d v z e) : y = z := by
     obtain_dep ⟨_,i,x,f,ux,if',xy⟩ := (read u y).mp uy
     obtain_dep ⟨_,j,w,g,vw,jg,wz⟩ := (read v z).mp vz
     obtain_dep ⟨r,ij,xw⟩ := ((sys.arrows u v i j x w ux vw).mp uv).2.2
-    obtain_dep ⟨_,_,_,_,_,m⟩ := leg if'
-    exact m.1.1.2 x y z xy (cone.commute i j r f g ij if' jg x w z xw wz)
+    chaseₛ [cone]
   have fiber {u v i y z} (ui : Rd_entry_d u i p) (vi : Rd_entry_d v i p)
       (uy : Rd_entry_d u y e) (vz : Rd_entry_d v z e) :
       (u = v ↔ y = z) ∧ (Rd_entry_d u v R ↔ Rd_entry_d y z W) := by
@@ -116,7 +113,6 @@ theoremₛ Dj_limit_raw_d.readback_l (Z : M.Models ZF)
     obtain_dep ⟨z,_,uz⟩ := ef.2.2 u (lim.projection.bound_l ua).1
     have e := jF.1.1.2 a z y (law u a z ua uz) ay
     obtain_dep ⟨_,j,w,g,uw,jg,wy⟩ := (read u y).mp (e ▸ uz)
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ux uw
-    exact (cone.function.2 i f g if' jg).symm ▸ wy
+    chaseₛ [cone]
 
 end YesMetaZFC.SetTheory.InnerModel

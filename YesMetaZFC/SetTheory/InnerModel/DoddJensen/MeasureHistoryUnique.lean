@@ -20,9 +20,7 @@ set_predicate Dj_row_eq_d / dj_row_eq_m (i Q G K U Q' G' K' U') in M :=
 private theoremₛ dj_value_agree_l (k : M.Models KP) {Q Q' i c}
     (q : M.IsSetFunction (kp_pair_l k) Q) (q' : M.IsSetFunction (kp_pair_l k) Q')
     (ic : Rd_entry_d i c Q) (ic' : Rd_entry_d i c Q') :
-    ∀ d, Rd_entry_d i d Q ↔ Rd_entry_d i d Q' := by
-  intro d
-  exact ⟨fun id => (q.2 i c d ic id) ▸ ic', fun id => (q'.2 i c d ic' id) ▸ ic⟩
+    ∀ d, Rd_entry_d i d Q ↔ Rd_entry_d i d Q' := by chaseₛ
 
 private theoremₛ dj_map_agree_l (k) {G G' i j f}
     (g : M.IsSetFunction (kp_pair_l k) G) (g' : M.IsSetFunction (kp_pair_l k) G')
@@ -102,17 +100,7 @@ theoremₛ comp_graph_l {k} {α L Q G i j l f g r}
     It_comp_d f g r := by
   have ⟨hi, hj⟩ := h.order.bound i j (h.map_bound_l ij)
   have hl := (h.order.bound j l (h.map_bound_l jl)).2
-  obtain_dep ⟨c, X, R, ic, sx⟩ := h.model_l hi
-  obtain_dep ⟨d, Y, S, jd, sy⟩ := h.model_l hj
-  obtain_dep ⟨e, Z, T, le, sz⟩ := h.model_l hl
-  have hf := (h.relation i j f c X R d Y S ij ic jd sx sy).1.1
-  have hg := (h.relation j l g d Y S e Z T jl jd le sy sz).1.1
-  have hr := (h.relation i l r c X R e Z T il ic le sx sz).1.1
-  refine ⟨hr.1.1, fun x z => ⟨?_, fun ⟨y, xy, yz⟩ => h.comp i j l f g r ij jl il x y z xy yz⟩⟩
-  intro xz
-  obtain_dep ⟨y, hy, xy⟩ := hf.2.2 x (hr.input_mem_of_pairMember xz)
-  obtain_dep ⟨z', _, yz⟩ := hg.2.2 y hy
-  exact ⟨y, xy, (hr.1.2 x z' z (h.comp i j l f g r ij jl il x y z' xy yz) xz) ▸ yz⟩
+  chaseₛ [h]
 
 end YesMetaZFC.SetTheory.LargeCardinal.It_rel_diagram_d
 
@@ -129,13 +117,7 @@ theoremₛ Dj_history_d.map_l {k} {D X U α L Q G K V i j}
 private theoremₛ dj_id_graph_l {k} {α L Q G i f c X R}
     (h : It_rel_diagram_d (kp_pair_l k) α L Q G) (ii : It_map_d G i i f)
     (ic : Rd_entry_d i c Q) (sm : Smdl_d (kp_pair_l k) c X R) :
-    ∀ x y, Rd_entry_d x y f ↔ M.mem x X ∧ x = y := by
-  have fn := (h.relation i i f c X R c X R ii ic ic sm sm).1.1
-  intro x y
-  refine ⟨fun xy => ⟨fn.input_mem_of_pairMember xy, by balance [h.identity]⟩, ?_⟩
-  rintro ⟨hx, rfl⟩
-  obtain_dep ⟨y, _, xy⟩ := fn.2.2 x hx
-  exact (h.identity i f ii x y xy).symm ▸ xy
+    ∀ x y, Rd_entry_d x y f ↔ M.mem x X ∧ x = y := by chaseₛ [h]
 
 theoremₛ Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L' Q' G' K' U'}
     (h : Dj_history_d (ZF.modelsKP Z) D₀ X₀ U₀ α L Q G K U)
@@ -217,11 +199,10 @@ theoremₛ Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L'
       rcases g.diagram.order.forward i j (g.diagram.map_bound_l gif) with rfl | hi
       · exact (diagonal f).mpr gif
       · balance [Iff.mpr, old]
-  let ρ : Env M 8 := ⟨fun i => [Q,G,K,U,Q',G',K',U'].get i, fun _ => α⟩
   let φ : UnarySchema 8 := {
     code := closedₛ (dj_row_eq_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) (.bound 8)) }
-  have read j : φ.denote ρ j ↔ Dj_row_eq_d j Q G K U Q' G' K' U' := by
+  have read j : φ.denote envₛ[Q, G, K, U, Q', G', K', U'] j ↔ Dj_row_eq_d j Q G K U Q' G' K' U' := by
     simp only [φ, schema_eval, dj_row_eq_sat_l Z.1]; rfl
   obtainₛ Bad, bad := ⟪j ∈ α | ¬ Dj_row_eq_d(j, Q, G, K, U, Q', G', K', U')⟫
   intro j hj

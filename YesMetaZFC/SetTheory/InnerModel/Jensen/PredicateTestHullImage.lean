@@ -22,9 +22,23 @@ private theoremₛ Ra_tclosed_d.winner_l {p y} (wo : M.IsSetCodedWellOrder I P Y
   obtain_dep ⟨o,_,qo⟩ := jump.1.2.2 q (h.1 q qu)
   have tag : Ra_tag_d 1 Y q p := ⟨z,h.1 z zu,nz,t⟩
   have ans := jump.choose_l (h.1 p pu) tag qo
-  have single := ans.success_l (fun _ _ xx yx => Ra_win_d.unique_l k wo xx yx) yy win
-  have ou := h.2.2 q qu o qo
-  exact h.2.1 .union o o o ou ou ou y (ra_unwrap_l single)
+  balance [ans.success_l, Ra_win_d.unique_l, h.2.2, h.2.1, ra_unwrap_l]
+
+/-- 新一行只在 U 上调用时，只用在 U 中反拉最小成功者。 -/
+theoremₛ Spred_s0map_d.jump_on_l (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S)
+    (f : Spred_s0map_d I c R d S j sx.1 sy.1)
+    (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (cx : Rd_closed_d X)
+    (h : M.IsSetFunctionFromTo I H X X) (t : M.IsSetFunctionFromTo I T Y Y)
+    (comm : Ra_comm_d j H T)
+    (ord : ∀ ⦃x y u v⦄, Rd_entry_d x u j → Rd_entry_d y v j → (Rd_entry_d x y L ↔ Rd_entry_d u v P))
+    (wx : M.IsSetCodedWellOrder I L X) (wy : M.IsSetCodedWellOrder I P Y)
+    (g : Ra_jump_d k X L H G) (s : Ra_jump_d k Y P T F)
+    (cl : Ra_tclosed_d Y F U) (ran : ∀ y, M.mem y U → ∃ x, Rd_entry_d x y j) : Ra_link_d j U G F := by
+  intro a b u v ab bu au bv
+  apply f.jump_at_l Z sx sy tx ty cx h t comm ord wx wy g s ab au bv
+  intro p q y _ tag yy win
+  obtain_dep ⟨_,_,_,pair⟩ := tag
+  exact ran y (cl.winner_l Z wy s (cl.2.1.unpair_l k bu pair).2 yy win)
 
 theoremₛ Spred_s1map_d.grade_l (hw : M.IsOmega ω)
     (oa : M.IsOrdinal α) (hx : Ja_value_d A α X) (ob : M.IsOrdinal β) (hy : Ja_value_d B β Y)
@@ -58,11 +72,9 @@ theoremₛ Spred_s1map_d.grade_l (hw : M.IsOmega ω)
   have low := cl.prev_l Z t h₂.functions_l.1 h₂.unfold_l.2.1 j₂
   have ev := (ih a' b' r' v' h₁ h₂ low).2
   apply finish left right
-  apply m.jump_l Z sx sy tx t.trans cx h₁.functions_l.2 h₂.functions_l.2 ev
-    (fun _ _ _ _ xu yv => m.order_l Z oa hx ob hy og hl od hp sx sy xu yv) _ wx wy j₁ j₂
-  intro p q y pq yy win
-  have qu := bij.1.1.output_mem_of_pairMember pq
-  obtain_dep ⟨x,_,xy⟩ := bij.2 y (cl.winner_l Z wy j₂ qu yy win)
-  exact ⟨x,xy⟩
+  have ran y (yu : M.mem y U) := (bij.2 y yu).imp fun _ h => h.2
+  exact (m.jump_on_l Z sx sy tx t.trans cx h₁.functions_l.2 h₂.functions_l.2 ev
+    (fun _ _ _ _ xu yv => m.order_l Z oa hx ob hy og hl od hp sx sy xu yv) wx wy j₁ j₂ cl ran).full_l
+    (fun _ _ xy => bij.1.1.output_mem_of_pairMember xy)
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -27,8 +27,7 @@ theoremₛ Dj_lift_d.high_target_l (hw : M.IsOmega ω) (wm : M.mem ω μ) (reg :
   obtain_dep ⟨Ξ,stock⟩ := ra_stock_exists_l Z X Y S
   let h : Dj_test_m k ω R η L a X Y N r := ⟨base,c,P,β,O,n,G,H,m,S,T,Ξ,src,ob,ord,d,mn,g,jump,stock⟩
   obtain_dep ⟨D,E,raw⟩ := dj_gap_raw_l Z η X Ξ r
-  have wf := prep.well_founded_l C hw wm reg lift.toLr_map_d lift.image gap.fixed gap.move
-    gap.source gap.gap res stock.sub_l raw
+  haveₛ wf := prep.well_founded_l via [lift.toLr_map_d, lift.image, gap.fixed, gap.move, gap.source, gap.gap, stock.sub_l]
   have ie := lift.height.transitive κ lift.above i gap.support
   have fix x (xk : M.mem x κ) := (res.2 x x).mpr
     ⟨((gap.height x).mp (lift.height.transitive κ lift.above x xk)).1,lift.fixed x xk⟩

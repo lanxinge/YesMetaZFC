@@ -58,9 +58,8 @@ private theoremₛ merge_l {D} (db : M.mem D B) (sub : M.MemberSubset D X)
   exact ⟨y, (wc_union_entry_l un a y).mpr ⟨G, (read G).mpr ⟨gt, graph⟩, ay⟩⟩
 
 private theoremₛ witness_l : ∀ a, M.mem a X → Ra_witness_d B X R a := by
-  let ρ : Env M 3 := ⟨Fin.cases R (Fin.cases X (fun _ => B)), fun _ => B⟩
   let φ : UnarySchema 3 := ⟨closedₛ ra_witness_m (.bound 3) (.bound 2) (.bound 1) .newest⟩
-  have sat a : φ.denote ρ a ↔ Ra_witness_d B X R a := readₛ ra_witness_sat_l Z.1 ..
+  have sat a : φ.denote envₛ[R, X, B] a ↔ Ra_witness_d B X R a := readₛ ra_witness_sat_l Z.1 ..
   have cl := (ja_value_closed_l K oa lev).1
   intro a ax
   apply (sat a).mp

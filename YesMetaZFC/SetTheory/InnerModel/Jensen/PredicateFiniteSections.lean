@@ -56,9 +56,7 @@ theoremₛ ja_last_table_l (Z : M.Models ZF) {U α X κ n P R}
       M.mem a κ ∧ ∃ t, M.mem t R ∧ Ra_fs_append_d n s t a := by
     constructor
     · rintro ⟨p, tag, pl⟩
-      obtain_dep ⟨b, bk, u, _, tag', row⟩ := (sat p).mp ((sep p).mp pl).2
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag' tag
-      exact ⟨bk, row⟩
+      chaseₛ
     · rintro ⟨ak, row⟩
       obtain_dep ⟨p, tag⟩ := (kp_pair_l k).total a s
       exact ⟨p, tag, (sep p).mpr ⟨(prod p).mpr ⟨a, s, ak, hs, tag⟩,

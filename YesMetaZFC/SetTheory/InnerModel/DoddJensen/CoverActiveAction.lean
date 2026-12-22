@@ -40,12 +40,7 @@ theoremₛ Dj_collapse_m.output_eq_l (t : Dj_collapse_m k R η L a W N j Ξ)
   obtain_dep ⟨c,pc,cx⟩ := px
   obtain_dep ⟨d,qd,dy⟩ := qy
   rw [← t.quotient.equal pc qd]
-  constructor
-  · rintro rfl
-    exact t.iso.injective _ (t.iso.function.bound_l cx).1 _ (t.iso.function.bound_l dy).1
-      _ (t.iso.function.bound_l cx).2 cx dy
-  · rintro rfl
-    exact (fn0_function_l k t.iso.function).1.2 _ _ _ cx dy
+  chaseₛ [t.iso]
 
 theoremₛ Dj_on_reps_d.pack_l {p q : Rep} (dom : p.dom = q.dom) (pt : p.pt = q.pt)
     (edge : Rd_entry_d p.fn q.fn g) (px : Dj_output_d F B p.fn p.pt x)

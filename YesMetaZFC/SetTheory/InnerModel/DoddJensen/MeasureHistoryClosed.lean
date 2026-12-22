@@ -64,9 +64,7 @@ theoremₛ covers_l (closed : Dj_low_closed_d D Y X) :
   · have eq := Z.1.eq_of_same_members z j (fun x => iff_of_false (zero x) (emp x))
     subst j
     have e := h.diagram.identity z f zf Y T yt
-    have ei := rec.2.1 z q jq zero
-    subst T q
-    exact fun y hy => ⟨y, (inc y y).mpr ⟨hy, rfl⟩⟩
+    chaseₛ [rec.2]
   · obtain_dep ⟨p, ip⟩ := (sd.domain i).mp (o.transitive j hj i ij)
     obtain_dep ⟨a, A, W, c, R, b, H, P, d, S, A', H', si, ti, _, ⟨e, R', je, sm⟩, copy⟩ :=
       rec.2.2.1 i j p q ip jq sc

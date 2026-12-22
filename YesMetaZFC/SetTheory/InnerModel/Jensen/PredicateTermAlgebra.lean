@@ -24,8 +24,7 @@ theoremₛ ja_base_l (K : M.Models KPi) {A α} (oa : M.IsOrdinal α) (lev : Ja_v
 theoremₛ Rd_closed_d.sop_l (k : M.Models KP) (cl : Rd_closed_d X) (n : Nat)
     (ax : M.mem a X) (bx : M.mem b X) : ∃ p, M.mem p X ∧ Sop_d (kp_pair_l k) n p a b := by
   obtain_dep ⟨q,qx,ab⟩ := cl.pair_l k ax bx
-  obtain_dep ⟨p,px,z,_,hz,code⟩ := cl.tag_l k n qx
-  exact ⟨p,px,q,z,hz,ab,code⟩
+  balance via [cl.tag_l k n qx]
 
 namespace Ra_base_d
 variable (k : M.Models KP) (t : Ra_base_d X)

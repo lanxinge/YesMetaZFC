@@ -106,8 +106,7 @@ theoremₛ ja_ob_zfc_l (z) (B : M.Domain) (all : ∀ x, Ob_d B x) : M.Models ZFC
     have sat x : ψ.denote ρ x ↔ ∃ a, M.mem a A ∧ Ja_ob_pick_d I φ ⟨fun _ => a,f⟩ B x := by
       simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,ja_ob_pick_sat_l I φ z.1]
       rfl
-    obtainₛ U, hU := ⟪⋃A⟫
-    obtainₛ C, hC := ⟪x ∈ U | sat(x)⟫
+    letₛ C := ⟪x ∈ (⋃A as U) | sat(x)⟫
     refine ⟨C,fun a ha => ?_⟩
     obtain_dep ⟨x,xa,pick⟩ := ja_ob_pick_l z (B := B) φ ⟨fun _ => a,f⟩
       ((hA.1 a ha).elim fun t ht => ⟨t,all t,ht⟩)

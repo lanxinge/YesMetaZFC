@@ -14,9 +14,7 @@ variable {M : Structure.{u}} {U b Y W d F G L p q x i y z : M.Domain}
 /-- 已知是 W 上的全函数时，图关系只需在 W 中逐个核对。 -/
 theoremₛ ra_graph_bounded_l {P : M.Domain → M.Domain → Prop} :
     (Fn0_d W W G ∧ ∀ x, M.mem x W → ∀ y, M.mem y W → Rd_entry_d x y G → P x y) ↔
-    (Fn0_d W W G ∧ ∀ x y, Rd_entry_d x y G → P x y) :=
-  and_congr_right fun fn => ⟨fun h x y xy => h x (fn.bound_l xy).1 y (fn.bound_l xy).2 xy,
-    fun h x _ y _ => h x y⟩
+    (Fn0_d W W G ∧ ∀ x y, Rd_entry_d x y G → P x y) := by chaseₛ
 
 private theoremₛ ra_answer_bounded_l {P : M.Domain → M.Domain → Prop} :
     (Fn0_d W W G ∧ ∀ x, M.mem x W → ∀ y, M.mem y W → Rd_entry_d x y G →

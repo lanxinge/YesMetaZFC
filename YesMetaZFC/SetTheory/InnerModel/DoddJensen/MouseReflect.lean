@@ -42,13 +42,7 @@ theoremₛ dj_lr_mouse_l {s t D X U} (code : Rd_triple_d s D X U)
   obtain_dep ⟨b, db⟩ := h.value_l src.1
   obtain_dep ⟨Y, xy⟩ := h.value_l src.2.1
   obtain_dep ⟨V, uv⟩ := h.value_l src.2.2
-  let ρ : Env M 4 := ⟨Fin.cases s (Fin.cases D (Fin.cases X (fun _ => U))), fun _ => s⟩
-  let η : Env M 4 := ⟨Fin.cases t (Fin.cases b (Fin.cases Y (fun _ => V))), fun _ => t⟩
-  let p : Formula 1 4 := rd_triple0_m .newest (.bound 1) (.bound 2) (.bound 3)
-  have tr := h.delta_l Z hw p (by simp -implicitDefEqProofs [p]) (rd_triple0_delta_l ..) ρ η
-    (Fin.cases st (Fin.cases db (Fin.cases xy (fun _ => uv))))
-  have tc : Rd_triple_d t b Y V := (rd_triple0_sat_l Z.1 η _ _ _ _).mp
-    (tr.mp ((rd_triple0_sat_l Z.1 ρ _ _ _ _).mpr code))
+  have tc : Rd_triple_d t b Y V := by transferₛ from code via h
   obtain_dep ⟨_, _, _, c, m⟩ := mouse
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l tc c
   exact dj_lr_iterable_l Z hw h sx ux m.2.1 m.2.2.1 db xy uv

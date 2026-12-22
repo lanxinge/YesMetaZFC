@@ -124,8 +124,7 @@ theoremₛ Dj_prefix_d.rel_diagram_l (k) {α β L Q G K U l q g a u}
   · intro i j f c X R d Y S hf ic jd mx my
     balance [h.relation, ((maps i j f).mp hf).2.2, oldQ]
   · exact fun i f hf => h.identity i f ((maps i i f).mp hf).2.2
-  · exact fun i j k f g v hf hg hv => h.comp i j k f g v ((maps i j f).mp hf).2.2
-      ((maps j k g).mp hg).2.2 ((maps i k v).mp hv).2.2
+  · chaseₛ [h]
   · intro i j hi hj
     exact (linear i j (sub i hi) (sub j hj)).imp (fun h => (p.2.1 i j).mpr ⟨hi, hj, h⟩)
       (fun h => (p.2.1 j i).mpr ⟨hj, hi, h⟩)

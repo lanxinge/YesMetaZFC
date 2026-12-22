@@ -58,8 +58,7 @@ theoremₛ od_code_range_l {𝒞} (I hZF) {x} :
 theoremₛ od_separation_l (hZF) (A : M.Domain) :
     ∃ B, ∀ x, M.mem x B ↔ M.mem x A ∧ Od_d x := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => A⟩
-  obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF od_s ρ A
-  exact ⟨B, fun x => (hB x).trans (and_congr_right fun _ => od_denote_l ρ x)⟩
+  balance [ZF.separation_exists_d, od_denote_l]
 
 /-- 原 OD 公式可在内部传递集合结构中统一相对化；不假定其 OD 与背景 OD 相同。 -/
 theoremₛ od_rel_sat_l {𝒞} (I) {c X R}

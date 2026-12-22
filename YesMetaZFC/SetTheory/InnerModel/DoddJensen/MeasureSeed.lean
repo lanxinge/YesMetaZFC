@@ -19,18 +19,12 @@ theoremₛ Dj_succ_d.seed_l (Z : M.Models ZF) {D X U b Y V j A B}
   have hA := (fn.bound_l AB).1
   obtain_dep ⟨f, J, _, _, id, fJ, JD, _, _, _⟩ :=
     dj_seed_l Z oa ha stage.ordinal stage.index stage.ultra stage.normal stage.tails raw.2.1 raw.2.2.1 h iso
-  obtain_dep ⟨K, hK, KB⟩ := ((read A B).mp AB).2
-  obtain_dep ⟨g, gK, val⟩ := hK
+  obtain_dep ⟨K, ⟨g, gK, val⟩, KB⟩ := ((read A B).mp AB).2
   have funG := h.map.functions g (h.map.projection.input_mem_of_pairMember gK)
   have edge : Rd_entry_d J K T ↔ ∃ H, M.mem H U ∧ M.MemberSubset H A := by
     refine (h.relation f g J K fJ gK).trans (exists_congr fun H => and_congr_right fun hH => ?_)
     constructor
-    · intro hold i hi
-      obtain_dep ⟨x, _, y, hy, ix, iy, xy⟩ := hold i hi
-      have hd := stage.ultra.base.bounds H hH i hi
-      have ex := ((id i x).mp ix).2
-      have ey := funG.2.2 i hd y hy A hA iy (val i hd)
-      exact ex ▸ ey ▸ ((raw.2.1 x y).mp xy).2.2
+    · chaseₛ [id, raw.2]
     · intro inc i hi
       have hd := stage.ultra.base.bounds H hH i hi
       have hx := tr D stage.index i hd

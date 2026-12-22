@@ -58,7 +58,7 @@ theoremₛ image_l {D T g} (coll : Ra_collect_d Y D) (dy : M.mem D Y)
     (tr : M.TransitiveSet T) : M.mem T Y ∧ M.mem g Y := by
   obtain_dep ⟨Q, qy, sq⟩ := ja_prod_l k (ja_value_closed_l K ob ly).1 dy dy
   obtain_dep ⟨R,rx,rq,edge⟩ := ja_image_edge_l Z oa lx (h.sub D dy) gx fn ran (h.sub Q qy) sq
-  have ry := h.subset_l Z ob ly oa lx qy rx rq
+  have ry := h.subset_l k (ja_value_closed_l K ob ly).1 (ja_value_closed_l K oa lx).1 qy rx rq
   have f := fn0_function_l k fn
   have graph : Wc_graph_d D R g := by
     refine ⟨f.1.1, fun i x ix => ⟨(fn.bound_l ix).1, fun j jd _ => ?_, fun y => ?_⟩⟩

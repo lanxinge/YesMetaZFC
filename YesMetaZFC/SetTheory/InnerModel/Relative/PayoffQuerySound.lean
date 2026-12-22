@@ -87,8 +87,7 @@ theoremₛ lr_ad_of_seed_AD_d .. (hZF) (seed)
     (had : Descriptive.AD_d
       (InnerModel.kp_pair_l (ZF.modelsKP (la_model_zf_l S hZF seed.2.1)))) :
     M.SatisfiesSentence Axioms.lr_ad := by
-  apply lr_ad_axiom_of_seed_l hZF seed
-  balance [Iff.mpr, ad_axiom_sat_l, ZF.modelsKP, seed.2.1]
+  balance [lr_ad_axiom_of_seed_l, Iff.mpr, ad_axiom_sat_l, seed.2.1]
 
 theoremₛ lr_ad_of_seed_det_l .. (hZF)
     {ω B S} (seed)
@@ -158,8 +157,7 @@ theoremₛ Jp_min_d.table_l {φ} (hcφ : φ.FreeClosed) {ω S B T a c t X η K D
     have present : Jp_d I φ S B a d A' :=
       (jp_local_iff_l hZF square cert ht (square.2.2.1.transitive c hc d hd)).mpr
         ⟨p,hp,γ,hγ,q,hq,Y,hY,pair,pc,layer,base,param,index,value⟩
-    have same := fn.2.2 d hd A hA A' (fn.bound_l (cover d hd A' present)).2 edge (cover d hd A' present)
-    exact same.symm ▸ value
+    chaseₛ
   · intro d A edge
     rcases values d A edge with present | empty
     · exact Classical.byContradiction (fun no => least.2 d (fn.bound_l edge).1 ⟨A,present,no⟩)
@@ -200,8 +198,7 @@ theoremₛ jp_check0_sat_l (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeC
     Formula.satisfies ρ (jp_check0_m φ) ↔
       Jp_check_d φ (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) (ρ.bound 6) (ρ.bound 7) (ρ.bound 8)
         (ρ.bound 9) (ρ.bound 10) (ρ.bound 11) (ρ.bound 12) (ρ.bound 13) (ρ.bound 14) (ρ.bound 15) (ρ.bound 16) (ρ.bound 17) :=
-  jp_check_sat_l hKP φ hc ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
-    (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
+  by balance [jp_check_sat_l]
 
 theoremₛ jp_check0_closed_l (φ hc) : (jp_check0_m φ).FreeClosed := by
   simp -implicitDefEqProofs [jp_check0_m,hc]
@@ -823,8 +820,7 @@ theoremₛ dq_signed_sat_l (hKP : M.Models KP) .. (hc p) (ρ : Env M 4) :
   apply and_congr_right; intro _
   apply iff_of_eq
   apply congrArg (Dr_truth_d (ρ.bound 0) (jp_signed_m φ p))
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) i
+  rowₛ
 
 variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)

@@ -65,8 +65,7 @@ theoremₛ Sg_table_d.entry_l (hKP) {n} {φ : S1_binary n} {ρ : Env M n} {X F x
   constructor
   · rintro ⟨p, hp, hpF⟩
     obtain_dep ⟨a, ha, b, hb, h⟩ := (hf p).mp hpF
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M h hp
-    exact ⟨ha, hb⟩
+    chaseₛ
   · rintro ⟨hx, hy⟩
     obtain ⟨p, hp⟩ := (kp_pair_l hKP).total x y
     exact ⟨p, hp, (hf p).mpr ⟨x, hx, y, hy, hp⟩⟩

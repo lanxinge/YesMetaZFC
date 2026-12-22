@@ -69,8 +69,7 @@ theoremₛ Dj_failure_d.mouse_hull_l (extra : M.CardinalLessOrEqual I V μ) (Φ 
   have trace x : M.mem x S ↔ M.mem x B ∧ Dj_short_d k ω η x := by
     refine ⟨fun xs => ⟨m.trans S (m.src_l g.pool) x xs,(g.span.front x xs).1⟩,?_⟩
     rintro ⟨xb,hx⟩
-    obtain_dep ⟨y,xy⟩ := m.value_l xb
-    exact g.span.capture xy hx
+    balance [g.span.capture] via [m.value_l xb]
   -- 同一壳对空谓词应用低编码完备性，即得式 (2.1)。
   obtain_dep ⟨z,zero,zw⟩ := hw.1.1
   obtain_dep ⟨L,ll⟩ := ja_value_exists_l K z η

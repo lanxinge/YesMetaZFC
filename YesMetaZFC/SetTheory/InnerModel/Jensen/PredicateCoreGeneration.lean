@@ -52,9 +52,7 @@ theoremₛ Ra_c1_d.generated_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b}
   have eq : F = B := by
     refine Z.1.eq_of_same_members F B fun x => ⟨sub.2.1.1 x,?_⟩
     intro xb
-    obtain_dep ⟨y,yH,xy⟩ := h.range.1.1.2.2 x xb
-    obtain_dep ⟨z,zF,zy⟩ := (range y).mp yH
-    exact f.inject.2 z x y zy xy ▸ zF
+    chaseₛ [h.range.1.1.2, f.inject]
   exact ⟨u,d,S,β,L,T,sy,f,up,seed',oβ,ord',eq ▸ sub⟩
 
 end YesMetaZFC.SetTheory.InnerModel

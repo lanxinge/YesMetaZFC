@@ -95,9 +95,7 @@ theoremₛ dj_family_comparison_l (Z : M.Models ZFC) {ω δ C} (hw) (od : M.IsOr
   let I := kp_pair_l k
   obtain_dep ⟨T,tr,cT⟩ := KPi.transitive_cover_l (ZF.models_kpi_l z) C
   obtain_dep ⟨ν,cardν⟩ := ZFC.cardinal_rep_l I Z T
-  obtainₛ A, hA := ⟪{ν, ω}⟫
-  obtainₛ B, hB := ⟪A ∪ {δ}⟫
-  obtainₛ η, hη := ⟪⋃B⟫
+  letₛ η := ⟪⋃(({ν, ω} as A) ∪ {δ} as B)⟫
   have oω := hw.isOrdinal k
   have oη := Structure.IsOrdinal.of_union k hη (fun x hx => by
     rcases (hB x).mp hx with hxA | rfl

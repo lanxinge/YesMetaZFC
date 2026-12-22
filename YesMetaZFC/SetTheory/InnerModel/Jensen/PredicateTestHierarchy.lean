@@ -15,16 +15,7 @@ local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 private theoremₛ ra_graph_eq_l (f : M.IsSetFunctionFromTo I F X X) (g : M.IsSetFunctionFromTo I G X X)
-    (eq : ∀ q x y, Rd_entry_d q x F → Rd_entry_d q y G → x = y) : F = G := by
-  apply f.1.1.eq_of_pairMember_iff Z.1 g.1.1
-  intro q x
-  constructor
-  · intro qx
-    obtain_dep ⟨y,_,qy⟩ := g.2.2 q (f.input_mem_of_pairMember qx)
-    exact (eq q x y qx qy).symm ▸ qy
-  · intro qx
-    obtain_dep ⟨y,_,qy⟩ := f.2.2 q (g.input_mem_of_pairMember qx)
-    exact eq q y x qy qx ▸ qy
+    (eq : ∀ q x y, Rd_entry_d q x F → Rd_entry_d q y G → x = y) : F = G := by chaseₛ
 
 theoremₛ Ra_sw_flag_d.unique_l (a : Ra_sw_flag_d k A X L F) (b : Ra_sw_flag_d k A X L G) : F = G :=
   ra_graph_eq_l Z a.1 b.1 fun q x y qx qy =>

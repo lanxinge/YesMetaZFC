@@ -74,8 +74,7 @@ theoremₛ dj_extract_reflect_l {a r u : N.Domain}
   let w : N.Domain := ⟨ω, h.omega⟩
   let ρ : Env N 4 := ⟨Fin.cases w (Fin.cases r (Fin.cases a (fun _ => u))), fun _ => w⟩
   let η : Env M 4 := ⟨Fin.cases ω (Fin.cases θ (Fin.cases A (fun _ => x))), fun _ => ω⟩
-  have reflect := h.sat_l Z hw mem ρ η (Fin.cases (h.omega_l Z hw)
-    (Fin.cases rj (Fin.cases aj (fun _ => uj))))
+  have reflect := h.sat_l Z hw mem ρ η (by rowₛ)
   exact (dj_extract_sat_l l ρ .newest (.bound 1) (.bound 2) (.bound 3)).mp
     (reflect.mpr ((dj_extract_sat_l k η .newest (.bound 1) (.bound 2) (.bound 3)).mpr ex))
 

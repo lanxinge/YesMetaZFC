@@ -32,7 +32,7 @@ private theoremₛ pr_s1_guard_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω
     refine ⟨l, H, t, V, V, a.comp I b, ⟨hV, hV.1, fun _ h => .inl h⟩, ht,
       fun {c X A R E f} hs tr hE hf ρ hρ => ?_⟩
     exact (both X R E f hf).trans (and_congr (a.sat_l I Z hF (hT.1 q hq) X R E f).symm
-      ((body hs tr hE hf _ hρ).trans (read hs tr ρ)))
+      ((body.read_l I Z a.program hs tr hE hf _ hρ).trans (read hs tr ρ)))
   | @existsE d p hp ih =>
     obtain_dep ⟨τ, hτ, hτω⟩ := hw.1.2 σ hσ
     have hV : ∀ i, M.mem (Fin.cases σ v i) τ :=
@@ -126,9 +126,7 @@ theoremₛ pr_s1_finite_param_l (Z) {ω P b n s} (hw) (nw : M.mem n ω)
         exact Z.1.eq_of_same_members P' P fun x =>
           ⟨fun hx => (values x).mp ((he.2 x (he.1 x hx)).mp hx),
             fun hx => (he.2 x (sub x hx)).mpr ((values x).mpr hx)⟩
-      · intro he
-        subst P'
-        exact ⟨sub, fun x _ => (values x).symm⟩
+      · chaseₛ
     exact (d.sat_l I Z a.program a.root C R E h).symm.trans
       ((test hs tr hE hE' η (Fin.cases hP' (fun _ => hu'))).trans (and_congr_left fun _ => set))
   constructor

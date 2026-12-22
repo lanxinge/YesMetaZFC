@@ -9,7 +9,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestQuery
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal
 universe u
-variable {M : Structure.{u}} {ω A α X γ L c R n G H p q : M.Domain}
+variable {M : Structure.{u}} {ω A α X B L c R n G H p q : M.Domain}
 
 theoremₛ Ra_base_d.prefix_l (k : M.Models KP) (t : Ra_base_d X) (px : M.mem p X) (qx : M.mem q X) :
     ∃ r, M.mem r X ∧ ∀ ⦃F x u y⦄, Ra_tm_d k X F q x u → KPair_d M y p u → Ra_tm_d k X F r x y := by
@@ -34,15 +34,14 @@ private theoremₛ ra_empty_pair_l (e : Extensional M) {x y} (pair : KPair_d M p
     have ex : Num_d 0 x := fun z h => no (.inl ⟨z,h⟩)
     have ey : Num_d 0 y := fun z h => no (.inr ⟨z,h⟩)
     obtain rfl := num_unique_l e ex ey
-    obtain_dep ⟨u,up,xu⟩ := (kpair_union_l M pair x).mpr (.inl rfl)
-    exact ⟨u,up,x,xu,ex,pair⟩
+    balance via [(kpair_union_l M pair x).mpr (.inl rfl)]
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
-variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
-  (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X L) (hs : Spred_d I c X A R)
+variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d B α X)
+  (closed : Ra_closed_d A X) (well : M.IsSetCodedWellOrder I L X) (hs : Spred_d I c X A R)
   (g : Ra_grade_d k ω A X L n G H)
 
 include Z hw lev in
@@ -51,7 +50,7 @@ theoremₛ ja_nat_subset_l {x} (xx : M.mem x X) : M.MemberSubset ω X := by
   obtain rfl := hw'.eq_l Z.1 hw
   exact fun i iw => ja_natural_mem_l Z lev xx ((nat i).mp iw)
 
-include hw oa lev og ord hs g
+include hw oa lev closed well hs g
 
 theoremₛ Ra_grade_d.s1_l {a m F r b E} (ha : Ss1_formula_d I ω a m F r)
     (bw : M.mem b ω) (bound : Sbound_d I F b) (space : M.IsFunctionSpace I E b X) :
@@ -64,7 +63,7 @@ theoremₛ Ra_grade_d.s1_l {a m F r b E} (ha : Ss1_formula_d I ω a m F r)
   obtain_dep ⟨d,dx,pad⟩ := t.prefix_l k bx ix
   obtain_dep ⟨h,hx,code⟩ := t.prefix_l k ax dx
   obtain_dep ⟨v,vx,pack⟩ := t.prefix_l k ux hx
-  obtain_dep ⟨j,jx,ask⟩ := g.native_l Z hw oa lev og ord hs
+  obtain_dep ⟨j,jx,ask⟩ := g.native_l Z hw oa lev closed well hs
   obtain_dep ⟨p,px,comp⟩ := t.comp_l k vx jx
   refine ⟨p,px,fun s se => ?_⟩
   have sn := (space s).mp se
@@ -93,7 +92,7 @@ theoremₛ Ra_grade_d.nor_l (px : M.mem p X) (qx : M.mem q X) :
   let φ := ra_empty_pair_m (.bound 1 : Term 2)
   have hd : φ.IsDelta0 := ra_empty_pair_delta_l _
   have cl : φ.FreeClosed := ra_empty_pair_m_freeClosed _ rfl
-  obtain_dep ⟨l,lx,test⟩ := g.test_l Z hw oa lev og ord hs (P := Ra_empty_pair_d)
+  obtain_dep ⟨l,lx,test⟩ := g.test_l Z hw oa lev closed well hs (P := Ra_empty_pair_d)
     (.bounded (.pure hd)) (pr_base_closed_l φ cl) (fun ρ =>
       (pr_base_sat_l I k hs t.trans ρ φ hd).trans (ra_empty_pair_sat_l Z.1 _ (.bound 1)))
   obtain_dep ⟨a,ax,pair⟩ := t.pair_l k px qx

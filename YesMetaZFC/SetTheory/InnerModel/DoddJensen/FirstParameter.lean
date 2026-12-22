@@ -104,8 +104,7 @@ theoremₛ Dj_stage_d.core_l (Z) {ω D X U} (hw h) :
   obtain_dep ⟨c, A, R, ρ, p, model, hp, sub⟩ := h.p1_l Z hw
   have hX' := ja_value_congr_l (ZF.models_kpi_l Z) oa hX
     (fun x hx => (((ra_cut_iff_l.mp model.1) x).trans (and_iff_right hx)).symm)
-  obtain_dep ⟨H, B, E, j, b, core⟩ := ra_c1_exists_l Z hw oa hX' model.2 hp.1.1.transitive sub hp.2.1.1
-  balance via []
+  balance via [ra_c1_exists_l Z hw oa hX' model.2 hp.1.1.transitive sub hp.2.1.1]
 
 /-- 由同一实际单测度阶段取得第一主码结构，载体的序数高度恰为第一投影。 -/
 theoremₛ Dj_stage_d.reduct_l (Z) {ω D X U} (hw h) :

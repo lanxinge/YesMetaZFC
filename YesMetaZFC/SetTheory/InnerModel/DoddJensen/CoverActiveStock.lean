@@ -91,9 +91,7 @@ theoremₛ project_l : Dj_projectable_d v W W D := by
   obtain_dep ⟨u,cu,eval⟩ := h.stock.program_l Z t fa
   obtain_dep ⟨g,gd,val⟩ := h.realize_l Z ve pool (ca.comp_l Z t cu)
   refine ⟨g,gd,((pool g).mp gd).1,fun i iv => ?_⟩
-  obtain_dep ⟨j,jv,ij⟩ := fp.2.1 i iv
-  obtain_dep ⟨x,xw,jx⟩ := fn.2.1 j jv
-  exact ⟨j,jv,x,xw,ij,jx,by simpa only [read ij,eval jx] using val i iv⟩
+  chaseₛ
 
 end Dj_active_m
 end YesMetaZFC.SetTheory.InnerModel

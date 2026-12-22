@@ -58,8 +58,7 @@ theoremₛ dj_lim_cone_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F}
     balance via [rread]
   have model i (hi : M.mem i α) : ∃ c X W, Rd_entry_d i c Q ∧ Smdl_d I c X W := by
     obtain_dep ⟨c, ic⟩ := (h.model_domain i).mp hi
-    obtain_dep ⟨X, W, sm⟩ := h.models i c ic
-    exact ⟨c, X, W, ic, sm⟩
+    balance via [h.models i c ic]
   have stage i c X W (ic : Rd_entry_d i c Q) (sm : Smdl_d I c X W) :
       ∃ f, It_project_d r i f ∧ M.IsSetInjectionFromTo I f X Y ∧
         ∀ x y, Rd_entry_d x y f ↔ M.mem x X ∧ Dj_lim_rep_d q F i x y := by
@@ -70,13 +69,11 @@ theoremₛ dj_lim_cone_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F}
     exact (ep_at_read_l hq ic sm.1).mp (sys.tags.at_l ((rread u y).mp uy).1 ux)
   have total i (hi : M.mem i α) : ∃ f, It_project_d r i f := by
     obtain_dep ⟨c, X, W, ic, sm⟩ := model i hi
-    obtain_dep ⟨f, proj, _, _⟩ := stage i c X W ic sm
-    exact ⟨f, proj⟩
+    balance via [stage i c X W ic sm]
   obtain_dep ⟨P, pf, pd, ps⟩ := it_projects_l Z total
   have read i f c X W (fi : Rd_entry_d i f P) (ic : Rd_entry_d i c Q) (sm : Smdl_d I c X W) :
       M.IsSetInjectionFromTo I f X Y ∧ (∀ x y, Rd_entry_d x y f ↔ M.mem x X ∧ Dj_lim_rep_d q F i x y) := by
-    obtain_dep ⟨g, proj, inj, graph⟩ := stage i c X W ic sm
-    exact (proj.unique_l Z.1 ((ps i f).mp fi).2) ▸ ⟨inj, graph⟩
+    chaseₛ
   refine ⟨P, ⟨pf, pd, read, ?_, ?_⟩, pf.1, pf.2, pd, ?_⟩
   · intro i j f u v hf iu jv x y z xy yz
     have hi := (pd i).mpr ⟨u, iu⟩

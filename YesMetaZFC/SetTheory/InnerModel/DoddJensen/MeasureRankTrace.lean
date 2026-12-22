@@ -79,8 +79,7 @@ theoremₛ Dj_history_d.member_trace_l (Z)
     · intro hx
       obtain_dep ⟨y, _, xy⟩ := (h.arrow_function_l ij si sj).2.2 x (ja_value_trans_l (ZF.models_kpi_l Z) level C cA x hx)
       exact ⟨y, h.diagram.identity i f ij x y xy ▸ hx, xy⟩
-    · rintro ⟨y, hy, xy⟩
-      exact (h.diagram.identity i f ij x y xy).symm ▸ hy
+    · chaseₛ [h.diagram]
   · have finish {t e E P u H g : M.Domain} (ht : M.mem t j) (st : Dj_at_d Q K V t e E P u H)
         (it : i = t ∨ M.mem i t) (tj : It_map_d G t j g) {C₀ : M.Domain} (cE : M.mem C₀ E)
         (eq : ∀ x, M.mem x C₀ ↔ ∃ y, M.mem y C ∧ Rd_entry_d x y g) :
@@ -89,14 +88,11 @@ theoremₛ Dj_history_d.member_trace_l (Z)
       obtain_dep ⟨T, hT, read⟩ := (sat t).mp (ih t ht) (oα.transitive j hj t ht)
         i a A N c R e E P u H v iv si st C₀ cE
       refine ⟨T, hT, fun x => (read x).trans ⟨?_, ?_⟩⟩
-      · rintro ⟨y, hy, xy⟩
-        obtain_dep ⟨z, hz, yz⟩ := (eq y).mp hy
-        exact ⟨z, hz, by balance [h.diagram.comp]⟩
+      · chaseₛ [h.diagram]
       · rintro ⟨z, hz, xz⟩
         obtain_dep ⟨y, hy, xy⟩ := (h.arrow_function_l iv si st).2.2 x ((h.arrow_function_l ij si sj).input_mem_of_pairMember xz)
         obtain_dep ⟨z', hz', yz⟩ := (h.arrow_function_l tj st sj).2.2 y hy
-        have e := (h.arrow_function_l ij si sj).1.2 x z' z (h.diagram.comp i t j v g f iv tj ij x y z' xy yz) xz
-        exact ⟨y, (eq y).mpr ⟨z', e.symm ▸ hz, yz⟩, xy⟩
+        chaseₛ [h.diagram]
     rcases (oα.mem hj).classify Z.1 with zero | ⟨t, _, suc⟩ | lim
     · exact (zero i lt).elim
     · obtain_dep ⟨e, E, P, u, H, st⟩ := h.at_l (oα.transitive j hj t suc.predecessor_mem)
@@ -132,8 +128,7 @@ theoremₛ Dj_history_d.of_fixed_members_l (Z)
   obtain_dep ⟨_, H, dst⟩ := h.stages j b B W d S sj
   have map := (h.elementary_l Z).arrows i j f c A P R d B H S ij si.2.2.1 sj.2.2.1 src.2 dst.2
   have eq := Z.1.eq_of_same_members C T (fun x => ⟨fun hx => (trace x).mpr ⟨x, hx, fixed x hx⟩, fun hx => by
-    obtain_dep ⟨y, hy, xy⟩ := (trace x).mp hx
-    exact map.inject.2 x y y xy (fixed y hy) ▸ hy⟩)
+    chaseₛ⟩)
   exact eq.symm ▸ hT
 
 /-- 原层中由临界点以下的序数枚举的集合，一旦元素逐点固定，集合也逐点固定。 -/
@@ -166,10 +161,7 @@ theoremₛ Dj_history_d.fixed_enumerated_l (Z)
         (rd_entry0_sat_l k.1 (env x y g') (.bound 0) (.bound 1) (.bound 2)))
   have eq := Z.1.eq_of_same_members C' C (fun x => ⟨fun hx => by
     obtain_dep ⟨i, ix⟩ := (onto x).mp hx
-    have ir := (out.bound_l ix).1
-    obtain_dep ⟨y, hy, iy⟩ := fn.2.1 i ir
-    have iy' := (run i y ir hy).mp iy
-    exact out.2.2 i ir y (out.bound_l iy').2 x (out.bound_l ix).2 iy' ix ▸ hy,
+    chaseₛ,
     fun hx => by
       obtain_dep ⟨i, ix⟩ := (ran x).mp hx
       exact (onto x).mpr ⟨i, (run i x (fn.bound_l ix).1 hx).mp ix⟩⟩)

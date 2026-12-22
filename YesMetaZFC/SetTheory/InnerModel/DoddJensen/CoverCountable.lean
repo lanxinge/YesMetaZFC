@@ -95,9 +95,7 @@ theoremₛ dj_core_family_l .. (no wk card next) (wide : Lr_wide_d ω t.val)
   obtain_dep ⟨b, bt, bound⟩ := wide g (fn0_of_function_l k gf)
   obtain_dep ⟨T, small, low⟩ := en.below b bt
   refine ⟨T, small, ?_⟩
-  intro i x ix
-  obtain_dep ⟨v, _, xv⟩ := en.graph.2.1 x (vp x (fn.bound_l ix).2)
-  exact low x v xv (bound i v ((comp i v).mpr ⟨(fn.bound_l ix).1, x, ix, xv⟩))
+  chaseₛ
 
 theoremₛ Dj_lift_d.trace_cc_l (h : Dj_lift_d k ω μ δ κ τ η B j A Φ)
     (u : Ed_filter_d I j κ κ U) (sq : M.IsCartesianProduct I Q κ κ)

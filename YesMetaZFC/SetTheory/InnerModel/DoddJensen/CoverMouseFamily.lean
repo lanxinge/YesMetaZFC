@@ -90,8 +90,7 @@ theoremₛ Dj_mouse_hull_d.ordinary_l (low : M.MemberSubset η b) (known : Dj_re
   have it := (move.station.stage_l Z g.first.1.mouse_l).1
   have ey : M.MemberSubset η Y := fun x xe =>
     ja_value_trans_l (ZF.models_kpi_l Z) ly b st.index x (low x xe)
-  obtain_dep ⟨N,m⟩ := g.family_l Z hw ey oa ly
-    ((run.readable_iff_l Z (it.stage_l Z).limit_l move.above).mp known)
+  obtain_dep ⟨N,m⟩ := fillₛ g.family_l via [Z, (run.readable_iff_l Z (it.stage_l Z).limit_l move.above).mp known]
   obtain_dep ⟨D,E,raw⟩ := dj_gap_raw_l Z η Y Y j
   have wf := g.raw_wf_l C hw wm reg move run m (fun _ h => h) (fun _ h => h) raw
   obtain ⟨t⟩ := m.collapse_l Z raw wf
