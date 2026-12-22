@@ -53,7 +53,7 @@ $$
 
 ## 4　从严格不等式取得实际模型
 
-取上述允许的 $\alpha$，有 $\lambda_\alpha<(\alpha^+)^R$。令 $P_\alpha$ 为高度至少 $\lambda_\alpha$ 的第一个带实际顶行的 $R$ 初段，使 $\rho_\omega(P_\alpha)\le\alpha$，其中也允许顶行为空。其存在性由首次坍缩 $\lambda_\alpha$ 的层给出，详见[首次坍缩篇 §§1–3](MS_FIRST_COLLAPSE.md)。反方向，任一此类投射在下一层就枚举该段，故
+取上述允许的 $\alpha$，有 $\lambda_\alpha<(\alpha^+)^R$。令 $P_\alpha$ 为高度至少 $\lambda_\alpha$ 的第一个带实际顶行的 $R$ 初段，使 $\rho_\omega(P_\alpha)\le\alpha$，其中也允许顶行为空。其存在性由首次坍缩 $\lambda_\alpha$ 的层给出，详见[首次坍缩篇 §§1–4](MS_FIRST_COLLAPSE.md)。反方向由[同篇 §6](MS_FIRST_COLLAPSE.md)在下一层枚举原始高度，故
 $$
  \rho_\omega(P_\alpha)=\alpha,\qquad
  (\alpha^+)^{P_\alpha}=\lambda_\alpha . \tag{3}

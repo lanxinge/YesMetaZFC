@@ -13,7 +13,7 @@ $$
 $$
  T^\beta_\xi=F\cap\big([\beta]^{<\omega}\times J_\xi^R\big).
 $$
-由 [Steel 2.9](https://math.berkeley.edu/~steel/papers/steel1.pdf#page=14)，$T^\beta_\xi\in S_\beta$，而它们的最早出现高度在 $\lambda_\beta$ 共尾。这里取的是**全部**低于 $\beta$ 的支撑，只限制被测集合。为说明这个方向的重要性，重述计算。
+由 [Steel 2.9](https://math.berkeley.edu/~steel/papers/steel1.pdf#page=14)，$T^\beta_\xi\in S_\beta$，而它们的最早出现高度在 $\lambda_\beta$ 共尾。两个共尾度方向的统一证明见[出现高度引理](MS_ACTIVE_DOMAIN.md)。这里取的是**全部**低于 $\beta$ 的支撑，只限制被测集合。为说明这个方向的重要性，重述计算。
 
 在活动超幂 $U$ 中，取 $J_\xi$ 中各元数测试集合的一张 $d$ 长枚举的像，再截到 $d$。其各项正是原测试的像，用有限元组判定隶属得到整片。片的遗传大小至多 $\beta$，故属于 $J_{\lambda_\beta}^U=S_\beta$。若出现高度有界，任一 $A\subseteq\beta$、$A\in S_\beta$，用支撑 $a\subset\beta$ 和一个 $J_b$ 中的小函数表示。对 $\delta<\beta$ 判定 $\delta\in A$，所需的低测试都由该函数和有限投影算出，在某个共同 $J_\xi$ 中。这会在一个固定的较低层加上有限次闭包后读出全部这类集合，违反该超幂中 $\lambda_\beta=(\beta^+)$。因此出现高度无界。它们随 $\xi$ 非降，因为小片可由大片及界截取，若按宏层计可一律预留下一层。故可取共尾的 $\eta$ 个 $\xi$。也可直接取使出现高度共尾的 $\eta$ 个指标，若指标有界就由同一大片的截取矛盾。
 

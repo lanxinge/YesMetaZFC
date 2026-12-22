@@ -24,7 +24,7 @@ $$
 
 对 $W$ 中任一 $x\subseteq\kappa$，$N$ 内的二择对同一 $x$ 和同一补集成立。主点和交集的判断只读取 $U$ 的成员。对 $W$ 中任一 $\xi<\kappa$ 及 $f:\xi\to U$，$N$ 中的交集见证 $r\in U$ 由传递性已在 $W$，逐点交等式不变。故 $W$ 满足 [`Measurable_d` 与 `Ed_complete_d`](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/SourceProjection.lean)。
 
-## 3　Woodin 只需保留 $V_{\Delta+1}$
+## 3　Woodin 的直接保留与只取 $V_\Delta$ 的改进
 
 此处用 [`Woodin_d`](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinInitial.lean) 的正式定义。若 $N$ 中 $\Delta$ 是 Woodin，取 $X=V_\Delta^N$，$T=V_{\Delta+1}^N$。于是 $X\in W$，$V_\Delta^W=X$，且所有 $N$ 中的 $X$ 子集都在 $W$。$\Delta$ 的正则性向下保持。对于 $\lambda<\Delta$，两端的 $\mathcal P(\lambda)$ 相同，$N$ 中任何把它编号到某个小于 $\Delta$ 的序数上的图，秩都低于 $\Delta$。因此强极限性也保持。
 
@@ -36,6 +36,8 @@ $$
 * 在 $W$ 内重新构造两个结构的关系码，由 [`reflect_spred_emb_l`](../YesMetaZFC/Model/SetTheory/Embedding/Reflect.lean) 把带谓词的初等性从 $N$ 读回 $W$。这保留整个内部公式域，不以只检查外部标准公式代替。相关的秩界计算可对照 [`Woodin_d.rank_l`](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinInitial.lean)。这里直接在 $W$ 中作证，不假设 $V_{\Delta+1}^N$ 满足 ZF。
 
 保留同一 $\kappa$ 后对每个 $\nu$ 重用上述见证，得 $W\models$“$\Delta$ 是 Woodin”。$\square$
+
+**更小的参数。** 上面直接保留整份原见证。若只给 $V_\Delta^N$ 编码，已经有 $V_\Delta^{J[R]}=V_\Delta^N$ 且 $J[R]\subseteq N$。对每份 $A\in J[R]$ 用原见证在 $N$ 中导出[秩小于 $\Delta$ 的测度片](MS_WOODIN_RANK.md)，再在 $J[R]$ 中重建所需见证。这只需要该篇 §§3–5，且可用于没有全体 $\Delta$ 子集作为一个集合的高段。高段替代真类时还须证明该篇 §2 的低集合包含。
 
 ## 4　对形式化接口的后果
 

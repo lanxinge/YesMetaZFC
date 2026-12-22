@@ -33,7 +33,7 @@ $$
    =\operatorname{cf}^V\operatorname{ht}P
    =\operatorname{cf}^V\lambda=\chi. \tag{2}
 $$
-第一式用 [Steel 2.9](https://math.berkeley.edu/~steel/papers/steel1.pdf#page=14) 的出现高度。第二式在 $\rho_0=\alpha$ 时源于 $\operatorname{ht}P=\lambda$。若 $\rho_0>\alpha$，用[低表篇 §2](MS_STACK_ALIGN.md) 的第零次有界成功包，给出 $\rho_0$ 与 $\lambda$ 的共尾度相同。若为第三型且 $\rho_0>\alpha$，不作这两个共尾度的认同。[MSS 2.5.1](https://arxiv.org/pdf/math/9702207#page=20) 的额外连续性只在第一、二型第零次需要，第三型仅在 $\rho_0=\alpha$ 的独立证明中用到 $b$ 的连续性。
+第一式用[出现高度引理](MS_ACTIVE_DOMAIN.md)，即 [Steel 2.9](https://math.berkeley.edu/~steel/papers/steel1.pdf#page=14) 的两向界。第二式在 $\rho_0=\alpha$ 时源于 $\operatorname{ht}P=\lambda$。若 $\rho_0>\alpha$，用[低表篇 §2](MS_STACK_ALIGN.md) 的第零次有界成功包，给出 $\rho_0$ 与 $\lambda$ 的共尾度相同。若为第三型且 $\rho_0>\alpha$，不作这两个共尾度的认同。[MSS 2.5.1](https://arxiv.org/pdf/math/9702207#page=20) 的额外连续性只在第一、二型第零次需要，第三型仅在 $\rho_0=\alpha$ 的独立证明中用到 $b$ 的连续性。
 
 对所需的 $b$，因 $\alpha$ 为 $W$ 的极限基数，$b=(c^+)^W$。沿完整普通树逐步搬运，任何一步都不会以该内部后继为临界点，故图在此处连续。这里用临界点在完整的实际前驱中不可达，亦可用前驱与供体在临界点以下的共同低段。有限修正及壳长超幂的代表底集至多 $K<\chi$，在这些点上由外部共尾度直接连续。于是[截段篇](MS_STACK_CUT.md)的额外条件已满足。
 

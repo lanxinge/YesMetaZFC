@@ -19,7 +19,7 @@ $$
  \chi\!\upharpoonright L=\pi\!\upharpoonright L,\qquad L=|W_j\!\upharpoonright\lambda|.
  \tag{1.1}
 $$
-前两项是该次超幂的性质。最后一项可逐个对象核对。对 $A\subseteq\kappa$，由导出扩张子的单坐标测试，$b\in\chi(A)$ 当且仅当 $b\in\pi(A)$，其中 $b<\zeta$。对 $L$ 中的一般对象，用 $L$ 内的 $\kappa$ 上有根良基关系码，两个像对关系、指定点与坍塌给出相同结果。这里用的是共同低段的可接受性。
+第一、三项见[导出长商篇 §§2–3](MS_DERIVED_LOW.md)。第二项由[次数篇 §4](MS_DEGREE_ULTRAPOWER.md)取得。另有 $\Lambda$ 正是 $S$ 中 $\zeta$ 的后继或相应高度，见[导出长商篇 §4](MS_DERIVED_LOW.md)。这里采用已修正根 $Q$ 的实际商。若先得到的是原鼠，须先使用修正分解确认它和实际商的关系。
 
 取回拉篇的 $Y$，把用到的图、固定有限参数和规范算法都放进 $Y$。反设
 $$
@@ -38,61 +38,41 @@ $$
 
 ## 2　正次数时，一份理论怎样读另一份理论
 
-设 $n>0$。在 $C_0(Q)$ 中固定一个参数组 $p$，包括 $\vec p_n$、有限生成式中的参数和所用的规范 Skolem 程序参数。对 $\kappa<\eta<r$ 取
+设 $n>0$。固定[回拉篇 §2](MS_PULLBACK.md)中的参数 $p$，包括低阶标准参数、有限生成式的参数和所需的规范程序。对 $\kappa<\eta<r$ 取
 $$
- t_\eta=\operatorname{Th}_{r\Sigma_n}^{Q}(\eta\cup\{p\})\in C_0(Q).
+ t_\eta=\operatorname{Th}_{r\Sigma_n}^{Q}(\eta\cup\{p\}).
 $$
-存在性用投射的定义。$t_\eta$ 中的序数实参按位置编号，$p$ 单独作一个常量记号。以 $n$ 级 Skolem 项及来自 $\eta$ 的有限序数串指名对象。名字域可以很大，下一节才把它缩到 $\kappa$。
-
-**读表规则。** 一组名字是否合法、值是否满足给定 $r\Sigma_n$ 公式，都由 $t_\eta$ 读取。将每个项的单值图与待查公式合取，存在量化项值。所得仍是同级公式。运算只改变有限语法码和实参位置。使用固定级的规范偏 Skolem 项，不能把偶然在某个结构中有唯一解的任意公式当成在所有结构上都单值的项。给定合法名字 $d_\alpha,d_q,d_t$，作以下检验。
-
-1. 找 $\beta<\eta$ 使 $d_\alpha$ 的值为 $\beta$。
-2. 检验 $d_t$ 的值只含以 $\beta$ 以下实参及一个参数位置写成的合法理论条目。
-3. 对每一公式码 $m$ 和每一相应长度的 $\vec u\in\beta^{<\omega}$，比较“$(m,\vec u)$ 属于 $d_t$ 的值”和“在 $d_q$ 的值及 $\vec u$ 上第 $m$ 式为真”。两者都按上面的代入规则向 $t_\eta$ 提问，要求答案相同。
-
-第 2 项约束所有多余条目。可将每个条目的有限句法检验和序数限制写为有界式，使用固定在低层的自然数语法表。第 3 项允许在**计算表的结构中**量化 $\eta^{<\omega}$，不要求每个名字都代表一个小于 $\kappa$ 的集合。这样恰好识别 (1.3) 中 $\alpha<\eta$ 的真例。还可从 $t_\eta$ 投影出所需的序数串域。对任意有限元数，恒真公式的条目已经带有全部相应实参。
-
-同一次计算还解释了真值分层。对固定 $r\Sigma_{n+1}$ 图，把存在见证及其用到的 $T_n$ 证书都写成上述名字，只接受通过检验的证书。每个通过的计算都真实成立。反过来，固定一个真实计算，其有限个见证都可由 $n$-健全性写成使用 $r$ 以下有限参数的 $n$ 级名字。取 $\eta$ 越过这些参数和各个理论的序数界，就会通过。增大 $\eta$ 不改变已通过的计算。参照 [Schlutzenberg，Lemma 6.4 的证明，第 37 页](https://arxiv.org/pdf/2011.10037#page=37) 中用低一级理论分层的步骤。这里只借用分层，不要求所枚举的函数在全域上有定义。
+按[理论表篇 §2](MS_THEORY_TABLES.md)，用一个公式号及 $\eta$ 以下有限个序数指名一个元素。同时检验有值和不存在两个不同的值。由同一张表识别这些名字之间的有界真值，并可精确检验一份 $T_n(\alpha,q,t)$，只要求 $\alpha<\eta$。条目格式和所有合法实参上的等价都要检查。对于没有标记的三元组，若其界在检验范围以外，就不能据此判假。
 
 ## 3　从任意大小的名字域缩到一张低表
 
-取该生成式给出的规范 $r\Sigma_{n+1}$ 偏满射 $h:\kappa\rightharpoonup C_0(Q)$。输入包含语法码及有限个小序数，参数用 $p$。为使两边用同一个程序，可在输入中写明使用哪一项 Skolem 运算与哪几个参数位置。若旧式参数 $u_n$ 出现，也按参数位置传递。令
+由 (1.2) 和[回拉篇引理 2.1](MS_PULLBACK.md)，取 $\eta$ 使 $Y\cap r\subseteq\operatorname{ran}h_\eta\subseteq\eta$。这里的 $h_\eta$ 只枚举序数，图在 $C_0(Q)$ 中。将站增大不会丢掉已取得的值。
+
+**上方每个所需的理论界都足够低。** 给 $\alpha\in Y\cap r'$，由 $\chi$ 在投射处共尾，可在 $Y$ 中取 $\delta<r$ 使 $\alpha<\chi(\delta)$。于是
 $$
- h_\eta(v)=\xi\quad\Longleftrightarrow\quad
- v<\kappa,\quad \xi<\eta,\quad t_\eta\text{ 给出 }h(v)=\xi\text{ 的成功证书}.
-$$
-依 §2，$h_\eta\in C_0(Q)$，这些部分图按包含递增，其并枚举全部 $r$ 以下序数。设
-$$
- c_\eta=\sup\{\xi+1:\xi\in\operatorname{ran}h_\eta\cap\lambda\}.
-$$
-总有 $c_\eta<\lambda$。若 $\lambda=r$ 则由 $\eta<r$ 即得，否则用内部后继没有以 $\kappa$ 的子集为域的无界函数。后一项的计算见[可逼近性篇 §2](MS_APPROACHABILITY.md)。$c_\eta$ 非降且共尾于 $\lambda$。由 (1.2)，可固定一个 $\eta$ 使 $c_\eta>\sup(Y\cap\lambda)$。若 $\delta\in Y\cap r$ 且 $\delta>\kappa$，因 $c_\delta\in Y\cap\lambda$，必有 $\delta<\eta$。每个 $\xi\in Y\cap r$ 都能在 $Y$ 中选取一个枚举到它的阶段，因此
-$$
- Y\cap r\subseteq\operatorname{ran}h_\eta\subseteq\eta.
+ Y\cap r'\subseteq\chi(\eta).
  \tag{3.1}
 $$
+不要求 $\eta\in Y$，也不要求 $\alpha$ 有逐点原像。
 
-**上方也只需这一份表。** 以 $\chi(p)$ 作参数在 $S$ 中作同样的计算，记上方表为 $h^\uparrow_\theta$。因 $\chi$ 保持真 $T_n$ 三元组，$\chi(t_\eta)$ 就是上方关于 $\chi(\eta),\chi(p)$ 的整份理论。§2 的计算对这份集合和有限串域全是有界的，所以
+**上方每个所需的对象都有标签。** 取 $x\in Y\cap C_0(S)$，在 $Y$ 中取 $x=[a,f]$ 及 $f$ 的本级定义参数 $q$。$q\in Y\cap C_0(Q)$，故可在 $Y$ 中取一份以 $p$ 和有限个 $\xi_i\in Y\cap r$ 唯一指定 $q$ 的本级名字。选 $v_i<\kappa$ 使 $h_\eta(v_i)=\xi_i$。由[次数 Łoś](MS_DEGREE_ULTRAPOWER.md)，把这个名字和代表的求值式合并，在上方唯一指定 $x$。用到的序数只有
 $$
- \chi(h_\delta)=h^\uparrow_{\chi(\delta)}\qquad(\kappa<\delta<r).
-$$
-对任意 $\xi\in Y\cap r'$，先在上方取一个枚举到它的阶段，再用 (1.1) 取更高的 $\chi(\delta)$。可在 $Y$ 中选择 $\delta$，于是 $\delta<\eta$。故
-$$
- Y\cap r'\subseteq\operatorname{ran}\chi(h_\eta)\subseteq\chi(\eta).
+ \chi(h_\eta)(\chi(v_i))\quad\text{和}\quad a\subseteq\zeta .
  \tag{3.2}
 $$
-即便 $\eta\notin Y$，这个推理也成立。尤其，上方给出 $\xi$ 的输入仅要求小于 $\zeta$，没有理由它必须是某个 $\pi(v)$。
+前者低于 $\chi(\eta)$，后者也低于 $\chi(\eta)$。这是从实际代表取得的名字，完全不需把 $a$ 写成 $\chi$ 的逐点像。
 
-下方现在用标签 $(m,\vec v)$ 表示 $n$ 级第 $m$ 个项在 $h_\eta(\vec v)$ 和 $p$ 上的值，$\vec v\in\kappa^{<\omega}$。上方相应地用 $\chi(h_\eta)$ 和 $\chi(p)$。由 $n$-健全性，$Y\cap C_0(S)$ 中每个元素都有上方标签，因为所需的有限序数参数可在 $Y\cap r'$ 中选取。下方只记录以下关系。
+因此下方允许两类序数实参，第一类由 $h_\eta(v)$ 给出，第二类直接取任意 $u<\kappa$。用一位标志区别。上方用 $\chi(h_\eta)$ 和任意 $u<\zeta$。两侧的标签都是自然数码和低序数的有限串。标签的合法性及准确理论比较都可以在一份有界表上完成。由 $\chi(t_\eta)=t_{\chi(\eta)}(\chi(p))$，形成关系表的有界计算与 $\chi$ 交换。下方只记录以下关系。
 
 * 标签合法，任一有界公式在合法标签组上为真。用 §2 把项代入 $t_\eta$。有界式的否定同样列入。
 * 三个标签表示一个通过 §2 检验的 $T_n$ 真例，限第一项的值小于 $\eta$。
 * §5 所需的低值查询。若为第三型，另加[自然长度篇式 (2)](MS_TYPE3_SHIFT.md) 的一次测度比较。
 
-各项都由 $C_0(Q)$ 内的有界运算形成，合成一张 $\kappa$ 子集码 $R\in L$。因此 $\pi(R)=\chi(R)$。在 $\pi(R)$ 上对 $Y\cap C_0(S)$ 的标签，所有真实的 $T_n$ 三元组都被标记。这里关键是 (3.2) 确保第一个分量在检验范围内。下方读一个有标记的三元组，也必得到真的 $T_n$ 三元组。**从未用无标记推出全结构中为假。**
+各项都由 $C_0(Q)$ 内的有界运算形成，合成一张 $\kappa$ 子集码 $R\in L$。因此 $\pi(R)=\chi(R)$。在 $\pi(R)$ 上对 $Y\cap C_0(S)$ 的标签，所有真实的 $T_n$ 三元组都被标记。这里 (3.1) 保证第一个分量在检验范围内，(3.2) 保证所有涉及的参数都能命名。下方读一个有标记的三元组，也必得到真的 $T_n$ 三元组。**从未用无标记推出全结构中为假。**
 
 ## 4　第零次的基数表
 
-此时在 $C_0(Q)$ 直接使用[回拉篇引理 2.1](MS_PULLBACK.md) 的 $h_p$，以下改记为 $l$，避免和 §2 的固定参数混淆。由 (1.2) 有 $Y\cap C_0(Q)\subseteq\operatorname{ran}l$。特别地
+此时在 $C_0(Q)$ 直接使用[回拉篇引理 2.1](MS_PULLBACK.md) 的 $h_s$，以下改记为 $l$，避免和 §2 的固定参数混淆。由 (1.2) 有 $Y\cap C_0(Q)\subseteq\operatorname{ran}l$。特别地
 $$
  \gamma=\sup(Y\cap r)<r,
 $$
@@ -106,7 +86,7 @@ $$
 
 ## 5　同步两张图，再反射整个反例
 
-取 $\kappa<d<\lambda$ 大于 $\sup(Y\cap\lambda)$，则 $\pi(d)>\sup(Y\cap\Lambda)$。取 $e\in L$ 为 $\kappa\to d$ 的满射。表中加入
+取 $\kappa<d_0<d<\lambda$，两者都大于 $\sup(Y\cap\lambda)$。每个 $\xi\in Y\cap\Lambda$ 在 $Y$ 中都有某个 $u<\lambda$ 使 $\xi<\pi(u)$，于是 $\sup(Y\cap\Lambda)\le\pi(d_0)<\pi(d)$。取 $e\in L$ 为 $\kappa\to d$ 的满射。表中加入
 $$
  B(z,u)\quad\Longleftrightarrow\quad
  z\text{ 合法且其值等于 }e(u),\quad u<\kappa .
@@ -139,6 +119,6 @@ $$
 ## 6　用于 Claim 2.1.1 的顺序
 
 1. **第一次取得可数坏树。** 若“坏”已经由真实的可数反例见证，§5 直接适用。一般情形，[MSS 第 36 页](https://arxiv.org/pdf/math/9702207#page=36) 与 MS 第 599 页用 Steel 的分支绝对性。在本题高度为正则 $\Omega$ 的第一根上，[分支篇 §§2–5](MS_BRANCH_ABSOLUTENESS.md) 给出长度小于 $\Omega$ 时的候选归约。在 §5 的反射句中加上“凡在极限后继续的真截断，其共尾良基分支唯一”。这一条也只涉及遗传可数对象。§5 中逐点固定的论证只用于第二次反射。
-2. **从两张图复制树。** (5.1) 给出了 [MSS 第 38 页](https://arxiv.org/pdf/math/9702207#page=38) 实际使用的低序数同步，第二张图的高阶条件改为保持基数的 lifting。按 [Jensen–Steel，Definitions 4.5、§5 的 (2) 与 (3)](https://math.berkeley.edu/~steel/papers/knombljune2013.pdf#page=30)，第二根的次数上界为 $n$，两根的交换参数和一致界均为 $\delta$。单根上的传播可用上引 Remark 2.3。[两根复制篇](MS_TWO_ROOTS.md) 展开了跨回第一根的移位和长度取到交换界的特例。对第三型，仍使用单根复制给出的支撑图。这里不把 lifting 加强为双向 $r\Sigma_{n+1}$ 初等。
+2. **从两张图复制树。** (5.1) 给出了 [MSS 第 38 页](https://arxiv.org/pdf/math/9702207#page=38) 实际使用的低序数同步，第二张图的高阶条件改为保持基数的 lifting。按 [Jensen–Steel，Definitions 4.5、§5 的 (2) 与 (3)](https://math.berkeley.edu/~steel/papers/knombljune2013.pdf#page=30)，第二根的次数上界为 $n$，两根的交换参数和一致界均为 $\delta$。单根上给定作用段的传播见[次数移位](MS_DEGREE_SHIFT.md)和[无下降极限](MS_DEGREE_LIMIT.md)。[两根复制篇](MS_TWO_ROOTS.md) 展开了跨回第一根的移位和长度取到交换界的特例。对第三型，仍使用单根复制给出的支撑图。这里不把 lifting 加强为双向 $r\Sigma_{n+1}$ 初等。
 
 在上述单树范围内，按 (5.1) 拉回下方策略就与可数反例矛盾。故由下方 $(W_j,Q_j,\kappa_j)$ 可迭代得式 (1.2) 不可能。全段只处理有界时如何回拉可数反例，不负责共尾后恢复 $Q^*$，也不包含任意多备用模型同时参加的迭代。

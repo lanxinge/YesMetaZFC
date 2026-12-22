@@ -23,7 +23,7 @@
 
 | 问题 | 证明入口 | 当前地位 |
 |---|---|---|
-| 怎样把真类内模型见证落实为一个集合参数 | [序数关系与秩截面](INNER_MODEL_RANK_CODE.md) | 对可测取含测度的传递集，对 Woodin 保留 $V_{\Delta+1}$ |
+| 怎样把真类内模型见证落实为一个集合参数 | [序数关系与秩截面](INNER_MODEL_RANK_CODE.md) | 对可测取含测度的传递集。对 Woodin 可[只保留 $V_\Delta$ 并重建嵌入](MS_WOODIN_RANK.md) |
 | 如何给最小反例选一个同时能做良基性论证的壳 | [覆盖主文 §§2–4](DJ_COVERING.md) | [双链同步](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverMouseSync.lean)和[可数序型列读回](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverMouseProjectedLine.lean)已形式化 |
 | 如何处理向上延拓中潜在的坏序列 | [两次搬运与整列捕获](DJ_UPWARD_MAPPING.md) | 两本原书的页码、证明区别及替代引理 |
 | $H_\delta^K$ 有小传递底集时怎么办 | [固定谓词提升](DJ_PREDICATE_LIFT.md) | 已由 `dj_seed_cover_l` 证明不可数正则大小的单份覆盖 |
@@ -32,6 +32,9 @@
 | 如何得到一份属于 $K$ 的集合 | [目标小壳](../YesMetaZFC/SetTheory/InnerModel/DoddJensen/CoverActiveRange.lean) | 在实际生成鼠中取规范壳，逆坍塌固定要覆盖的低序数 |
 | 无可测内模型时能否在奇异前驱处直接制表 | [从首次共尾到弱方阵](DJ_SINGULAR_LISTS.md) | 新推导。先定低级闭包，再按所需计算轨迹的最短长度稀疏化，计数积点截面 |
 | 没有 Woodin 内模型时怎样得到方阵 | [弱覆盖与短方阵](MS_SQUARE.md) | 本文给出弱覆盖到应用的推导。Jensen–Steel 与 Schimmerling–Zeman 的深层输入仍属文献定理 |
+| 高一阶的真值保到哪里 | [纯理论](MS_THEORY_TABLES.md)、[次数超幂](MS_DEGREE_ULTRAPOWER.md)、[移位](MS_DEGREE_SHIFT.md)、[极限](MS_DEGREE_LIMIT.md) | 按实际代表与常值图区分。壳图在共同低段的作用见[导出长商](MS_DERIVED_LOW.md) |
+| 高参数和缺失界怎样传递 | [壳内投射](MS_HULL_THEORY.md)、[广义见证](MS_SOLIDITY_CUT.md)、[缺失理论](MS_MISSING_THEORY.md)、[贴近性](MS_CLOSE_PULLBACK.md) | 先按成功站提取真条目，再用包含关系从商的候选行恢复缺失理论 |
+| 两条共尾分支怎样给出 Woodin 反证 | [基数截面](MS_CARDINAL_SLICE.md)、[交错边](MS_BRANCH_COMPOSE.md)、[序数子集检验](MS_BRANCH_TEST.md) | 给定共同低段，有限复合保留同一临界点。秩序编号把序数测试换成任意谓词 |
 | 鲁棒构造在 MS 索引下怎样运作 | [构造次序](MS_ARRAY.md)、[高处壳认证](MS_CERTIFICATION.md)和[厚壳反射](MS_STATIONARY_CERTIFICATE.md) | 在一个集合高度检验可数测试，用[单个种子](MS_ONE_SMALL.md)先取得 1-小性 |
 | 缺失初段如何变成实际候选 | [生成元截点](MS_FIRST_SEGMENT.md)、[长片段的 Woodin 反证](MS_FRAGMENT_WOODIN.md)和[额外坐标](MS_EXTRA_COORDINATE.md) | 在非基数生成元处用[缺失截面开树](MS_OPENING_SLICE.md)，直接比较两图。原书临时第二型的语法核对保留在文献路线 |
 | 能否不增坐标就处理非基数生成元 | [两个高度](MS_TWO_HEIGHTS.md)、[双模型树](MS_TWO_HEIGHT_TREES.md)、[两份记录](MS_DUAL_RECORDS.md)、[特殊交错](MS_SPECIAL_CROSSING.md) | 候选证明。把一个指定子集的迹沿供体历史移动，只截取真正前鼠的行 |
@@ -55,8 +58,8 @@
 | 多根树的整轮选择怎样接到下一轮 | [可数树的递推](MS_SURVIVAL.md)、[极限分支](MS_MULTI_BRANCH.md) | 区分必须保留指定分支与只需同一被动末模型的场合 |
 | 修正根和中间比较的备用根从何处得到 | [各批实际来源](MS_JOINT_SOURCES.md)、[特殊树的放大](MS_ENLARGEMENT.md) | 核对有限修正、回跳坐标与供体多测子集的第一步，仍用 MSS 的片段与次数计算 |
 | 扩张子在供体模型顶端时怎样把片段码送回原模型 | [零次超幂的截面回拉](MS_FRAGMENT_CODE.md) | 候选推导。从单模型正规树的贴近性出发，避开 2019 年指出有缺口的 MSS Claim 3 |
-| 无 Woodin 分支哪里第一次出现偏满射 | [首次坍缩与有限降阶](MS_FIRST_COLLAPSE.md) | 处理原始谓词、第三型压扁和健全性给出的逐级生成参数 |
-| 如何跳过方阵生成 | [从局部一级坍缩到可逼近性](MS_APPROACHABILITY.md) | 候选推导。用最小成功见证的出现次序得到已在早期层中的截面 |
+| 无 Woodin 分支哪里第一次出现偏满射 | [首次坍缩与投射](MS_FIRST_COLLAPSE.md) | [低函数名字](MS_ACTIVE_NAMES.md)解释第三型的原始谓词，以首个缺失子集确定次数 |
+| 如何跳过方阵生成 | [从首次坍缩到可逼近性](MS_APPROACHABILITY.md) | 逐站部分图给出低截面，再以[首次出现的行号](MAD_DEADLINE.md)重编号 |
 | 若仍想沿用原文的提升分类 | [只在孤立指标读取超幂](MS_DEADLINE.md) | 候选推导。保留普通凝聚，绕开中间超幂的第三型补全 |
 | 若还要得到完整弱方阵 | [一次因子分解重算截面](MS_TRACE_LISTS.md) | 候选推导。保留第三型补全，在给定积点按有限参数制表 |
 | 原稿若要宽度一，怎样只留一行 | [索引转换](MS_INDEX_TRANSLATION.md)、[普通可迭代性](MS_ORDINARY_ITERATION.md)、[局部凝聚](MS_LOCAL_SQUARE.md)、[缩短序型](MS_WIDTH_ONE.md) | 已有从单树到各真段的候选证明。仍使用 Jensen 的完整可迭代性定理 |

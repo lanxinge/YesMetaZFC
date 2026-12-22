@@ -19,7 +19,7 @@ $$
 
 **断言。** 停止模型 $D$ 的高度至少为 $t$，而且在 $t$ 以下就是 $A$ 的被动延续。
 
-反设其高度小于 $t$。停止规则排除 $D$ 在 $\lambda$ 或以上的任何内部行和活动顶端，所以 $D$ 被动。若主分支从 $W$ 无下降，序数嵌入已使高度至少 $\Omega$。取最后一次模型或次数下降的实际作用段 $Q$，连同新次数 $m$ 和从 $Q$ 开始的末图 $q:Q\to D$。按 [Steel 2.23、3.8](https://math.berkeley.edu/~steel/papers/steel1.pdf#page=20) 对**一只鼠的普通正规树**使用贴近性，得
+反设其高度小于 $t$。停止规则排除 $D$ 在 $\lambda$ 或以上的任何内部行和活动顶端，所以 $D$ 被动。若主分支从 $W$ 无下降，序数嵌入已使高度至少 $\Omega$。取最后一次模型或次数下降的实际作用段 $Q$，连同新次数 $m$ 和从 $Q$ 开始的末图 $q:Q\to D$。对**一只鼠的普通正规树**使用 [Steel 2.23、3.8](https://math.berkeley.edu/~steel/papers/steel1.pdf#page=20) 的贴近性，由[单因子回拉篇 §§2–3](MS_CLOSE_PULLBACK.md) 得
 $$
  r=\rho_{m+1}(Q)=\rho_{m+1}(D)\le\operatorname{crit}q,
  \qquad q(\vec p_{m+1}^Q)=\vec p_{m+1}^D .

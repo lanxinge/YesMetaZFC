@@ -65,7 +65,7 @@ $$
 
 ## 3　只在共同的后继上作最后比较
 
-记 $S=S_{\beta_*}$。由前述归纳，$S$ 在 $\Lambda_{\beta_*}$ 以下与 $W$ 一致，$\Lambda_{\beta_*}$ 在 $S$ 是 $\kappa$ 的后继或初始高度，且 $(W,S,\kappa)$ 可迭代。由 (2.2) 和可接受性，有
+记 $S=S_{\beta_*}$。由前述归纳，$S$ 在 $\Lambda_{\beta_*}$ 以下与 $W$ 一致，$\Lambda_{\beta_*}$ 在 $S$ 是 $\kappa$ 的后继或初始高度，且 $(W,S,\kappa)$ 可迭代。其中低段和后继的计算见[导出长商 §§3–4](MS_DERIVED_LOW.md)。使用该计算以前，要由前述归纳取得良基性，并在顶行有缺失时先完成修正。由 (2.2) 和可接受性，有
 $$
  \mathcal P(\kappa)\cap W\subseteq\mathcal P(\kappa)\cap S . \tag{3.1}
 $$
